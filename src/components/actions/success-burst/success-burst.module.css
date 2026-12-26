@@ -1,0 +1,87 @@
+.demo {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+
+.root {
+  position: relative;
+  display: inline-block;
+}
+
+.kick {
+  display: inline-block;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.375rem;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button:hover {
+  background: var(--accent-strong);
+}
+
+.button[data-status='error'] {
+  background: var(--danger);
+}
+
+.button[aria-busy='true'],
+.button[data-status='success'] {
+  cursor: default;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.spinner {
+  animation: spin calc(var(--duration-ambient) * 0.5) linear infinite;
+}
+
+.canvas {
+  position: absolute;
+  inset: auto;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

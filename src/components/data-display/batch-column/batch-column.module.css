@@ -1,0 +1,68 @@
+.root { width: min(100%, 40.75rem); margin-inline: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-surface); box-shadow: var(--shadow-resting); color: var(--foreground); font-size: var(--text-base); overflow: hidden; }
+.head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); flex-wrap: wrap; }
+.title { margin: 0; font-size: var(--text-base); font-weight: 500; }
+.meta { color: var(--text-secondary); font-size: var(--text-sm); flex: 1; min-width: 0; }
+.run { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--control-height-md); min-width: 7.5rem; padding-inline: var(--space-5); border: 1px solid transparent; border-radius: var(--radius-pill); background: var(--link-accent); color: var(--surface); font: inherit; font-weight: 500; cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.run:active { transform: scale(0.97); }
+.stop { background: var(--surface-muted); color: var(--foreground); border-color: var(--border-strong); }
+.clip { overflow: hidden; }
+.editor { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-4); border-top: 1px solid var(--border); background: var(--surface-muted); font-size: var(--text-sm); color: var(--text-secondary); }
+.editor input { height: var(--control-height-sm); padding-inline: var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); font: inherit; color: var(--foreground); }
+.editorActions { display: flex; gap: var(--space-2); justify-content: flex-end; margin-top: var(--space-2); }
+.btn, .save { height: var(--control-height-sm); padding-inline: var(--space-4); border-radius: var(--radius-pill); font: inherit; font-weight: 500; cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface); color: var(--foreground); }
+.save { background: var(--link-accent); border-color: transparent; color: var(--surface); }
+.scroll { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.table th, .table td { text-align: left; font-weight: 400; border-top: 1px solid var(--border); padding: 0 var(--space-4); height: 2.8125rem; vertical-align: middle; }
+.table thead th { height: 3.75rem; color: var(--text-secondary); }
+.table .company { width: 12.25rem; border-right: 1px solid var(--border); }
+.table tr.active td { background: var(--accent-soft); }
+.table tr { transition: background var(--duration-standard) var(--ease-standard); }
+.who { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.logo { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; flex: none; border-radius: calc(var(--radius-control) / 3); background: var(--surface-muted); font-size: var(--text-xs); font-weight: 500; }
+.rname { font-weight: 500; color: var(--foreground); white-space: nowrap; }
+.domain { color: var(--text-secondary); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.colHead { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.spark { color: var(--link-accent); flex: none; align-self: flex-start; margin-top: var(--space-1); }
+.colText { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.colName { color: var(--foreground); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.colPrompt { color: var(--text-secondary); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon { display: inline-grid; place-items: center; width: var(--control-height-xs); height: var(--control-height-xs); flex: none; border: 0; background: none; border-radius: var(--radius-control); color: var(--text-secondary); cursor: pointer; }
+.icon:hover { color: var(--foreground); background: var(--surface-muted); }
+.cellRow { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.cellInner { display: flex; align-items: center; gap: var(--space-2); flex: 1; min-width: 0; }
+.value { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.source { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; color: var(--text-secondary); font-size: var(--text-sm); text-decoration: none; }
+.source:hover { color: var(--foreground); }
+.sourceText { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.muted { color: var(--text-secondary); }
+.bad { color: var(--danger); }
+.ok { color: var(--success); flex: none; }
+.reason { }
+.pulse { animation: pulse calc(var(--duration-ambient) * 1.2) var(--ease-in-out) infinite; }
+@keyframes pulse { 50% { opacity: 0.55; } }
+.spin { flex: none; color: var(--link-accent); animation: spin calc(var(--duration-ambient) * 0.6) linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.rowBtn { opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
+.table tr:hover .rowBtn, .rowBtn:focus-visible, .rowBtn.show { opacity: 1; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); color: var(--text-secondary); font-size: var(--text-sm); }
+.model { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.mark { color: var(--tone-amber); flex: none; }
+.status { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (hover: none) { .rowBtn { opacity: 1; } }
+@media (max-width: 560px) {
+  .domain, .sourceText, .detail { display: none; }
+  .table .company { width: 8rem; }
+}
+@media (max-width: 440px) {
+  .head, .table th, .table td, .foot { padding-inline: var(--space-4); }
+  .reason { display: none; }
+  .table .company { width: 6.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse { animation: none; }
+  .spin { animation-duration: calc(var(--duration-ambient) * 2); }
+  .table tr, .run, .rowBtn { transition: none; }
+}

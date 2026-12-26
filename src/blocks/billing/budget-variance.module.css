@@ -1,0 +1,61 @@
+.root { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-3); box-sizing: border-box; width: 100%; max-width: 40.5rem; margin-inline: auto; min-width: 0; padding: var(--space-6); border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); color: var(--foreground); box-shadow: var(--shadow-resting); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
+.header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.titles { min-width: 0; }
+.title { margin: 0; font: var(--weight-medium) var(--text-base) / var(--leading-body) var(--font-body); }
+.period { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+
+.axis { position: relative; height: var(--space-5); margin-top: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.axis span { position: absolute; top: 0; white-space: nowrap; }
+.axis [data-centre] { translate: -50% 0; }
+
+.total { display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); }
+.list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.item { min-width: 0; }
+.row { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; padding: var(--space-3) 0; border: 0; border-radius: var(--radius-control); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.row:hover .chevron { color: var(--foreground); }
+.rowTop { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+.name { display: flex; flex-direction: column; min-width: 0; }
+.lead { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.orb { width: var(--space-6); height: var(--space-6); border-radius: 50%; flex: none; }
+.label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--weight-regular); }
+.of { color: var(--text-secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.lead + .of { padding-inline-start: calc(var(--space-6) + var(--space-3)); }
+.right { display: flex; align-items: flex-start; gap: var(--space-3); flex: none; }
+.variance { display: flex; flex-direction: column; align-items: flex-end; text-align: end; font-variant-numeric: tabular-nums; }
+.amount { font: var(--weight-regular) var(--text-base) / var(--leading-body) var(--font-body); color: var(--text-secondary); }
+.percent { color: var(--text-secondary); font-size: var(--text-xs); }
+.variance[data-tone="over"] .amount { color: var(--danger); }
+.variance[data-tone="under"] .amount { color: var(--success); }
+.variance[data-tone="plan"] .amount { color: var(--text-secondary); }
+.chevron { display: inline-grid; place-items: center; width: var(--space-6); height: var(--space-6); color: var(--text-muted); transition: color var(--duration-fast) var(--ease-standard); }
+
+.track { position: relative; display: block; height: var(--space-4); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--foreground) 12%, var(--surface)); overflow: visible; }
+.band { position: absolute; inset-block: 0; left: calc(90 / 130 * 100%); width: calc(20 / 130 * 100%); background: color-mix(in oklab, var(--foreground) 6%, var(--surface)); }
+.actual { position: absolute; inset-inline: 0; top: 50%; height: var(--space-2); margin-top: calc(var(--space-1) * -1); background: var(--link-accent); transform-origin: left center; }
+.overWrap { position: absolute; top: 0; bottom: 0; left: calc(100 / 130 * 100%); right: 0; }
+.over { position: absolute; inset-inline: 0; top: 50%; height: var(--space-2); margin-top: calc(var(--space-1) * -1); background: var(--danger); transform-origin: left center; }
+.marker { position: absolute; top: calc(var(--space-1) / -2); bottom: calc(var(--space-1) / -2); left: calc(100 / 130 * 100%); width: 2px; translate: -50% 0; background: var(--foreground); }
+.track[data-small] { height: var(--space-2); }
+.track[data-small] .actual { height: calc(var(--space-1) - 1px); margin-top: calc((var(--space-1) - 1px) / -2); }
+.track[data-small] .over { height: var(--space-1); margin-top: calc(var(--space-1) / -2); }
+
+.detailWrap { min-width: 0; }
+.detail { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: var(--space-1) 0 var(--space-4) calc(var(--space-6) + var(--space-3)); list-style: none; }
+.line { display: flex; flex-direction: column; gap: var(--space-2); }
+.lineTop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.lineName { color: var(--foreground); }
+.lineNums { display: inline-flex; align-items: baseline; gap: var(--space-3); }
+.lineNums .variance { flex-direction: row; align-items: baseline; gap: var(--space-2); }
+.lineNums .amount { font-size: var(--text-sm); }
+
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-2) 0 0; padding: 0; list-style: none; color: var(--text-secondary); font-size: var(--text-xs); }
+.legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.keyActual, .keyOver, .keyBudget, .keyBand { display: inline-block; flex: none; }
+.keyActual { width: var(--space-4); height: var(--space-1); background: var(--link-accent); }
+.keyOver { width: var(--space-4); height: var(--space-1); background: var(--danger); }
+.keyBudget { width: 2px; height: var(--space-4); background: var(--foreground); }
+.keyBand { width: var(--space-4); height: var(--space-3); background: color-mix(in oklab, var(--foreground) 8%, var(--surface)); border-radius: calc(var(--radius-control) / 4); }
+
+@container (max-width: 400px) { .root { padding: var(--space-4); } .legend { gap: var(--space-2) var(--space-4); } }
+@media (pointer: coarse) { .row { min-height: var(--touch-target); } }
+@media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }

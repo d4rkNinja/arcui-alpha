@@ -1,0 +1,365 @@
+.wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.card {
+  --glass: color-mix(in oklab, var(--text-muted) 16%, transparent);
+  --glass-edge: color-mix(in oklab, var(--text-muted) 30%, transparent);
+  --alu: color-mix(in oklab, var(--surface-muted) 70%, var(--border-strong));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 26.25rem;
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.card[data-finish='clear'] {
+  --glass: color-mix(in oklab, var(--text-muted) 7%, transparent);
+  --glass-edge: color-mix(in oklab, var(--text-muted) 20%, transparent);
+}
+
+.card[data-finish='smoked'] {
+  --glass: color-mix(in oklab, black 34%, transparent);
+  --glass-edge: color-mix(in oklab, black 45%, transparent);
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 4.6;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  perspective: 56rem;
+}
+
+.stage:focus-visible {
+  outline-offset: -2px;
+}
+
+.shadow {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  width: 62%;
+  height: 12%;
+  translate: -50% 0;
+  background: color-mix(in oklab, black 30%, transparent);
+  border-radius: 50%;
+  filter: blur(14px);
+}
+
+.scene {
+  position: relative;
+  width: 11rem;
+  height: 15rem;
+  margin-top: calc(var(--space-6) * -1);
+  transform: scale(1.1);
+  transform-style: preserve-3d;
+}
+
+.turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-8deg);
+}
+
+.block {
+  position: absolute;
+  left: 50%;
+  width: var(--w);
+  height: var(--h);
+  margin-left: calc(var(--w) / -2);
+  transform-style: preserve-3d;
+}
+
+.body {
+  bottom: 38px;
+}
+
+.cyl {
+  position: absolute;
+  left: 50%;
+  bottom: var(--b);
+  width: 0;
+  height: var(--h);
+  transform-style: preserve-3d;
+}
+
+.slat {
+  position: absolute;
+  top: 0;
+  left: calc(var(--sw) / -2);
+  width: var(--sw);
+  height: 100%;
+  transform: rotateY(var(--a)) translateZ(var(--r));
+}
+
+/* Machined base: brushed aluminium with a perforated grille band. */
+.base .slat {
+  background:
+    radial-gradient(circle, color-mix(in oklab, black 50%, transparent) 0 0.8px, transparent 1.2px) 0 4px / 4px 4px,
+    color-mix(in oklab, white calc(25% + var(--shade) * 75%), var(--text-muted));
+}
+
+.rim .slat {
+  background: color-mix(in oklab, white calc(30% + var(--shade) * 70%), var(--text-muted));
+}
+
+.cap .slat {
+  background: color-mix(in oklab, white calc(20% + var(--shade) * 80%), var(--text-muted));
+}
+
+/* Frosted shell: translucent slats with a brighter edge band. */
+.glass .slat {
+  background: color-mix(in oklab, var(--glass) 100%, transparent);
+  box-shadow: inset 0 0 0 0.5px var(--glass-edge);
+  transition: background-color var(--duration-considered) var(--ease-standard);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.front {
+  transform: translateZ(calc(var(--d) / 2));
+}
+
+.back {
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+}
+
+.side {
+  right: auto;
+  left: calc(50% - var(--d) / 2);
+  width: var(--d);
+}
+
+.right {
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+}
+
+.left {
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+}
+
+/* Speaker body: dark slab with two drivers on the front. */
+.body .face {
+  background: color-mix(in oklab, black 86%, var(--foreground));
+  border-radius: var(--radius-panel);
+}
+
+.body .side {
+  background: color-mix(in oklab, black 70%, var(--foreground));
+}
+
+.tweeter,
+.woofer {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 50%;
+  border: 2px solid color-mix(in oklab, white 25%, transparent);
+  background: radial-gradient(circle, color-mix(in oklab, white 35%, transparent) 0 14%, color-mix(in oklab, black 70%, transparent) 16%);
+}
+
+.tweeter {
+  top: 12px;
+  width: 34px;
+  height: 34px;
+}
+
+.woofer {
+  top: 56px;
+  width: 58px;
+  height: 58px;
+  border-width: 5px;
+}
+
+.hintCell {
+  position: absolute;
+  inset: auto 0 var(--space-1) 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.hint {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.name {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.price {
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.copy {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-1);
+  border-block: 1px solid var(--border-subtle);
+}
+
+.specs dt {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.specs dd {
+  margin: var(--space-1) 0 0;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.picker {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.option[data-on] {
+  color: color-mix(in oklab, var(--accent-strong) 70%, var(--foreground));
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option:has(.radio:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.glide {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-subtle);
+  border-radius: var(--radius-control);
+}
+
+.swatch,
+.optionName {
+  position: relative;
+}
+
+.swatch {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: linear-gradient(135deg, white 0 50%, color-mix(in oklab, var(--text-muted) 70%, white) 50%);
+}
+
+.option[data-finish='clear'] .swatch {
+  background: linear-gradient(135deg, white 0 50%, color-mix(in oklab, var(--text-muted) 40%, white) 50%);
+}
+
+.option[data-finish='smoked'] .swatch {
+  background: linear-gradient(135deg, color-mix(in oklab, var(--text-muted) 60%, white) 0 50%, var(--text-secondary) 50%);
+}
+
+.optionName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.add {
+  width: 100%;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@container (max-width: 22rem) {
+  .swatch {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass .slat {
+    transition: none;
+  }
+}

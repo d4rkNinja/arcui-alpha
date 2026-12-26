@@ -1,11 +1,16 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowDown, ArrowUp } from 'lucide-react'
+import { ArrowDown, ArrowUp, RotateCcw } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { enter, fade, transitions } from '../../../design-system/motion/presets'
 import { kit, Row, Stack, Swap } from '../../kit/kit'
 import { Button } from '../../actions/button/button'
 import { Checkbox } from '../../inputs/checkbox/checkbox'
+import { DataGrid } from './record-table-grid'
+import demo from './record-table-grid.module.css'
+
+export { DataGrid, sampleRows, formatCell, parseCell } from './record-table-grid'
+export type { DataGridProps, GridColumn, GridRow, GridValue, GridSort, GridDensity, GridColumnType } from './record-table-grid'
 
 export type Column<T> = { key: keyof T & string; label: string; render?: (row: T) => ReactNode }
 export type RecordTableProps<T extends { id: string }> = {
@@ -75,5 +80,19 @@ export function RecordTable<T extends { id: string }>({ rows = people as unknown
       {!shown.length && <p className={kit.muted} role="status">{empty}</p>}
       {removed.length > 0 && <Row><span role="status">{removed.length} removed</span><Button size="sm" variant="secondary" onClick={() => setRemoved([])}>Undo</Button></Row>}
     </Stack>
+  )
+}
+
+/** The spreadsheet grid on ten thousand sample renewals, with a Reset that restores the data and the view. */
+export function RecordTableDemo() {
+  const [run, setRun] = useState(0)
+  return (
+    <div className={demo.demo}>
+      <div className={demo.demoHead}>
+        <h3 className={demo.demoTitle}>Renewals</h3>
+        <Button size="sm" variant="ghost" onClick={() => setRun((n) => n + 1)}><RotateCcw size={14} aria-hidden="true" /> Reset</Button>
+      </div>
+      <DataGrid key={run} label="Renewals" />
+    </div>
   )
 }

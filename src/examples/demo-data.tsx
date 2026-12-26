@@ -1,4 +1,9 @@
+/** Demos for the vendored data display, typography and block items. */
 import { useState, type ComponentType } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { ArrowRight, Bookmark, CalendarDays, Check, Clock, Copy, FileText, Folder, Plane, Plus, RefreshCw, RotateCcw, Save, Send, SquarePen, Sun, Trash2, TrendingUp, TriangleAlert, User, UserMinus, UserPlus, Wallet, WifiOff, X } from 'lucide-react'
+import { enter } from '../design-system/motion/presets'
+import { Button } from '../components/actions/button/button'
 import { AnimatedCounter } from '../components/data-display/animated-counter/animated-counter'
 import { Avatar } from '../components/data-display/avatar/avatar'
 import { AvatarGroup } from '../components/data-display/avatar-group/avatar-group'
@@ -6,39 +11,27 @@ import { Badge } from '../components/data-display/badge/badge'
 import { Card } from '../components/data-display/card/card'
 import { CardStack } from '../components/data-display/card-stack/card-stack'
 import { Carousel } from '../components/data-display/carousel/carousel'
-import { ChatThread } from '../components/data-display/chat-thread/chat-thread'
+import { ChatThread, type ChatMessage } from '../components/data-display/chat-thread/chat-thread'
 import { CodeBlock } from '../components/data-display/code-block/code-block'
-import { FilterToolbar } from '../components/data-display/filter-toolbar/filter-toolbar'
+import { FilterToolbar, type FilterChip } from '../components/data-display/filter-toolbar/filter-toolbar'
 import { ImageCompare } from '../components/data-display/image-compare/image-compare'
 import { JsonViewer } from '../components/data-display/json-viewer/json-viewer'
 import { Kbd } from '../components/data-display/kbd/kbd'
 import { MetricCard } from '../components/data-display/metric-card/metric-card'
 import { PlanMatrix } from '../components/data-display/plan-matrix/plan-matrix'
-import { ReorderableList } from '../components/data-display/reorderable-list/reorderable-list'
+import { ReorderableList, type ReorderableItem } from '../components/data-display/reorderable-list/reorderable-list'
 import { SortableDataTable } from '../components/data-display/sortable-data-table/sortable-data-table'
 import { StatusDot } from '../components/data-display/status-dot/status-dot'
-import { Timeline } from '../components/data-display/timeline/timeline'
+import { Timeline, type TimelineEvent } from '../components/data-display/timeline/timeline'
 import { TreeTable } from '../components/data-display/tree-table/tree-table'
 import { TreeView } from '../components/data-display/tree-view/tree-view'
-import { ActivityHeatmap } from '../components/charts/activity-heatmap/activity-heatmap'
-import { BarChart } from '../components/charts/bar-chart/bar-chart'
-import { BrushChart } from '../components/charts/brush-chart/brush-chart'
-import { DonutChart } from '../components/charts/donut-chart/donut-chart'
-import { Gauge } from '../components/charts/gauge/gauge'
-import { LineChart } from '../components/charts/line-chart/line-chart'
-import { Ridgeline } from '../components/charts/ridgeline/ridgeline'
-import { SlopeChart } from '../components/charts/slope-chart/slope-chart'
-import { Sparkline } from '../components/charts/sparkline/sparkline'
-import { Streamgraph } from '../components/charts/streamgraph/streamgraph'
-import { Treemap } from '../components/charts/treemap/treemap'
-import { WaffleChart } from '../components/charts/waffle-chart/waffle-chart'
-import { InViewTitle } from '../components/typography/in-view-title/in-view-title'
+import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
+import { InViewTitle, type InViewTitleVariant } from '../components/typography/in-view-title/in-view-title'
 import { TextMorph } from '../components/typography/text-morph/text-morph'
 import { TextReveal } from '../components/typography/text-reveal/text-reveal'
 import { TextShimmer } from '../components/typography/text-shimmer/text-shimmer'
-import { WaveText } from '../components/typography/wave-text/wave-text'
+import { WaveText, type WaveTextVariant } from '../components/typography/wave-text/wave-text'
 import { SlotText } from '../components/special/slot-text/slot-text'
-import { Button } from '../components/actions/button/button'
 import { CommandPalette } from '../blocks/navigation/command-palette/command-palette'
 import { PageHeader } from '../blocks/navigation/page-header/page-header'
 import { NotificationCenter } from '../blocks/settings/notification-center/notification-center'
@@ -46,91 +39,602 @@ import { SignupForm } from '../blocks/authentication/signup-form/signup-form'
 import { LoginCentered } from '../blocks/authentication/login-centered/login-centered'
 import { OtpInput } from '../blocks/authentication/otp-input/otp-input'
 import { PlanComparison } from '../blocks/ecommerce/plan-comparison/plan-comparison'
-import { ComparisonTable } from '../blocks/marketing/comparison-table/comparison-table'
-import { ContactSection } from '../blocks/marketing/contact-section/contact-section'
-import { CtaSection } from '../blocks/marketing/cta-section/cta-section'
-import { FaqSection } from '../blocks/marketing/faq-section/faq-section'
+import { ComparisonTableBlock } from '../blocks/marketing/comparison-table/comparison-table'
+import { ContactSectionBlock } from '../blocks/marketing/contact-section/contact-section'
+import { CtaSectionBlock } from '../blocks/marketing/cta-section/cta-section'
+import { FaqSectionBlock } from '../blocks/marketing/faq-section/faq-section'
 import { LogoMarquee } from '../blocks/marketing/logo-marquee/logo-marquee'
-import { SiteFooter } from '../blocks/marketing/site-footer/site-footer'
-import { StatsBand } from '../blocks/marketing/stats-band/stats-band'
+import { SiteFooterBlock } from '../blocks/marketing/site-footer/site-footer'
+import { StatsBandBlock } from '../blocks/marketing/stats-band/stats-band'
 import { EmptyStates } from '../blocks/onboarding/empty-states/empty-states'
+import { v2Avatar } from '../utilities/arc/v2-avatars'
+import { art } from '../utilities/art'
+import { Center, Column, Muted, Photo, Row, Surface, Title } from './stage'
+import s from './stage.module.css'
+import d from './demo-data.module.css'
 
-const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
-const points = months.map((m, i) => ({ key: m, label: m, value: 20 + i * 9 + (i % 2) * 6 }))
-const multi = months.map((m, i) => ({ key: m, label: m, values: { web: 20 + i * 6, app: 10 + i * 4 } }))
-const series = [{ key: 'web', label: 'Web' }, { key: 'app', label: 'App' }]
-const parts = [{ key: 'a', label: 'Direct', value: 45 }, { key: 'b', label: 'Partner', value: 35 }, { key: 'c', label: 'Other', value: 20 }]
 const NOW = Date.UTC(2026, 2, 4, 12)
-const block = (color: string, label: string) => <div style={{ background: color, height: '10rem', display: 'grid', placeItems: 'center' }}>{label}</div>
+const HOUR = 3_600_000
+const later = (ms = 900) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+const face = (name: string, size: 'sm' | 'md' = 'sm') => <Avatar name={name} src={v2Avatar(name)} size={size} />
+
+function CounterDemo() {
+  const [v, set] = useState(12840)
+  return (
+    <Center>
+      <AnimatedCounter value={v} label="Total responses" animateOnView />
+      <Row>
+        <Button size="sm" onClick={() => set(v + 240)}><Plus size={14} /> 240 responses</Button>
+      </Row>
+    </Center>
+  )
+}
+
+function AvatarDemo() {
+  return (
+    <div className={d.avatarRow}>
+      {([['Emma', 'sm', 'online'], ['Marcus', 'md', 'offline'], ['Ava', 'lg', undefined]] as const).map(([name, size, status]) => (
+        <div key={name} className={d.avatarItem}>
+          <div className={d.avatarSlot}><Avatar name={name} src={v2Avatar(name, 96)} size={size} status={status} /></div>
+          <span>{name}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const crew = ['Emma Collins', 'Marcus Johnson', 'Ava Mitchell', 'Sofia Ramirez', 'Daniel Kim', 'Jasmine Brooks', 'Nathan Cole', 'Diane Foster'].map((name) => ({ name, src: v2Avatar(name) }))
+function AvatarGroupDemo() {
+  const [n, setN] = useState(5)
+  return (
+    <Center>
+      <AvatarGroup members={crew.slice(0, n)} size="md" />
+      <Row>
+        <Button size="sm" variant="secondary" className={d.square} aria-label="Remove one" disabled={n <= 1} onClick={() => setN(n - 1)}><UserMinus size={14} /></Button>
+        <Button size="sm" variant="secondary" className={d.square} aria-label="Add one" disabled={n >= crew.length} onClick={() => setN(n + 1)}><UserPlus size={14} /></Button>
+      </Row>
+    </Center>
+  )
+}
+
+function BadgeDemo() {
+  const [variant, setVariant] = useState('soft')
+  const [tags, setTags] = useState(['Design'])
+  const v = variant as 'soft' | 'outline'
+  return (
+    <Surface width="lg" className={d.badgeCard}>
+      <SegmentedControl label="Badge style" fullWidth value={variant} onValueChange={setVariant} options={[{ value: 'soft', label: 'Soft' }, { value: 'outline', label: 'Outline' }]} />
+      <Row className={d.cRow}>
+        <Badge variant={v} icon={<SquarePen size={12} />}>Draft</Badge>
+        <Badge variant={v} tone="info" icon={<Clock size={12} />}>In review</Badge>
+        <Badge variant={v} tone="success" icon={<Check size={12} />}>Done</Badge>
+        <Badge variant={v} tone="warning" icon={<TriangleAlert size={12} />}>Pending</Badge>
+        <Badge variant={v} tone="danger" icon={<X size={12} />}>Failed</Badge>
+      </Row>
+      <Row className={d.cRow}>
+        <Badge variant={v} size="sm">Private</Badge>
+        <Badge variant={v} size="sm" tone="info">New</Badge>
+        <Badge variant={v} size="sm" tone="success">Active</Badge>
+        <Badge variant={v} size="sm" tone="warning">Paused</Badge>
+        <Badge variant={v} size="sm" tone="danger">Expired</Badge>
+      </Row>
+      <Row className={`${d.cRow} ${d.divider}`}>
+        <Badge variant={v} tone="info">12</Badge>
+        <Badge variant={v} color="violet">Pro</Badge>
+        <Badge variant={v} icon={<img className={d.mini} src={v2Avatar('Emma Collins')} alt="" />}>Emma</Badge>
+        {tags.map((t) => <Badge key={t} variant={v} tone="info" removeLabel={`Remove ${t}`} onRemove={() => setTags(tags.filter((x) => x !== t))}>{t}</Badge>)}
+        {tags.length < 1 && <Button size="sm" variant="ghost" onClick={() => setTags(['Design'])}>Restore tags</Button>}
+      </Row>
+    </Surface>
+  )
+}
+
+function CardDemo() {
+  const [saved, setSaved] = useState(false)
+  return (
+    <Column width="md" style={{ maxWidth: '21.25rem' }}>
+      <Card
+        title="Lobby lounge"
+        description="Cobalt velvet, chrome and walnut."
+        media={<div className={d.media}><Photo src={art.chair} alt="Blue velvet lounge chair" /></div>}
+        avatar={face('Sofia Ramirez')}
+        meta="Sofia Ramirez"
+        details={<p>Cobalt velvet over a walnut frame, with a chrome side table. Sample content for the quick look.</p>}
+        status={saved ? 'Saved just now' : '2 hours ago'}
+        action={<Button size="sm" aria-pressed={saved} onClick={() => setSaved(!saved)}><Bookmark size={14} /> {saved ? 'Saved' : 'Save'}</Button>}
+      />
+    </Column>
+  )
+}
+
+const trips = [
+  { id: 'LIS', city: 'Lisbon', country: 'Portugal', dates: '14–17 Oct', flight: '3h 35m direct from Berlin', weather: '22° and mostly sunny', price: 'From €780 per person' },
+  { id: 'NAP', city: 'Naples', country: 'Italy', dates: '2 to 6 Nov', flight: '2h 05m direct from Berlin', weather: '19° with sea breeze', price: 'From €640 per person' },
+  { id: 'INN', city: 'Innsbruck', country: 'Austria', dates: '9 to 12 Dec', flight: '1h 20m direct from Berlin', weather: '2° and snow', price: 'From €520 per person' },
+]
+function CardStackDemo() {
+  return (
+    <Column>
+      <CardStack
+        label="Trips"
+        items={trips}
+        getKey={(t) => t.id}
+        getLabel={(t) => t.city}
+        labels={{ left: 'Skip', right: 'Shortlist' }}
+        renderCard={(t) => (
+          <div className={d.deck}>
+            <Row between><Badge tone="info">{t.id}</Badge><Muted>{t.dates}</Muted></Row>
+            <div className={d.deckTitle}><Title detail={t.country}>{t.city}</Title></div>
+            <ul className={d.facts}>
+              <li className={d.fact}><Plane size={14} aria-hidden="true" />{t.flight}</li>
+              <li className={d.fact}><Sun size={14} aria-hidden="true" />{t.weather}</li>
+              <li className={d.fact}><Wallet size={14} aria-hidden="true" />{t.price}</li>
+            </ul>
+          </div>
+        )}
+      />
+    </Column>
+  )
+}
+
+const products = [['Writing desk', '$920', 'Solid ash', art.desk], ['Opal table lamp', '$640', 'Dimmable glass', art.lamp], ['Wool throw', '$180', 'Saffron weave', art.throw], ['Stoneware vase', '$240', 'Cobalt glaze', art.vase], ['Velvet lounge chair', '$1,480', 'Cobalt fabric', art.chair]] as const
+function CarouselDemo() {
+  return (
+    <Column width="xl" style={{ maxWidth: '40.75rem' }}>
+      <Carousel label="Featured products" slideSize="min(38cqw, 16rem)" defaultIndex={1} interval={3600}>
+        {products.map(([name, price, note, src]) => (
+          <figure key={name} className={d.slide}>
+            <div className={d.slideArt}><Photo src={src} alt={name} /></div>
+            <figcaption className={d.caption}>
+              <div className={d.slideHead}><strong>{name}</strong><span>{price}</span></div>
+              <span className={d.slideNote}>{note}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </Carousel>
+    </Column>
+  )
+}
+
+const chatStart: ChatMessage[] = [
+  { id: '1', authorId: 'chloe', text: 'All 48,210 rows came through. Thank you both!', createdAt: NOW - HOUR },
+  { id: '2', authorId: 'chloe', createdAt: NOW - HOUR + 30_000, attachments: [{ id: 'a', name: 'sunrise.png', kind: 'image', url: art.mountains, width: 320, height: 320, alt: 'Sunrise over mountains' }] },
+  { id: '3', authorId: 'chloe', text: 'Sunrise at the offsite', createdAt: NOW - HOUR + 60_000, reactions: [{ emoji: '❤️', count: 1 }] },
+  { id: '4', authorId: 'me', text: 'Glad it worked. Enjoy the view!', createdAt: NOW - 60_000, status: 'read' },
+]
+function ChatDemo() {
+  const [messages, setMessages] = useState(chatStart)
+  const [typing, setTyping] = useState<string[]>([])
+  return (
+    <Column width="xl" style={{ maxWidth: '35rem' }}>
+      <div className={d.chat}>
+        <div className={d.chatHead}>
+          <AvatarGroup size="sm" members={[{ name: 'Chloe Nguyen', src: v2Avatar('Chloe Nguyen') }, { name: 'Daniel Kim', src: v2Avatar('Daniel Kim') }]} />
+          <Title detail="Chloe Nguyen, Daniel Kim">CSV export limit</Title>
+          <WifiOff size={16} aria-label="Offline, replies are simulated" role="img" />
+        </div>
+        <div className={d.chatBody}>
+          <ChatThread
+            currentUserId="me"
+            participants={[{ id: 'me', name: 'You', avatar: v2Avatar('Emma Collins') }, { id: 'chloe', name: 'Chloe', avatar: v2Avatar('Chloe Nguyen') }]}
+            messages={messages}
+            typing={typing}
+            readBy={{ chloe: '4' }}
+            placeholder="Reply to Chloe"
+          onReact={(id, emoji) => setMessages((all) => all.map((m) => {
+            if (m.id !== id) return m
+            const rs = m.reactions ?? []
+            const hit = rs.find((r) => r.emoji === emoji)
+            return { ...m, reactions: hit ? rs.map((r) => (r === hit ? { ...r, mine: !r.mine, count: r.count + (r.mine ? -1 : 1) } : r)).filter((r) => r.count > 0) : [...rs, { emoji, count: 1, mine: true }] }
+          }))}
+          onSend={(draft) => {
+            setMessages((all) => [...all, { id: `me-${all.length}`, authorId: 'me', text: draft.text, createdAt: NOW + all.length * 1000, status: 'sent' }])
+            setTyping(['chloe'])
+            void later(1800).then(() => {
+              setTyping([])
+              setMessages((all) => [...all, { id: `c-${all.length}`, authorId: 'chloe', text: 'Got it. This reply is simulated.', createdAt: NOW + all.length * 1000 }])
+            })
+          }}
+        />
+        </div>
+      </div>
+    </Column>
+  )
+}
+
+const snippet = `<Button variant="secondary">
+  Review changes
+</Button>`
+
+const filterFields = [
+  { id: 'status', label: 'Status', options: ['Open', 'In review', 'Done'] },
+  { id: 'owner', label: 'Owner', options: ['Emma Collins', 'Ava Mitchell', 'Daniel Kim'] },
+  { id: 'label', label: 'Label', options: ['Bug', 'Design', 'Docs'] },
+]
+const startFilters: FilterChip[] = [{ id: 'status', label: 'Status', value: 'In review' }, { id: 'owner', label: 'Owner', value: 'Emma Collins' }]
+function FilterDemo() {
+  const [filters, set] = useState(startFilters)
+  return (
+    <Column width="xl" style={{ maxWidth: '35rem' }}>
+      <FilterToolbar filters={filters} onRemove={(id) => set((f) => f.filter((x) => x.id !== id))} onClearAll={() => set([])} addFilter={{ fields: filterFields, onAdd: (chip) => set((f) => [...f.filter((x) => x.id !== chip.id), chip]) }} />
+    </Column>
+  )
+}
+
+function CompareDemo() {
+  const [orientation, setOrientation] = useState<'horizontal' | 'vertical'>('horizontal')
+  const [position, setPosition] = useState(50)
+  return (
+    <Center>
+      <Column width="xl" style={{ maxWidth: '33.75rem' }}><ImageCompare orientation={orientation} position={position} onPositionChange={setPosition} before={<Photo src={art.stone} alt="Coast before colour grading" />} after={<Photo src={art.coast} alt="Coast after colour grading" />} /></Column>
+      <Row>
+        <SegmentedControl label="Orientation" value={orientation} onValueChange={(v) => setOrientation(v as 'vertical')} options={[{ value: 'horizontal', label: 'Horizontal' }, { value: 'vertical', label: 'Vertical' }]} />
+        <Button size="sm" variant="secondary" aria-label="Reset divider" onClick={() => setPosition(50)}><RotateCcw size={14} /></Button>
+      </Row>
+    </Center>
+  )
+}
+
+const order = {
+  id: 'ord_8Kd2Q7', object: 'order', status: 'fulfilled', livemode: false, created: 1757851200, currency: 'usd', amount_total: 48600,
+  customer: { id: 'cus_19', name: 'Priya Shah', email: 'priya@example.com', country: 'GB', tier: 'standard' },
+  items: [{ sku: 'lamp-01', quantity: 1 }, { sku: 'throw-04', quantity: 2 }, { sku: 'vase-02', quantity: 1 }],
+  shipping: { carrier: 'DHL', service: 'express', tracking: 'JD0146', eta: '2026-09-12' },
+  discount: null,
+  tax: 3600,
+  refunded: false,
+}
+
+function JsonDemo() {
+  return (
+    <Column width="xl" style={{ maxWidth: '40.75rem' }}>
+      <div className={d.apiHead}>
+        <Row><Badge tone="info">GET</Badge><span className={d.mono}>/orders/ord_8Kd2Q7</span></Row>
+        <Row><Badge tone="success">200 OK</Badge><span className={d.mono}>84 ms</span></Row>
+      </div>
+      <JsonViewer rootName="order" data={order} defaultExpandDepth={1} maxHeight={360} />
+      <Muted>Search for <code className={d.mono}>refund</code></Muted>
+    </Column>
+  )
+}
+
+function KbdDemo() {
+  const [platform, setPlatform] = useState<'mac' | 'pc'>('pc')
+  const [last, setLast] = useState('Simulated draft actions')
+  return (
+    <Column width="lg" style={{ maxWidth: '27.5rem' }}>
+      <Row between><Muted>Shortcuts</Muted><SegmentedControl label="Platform" value={platform} onValueChange={(v) => setPlatform(v as 'mac')} options={[{ value: 'mac', label: 'macOS' }, { value: 'pc', label: 'Windows' }]} /></Row>
+      <Surface width="lg" style={{ padding: 'var(--space-2) 0', gap: 0 }}>
+        <div className={d.shortcut}><strong>Quarterly update</strong><span><Badge size="sm">Draft</Badge></span></div>
+        <ul className={d.shortcutList}>
+          {([['Save draft', 'mod+s', <Save key="i" size={16} />], ['Duplicate', 'mod+d', <Copy key="i" size={16} />], ['Send to team', 'mod+enter', <Send key="i" size={16} />], ['Discard changes', 'mod+backspace', <Trash2 key="i" size={16} />]] as const).map(([label, keys, icon]) => (
+            <li key={label} className={`${d.shortcut} ${label === 'Discard changes' ? d.danger : ''}`}>{icon}<span>{label}</span><span><Kbd keys={keys} platform={platform} listen onTrigger={(e) => { e.preventDefault(); setLast(`${label}, simulated`) }} /></span></li>
+          ))}
+        </ul>
+      </Surface>
+      <p className={s.muted} style={{ textAlign: 'center' }}>{last}</p>
+    </Column>
+  )
+}
+
+function MetricDemo() {
+  const data = { '7': [2486, '+18.4%'], '30': [9120, '+6.2%'], '90': [24310, '+31.7%'] } as const
+  const [range, setRange] = useState<keyof typeof data>('7')
+  return (
+    <Center width="md">
+      <Column width="md" style={{ maxWidth: '18.625rem' }}><MetricCard label="Weekly active users" value={data[range][0]} change={data[range][1]} context={`Compared with the last ${range} days`} /></Column>
+      <SegmentedControl label="Period" value={range} onValueChange={(v) => setRange(v as keyof typeof data)} options={[{ value: '7', label: '7D' }, { value: '30', label: '30D' }, { value: '90', label: '90D' }]} />
+    </Center>
+  )
+}
+
+function ReorderDemo() {
+  const [items, set] = useState<ReorderableItem[]>([
+    { id: '1', title: 'Clarify onboarding', detail: 'Product brief' },
+    { id: '2', title: 'Review empty states', detail: 'Design system' },
+    { id: '3', title: 'Ship the update', detail: 'Release checklist' },
+  ])
+  return <Column width="lg" style={{ maxWidth: '28.75rem' }}><ReorderableList items={items} onReorder={set} /></Column>
+}
+
+type Project = { name: string; owner: string; status: string; due: string; order: number; score: number } & Record<string, unknown>
+const tableRows: Project[] = [
+  { name: 'Docs refresh', owner: 'Marcus Johnson', status: 'Done', due: 'Sep 18', order: 1, score: 97 },
+  { name: 'Aurora redesign', owner: 'Emma Collins', status: 'In review', due: 'Oct 2', order: 3, score: 92 },
+  { name: 'Billing migration', owner: 'Noah Williams', status: 'On track', due: 'Oct 14', order: 4, score: 86 },
+  { name: 'Mobile setup', owner: 'Daniel Kim', status: 'On track', due: 'Nov 6', order: 5, score: 78 },
+  { name: 'Cinder analytics', owner: 'Jasmine Brooks', status: 'At risk', due: 'Sep 28', order: 2, score: 64 },
+]
+const tone: Record<string, 'neutral' | 'info' | 'success' | 'warning'> = { Done: 'neutral', 'In review': 'info', 'On track': 'success', 'At risk': 'warning' }
+
+function StatusDemo() {
+  const [status, setStatus] = useState('online')
+  return (
+    <Surface style={{ maxWidth: '22.375rem' }}>
+      <Row><Avatar name="Chloe Nguyen" src={v2Avatar('Chloe Nguyen')} status={status === 'online' ? 'online' : status === 'offline' ? 'offline' : undefined} /><div><Title>Chloe Nguyen</Title><StatusDot status={status} showLabel announce /></div></Row>
+      <SegmentedControl label="Status" fullWidth value={status} onValueChange={setStatus} options={['online', 'away', 'busy', 'offline'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
+    </Surface>
+  )
+}
+
+const event = (id: string, actor: string, title: string, hours: number, meta: string): TimelineEvent => ({ id, actor, title, meta, at: NOW - hours * HOUR, avatar: v2Avatar(actor), detail: `${title} in this sample project.` })
+const updates = [['Ava Mitchell', 'approved the new copy'], ['Daniel Kim', 'deployed to staging'], ['Sofia Ramirez', 'shared a prototype']]
+function TimelineDemo() {
+  const [events, setEvents] = useState([
+    event('1', 'Emma Collins', 'merged checkout changes', 0.19, 'Pull request 482'),
+    { id: '2', title: 'Staging deploy passed', meta: 'Build 1,284 · 4m 12s', detail: 'Build 1,284 finished in 4m 12s in this sample project.', at: NOW - HOUR, tone: 'success' as const, icon: <Check size={16} /> },
+    event('3', 'Ava Mitchell', 'commented on Billing settings', 2, 'Design review'),
+    event('4', 'Marcus Johnson', 'requested an Apple Pay review', 5, 'Sprint 38'),
+  ])
+  const add = () => setEvents((all) => {
+    const [actor, title] = updates[all.length % updates.length]
+    return [event(`n${all.length}`, actor, title, 0, 'Just now'), ...all]
+  })
+  return (
+    <Surface width="xl" style={{ maxWidth: '33.75rem' }}>
+      <Row between><Title>Checkout redesign</Title><Button size="sm" onClick={add}><Plus size={14} /> Add update</Button></Row>
+      <Timeline label="Project activity" now={NOW} events={events} maxHeight={250} />
+    </Surface>
+  )
+}
+
+type Cost = { name: string; owner: string; resources: number; cost: number; region?: string }
+type CostRow = { id: string; data: Cost; children?: CostRow[] }
+const node = (id: string, name: string, owner: string, resources: number, cost: number, children?: CostRow[], region?: string): CostRow => ({ id, data: { name, owner, resources, cost, region }, ...(children ? { children } : {}) })
+const budget: CostRow[] = [
+  node('p', 'Platform', 'Nathan', 48, 4450, [
+    node('gw', 'API gateway', 'Daniel', 16, 2150, [node('prod', 'api-prod', 'Daniel', 12, 1840, undefined, 'us-east-1'), node('stg', 'api-staging', 'Daniel', 4, 310, undefined, 'us-east-1')]),
+    node('auth', 'Auth service', 'Olivia', 8, 1180, [node('auth-api', 'auth-api', 'Olivia', 5, 720), node('auth-sessions', 'auth-sessions', 'Olivia', 3, 460)]),
+    node('ci', 'Build runners', 'Marcus', 24, 1120),
+  ]),
+  node('d', 'Data', 'Chloe', 21, 4150, [node('wh', 'Warehouse', 'Chloe', 9, 2900), node('etl', 'Pipelines', 'Chloe', 12, 1250)]),
+  node('g', 'Growth', 'Ava', 7, 600, [node('camp', 'Campaigns', 'Ava', 4, 380), node('exp', 'Experiments', 'Ava', 3, 220)]),
+  node('l', 'Legacy services', 'Nathan', 4, 635, [node('mail', 'Mail relay', 'Nathan', 3, 410), node('cron', 'Cron host', 'Nathan', 1, 225)]),
+]
+const leafCost = (rows: CostRow[]): Record<string, number> => Object.fromEntries(rows.flatMap((r) => (r.children ? Object.entries(leafCost(r.children)) : [[r.id, r.data.cost]])))
+const leaves = leafCost(budget)
+const defaultOpen = ['p', 'gw']
+
+function TreeTableDemo() {
+  const [expanded, setExpanded] = useState(defaultOpen)
+  const [selected, setSelected] = useState<string[]>([])
+  const total = selected.reduce((sum, id) => sum + (leaves[id] ?? 0), 0)
+  return (
+    <Column width="xl" style={{ maxWidth: '40.75rem' }}>
+      <TreeTable<Cost>
+        label="Infrastructure spend"
+        selectable
+        expanded={expanded}
+        onExpandedChange={setExpanded}
+        selected={selected}
+        onSelectedChange={setSelected}
+        rows={budget}
+        rowLabel={(x) => x.name}
+        columns={[
+          { id: 'name', header: 'Name', width: 'minmax(0, 2fr)', cell: (x) => <span className={d.nameCell}>{x.name}{x.region && <span className={s.muted}>{x.region}</span>}</span>, sortValue: (x) => x.name },
+          { id: 'owner', header: 'Owner', hideBelow: 420, cell: (x) => <Row>{face(x.owner)}{x.owner}</Row>, sortValue: (x) => x.owner },
+          { id: 'resources', header: 'Resources', align: 'end', cell: (x) => x.resources, sortValue: (x) => x.resources, hideBelow: 520 },
+          { id: 'cost', header: 'Monthly', align: 'end', cell: (x) => `$${x.cost.toLocaleString('en-US')}`, sortValue: (x) => x.cost },
+        ]}
+      />
+      <div className={d.treeFoot}>
+        <Muted>{selected.length ? `${selected.length} selected, $${total.toLocaleString('en-US')} a month` : 'Select rows to total spend'}</Muted>
+        <Row>
+          <Button size="sm" variant="ghost" disabled={!selected.length} onClick={() => setSelected([])}><X size={14} /> Clear</Button>
+          <Button size="sm" variant="ghost" onClick={() => { setSelected([]); setExpanded(defaultOpen) }}><RotateCcw size={14} /> Reset</Button>
+        </Row>
+      </div>
+    </Column>
+  )
+}
+
+const files = [
+  { id: 'src', label: 'src', children: [
+    { id: 'components', label: 'components', children: [{ id: 'btn', label: 'button.tsx', icon: <FileText size={14} /> }, { id: 'css', label: 'button.module.css', icon: <FileText size={14} /> }] },
+    { id: 'page', label: 'page.tsx', icon: <FileText size={14} /> },
+  ] },
+  { id: 'readme', label: 'README.md', icon: <FileText size={14} /> },
+]
+
+const titles = ['Make progress visible', 'Small motions, clear causes', 'Built to be reused']
+function TitleDemo() {
+  const [variant, setVariant] = useState('blur')
+  const [run, setRun] = useState(0)
+  return (
+    <Column width="xl" className={d.left} style={{ maxWidth: '40.75rem' }}>
+      <div className={d.display}><InViewTitle key={`${variant}-${run}`} text={titles[run % titles.length]} variant={variant as InViewTitleVariant} /></div>
+      <Row>
+        <SegmentedControl label="Reveal style" value={variant} onValueChange={setVariant} options={[['blur', 'Blur'], ['word', 'Words'], ['line', 'Lines'], ['tracking', 'Tracking'], ['wipe', 'Wipe']].map(([value, label]) => ({ value, label }))} />
+        <Button size="sm" variant="secondary" onClick={() => setRun(run + 1)}><RefreshCw size={14} /> Replay</Button>
+      </Row>
+    </Column>
+  )
+}
+
+const statuses = ['Publish', 'Publishing', 'Published', 'Unpublish']
+function MorphTextDemo() {
+  const [i, set] = useState(0)
+  return (
+    <Center>
+      <div className={d.display}><TextMorph>{statuses[i]}</TextMorph></div>
+      <Button size="sm" onClick={() => set((i + 1) % statuses.length)}>Next status <ArrowRight size={14} /></Button>
+    </Center>
+  )
+}
+
+function RevealDemo() {
+  const lines = ['A little light before dawn', 'One system, every screen', 'Motion that explains']
+  const [run, set] = useState(0)
+  return (
+    <Center>
+      <div className={d.display}><TextReveal key={run} text={lines[run % lines.length]} /></div>
+      <Button size="sm" onClick={() => set(run + 1)}><RefreshCw size={14} /> Replay</Button>
+    </Center>
+  )
+}
+
+function ShimmerDemo() {
+  const [active, set] = useState(true)
+  return (
+    <Center>
+      <div style={{ fontSize: 'var(--text-lg)' }}><TextShimmer active={active}>{active ? 'Generating summary' : 'Summary ready'}</TextShimmer></div>
+      <Button className={d.wideBtn} onClick={() => set(!active)}>{active ? 'Finish' : 'Start again'}</Button>
+    </Center>
+  )
+}
+
+function WaveDemo() {
+  const [variant, setVariant] = useState('wave')
+  return (
+    <Center>
+      <WaveText key={variant} as="p" className={s.big} text="Ride the wave" variant={variant as WaveTextVariant} />
+      <div className={d.waveCtl}><SegmentedControl label="Wave style" fullWidth value={variant} onValueChange={setVariant} options={['wave', 'bounce', 'scatter'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} /></div>
+    </Center>
+  )
+}
+
+const revenue = { today: 4210, week: 31904, month: 128460, year: 1462900 }
+function SlotDemo() {
+  const [range, setRange] = useState<keyof typeof revenue>('week')
+  return (
+    <Surface style={{ maxWidth: '26rem' }}>
+      <Row between><Row><TrendingUp size={16} className={d.accentIcon} aria-hidden="true" /><Muted>Revenue</Muted></Row><Badge tone="success">+12.4%</Badge></Row>
+      <div className={s.big} style={{ textAlign: 'start', fontSize: 'var(--text-4xl)' }}><SlotText value={revenue[range]} format={(n) => `$${Math.round(n).toLocaleString('en-US')}`} announce /></div>
+      <SegmentedControl label="Period" fullWidth value={range} onValueChange={(v) => setRange(v as 'week')} options={[{ value: 'today', label: 'Today' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} />
+    </Surface>
+  )
+}
+
+const commands = [
+  { id: 'new', label: 'New project', group: 'Actions', icon: <Plus size={16} />, shortcut: 'N' },
+  { id: 'invite', label: 'Invite teammate', group: 'Actions', icon: <User size={16} />, shortcut: 'I' },
+  { id: 'due', label: 'Set due date', group: 'Actions', icon: <CalendarDays size={16} />, shortcut: 'D' },
+  { id: 'docs', label: 'Open docs', group: 'Go to', icon: <FileText size={16} />, description: 'Guides and props' },
+  { id: 'files', label: 'Project files', group: 'Go to', icon: <Folder size={16} /> },
+]
+function PaletteDemo() {
+  const [open, setOpen] = useState(false)
+  const [last, setLast] = useState('')
+  return (
+    <Center>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.div key={String(open)} {...enter} style={{ width: '100%', display: 'grid', justifyItems: 'center' }}>
+          {open
+            ? <Column width="lg"><CommandPalette items={commands} autoFocus onClose={() => setOpen(false)} onSelect={(c) => { setLast(c.label); setOpen(false) }} /></Column>
+            : <Button variant="secondary" onClick={() => setOpen(true)}>Open command palette</Button>}
+        </motion.div>
+      </AnimatePresence>
+      {last && !open && <Muted>Ran {last}, simulated</Muted>}
+    </Center>
+  )
+}
+
+function OtpDemo() {
+  const [code, setCode] = useState('')
+  return (
+    <Center>
+      <OtpInput label="Verification code" value={code} onChange={setCode} description="Any six digits work in this demo." />
+      <Muted>{code.length === 6 ? 'Code complete' : `${6 - code.length} digits to go`}</Muted>
+    </Center>
+  )
+}
+
+const note = (id: string, name: string, title: string, description: string, time: string, read = false) => ({ id, title, description, time, read, actor: { name, photo: v2Avatar(name) } })
 
 export const dataDemos: Record<string, ComponentType> = {
-  'animated-counter': function Demo() {
-    const [v, set] = useState(1250)
-    return (<><AnimatedCounter value={v} label="Orders" /> <Button size="sm" variant="secondary" onClick={() => set(v + 137)}>Add orders</Button></>)
-  },
-  avatar: () => <Avatar name="Ana Ruiz" status="online" />,
-  'avatar-group': () => <AvatarGroup members={[{ name: 'Ana Ruiz' }, { name: 'Marc Bell' }, { name: 'Ines Okafor' }]} />,
-  badge: () => <Badge tone="success" dot>Active</Badge>,
-  card: () => <Card title="Project Atlas">Design system rollout.</Card>,
-  'card-stack': () => <CardStack items={['Draft one', 'Draft two', 'Draft three']} getKey={(x) => x} getLabel={(x) => x} renderCard={(x) => <Card title={x}>Review this draft.</Card>} />,
-  carousel: () => <Carousel label="Highlights">{[block('var(--accent-subtle)', 'One'), block('var(--surface-muted)', 'Two'), block('var(--accent-subtle)', 'Three')]}</Carousel>,
-  'chat-thread': () => <ChatThread currentUserId="me" participants={[{ id: 'me', name: 'You' }, { id: 'ana', name: 'Ana' }]} defaultMessages={[{ id: '1', authorId: 'ana', text: 'Shipping today?', createdAt: NOW }]} />,
-  'code-block': () => <CodeBlock code={'const theme = { accent: "blue" }'} language="ts" />,
-  'filter-toolbar': function Demo() {
-    const [filters, set] = useState([{ id: 'status', label: 'Status', value: 'Open' }, { id: 'owner', label: 'Owner', value: 'Ana' }])
-    return <FilterToolbar filters={filters} onRemove={(id) => set((f) => f.filter((x) => x.id !== id))} />
-  },
-  'image-compare': () => <ImageCompare before={block('var(--surface-muted)', 'Before')} after={block('var(--accent-subtle)', 'After')} />,
-  'json-viewer': () => <JsonViewer data={{ name: 'ui-system', tokens: { radius: 14 }, themes: ['light', 'dark'] }} />,
-  kbd: () => <Kbd>K</Kbd>,
-  'metric-card': () => <MetricCard label="Revenue" value={48200} context="Up 12% on last month" />,
-  'plan-matrix': () => <PlanMatrix plans={[{ id: 'free', name: 'Free' }, { id: 'team', name: 'Team', featured: true }]} groups={[{ id: 'core', label: 'Core', defaultOpen: true, rows: [{ label: 'Projects', values: { free: '3', team: 'Unlimited' } }, { label: 'SSO', values: { free: false, team: true } }] }]} />,
-  'reorderable-list': function Demo() {
-    const [items, set] = useState([{ id: '1', title: 'Design' }, { id: '2', title: 'Build' }, { id: '3', title: 'Ship' }])
-    return <ReorderableList items={items} onReorder={set} />
-  },
-  'sortable-data-table': () => <SortableDataTable caption="Members" rowKey={(r: { name: string; seats: number }) => r.name} rows={[{ name: 'Ana', seats: 3 }, { name: 'Marc', seats: 1 }]} columns={[{ key: 'name', label: 'Name', sortable: true }, { key: 'seats', label: 'Seats', sortable: true }]} />,
-  'status-dot': () => <StatusDot status="online" showLabel />,
-  timeline: () => <Timeline label="Activity" now={NOW} events={[{ id: '1', title: 'merged tokens', actor: 'Ana', at: NOW - 3_600_000 }, { id: '2', title: 'opened a review', actor: 'Marc', at: NOW - 7_200_000 }]} />,
-  'tree-table': () => <TreeTable label="Budget" rows={[{ id: 'a', data: { name: 'Product', cost: 40 }, children: [{ id: 'b', data: { name: 'Design', cost: 15 } }] }]} columns={[{ id: 'name', header: 'Team', cell: (d: { name: string; cost: number }) => d.name }, { id: 'cost', header: 'Cost', cell: (d) => d.cost }]} />,
-  'tree-view': () => <TreeView nodes={[{ id: 'src', label: 'src', children: [{ id: 'app', label: 'app.tsx' }] }, { id: 'readme', label: 'readme.md' }]} />,
-  'activity-heatmap': () => <ActivityHeatmap label="Commits" period="last 12 weeks" days={Array.from({ length: 84 }, (_, i) => ({ date: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), count: (i * 7) % 11 }))} />,
-  'bar-chart': () => <BarChart label="Signups" period="This half" data={points} />,
-  'brush-chart': () => <BrushChart label="Traffic" data={Array.from({ length: 60 }, (_, i) => ({ date: Date.UTC(2026, 0, 1 + i), value: 100 + ((i * 13) % 47) }))} />,
-  'donut-chart': () => <DonutChart label="Revenue mix" data={parts} />,
-  gauge: () => <Gauge value={72} label="Uptime score" />,
-  'line-chart': () => <LineChart label="Sessions" data={multi} series={series} />,
-  ridgeline: () => <Ridgeline label="Response times" series={[{ id: 'a', label: 'EU', values: [20, 30, 34, 36, 40, 52, 60] }, { id: 'b', label: 'US', values: [30, 42, 48, 50, 55, 70, 90] }]} />,
-  'slope-chart': () => <SlopeChart label="Rank change" startLabel="Before" endLabel="After" data={[{ key: 'a', label: 'Search', start: 40, end: 62 }, { key: 'b', label: 'Email', start: 55, end: 48 }]} />,
-  sparkline: () => <Sparkline data={[3, 5, 4, 8, 7, 11]} label="Weekly trend" />,
-  streamgraph: () => <Streamgraph label="Channels" data={multi} series={series} />,
-  treemap: () => <Treemap label="Storage" data={{ id: 'root', label: 'All', children: [{ id: 'a', label: 'Video', value: 60 }, { id: 'b', label: 'Images', value: 30 }, { id: 'c', label: 'Docs', value: 10 }] }} />,
-  'waffle-chart': () => <WaffleChart label="Share" data={parts} />,
-  'in-view-title': () => <InViewTitle text="Built to be reused" />,
-  'text-morph': function Demo() {
-    const [on, set] = useState(false)
-    return (<><TextMorph>{on ? 'Published' : 'Draft'}</TextMorph> <Button size="sm" variant="secondary" onClick={() => set(!on)}>Change</Button></>)
-  },
-  'text-reveal': () => <TextReveal text="One system, every screen" />,
-  'text-shimmer': () => <TextShimmer>Generating response</TextShimmer>,
-  'wave-text': () => <WaveText text="Hello there" />,
-  'slot-text': function Demo() {
-    const [v, set] = useState(128)
-    return (<><SlotText value={v} /> <Button size="sm" variant="secondary" onClick={() => set(v + 111)}>Spin</Button></>)
-  },
-  'command-palette': () => <CommandPalette items={[{ id: 'new', label: 'New project', group: 'Actions' }, { id: 'docs', label: 'Open docs', group: 'Go to' }]} />,
+  'animated-counter': CounterDemo,
+  avatar: AvatarDemo,
+  'avatar-group': AvatarGroupDemo,
+  badge: BadgeDemo,
+  card: CardDemo,
+  'card-stack': CardStackDemo,
+  carousel: CarouselDemo,
+  'chat-thread': ChatDemo,
+  'code-block': () => <Column width="xl" style={{ maxWidth: '35rem' }}><CodeBlock code={snippet} filename="button.tsx" language="tsx" /></Column>,
+  'filter-toolbar': FilterDemo,
+  'image-compare': CompareDemo,
+  'json-viewer': JsonDemo,
+  kbd: KbdDemo,
+  'metric-card': MetricDemo,
+  'plan-matrix': () => (
+    <Surface width="xl" style={{ maxWidth: '40.75rem', padding: 'var(--space-5)' }}>
+      <PlanMatrix
+        defaultPlan="team"
+        plans={[{ id: 'free', name: 'Free', price: '$0' }, { id: 'team', name: 'Team', price: '$12 per seat', featured: true }, { id: 'business', name: 'Business', price: '$24 per seat' }]}
+        groups={[
+          { id: 'planning', label: 'Planning', defaultOpen: true, rows: [
+            { label: 'Projects', values: { free: '3', team: 'Unlimited', business: 'Unlimited' } },
+            { label: 'Board, list, and timeline views', values: { free: true, team: true, business: true } },
+            { label: 'Dependencies', hint: 'Shift dates when a task slips', values: { free: false, team: true, business: true } },
+            { label: 'Workload view', values: { free: false, team: true, business: true } },
+          ] },
+          { id: 'collab', label: 'Collaboration', defaultOpen: true, rows: [
+            { label: 'Guests', values: { free: '2', team: '20', business: 'Unlimited' } },
+            { label: 'Comments and mentions', values: { free: true, team: true, business: true } },
+            { label: 'Approvals', values: { free: false, team: false, business: true } },
+          ] },
+          { id: 'security', label: 'Security and admin', defaultOpen: true, rows: [
+            { label: 'Two-factor sign-in', values: { free: true, team: true, business: true } },
+            { label: 'SAML single sign-on', values: { free: false, team: false, business: true } },
+            { label: 'Audit log', values: { free: false, team: '30 days', business: '1 year' } },
+          ] },
+        ]}
+      />
+    </Surface>
+  ),
+  'reorderable-list': ReorderDemo,
+  'sortable-data-table': () => (
+    <Column width="xl" style={{ maxWidth: '40.75rem' }}>
+      <SortableDataTable<Project>
+        caption="Projects"
+        selectable
+        itemName={{ one: 'project', other: 'projects' }}
+        rowKey={(r) => r.name}
+        rows={tableRows}
+        defaultSort={{ key: 'score', direction: 'desc' }}
+        columns={[
+          { key: 'name', label: 'Project', sortable: true, width: '24%' },
+          { key: 'owner', label: 'Owner', sortable: true, width: '28%', render: (v) => <Row>{face(String(v))}{String(v)}</Row> },
+          { key: 'status', label: 'Status', sortable: true, width: '19%', render: (v) => <Badge tone={tone[String(v)]}>{String(v)}</Badge> },
+          { key: 'order', label: 'Due', sortable: true, numeric: false, width: '14%', render: (_, r) => <span className={d.dueCell}>{r.due}</span> },
+          { key: 'score', label: 'Score', sortable: true, numeric: true, width: '15%' },
+        ]}
+      />
+    </Column>
+  ),
+  'status-dot': StatusDemo,
+  timeline: TimelineDemo,
+  'tree-table': TreeTableDemo,
+  'tree-view': () => <Column width="md" style={{ maxWidth: '24.25rem' }}><TreeView nodes={files} defaultExpandedIds={['src', 'components']} /></Column>,
+  'in-view-title': TitleDemo,
+  'text-morph': MorphTextDemo,
+  'text-reveal': RevealDemo,
+  'text-shimmer': ShimmerDemo,
+  'wave-text': WaveDemo,
+  'slot-text': SlotDemo,
+  'command-palette': PaletteDemo,
   'page-header': () => <PageHeader />,
-  'notification-center': () => <NotificationCenter notifications={[{ id: '1', title: 'Build passed', time: '2m ago' }, { id: '2', title: 'New comment', time: '1h ago', read: true }]} />,
+  'notification-center': () => (
+    <Center>
+      <NotificationCenter notifications={[
+        note('1', 'Emma Collins', 'Emma mentioned you', 'Can you check the pricing copy?', '2m ago'),
+        note('2', 'Daniel Kim', 'Deploy finished', 'atlas-web is live on staging.', '18m ago'),
+        note('3', 'Ava Mitchell', 'Ava requested a review', 'Checkout summary changes.', '1h ago'),
+        note('4', 'Sofia Ramirez', 'Sofia shared a file', 'Brand guidelines.pdf', '3h ago', true),
+      ]} />
+      <Muted>Open the notifications</Muted>
+    </Center>
+  ),
   'signup-form': () => <SignupForm />,
   'login-centered': () => <LoginCentered />,
-  'otp-input': () => <OtpInput label="Verification code" />,
+  'otp-input': OtpDemo,
   'plan-comparison': () => <PlanComparison />,
-  'comparison-table': () => <ComparisonTable />,
-  'contact-section': () => <ContactSection />,
-  'cta-section': () => <CtaSection />,
-  'faq-section': () => <FaqSection />,
+  'comparison-table': () => <ComparisonTableBlock />,
+  'contact-section': () => <ContactSectionBlock />,
+  'cta-section': () => <CtaSectionBlock />,
+  'faq-section': () => <FaqSectionBlock />,
   'logo-marquee': () => <LogoMarquee />,
-  'site-footer': () => <SiteFooter />,
-  'stats-band': () => <StatsBand />,
+  'site-footer': () => <SiteFooterBlock />,
+  'stats-band': () => <StatsBandBlock />,
   'empty-states': () => <EmptyStates />,
 }

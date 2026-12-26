@@ -1,0 +1,469 @@
+.panel {
+  position: relative;
+  width: min(100%, 22.5rem);
+  min-height: 24.5rem;
+  margin-inline: auto;
+  padding: var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-surface) + var(--space-1));
+  background: var(--surface);
+  box-shadow: var(--shadow-resting);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.tile {
+  position: relative;
+  min-height: 6.5rem;
+}
+
+.wide {
+  grid-column: 1 / -1;
+  min-height: 5.25rem;
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-muted);
+  transition: background-color var(--duration-standard) var(--ease-standard);
+}
+
+.surfaceOn {
+  background: var(--accent-soft);
+}
+
+.tileMain {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.stacked {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 6.5rem;
+}
+
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--foreground);
+  transition: background-color var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard);
+}
+
+.badgeOn {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.tileText {
+  display: grid;
+  min-width: 0;
+}
+
+.tileTitle {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.tileSub {
+  position: relative;
+  display: block;
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+}
+
+.status {
+  display: block;
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin-top: calc(var(--touch-target) / -2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.corner {
+  top: var(--space-1);
+  right: var(--space-1);
+  margin-top: 0;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  justify-items: end;
+  padding-right: var(--space-3);
+}
+
+.meters {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+  padding-inline: var(--space-1);
+}
+
+.meter {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.meterHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-base);
+}
+
+.meterLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.meterIcon {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--space-4);
+  color: var(--text-secondary);
+}
+
+.aa {
+  font-size: var(--text-sm);
+}
+
+.meterValue {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.aaScaled {
+  color: var(--foreground);
+  font-weight: var(--weight-medium);
+}
+
+.track {
+  position: relative;
+  height: calc(var(--space-8) + var(--space-1));
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.segments {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(28, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.segments span {
+  border-radius: calc(var(--radius-control) / 4);
+  background: var(--control-track);
+}
+
+.fill span {
+  background: var(--accent);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--scrim);
+}
+
+.detail {
+  position: absolute;
+  inset: var(--space-2);
+  z-index: 3;
+  overflow: hidden auto;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-floating);
+}
+
+.detailBody {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.detailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detailTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin: calc(var(--space-2) * -1);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: var(--space-2);
+}
+
+.mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-base);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+
+.modeOn {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.hint {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.people {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.avatar {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: 50%;
+}
+
+.dial {
+  position: relative;
+  justify-self: center;
+  width: 10.25rem;
+  height: 10.25rem;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 50%;
+}
+
+.dialSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dialTrack {
+  fill: none;
+  stroke: var(--control-track);
+  stroke-width: 8;
+}
+
+.dialArc {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.knobArm {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.knob {
+  position: absolute;
+  top: calc(6% - var(--space-2));
+  left: calc(50% - var(--space-3));
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--control-thumb-shadow);
+}
+
+.dialText {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.dialNumber {
+  font-size: var(--text-4xl);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dialUnit {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.primary,
+.ghost {
+  flex: 1;
+  min-height: var(--touch-target);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.ghost {
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.channels {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.channel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--space-12);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.channelText {
+  display: grid;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  display: flex;
+  width: var(--space-12);
+  height: var(--space-8);
+  padding: calc(var(--space-1) / 2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--control-track);
+  cursor: pointer;
+}
+
+.switch[aria-checked='true'] {
+  background: var(--accent);
+}
+
+.knobSwitch {
+  width: 50%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--control-thumb);
+  box-shadow: var(--control-thumb-shadow);
+}
+
+@media (max-width: 22.5rem) {
+  .panel {
+    padding: var(--space-2);
+  }
+
+  .dial {
+    width: 9.375rem;
+    height: 9.375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface,
+  .badge,
+  .mode {
+    transition: none;
+  }
+}

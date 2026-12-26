@@ -1,5 +1,5 @@
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
-// Changed: avatars are generated locally as SVG data URIs instead of loading remote photos.
+// Changed: avatars are generated locally as glossy orb SVG data URIs instead of loading remote photos.
 /** Stable order for numbered seats and stacks. Keep existing indices when adding artwork. */
 const people = [
   "emma-collins", "marcus-johnson", "jasmine-brooks", "olivia-bennett",
@@ -8,13 +8,11 @@ const people = [
   "tyler-hayes", "andre-williams", "nathan-cole", "diane-foster",
 ];
 
-const initialsAvatar = (name: string, hue: number, size: number) => {
-  const initials = name.split("-").map(word => word[0]?.toUpperCase() ?? "").slice(0, 2).join("");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 96 96"><rect width="96" height="96" fill="hsl(${hue} 45% 82%)"/><text x="48" y="60" text-anchor="middle" font-family="sans-serif" font-size="34" fill="hsl(${hue} 50% 22%)">${initials}</text></svg>`;
+const orbAvatar = (_name: string, hue: number, size: number) => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 96 96"><defs><radialGradient id="o" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="hsl(${hue} 95% 90%)"/><stop offset=".42" stop-color="hsl(${(hue + 24) % 360} 80% 66%)"/><stop offset=".8" stop-color="hsl(${(hue + 56) % 360} 70% 44%)"/><stop offset="1" stop-color="hsl(${(hue + 80) % 360} 60% 30%)"/></radialGradient></defs><rect width="96" height="96" fill="url(#o)"/><ellipse cx="54" cy="70" rx="30" ry="14" fill="hsl(${(hue + 150) % 360} 90% 78%)" opacity=".35"/><ellipse cx="34" cy="26" rx="14" ry="9" fill="#fff" opacity=".55"/></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 };
-
-export const v2Avatars = people.map((id, index) => initialsAvatar(id, (index * 47) % 360, 96));
+export const v2Avatars = people.map((id, index) => orbAvatar(id, (200 + index * 67) % 360, 96));
 
 /** Use a stable person ID, full name or integer seat. Request 192 for display above 48 CSS px. */
 export function v2Avatar(seed: string | number, size: 96 | 192 = 96): string {
@@ -31,5 +29,5 @@ export function v2Avatar(seed: string | number, size: 96 | 192 = 96): string {
       for (const char of id) index = (Math.imul(index, 31) + char.charCodeAt(0)) >>> 0;
     }
   }
-  return initialsAvatar(id, ((index % people.length) * 47) % 360, size);
+  return orbAvatar(id, (200 + (index % people.length) * 67) % 360, size);
 }

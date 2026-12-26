@@ -1,0 +1,32 @@
+.root { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; min-width: 0; padding: var(--space-6) var(--space-2) var(--space-2); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-panel); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-base) / var(--leading-body) var(--font-body); box-shadow: var(--shadow-resting); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-4) 0 var(--space-4); min-width: 0; }
+.title { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--weight-medium) var(--text-base) / var(--leading-body) var(--font-body); }
+.count { flex: none; color: var(--text-muted); font-size: var(--text-base); font-variant-numeric: tabular-nums; }
+.frame { min-width: 0; }
+.board { position: relative; aspect-ratio: 1000 / 620; min-height: 15rem; width: 100%; overflow: hidden; border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-control); background-color: var(--surface-muted); background-image: radial-gradient(circle, var(--border) 1px, transparent 1.4px); background-size: 24px 24px; background-position: 12px 12px; touch-action: none; cursor: crosshair; user-select: none; }
+.board[data-tool="laser"] { cursor: none; }
+.svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cursor { transition: transform var(--duration-instant) var(--ease-standard); pointer-events: none; }
+.hint { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: var(--space-4); text-align: center; color: var(--text-muted); font-size: var(--text-sm); pointer-events: none; }
+
+.toastSlot { position: absolute; top: var(--space-3); left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; z-index: 2; }
+.toast { display: inline-flex; align-items: center; gap: var(--space-2); padding: calc(var(--space-1) + 1px) calc(var(--space-1) + 1px) calc(var(--space-1) + 1px) var(--space-3); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--shadow-raised); font-size: var(--text-sm); pointer-events: auto; cursor: default; }
+.toastCheck { width: var(--icon-sm); height: var(--icon-sm); color: var(--link-accent); }
+.keep { height: var(--space-8); padding: 0 var(--space-3); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-pill); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / 1 var(--font-body); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
+.keep:hover { background: var(--surface-muted); }
+
+.toolbarSlot { position: absolute; left: 0; right: 0; bottom: var(--space-3); display: flex; justify-content: center; padding-inline: var(--space-2); pointer-events: none; z-index: 2; }
+.toolbar { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; padding: var(--space-1); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--shadow-floating); pointer-events: auto; cursor: default; }
+.tool, .swatch { display: inline-grid; place-items: center; flex: none; width: var(--space-10); height: var(--space-10); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.tool:hover:not(:disabled), .swatch:hover { background: var(--surface-muted); }
+.tool[aria-pressed="true"] { background: var(--accent-subtle); color: var(--link-accent); }
+.tool:disabled { opacity: var(--opacity-disabled); cursor: default; }
+.tool svg { width: var(--icon-lg); height: var(--icon-lg); }
+.dot { width: var(--space-6); height: var(--space-6); border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 0 var(--surface), 0 0 0 0 var(--ink); transition: box-shadow var(--duration-fast) var(--ease-standard); }
+.swatch[aria-pressed="true"] .dot { box-shadow: 0 0 0 calc(var(--space-1) / 2) var(--surface), 0 0 0 calc(var(--space-1) / 2 + 2px) var(--ink); }
+.sep { flex: none; width: var(--border-width); height: var(--space-6); margin-inline: var(--space-1); background: var(--border); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@container (max-width: 400px) { .tool, .swatch { width: var(--space-8); height: var(--space-8); } }
+@media (max-width: 420px) { .tool, .swatch { width: var(--space-8); height: var(--space-8); } .dot { width: var(--space-5); height: var(--space-5); } .sep { margin-inline: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor, .keep, .tool, .swatch, .dot { transition: none; } }

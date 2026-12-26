@@ -12,6 +12,7 @@ export function buildCss(t: typeof Tokens, type: string): string {
       'control-on': s.control, 'control-fill': s.control, 'control-on-subtle': t.aliases['control-on-subtle'], 'control-thumb-on': s.thumbOn, 'control-glyph': s.glyph,
     })
 
+  const seriesVars = (colors: string[]) => vars(Object.fromEntries(colors.map((c, i) => [`series-${i + 1}`, c])))
   const durations = Object.fromEntries(Object.entries(t.duration).map(([k, v]) => [k, `${Math.round(v * 1000)}ms`]))
   const curve = (c: readonly number[]) => `cubic-bezier(${c.join(', ')})`
   const zeroed = Object.fromEntries(Object.keys(durations).map((k) => [k, '0ms']))
@@ -79,6 +80,14 @@ ${vars(t.color.dark)}
 ${vars(t.aliases)}
 }
 ${accentBlocks.join('\n')}
+@supports (color: oklch(from red l c h)) {
+  :root, [data-theme="light"], [data-accent] {
+${seriesVars(t.seriesFromAccent.light)}
+  }
+  :root[data-theme="dark"], [data-theme="dark"], [data-theme="dark"] [data-accent] {
+${seriesVars(t.seriesFromAccent.dark)}
+  }
+}
 ${densityBlocks.join('\n')}
 ${brandBlocks.join('\n')}
 :focus:not(:focus-visible),

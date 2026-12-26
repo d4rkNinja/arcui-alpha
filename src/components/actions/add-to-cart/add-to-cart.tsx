@@ -1,53 +1,455 @@
 'use client'
-import { AnimatePresence, motion } from 'motion/react'
-import { ShoppingBag } from 'lucide-react'
-import { useState } from 'react'
+import { animate, AnimatePresence, motion, useAnimationControls } from 'motion/react'
+import { Plus, ShoppingBag } from 'lucide-react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react'
+import { createPortal } from 'react-dom'
 import { transitions } from '../../../design-system/motion/presets'
+import { duration, easing } from '../../../design-system/tokens/tokens'
+import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
-import { kit, Row, Swap } from '../../kit/kit'
+import { art } from '../../../utilities/art'
+import { cx } from '../../../utilities/cx'
 import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
-import { Button } from '../button/button'
+import s from './add-to-cart.module.css'
 
-/** Add button with a parcel that travels to a counting bag, so the person sees where the item went. */
-export function AddToCart({ product = 'Ceramic mug', onAdd }: { product?: string; onAdd?: (count: number) => void }) {
-  const [count, setCount] = useState(0)
-  const [flights, setFlights] = useState<number[]>([])
-  const [added, setAdded] = useState(false)
-  const later = useTimeout()
-  const add = () => {
-    const next = count + 1
-    setCount(next)
-    setFlights((f) => [...f, next])
-    setAdded(true)
-    later(() => setAdded(false), 1400)
-    onAdd?.(next)
-  }
+/** What a press reports to the wrapper and to `onAdd`. */
+export type CartFlyAddOptions = { name?: string; image?: string; source?: HTMLElement | null; quantity: number }
+
+type Flight = { id: number; src?: string; rect: DOMRect; radius: number; quantity: number }
+
+type Ctx = {
+  shown: number
+  announcement: string
+  cartRef: RefObject<HTMLElement | null>
+  catchRef: RefObject<(() => void) | null>
+  add: (options: CartFlyAddOptions) => void
+}
+const CartFlyContext = createContext<Ctx | null>(null)
+const useCartFly = () => {
+  const ctx = useContext(CartFlyContext)
+  if (!ctx) throw new Error('CartFlyButton and CartFlyCart must be used inside CartFly')
+  return ctx
+}
+
+const defaultCountLabel = (n: number) => (n === 0 ? 'empty' : n === 1 ? '1 item' : `${n} items`)
+const bezier = (t: number, a: number, b: number, c: number, d: number) => {
+  const u = 1 - t
+  return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d
+}
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+const CHIP = 28
+
+/** The copy in the air: one fixed layer moved by a single transform per frame, cropped by clip-path. */
+function FlyingCopy({ flight, cart, onLand, onDone }: { flight: Flight; cart: HTMLElement; onLand: (f: Flight) => void; onDone: (f: Flight) => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const land = useRef(onLand)
+  const done = useRef(onDone)
+  useEffect(() => {
+    land.current = onLand
+    done.current = onDone
+  })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const { rect, radius } = flight
+    const target = cart.getBoundingClientRect()
+    const sx = rect.left + rect.width / 2
+    const sy = rect.top + rect.height / 2
+    const ex = target.left + target.width / 2
+    const ey = target.top + target.height / 2
+    const side = Math.min(rect.width, rect.height)
+    const endScale = CHIP / side
+    const cropX = Math.max(0, (rect.width - side) / 2)
+    const cropY = Math.max(0, (rect.height - side) / 2)
+    const dist = Math.hypot(ex - sx, ey - sy)
+    const lift = Math.min(160, 56 + dist * 0.18)
+    const tilt = ex >= sx ? 1 : -1
+    let landed = false
+    const controls = animate(0, 1, {
+      duration: duration.considered * 2 * (1 + Math.min(dist, 900) / 3200),
+      ease: easing.inOut,
+      onUpdate: (t) => {
+        const x = bezier(t, sx, sx + (ex - sx) * 0.1, ex, ex)
+        const y = bezier(t, sy, sy - lift, ey - lift * 0.8, ey)
+        const shrink = 1 - (1 - t) * (1 - t)
+        const scale = lerp(t < 0.12 ? 1 + 0.04 * (t / 0.12) : 1.04, endScale, shrink)
+        const crop = Math.min(1, t * 2)
+        const round = lerp(radius, side / 2, crop)
+        el.style.transform = `translate3d(${x - sx}px, ${y - sy}px, 0) rotate(${Math.sin(t * Math.PI) * 7 * tilt * (1 - t)}deg) scale(${scale})`
+        el.style.clipPath = `inset(${cropY * crop}px ${cropX * crop}px round ${round}px)`
+        if (!landed && t >= 0.93) {
+          landed = true
+          land.current(flight)
+        }
+      },
+      onComplete: () => {
+        if (!landed) land.current(flight)
+        done.current(flight)
+      },
+    })
+    return () => controls.stop()
+  }, [flight, cart])
+  const { rect } = flight
   return (
-    <Row>
-      <Button onClick={add} aria-label={added ? `Added ${product}` : `Add to bag: ${product}`}>
-        <Swap id={added ? 'y' : 'n'}>{added ? 'Added' : 'Add to bag'}</Swap>
-      </Button>
-      <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-        <motion.span key={count} initial={count ? { scale: 1.3 } : false} animate={{ scale: 1 }} transition={transitions.gesture} style={{ display: 'inline-flex' }}>
-          <ShoppingBag aria-hidden="true" size={20} />
+    <div
+      ref={ref}
+      className={s.flying}
+      aria-hidden="true"
+      style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height, ...(flight.src ? { backgroundImage: `url("${flight.src}")` } : { background: 'var(--accent)' }) }}
+    />
+  )
+}
+
+/** Holds the cart count and every copy in the air. Put one CartFlyCart and any number of CartFlyButton parts inside it. */
+export function CartFly({
+  count,
+  defaultCount = 0,
+  onCountChange,
+  onAdd,
+  announce,
+  countLabel = defaultCountLabel,
+  children,
+  className,
+  style,
+}: {
+  /** Items in the cart, controlled. Pair it with `onCountChange`. */
+  count?: number
+  /** Items in the cart at first render when uncontrolled. */
+  defaultCount?: number
+  /** Called with the new total the moment an item is added, before its copy lands. */
+  onCountChange?: (count: number) => void
+  /** Called once per add, as the copy leaves. */
+  onAdd?: (options: CartFlyAddOptions) => void
+  /** Text for the polite live region after an add. */
+  announce?: (name: string | undefined, count: number) => string
+  /** Spoken count, used in the announcement. */
+  countLabel?: (count: number) => string
+  /** Your layout, containing the cart and the buttons. */
+  children?: ReactNode
+  /** Class on the wrapper. It renders with display: contents. */
+  className?: string
+  /** Inline styles on the wrapper. */
+  style?: CSSProperties
+}) {
+  const reduced = useReducedMotion()
+  const [inner, setInner] = useState(defaultCount)
+  const total = count ?? inner
+  const [inflight, setInflight] = useState(0)
+  const [flights, setFlights] = useState<Flight[]>([])
+  const [announcement, setAnnouncement] = useState('')
+  const cartRef = useRef<HTMLElement | null>(null)
+  const catchRef = useRef<(() => void) | null>(null)
+  const nextId = useRef(0)
+  const totalRef = useRef(total)
+  useEffect(() => {
+    totalRef.current = total
+  })
+
+  const add = useCallback(
+    (options: CartFlyAddOptions) => {
+      const next = totalRef.current + options.quantity
+      totalRef.current = next
+      setInner(next)
+      onCountChange?.(next)
+      onAdd?.(options)
+      setAnnouncement(announce ? announce(options.name, next) : `${options.name ? `${options.name} added to cart. ` : 'Added to cart. '}${countLabel(next)} in cart.`)
+      const cart = cartRef.current
+      const source = options.source
+      const onScreen = (r: DOMRect) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth
+      if (reduced || !cart || !source || !onScreen(cart.getBoundingClientRect()) || !onScreen(source.getBoundingClientRect())) {
+        catchRef.current?.()
+        return
+      }
+      const rect = source.getBoundingClientRect()
+      const radius = parseFloat(getComputedStyle(source).borderTopLeftRadius) || 0
+      setInflight((n) => n + options.quantity)
+      setFlights((f) => [...f, { id: nextId.current++, src: options.image, rect, radius, quantity: options.quantity }])
+    },
+    [announce, countLabel, onAdd, onCountChange, reduced],
+  )
+  const onLand = useCallback((f: Flight) => {
+    setInflight((n) => Math.max(0, n - f.quantity))
+    catchRef.current?.()
+  }, [])
+  const onDone = useCallback((f: Flight) => setFlights((list) => list.filter((x) => x.id !== f.id)), [])
+  const shown = Math.max(0, total - inflight)
+
+  return (
+    <CartFlyContext.Provider value={{ shown, announcement, cartRef, catchRef, add }}>
+      <div className={className} style={{ display: 'contents', ...style }}>
+        {children}
+        <span className={s.srOnly} role="status">{announcement}</span>
+        {typeof document !== 'undefined' && cartRef.current && flights.length > 0
+          ? createPortal(flights.map((f) => <FlyingCopy key={f.id} flight={f} cart={cartRef.current as HTMLElement} onLand={onLand} onDone={onDone} />), document.body)
+          : null}
+      </div>
+    </CartFlyContext.Provider>
+  )
+}
+
+/** The cart that catches every copy: the bag dips, squashes and rocks, and the badge pops with a rolling count. */
+export function CartFlyCart({
+  label,
+  ariaLabel,
+  icon,
+  onClick,
+  buttonProps,
+  ref,
+  className,
+}: {
+  /** Visible text beside the icon, such as Bag. */
+  label?: ReactNode
+  /** Accessible name. Keep the count in it when you override it. */
+  ariaLabel?: string
+  /** Icon at 20px. It squashes from near its base, so a bag or basket reads best. */
+  icon?: ReactNode
+  /** Makes the cart a button, for example to open a drawer. Without it the cart renders as content with role img. */
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+  /** Extra attributes for the button, such as aria-expanded and aria-controls for a drawer. */
+  buttonProps?: ButtonHTMLAttributes<HTMLButtonElement>
+  /** The button, for returning focus when a drawer closes. */
+  ref?: RefObject<HTMLButtonElement | null>
+  /** Class on the cart. */
+  className?: string
+}) {
+  const { shown, cartRef, catchRef } = useCartFly()
+  const reduced = useReducedMotion()
+  const bag = useAnimationControls()
+  const rock = useRef(1)
+  useEffect(() => {
+    const ref2 = catchRef
+    ref2.current = () => {
+      if (reduced) return
+      rock.current = -rock.current
+      void bag.start({
+        scaleY: [1, 0.84, 1.04, 1],
+        scaleX: [1, 1.1, 0.98, 1],
+        y: [0, 2, -1, 0],
+        rotate: [0, 4 * rock.current, -2 * rock.current, 0],
+        transition: { duration: duration.considered * 2, ease: easing.standard, times: [0, 0.3, 0.65, 1] },
+      })
+    }
+    return () => {
+      ref2.current = null
+    }
+  }, [bag, catchRef, reduced])
+
+  const name = ariaLabel ?? (typeof label === 'string' && label ? `${label}, ${defaultCountLabel(shown)}` : `Cart, ${defaultCountLabel(shown)}`)
+  const body = (
+    <>
+      <span className={s.bagWrap} aria-hidden="true">
+        <motion.span className={s.bag} animate={bag} initial={false}>
+          {icon ?? <ShoppingBag size={20} strokeWidth={1.6} />}
         </motion.span>
-        <span className={kit.num} role="status" aria-label={`${count} in bag`}>
-          <AnimatedCounter value={count} />
-        </span>
-        <AnimatePresence>
-          {flights.map((id) => (
+        <AnimatePresence initial={false}>
+          {shown > 0 && (
             <motion.span
-              key={id}
-              aria-hidden="true"
-              style={{ position: 'absolute', left: 0, width: 'var(--space-3)', height: 'var(--space-3)', borderRadius: '50%', background: 'var(--accent)' }}
-              initial={{ x: '-6rem', y: 0, opacity: 1 }}
-              animate={{ x: '.25rem', y: [0, -28, 0], opacity: [1, 1, 0] }}
-              transition={transitions.page}
-              onAnimationComplete={() => setFlights((f) => f.filter((v) => v !== id))}
-            />
-          ))}
+              key="badge"
+              className={s.badge}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+              transition={reduced ? transitions.instant : transitions.gesture}
+            >
+              <AnimatedCounter value={shown} />
+            </motion.span>
+          )}
         </AnimatePresence>
       </span>
-    </Row>
+      {label ? <span className={s.cartLabel}>{label}</span> : null}
+    </>
   )
+  if (onClick) {
+    return (
+      <button
+        {...buttonProps}
+        ref={(node) => {
+          cartRef.current = node
+          if (ref) ref.current = node
+        }}
+        type="button"
+        className={cx(s.cart, s.cartButton, className)}
+        aria-label={name}
+        onClick={onClick}
+      >
+        {body}
+      </button>
+    )
+  }
+  return (
+    <span ref={(node) => { cartRef.current = node }} className={cx(s.cart, className)} role="img" aria-label={name}>
+      {body}
+    </span>
+  )
+}
+
+/** Adds to the cart on press, confirms in place without changing width and launches a copy of the product photo. */
+export function CartFlyButton({
+  name,
+  image,
+  sourceRef,
+  quantity = 1,
+  label = 'Add',
+  addedLabel = 'Added',
+  confirmFor = 1600,
+  variant = 'secondary',
+  onAdd,
+  disabled = false,
+  className,
+  style,
+}: {
+  /** Product name, used in the accessible name and the announcement. */
+  name?: string
+  /** Image URL for the copy. Defaults to the currentSrc of the image inside the source. */
+  image?: string
+  /** Element the copy starts from. Defaults to the [data-cart-fly-source] inside the closest [data-cart-fly-item], then to the button. */
+  sourceRef?: RefObject<HTMLElement | null>
+  /** Items each press adds. */
+  quantity?: number
+  /** Text at rest. */
+  label?: string
+  /** Text while confirming. */
+  addedLabel?: string
+  /** How long the confirmation stays, in ms. */
+  confirmFor?: number
+  /** A filled button, or a quiet bordered one for dense grids. */
+  variant?: 'primary' | 'secondary'
+  /** Called after each press, for updating your own cart lines. */
+  onAdd?: () => void
+  /** Disables the button, for example when the product is sold out. */
+  disabled?: boolean
+  /** Class on the button. */
+  className?: string
+  /** Inline styles on the button. */
+  style?: CSSProperties
+}) {
+  const { add } = useCartFly()
+  const reduced = useReducedMotion()
+  const later = useTimeout()
+  const node = useRef<HTMLButtonElement>(null)
+  const [added, setAdded] = useState(0)
+  const [on, setOn] = useState(false)
+  const press = () => {
+    const el = node.current
+    const item = el?.closest('[data-cart-fly-item]')
+    const source = sourceRef?.current ?? item?.querySelector<HTMLElement>('[data-cart-fly-source]') ?? el
+    const img = source instanceof HTMLImageElement ? source : source?.querySelector('img')
+    add({ name, image: image ?? (img ? img.currentSrc || img.src : undefined), source, quantity })
+    onAdd?.()
+    setAdded((n) => n + 1)
+    setOn(true)
+    later(() => setOn(false), confirmFor)
+  }
+  return (
+    <motion.button
+      ref={node}
+      type="button"
+      className={cx(s.add, variant === 'primary' && s.primary, className)}
+      style={style}
+      data-added={on || undefined}
+      disabled={disabled}
+      aria-label={name ? `${label} to cart, ${name}` : `${label} to cart`}
+      whileTap={reduced ? undefined : { scale: 0.965 }}
+      transition={transitions.press}
+      onClick={press}
+    >
+      <span className={cx(s.face, s.rest)} aria-hidden="true">
+        <Plus size={16} />
+        {label}
+      </span>
+      <span className={cx(s.face, s.done)} aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          {on && !reduced ? (
+            <motion.path key={added} d="M5 13l4 4L19 7" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: duration.considered, ease: easing.enter }} />
+          ) : (
+            <path d="M5 13l4 4L19 7" />
+          )}
+        </svg>
+        {addedLabel}
+      </span>
+    </motion.button>
+  )
+}
+
+const products = [
+  { id: 'lamp', name: 'Opal lamp', note: 'Opal glass', price: '$186', image: art.lamp, alt: 'Opal lamp on a walnut shelf' },
+  { id: 'carafe', name: 'Ribbed carafe', note: 'Blown glass, 1 L', price: '$64', image: art.vase, alt: 'Ribbed glass carafe with lemon' },
+  { id: 'cups', name: 'Blue cups', note: 'Set of two', price: '$48', image: art.chair, alt: 'Two blue stoneware cups' },
+  { id: 'throw', name: 'Linen throw', note: 'Stonewashed', price: '$118', image: art.throw, alt: 'Folded mustard linen throw' },
+]
+
+/** A shop card: a cart in the header and a product grid whose add buttons fly a copy of the photo into the bag. */
+export function CartFlyShop({
+  title = 'Studio objects',
+  items = products,
+  label = 'Bag',
+}: {
+  /** Heading of the card. */
+  title?: string
+  /** Sample products shown in the grid. */
+  items?: { id: string; name: string; note: string; price: string; image: string; alt: string }[]
+  /** Visible text beside the cart icon. */
+  label?: string
+}) {
+  const [open, setOpen] = useState(false)
+  return (
+    <CartFly>
+      <section className={s.shop} aria-label={title}>
+        <header className={s.shopHeader}>
+          <h3 className={s.shopTitle}>{title}</h3>
+          <CartFlyCart label={label} onClick={() => setOpen((v) => !v)} buttonProps={{ 'aria-pressed': open }} />
+        </header>
+        <ul className={s.grid}>
+          {items.map((p) => (
+            <li key={p.id} className={s.product} data-cart-fly-item>
+              <img data-cart-fly-source className={s.photo} src={p.image} alt={p.alt} />
+              <div className={s.meta}>
+                <span className={s.name}>{p.name}</span>
+                <span className={s.price}>{p.price}</span>
+                <span className={s.note}>{p.note}</span>
+              </div>
+              <CartFlyButton name={p.name} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </CartFly>
+  )
+}
+
+/** Simple add button with a counting bag, for places that only need one product. */
+export function AddToCart({ product = 'Ceramic mug', onAdd }: {
+  /** Product name used in the accessible name. */
+  product?: string
+  /** Called with the new count after each add. */
+  onAdd?: (count: number) => void
+}) {
+  const count = useRef(0)
+  return (
+    <CartFly>
+      <div className={s.inline}>
+        <span className={s.inlineButton}>
+          <CartFlyButton name={product} label="Add to bag" variant="primary" onAdd={() => onAdd?.(++count.current)} />
+        </span>
+        <CartFlyCart label="Bag" />
+      </div>
+    </CartFly>
+  )
+}
+
+/** The reference state: a four product shop card with a bag in the header. */
+export function AddToCartDemo() {
+  return <CartFlyShop />
 }

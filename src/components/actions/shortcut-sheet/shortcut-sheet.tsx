@@ -1,0 +1,107 @@
+'use client'
+import * as Dialog from '@radix-ui/react-dialog'
+import { Keyboard, Search, X } from 'lucide-react'
+import { useEffect, useId, useMemo, useState } from 'react'
+import { cx } from '../../../utilities/cx'
+import { formatShortcut, isTypingTarget, sampleActions, ShortcutKeys, type Action } from '../action-system/action-system'
+import s from './shortcut-sheet.module.css'
+
+export interface ShortcutSheetProps {
+  /** The actions to list. Only the ones with a shortcut appear, grouped by their group field. */
+  actions?: Action[]
+  /** Heading of the dialog. */
+  title?: string
+  /** Text of the button that opens the dialog. */
+  triggerLabel?: string
+  /** Open the dialog when ? is pressed outside a text field. */
+  hotkey?: boolean
+  /** Group name for actions that have none. */
+  fallbackGroup?: string
+  /** Class on the trigger button. */
+  className?: string
+}
+
+/** A button, and the ? key, that open a searchable dialog listing every action shortcut by group. */
+export function ShortcutSheet({ actions = sampleActions, title = 'Keyboard shortcuts', triggerLabel = 'Shortcuts', hotkey = true, fallbackGroup = 'General', className }: ShortcutSheetProps) {
+  const uid = useId()
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+
+  useEffect(() => {
+    if (!hotkey) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || isTypingTarget(e.target)) return
+      e.preventDefault()
+      setOpen(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [hotkey])
+
+  const groups = useMemo(() => {
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
+    const map = new Map<string, Action[]>()
+    for (const a of actions) {
+      if (!a.shortcut) continue
+      const haystack = [a.label, a.description ?? '', a.group ?? fallbackGroup, ...formatShortcut(a.shortcut, false), ...formatShortcut(a.shortcut, true)].join(' ').toLowerCase()
+      if (!terms.every((t) => haystack.includes(t))) continue
+      const key = a.group ?? fallbackGroup
+      map.set(key, [...(map.get(key) ?? []), a])
+    }
+    return Array.from(map)
+  }, [actions, query, fallbackGroup])
+  const total = groups.reduce((sum, [, items]) => sum + items.length, 0)
+
+  return (
+    <Dialog.Root open={open} onOpenChange={(next) => { setOpen(next); if (!next) setQuery('') }}>
+      <Dialog.Trigger asChild>
+        <button type="button" className={cx(s.trigger, className)} aria-keyshortcuts={hotkey ? '?' : undefined}>
+          <Keyboard size={16} aria-hidden="true" />
+          <span>{triggerLabel}</span>
+          {hotkey && <kbd className={s.hint}>?</kbd>}
+        </button>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className={s.overlay} />
+        <Dialog.Content className={s.content}>
+          <div className={s.header}>
+            <div className={s.heading}>
+              <Dialog.Title className={s.title}>{title}</Dialog.Title>
+              <Dialog.Description className={s.description}>Press a shortcut anywhere on the page, outside a text field.</Dialog.Description>
+            </div>
+            <Dialog.Close className={s.close} aria-label="Close">
+              <X size={16} aria-hidden="true" />
+            </Dialog.Close>
+          </div>
+          <div className={s.search}>
+            <Search size={16} className={s.searchIcon} aria-hidden="true" />
+            <input
+              type="search" className={s.input} placeholder="Search shortcuts" aria-label="Search shortcuts" autoComplete="off" spellCheck={false}
+              value={query} onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <div className={s.list} role="region" aria-label="Shortcut list" tabIndex={0}>
+            {groups.map(([name, items], index) => (
+              <section key={name} className={s.group} aria-labelledby={`${uid}-g${index}`}>
+                <h3 id={`${uid}-g${index}`} className={s.groupName}>{name}</h3>
+                <ul className={s.rows}>
+                  {items.map((a) => (
+                    <li key={a.id} className={s.row}>
+                      <span className={s.text}>
+                        <span className={s.name}>{a.label}</span>
+                        {a.description && <span className={s.detail}>{a.description}</span>}
+                      </span>
+                      {a.shortcut && <ShortcutKeys shortcut={a.shortcut} />}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            {total === 0 && <p className={s.empty}>No shortcuts match &ldquo;{query}&rdquo;.</p>}
+          </div>
+          <p className={s.hidden} role="status" aria-live="polite">{total === 1 ? '1 shortcut' : `${total} shortcuts`}</p>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}

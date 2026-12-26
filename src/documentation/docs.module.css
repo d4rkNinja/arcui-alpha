@@ -23,8 +23,14 @@
 .toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
 .frameWrap { width: 100%; overflow: auto; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface-muted); }
 .frame { display: block; margin: 0 auto; border: 0; height: 36rem; max-width: none; background: var(--background); }
-.preview { min-height: 100vh; padding: var(--space-4); min-width: 0; }
-.preview > * { min-width: 0; margin-block: 0 var(--space-3); }
+.preview { display: flex; flex-direction: column; justify-content: safe center; align-items: center; min-height: 100vh; padding: var(--space-6) var(--space-4); min-width: 0; background: var(--surface-muted); }
+@media (max-width: 359px) { .preview { padding-inline: var(--space-2); } }
+.preview[data-kind="screen"], .preview[data-kind="template"] { justify-content: flex-start; padding: var(--space-4); background: var(--background); }
+.stage { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; min-width: 0; max-width: 42rem; }
+.stage > * { min-width: 0; margin-block: 0; }
+.preview[data-kind="component"] .stage { max-width: 42rem; }
+.preview[data-kind="block"] .stage { max-width: 56rem; }
+.preview[data-kind="screen"] .stage, .preview[data-kind="template"] .stage { max-width: none; }
 .code { margin: 0; padding: var(--space-4); max-height: 28rem; overflow: auto; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); font: var(--weight-regular) var(--text-xs) / var(--leading-body) var(--font-mono); white-space: pre; }
 .tableWrap { overflow-x: auto; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); }
 .table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }

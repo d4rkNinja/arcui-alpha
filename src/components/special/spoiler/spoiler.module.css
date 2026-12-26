@@ -1,0 +1,92 @@
+.scope {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+}
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.standalone { margin: 0; font-size: var(--text-base); color: var(--foreground); }
+
+.spoiler {
+  cursor: pointer;
+  border-radius: var(--space-1);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.spoiler[data-hidden] { user-select: none; -webkit-user-select: none; }
+.spoiler:focus-visible { background: color-mix(in oklab, var(--accent) 14%, transparent); }
+.content { display: inline; }
+
+.media { display: block; position: relative; overflow: hidden; }
+.block { display: block; width: 100%; height: 100%; transition: filter var(--duration-considered) var(--ease-standard), transform var(--duration-considered) var(--ease-standard); }
+.media[data-hidden] .block { filter: blur(18px) saturate(0.8); transform: scale(1.1); }
+@media (prefers-reduced-motion: reduce) { .block { transition: none; } }
+.veil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.media:focus-visible .veil { background: color-mix(in oklab, var(--foreground) 34%, transparent); }
+
+.chat {
+  width: min(100%, 520px);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  box-shadow: var(--shadow-resting);
+}
+.chatHead { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--border-subtle); }
+.avatar { width: 32px; height: 32px; border-radius: 50%; flex: none; }
+.who { display: grid; min-width: 0; }
+.name { font-size: var(--text-base); font-weight: var(--weight-medium); color: var(--foreground); }
+.topic { font-size: var(--text-sm); color: var(--text-secondary); }
+
+.thread { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+.bubble {
+  align-self: flex-start;
+  max-width: 86%;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-panel);
+  background: var(--surface-muted);
+  color: var(--foreground);
+  font-size: var(--text-base);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.mine { align-self: flex-end; background: var(--spoiler-accent, var(--accent)); color: var(--accent-foreground); font-weight: var(--weight-medium); }
+.photoBubble { display: grid; gap: var(--space-2); padding: var(--space-1) var(--space-1) var(--space-2); width: min(100%, 304px); max-width: 100%; }
+.photo { width: 100%; aspect-ratio: 4 / 3; border-radius: calc(var(--radius-panel) - 6px); }
+.image { display: block; width: 100%; height: 100%; object-fit: cover; }
+.caption { padding-inline: var(--space-2); }
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-subtle); }
+.count { font-size: var(--text-sm); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.hideAll {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height-md);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.hideAll:disabled { border-color: transparent; background: var(--surface-muted); color: var(--text-muted); cursor: default; }
+
+@container (min-width: 520px) {
+  .bubble { max-width: 74%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hideAll { transition: none; }
+}

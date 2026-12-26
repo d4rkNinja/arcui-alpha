@@ -1,0 +1,379 @@
+.demo {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+}
+
+.switch {
+  max-width: 100%;
+}
+
+.root {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.section {
+  padding: var(--space-12);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-resting);
+}
+
+.heading {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.gallery {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(104px, 1fr);
+  gap: var(--space-3);
+  padding: calc(var(--space-1) - 1px);
+  margin: calc((var(--space-1) - 1px) * -1);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.card {
+  display: grid;
+  gap: calc(var(--space-1) / 2);
+  justify-items: start;
+  align-content: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  margin-bottom: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  transition: outline-color var(--duration-fast) var(--ease-standard);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.selected .photo,
+.thumb.selected {
+  outline-color: var(--accent);
+}
+
+.card:hover .photo {
+  outline-color: var(--border-strong);
+}
+
+.card.selected:hover .photo {
+  outline-color: var(--accent);
+}
+
+.cardName {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.selected .cardName {
+  color: color-mix(in oklab, var(--accent) 70%, var(--foreground));
+}
+
+.cardRole {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.rule {
+  margin: var(--space-6) 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.details {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.personName {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.role,
+.location,
+.bio {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.location {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.bio {
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.contactItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.pageButton {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 32px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--foreground);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-instant) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.pageButton:hover {
+  background: var(--surface-muted);
+}
+
+.pageButton:active {
+  transform: scale(0.97);
+}
+
+.pageCount {
+  min-width: 48px;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage {
+  min-height: 260px;
+}
+
+.stageInner {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.bigPhoto {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+}
+
+.bigPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.strip {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding: calc(var(--space-1) - 1px);
+  margin-inline: calc((var(--space-1) - 1px) * -1);
+  overflow-x: auto;
+}
+
+.thumb {
+  flex: none;
+  width: 56px;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: none;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  opacity: 0.7;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    outline-color var(--duration-fast) var(--ease-standard);
+}
+
+.thumb.selected,
+.thumb:hover {
+  opacity: 1;
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.item {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.item:first-child {
+  border-top: 0;
+}
+
+.itemHeading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.itemButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-instant) var(--ease-standard);
+}
+
+.itemButton:hover {
+  background: var(--surface-muted);
+}
+
+.avatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.itemText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.chevron {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.panel {
+  overflow: hidden;
+}
+
+.panelInner {
+  padding: var(--space-2) var(--space-2) var(--space-4) calc(var(--space-2) + 44px + var(--space-3));
+}
+
+@container (max-width: 560px) {
+  .section {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .stageInner {
+    grid-template-columns: 1fr;
+  }
+
+  .bigPhoto {
+    width: 140px;
+  }
+
+  .panelInner {
+    padding-left: var(--space-2);
+  }
+}
+
+@container (max-width: 440px) {
+  .gallery {
+    grid-auto-columns: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo,
+  .thumb,
+  .chevron,
+  .pageButton,
+  .itemButton {
+    transition: none;
+  }
+
+  .pageButton:active {
+    transform: none;
+  }
+}

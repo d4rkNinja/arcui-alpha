@@ -29,7 +29,7 @@
 /* v2: one shared name bubble for the stack (avatar-group.tsx). It appears in place, then glides between people with the
    name crossfading, so moving along the stack never blinks. v1 keeps the per-avatar names above. */
 .group { position: relative; }
-.measure { position: absolute; top: 0; left: 0; display: flex; visibility: hidden; pointer-events: none; }
+.measure { position: absolute; top: 0; left: 0; display: flex; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
 .measure > span, .glide { box-sizing: border-box; padding: 4px 8px; font-size: var(--text-xs); font-weight: 500; line-height: var(--leading-body); white-space: nowrap; }
 .glide { display: none; }
 :root .glide {

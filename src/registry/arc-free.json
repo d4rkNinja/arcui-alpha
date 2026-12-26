@@ -2838,6 +2838,66 @@
   "usage": "import { Input } from \"@/components/arc/input/input\";\n\nexport function EmailField() {\n  const [email, setEmail] = useState(\"\");\n  return (\n    <Input\n      label=\"Email\"\n      type=\"email\"\n      value={email}\n      onChange={(event) => setEmail(event.target.value)}\n      description=\"We only use this for receipts.\"\n      error={email && !email.includes(\"@\") ? \"Enter a valid email\" : undefined}\n    />\n  );\n}"
  },
  {
+  "name": "input-group",
+  "kind": "component",
+  "title": "Input group",
+  "description": "One field that joins an input with prefixes, suffixes, pickers and inline buttons like copy and clear. Focus and radii are shared across every combination.",
+  "category": "inputs",
+  "upstreamCategory": "Inputs",
+  "files": [
+   "components/inputs/input-group/input-group.tsx",
+   "utilities/arc/use-copy-feedback.ts",
+   "components/inputs/input-group/input-group.module.css"
+  ],
+  "dependencies": [
+   "@radix-ui/react-select",
+   "lucide-react",
+   "motion"
+  ],
+  "exports": [
+   "InputGroup",
+   "InputGroupInput",
+   "InputGroupAddon",
+   "InputGroupSelect",
+   "InputGroupButton",
+   "InputGroupCopyButton",
+   "InputGroupKbd"
+  ],
+  "accessibility": [
+   "The input keeps its own label: tie a label element to its id, pass aria-label, or wrap the group in FormField with the render prop and spread the control props on InputGroupInput.",
+   "Addons are plain text for sighted users; put anything the value depends on, such as a currency, in the label or in an InputGroupSelect so it is announced.",
+   "InputGroupSelect is a Radix Select trigger with the given aria-label; the real value is exposed to assistive tech while the visible copy animates.",
+   "Icon only buttons need an aria-label. Toggles such as reveal should use aria-pressed.",
+   "InputGroupCopyButton announces Copied to clipboard or Copy failed in a polite live region, and its icon swap is paired with a text label unless label is empty.",
+   "Pointer focus draws no ring; keyboard focus shows Arc's shared focus ring. The shell's border turns to the foreground color while anything inside has focus or the picker menu is open."
+  ],
+  "motion": [
+   "Focus, hover and invalid states ease the shell's border in 160ms; the field never changes size.",
+   "InputGroupSelect's value rolls up or down with a 2px blur in the direction of the list over 240ms, in a cell sized for the longest option so the segment never resizes. Its chevron turns on the spring when the menu opens; the menu grows from the trigger edge.",
+   "InputGroupCopyButton swaps its icon with a scale and blur on the snappy spring and slides its label 6px, then returns after 1.6s.",
+   "Buttons press to 94% on a 100ms ease and settle back on the spring.",
+   "With reduced motion every swap is immediate, the menu fades without travel and nothing scales."
+  ],
+  "responsive": [
+   "The group fills its container and the input takes whatever width the addons leave, down to zero, so the group fits 320px screens with a picker and a labelled copy button.",
+   "Addons and buttons never wrap or shrink; long placeholder text is clipped by the input.",
+   "The picker menu is at least as wide as the trigger and 180px, and flips or shifts to stay inside the viewport."
+  ],
+  "whenToUse": [
+   "URLs, emails and handles with a fixed prefix or suffix.",
+   "Amounts with a currency symbol and a currency picker, or measurements with a unit picker.",
+   "Search fields with an icon, a shortcut hint and a clear button.",
+   "Read only values such as API keys and invite links with reveal and copy actions."
+  ],
+  "whenNotToUse": [
+   "A plain text field with no addons: use input.",
+   "Passwords: password-field already handles reveal with an animated eye.",
+   "Numbers that people step up and down: use number-field.",
+   "Choosing from many options with type to filter: use combobox."
+  ],
+  "usage": "import {\n  InputGroup, InputGroupAddon, InputGroupInput, InputGroupSelect, InputGroupCopyButton,\n} from \"@/components/arc/input-group/input-group\";\n\nexport function PayoutAmount() {\n  const [currency, setCurrency] = useState(\"usd\");\n  return (\n    <>\n      <label htmlFor=\"amount\">Amount</label>\n      <InputGroup>\n        <InputGroupAddon>{currency === \"eur\" ? \"€\" : \"$\"}</InputGroupAddon>\n        <InputGroupInput id=\"amount\" inputMode=\"decimal\" placeholder=\"0.00\" />\n        <InputGroupSelect\n          aria-label=\"Currency\"\n          value={currency}\n          onValueChange={setCurrency}\n          options={[{ value: \"usd\", label: \"US dollar\", short: \"USD\" }, { value: \"eur\", label: \"Euro\", short: \"EUR\" }]}\n        />\n      </InputGroup>\n\n      <label htmlFor=\"website\">Website</label>\n      <InputGroup>\n        <InputGroupAddon variant=\"segment\">https://</InputGroupAddon>\n        <InputGroupInput id=\"website\" placeholder=\"yourcompany.com\" />\n      </InputGroup>\n\n      <label htmlFor=\"key\">Secret key</label>\n      <InputGroup>\n        <InputGroupInput id=\"key\" readOnly value={maskedKey} />\n        <InputGroupCopyButton value={() => fullKey} />\n      </InputGroup>\n    </>\n  );\n}"
+ },
+ {
   "name": "json-viewer",
   "kind": "component",
   "title": "JSON viewer",

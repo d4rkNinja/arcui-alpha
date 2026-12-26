@@ -243,7 +243,7 @@ describe('blocks', () => {
     const { user } = setup(<OrderSummary />)
     await user.type(screen.getByRole('textbox', { name: 'Promo code' }), 'save10{Enter}')
     expect(await screen.findByText('10% off')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Pay $79.70' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Pay $67.70' })).toBeTruthy()
   })
   it('enables release only when every check is done', async () => {
     const ship = vi.fn()

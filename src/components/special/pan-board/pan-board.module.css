@@ -1,0 +1,132 @@
+.frame {
+  position: relative;
+  /* Fills the whole preview canvas edge to edge, like the reference. */
+  width: 100vw;
+  max-width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  min-height: 24rem;
+  overflow: clip;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  contain: layout paint;
+}
+
+.frame[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.board {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+
+.tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+  overflow: hidden;
+  cursor: inherit;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  animation: reveal var(--duration-considered) var(--ease-enter) both;
+}
+
+.hint {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow-raised);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.hint:active {
+  transform: scale(0.96);
+}
+
+.open {
+  position: absolute;
+  z-index: 4;
+  display: block;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--surface-muted);
+  box-shadow: var(--shadow-floating);
+  cursor: zoom-out;
+}
+
+.openImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caption {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  max-width: calc(100% - var(--space-6));
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  box-shadow: var(--shadow-resting);
+}
+
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo {
+    animation: none;
+  }
+
+  .hint {
+    transition: none;
+  }
+}

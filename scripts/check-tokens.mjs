@@ -20,6 +20,8 @@ const rules = [
 const allowed = [
   { file: /design-system[\\/]tokens[\\/]/, reason: 'the token source itself' },
   { file: /utilities[\\/]arc[\\/]v2-avatars\.ts$/, reason: 'generated avatar artwork, not UI colour' },
+  { file: /utilities[\\/]art\.ts$/, reason: 'generated sample artwork, not UI colour' },
+  { file: /-(art|portraits)\.ts$/, reason: 'generated sample artwork beside an item, not UI colour' },
 ]
 
 const problems = []

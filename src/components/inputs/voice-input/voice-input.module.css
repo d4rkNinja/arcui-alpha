@@ -1,0 +1,59 @@
+.root { container-type: inline-size; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: 37.5rem; margin-inline: auto; padding: var(--space-4) var(--space-4) var(--space-3); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-surface); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-base) / var(--leading-body) var(--font-body); box-shadow: var(--shadow-resting); transition: border-color var(--duration-standard) var(--ease-standard); }
+.root[data-listening] { border-color: color-mix(in oklab, var(--accent) 45%, var(--border)); }
+.fieldWrap { min-height: 3.25rem; min-width: 0; }
+.field, .live { box-sizing: border-box; display: block; width: 100%; min-height: 3.25rem; margin: 0; padding: 0; border: 0; background: transparent; color: var(--foreground); font: inherit; resize: none; outline-offset: 0.25rem; overflow-wrap: anywhere; }
+.field { font-size: max(var(--text-base), var(--text-field-floor)); }
+.field::placeholder { color: var(--text-muted); }
+.interim { color: var(--text-muted); }
+.hint { color: var(--text-muted); }
+.footer { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+.left { display: flex; align-items: center; min-width: 0; color: var(--text-secondary); }
+.right { display: flex; align-items: center; gap: var(--space-2); flex: none; max-width: 100%; }
+.model { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-secondary); }
+.model > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.claude { flex: none; color: color-mix(in oklab, var(--tone-amber) 55%, var(--danger)); }
+.keys { display: inline-flex; align-items: center; gap: var(--space-4); font-size: var(--text-sm); white-space: nowrap; }
+.keys > span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.keys kbd { display: inline-flex; align-items: center; height: 1.25rem; padding: 0 var(--space-2); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-secondary); font: var(--weight-regular) var(--text-xs) / 1 var(--font-body); }
+.face { display: inline-flex; }
+.mic, .send, .round { display: inline-grid; place-items: center; flex: none; padding: 0; border: 0; border-radius: 50%; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
+.mic { width: var(--control-height-md); height: var(--control-height-md); background: var(--surface-muted); color: var(--text-secondary); }
+.mic:hover:not(:disabled) { background: var(--accent-soft); color: var(--link-accent); }
+.send { width: var(--control-height-md); height: var(--control-height-md); background: var(--accent); color: var(--accent-foreground); }
+.send:hover:not(:disabled) { background: var(--accent-strong); }
+.send:disabled { opacity: 0.5; cursor: default; }
+.mic:disabled { opacity: var(--opacity-disabled); cursor: default; }
+.pill { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-height-md); padding: var(--space-1); border-radius: var(--radius-pill); background: var(--surface-muted); min-width: 0; }
+.round { width: var(--control-height-sm); height: var(--control-height-sm); background: transparent; color: var(--text-secondary); }
+.round:hover:not(:disabled) { background: var(--surface); color: var(--foreground); }
+.insert { background: var(--accent); color: var(--accent-foreground); }
+.insert:hover:not(:disabled) { background: var(--accent-strong); color: var(--accent-foreground); }
+.round:disabled { opacity: var(--opacity-disabled); cursor: default; }
+.wave { display: inline-flex; align-items: center; gap: calc(var(--space-1) / 2); height: 1.25rem; flex: none; }
+.wave span { width: 0.1875rem; height: 100%; border-radius: var(--radius-pill); background: var(--accent); transform-origin: center; }
+.timer { min-width: 2.25rem; font: var(--weight-regular) var(--text-sm) / 1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
+.blocked { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: var(--danger); font-size: var(--text-sm); }
+.blocked svg { flex: none; }
+.blocked span { min-width: 0; }
+.retry { flex: none; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--foreground); font: var(--weight-medium) var(--text-sm) / 1 var(--font-body); text-decoration: underline; cursor: pointer; }
+.spin { display: inline-block; width: var(--icon-md); height: var(--icon-md); flex: none; border-radius: 50%; border: calc(var(--border-width) * 2) solid color-mix(in oklab, currentColor 25%, transparent); border-top-color: currentColor; animation: turn var(--duration-ambient) linear infinite; }
+.pill .spin { color: var(--accent); margin-inline-start: var(--space-2); }
+@keyframes turn { to { transform: rotate(360deg); } }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-6); width: 100%; }
+@container (max-width: 640px) {
+  .wave span:nth-child(-n + 8) { display: none; }
+}
+@container (max-width: 480px) {
+  .keys { display: none; }
+  .blocked span { font-size: var(--text-xs); }
+  .wave span:nth-child(-n + 12) { display: none; }
+}
+@container (max-width: 340px) {
+  .wave span:nth-child(-n + 18) { display: none; }
+  .pill { gap: var(--space-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation-duration: calc(var(--duration-ambient) * 3); }
+  .root, .mic, .send, .round { transition: none; }
+}

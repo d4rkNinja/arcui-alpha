@@ -1,0 +1,224 @@
+.root {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 38rem;
+  margin-inline: auto;
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+.top {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+}
+
+.rings {
+  position: relative;
+  width: min(13rem, 100%);
+  aspect-ratio: 1;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.centre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.centreInner {
+  display: grid;
+  justify-items: center;
+  max-width: 55%;
+  text-align: center;
+}
+
+.big {
+  font-size: var(--text-3xl);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.pct {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+}
+
+.caption {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.legend {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: opacity var(--duration-standard) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+}
+
+.row:hover {
+  background: var(--surface-muted);
+}
+
+.rowDim {
+  opacity: 0.5;
+}
+
+.bar {
+  width: 3px;
+  height: var(--space-8);
+  border-radius: var(--radius-pill);
+}
+
+.rowText {
+  display: grid;
+}
+
+.name {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.sub {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.percent {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin-top: var(--space-6);
+}
+
+.day {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-16);
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard);
+}
+
+.dayOn {
+  background: var(--accent-soft);
+  color: var(--link-accent);
+}
+
+.mini {
+  width: calc(var(--space-8) + var(--space-1));
+  height: calc(var(--space-8) + var(--space-1));
+}
+
+.dayLabel {
+  font-size: var(--text-sm);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-lg);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-resting), 0 0 0 1px var(--border);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-base);
+  cursor: pointer;
+  transition: transform var(--duration-instant) var(--ease-standard);
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.reset {
+  width: var(--touch-target);
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-secondary);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (min-width: 30rem) {
+  .top {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-10);
+  }
+
+  .percent {
+    margin-inline-start: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .day,
+  .chip {
+    transition: none;
+  }
+}

@@ -1,44 +1,463 @@
 'use client'
-import { motion } from 'motion/react'
-import { useState } from 'react'
+import { AnimatePresence, motion, useDragControls } from 'motion/react'
+import { ArrowUp, Check, ChevronUp, Frame, Globe, House, Music2, Play, X } from 'lucide-react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { transitions } from '../../../design-system/motion/presets'
+import { duration, easing } from '../../../design-system/tokens/tokens'
+import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
-import { kit, Row, Stack } from '../../kit/kit'
-import { Button } from '../../actions/button/button'
-import { Skeleton } from '../../feedback/skeleton/skeleton'
+import { art } from '../../../utilities/art'
+import { Swap } from '../../kit/kit'
+import s from './link-preview.module.css'
 
-const urlPattern = /https?:\/\/[^\s]+/
-const defaultResolve = (url: string) => ({ title: `Preview of ${new URL(url).hostname}`, description: 'Sample metadata. Pass resolve to fetch the real page.' })
+export type LinkIcon = 'stay' | 'design' | 'music' | 'web'
 
-/** A composer that turns a pasted link into a preview card you can collapse or remove. */
-export function LinkPreview({ resolve = defaultResolve }: { resolve?: (url: string) => { title: string; description: string } }) {
-  const [text, setText] = useState('')
-  const [card, setCard] = useState<{ url: string; loading: boolean } | null>(null)
-  const [dismissed, setDismissed] = useState('')
-  const [compactView, setCompact] = useState(false)
-  const later = useTimeout()
-  const change = (value: string) => {
-    setText(value)
-    const url = value.match(urlPattern)?.[0]
-    if (url && url !== card?.url && url !== dismissed && URL.canParse(url)) { setCard({ url, loading: true }); later(() => setCard({ url, loading: false }), 600) }
-  }
-  const meta = card && !card.loading ? resolve(card.url) : null
+/** What a link unfurls into. */
+export interface LinkUnfurlPreview {
+  url: string
+  /** Site name shown beside the favicon. */
+  site: string
+  title: string
+  description: string
+  /** Image URL or data URI. Optional. */
+  image?: string
+  /** Generic favicon glyph. */
+  icon?: LinkIcon
+  /** Small badge over the image, such as a duration. */
+  badge?: string
+}
+
+export interface LinkUnfurlMessage {
+  text: string
+  previews: LinkUnfurlPreview[]
+}
+
+export interface LinkPreviewProps {
+  /** Accessible name of the message field. */
+  label?: string
+  /** Shown while the message is empty. */
+  placeholder?: string
+  /** Starting text of the message. */
+  defaultValue?: string
+  /** Links already pasted into the starting message, with their cards open. */
+  defaultLinks?: LinkUnfurlPreview[]
+  /** Sample links offered under the field. Pass an empty array to hide them. */
+  samples?: LinkUnfurlPreview[]
+  /** Fetches the preview for a pasted address. Return null when there is none. Without it samples resolve by address and other links get a plain preview after a short simulated fetch. */
+  resolve?: (url: string, signal: AbortSignal) => Promise<LinkUnfurlPreview | null>
+  /** Unfurls a card as soon as its preview resolves. When false the link only gains its title and opens on click. */
+  autoExpand?: boolean
+  /** Opens and folds cards instantly without the morph. */
+  paused?: boolean
+  /** Accessible name of the send button. */
+  sendLabel?: string
+  /** Called on Enter or the send button. Return a promise to hold the composer while it is pending. */
+  onSend?: (message: LinkUnfurlMessage) => void | Promise<unknown>
+  /** Helper text under the composer. */
+  hint?: string
+  /** Class on the root element. */
+  className?: string
+}
+
+const defaultSamples: LinkUnfurlPreview[] = [
+  { url: 'https://stays.example/rooms/cascais-loft', site: 'Airbnb', title: 'Beachfront loft in Cascais', description: '8 guests \u00b7 4 bedrooms \u00b7 Ocean view', image: art.chair, icon: 'stay' },
+  { url: 'https://design.example/file/offsite-board', site: 'Figma', title: 'Offsite planning board', description: 'Edited by Mia Torres \u00b7 14 frames', image: art.desk, icon: 'design' },
+  { url: 'https://music.example/playlist/lisbon-evenings', site: 'Spotify', title: 'Lisbon evenings', description: 'Playlist by Daniel Kim. 42 songs, 2 hr 51 min.', image: art.dusk, icon: 'music', badge: '2:51:06' },
+]
+
+interface LinkState {
+  id: string
+  url: string
+  status: 'loading' | 'ready' | 'none'
+  preview?: LinkUnfurlPreview
+  open: boolean
+}
+
+const FETCH_MS = 1150
+
+function plainPreview(url: string): LinkUnfurlPreview {
+  let host = url
+  try { host = new URL(url).hostname } catch { /* keep the raw address */ }
+  return { url, site: host, title: host, description: url, icon: 'web' }
+}
+
+function Favicon({ icon = 'web' }: { icon?: LinkIcon }) {
+  const Icon = icon === 'stay' ? House : icon === 'design' ? Frame : icon === 'music' ? Music2 : Globe
+  return <span className={s.fav} data-icon={icon} aria-hidden="true"><Icon /></span>
+}
+
+function Chip({ link, onToggle }: { link: LinkState; onToggle: (id: string) => void }) {
+  const text = link.preview?.title ?? (link.url.replace(/^https?:\/\//, ''))
   return (
-    <Stack>
-      <textarea className={kit.input} aria-label="Message" placeholder="Paste a link, for example https://example.com" value={text} onChange={(e) => change(e.target.value)} />
-      {card && (
-        <motion.div layout className={kit.panel} transition={transitions.layout} style={{ padding: 'var(--space-3)' }} aria-busy={card.loading}>
-          {card.loading ? <Skeleton loading lines={2} label="Loading preview" /> : (
-            <>
-              <Row>
-                {!compactView && <motion.span layout aria-hidden="true" style={{ width: 'var(--space-16)', height: 'var(--space-16)', borderRadius: 'var(--radius-control)', background: 'var(--accent-subtle)', flex: 'none' }} />}
-                <motion.span layout="position" className={kit.grow}><a href={card.url} target="_blank" rel="noreferrer">{meta!.title}</a>{!compactView && <span className={kit.muted} style={{ display: 'block' }}>{meta!.description}</span>}</motion.span>
-              </Row>
-              <Row><Button size="sm" variant="ghost" onClick={() => setCompact(!compactView)}>{compactView ? 'Expand' : 'Collapse'}</Button><Button size="sm" variant="ghost" onClick={() => { setDismissed(card.url); setCard(null) }}>Remove preview</Button></Row>
-            </>
-          )}
-        </motion.div>
-      )}
-    </Stack>
+    <button type="button" className={s.chip} data-loading={link.status === 'loading' || undefined} aria-expanded={link.status === 'ready' ? link.open : undefined} aria-label={`${text}, ${link.status === 'loading' ? 'loading preview' : link.status === 'ready' ? (link.open ? 'collapse preview' : 'show preview') : 'link'}`} onClick={() => onToggle(link.id)}>
+      <Favicon icon={link.status === 'ready' ? link.preview?.icon : 'web'} />
+      <span className={s.chipText}><Swap id={text}>{text}</Swap></span>
+    </button>
   )
 }
+
+function Card({ link, instant, onFold, onRemove }: { link: LinkState; instant: boolean; onFold: (id: string) => void; onRemove: (id: string) => void }) {
+  const preview = link.preview as LinkUnfurlPreview
+  const controls = useDragControls()
+  const height = useRef<HTMLDivElement>(null)
+  const closed = { height: 0, opacity: 0, clipPath: 'inset(0 55% 0 0 round 16px)' }
+  const open = { height: 'auto', opacity: 1, clipPath: 'inset(0 0% 0 0 round 16px)' }
+  const pace = instant ? { duration: 0 } : { height: transitions.collapse, opacity: { duration: duration.standard, ease: easing.enter }, clipPath: { duration: duration.considered, ease: easing.enter } }
+  const foldPace = instant ? { duration: 0 } : { height: { ...transitions.collapse, delay: duration.fast }, opacity: { duration: duration.exit, ease: easing.exit }, clipPath: { duration: duration.standard, ease: easing.standard } }
+  return (
+    <motion.li className={s.cardWrap} initial={instant ? false : closed} animate={{ ...open, transition: pace }} exit={{ ...closed, transition: foldPace }}>
+      <motion.div
+        ref={height}
+        className={s.card}
+        drag="y"
+        dragControls={controls}
+        dragListener={false}
+        dragSnapToOrigin
+        dragElastic={0.18}
+        dragConstraints={{ top: -64, bottom: 0 }}
+        onDragEnd={(_, info) => {
+          const h = height.current?.offsetHeight ?? 80
+          if (info.offset.y < -h * 0.4 || info.velocity.y < -500) onFold(link.id)
+        }}
+      >
+        <div className={s.cardText}>
+          <div className={s.cardHead} onPointerDown={(e) => { if (!(e.target as HTMLElement).closest('button')) controls.start(e) }}>
+            <Favicon icon={preview.icon} />
+            <span className={s.site}>{preview.site}</span>
+            <span className={s.cardActions}>
+              <button type="button" className={s.iconButton} aria-label={`Collapse preview of ${preview.title}`} onClick={() => onFold(link.id)}><ChevronUp aria-hidden="true" /></button>
+              <button type="button" className={s.iconButton} aria-label={`Remove link ${preview.title}`} onClick={() => onRemove(link.id)}><X aria-hidden="true" /></button>
+            </span>
+          </div>
+          <a className={s.cardTitle} href={preview.url} target="_blank" rel="noreferrer">{preview.title}</a>
+          <span className={s.cardDescription}>{preview.description}</span>
+        </div>
+        {preview.image && (
+          <motion.span className={s.image} initial={instant ? false : { scale: 1.06 }} animate={{ scale: 1 }} transition={instant ? { duration: 0 } : { duration: duration.considered * 1.5, ease: easing.enter }} aria-hidden="true">
+            <img src={preview.image} alt="" />
+            {preview.badge && <span className={s.badge}><Play aria-hidden="true" />{preview.badge}</span>}
+          </motion.span>
+        )}
+      </motion.div>
+    </motion.li>
+  )
+}
+
+/** A message composer where a pasted link becomes an inline chip that unfurls into a preview card. */
+export function LinkPreview({
+  label = 'Message #lisbon-offsite',
+  placeholder = 'Message #lisbon-offsite',
+  defaultValue = 'Offsite idea ',
+  defaultLinks,
+  samples = defaultSamples,
+  resolve,
+  autoExpand = true,
+  paused = false,
+  sendLabel = 'Send message',
+  onSend,
+  hint = 'Paste a link. Nothing is sent.',
+  className,
+}: LinkPreviewProps) {
+  const reducedPref = useReducedMotion()
+  const instant = reducedPref || paused
+  const uid = useId()
+  const editor = useRef<HTMLDivElement>(null)
+  const jobs = useRef(new Map<string, AbortController>())
+  const counter = useRef(0)
+  const seeded = useRef(false)
+  const later = useTimeout()
+  const [links, setLinks] = useState<LinkState[]>([])
+  const [hosts, setHosts] = useState<Record<string, HTMLElement>>({})
+  const [empty, setEmpty] = useState(true)
+  const [announce, setAnnounce] = useState('')
+  const [sending, setSending] = useState<'idle' | 'pending' | 'done'>('idle')
+  const [error, setError] = useState('')
+  const initialLinks = defaultLinks ?? samples.slice(0, 1)
+
+  useEffect(() => {
+    const running = jobs.current
+    return () => {
+      running.forEach((job) => job.abort())
+      running.clear()
+    }
+  }, [])
+
+  const refresh = useCallback(() => {
+    const ed = editor.current
+    if (!ed) return
+    const ids = Array.from(ed.querySelectorAll<HTMLElement>('[data-link]')).map((el) => el.dataset.link as string)
+    jobs.current.forEach((job, id) => {
+      if (!ids.includes(id)) { job.abort(); jobs.current.delete(id) }
+    })
+    setLinks((prev) => {
+      const next = ids.map((id) => prev.find((l) => l.id === id)).filter((l): l is LinkState => Boolean(l))
+      return next.length === prev.length && next.every((l, i) => l === prev[i]) ? prev : next
+    })
+    setEmpty(!ed.textContent?.trim() && ids.length === 0)
+  }, [])
+
+  const resolveLink = useCallback((id: string, url: string) => {
+    const ac = new AbortController()
+    jobs.current.set(id, ac)
+    const settle = (preview: LinkUnfurlPreview | null) => {
+      if (ac.signal.aborted) return
+      jobs.current.delete(id)
+      setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, status: preview ? 'ready' : 'none', preview: preview ?? undefined, open: Boolean(preview) && autoExpand } : l)))
+      setAnnounce(preview ? `${preview.site}: ${preview.title}${autoExpand ? ', preview opened' : ''}` : 'No preview for this link')
+    }
+    if (resolve) {
+      resolve(url, ac.signal).then(settle, () => settle(null))
+    } else {
+      const timer = window.setTimeout(() => settle(samples.find((x) => x.url === url) ?? plainPreview(url)), instant ? 0 : FETCH_MS)
+      ac.signal.addEventListener('abort', () => window.clearTimeout(timer))
+    }
+  }, [autoExpand, resolve, samples, instant])
+
+  const makeHost = useCallback((url: string, preview?: LinkUnfurlPreview) => {
+    counter.current += 1
+    const id = `l${counter.current}`
+    const host = document.createElement('span')
+    host.dataset.link = id
+    host.dataset.url = url
+    host.contentEditable = 'false'
+    host.className = s.host
+    setHosts((prev) => ({ ...prev, [id]: host }))
+    setLinks((prev) => [...prev, { id, url, status: preview ? 'ready' : 'loading', preview, open: Boolean(preview) }])
+    if (!preview) { setAnnounce('Link added, loading preview'); resolveLink(id, url) }
+    return host
+  }, [resolveLink])
+
+  useLayoutEffect(() => {
+    const ed = editor.current
+    if (!ed || seeded.current) return
+    seeded.current = true
+    ed.append(document.createTextNode(defaultValue))
+    initialLinks.forEach((preview) => {
+      ed.append(makeHost(preview.url, preview))
+      ed.append(document.createTextNode(' '))
+    })
+    refresh()
+    // Runs once: the starting message is not controlled afterwards.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const insertAtCaret = (nodes: Node[]) => {
+    const ed = editor.current
+    if (!ed) return
+    const sel = window.getSelection()
+    let range = sel && sel.rangeCount && ed.contains(sel.anchorNode) ? sel.getRangeAt(0) : null
+    if (!range) { range = document.createRange(); range.selectNodeContents(ed); range.collapse(false) }
+    range.deleteContents()
+    for (let i = nodes.length - 1; i >= 0; i -= 1) range.insertNode(nodes[i])
+    range.setStartAfter(nodes[nodes.length - 1])
+    range.collapse(true)
+    sel?.removeAllRanges()
+    sel?.addRange(range)
+  }
+
+  const convertTyped = () => {
+    const ed = editor.current
+    if (!ed) return
+    const walker = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT)
+    const texts: Text[] = []
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) if (!(n.parentElement?.closest('[data-link]'))) texts.push(n as Text)
+    for (const node of texts) {
+      const match = /https?:\/\/\S+(?=\s)/.exec(node.data)
+      if (!match || !URL.canParse(match[0])) continue
+      const before = node.data.slice(0, match.index)
+      const after = node.data.slice(match.index + match[0].length)
+      const host = makeHost(match[0])
+      const tail = document.createTextNode(after)
+      const parent = node.parentNode as Node
+      parent.insertBefore(document.createTextNode(before), node)
+      parent.insertBefore(host, node)
+      parent.insertBefore(tail, node)
+      parent.removeChild(node)
+      const sel = window.getSelection()
+      if (sel && document.activeElement === ed) {
+        const range = document.createRange()
+        range.setStart(tail, Math.min(1, after.length))
+        range.collapse(true)
+        sel.removeAllRanges()
+        sel.addRange(range)
+      }
+    }
+  }
+
+  const onInput = () => {
+    convertTyped()
+    refresh()
+  }
+
+  const onPaste = (event: ClipboardEvent<HTMLDivElement>) => {
+    event.preventDefault()
+    const text = event.clipboardData.getData('text/plain')
+    const url = text.trim()
+    if (/^https?:\/\/\S+$/.test(url) && URL.canParse(url)) insertAtCaret([makeHost(url), document.createTextNode('\u00a0')])
+    else insertAtCaret([document.createTextNode(text)])
+    refresh()
+  }
+
+  const toggle = (id: string) => {
+    const link = links.find((l) => l.id === id)
+    if (!link) return
+    if (link.status === 'none') {
+      setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, status: 'loading' } : l)))
+      resolveLink(id, link.url)
+      return
+    }
+    if (link.status !== 'ready') return
+    setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, open: !l.open } : l)))
+    setAnnounce(link.open ? `Preview collapsed: ${link.preview?.title}` : `Preview opened: ${link.preview?.site}, ${link.preview?.title}`)
+  }
+
+  const fold = (id: string) => {
+    setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, open: false } : l)))
+    setAnnounce('Preview collapsed')
+  }
+
+  const remove = (id: string) => {
+    editor.current?.querySelector(`[data-link="${id}"]`)?.remove()
+    refresh()
+    setAnnounce('Link removed')
+  }
+
+  const message = (): LinkUnfurlMessage => {
+    const ed = editor.current
+    let text = ''
+    ed?.childNodes.forEach((n) => {
+      if (n instanceof HTMLElement && n.dataset.url) text += n.dataset.url
+      else if (n instanceof HTMLElement && (n.tagName === 'BR' || n.tagName === 'DIV')) text += '\n' + (n.textContent ?? '')
+      else text += (n.textContent ?? '').replace(/\u00a0/g, ' ')
+    })
+    return { text: text.trim(), previews: links.flatMap((l) => (l.preview ? [l.preview] : [])) }
+  }
+
+  const clear = () => {
+    const ed = editor.current
+    if (ed) ed.textContent = ''
+    jobs.current.forEach((job) => job.abort())
+    jobs.current.clear()
+    setLinks([])
+    setHosts({})
+    setEmpty(true)
+  }
+
+  const send = async () => {
+    if (sending === 'pending' || (empty && links.length === 0)) return
+    setError('')
+    const payload = message()
+    setSending('pending')
+    try {
+      if (onSend) await onSend(payload)
+      clear()
+      setSending('done')
+      setAnnounce('Message sent')
+      later(() => setSending('idle'), 1400)
+    } catch (e) {
+      setSending('idle')
+      setError(e instanceof Error ? e.message : 'The message could not be sent.')
+    }
+  }
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+    if (event.altKey) {
+      event.preventDefault()
+      const sel = window.getSelection()
+      let node: Node | null = sel?.anchorNode ?? null
+      if (node && node.nodeType === Node.TEXT_NODE && sel && sel.anchorOffset === 0) node = node.previousSibling
+      else if (node && node.nodeType === Node.TEXT_NODE) node = node.previousSibling && sel && (node.textContent ?? '').slice(0, sel.anchorOffset).trim() === '' ? node.previousSibling : null
+      const host = node instanceof HTMLElement ? node.closest<HTMLElement>('[data-link]') : null
+      if (host?.dataset.link) toggle(host.dataset.link)
+      return
+    }
+    if (event.shiftKey) return
+    event.preventDefault()
+    void send()
+  }
+
+  const addSample = (sample: LinkUnfurlPreview) => {
+    const existing = links.find((l) => l.url === sample.url)
+    if (existing) { toggle(existing.id); return }
+    const ed = editor.current
+    if (!ed) return
+    const range = document.createRange()
+    range.selectNodeContents(ed)
+    range.collapse(false)
+    const sel = window.getSelection()
+    sel?.removeAllRanges()
+    sel?.addRange(range)
+    const last = ed.lastChild
+    const lead = last && last.nodeType === Node.TEXT_NODE && !/\s$/.test(last.textContent ?? '') ? [document.createTextNode(' ')] : []
+    insertAtCaret([...lead, makeHost(sample.url), document.createTextNode('\u00a0')])
+    refresh()
+  }
+
+  const visible = links.filter((l) => l.status === 'ready' && l.open && l.preview)
+  const describeId = `${uid}-keys`
+
+  return (
+    <div className={[s.root, className].filter(Boolean).join(' ')}>
+      <div className={s.composer} data-sending={sending !== 'idle' || undefined}>
+        <div
+          ref={editor}
+          className={s.editor}
+          role="textbox"
+          aria-multiline="true"
+          aria-label={label}
+          aria-describedby={describeId}
+          contentEditable
+          suppressContentEditableWarning
+          spellCheck
+          data-empty={empty || undefined}
+          data-placeholder={placeholder}
+          tabIndex={0}
+          onInput={onInput}
+          onPaste={onPaste}
+          onKeyDown={onKeyDown}
+        />
+        <span id={describeId} className={s.srOnly}>Enter sends. Shift and Enter adds a line. Alt and Enter shows or collapses the preview of the link before the caret.</span>
+        {links.map((l) => (hosts[l.id] ? createPortal(<Chip link={l} onToggle={toggle} />, hosts[l.id], l.id) : null))}
+
+        <ul className={s.cards} aria-label="Link previews">
+          <AnimatePresence initial={false}>
+            {visible.map((l) => (
+              <Card key={l.id} link={l} instant={instant} onFold={fold} onRemove={remove} />
+            ))}
+          </AnimatePresence>
+        </ul>
+
+        <div className={s.bar}>
+          {samples.length > 0 && (
+            <div className={s.samples} role="group" aria-label="Sample links">
+              <span className={s.try}>Try</span>
+              {samples.map((sample) => {
+                const present = links.some((l) => l.url === sample.url)
+                return (
+                  <button key={sample.url} type="button" className={s.sample} data-present={present || undefined} aria-pressed={present} onClick={() => addSample(sample)}>
+                    <Favicon icon={sample.icon} />
+                    {sample.site}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          <button type="button" className={s.send} aria-label={sendLabel} disabled={empty && links.length === 0} onClick={() => void send()} style={{ '--send-i': sending } as CSSProperties}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span key={sending} className={s.sendIcon} initial={instant ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={instant ? { duration: 0 } : transitions.press}>
+                {sending === 'done' ? <Check aria-hidden="true" /> : sending === 'pending' ? <span className={s.spin} aria-hidden="true" /> : <ArrowUp aria-hidden="true" />}
+              </motion.span>
+            </AnimatePresence>
+          </button>
+        </div>
+      </div>
+      {error && <p className={s.error} role="alert">{error}</p>}
+      <p className={s.hint}>{hint}</p>
+      <span className={s.srOnly} role="status" aria-live="polite">{announce}</span>
+    </div>
+  )
+}
+
+export default LinkPreview

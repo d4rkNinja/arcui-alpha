@@ -1,38 +1,171 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { useState, type FormEvent } from 'react'
-import { page } from '../../design-system/motion/presets'
-import { kit, Mark, Panel, Row } from '../../components/kit/kit'
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { draw, transitions } from '../../design-system/motion/presets'
+import { useReducedMotion } from '../../hooks/use-reduced-motion'
+import { cx } from '../../utilities/cx'
 import { Button } from '../../components/actions/button/button'
 import { Input } from '../../components/inputs/input/input'
-import { RadioGroup } from '../../components/inputs/radio-group/radio-group'
-import { Progress } from '../../components/feedback/progress/progress'
+import styles from './multi-step-form.module.css'
 
-const steps = [{ key: 'name', label: 'What is your name?' }, { key: 'company', label: 'Where do you work?' }, { key: 'size', label: 'How big is your team?' }]
+/** One step: title becomes the fieldset legend and the progress label. */
+export type FormStep = {
+  id: string
+  title: string
+  description?: string
+  content: ReactNode
+}
 
-/** One question at a time with direction-aware transitions that preserve answers. */
-export function MultiStepForm({ onComplete }: { onComplete?: (answers: Record<string, string>) => void }) {
-  const [at, setAt] = useState(0)
+export interface MultiStepFormProps {
+  /** Steps in order. Without steps, a three question sample runs. */
+  steps?: FormStep[]
+  /** Called when the last step is submitted. */
+  onComplete?: () => void
+  /** Submit label on every step except the last. */
+  nextLabel?: string
+  /** Submit label on the last step. */
+  completeLabel?: string
+  /** Zero-based starting step, clamped to the range. */
+  initialStep?: number
+  /** Extra class on the form shell. */
+  className?: string
+}
+
+const SLIDE = 20
+
+/** A guided form that shows one fieldset at a time, with a progress list, direction-aware slides and a success state. */
+export function MultiStepForm({ steps, onComplete, nextLabel = 'Continue', completeLabel = 'Finish', initialStep = 0, className }: MultiStepFormProps) {
+  if (!steps) return <SampleForm onComplete={onComplete} nextLabel={nextLabel} completeLabel={completeLabel} initialStep={initialStep} className={className} />
+  return <Wizard steps={steps} onComplete={onComplete} nextLabel={nextLabel} completeLabel={completeLabel} initialStep={initialStep} className={className} />
+}
+
+type WizardProps = Required<Pick<MultiStepFormProps, 'steps' | 'nextLabel' | 'completeLabel' | 'initialStep'>> & Pick<MultiStepFormProps, 'onComplete' | 'className'>
+
+function Wizard({ steps, onComplete, nextLabel, completeLabel, initialStep, className }: WizardProps) {
+  const reduced = useReducedMotion()
+  const last = steps.length - 1
+  const [at, setAt] = useState(() => Math.max(0, Math.min(last, initialStep)))
   const [dir, setDir] = useState(1)
-  const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [done, setDone] = useState(false)
+  const [height, setHeight] = useState<number | 'auto'>('auto')
+  const inner = useRef<HTMLDivElement>(null)
+  const legend = useRef<HTMLLegendElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const moved = useRef(false)
+
+  useEffect(() => {
+    const node = inner.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) => { if (entry) setHeight(entry.borderBoxSize?.[0]?.blockSize ?? node.offsetHeight) })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!moved.current) return
+    ;(done ? heading.current : legend.current)?.focus({ preventScroll: true })
+  }, [at, done])
+
+  if (!steps.length) return null
   const step = steps[at]
-  const go = (n: number) => { setDir(n > at ? 1 : -1); setAt(n) }
-  const next = (e: FormEvent) => { e.preventDefault(); if (!answers[step?.key]?.trim()) return; go(at + 1); if (at === steps.length - 1) onComplete?.(answers) }
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    moved.current = true
+    setDir(1)
+    if (at === last) { setDone(true); onComplete?.() } else setAt(at + 1)
+  }
+  const back = () => { moved.current = true; setDir(-1); setAt(at - 1) }
+  const restart = () => { moved.current = true; setDir(-1); setDone(false); setAt(0) }
+  const x = reduced ? 0 : SLIDE
+  const slide = {
+    initial: { opacity: 0, x: x * dir },
+    animate: { opacity: 1, x: 0 },
+    exit: { opacity: 0, x: -x * dir, transition: reduced ? transitions.instant : transitions.exit },
+    transition: reduced ? transitions.instant : transitions.page,
+  }
+
   return (
-    <Panel style={{ maxWidth: 'var(--width-panel)', minHeight: '18rem', overflow: 'hidden' }}>
-      <Progress value={at} max={steps.length} label="Progress" />
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.form key={at} className={kit.stack} onSubmit={next} {...page(dir)}>
-          {!step ? (
-            <><Row><Mark /><span role="status">Thanks, {answers.name}.</span></Row><Button variant="secondary" onClick={() => go(0)}>Edit answers</Button></>
-          ) : (
-            <>
-              {step.key === 'size' ? <RadioGroup label={step.label} value={answers.size ?? ''} onValueChange={(v: string) => setAnswers({ ...answers, size: v })} options={['1-5', '6-20', '21+'].map((v) => ({ value: v, label: v }))} /> : <Input label={step.label} value={answers[step.key] ?? ''} onChange={(e) => setAnswers({ ...answers, [step.key]: e.target.value })} />}
-              <Row><Button variant="ghost" disabled={!at} onClick={() => go(at - 1)}>Back</Button><Button type="submit" disabled={!answers[step.key]?.trim()}>{at === steps.length - 1 ? 'Finish' : 'Next'}</Button></Row>
-            </>
-          )}
-        </motion.form>
-      </AnimatePresence>
-    </Panel>
+    <section className={cx(styles.shell, className)} aria-label="Multi-step form">
+      <header className={styles.header}>
+        <nav aria-label="Progress" className={styles.progress}>
+          <ol className={styles.steps}>
+            {steps.map((s, i) => {
+              const complete = done || i < at
+              const current = !done && i === at
+              return (
+                <li key={s.id} className={cx(styles.stepItem, complete && styles.complete, current && styles.current)} aria-current={current ? 'step' : undefined}>
+                  <span className={styles.marker} aria-hidden>
+                    {complete ? (
+                      <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" {...(reduced ? {} : draw)} />
+                      </svg>
+                    ) : i + 1}
+                  </span>
+                  <span className={styles.stepLabel}>{s.title}</span>
+                  {complete && <span className={styles.srOnly}>, completed</span>}
+                </li>
+              )
+            })}
+          </ol>
+        </nav>
+        <p className={styles.count} aria-hidden>
+          Step{' '}
+          <span className={styles.roll}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span key={done ? last + 1 : at + 1} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }} transition={reduced ? transitions.instant : transitions.enter}>
+                {done ? steps.length : at + 1}
+              </motion.span>
+            </AnimatePresence>
+          </span>{' '}
+          of {steps.length}
+        </p>
+        <p className={styles.srOnly} role="status" aria-live="polite">{done ? 'All steps complete' : `Step ${at + 1} of ${steps.length}`}</p>
+      </header>
+
+      <motion.div className={styles.body} initial={false} animate={{ height }} transition={reduced ? transitions.instant : transitions.layout}>
+        <div ref={inner} className={styles.inner}>
+          <AnimatePresence mode="wait" initial={false}>
+            {done ? (
+              <motion.div key="done" className={styles.success} role="status" {...slide}>
+                <span className={styles.successMark} aria-hidden><Check size={20} /></span>
+                <h2 className={styles.successTitle} tabIndex={-1} ref={heading}>You are all set</h2>
+                <p className={styles.description}>Your answers are saved. You can review them again at any time.</p>
+                <div className={styles.actions}>
+                  <Button type="button" variant="secondary" onClick={restart}>Start over</Button>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.form key={step.id} className={styles.form} onSubmit={submit} {...slide}>
+                <fieldset className={styles.fieldset}>
+                  <legend className={styles.legend} tabIndex={-1} ref={legend}>{step.title}</legend>
+                  {step.description && <p className={styles.description}>{step.description}</p>}
+                  <div className={styles.fields}>{step.content}</div>
+                </fieldset>
+                <div className={styles.actions}>
+                  {at > 0 && (
+                    <Button type="button" variant="ghost" onClick={back}><ArrowLeft size={16} aria-hidden /> Back</Button>
+                  )}
+                  <Button type="submit">
+                    {at === last ? completeLabel : <>{nextLabel} <ArrowRight size={16} aria-hidden /></>}
+                  </Button>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
+        </div>
+      </motion.div>
+    </section>
   )
+}
+
+/** Sample questions with answers held in parent state, so stepping back keeps them. */
+function SampleForm(props: Omit<WizardProps, 'steps'>) {
+  const [name, setName] = useState('')
+  const [owner, setOwner] = useState('')
+  const steps: FormStep[] = [
+    { id: 'name', title: 'Project details', description: 'A little context helps.', content: <Input label="Project name" value={name} placeholder="Arc launch" required onChange={(e) => setName(e.target.value)} /> },
+    { id: 'owner', title: 'Assign owner', description: 'Who will lead this project?', content: <Input label="Owner" value={owner} placeholder="Name or email" required autoComplete="name" onChange={(e) => setOwner(e.target.value)} /> },
+  ]
+  return <Wizard steps={steps} {...props} />
 }

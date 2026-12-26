@@ -2,6 +2,19 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- Added an action system: `action-system` (declare actions once, with shortcuts, confirm and undo), `action-toolbar`, `action-menu` and `shortcut-sheet`.
+- Added `unsaved-bar`, `save-status`, `connection-banner`, `undo-history`, `upload-queue`, `filter-builder` and `step-rail`.
+- Added `promo-code`, a month calendar screen and the free Arc `input-group`.
+- The `ui-discovery` skill now has a choose-by-job guide that maps a need to item ids.
+- Rebuilt the original components, blocks and screens against the public previews and notes, with their animations and reduced motion branches. No Pro source was used. Some still differ from the previews.
+- Motion now has both Arc scales: `motionTokens` for first scale items and `motionTokensV2` for the second. Chart series colours follow the accent.
+- Fixed: accessible names, contrast, narrow screen overflow, refused clipboard writes, and a confirm popover that stayed open after Escape.
+- Previews sit on a centred stage instead of the top left corner.
+- All 138 vendored Arc items have new interactive demos, with sample data and controls that trigger each item's motion.
+- Original items: cards enter with motion, list rows cascade in, avatars are glossy orbs, and colour block placeholders are now generated artwork.
+- Fixed: integration ring centre overlapping its ring, avatar group widening narrow pages, low contrast in the JSON viewer (dark) and treemap (light).
 ## 1.0.0
 
 First release of the ecosystem.

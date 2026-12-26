@@ -13,14 +13,24 @@ const walk = (dir) =>
   readdirSync(path.join(root, 'src', dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]))
 
 /** Which registry item owns a source file. Every distributed file has exactly one owner. */
-export function owner(file) {
+export function owner(file, known) {
   const parts = file.split('/')
-  const stem = parts.at(-1).replace(/(\.module)?\.\w+$/, '')
+  let stem = parts.at(-1).replace(/(\.module)?\.\w+$/, '')
+  // In blocks, screens and templates, `<item>-<part>` beside `<item>.tsx` belongs to that item.
+  if (/^(blocks|screens|templates)\//.test(file)) {
+    const dir = parts.slice(0, -1).join('/')
+    for (let cut = stem.lastIndexOf('-'); cut > 0; cut = stem.lastIndexOf('-', cut - 1))
+      if (known.has(`${dir}/${stem.slice(0, cut)}.tsx`)) {
+        stem = stem.slice(0, cut)
+        break
+      }
+  }
   if (file.startsWith('design-system/tokens/') || file.startsWith('design-system/typography/')) return 'foundation'
   if (file.startsWith('design-system/motion/') || file === 'hooks/use-reduced-motion.ts') return 'motion'
   if (file.startsWith('design-system/themes/')) return 'theme-provider'
   if (file === 'utilities/cx.ts' || file === 'hooks/use-timers.ts') return 'utils'
   if (file.startsWith('utilities/arc/')) return `arc-${stem}`
+  if (file === 'utilities/art.ts') return 'sample-art'
   if (file.startsWith('components/kit/')) return 'kit'
   if (file.startsWith('components/charts/core/')) return 'chart-core'
   if (file.startsWith('components/')) return parts[2]
@@ -45,7 +55,7 @@ export function buildItems() {
   const free = JSON.parse(readFileSync(path.join(root, 'src/registry/arc-free.json'), 'utf8'))
   const groups = new Map()
   for (const file of files) {
-    const name = owner(file)
+    const name = owner(file, known)
     if (!groups.has(name)) groups.set(name, [])
     groups.get(name).push(file)
   }
@@ -56,10 +66,10 @@ export function buildItems() {
     const registryDependencies = new Set()
     for (const file of own) {
       if (!/\.tsx?$/.test(file)) continue
-      for (const m of read(file).matchAll(/(?:^|\n)\s*(?:import|export)\s(?:[^'"\n]*?\sfrom\s)?['"]([^'"]+)['"]|\bfrom\s+['"]([^'"]+)['"]/g)) {
+      for (const m of read(file).matchAll(/(?:^|\n)\s*(?:import|export)\s(?:[^'"\n]*?\sfrom\s)?['"]([^'"]+)['"]|(?:^|\n)[^'"`\n]*\}\s*from\s+['"]([^'"]+)['"]/g)) {
         const spec = m[1] ?? m[2]
         if (spec.startsWith('.')) {
-          const dep = owner(resolveImport(file, spec, known))
+          const dep = owner(resolveImport(file, spec, known), known)
           if (dep !== name) registryDependencies.add(dep)
         } else if (!/^(react|react-dom)(\/|$)/.test(spec)) dependencies.add(packageOf(spec))
       }

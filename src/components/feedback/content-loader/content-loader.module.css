@@ -1,0 +1,154 @@
+.demo {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.shell {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.clip {
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: var(--space-1);
+}
+
+.measure {
+  display: flow-root;
+}
+
+.card {
+  width: min(22.5rem, 100%);
+  margin-inline: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+  background: var(--surface-raised);
+  color: var(--foreground);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.who {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: calc(var(--space-4) + 6px);
+}
+
+.avatar {
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.name {
+  display: block;
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.role {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.stat {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.count {
+  color: var(--foreground);
+}
+
+.block {
+  position: relative;
+  display: block;
+  min-width: 0;
+  margin: 0;
+}
+
+.skel {
+  display: block;
+  max-width: 100%;
+}
+
+.fill,
+.bar {
+  background: color-mix(in oklab, var(--foreground) 9%, transparent);
+}
+
+.skel .bar,
+.skel.fill {
+  animation: pulse calc(var(--duration-ambient) * 0.9) var(--ease-in-out) infinite;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+}
+
+.bar {
+  display: block;
+  border-radius: var(--radius-pill);
+}
+
+.content {
+  display: block;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel .bar,
+  .skel.fill {
+    animation: none;
+  }
+}

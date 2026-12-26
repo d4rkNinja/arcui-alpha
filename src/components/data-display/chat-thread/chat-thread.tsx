@@ -615,7 +615,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                           {status === "failed" ? <>{t.failed}{onRetry && <Button variant="ghost" size="sm" type="button" className={styles.retry} onClick={() => onRetry(message.id)}><Icon icon={RotateCwIcon} size={14} />{t.retry}</Button>}</>
                             : t[status]}
                         </span>}
-                        {seenBy.length > 0 && <span className={styles.readers} aria-label={t.readBy(seenBy.map(entry => entry.name))}>
+                        {seenBy.length > 0 && <span className={styles.readers} role="img" aria-label={t.readBy(seenBy.map(entry => entry.name))}>
                           {seenBy.map(entry => <motion.span key={entry.id} layoutId={reduced ? undefined : `${uid}-receipt-${entry.id}`} className={styles.reader} transition={SETTLE}>
                             <Avatar person={entry} size={16} />
                           </motion.span>)}

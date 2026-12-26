@@ -20,6 +20,7 @@ const labelInNameExceptions: Record<string, string> = {
   'theme-switch-split': 'same control as theme-switch',
   'usage-meter': 'rolling digit reels put every digit in the text content',
   'file-manager': 'embeds usage-meter',
+  'shortcut-recorder': 'each key is its own element spaced by CSS, so the visible text reads as one word',
 }
 mkdirSync('evidence/items', { recursive: true })
 

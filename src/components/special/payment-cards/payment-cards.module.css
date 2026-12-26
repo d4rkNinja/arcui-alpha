@@ -1,0 +1,373 @@
+.root {
+  width: min(100%, 18.5rem);
+  margin-inline: auto;
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--space-10);
+  gap: var(--space-3);
+}
+
+.title {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.count,
+.back {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.back:hover {
+  color: var(--foreground);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stage {
+  position: relative;
+  perspective: 60rem;
+  overflow-x: visible;
+  overflow-y: clip;
+}
+
+.slot {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  transform-origin: 50% 0;
+}
+
+.shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-floating);
+  pointer-events: none;
+}
+
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.face {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-4) var(--space-5);
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, black 10%, transparent), inset 0 1px 0 color-mix(in oklab, white 70%, transparent);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.finish,
+.light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+}
+
+.light {
+  z-index: 0;
+  background: radial-gradient(circle at 50% 50%, color-mix(in oklab, white 55%, transparent), transparent 55%);
+  transform-origin: center;
+  scale: 1.6;
+  mix-blend-mode: soft-light;
+}
+
+.metal {
+  --ink: color-mix(in oklab, black 82%, white);
+  --ink-soft: color-mix(in oklab, black 58%, white);
+  background: conic-gradient(from 10deg at 62% 58%, color-mix(in oklab, white 72%, black), color-mix(in oklab, white 94%, black), color-mix(in oklab, white 80%, black), color-mix(in oklab, white 95%, black), color-mix(in oklab, white 72%, black), color-mix(in oklab, white 94%, black), color-mix(in oklab, white 80%, black), color-mix(in oklab, white 95%, black), color-mix(in oklab, white 72%, black));
+}
+
+.metal .finish {
+  background: repeating-linear-gradient(0deg, color-mix(in oklab, black 3%, transparent) 0 1px, transparent 1px 3px);
+}
+
+.black {
+  --ink: white;
+  --ink-soft: color-mix(in oklab, white 72%, transparent);
+  background: linear-gradient(150deg, color-mix(in oklab, black 84%, var(--tone-violet)), color-mix(in oklab, black 94%, var(--tone-sky)));
+}
+
+.black .finish {
+  background: repeating-radial-gradient(circle at 20% 130%, color-mix(in oklab, white 7%, transparent) 0 1px, transparent 1px 6px);
+}
+
+.glass {
+  --ink: color-mix(in oklab, black 78%, var(--tone-sky));
+  --ink-soft: color-mix(in oklab, black 55%, var(--tone-sky));
+  background: linear-gradient(140deg, color-mix(in oklab, var(--tone-sky) 38%, white), color-mix(in oklab, var(--tone-sky) 14%, white));
+  backdrop-filter: blur(12px);
+}
+
+.glass .finish {
+  background: linear-gradient(115deg, color-mix(in oklab, white 55%, transparent) 0 30%, transparent 30% 100%);
+}
+
+.color {
+  --ink: white;
+  --ink-soft: color-mix(in oklab, white 80%, transparent);
+  background: linear-gradient(160deg, color-mix(in oklab, var(--tint, var(--link-accent)) 88%, white), color-mix(in oklab, var(--tint, var(--link-accent)) 82%, black));
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.issuer {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-display);
+}
+
+.product {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+.mid {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  align-self: center;
+}
+
+.contactless {
+  color: var(--ink-soft);
+}
+
+.chip {
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  gap: calc(var(--space-1) / 4);
+  width: calc(var(--space-12) - 2px);
+  height: calc(var(--space-8) - 2px);
+  padding: calc(var(--space-1) / 4);
+  border-radius: calc(var(--radius-control) / 3);
+  background: linear-gradient(135deg, color-mix(in oklab, var(--tone-amber) 60%, white), color-mix(in oklab, var(--tone-amber) 85%, black));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, black 22%, transparent);
+}
+
+.chip span {
+  border-radius: calc(var(--radius-control) / 7);
+  background: linear-gradient(135deg, color-mix(in oklab, var(--tone-amber) 40%, white), color-mix(in oklab, var(--tone-amber) 70%, white));
+}
+
+.number {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--ink);
+}
+
+.dots {
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+.last {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xl);
+  letter-spacing: 0.04em;
+}
+
+.foot {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.holder {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.valid {
+  display: grid;
+  line-height: 1.1;
+}
+
+.validLabel {
+  font-size: calc(var(--text-xs) * 0.65);
+  color: var(--ink-soft);
+}
+
+.validValue {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.halo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.activity {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.balanceRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.balanceLabel {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+}
+
+.balance {
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  list-style: none;
+}
+
+.tx {
+  display: grid;
+  grid-template-columns: var(--space-10) minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: var(--space-12);
+}
+
+.txIcon {
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  color: var(--text-secondary);
+}
+
+.txIcon img {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: 50%;
+}
+
+.txText {
+  display: grid;
+  min-width: 0;
+}
+
+.merchant {
+  font-size: var(--text-base);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.amount {
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.positive {
+  color: var(--success);
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+}
+
+@media (max-width: 22.5rem) {
+  .face {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .last {
+    font-size: var(--text-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face {
+    transform: none !important;
+  }
+
+  .light {
+    display: none;
+  }
+}
+
+
+.visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

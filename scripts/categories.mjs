@@ -1,7 +1,7 @@
 // Where each vendored (free) item lives. Original items are authored directly in their folders.
 const components = {
   actions: 'button action-swap action-button split-button button-group floating-button-group copy-button hold-to-confirm swipe-actions reactions icon-morph confirm-morph theme-switch theme-switch-split theme-switch-rise',
-  inputs: 'input textarea select combobox checkbox switch multi-select number-field password-field search-field tag-input file-dropzone radio-group segmented-control calendar date-picker time-picker rating slider elastic-slider range-histogram-slider ruler-slider inline-edit expanding-search chip-group password-strength signature-pad date-range-picker color-picker morph-select scrub-input phone-input money-input shortcut-recorder mention-input rich-text-editor billing-toggle radio-cards toggle-group form-field',
+  inputs: 'input textarea select combobox checkbox switch multi-select number-field password-field search-field tag-input file-dropzone radio-group segmented-control calendar date-picker time-picker rating slider elastic-slider range-histogram-slider ruler-slider inline-edit expanding-search chip-group password-strength signature-pad date-range-picker color-picker morph-select scrub-input phone-input money-input shortcut-recorder mention-input rich-text-editor billing-toggle radio-cards toggle-group form-field input-group',
   disclosure: 'accordion tabs expandable-card resizable-panels scroll-area expandable-text',
   navigation: 'breadcrumb pagination',
   overlays: 'dropdown-menu context-menu user-menu drawer dialog popover tooltip bottom-sheet hover-card',

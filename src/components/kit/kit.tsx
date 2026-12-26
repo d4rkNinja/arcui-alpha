@@ -1,13 +1,18 @@
 'use client'
 /** Small shared primitives: layout, status, animated swaps and lists. Every original item composes these. */
-import { AnimatePresence, motion } from 'motion/react'
-import { useId, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react'
+import { useId, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { collapse, draw, enter, pop, transitions } from '../../design-system/motion/presets'
+import { stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
+import { AnimatedCounter, type AnimatedCounterProps } from '../data-display/animated-counter/animated-counter'
+import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
 import s from './kit.module.css'
 
 export { s as kit }
+/** Rows past this index share one delay, so long lists never make people wait. */
+const CASCADE = 8
 export type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger'
 
 type Box = HTMLAttributes<HTMLDivElement>
@@ -15,7 +20,7 @@ type Box = HTMLAttributes<HTMLDivElement>
 export function Panel({ title, description, actions, children, className, ...rest }: Omit<Box, 'title'> & { title?: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   const id = useId()
   return (
-    <section className={cx(s.panel, className)} aria-labelledby={title ? id : undefined} {...(rest as HTMLAttributes<HTMLElement>)}>
+    <motion.section className={cx(s.panel, className)} aria-labelledby={title ? id : undefined} {...enter} {...(rest as HTMLMotionProps<'section'>)}>
       {(title || actions) && (
         <header className={cx(s.row, s.between, s.wrap)}>
           <div className={s.grow}>
@@ -26,7 +31,7 @@ export function Panel({ title, description, actions, children, className, ...res
         </header>
       )}
       {children}
-    </section>
+    </motion.section>
   )
 }
 
@@ -94,13 +99,15 @@ export function Appear({ show, children, className }: { show: boolean; children:
   )
 }
 
-/** Keyed list whose rows enter, leave and reorder with shared motion. */
+/** Keyed list whose rows cascade in on first show, then enter, leave and reorder with shared motion. */
 export function AnimatedList<T>({ items, getKey, children, label, className }: { items: T[]; getKey: (item: T) => string | number; children: (item: T, index: number) => ReactNode; label?: string; className?: string }) {
+  // Only rows present on the first render cascade; rows added later enter at once.
+  const [initialKeys] = useState(() => new Set(items.map(getKey)))
   return (
     <ul className={cx(s.list, className)} aria-label={label}>
-      <AnimatePresence initial={false} mode="popLayout">
+      <AnimatePresence mode="popLayout">
         {items.map((entry, index) => (
-          <motion.li key={getKey(entry)} layout="position" {...enter} transition={transitions.layout} style={{ minWidth: 0 }}>
+          <motion.li key={getKey(entry)} layout="position" {...enter} animate={{ ...enter.animate, transition: { ...enter.transition, delay: initialKeys.has(getKey(entry)) ? Math.min(index, CASCADE) * stagger.item : 0 } }} transition={transitions.layout} style={{ minWidth: 0 }}>
             {children(entry, index)}
           </motion.li>
         ))}
@@ -121,9 +128,18 @@ export function Mark({ ok = true, size = 'var(--icon-xl)' }: { ok?: boolean; siz
 
 export const Spinner = ({ label = 'Loading' }: { label?: string }) => <span className={s.spinner} role="status" aria-label={label} />
 
-export const Initials = ({ name }: { name: string }) => (
-  <span className={s.avatarDot} aria-hidden="true">{name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('')}</span>
-)
+/** A decorative glossy avatar, stable for a given name. Pair it with the written name. */
+export const Initials = ({ name }: { name: string }) => <img className={s.avatarDot} src={v2Avatar(name)} alt="" />
 
 /** Polite announcement for results that are only visual otherwise. */
 export const Announce = ({ children }: { children: ReactNode }) => <span className={s.srOnly} role="status">{children}</span>
+
+/** A rolling number that takes its type from the surrounding text. `label` is read out, never shown. */
+export function InlineCounter({ label, ...counter }: AnimatedCounterProps) {
+  return (
+    <span className={s.inlineCounter}>
+      {label && <span className={s.srOnly}>{label} </span>}
+      <AnimatedCounter {...counter} />
+    </span>
+  )
+}

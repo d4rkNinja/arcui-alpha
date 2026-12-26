@@ -1,0 +1,152 @@
+.wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  grid-template-rows: 200px 24px;
+  column-gap: var(--space-2);
+}
+
+.axis {
+  position: relative;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.axis span {
+  position: absolute;
+  left: 0;
+  transform: translateY(50%);
+  font-variant-numeric: tabular-nums;
+}
+
+.plot {
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y;
+  border-radius: var(--radius-control);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+
+.area {
+  fill: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+
+.line {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.prior {
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.selection {
+  fill: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+
+.guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-strong);
+  pointer-events: none;
+}
+
+.dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.tip {
+  position: absolute;
+  top: var(--space-2);
+  z-index: 2;
+  display: grid;
+  gap: var(--space-1);
+  min-width: 88px;
+  margin-left: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+  font-size: var(--text-xs);
+  pointer-events: none;
+}
+
+.tipLeft {
+  transform: translateX(calc(-100% - var(--space-6)));
+}
+
+.tipDay {
+  color: var(--text-muted);
+}
+
+.tipValue {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.tipPrior {
+  color: var(--text-muted);
+}
+
+.dates {
+  position: relative;
+  grid-column: 2;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.dates span {
+  position: absolute;
+  top: var(--space-2);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.dates span:first-child {
+  transform: none;
+}
+
+.dates span:last-child {
+  transform: translateX(-100%);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plot {
+    scroll-behavior: auto;
+  }
+}

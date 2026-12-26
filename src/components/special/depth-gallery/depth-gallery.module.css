@@ -1,0 +1,202 @@
+.root {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 37rem;
+  margin-inline: auto;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  border-radius: var(--radius-panel);
+  touch-action: pan-y;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.slide {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.ground {
+  position: absolute;
+  inset: auto 8% calc(var(--space-2) * -1);
+  height: var(--space-6);
+  border-radius: 50%;
+  background: color-mix(in oklab, black 30%, transparent);
+  filter: blur(14px);
+  opacity: 0.5;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--surface-muted);
+  box-shadow: 0 1px 2px color-mix(in oklab, black 18%, transparent), 0 10px 22px -10px color-mix(in oklab, black 40%, transparent);
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: 1.14;
+  pointer-events: none;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: black;
+  pointer-events: none;
+}
+
+.reflection {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  width: 100%;
+  height: 28%;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  opacity: 0.28;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
+}
+
+.reflection img {
+  display: block;
+  width: 100%;
+  height: calc(100% / 0.28);
+  object-fit: cover;
+  transform: scaleY(-1);
+}
+
+.caption {
+  display: grid;
+  min-height: var(--space-16);
+  margin-top: var(--space-3);
+  text-align: center;
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+}
+
+.subtitle,
+.meta {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-4);
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  height: var(--space-6);
+  padding: 0 calc(var(--space-1) / 2 + 1px);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pip {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+}
+
+.pip[data-active] {
+  background: var(--accent);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.demo {
+  display: grid;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-inline: var(--space-4);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.stats dt {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.stats dd {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.save {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: transform var(--duration-instant) var(--ease-standard);
+}
+
+.save:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save {
+    transition: none;
+  }
+}

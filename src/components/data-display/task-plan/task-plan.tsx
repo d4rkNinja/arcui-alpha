@@ -5,6 +5,15 @@ import { useState, type FormEvent } from 'react'
 import { useInterval } from '../../../hooks/use-timers'
 import { kit, Mark, Meter, Panel, Row, Spinner } from '../../kit/kit'
 import { Button } from '../../actions/button/button'
+import { AgentPlan } from './agent-plan'
+
+export { AgentPlan, sampleSteps } from './agent-plan'
+export type { AgentPlanProps, AgentPlanStep, AgentPlanStatus, AgentPlanAction, AgentPlanState } from './agent-plan'
+
+/** Agent plan preview: an editable draft that is approved and then runs as a live checklist (simulated). */
+export function TaskPlanDemo() {
+  return <AgentPlan />
+}
 
 /** Edit and reorder a draft plan, then watch it execute as a checklist. */
 export function TaskPlan({ initial = ['Audit the current tokens', 'Draft the new scale', 'Migrate components'] }: { initial?: string[] }) {

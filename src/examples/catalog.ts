@@ -47,6 +47,8 @@ const original: Item[] = Object.entries(modules).flatMap(([path, load]) => {
   const name = parts[parts.length - 1].replace('.tsx', '')
   const root = parts[1]
   if (helpers.includes(name) || helpers.includes(parts[2])) return []
+  // `<item>-<part>.tsx` beside `<item>.tsx` is a piece of that item, not an item of its own.
+  if (root !== 'components' && name.split('-').some((_, i, words) => i > 0 && `${path.slice(0, path.lastIndexOf('/'))}/${words.slice(0, i).join('-')}.tsx` in modules)) return []
   // Vendored folders are already listed above; extra files inside them are internal.
   if (arcNames.has(root === 'components' ? parts[3] : parts[parts.length - 2])) return []
   if (root === 'components' && parts[3] !== name) return []

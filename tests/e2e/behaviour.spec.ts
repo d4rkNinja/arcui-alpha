@@ -38,7 +38,7 @@ test('global search, viewport switching, appearance and source copy work', async
 
 test('a single token change propagates to components', async ({ page }) => {
   await ready(page, 'preview/button')
-  const button = page.getByRole('button', { name: 'Save changes' })
+  const button = page.getByRole('button', { name: 'Upload file' })
   const before = await button.evaluate((el) => getComputedStyle(el).borderRadius)
   await page.evaluate(() => document.documentElement.style.setProperty('--radius-control', '2px'))
   await page.evaluate(() => document.documentElement.style.setProperty('--radius-pill', '2px'))

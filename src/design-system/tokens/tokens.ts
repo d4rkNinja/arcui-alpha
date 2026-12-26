@@ -201,6 +201,27 @@ export const easing = {
   exit: [0.7, 0, 0.84, 0],
   inOut: [0.65, 0, 0.35, 1],
 } as const
+/**
+ * Motion values for items built on the first motion scale (`motionTokens`): slightly longer than the `duration`
+ * scale above, which drives CSS and `motionTokensV2`. Both mirror the two scales Arc components are tuned against.
+ */
+export const durationV1 = { instant: 0.1, fast: 0.15, exit: 0.14, standard: 0.2, considered: 0.36 } as const
+
+/**
+ * Chart series palette. Series 1 is the accent; series 2 to 4 rotate its hue at lightness steps around it, so charts follow
+ * every accent. A neutral accent falls back to blue. The hex values in `color` serve browsers without relative colour.
+ */
+const chroma = 'sign(max(c - .02, 0))'
+const hue = (turn: number) => `calc(h * ${chroma} + 250 * (1 - ${chroma}) + ${turn})`
+const series = (base: number, steps: { offset: string; c: number; turn: number }[], range: string) => [
+  `oklch(from var(--accent) calc(l * ${chroma} + ${base} * (1 - ${chroma})) calc(c * ${chroma} + .15 * (1 - ${chroma})) calc(h * ${chroma} + 250 * (1 - ${chroma})))`,
+  ...steps.map((s) => `oklch(from var(--accent) clamp(${range.replace('x', `l * ${chroma} + ${base} * (1 - ${chroma})${s.offset}`)}) ${s.c} ${hue(s.turn)})`),
+]
+export const seriesFromAccent = {
+  light: series(0.58, [{ offset: ' - 0.25', c: 0.19, turn: 57 }, { offset: ' + 0.14', c: 0.18, turn: 184 }, { offset: '', c: 0.21, turn: 292 }], '.45, x, .76'),
+  dark: series(0.73, [{ offset: ' - 0.19', c: 0.21, turn: 66 }, { offset: ' + 0.02', c: 0.21, turn: 175 }, { offset: ' - 0.1', c: 0.18, turn: 270 }], '.485, x, .665'),
+}
+
 /** Critically damped CSS spring (no overshoot). */
 export const easeSpringCss = 'linear(0, 0.0213, 0.0739, 0.1443, 0.2235, 0.305, 0.3849, 0.4606, 0.5305, 0.594, 0.6508, 0.7011, 0.7452, 0.7836, 0.8168, 0.8454, 0.8699, 0.8907, 0.9084, 0.9234, 0.9361, 0.9467, 0.9557, 0.9632, 0.9694, 0.9747, 0.979, 0.9826, 0.9857, 0.9882, 0.9902, 0.992, 0.9934, 0.9946, 0.9955, 0.9963, 1)'
 

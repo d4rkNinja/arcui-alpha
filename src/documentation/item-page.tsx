@@ -15,7 +15,7 @@ import s from './docs.module.css'
 
 export const REGISTRY_URL = 'https://d4rkninja.github.io/arcui-alpha/r'
 export const installCommand = (name: string) => `npx shadcn@latest add @ui-system/${name}`
-const widths = ['320', '375', '768', '1024', '1440']
+const widths = ['fit', '320', '375', '768', '1024', '1440']
 const pascal = (n: string) => n.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('')
 
 function dependencies(source: string) {
@@ -34,7 +34,7 @@ export function ItemPage({ name }: { name: string }) {
 
 function ItemView({ item }: { item: Item }) {
   const theme = useTheme()
-  const [width, setWidth] = useState('1024')
+  const [width, setWidth] = useState('fit')
   const [mode, setMode] = useState<string>(theme.resolved)
   const [density, setDensity] = useState<string>(theme.density)
   const [reduced, setReduced] = useState(theme.reducedMotion)
@@ -69,21 +69,22 @@ function ItemView({ item }: { item: Item }) {
       <section aria-label="Live preview">
         <div className={s.toolbar} style={{ marginBottom: 'var(--space-3)' }}>
           {variantDemos[item.name] && <SegmentedControl label="Preview" value={view} onValueChange={setView} options={[{ value: 'demo', label: 'Demo' }, { value: 'variants', label: 'Variants and sizes' }]} />}
-          <SegmentedControl label="Viewport width" value={width} onValueChange={setWidth} options={widths.map((w) => ({ value: w, label: w === '375' ? '375 mobile' : w }))} />
+          <SegmentedControl label="Viewport width" value={width} onValueChange={setWidth} options={widths.map((w) => ({ value: w, label: w === '375' ? '375 mobile' : w === 'fit' ? 'Fit' : w }))} />
           <SegmentedControl label="Appearance" value={mode} onValueChange={setMode} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
           <SegmentedControl label="Density" value={density} onValueChange={setDensity} options={['compact', 'comfortable', 'spacious'].map((d) => ({ value: d, label: d }))} />
           <Switch label="Reduced motion" checked={reduced} onCheckedChange={setReduced} />
           <Button variant="secondary" size="sm" onClick={() => setReplay(replay + 1)}>Replay animation</Button>
+          <a href={`#/preview/${item.name}?${query}`} target="_blank" rel="noreferrer">Open full screen</a>
         </div>
         <div className={s.frameWrap}>
-          <iframe key={`${replay}${query}`} className={s.frame} title={`${item.title} preview at ${width} pixels`} style={{ width: `${width}px` }} src={`#/preview/${item.name}?${query}`} />
+          <iframe key={`${replay}${query}`} className={s.frame} title={width === 'fit' ? `${item.title} preview` : `${item.title} preview at ${width} pixels`} style={{ width: width === 'fit' ? '100%' : `${width}px` }} src={`#/preview/${item.name}?${query}`} />
         </div>
       </section>
 
       <section>
         <h2 className={s.h2}>Installation</h2>
         <div className={s.toolbar}><code className={s.code}>{installCommand(item.name)}</code><CopyButton value={installCommand(item.name)} /></div>
-        <p className={s.muted}>Add <code>{`"@ui-system": "${REGISTRY_URL}/{name}.json"`}</code> to <code>registries</code> in components.json, or run <code>npx ui-system init</code>.</p>
+        <p className={s.muted}>Add <code>{`"@ui-system": "${REGISTRY_URL}/{name}.json"`}</code> to <code>registries</code> in components.json, or run <code>npx github:d4rkNinja/arcui-alpha init</code>.</p>
       </section>
 
       <section>

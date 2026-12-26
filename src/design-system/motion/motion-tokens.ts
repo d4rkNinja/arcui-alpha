@@ -1,10 +1,23 @@
 /** Motion constants derived from the single token source. Arc-compatible API for vendored items. */
-import { blur, duration, easing, spring, stagger } from '../tokens/tokens'
+import { blur, duration, durationV1, easing, spring, stagger } from '../tokens/tokens'
 
-export const motionTokens = { duration, ease: easing, spring, stagger, blur } as const
+export const motionTokens = {
+  duration: durationV1,
+  ease: easing,
+  spring: {
+    ...spring,
+    snappy: { ...spring.snappy, visualDuration: 0.2 },
+    smooth: { ...spring.smooth, visualDuration: 0.3 },
+    morph: { ...spring.morph, visualDuration: 0.3 },
+  },
+  stagger,
+  blur,
+} as const
 
 export const motionTokensV2 = {
   ...motionTokens,
+  duration,
+  spring,
   press: { scale: 0.97, icon: 0.97, wide: 0.985 },
 } as const
 
@@ -15,6 +28,7 @@ export function pressScale(fallback: number, kind: 'base' | 'icon' = 'base'): st
 
 /** Overlay two faces in place: the outgoing one leaves first, the incoming one follows. */
 export function morphFade(reduced: boolean) {
+  const { duration } = motionTokens
   return {
     initial: reduced ? (false as const) : { opacity: 0 },
     animate: { opacity: 1 },

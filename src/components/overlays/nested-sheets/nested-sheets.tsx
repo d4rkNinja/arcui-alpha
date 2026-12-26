@@ -1,44 +1,374 @@
 'use client'
-import { AnimatePresence, motion, type PanInfo } from 'motion/react'
-import * as Dialog from '@radix-ui/react-dialog'
-import { useState } from 'react'
-import { scrim, transitions } from '../../../design-system/motion/presets'
-import { kit, Row } from '../../kit/kit'
-import { Button } from '../../actions/button/button'
+import { AnimatePresence, motion, useDragControls, type PanInfo } from 'motion/react'
+import { Bell, ChevronLeft, ChevronRight, Mail, RotateCcw, Settings, X } from 'lucide-react'
+import {
+  createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState,
+  type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode,
+} from 'react'
+import { createPortal } from 'react-dom'
+import { useReducedMotion } from '../../../hooks/use-reduced-motion'
+import { transitions } from '../../../design-system/motion/presets'
+import { cx } from '../../../utilities/cx'
+import { v2Avatar } from '../../../utilities/arc/v2-avatars'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { Switch } from '../../inputs/switch/switch'
+import styles from './nested-sheets.module.css'
 
-const sample = [{ title: 'Project', body: 'Name, owner and due date.' }, { title: 'Members', body: 'Four people can edit.' }, { title: 'Permissions', body: 'Guests can comment only.' }]
+type Mode = 'auto' | 'sheet' | 'dialog'
+interface Meta { title: string; backLabel?: string }
+interface StackApi {
+  /** Ids of the open sheets, bottom first. */
+  stack: string[]
+  /** Opens a sheet on top. Pushing an open id pops back to it. */
+  push: (id: string) => void
+  /** Closes the top sheet. */
+  pop: () => void
+  /** Pops until the given id is on top. */
+  popTo: (id: string) => void
+  /** Closes every sheet. */
+  close: () => void
+}
+interface Internal extends StackApi {
+  layer: HTMLElement | null
+  presentation: 'sheet' | 'dialog'
+  meta: Record<string, Meta>
+  setMeta: (id: string, meta: Meta) => void
+}
+const Ctx = createContext<Internal | null>(null)
 
-/** Sheets that stack with depth. Drag the top one down or press Escape to go back one level. */
-export function NestedSheets({ levels = sample }: { levels?: { title: string; body: string }[] }) {
-  const [depth, setDepth] = useState(0)
-  const back = () => setDepth((d) => Math.max(0, d - 1))
+/** Returns { stack, push, pop, popTo, close } for buttons inside or beside the sheets. Throws outside SheetStack. */
+export function useSheetStack(): StackApi {
+  const ctx = useContext(Ctx)
+  if (!ctx) throw new Error('useSheetStack must be used inside SheetStack')
+  return ctx
+}
+
+export interface SheetStackProps {
+  /** Page content, triggers and Sheet declarations. */
+  children: ReactNode
+  /** Controlled ids of open sheets, bottom first. */
+  stack?: string[]
+  /** Sheets open at first when uncontrolled. */
+  defaultStack?: string[]
+  /** Called when sheets are pushed or popped. */
+  onStackChange?: (stack: string[]) => void
+  /** auto picks bottom sheets below the breakpoint and centered dialogs above it. */
+  mode?: Mode
+  /** Width in px of the viewport, or of the container when contained, where auto switches to dialogs. */
+  breakpoint?: number
+  /** Fill the nearest positioned ancestor instead of the viewport. */
+  contained?: boolean
+}
+
+/** Holds the stack of open sheets and renders the layer they appear in. Declare every Sheet inside one SheetStack. */
+export function SheetStack({ children, stack: stackProp, defaultStack = [], onStackChange, mode = 'auto', breakpoint = 640, contained = false }: SheetStackProps) {
+  const reduced = useReducedMotion()
+  const [own, setOwn] = useState(defaultStack)
+  const stack = stackProp ?? own
+  const stackRef = useRef(stack)
+  const [layer, setLayer] = useState<HTMLElement | null>(null)
+  const [width, setWidth] = useState(1024)
+  const [meta, setMetaState] = useState<Record<string, Meta>>({})
+  const openers = useRef<Record<string, HTMLElement | null>>({})
+  const previous = useRef<string[]>(stack)
+
+  useEffect(() => { stackRef.current = stack }, [stack])
+
+  const commit = useCallback((next: string[]) => {
+    stackRef.current = next
+    if (stackProp === undefined) setOwn(next)
+    onStackChange?.(next)
+  }, [stackProp, onStackChange])
+
+  const push = useCallback((id: string) => {
+    const cur = stackRef.current
+    const at = cur.indexOf(id)
+    if (at >= 0) { commit(cur.slice(0, at + 1)); return }
+    openers.current[id] = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    commit([...cur, id])
+  }, [commit])
+  const pop = useCallback(() => { if (stackRef.current.length) commit(stackRef.current.slice(0, -1)) }, [commit])
+  const popTo = useCallback((id: string) => { const at = stackRef.current.indexOf(id); if (at >= 0) commit(stackRef.current.slice(0, at + 1)) }, [commit])
+  const close = useCallback(() => { if (stackRef.current.length) commit([]) }, [commit])
+  const setMeta = useCallback((id: string, m: Meta) => setMetaState((s) => (s[id]?.title === m.title && s[id]?.backLabel === m.backLabel ? s : { ...s, [id]: m })), [])
+
+  useEffect(() => {
+    if (!layer) return
+    const ro = new ResizeObserver(() => setWidth(contained ? layer.clientWidth : window.innerWidth))
+    ro.observe(layer)
+    return () => ro.disconnect()
+  }, [layer, contained])
+
+  // Return focus to whatever opened a sheet once it is gone.
+  useEffect(() => {
+    const removed = previous.current.filter((id) => !stack.includes(id))
+    previous.current = stack
+    if (removed.length) openers.current[removed[0]]?.focus()
+  }, [stack])
+
+  useEffect(() => {
+    if (!stack.length) return
+    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); pop() } }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [stack.length, pop])
+
+  useEffect(() => {
+    if (contained || !stack.length) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prev }
+  }, [contained, stack.length])
+
+  const presentation = mode === 'auto' ? (width >= breakpoint ? 'dialog' : 'sheet') : mode
+  const value = useMemo<Internal>(() => ({ stack, push, pop, popTo, close, layer, presentation, meta, setMeta }), [stack, push, pop, popTo, close, layer, presentation, meta, setMeta])
+
   return (
-    <Dialog.Root open={depth > 0} onOpenChange={(o) => !o && setDepth(0)}>
-      <Dialog.Trigger asChild><Button variant="secondary" onClick={() => setDepth(1)}>Open settings sheet</Button></Dialog.Trigger>
-      <AnimatePresence>
-        {depth > 0 && (
-          <Dialog.Portal forceMount>
-            <Dialog.Overlay asChild forceMount><motion.div {...scrim} style={{ position: 'fixed', inset: 0, background: 'var(--scrim)', zIndex: 'var(--z-overlay)' }} /></Dialog.Overlay>
-            <Dialog.Content forceMount aria-describedby={undefined} onEscapeKeyDown={(e) => { if (depth > 1) { e.preventDefault(); back() } }} style={{ position: 'fixed', insetInline: 0, bottom: 0, display: 'grid', justifyItems: 'center', zIndex: 'var(--z-modal)' }}>
-              <AnimatePresence>
-                {levels.slice(0, depth).map((level, i) => {
-                  const behind = depth - 1 - i
-                  return (
-                    <motion.div key={level.title} className={kit.panel} drag={behind ? false : 'y'} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.8 }} onDragEnd={(_: unknown, info: PanInfo) => { if (info.offset.y > 80 || info.velocity.y > 500) back() }} initial={{ y: '100%' }} animate={{ y: behind * -14, scale: 1 - behind * 0.05 }} exit={{ y: '100%' }} transition={transitions.spring} aria-hidden={behind ? true : undefined} inert={behind > 0} style={{ gridArea: '1 / 1', alignSelf: 'end', maxWidth: 'var(--width-dialog)', minHeight: '14rem', borderRadius: 'var(--radius-surface) var(--radius-surface) 0 0', boxShadow: 'var(--shadow-floating)' }}>
-                      {behind === 0 ? <Dialog.Title className={kit.heading}>{level.title}</Dialog.Title> : <span className={kit.heading}>{level.title}</span>}
-                      <p className={kit.secondary}>{level.body}</p>
-                      <Row>
-                        <Button size="sm" variant="ghost" onClick={back}>{i ? 'Back' : 'Close'}</Button>
-                        {i < levels.length - 1 && <Button size="sm" onClick={() => setDepth(i + 2)}>Open {levels[i + 1].title.toLowerCase()}</Button>}
-                      </Row>
-                    </motion.div>
-                  )
-                })}
-              </AnimatePresence>
-            </Dialog.Content>
-          </Dialog.Portal>
-        )}
-      </AnimatePresence>
-    </Dialog.Root>
+    <Ctx.Provider value={value}>
+      {children}
+      <div
+        ref={setLayer}
+        className={cx(styles.layer, contained ? styles.contained : styles.fixed, presentation === 'dialog' ? styles.dialogs : styles.sheets)}
+        data-active={stack.length > 0 || undefined}
+      >
+        <AnimatePresence>
+          {stack.length > 0 && (
+            <motion.div
+              key="scrim"
+              className={styles.scrim}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={reduced ? { duration: 0 } : transitions.enter}
+              onClick={pop}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+    </Ctx.Provider>
   )
+}
+
+export interface SheetTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Id of the sheet to push. */
+  sheet: string
+}
+
+/** A button that opens a sheet on top of the stack. Call preventDefault in onClick to skip the push. */
+export function SheetTrigger({ sheet, onClick, type = 'button', ...props }: SheetTriggerProps) {
+  const { push } = useSheetStack()
+  return <button type={type} {...props} onClick={(e) => { onClick?.(e); if (!e.defaultPrevented) push(sheet) }} />
+}
+
+export interface SheetProps {
+  /** Id used by push, popTo, SheetTrigger and the stack array. */
+  id: string
+  /** Heading and accessible name. */
+  title: string
+  /** A line under the title, wired as the dialog description. */
+  description?: string
+  /** Scrolling body content. */
+  children: ReactNode
+  /** A row pinned under the scrolling body, such as the primary action. */
+  footer?: ReactNode
+  /** Label for the back button of a sheet opened from this one. Defaults to title. */
+  backLabel?: string
+  /** Allow drag and fling to dismiss. */
+  dismissible?: boolean
+  /** Class on the panel. */
+  className?: string
+}
+
+/** One level of the stack. Renders nothing until its id is pushed. */
+export function Sheet({ id, title, description, children, footer, backLabel, dismissible = true, className }: SheetProps) {
+  const ctx = useContext(Ctx)
+  if (!ctx) throw new Error('Sheet must be used inside SheetStack')
+  const { stack, layer, presentation, meta, setMeta, pop, close } = ctx
+  const reduced = useReducedMotion()
+  const uid = useId()
+  const controls = useDragControls()
+  const panel = useRef<HTMLDivElement>(null)
+  const index = stack.indexOf(id)
+  const open = index >= 0
+  const behind = open ? stack.length - 1 - index : 0
+  const top = open && behind === 0
+  const dialog = presentation === 'dialog'
+  const parent = index > 0 ? meta[stack[index - 1]] : undefined
+
+  useEffect(() => { setMeta(id, { title, backLabel }) }, [id, title, backLabel, setMeta])
+
+  useEffect(() => {
+    if (!top) return
+    const el = panel.current
+    const first = el?.querySelector<HTMLElement>('[data-autofocus], input, button:not([data-sheet-chrome]), [href], [tabindex]:not([tabindex="-1"])')
+    const id2 = requestAnimationFrame(() => (first ?? el)?.focus({ preventScroll: true }))
+    return () => cancelAnimationFrame(id2)
+  }, [top])
+
+  if (!layer) return null
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab') return
+    const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [role="switch"], [role="radio"][tabindex="0"], [tabindex="0"]'))
+    if (!items.length) return
+    const first = items[0]
+    const last = items[items.length - 1]
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+  }
+
+  const onDragEnd = (_: unknown, info: PanInfo) => {
+    const h = panel.current?.offsetHeight ?? 400
+    if (info.offset.y > h * 0.35 || info.velocity.y > 450) pop()
+  }
+
+  const depth = reduced ? 0 : behind
+  const rest = dialog
+    ? { opacity: 1, y: -14 * depth, scale: 1 - 0.05 * depth }
+    : { opacity: 1, y: -10 * depth, scale: 1 - 0.05 * depth }
+  const from = reduced ? { opacity: 0 } : dialog ? { opacity: 0, y: 12, scale: 0.96 } : { opacity: 1, y: '100%', scale: 1 }
+  const gone = reduced ? { opacity: 0 } : dialog ? { opacity: 0, y: 8, scale: 0.97 } : { opacity: 1, y: '100%', scale: 1 }
+
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key={id}
+          className={cx(styles.slot, dialog ? styles.slotDialog : styles.slotSheet)}
+          style={{ zIndex: index + 1, transformOrigin: dialog ? 'center' : 'center bottom' }}
+          initial={from}
+          animate={rest}
+          exit={gone}
+          transition={reduced ? { duration: 0 } : transitions.spring}
+          inert={!top}
+        >
+          <motion.div
+            ref={panel}
+            role="dialog"
+            aria-modal={top || undefined}
+            aria-labelledby={`${uid}-title`}
+            aria-describedby={description ? `${uid}-desc` : undefined}
+            tabIndex={-1}
+            className={cx(styles.panel, dialog ? styles.panelDialog : styles.panelSheet, className)}
+            drag={reduced || !dismissible || !top ? false : 'y'}
+            dragListener={false}
+            dragControls={controls}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.05, bottom: 0.8 }}
+            onDragEnd={onDragEnd}
+            onKeyDown={onKeyDown}
+          >
+            <div className={styles.header} onPointerDown={(e) => { if (dismissible && top && !(e.target as HTMLElement).closest('button')) controls.start(e) }}>
+              {!dialog && <span className={styles.grab} aria-hidden="true" />}
+              <div className={styles.side}>
+                {index > 0 && (
+                  <button type="button" data-sheet-chrome className={styles.chrome} onClick={pop} aria-label={`Back to ${parent?.backLabel ?? parent?.title ?? 'previous'}`}>
+                    <ChevronLeft size={18} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              <h2 id={`${uid}-title`} className={styles.title}>{title}</h2>
+              <div className={cx(styles.side, styles.end)}>
+                <button type="button" data-sheet-chrome className={styles.chrome} onClick={close} aria-label={stack.length > 1 ? 'Close all' : 'Close'}>
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            {description && <p id={`${uid}-desc`} className={styles.description}>{description}</p>}
+            <div className={styles.body}>{children}</div>
+            {footer && <div className={styles.footer}>{footer}</div>}
+            <div className={styles.veil} style={{ opacity: top ? 0 : 1 }} aria-hidden="true" />
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    layer,
+  )
+}
+
+const ROLES = ['Product designer', 'Design engineer', 'Researcher']
+
+export interface NestedSheetsProps {
+  /** Starting presentation: auto, always bottom sheets, or always dialogs. */
+  defaultMode?: Mode
+  /** Name shown on the profile. */
+  name?: string
+}
+
+/** Settings that open a profile and a role picker as nested sheets. Drag the top sheet down or press Escape to go back one level. */
+export function NestedSheets({ defaultMode = 'auto', name = 'Emma Collins' }: NestedSheetsProps) {
+  const [mode, setMode] = useState<string>(defaultMode)
+  const [stack, setStack] = useState<string[]>([])
+  const [role, setRole] = useState(ROLES[0])
+  const [mentions, setMentions] = useState(true)
+  const [weekly, setWeekly] = useState(false)
+  const avatar = v2Avatar(name)
+
+  const reset = () => { setStack([]); setMode('auto'); setRole(ROLES[0]); setMentions(true); setWeekly(false) }
+
+  return (
+    <div className={styles.demo}>
+      <div className={styles.stage}>
+        <SheetStack contained stack={stack} onStackChange={setStack} mode={mode as Mode}>
+          <div className={styles.person}>
+            <img className={styles.avatar} src={avatar} alt="" width={72} height={72} />
+            <div className={styles.who}>
+              <span className={styles.name}>{name}</span>
+              <span className={styles.role}>{role}</span>
+            </div>
+            <SheetTrigger sheet="settings" className={styles.primary}><Settings size={16} aria-hidden="true" />Settings</SheetTrigger>
+          </div>
+
+          <Sheet id="settings" title="Settings">
+            <SheetTrigger sheet="profile" className={styles.profileRow}>
+              <img className={styles.rowAvatar} src={avatar} alt="" width={44} height={44} />
+              <span className={styles.rowText}><span className={styles.name}>{name}</span><span className={styles.role}>{role}</span></span>
+              <ChevronRight size={16} className={styles.chev} aria-hidden="true" />
+            </SheetTrigger>
+            <ul className={styles.list}>
+              <li className={styles.item}>
+                <Bell size={16} aria-hidden="true" /><span className={styles.itemLabel}>Mentions</span>
+                <Switch aria-label="Mentions" checked={mentions} onCheckedChange={setMentions} />
+              </li>
+              <li className={styles.item}>
+                <Mail size={16} aria-hidden="true" /><span className={styles.itemLabel}>Weekly summary</span>
+                <Switch aria-label="Weekly summary" checked={weekly} onCheckedChange={setWeekly} />
+              </li>
+            </ul>
+          </Sheet>
+
+          <Sheet id="profile" title="Profile" description="Sample profile. Changes stay on this page." footer={<DoneButton label="Save" />}>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Display name</span>
+              <input className={styles.input} defaultValue={name} />
+            </label>
+            <SheetTrigger sheet="role" className={styles.profileRow}>
+              <span className={styles.rowText}><span className={styles.fieldLabel}>Role</span><span className={styles.name}>{role}</span></span>
+              <ChevronRight size={16} className={styles.chev} aria-hidden="true" />
+            </SheetTrigger>
+          </Sheet>
+
+          <Sheet id="role" title="Role" backLabel="Profile" footer={<DoneButton label="Done" back />}>
+            <div role="radiogroup" aria-label="Role" className={styles.list}>
+              {ROLES.map((r) => (
+                <button key={r} type="button" role="radio" aria-checked={role === r} tabIndex={role === r ? 0 : -1} className={cx(styles.item, styles.choice)} onClick={() => setRole(r)}>
+                  <span className={styles.itemLabel}>{r}</span>
+                  <span className={cx(styles.radio, role === r && styles.radioOn)} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </Sheet>
+        </SheetStack>
+      </div>
+      <div className={styles.controls}>
+        <SegmentedControl label="Presentation" value={mode} onValueChange={setMode} options={[{ value: 'auto', label: 'Auto' }, { value: 'sheet', label: 'Sheets' }, { value: 'dialog', label: 'Dialogs' }]} />
+        <button type="button" className={styles.reset} aria-label="Reset demo" onClick={reset}><RotateCcw size={16} aria-hidden="true" /></button>
+      </div>
+    </div>
+  )
+}
+
+function DoneButton({ label, back = false }: { label: string; back?: boolean }) {
+  const { pop, close } = useSheetStack()
+  return <button type="button" className={styles.primary} onClick={back ? pop : close}>{label}</button>
 }

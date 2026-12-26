@@ -58,3 +58,6 @@ textarea.input { height: auto; min-height: var(--space-24); padding: var(--space
 .stage { position: relative; width: 100%; min-height: var(--height-chart); overflow: hidden; border-radius: var(--radius-panel); border: var(--border-width) solid var(--border); background: var(--surface-muted); touch-action: none; }
 .float { position: absolute; z-index: var(--z-dropdown); padding: var(--space-2); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface-raised); box-shadow: var(--shadow-floating); }
 @media (pointer: coarse) { .choice, .input, .bare { min-height: var(--touch-target); } }
+/* The counter inherits the text it sits in; the child selector outranks its own display type. */
+.inlineCounter { display: inline-flex; }
+.inlineCounter > span:last-child { color: inherit; font: inherit; font-variant-numeric: tabular-nums; letter-spacing: inherit; }

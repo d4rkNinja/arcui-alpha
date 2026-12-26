@@ -1,0 +1,260 @@
+.shell {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(100%, 21rem);
+  margin-inline: auto;
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-raised);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+.open {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.art {
+  position: relative;
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-12);
+  overflow: hidden;
+  background: var(--surface-muted);
+}
+
+.art[role='button'] {
+  cursor: pointer;
+}
+
+.open .art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.collapse {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow-raised);
+  cursor: pointer;
+}
+
+.meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.open .meta {
+  flex: none;
+  padding: var(--space-3) var(--space-1) 0;
+}
+
+.title {
+  position: relative;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.titleText {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.artist {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.full {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
+}
+
+.wave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--space-10);
+  margin-top: var(--space-5);
+  cursor: pointer;
+  touch-action: pan-y;
+  border-radius: var(--radius-control);
+}
+
+.bar {
+  flex: none;
+  width: 3px;
+  min-height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+}
+
+.played {
+  background: var(--text-secondary);
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-10);
+  margin-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+.skip {
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.skip:hover {
+  color: var(--foreground);
+}
+
+.play {
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-12) + var(--space-3));
+  height: calc(var(--space-12) + var(--space-3));
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  cursor: pointer;
+  transition: transform var(--duration-instant) var(--ease-standard);
+}
+
+.play:active {
+  transform: scale(0.97);
+}
+
+.glyph {
+  display: grid;
+  place-items: center;
+}
+
+.miniActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.miniActions .play {
+  width: var(--touch-target);
+  height: var(--touch-target);
+}
+
+.levels {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: calc(var(--space-1) / 2);
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.levels span {
+  flex: 1;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transform: scaleY(0.3);
+  transform-origin: bottom;
+}
+
+.levelsOn span {
+  animation: dance calc(var(--duration-ambient) / 2) var(--ease-in-out) infinite alternate;
+}
+
+.levelsOn span:nth-child(2) {
+  animation-delay: calc(var(--duration-ambient) / -5);
+}
+
+.levelsOn span:nth-child(3) {
+  animation-delay: calc(var(--duration-ambient) / -3);
+}
+
+@keyframes dance {
+  from {
+    transform: scaleY(0.25);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 22.5rem) {
+  .miniNext {
+    display: none;
+  }
+
+  .controls {
+    gap: var(--space-8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .levelsOn span {
+    animation: none;
+    transform: scaleY(0.6);
+  }
+}

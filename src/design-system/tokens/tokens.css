@@ -458,6 +458,20 @@
   --control-thumb-on: #ffffff;
   --control-glyph: #ffffff;
 }
+@supports (color: oklch(from red l c h)) {
+  :root, [data-theme="light"], [data-accent] {
+  --series-1: oklch(from var(--accent) calc(l * sign(max(c - .02, 0)) + 0.58 * (1 - sign(max(c - .02, 0)))) calc(c * sign(max(c - .02, 0)) + .15 * (1 - sign(max(c - .02, 0)))) calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0)))));
+  --series-2: oklch(from var(--accent) clamp(.45, l * sign(max(c - .02, 0)) + 0.58 * (1 - sign(max(c - .02, 0))) - 0.25, .76) 0.19 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 57));
+  --series-3: oklch(from var(--accent) clamp(.45, l * sign(max(c - .02, 0)) + 0.58 * (1 - sign(max(c - .02, 0))) + 0.14, .76) 0.18 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 184));
+  --series-4: oklch(from var(--accent) clamp(.45, l * sign(max(c - .02, 0)) + 0.58 * (1 - sign(max(c - .02, 0))), .76) 0.21 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 292));
+  }
+  :root[data-theme="dark"], [data-theme="dark"], [data-theme="dark"] [data-accent] {
+  --series-1: oklch(from var(--accent) calc(l * sign(max(c - .02, 0)) + 0.73 * (1 - sign(max(c - .02, 0)))) calc(c * sign(max(c - .02, 0)) + .15 * (1 - sign(max(c - .02, 0)))) calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0)))));
+  --series-2: oklch(from var(--accent) clamp(.485, l * sign(max(c - .02, 0)) + 0.73 * (1 - sign(max(c - .02, 0))) - 0.19, .665) 0.21 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 66));
+  --series-3: oklch(from var(--accent) clamp(.485, l * sign(max(c - .02, 0)) + 0.73 * (1 - sign(max(c - .02, 0))) + 0.02, .665) 0.21 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 175));
+  --series-4: oklch(from var(--accent) clamp(.485, l * sign(max(c - .02, 0)) + 0.73 * (1 - sign(max(c - .02, 0))) - 0.1, .665) 0.18 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 270));
+  }
+}
 :root[data-density="comfortable"], [data-density="comfortable"] {
   --text-sm: .875rem;
   --text-base: 1rem;
