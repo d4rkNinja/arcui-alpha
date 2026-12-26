@@ -13,7 +13,7 @@ import arcFree from '../registry/arc-free.json'
 import { docComment, parseProps } from './props'
 import s from './docs.module.css'
 
-export const REGISTRY_URL = 'https://d4rkninja.github.io/arc-ui-templates/r'
+export const REGISTRY_URL = 'https://d4rkninja.github.io/arcui-alpha/r'
 export const installCommand = (name: string) => `npx shadcn@latest add @ui-system/${name}`
 const widths = ['320', '375', '768', '1024', '1440']
 const pascal = (n: string) => n.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('')

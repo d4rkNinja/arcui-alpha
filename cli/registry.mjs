@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const NAMESPACE = '@ui-system'
 export const TARGET = 'ui-system'
-export const DEFAULT_REGISTRY = 'https://d4rkninja.github.io/arc-ui-templates/r'
+export const DEFAULT_REGISTRY = 'https://d4rkninja.github.io/arcui-alpha/r'
 
 const read = (rel) => readFileSync(path.join(root, 'src', rel), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
 const walk = (dir) =>

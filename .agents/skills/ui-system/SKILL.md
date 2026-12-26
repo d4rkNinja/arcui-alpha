@@ -10,7 +10,7 @@ The person only invokes this skill. You load the supporting skills yourself when
 ## Steps
 
 1. **Analyse** the request: the user's job, the data, the actions, every state (loading, empty, error, success) and the target devices.
-2. **Inspect** the project: framework, `components.json`, existing `components/ui-system/`, routing, data layer. If the registry is not set up, run `npx github:d4rkNinja/arc-ui-templates init`.
+2. **Inspect** the project: framework, `components.json`, existing `components/ui-system/`, routing, data layer. If the registry is not set up, run `npx github:d4rkNinja/arcui-alpha init`.
 3. **Discover** items with `ui-discovery`. Prefer, in order: template, screen, block, component. Write a new component only when nothing fits, and say why.
 4. **Select** the smallest set that covers the request.
 5. **Install** missing items: `npx shadcn@latest add @ui-system/<name>` (or `ui-system add <name>`). Dependencies, tokens and motion come with them, each once.

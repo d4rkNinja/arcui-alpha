@@ -40,7 +40,7 @@ export function GettingStarted() {
   return (
     <Page title="Getting started" lead="Works with Vite, Next.js and any React 19 TypeScript app.">
       <h2 className={s.h2}>1. Initialise</h2>
-      <Code>{'npx github:d4rkNinja/arc-ui-templates init'}</Code>
+      <Code>{'npx github:d4rkNinja/arcui-alpha init'}</Code>
       <p>This writes the registry entry to components.json, installs the tokens and motion engine once, adds the agent skills and prints the root setup. After editing the installed tokens.ts, run <code>ui-system tokens</code>.</p>
       <h2 className={s.h2}>2. Wrap your app</h2>
       <Code>{"import { ThemeProvider } from '@/components/ui-system/design-system/themes/theme-provider'\n\n<ThemeProvider initial={{ appearance: 'system', accent: 'blue' }}>\n  <App />\n</ThemeProvider>"}</Code>
@@ -148,9 +148,9 @@ export function Installation() {
       <h2 className={s.h2}>Register the namespace</h2>
       <Code>{`{ "registries": { "@ui-system": "${REGISTRY_URL}/{name}.json" } }`}</Code>
       <h2 className={s.h2}>Vite</h2>
-      <Code>{`npm create vite@latest my-app -- --template react-ts\ncd my-app\nnpx github:d4rkNinja/arc-ui-templates init\n${installCommand('button')}`}</Code>
+      <Code>{`npm create vite@latest my-app -- --template react-ts\ncd my-app\nnpx github:d4rkNinja/arcui-alpha init\n${installCommand('button')}`}</Code>
       <h2 className={s.h2}>Next.js</h2>
-      <Code>{`npx create-next-app@latest my-app\ncd my-app\nnpx github:d4rkNinja/arc-ui-templates init\n${installCommand('admin-dashboard')}`}</Code>
+      <Code>{`npx create-next-app@latest my-app\ncd my-app\nnpx github:d4rkNinja/arcui-alpha init\n${installCommand('admin-dashboard')}`}</Code>
       <p>In Next.js, render the ThemeProvider and interactive items from a file that starts with <code>"use client"</code>.</p>
       <h2 className={s.h2}>Local registry</h2>
       <p>Until the site is published, build and serve the registry from a clone and point components.json at it.</p>

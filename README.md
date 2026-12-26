@@ -23,7 +23,7 @@ node /path/to/arc-ui-templates/cli/index.mjs add button line-chart analytics-das
 Once this repository is pushed to GitHub with Pages enabled (see Publishing):
 
 ```bash
-npx github:d4rkNinja/arc-ui-templates init
+npx github:d4rkNinja/arcui-alpha init
 npx shadcn@latest add @ui-system/button @ui-system/analytics-dashboard
 ```
 
@@ -65,7 +65,7 @@ Simulated behaviour: AI replies, payments, DNS checks, syncs and similar flows r
 
 ## Publishing
 
-1. Create the GitHub repository `d4rkNinja/arc-ui-templates` (or change `DEFAULT_REGISTRY` in `cli/registry.mjs` and `REGISTRY_URL` in `src/documentation/item-page.tsx`).
+1. Create the GitHub repository `d4rkNinja/arcui-alpha` (or change `DEFAULT_REGISTRY` in `cli/registry.mjs` and `REGISTRY_URL` in `src/documentation/item-page.tsx`).
 2. Push, then set Settings, Pages, Source to GitHub Actions.
 3. The `pages` workflow publishes the docs and the registry. Tag `v1.0.0` to create a release through the `release` workflow.
 
