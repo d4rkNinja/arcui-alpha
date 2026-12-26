@@ -1,0 +1,4 @@
+/* Vendored from Arc (https://uiarc.dev), MIT. */
+.spinner { animation: spin .7s linear infinite; } /* Continuous while the promise is pending. */
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }

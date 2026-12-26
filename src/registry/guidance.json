@@ -1,0 +1,37 @@
+{
+  "component": {
+    "summary": "A reusable component.",
+    "accessibility": ["Uses native controls or Radix primitives for focus and keyboard behaviour.", "Icon only controls carry an accessible name.", "Results that are only visual are announced with a status or alert role.", "Touch targets grow to 44px on coarse pointers."],
+    "motion": ["Uses the shared presets and token durations.", "Movement is removed when reduced motion is requested; state still changes."],
+    "whenToUse": ["The interaction matches the description above.", "You need it to follow the shared theme and density without extra styling."],
+    "antiPatterns": ["Do not restyle internals with raw colours or pixel values; change tokens instead.", "Do not stack several animated feedback components for one action."]
+  },
+  "chart": {
+    "summary": "An interactive chart drawn with SVG.",
+    "accessibility": ["Exposes values through labelled elements or a screen reader table.", "Series are identified by label, not colour alone.", "Interactive marks are focusable."],
+    "motion": ["Data changes morph between states with the chart preset.", "Reduced motion applies the new data without movement."],
+    "whenToUse": ["The shape of the data is the message.", "People need to inspect exact values on demand."],
+    "antiPatterns": ["Do not truncate the value axis on bar charts.", "Do not use more series than four distinct colours can carry."]
+  },
+  "block": {
+    "summary": "A composed, working feature section.",
+    "accessibility": ["Has a titled region and labelled form controls.", "Errors and results are announced.", "Every gesture has a button or keyboard equivalent."],
+    "motion": ["State changes animate in place with shared presets.", "Reduced motion keeps the same states without movement."],
+    "whenToUse": ["You need the whole flow, ready to connect to your data.", "Replace the sample data through props or by editing your installed copy."],
+    "antiPatterns": ["Do not ship the sample data to production.", "Do not treat simulated network calls as real security or payment handling."]
+  },
+  "screen": {
+    "summary": "A complete application screen composed from shared blocks.",
+    "accessibility": ["One primary navigation with the current page marked.", "A sheet replaces the sidebar on narrow containers and closes with Escape."],
+    "motion": ["Page changes use the page preset.", "The navigation highlight moves between items."],
+    "whenToUse": ["Starting a product area with realistic structure."],
+    "antiPatterns": ["Do not copy components into the screen; import and compose them."]
+  },
+  "template": {
+    "summary": "A starter application with branding, navigation, theme support and page states.",
+    "accessibility": ["Inherits the screen frame behaviour.", "Loading, empty and error states are announced."],
+    "motion": ["Page and state changes use shared presets."],
+    "whenToUse": ["Starting a new project."],
+    "antiPatterns": ["Do not fork the frame per project; pass branding instead."]
+  }
+}
