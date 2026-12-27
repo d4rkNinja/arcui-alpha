@@ -347,6 +347,7 @@ export function PromptComposer({
               </ul>
             )}
 
+            {/* reuse-ok: chromeless auto-growing combobox inside the composer; Textarea forces a visible label, border and minimum height */}
             <textarea
               ref={area}
               className={styles.input}
@@ -373,6 +374,7 @@ export function PromptComposer({
                 {options.map((o, i) => (
                   <li key={o.value} role="presentation">
                     {o.group && options[i - 1]?.group !== o.group && <span className={styles.group}>{o.group}</span>}
+                    {/* reuse-ok: listbox option row, one hit area; focus stays in the textarea */}
                     <button type="button" tabIndex={-1} role="option" id={`${uid}-o${i}`} aria-selected={i === activeIndex} data-active={i === activeIndex || undefined} data-glide-row="" className={styles.option} onMouseDown={(e) => e.preventDefault()} onClick={() => insert(o.value)}>
                       <span>{o.value}</span><span className={styles.optionNote}>{o.note}</span>
                     </button>
@@ -384,7 +386,7 @@ export function PromptComposer({
             <div className={styles.toolbar}>
               <Menu.Root>
                 <Tooltip content="Add to message">
-                  <Menu.Trigger asChild><Button type="button" variant="ghost" size="sm" iconOnly className={styles.icon} aria-label="Add to message"><Plus size={iconSize.lg} /></Button></Menu.Trigger>
+                  <Menu.Trigger asChild><Button type="button" variant="ghost" size="sm" iconOnly aria-label="Add to message"><Plus size={iconSize.lg} /></Button></Menu.Trigger>
                 </Tooltip>
                 <Menu.Portal>
                   <Menu.Content data-house="" className={styles.menu} align="start" sideOffset={8} onCloseAutoFocus={(e) => { e.preventDefault(); area.current?.focus() }}>
@@ -395,6 +397,7 @@ export function PromptComposer({
                   </Menu.Content>
                 </Menu.Portal>
               </Menu.Root>
+              {/* reuse-ok: hidden picker opened from the menu item; FileDropzone has no open() and draws its own target and list */}
               <input ref={files} type="file" multiple className={styles.srOnly} tabIndex={-1} aria-label="Upload files" onChange={(e) => { [...(e.target.files ?? [])].forEach((f) => addUpload(f.name, 'file')); e.target.value = ''; setStatus('Uploading files.') }} />
 
               {model && (

@@ -1,8 +1,10 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { Button } from '../../components/actions/button/button'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
@@ -75,36 +77,36 @@ export function TestimonialStories({ items = stories, caption = 'Stories from th
         <div className={styles.head}>
           <h2 className={styles.caption}>{caption}</h2>
           <div className={styles.arrows}>
-            <button type="button" className={styles.arrow} aria-label="Previous story" onClick={() => go(index - 1)}><ArrowLeft size={iconSize.md} aria-hidden /></button>
-            <button type="button" className={styles.arrow} aria-label="Next story" onClick={() => go(index + 1)}><ArrowRight size={iconSize.md} aria-hidden /></button>
+            <Button type="button" variant="secondary" size="sm" iconOnly aria-label="Previous story" onClick={() => go(index - 1)}><ArrowLeft size={iconSize.md} aria-hidden /></Button>
+            <Button type="button" variant="secondary" size="sm" iconOnly aria-label="Next story" onClick={() => go(index + 1)}><ArrowRight size={iconSize.md} aria-hidden /></Button>
           </div>
         </div>
         <div className={styles.body}>
-          <LayoutGroup id={uid}>
-            <div className={styles.tabs} role="tablist" aria-label="Choose a story" aria-orientation="vertical" onKeyDown={onKey}>
-              {items.map((s, i) => (
-                <button
-                  key={s.id}
-                  ref={(node) => { tabs.current[i] = node }}
-                  type="button"
-                  role="tab"
-                  id={`${uid}-tab-${i}`}
-                  aria-selected={i === index}
-                  aria-controls={`${uid}-panel`}
-                  tabIndex={i === index ? 0 : -1}
-                  className={styles.tab}
-                  onClick={() => go(i)}
-                >
-                  {i === index && <motion.span layoutId="mark" className={styles.mark} transition={reduced ? transitions.instant : transitions.layout} />}
-                  <img className={styles.avatar} src={v2Avatar(s.name)} alt="" width={36} height={36} loading="lazy" />
-                  <span className={styles.tabText}>
-                    <span className={styles.tabName}>{s.name}</span>
-                    <span className={styles.tabRole}>{s.role}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </LayoutGroup>
+          {/* reuse-ok: vertical tabs with a portrait, name and role; Tabs only draws a horizontal pill or underline bar. */}
+          <div className={styles.tabs} role="tablist" aria-label="Choose a story" aria-orientation="vertical" onKeyDown={onKey}>
+            <GlideHighlight selector='[aria-selected="true"]' className={styles.mark} />
+            {items.map((s, i) => (
+              // reuse-ok: the whole portrait, name and role row is one tab.
+              <button
+                key={s.id}
+                ref={(node) => { tabs.current[i] = node }}
+                type="button"
+                role="tab"
+                id={`${uid}-tab-${i}`}
+                aria-selected={i === index}
+                aria-controls={`${uid}-panel`}
+                tabIndex={i === index ? 0 : -1}
+                className={styles.tab}
+                onClick={() => go(i)}
+              >
+                <img className={styles.avatar} src={v2Avatar(s.name)} alt="" width={36} height={36} loading="lazy" />
+                <span className={styles.tabText}>
+                  <span className={styles.tabName}>{s.name}</span>
+                  <span className={styles.tabRole}>{s.role}</span>
+                </span>
+              </button>
+            ))}
+          </div>
           <div className={styles.panel} role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${index}`} aria-live="polite">
             <AnimatePresence mode="wait" initial={false}>
               <motion.figure key={story.id} className={styles.figure} {...motionProps}>

@@ -139,9 +139,9 @@ export function TeamGrid({ variant = 'gallery', people = sample, heading = 'Teac
 
   const pager = (
     <div className={styles.pager}>
-      <Button type="button" variant="secondary" size="sm" iconOnly className={styles.pageButton} aria-label="Previous person" onClick={() => select(index - 1)}><ArrowLeft size={iconSize.md} aria-hidden /></Button>
+      <Button type="button" variant="secondary" size="sm" iconOnly aria-label="Previous person" onClick={() => select(index - 1)}><ArrowLeft size={iconSize.md} aria-hidden /></Button>
       <span className={styles.pageCount} aria-hidden>{index + 1} of {count}</span>
-      <Button type="button" variant="secondary" size="sm" iconOnly className={styles.pageButton} aria-label="Next person" onClick={() => select(index + 1)}><ArrowRight size={iconSize.md} aria-hidden /></Button>
+      <Button type="button" variant="secondary" size="sm" iconOnly aria-label="Next person" onClick={() => select(index + 1)}><ArrowRight size={iconSize.md} aria-hidden /></Button>
     </div>
   )
   const status = <p className={styles.srOnly} role="status" aria-live="polite">{person.name}, {person.role}, {index + 1} of {count}</p>
@@ -158,6 +158,7 @@ export function TeamGrid({ variant = 'gallery', people = sample, heading = 'Teac
           <div className={styles.split}>
             <div className={styles.roster} role="group" aria-label="Staff roster">
               {people.map((p, i) => (
+                // reuse-ok: the whole roster row is one hit area
                 <button key={p.id} ref={(node) => { refs.current[i] = node }} type="button" className={cx(styles.rosterRow, i === index && styles.selected)} aria-pressed={i === index} onClick={() => select(i)}>
                   <img className={styles.avatar} src={v2Avatar(p.name)} alt="" width={40} height={40} loading="lazy" />
                   <span className={styles.itemText}>
@@ -180,6 +181,7 @@ export function TeamGrid({ variant = 'gallery', people = sample, heading = 'Teac
           <>
             <div className={styles.strip} role="group" aria-label="Staff thumbnails">
               {people.map((p, i) => (
+                // reuse-ok: a portrait tile that is one hit area in the thumbnail rail
                 <button key={p.id} ref={(node) => { refs.current[i] = node }} type="button" className={cx(styles.thumb, i === index && styles.selected)} aria-pressed={i === index} aria-label={`${p.name}, ${p.role}`} onClick={() => select(i)}>
                   <img src={v2Avatar(p.name)} alt="" width={40} height={40} loading="lazy" />
                 </button>
@@ -205,6 +207,7 @@ export function TeamGrid({ variant = 'gallery', people = sample, heading = 'Teac
               return (
                 <li key={p.id} className={styles.item}>
                   <h3 className={styles.itemHeading}>
+                    {/* reuse-ok: whole expanding row with portrait and two lines; Accordion takes a string title and reports no open change */}
                     <button
                       type="button"
                       className={styles.itemButton}

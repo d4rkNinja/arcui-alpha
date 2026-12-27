@@ -9,6 +9,7 @@ import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { Transition, ValueAnimationTransition } from "motion/react";
 import { CommandIcon, Search01Icon, Cancel01Icon, Eraser01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "../../../components/actions/button/button";
+import { Kbd } from "../../../components/data-display/kbd/kbd";
 import { Icon } from "../../../utilities/arc/icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./command-palette.module.css";
@@ -195,26 +196,29 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
     <div className={styles.searchRow}>
       <span className={styles.searchIcon}><Icon icon={Search01Icon} size={iconSize.lg} /></span>
       <label className={styles.visuallyHidden} htmlFor={inputId}>{label}</label>
+      {/* reuse-ok: chromeless combobox inside the palette frame; Input and SearchField add a visible label and field border */}
       <input ref={inputRef} id={inputId} role="combobox" aria-autocomplete="list" title={placeholder} aria-expanded="true" aria-controls={`${inputId}-results`} aria-activedescendant={activeId ? `${inputId}-${activeId}` : undefined} value={query} onChange={event => { keyboardMove.current = true; setQuery(event.target.value); setActiveIndex(null); }} onKeyDown={handleKeyDown} placeholder={placeholder} autoComplete="off"/>
       <Button iconOnly variant="ghost" size="sm" className={styles.clearButton} type="button" aria-label="Clear search" hidden={!query} onClick={() => { setQuery(""); setActiveIndex(null); inputRef.current?.focus(); }}><Icon icon={Eraser01Icon} /></Button>
       {onClose ? <Button size="sm" variant="ghost" className={styles.closeButton} type="button" aria-label="Close command palette" onClick={onClose}><span className={styles.escape}>Esc</span><Icon icon={Cancel01Icon} className={styles.closeIcon} /></Button> : null}
-      <kbd className={styles.commandKey}>⌘ K</kbd>
+      <Kbd size="sm" keys="mod+k" className={styles.commandKey} />
     </div>
     {/* Typing updates the rows in place at once; only the frame height follows, on the snappy spring, so nothing slides under the highlight. */}
     <motion.div className={styles.resultsFrame} initial={false} animate={{ height: listHeight }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}>
       <div ref={listRef} id={`${inputId}-results`} className={styles.results} role="listbox" aria-label="Command results">
+        {/* reuse-ok: keyboard moves must land instantly and pointer moves glide; GlideHighlight cannot switch between them */}
         <motion.span className={styles.highlight} style={{ y: highlightY, height: highlightHeight, opacity: highlightOpacity }} aria-hidden="true"/>
         <AnimatePresence mode="popLayout" initial={false}>
           {filtered.length ? <motion.div key="results" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: leave }} transition={enter}>
             {groupedItems.map(([group, entries]) => <div className={styles.group} role="group" aria-label={group} key={group}>
               <span className={styles.groupHeading} aria-hidden="true">{group}</span>
+              {/* reuse-ok: a listbox option is one full-width row with icon, copy and keys; Button centres one label */}
               {entries.map(({ item, index }) => <button key={item.id} id={`${inputId}-${item.id}`} className={`${styles.result} ${index === safeActiveIndex ? styles.activeResult : ""}`} type="button" role="option" aria-selected={index === safeActiveIndex} onClick={() => choose(item)} onPointerMove={event => {
                 // Ignore the synthetic moves browsers send while the list scrolls under a still pointer.
                 if (event.clientX === lastPointer.current.x && event.clientY === lastPointer.current.y) return;
                 lastPointer.current = { x: event.clientX, y: event.clientY };
                 keyboardMove.current = false;
                 if (index !== safeActiveIndex) setActiveIndex(index);
-              }}><span className={styles.itemIcon} aria-hidden="true">{item.icon ?? <Icon icon={CommandIcon} />}</span><span className={styles.resultCopy}><span className={styles.resultLabel}><Highlighted text={item.label} ranges={rangesById.get(item.id) ?? []}/></span>{item.description && <span className={styles.resultDescription}>{item.description}</span>}</span>{item.shortcut && <span className={styles.shortcut}>{keysOf(item.shortcut).map((key, i) => <kbd key={i}>{key}</kbd>)}</span>}</button>)}
+              }}><span className={styles.itemIcon} aria-hidden="true">{item.icon ?? <Icon icon={CommandIcon} />}</span><span className={styles.resultCopy}><span className={styles.resultLabel}><Highlighted text={item.label} ranges={rangesById.get(item.id) ?? []}/></span>{item.description && <span className={styles.resultDescription}>{item.description}</span>}</span>{item.shortcut && <Kbd size="sm" keys={keysOf(item.shortcut)} className={styles.shortcut} />}</button>)}
             </div>)}
           </motion.div> : <motion.div key="empty" className={styles.empty} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: leave }} transition={reduced ? { duration: 0 } : enter}><span><Icon icon={Search01Icon} size={iconSize.lg} /></span><strong>No results for “{query.trim()}”</strong><small>Try a different word or clear the search.</small></motion.div>}
         </AnimatePresence>

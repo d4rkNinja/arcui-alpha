@@ -381,6 +381,7 @@ export function AccountClusters({ count = BASE, defaultGroup = 'all', className 
                       </motion.div>
                     )
                   })}
+                  {/* reuse-ok: group label placed on the treemap itself, part of the chart canvas. */}
                   <button
                     ref={(node) => {
                       heads.current[gi] = node
@@ -411,6 +412,7 @@ export function AccountClusters({ count = BASE, defaultGroup = 'all', className 
 
           <div className={styles.tableWrap}>
             <GlideHighlight hover={`${styles.table} tbody tr`} className={styles.glide} />
+            {/* reuse-ok: these rows drive and mirror the single selection on the treemap; SortableDataTable only offers checkbox multi-selection. */}
             <table className={styles.table}>
             <caption className={styles.caption}>Backlog by {WORD[flat ? 'health' : dim]}</caption>
             <thead>
@@ -427,6 +429,7 @@ export function AccountClusters({ count = BASE, defaultGroup = 'all', className 
                 return (
                   <tr key={g.name} data-on={sel === g.gi || undefined} data-health={toneOf(g)}>
                     <th scope="row">
+                      {/* reuse-ok: text-only row selector inside a header cell; Button padding and height would break the column alignment. */}
                       <button type="button" className={styles.rowBtn} aria-pressed={sel === g.gi} onClick={() => choose(sel === g.gi ? null : g.gi)}>
                         {Icon ? <Icon size={iconSize.md} aria-hidden="true" /> : null}
                         {g.name}

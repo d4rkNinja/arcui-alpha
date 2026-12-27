@@ -242,6 +242,7 @@ export function RegionMap({ defaultArea = 'main', defaultMetric = 'revenue', tit
               const v = values[t.id]
               const b = binOf(v)
               return (
+                // reuse-ok: map tile placed on the floor plan or state grid.
                 <button
                   key={t.id}
                   type="button"
@@ -273,6 +274,7 @@ export function RegionMap({ defaultArea = 'main', defaultMetric = 'revenue', tit
               const lo = i === 0 ? min : breaks[i - 1]
               const hi = i === STEPS - 1 ? max : breaks[i]
               return (
+                // reuse-ok: colour-scale key swatch, part of the legend ramp.
                 <button
                   key={i}
                   type="button"
@@ -306,6 +308,7 @@ export function RegionMap({ defaultArea = 'main', defaultMetric = 'revenue', tit
               const v = values[t.id]
               return (
                 <motion.li key={t.id} layout={!reduced} transition={transitions.layout} className={s.item} data-active={focusId === t.id ? '' : undefined}>
+                  {/* reuse-ok: the whole ranked area row is one hit area. */}
                   <button
                     type="button"
                     className={s.rowBtn}

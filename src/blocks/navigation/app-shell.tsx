@@ -76,6 +76,7 @@ export function AppShell({ brand = 'Acme', items = sample, actions, initial, foo
         {items.map((item, i) => (
           <div key={item.id} className={shell.entry}>
             {item.group && item.group !== items[i - 1]?.group && !slim && <p className={shell.group}>{item.group}</p>}
+            {/* reuse-ok: the whole nav row is one hit area with icon, label and badge; Button centres one label */}
             <button
               type="button"
               data-nav-item=""

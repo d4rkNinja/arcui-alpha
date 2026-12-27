@@ -18,7 +18,7 @@
 }
 .root *, .root *::before, .root *::after { box-sizing: border-box; }
 .scroller { max-height: var(--tt-max); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.grid { display: flex; min-width: 0; flex-direction: column; padding-bottom: var(--space-1-5); }
+.grid { display: flex; min-width: 0; flex-direction: column; padding-bottom: var(--space-2); }
 
 .header {
   position: sticky;
@@ -76,10 +76,10 @@
 @media (pointer: coarse) { .probe { height: var(--touch-target); } }
 
 
-.checkCell { display: flex; height: var(--tt-row); align-items: center; justify-content: center; padding-left: var(--space-1-5); }
+.checkCell { display: flex; height: var(--tt-row); align-items: center; justify-content: center; padding-left: var(--space-2); }
 .cell { display: flex; min-width: 0; height: var(--tt-row); align-items: center; padding: 0 var(--space-3); color: var(--text-secondary); white-space: nowrap; }
 .cell[data-align="end"] { justify-content: flex-end; font-variant-numeric: tabular-nums; }
-.treeCell { position: relative; display: flex; min-width: 0; height: var(--tt-row); align-items: center; gap: var(--space-1); margin-left: var(--space-2-5); padding-right: var(--space-3); }
+.treeCell { position: relative; display: flex; min-width: 0; height: var(--tt-row); align-items: center; gap: var(--space-1); margin-left: var(--space-3); padding-right: var(--space-3); }
 .treeContent { display: flex; min-width: 0; flex: 1; align-items: center; gap: var(--space-2); overflow: hidden; white-space: nowrap; }
 
 /* Guides run through each ancestor's chevron column; the branch you are in darkens. */
@@ -129,6 +129,6 @@
 
 @media (max-width: 390px) {
   .treeCell { margin-left: var(--space-1); padding-right: var(--space-0-5); gap: var(--space-0-5); }
-  .cell, .headerCell { padding-inline: var(--space-1-5); }
+  .cell, .headerCell { padding-inline: var(--space-2); }
   .pending { padding-left: var(--space-1); }
 }

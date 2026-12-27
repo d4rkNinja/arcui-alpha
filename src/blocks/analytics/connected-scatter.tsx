@@ -1,12 +1,13 @@
 'use client'
 import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useTransform } from 'motion/react'
 import { Pause, RotateCcw } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { enter } from '../../design-system/motion/presets'
 import { iconSize, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { Button } from '../../components/actions/button/button'
+import { Slider } from '../../components/inputs/slider/slider'
 import { Pill } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { cx } from '../../utilities/cx'
@@ -220,7 +221,6 @@ export function ConnectedScatter({
   }
   const mid = (i: number) => geo.samples[i * SAMPLES + SAMPLES / 2]
   const labelOnLeft = h.x - PAD.l > 90
-  const progress = last ? (at / last) * 100 : 0
 
   return (
     <motion.section className={cx(s.root, className)} data-house="" aria-labelledby={headId} {...enter}>
@@ -306,19 +306,7 @@ export function ConnectedScatter({
               {playing ? <Pause size={iconSize.md} aria-hidden="true" /> : <RotateCcw size={iconSize.md} aria-hidden="true" />}
               {playing ? 'Pause' : 'Replay'}
             </Button>
-            <input
-              className={s.range}
-              type="range"
-              min={0}
-              max={last}
-              step={1}
-              value={at}
-              aria-label="Calendar month"
-              aria-valuetext={summary}
-              style={{ ['--p' as string]: `${progress}%` } as CSSProperties}
-              onChange={(e) => { setPlaying(false); setAt(Number(e.target.value)) }}
-              onKeyDown={(e) => { if (e.key === 'PageUp') { e.preventDefault(); setAt(Math.min(last, at + 3)) } else if (e.key === 'PageDown') { e.preventDefault(); setAt(Math.max(0, at - 3)) } }}
-            />
+            <Slider label="Calendar month" min={0} max={last} largeStep={3} value={at} showValue={false} bubble={false} format={(v) => months[v]} onValueChange={(v) => { setPlaying(false); setAt(v) }} />
             <p className={s.ends} aria-hidden="true"><span>{months[0]}</span><span>{months[last]}</span></p>
           </div>
         </aside>

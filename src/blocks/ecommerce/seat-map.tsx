@@ -11,6 +11,7 @@ import { InlineCounter } from '../../components/kit/kit'
 import { supperMark } from './seat-map-art'
 import { seatDefaultSelection, seatEvent, seatTiers, seatVenue, type Seat, type SeatEvent, type SeatTier, type SeatVenue } from './seat-map-venue'
 import s from './seat-map.module.css'
+import { Button } from '../../components/actions/button/button'
 
 export type { Seat, SeatEvent, SeatTier, SeatVenue } from './seat-map-venue'
 
@@ -101,6 +102,11 @@ export interface SeatMapProps {
 }
 
 /** A plan of a packing barn laid out for a harvest supper, with price bands, zoom and pan, taken, held and wheelchair places, a running total and a hold countdown. */
+/** Its own element so the button keeps one label while the seconds tick, instead of crossfading every second. */
+function HoldClock({ left }: { left: number }) {
+  return <>{clock(left)}</>
+}
+
 export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTiers, maxSeats = 6, serviceFee = 1.5, currency = 'GBP', holdMinutes = 10, defaultSelected = seatDefaultSelection, title = 'Your places', onSelectionChange, onHold, className }: SeatMapProps) {
   const reduce = useReducedMotion()
   const uid = useId()
@@ -382,9 +388,9 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
               </AnimatePresence>
             </div>
             <div className={s.zoom} role="group" aria-label="Plan size">
-              <button type="button" className={s.zbtn} aria-label="Enlarge plan" onClick={() => zoomBy(1.4)}><Plus size={iconSize.md} aria-hidden /></button>
-              <button type="button" className={s.zbtn} aria-label="Shrink plan" disabled={!zoomed} onClick={() => zoomBy(1 / 1.4)}><Minus size={iconSize.md} aria-hidden /></button>
-              <button type="button" className={s.zbtn} aria-label="Show the whole barn" disabled={!zoomed} onClick={() => { setFilter(null); flyTo(1, 0, 0) }}><Maximize2 size={iconSize.sm} aria-hidden /></button>
+              <Button type="button" variant="secondary" size="sm" iconOnly aria-label="Enlarge plan" onClick={() => zoomBy(1.4)}><Plus size={iconSize.md} aria-hidden /></Button>
+              <Button type="button" variant="secondary" size="sm" iconOnly aria-label="Shrink plan" disabled={!zoomed} onClick={() => zoomBy(1 / 1.4)}><Minus size={iconSize.md} aria-hidden /></Button>
+              <Button type="button" variant="secondary" size="sm" iconOnly aria-label="Show the whole barn" disabled={!zoomed} onClick={() => { setFilter(null); flyTo(1, 0, 0) }}><Maximize2 size={iconSize.sm} aria-hidden /></Button>
             </div>
           </div>
 
@@ -427,11 +433,11 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
             <p id={`${uid}-help`} className={s.sr}>Use the arrow keys to move between places, Enter or Space to choose a place, plus and minus to zoom, and 0 to show the whole barn.</p>
             <div className={s.key} role="group" aria-label="Price bands">
               {tiers.map((t) => (
-                <button key={t.id} type="button" className={s.keyBtn} aria-pressed={filter === t.id} aria-label={`${t.name} ${money(t.price, currency)}, ${left(t.id)} left`} title={`${left(t.id)} left`} onClick={() => chooseTier(t.id)}>
+                <Button key={t.id} type="button" variant="secondary" size="sm" aria-pressed={filter === t.id} aria-label={`${t.name} ${money(t.price, currency)}, ${left(t.id)} left`} title={`${left(t.id)} left`} onClick={() => chooseTier(t.id)}>
                   <span className={s.swatch} style={{ background: t.color }} aria-hidden />
                   <span>{t.name}</span>
                   <span className={s.keyPrice}>{money(t.price, currency)}</span>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -462,7 +468,7 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
                       <span className={s.muted}>{sectionName(x)}</span>
                     </span>
                     <span className={s.itemPrice}>{money(each(x), currency)}</span>
-                    <button type="button" className={s.remove} aria-label={`Remove ${name(x).toLowerCase()}`} disabled={hold.phase === 'held'} onClick={() => pick(x.id)}><X size={iconSize.md} aria-hidden /></button>
+                    <Button type="button" variant="ghost" size="sm" iconOnly aria-label={`Remove ${name(x).toLowerCase()}`} disabled={hold.phase === 'held'} onClick={() => pick(x.id)}><X size={iconSize.md} aria-hidden /></Button>
                   </div>
                 </motion.li>
               ))}
@@ -473,13 +479,9 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
             <span>To pay</span>
             <span className={s.payFigure}><InlineCounter value={total} prefix={symbol} decimals={2} /></span>
           </p>
-          <button type="button" className={s.hold} disabled={!count || hold.phase === 'pending'} aria-busy={hold.phase === 'pending'} onClick={() => (wide ? release(false) : void doHold())}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={hold.phase} className={s.holdText} initial={reduce ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? duration.instant * 0 : duration.fast, ease: easing.enter }}>
-                {hold.phase === 'pending' ? 'Reserving' : wide ? <><Check size={iconSize.md} aria-hidden />Kept for {clock(hold.left)}. Let go</> : hold.phase === 'error' ? 'Try again' : `Keep for ${holdMinutes} minutes`}
-              </motion.span>
-            </AnimatePresence>
-          </button>
+          <Button type="button" size="lg" className={s.hold} disabled={!count} loading={hold.phase === 'pending'} onClick={() => (wide ? release(false) : void doHold())}>
+            {hold.phase === 'pending' ? 'Reserving' : wide ? <><Check size={iconSize.md} aria-hidden />Kept for <HoldClock left={hold.left} />. Let go</> : hold.phase === 'error' ? 'Try again' : `Keep for ${holdMinutes} minutes`}
+          </Button>
           {hold.phase === 'error' && <p className={s.error} role="alert">The reservation did not go through. Your places are still chosen.</p>}
           <p className={s.fine}>Prices include the supper levy{wide ? '. This reservation is simulated' : ''}.</p>
         </aside>

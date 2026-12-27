@@ -2,7 +2,7 @@
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border-subtle); }
 .title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); color: var(--foreground); }
 .body { display: grid; grid-template-columns: calc(var(--unit) * 44) minmax(0, 1fr); min-width: 0; }
-.index { display: grid; align-content: start; gap: var(--space-5); padding: var(--space-4); border-right: var(--border-width) solid var(--border-subtle); min-width: 0; }
+.index { display: grid; align-content: start; gap: var(--space-4); padding: var(--space-4); border-right: var(--border-width) solid var(--border-subtle); min-width: 0; }
 .pick { display: grid; gap: var(--space-2); }
 .pickLabel { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
 .pickList { display: grid; margin: 0; padding: 0; list-style: none; }

@@ -193,6 +193,7 @@ function FormFieldDemo() {
   return (
     <Surface>
       <FormField label="Username" required hint="Letters, numbers and underscores" error={state === 'error' ? 'Use at least 3 letters, numbers or underscores' : undefined} success={state === 'saved' ? 'Saved in this demo' : undefined}>
+        {/* reuse-ok: this demo shows FormField dressing a native control */}
         <input value={name} placeholder="chloe_n" onChange={(e) => { setName(e.target.value); setState('idle') }} />
       </FormField>
       <Button onClick={submit}>Save username</Button>

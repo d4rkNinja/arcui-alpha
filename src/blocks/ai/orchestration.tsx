@@ -1,7 +1,7 @@
 'use client'
 import { AlertCircle, Check, ChevronDown, Copy, LoaderCircle, Play, Square } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
@@ -10,7 +10,8 @@ import { Shimmer, type Provider } from './agent-approvals-marks'
 import { fanOut, toolGlyph } from './orchestration-art'
 import { pieceFor } from './agent-approvals-art'
 import { Button } from '../../components/actions/button/button'
-import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
+import { GlideHighlight } from '../../design-system/motion/indicator'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import s from './orchestration.module.css'
 
 export type ToolKind = 'search' | 'fetch' | 'read' | 'write'
@@ -259,14 +260,6 @@ export function Orchestration({ goal = 'Prepare round 6 of the Harbour City Open
     setRun((r) => (r.phase === 'working' ? { ...r, lanes: release(r.lanes, value) } : r))
     setNote(`Parallel tracks ${value}`)
   }
-  const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const to = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? Math.min(maxC, limit + 1) : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? Math.max(1, limit - 1) : e.key === 'Home' ? 1 : e.key === 'End' ? maxC : 0
-    if (!to) return
-    e.preventDefault()
-    pick(to)
-    e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button')[to - 1]?.focus()
-  }
-
   const copy = () => {
     void navigator.clipboard?.writeText(summaryText.slice(0, run.summaryLen)).catch(() => undefined)
     setCopied(true)
@@ -290,15 +283,8 @@ export function Orchestration({ goal = 'Prepare round 6 of the Harbour City Open
         <h3 id={`${uid}-goal`} className={s.goal}>{goal}</h3>
         <div className={s.headTools}>
           <div className={s.concurrency}>
-            <span className={s.concurrencyLabel} id={`${uid}-c`}>Parallel tracks</span>
-            <div className={s.segment} role="radiogroup" aria-labelledby={`${uid}-c`}>
-              <ElasticIndicator selector='[aria-checked="true"]' className={s.segmentBg} />
-              {Array.from({ length: maxC }, (_, i) => i + 1).map((v) => (
-                <button key={v} type="button" role="radio" aria-checked={limit === v} tabIndex={limit === v ? 0 : -1} className={s.segmentOption} onClick={() => pick(v)} onKeyDown={onKey}>
-                  <span className={s.segmentLabel}>{v}</span>
-                </button>
-              ))}
-            </div>
+            <span className={s.concurrencyLabel} aria-hidden="true">Parallel tracks</span>
+            <SegmentedControl label="Parallel tracks" value={String(limit)} onValueChange={(v) => pick(Number(v))} options={Array.from({ length: maxC }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))} />
           </div>
           <Button type="button" variant="primary" size="sm" className={s.runButton} onClick={running ? stop : begin}>
             {running ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
@@ -351,6 +337,7 @@ export function Orchestration({ goal = 'Prepare round 6 of the Harbour City Open
             const showTool = lane.status === 'running' || lane.status === 'failed' || lane.status === 'done'
             return (
               <li key={p.id} className={s.lane} data-status={lane.status} data-visible={visible}>
+                {/* reuse-ok: the whole worker lane (name, status, track, output) is one disclosure hit area */}
                 <button type="button" data-glide-row="" className={s.laneButton} aria-expanded={isOpen} aria-controls={`${uid}-${p.id}`} onClick={() => setOpen(isOpen ? null : p.id)}>
                   <span className={s.laneHead}>
                     <Art svg={pieceFor(w.name)} className={s.glyph} />

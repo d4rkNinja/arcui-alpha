@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, Copy, Plus, RotateCw, TriangleAlert, X } from 'lucide-react'
+import { Check, Plus, RotateCw, TriangleAlert, X } from 'lucide-react'
 import { useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
 import { iconSize, duration, easing, stagger } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
@@ -11,6 +11,9 @@ import { Collapse, InlineCounter, Swap } from '../../components/kit/kit'
 import { ENDPOINTS, STATUS_TEXT, fakeId, formatMs, headersFor, payloadFor, responseBody, type Delivery, type Endpoint } from './webhook-console-data'
 import { ElasticIndicator } from '../../design-system/motion/indicator'
 import { Button } from '../../components/actions/button/button'
+import { CopyButton } from '../../components/actions/copy-button/copy-button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/disclosure/tabs/tabs'
+import { Input } from '../../components/inputs/input/input'
 import s from './webhook-console.module.css'
 
 const RETRY_MS = Math.round(duration.considered * 1000 * 3)
@@ -64,7 +67,6 @@ export interface WebhookConsoleProps {
 export function WebhookConsole({ title = 'Tallowfield event hooks', description = 'Where the dairy floor sends cabinet, order and van news as it happens', endpoints = ENDPOINTS, onRetry }: WebhookConsoleProps) {
   const reduced = useReducedMotion()
   const uid = useId()
-  const later = useTimeout()
   const settle = useTimeout()
   const [eps, setEps] = useState<Endpoint[]>(endpoints)
   const [epId, setEpId] = useState(endpoints[0]?.id ?? '')
@@ -74,13 +76,11 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
   const [name, setName] = useState('')
   const [url, setUrl] = useState('')
   const [error, setError] = useState('')
-  const [copied, setCopied] = useState(false)
   const [note, setNote] = useState('')
   const [hover, setHover] = useState<number | null>(null)
   const [tests, setTests] = useState(0)
   const epRefs = useRef<Array<HTMLButtonElement | null>>([])
   const dRefs = useRef<Array<HTMLButtonElement | null>>([])
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const addRef = useRef<HTMLButtonElement>(null)
 
   const ep = eps.find((e) => e.id === epId) ?? eps[0]
@@ -155,19 +155,6 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
   const payload = sel ? JSON.stringify(payloadFor(sel, selIndex), null, 2).split('\n') : []
   const headers = sel ? headersFor(sel).map(([k, v]) => `${k}: ${v}`) : []
   const lines = tab === 'payload' ? payload : headers
-  const copy = () => {
-    void navigator.clipboard?.writeText(lines.join('\n'))?.catch(() => undefined)
-    setCopied(true)
-    later(() => setCopied(false), 1600)
-  }
-  const tabKey = (e: KeyboardEvent, i: number) => {
-    const k = e.key
-    const next = k === 'ArrowRight' ? (i + 1) % 2 : k === 'ArrowLeft' ? (i + 1) % 2 : k === 'Home' ? 0 : k === 'End' ? 1 : null
-    if (next === null) return
-    e.preventDefault()
-    setTab(next === 0 ? 'payload' : 'headers')
-    tabRefs.current[next]?.focus()
-  }
   const onHoursKey = (e: KeyboardEvent) => {
     const at = hover ?? HOURS - 1
     const map: Record<string, number> = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: HOURS - 1 }
@@ -234,6 +221,7 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
                         <motion.li key={d.id} className={s.dRow} data-selected={isSel || undefined} layout={reduced ? false : 'position'} initial={d.fresh && !reduced ? { height: 0, opacity: 0 } : false} animate={{ height: 'auto', opacity: 1 }} transition={reduced ? transitions.instant : transitions.collapse}>
                           {d.fresh && !reduced && <motion.span className={s.flash} initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: duration.considered * 4, ease: easing.standard }} aria-hidden="true" />}
                           <div className={s.dLine}>
+                            {/* reuse-ok: the whole attempt row (time, event, reply, duration) is one hit area with a roving tab stop */}
                             <button
                               ref={(node) => { dRefs.current[i] = node }}
                               type="button"
@@ -263,9 +251,7 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
                                     <p className={s.inspType}>{sel.type}</p>
                                     <p className={s.inspId}>{sel.id}, try {sel.attempt}</p>
                                   </div>
-                                  <Button type="button" variant="secondary" size="sm" className={s.btn} onClick={copy}>
-                                    <Swap id={copied ? 'copied' : 'copy'}>{copied ? <><Check size={iconSize.sm} aria-hidden="true" /> Copied</> : <><Copy size={iconSize.sm} aria-hidden="true" /> Copy</>}</Swap>
-                                  </Button>
+                                  <CopyButton value={lines.join('\n')} />
                                 </div>
                                 <p className={s.response}>
                                   <span>Reply</span>
@@ -273,19 +259,19 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
                                   <span>{STATUS_TEXT[sel.code] ?? 'Reply'} after {formatMs(sel.ms)}</span>
                                 </p>
                                 <p className={s.replyBody}>{responseBody(sel.code)}</p>
-                                <div className={s.tabs} role="tablist" aria-label="Attempt details">
-                                  <ElasticIndicator selector='[aria-selected="true"]' className={s.tabLine} />
-                                  {(['payload', 'headers'] as const).map((t, ti) => (
-                                    <button key={t} ref={(node) => { tabRefs.current[ti] = node }} id={`${uid}-tab-${t}`} type="button" role="tab" className={s.tab} aria-selected={tab === t} aria-controls={`${uid}-panel`} tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)} onKeyDown={(e) => tabKey(e, ti)}>
-                                      <span className={s.tabLabel}>{t === 'payload' ? 'Body' : 'Header lines'}</span>
-                                    </button>
+                                <Tabs value={tab} onValueChange={(v) => setTab(v as 'payload' | 'headers')}>
+                                  <TabsList variant="line" aria-label="Attempt details">
+                                    <TabsTrigger value="payload">Body</TabsTrigger>
+                                    <TabsTrigger value="headers">Header lines</TabsTrigger>
+                                  </TabsList>
+                                  {(['payload', 'headers'] as const).map((t) => (
+                                    <TabsContent key={t} value={t} className={s.codeBlock}>
+                                      {(t === 'payload' ? payload : headers).map((line, li) => (
+                                        <div key={li} className={s.line}><span className={s.ln} aria-hidden="true">{li + 1}</span><span>{t === 'payload' ? <Json text={line} /> : line}</span></div>
+                                      ))}
+                                    </TabsContent>
                                   ))}
-                                </div>
-                                <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${tab}`} tabIndex={0} className={s.codeBlock}>
-                                  {lines.map((line, li) => (
-                                    <div key={`${tab}-${li}`} className={s.line}><span className={s.ln} aria-hidden="true">{li + 1}</span><span>{tab === 'payload' ? <Json text={line} /> : line}</span></div>
-                                  ))}
-                                </div>
+                                </Tabs>
                               </div>
                             </motion.div>
                           )}
@@ -309,6 +295,7 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
               const active = e.id === ep.id
               return (
                 <li key={e.id}>
+                  {/* reuse-ok: the whole destination row (name, address, rate, health) is one hit area with a roving tab stop */}
                   <button
                     ref={(node) => { epRefs.current[i] = node }}
                     type="button"
@@ -350,9 +337,8 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
             </Button>
             <Collapse open={formOpen} id={`${uid}-form`}>
               <form className={s.form} onSubmit={submit} noValidate onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closeForm() } }}>
-                <label className={s.field}>Name<input className={s.input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Cabinet alarms" autoFocus aria-invalid={!!error && !name.trim()} /></label>
-                <label className={s.field}>Endpoint URL<input className={s.input} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://hooks.example.com/tallow" inputMode="url" aria-invalid={!!error && !!name.trim()} /></label>
-                {error && <p className={s.error} role="alert">{error}</p>}
+                <Input label="Name" value={name} onChange={(e) => { setName(e.target.value); setError('') }} placeholder="Cabinet alarms" autoFocus error={error && !name.trim() ? error : undefined} />
+                <Input label="Endpoint URL" value={url} onChange={(e) => { setUrl(e.target.value); setError('') }} placeholder="https://hooks.example.com/tallow" inputMode="url" error={error && name.trim() ? error : undefined} />
                 <Button size="sm" type="submit">Register endpoint</Button>
               </form>
             </Collapse>

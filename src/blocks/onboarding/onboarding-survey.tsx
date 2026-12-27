@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChevronRight, Check, CircleAlert, Compass, Droplets, Gauge, Hammer, Leaf, Ruler, RotateCw, Sprout, UserPlus, Wrench } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { transitions } from '../../design-system/motion/presets'
@@ -10,6 +10,8 @@ import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import { seedlingPotSvg } from './onboarding-survey-art'
 import s from './onboarding-survey.module.css'
+import { RadioCards } from '../../components/inputs/radio-cards/radio-cards'
+import { Progress } from '../../components/feedback/progress/progress'
 
 export interface OnboardingSurveyOption {
   value: string
@@ -112,7 +114,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
   const interacted = useRef(false)
   const started = useRef(false)
   const aborter = useRef<AbortController | null>(null)
-  const optionRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const optionsRef = useRef<HTMLDivElement>(null)
 
   const [phase, setPhase] = useState<Phase>(play && sample ? 'setup' : 'asking')
   const [q, setQ] = useState(0)
@@ -347,7 +349,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
     if (phase !== 'asking' || !interacted.current) return
     const frame = window.requestAnimationFrame(() => {
       const at = Math.max(0, question.options.findIndex((o) => o.value === answers[question.id]))
-      optionRefs.current[at]?.focus({ preventScroll: true })
+      optionsRef.current?.querySelectorAll<HTMLElement>('[role="radio"]')[at]?.focus({ preventScroll: true })
     })
     return () => window.cancelAnimationFrame(frame)
     // Only when the step changes.
@@ -359,16 +361,6 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
   const stepKey = phase === 'asking' ? `q${q}` : phase
   const enter = { initial: { opacity: 0, y: reduced ? 0 : 2 }, animate: { opacity: 1, y: 0, transition: reduced ? transitions.instant : { duration: duration.standard, ease: easing.enter } }, exit: { opacity: 0, transition: reduced ? transitions.instant : { duration: duration.exit, ease: easing.exit } } }
   const titleId = `${baseId}-title`
-
-  const onRadioKey = (e: ReactKeyboardEvent<HTMLButtonElement>, i: number) => {
-    const count = question.options.length
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
-    if (!step) return
-    e.preventDefault()
-    const next = (i + step + count) % count
-    pick(next)
-    optionRefs.current[next]?.focus()
-  }
 
   const primary =
     phase === 'asking' ? { label: editing ? 'Save' : q === last ? 'Finish' : 'Continue', disabled: !selected, loading: false, onClick: () => { interacted.current = true; stopAuto(); advance() } }
@@ -396,9 +388,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
           <Button className={cx(pressedEnter && s.pressed)} disabled={primary.disabled} loading={primary.loading} onClick={primary.onClick}>{primary.label}</Button>
         </div>
       </header>
-      <div className={s.bar} role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
-        <motion.span className={s.barFill} initial={false} animate={{ scaleX: progress }} transition={reduced ? transitions.instant : transitions.spring} />
-      </div>
+      <Progress className={s.bar} size="sm" value={Math.round(progress * 100)} />
 
       <div className={s.layout}>
         <ol className={s.index} aria-hidden="true">
@@ -417,35 +407,21 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
                 <>
                   <h3 className={s.title} id={titleId}>{question.title}</h3>
                   {question.description && <p className={s.desc}>{question.description}</p>}
-                  <div className={s.options} role="radiogroup" aria-labelledby={titleId}>
-                    {question.options.map((o, i) => {
-                      const checked = selected === o.value
-                      const tabbable = checked || (!selected && i === 0)
-                      return (
-                        <button
-                          key={o.value}
-                          ref={(el) => {
-                            optionRefs.current[i] = el
-                          }}
-                          type="button"
-                          role="radio"
-                          aria-checked={checked}
-                          aria-keyshortcuts={String(i + 1)}
-                          tabIndex={tabbable ? 0 : -1}
-                          className={s.option}
-                          onClick={() => pick(i)}
-                          onKeyDown={(e) => onRadioKey(e, i)}
-                        >
-                          <span className={s.key} aria-hidden="true" data-pressed={pressedKey === i + 1}>{i + 1}</span>
-                          <span className={s.optionIcon}>{o.icon}</span>
-                          <span className={s.optionText}>
-                            <span className={s.optionLabel}>{o.label}</span>
-                            {o.description && <span className={s.optionDesc}>{o.description}</span>}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
+                  <RadioCards
+                    ref={optionsRef}
+                    className={s.options}
+                    layout="list"
+                    aria-labelledby={titleId}
+                    value={selected ?? null}
+                    onValueChange={(value) => pick(question.options.findIndex((o) => o.value === value))}
+                    options={question.options.map((o, i) => ({
+                      value: o.value,
+                      label: o.label,
+                      description: o.description,
+                      icon: o.icon,
+                      meta: <span className={s.key} aria-hidden="true" data-pressed={pressedKey === i + 1}>{i + 1}</span>,
+                    }))}
+                  />
                 </>
               )}
 
@@ -467,7 +443,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
                           </span>
                           <span>{label}</span>
                           <span className={s.srOnly}>{state === 'done' ? 'Done' : state === 'failed' ? 'Failed' : state === 'active' ? 'In progress' : 'Waiting'}</span>
-                          {state === 'failed' && <button type="button" className={s.retry} onClick={startSetup}>Try again</button>}
+                          {state === 'failed' && <Button type="button" variant="ghost" size="sm" onClick={startSetup}>Try again</Button>}
                         </li>
                       )
                     })}
@@ -489,6 +465,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
                       const opt = labelOf(item.id, answers[item.id])
                       return (
                         <li key={item.id}>
+                          {/* reuse-ok: the whole answer row is one hit area */}
                           <button type="button" className={s.sumRow} onClick={() => edit(i)}>
                             <span>{item.label ?? item.id}</span>
                             <span className={s.sumValue} data-skipped={!opt}>

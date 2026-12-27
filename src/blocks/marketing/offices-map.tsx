@@ -321,6 +321,7 @@ export function OfficesMap({
               const on = o.id === active
               const open = statuses?.[i]?.open
               return (
+                // reuse-ok: a map pin placed over the artwork by coordinates, with its own ring and roving focus.
                 <button
                   key={o.id}
                   ref={(n) => {
@@ -354,6 +355,7 @@ export function OfficesMap({
             const st = statuses?.[i] ?? null
             return (
               <li key={o.id} className={cx(s.branch, on && s.branchOn)} onPointerEnter={() => setFan(o.id)} onPointerLeave={() => setFan(null)}>
+                {/* reuse-ok: the whole branch row (city, time, status and chevron) is one disclosure hit area. */}
                 <button type="button" className={s.branchHead} aria-expanded={on} aria-controls={`${uid}-${o.id}`} onClick={() => choose(on ? null : o.id)}>
                   <span className={s.city}>
                     {o.city}

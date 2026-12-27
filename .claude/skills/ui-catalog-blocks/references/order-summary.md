@@ -42,22 +42,21 @@ import { OrderSummary } from './components/ui-system/blocks/billing/order-summar
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `input`.
 Used by: `commerce-platform`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--space-12`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-lg`, `--space-12`, `--space-3`, `--space-4`.
 
 ## Motion
 
 - Presets: `collapse`, `fade`, `pop`.
 - Entrances and exits are animated and can be interrupted.
-- State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
 ## Accessibility

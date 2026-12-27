@@ -62,7 +62,7 @@ Built from: `button`.
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-11`, `--space-12`, `--space-14`, `--space-3`, `--space-3-5`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-16`, `--space-3`, `--space-4`.
 
 ## Motion
 

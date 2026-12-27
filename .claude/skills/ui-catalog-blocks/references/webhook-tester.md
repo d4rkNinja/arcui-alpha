@@ -43,12 +43,12 @@ import { WebhookTester } from './components/ui-system/blocks/developer/webhook-t
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `copy-button`, `select`.
+Built from: `button`, `copy-button`, `input-group`, `kbd`, `select`, `sortable-data-table`, `tabs`.
 Used by: `developer-platform`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-strong`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
@@ -56,7 +56,6 @@ Follows the density mode through `--radius-control`, `--space-10`, `--space-3`, 
 
 ## Motion
 
-- A travelling `ElasticIndicator` marks the selection.
 - Presets: `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
@@ -64,7 +63,7 @@ Follows the density mode through `--radius-control`, `--space-10`, `--space-3`, 
 
 ## Accessibility
 
-- Handles `Enter`, `ArrowDown`, `ArrowRight`, `ArrowUp`, `ArrowLeft`, `Home`, `End`.
+- Handles `Enter`.
 - Announces results to screen readers.
 
 ## Responsive

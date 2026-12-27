@@ -7,7 +7,7 @@
 .barIcon { display: grid; place-items: center; color: var(--accent); }
 .barTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--weight-medium); }
 .barCount { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.agenda { margin: 0; padding: 0 0 0 var(--space-5); color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-relaxed); }
+.agenda { margin: 0; padding: 0 0 0 var(--space-4); color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-relaxed); }
 .agenda li { padding-block: var(--space-1); }
 
 .panel { position: relative; width: 100%; max-width: calc(var(--unit) * 104); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-floating); color: var(--foreground); font-size: var(--text-sm); }

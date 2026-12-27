@@ -9,6 +9,9 @@ import { useTimeout } from '../../hooks/use-timers'
 import { writeClipboard } from '../../utilities/arc/use-copy-feedback'
 import { seeded } from '../../utilities/cx'
 import { Button } from '../../components/actions/button/button'
+import { Checkbox } from '../../components/inputs/checkbox/checkbox'
+import { Input } from '../../components/inputs/input/input'
+import { PasswordField } from '../../components/inputs/password-field/password-field'
 import { BADGE_GRID, WHEEL_BADGE, inBadge } from './security-settings-art'
 import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
 import s from './security-settings.module.css'
@@ -213,6 +216,7 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
           <ElasticIndicator selector='[aria-current="location"]' className={s.place} />
           {indexItems.map((x) => (
             <li key={x.id}>
+              {/* reuse-ok: a two-part link to a section on this page, marked aria-current=location; Tabs and SegmentedControl would claim it swaps views */}
               <button type="button" className={s.indexLink} aria-current={place === x.id ? 'location' : undefined} onClick={() => jump(x.id)}>
                 <span className={s.indexName}>{x.label}</span>
                 <span className={s.indexNote}>{x.note}</span>
@@ -245,6 +249,7 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
                     const last = x.detail.split(' · ').slice(-1)[0]
                     return (
                       <motion.li key={x.id} layout={reduced ? false : 'position'} className={s.item} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: 24 }} transition={still ?? transitions.layout}>
+                        {/* reuse-ok: the whole device row (icon, two lines, status) is one hit area under the shared row marks */}
                         <button type="button" data-glide-row="" className={s.row} aria-current={on ? 'true' : undefined} ref={(node) => { if (node) rowRefs.current.set(x.id, node); else rowRefs.current.delete(x.id) }} onClick={() => setPick(x.id)}>
                           <Icon size={iconSize.md} className={s.rowIcon} aria-hidden="true" />
                           <span className={s.rowText}>
@@ -302,14 +307,12 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
             {pwOpen && (
               <motion.div id={`${uid}-pw`} key="pw" className={s.clip} {...disclosure}>
                 <form className={s.pwForm} onSubmit={updatePassword}>
-                  <label className={s.field}>
-                    <span className={s.fieldLabel}>Current password</span>
-                    <input className={s.input} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
-                  </label>
-                  <label className={s.field}>
-                    <span className={s.fieldLabel}>New password</span>
-                    <input className={s.input} type="password" autoComplete="new-password" value={next} aria-describedby={`${uid}-strength`} onChange={(e) => setNext(e.target.value)} />
-                  </label>
+                  <div className={s.field}>
+                    <PasswordField label="Current password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+                  </div>
+                  <div className={s.field}>
+                    <PasswordField label="New password" autoComplete="new-password" value={next} aria-describedby={`${uid}-strength`} onChange={(e) => setNext(e.target.value)} />
+                  </div>
                   <div className={s.strength} id={`${uid}-strength`}>
                     <div className={s.bars} aria-hidden="true">
                       {[1, 2, 3, 4].map((n) => <motion.span key={n} className={s.bar} data-on={strength >= n || undefined} data-level={strength} initial={false} animate={{ scaleX: strength >= n ? 1 : 0.4 }} transition={still ?? transitions.press} />)}
@@ -318,7 +321,7 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
                   </div>
                   <div className={s.buttons}>
                     <Button type="button" size="sm" variant="ghost" onClick={() => setPwOpen(false)}>Cancel</Button>
-                    <Button type="submit" size="sm" loading={pwBusy} disabled={!current || next.length < 8}>Save new password</Button>
+                    <Button type="submit" size="sm" variant={twoFactor === 'setup' ? 'soft' : 'primary'} loading={pwBusy} disabled={!current || next.length < 8}>Save new password</Button>
                   </div>
                 </form>
               </motion.div>
@@ -352,8 +355,10 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
                     const state = i < stepIndex ? 'done' : active ? 'current' : 'todo'
                     return (
                       <li key={x.id} className={s.step} data-state={state}>
+                        {/* reuse-ok: a full-width step header that carries the number mark and the disclosure state of its step */}
                         <button type="button" className={s.stepHead} aria-current={active ? 'step' : undefined} aria-expanded={active} aria-controls={`${uid}-step-${x.id}`} disabled={i > stepIndex} onClick={() => setStep(x.id)}>
                           <span className={s.stepNum}>
+                            {/* reuse-ok: the ring travels down between step numbers; ElasticIndicator only travels along a row and jumps between rows */}
                             {active && <motion.span layoutId={`${uid}-ring`} className={s.ring} transition={still ?? transitions.layout} />}
                             <span className={s.stepGlyph}>{state === 'done' ? <Check size={iconSize.sm} aria-hidden="true" /> : i + 1}</span>
                           </span>
@@ -383,11 +388,9 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
                                 {x.id === 'verify' && (
                                   <form className={s.stack} onSubmit={verify} noValidate>
                                     <p className={s.body}>Enter the 6 digit code your app shows for Wheelhouse. Sample code for this demo: {demoCode}.</p>
-                                    <label className={s.field}>
-                                      <span className={s.fieldLabel}>Verification code</span>
-                                      <input className={s.input} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} aria-invalid={codeError ? true : undefined} aria-describedby={codeError ? `${uid}-err` : undefined} placeholder="000000" onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setCodeError('') }} />
-                                    </label>
-                                    {codeError && <p id={`${uid}-err`} role="alert" className={s.error}>{codeError}</p>}
+                                    <div className={s.field}>
+                                      <Input label="Verification code" error={codeError || undefined} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} placeholder="000000" onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setCodeError('') }} />
+                                    </div>
                                     <div className={s.buttons}>
                                       <Button type="button" size="sm" variant="ghost" onClick={() => setStep('scan')}>Back</Button>
                                       <Button type="submit" size="sm" loading={verifying}>Check code</Button>
@@ -406,10 +409,7 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
                                         {copied === 'codes' ? 'Copied' : 'Copy all'}
                                       </Button>
                                     </div>
-                                    <label className={s.check}>
-                                      <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
-                                      <span>These codes are stored somewhere safe</span>
-                                    </label>
+                                    <Checkbox label="These codes are stored somewhere safe" checked={saved} onCheckedChange={(v) => setSaved(v === true)} />
                                     <div><Button size="sm" disabled={!saved} onClick={turnOn}>Finish and protect account</Button></div>
                                   </div>
                                 )}

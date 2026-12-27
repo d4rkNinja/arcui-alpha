@@ -33,7 +33,7 @@ Used by: `saas-app`.
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

@@ -19,14 +19,14 @@
 .graph { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); min-width: 0; }
 .chain, .laneSteps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; min-width: 0; }
 .cell { display: flex; flex-direction: column; min-width: 0; }
-.link { --off: scaleY(0); position: relative; flex: none; overflow: hidden; width: var(--border-width); height: var(--space-4); margin-inline-start: var(--space-6); background: var(--border); }
+.link { --off: scaleY(0); position: relative; flex: none; overflow: hidden; width: var(--border-width); height: var(--space-4); margin-inline-start: var(--space-8); background: var(--border); }
 .fill { position: absolute; inset: 0; background: var(--accent); transform: var(--off, scaleX(0)); transform-origin: left top; transition: transform calc(var(--duration-considered) * 2) var(--ease-standard); }
 .fill[data-on] { transform: none; }
 .traveler { position: absolute; left: 0; top: 0; width: var(--space-2); height: var(--space-2); background: var(--accent); animation: glide-y calc(var(--duration-considered) * 2) var(--ease-standard) forwards; }
 @keyframes glide-y { from { transform: translateY(0); } to { transform: translateY(var(--space-4)); } }
 @keyframes glide-x { from { transform: translateX(0); } to { transform: translateX(var(--space-6)); } }
 
-.lanes { display: flex; flex-direction: column; gap: var(--space-3); margin-inline-start: var(--space-6); padding-inline-start: var(--space-4); border-inline-start: var(--border-width) solid var(--border-strong); min-width: 0; }
+.lanes { display: flex; flex-direction: column; gap: var(--space-3); margin-inline-start: var(--space-8); padding-inline-start: var(--space-4); border-inline-start: var(--border-width) solid var(--border-strong); min-width: 0; }
 .lane { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .laneHead { display: flex; align-items: center; gap: var(--space-2); }
 .fork { position: relative; overflow: hidden; flex: none; width: var(--space-4); height: var(--border-width); margin-inline-start: calc(var(--space-4) * -1); background: var(--border); }
@@ -106,7 +106,7 @@
 .kbd { color: var(--text-muted); font: var(--weight-regular) var(--text-xs) / 1 var(--font-mono); }
 .none { padding: var(--space-3) var(--space-2); }
 
-.skeletons { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-4); }
+.skeletons { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); }
 .skeleton { display: flex; align-items: center; gap: var(--space-3); animation: pulse calc(var(--loop-pulse) * 48 / 35) var(--ease-in-out) infinite; }
 .skeleton i { width: var(--space-4); height: var(--space-4); background: var(--surface-muted); }
 .skeleton b { height: var(--space-3); width: 45%; border-radius: var(--radius-pill); background: var(--surface-muted); }

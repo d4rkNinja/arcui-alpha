@@ -43,15 +43,15 @@ import { MemberProfile } from './components/ui-system/blocks/team/member-profile
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `drawer`.
+Built from: `button`, `drawer`, `input`, `textarea`.
 
 ## Tokens
 
-`--accent`, `--accent-soft-hover`, `--accent-subtle`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-soft-hover`, `--accent-subtle`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

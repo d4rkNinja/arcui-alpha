@@ -35,16 +35,16 @@ import { WebhookConsole } from './components/ui-system/blocks/developer/webhook-
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `copy-button`, `input`, `tabs`.
 Used by: `developer-platform`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-xs`, `--radius-control`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 

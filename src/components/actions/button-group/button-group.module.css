@@ -18,7 +18,7 @@
 .highlightPressed::before { background: var(--bg-highlight-pressed); box-shadow: var(--shadow-pressed); transition-duration: var(--duration-instant); }
 
 .segment { --focus-outline-offset: calc(-1 * var(--space-0-5)); position: relative; z-index: var(--z-raised); display: inline-flex; flex: none; min-width: calc(var(--bg-h) - var(--border-width) * 2); align-items: center; justify-content: center; margin: 0; padding: 0 var(--button-pad-x); border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-none); white-space: nowrap; text-decoration: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
-.sm .segment { padding-inline: var(--space-2-5); }
+.sm .segment { padding-inline: var(--space-3); }
 .vertical .segment { width: 100%; min-height: calc(var(--bg-h) - var(--border-width) * 2); justify-content: flex-start; }
 .vertical .iconOnly, .vertical .trigger { justify-content: center; padding: 0; }
 .group .iconOnly { width: calc(var(--bg-h) - var(--border-width) * 2); padding: 0; }
@@ -55,7 +55,7 @@
 .phase { display: inline-flex; align-items: center; gap: var(--button-gap); white-space: nowrap; }
 .sizer { visibility: hidden; pointer-events: none; }
 .iconBox { display: inline-block; width: var(--icon-md); height: var(--icon-md); flex: none; }
-.sm .phase { gap: var(--space-1-5); }
+.sm .phase { gap: var(--space-2); }
 .icon { display: inline-flex; flex: none; }
 .icon svg { width: var(--icon-md); height: var(--icon-md); }
 .value { display: inline-flex; min-width: 4ch; justify-content: center; align-items: center; font-variant-numeric: tabular-nums; }
@@ -73,7 +73,7 @@
 .menu[data-state="closed"] { opacity: 0; transform: translateY(var(--menu-y)) scale(var(--scale-press-wide)); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); animation: menu-exit var(--duration-instant) linear both; pointer-events: none; }
 .menuHighlight { z-index: 0; border-radius: var(--menu-item-radius); background: var(--highlight); }
 .menu:has([data-tone="danger"][data-highlighted]) .menuHighlight { background: color-mix(in oklab, var(--danger) var(--v2-tint), transparent); }
-.item { position: relative; z-index: var(--z-raised); display: flex; min-height: var(--menu-item-height); align-items: center; gap: var(--space-2-5); padding: var(--space-1) var(--menu-item-pad-x); border-radius: var(--menu-item-radius); color: inherit; font-size: var(--text-sm); line-height: var(--leading-snug); text-decoration: none; cursor: pointer; outline: none; }
+.item { position: relative; z-index: var(--z-raised); display: flex; min-height: var(--menu-item-height); align-items: center; gap: var(--space-3); padding: var(--space-1) var(--menu-item-pad-x); border-radius: var(--menu-item-radius); color: inherit; font-size: var(--text-sm); line-height: var(--leading-snug); text-decoration: none; cursor: pointer; outline: none; }
 .item[data-disabled] { cursor: default; opacity: var(--opacity-disabled); }
 .itemIcon { display: inline-flex; flex: none; width: var(--icon-md); justify-content: center; color: var(--text-muted); }
 .item[data-highlighted] .itemIcon { color: var(--foreground); }

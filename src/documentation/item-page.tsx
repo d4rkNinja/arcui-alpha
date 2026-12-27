@@ -3,7 +3,8 @@ import { motion } from 'motion/react'
 import { enter } from '../design-system/motion/presets'
 import { useTheme } from '../design-system/themes/theme-provider'
 import { Button } from '../components/actions/button/button'
-import { CopyButton } from '../components/actions/copy-button/copy-button'
+import { CodeBlock } from '../components/data-display/code-block/code-block'
+import { SortableDataTable } from '../components/data-display/sortable-data-table/sortable-data-table'
 import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
 import { Switch } from '../components/inputs/switch/switch'
 import { findItem, items, sources, type Item } from '../examples/catalog'
@@ -67,14 +68,14 @@ function ItemView({ item }: { item: Item }) {
       </header>
 
       <section aria-label="Live preview">
-        <div className={s.toolbar} style={{ marginBottom: 'var(--space-3)' }}>
+        <div className={s.toolbar}>
           {variantDemos[item.name] && <SegmentedControl label="Preview" value={view} onValueChange={setView} options={[{ value: 'demo', label: 'Demo' }, { value: 'variants', label: 'Variants and sizes' }]} />}
           <SegmentedControl label="Viewport width" value={width} onValueChange={setWidth} options={widths.map((w) => ({ value: w, label: w === '375' ? '375 mobile' : w === 'fit' ? 'Fit' : w }))} />
           <SegmentedControl label="Appearance" value={mode} onValueChange={setMode} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
           <SegmentedControl label="Density" value={density} onValueChange={setDensity} options={['compact', 'default', 'comfortable'].map((d) => ({ value: d, label: d }))} />
           <Switch label="Reduced motion" checked={reduced} onCheckedChange={setReduced} />
           <Button variant="secondary" size="sm" onClick={() => setReplay(replay + 1)}>Replay animation</Button>
-          <a href={`#/preview/${item.name}?${query}`} target="_blank" rel="noreferrer">Open full screen</a>
+          <Button variant="secondary" size="sm" onClick={() => window.open(`#/preview/${item.name}?${query}`, '_blank', 'noopener')}>Open full screen</Button>
         </div>
         <div className={s.frameWrap}>
           <iframe key={`${replay}${query}`} className={s.frame} title={width === 'fit' ? `${item.title} preview` : `${item.title} preview at ${width} pixels`} style={{ width: width === 'fit' ? '100%' : `${width}px` }} src={`#/preview/${item.name}?${query}`} />
@@ -83,25 +84,20 @@ function ItemView({ item }: { item: Item }) {
 
       <section>
         <h2 className={s.h2}>Installation</h2>
-        <div className={s.toolbar}><code className={s.code}>{installCommand(item.name)}</code><CopyButton value={installCommand(item.name)} /></div>
+        <CodeBlock code={installCommand(item.name)} language="bash" />
         <p className={s.muted}>Add <code>{`"@ui-system": "${REGISTRY_URL}/{name}.json"`}</code> to <code>registries</code> in components.json, or run <code>npx github:d4rkNinja/arcui-alpha init</code>.</p>
       </section>
 
       <section>
         <h2 className={s.h2}>Usage</h2>
-        <pre className={s.code} tabIndex={0}>{usage}</pre>
-        {meta?.usage && (<><h3>Example from the upstream docs</h3><pre className={s.code} tabIndex={0}>{meta.usage.replaceAll('@/components/arc', '@/components/ui-system/components')}</pre></>)}
+        <CodeBlock code={usage} language="tsx" />
+        {meta?.usage && (<><h3>Example from the upstream docs</h3><CodeBlock code={meta.usage.replaceAll('@/components/arc', '@/components/ui-system/components')} language="tsx" /></>)}
       </section>
 
       <section>
         <h2 className={s.h2}>Props</h2>
         {props.length ? (
-          <div className={s.tableWrap} tabIndex={0} role="region" aria-label="Props table">
-            <table className={s.table}>
-              <thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Notes</th></tr></thead>
-              <tbody>{props.map((p) => <tr key={p.name}><td><code>{p.name}{p.optional ? '' : ' *'}</code></td><td><code>{p.type}</code></td><td><code>{p.defaultValue ?? ''}</code></td><td>{p.note}</td></tr>)}</tbody>
-            </table>
-          </div>
+          <SortableDataTable caption="Props" rowKey="name" rows={props.map((p) => ({ name: `${p.name}${p.optional ? '' : ' *'}`, type: p.type, defaultValue: p.defaultValue ?? '', note: p.note ?? '' }))} columns={[{ key: 'name', label: 'Prop' }, { key: 'type', label: 'Type' }, { key: 'defaultValue', label: 'Default' }, { key: 'note', label: 'Notes' }]} />
         ) : <p className={s.muted}>This item takes no props of its own, or forwards native element attributes.</p>}
       </section>
 
@@ -115,8 +111,8 @@ function ItemView({ item }: { item: Item }) {
       </div>
 
       <section>
-        <div className={s.toolbar}><h2 className={s.h2}>Source</h2><CopyButton value={source} /></div>
-        <pre className={s.code} tabIndex={0} aria-label="Source code">{source}</pre>
+        <h2 className={s.h2}>Source</h2>
+        <CodeBlock code={source} language="tsx" maxLines={40} lineNumbers />
       </section>
     </motion.article>
   )

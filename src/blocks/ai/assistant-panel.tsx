@@ -64,6 +64,9 @@ const flat = (b: PanelBlock) => (b.kind === 'table' ? [b.columns.join(' | '), ..
 const labelOf = (b: PanelBlock) => (b.kind === 'heading' ? b.text : b.label ?? 'Block')
 const money = (n: number) => `£${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`
 
+/** Columns whose every cell leads with a figure align to the end. The first column names the row. */
+const isNumberColumn = (rows: string[][], i: number) => i > 0 && rows.every((r) => /^[^a-z]*\d/i.test(r[i] ?? ''))
+
 function diffWords(a: string, b: string) {
   const x = a.split(/\s+/).filter(Boolean)
   const y = b.split(/\s+/).filter(Boolean)
@@ -349,6 +352,7 @@ export function AssistantPanel({
       <GlideHighlight hover="[data-glide-row]" className={s.glide} />
       {offered.map((x) => (
         <li key={x}>
+          {/* reuse-ok: the whole suggestion row is one hit area and long prompts wrap */}
           <button type="button" data-glide-row="" className={s.promptBtn} onClick={() => void send(x)}><CornerDownRight size={iconSize.sm} aria-hidden="true" />{x}</button>
         </li>
       ))}
@@ -383,9 +387,10 @@ export function AssistantPanel({
                       {b.kind === 'paragraph' && <p className={s.p}>{b.text}</p>}
                       {b.kind === 'table' && (
                         <div className={s.tableWrap}>
+                          {/* reuse-ok: a static table inside a document page, with no sorting or row actions */}
                           <table className={s.table}>
-                            <thead><tr>{b.columns.map((c, i) => <th key={c} scope="col" data-end={i === b.columns.length - 1 || undefined}>{c}</th>)}</tr></thead>
-                            <tbody>{b.rows.map((r) => <tr key={r[0]}>{r.map((cell, i) => i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i} data-end={i === r.length - 1 || undefined}>{cell}</td>)}</tr>)}</tbody>
+                            <thead><tr>{b.columns.map((c, i) => <th key={c} scope="col" data-end={isNumberColumn(b.rows, i) || undefined}>{c}</th>)}</tr></thead>
+                            <tbody>{b.rows.map((r) => <tr key={r[0]}>{r.map((cell, i) => i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i} data-end={isNumberColumn(b.rows, i) || undefined}>{cell}</td>)}</tr>)}</tbody>
                           </table>
                         </div>
                       )}
@@ -408,10 +413,12 @@ export function AssistantPanel({
 
         <AnimatePresence initial={false}>
           {!open && (
-            <motion.button key="launcher" ref={launcher} type="button" className={s.launcher} aria-expanded={false} aria-label={`Open ${name}`} onClick={openCard}
+            <motion.div key="launcher" className={s.launcher}
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-              <span className={s.mark} aria-hidden="true">{mark}</span>{name}
-            </motion.button>
+              <Button ref={launcher} type="button" variant="secondary" aria-expanded={false} aria-label={`Open ${name}`} onClick={openCard}>
+                <span className={s.mark} aria-hidden="true">{mark}</span>{name}
+              </Button>
+            </motion.div>
           )}
         </AnimatePresence>
 
@@ -468,6 +475,7 @@ export function AssistantPanel({
                     <Button type="button" variant="ghost" size="xs" iconOnly className={s.ctxX} aria-label="Remove picked passage" onClick={() => setContext(null)}><X size={iconSize.xs} aria-hidden="true" /></Button>
                   </span>
                 )}
+                {/* reuse-ok: a chat composer with no visible label; Textarea always draws one above the field */}
                 <textarea ref={composer} rows={2} className={s.input} aria-label={askLabel} placeholder={askLabel} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onComposerKey} />
                 <div className={s.composerFoot}>
                   <span className={s.hint}>Enter sends. Shift and Enter starts a new line.</span>
@@ -503,7 +511,7 @@ function ChangeCard({ m, onApply, onDiscard }: { m: Message; onApply: () => void
       <div className={s.changeFoot}>
         {state === 'pending' ? (
           <>
-            <Button type="button" variant="primary" size="sm" className={s.applyBtn} data-apply={m.id} onClick={onApply}>Apply</Button>
+            <Button type="button" variant="soft" size="sm" className={s.applyBtn} data-apply={m.id} onClick={onApply}>Apply</Button>
             <Button type="button" variant="ghost" size="sm" className={s.textBtn} onClick={onDiscard}>Discard</Button>
           </>
         ) : (

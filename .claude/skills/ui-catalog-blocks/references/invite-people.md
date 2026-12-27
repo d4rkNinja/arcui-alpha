@@ -36,16 +36,16 @@ import { InvitePeople } from './components/ui-system/blocks/team/invite-people'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `input-group`, `segmented-control`.
 Used by: `admin-dashboard`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--shadow-floating`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent-subtle`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--shadow-floating`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 

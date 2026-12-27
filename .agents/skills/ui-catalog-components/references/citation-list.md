@@ -77,7 +77,7 @@ Built from: `button`, `segmented-control`.
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--space-10`, `--space-12`, `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--control-height-lg`, `--space-10`, `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 

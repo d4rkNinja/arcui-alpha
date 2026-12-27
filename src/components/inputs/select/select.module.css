@@ -2,7 +2,7 @@
 .field { display: grid; gap: var(--field-gap); min-width: 0; }
 .field label { font-size: var(--text-sm); font-weight: var(--weight-medium); }
 /* The trigger anchors the floating menu. Radix opens on pointerdown and measures this box, so it never scales: press feedback is colour only. */
-.trigger { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); width: 100%; min-height: var(--field-height); border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); padding: 0 var(--space-2-5) 0 var(--field-pad-x); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--shadow-control); color: var(--foreground); font: var(--weight-regular) var(--text-sm) var(--font-body); text-align: left; cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+.trigger { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); width: 100%; min-height: var(--field-height); border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); padding: 0 var(--space-3) 0 var(--field-pad-x); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--shadow-control); color: var(--foreground); font: var(--weight-regular) var(--text-sm) var(--font-body); text-align: left; cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .trigger:hover:not([data-disabled]) { border-color: var(--field-border-hover); box-shadow: var(--shadow-control-hover); } }
 .trigger:active:not([data-disabled]) { box-shadow: var(--shadow-pressed); }
 .trigger:is(:focus-visible, [data-state="open"]) { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
@@ -40,7 +40,7 @@
 
 /* Inline: only the value and a small chevron. The menu hangs from its right edge and is as wide as its options need.
    The trigger is not positioned, so a row can stretch its hit area over itself. */
-.field[data-variant="inline"] .trigger { position: static; width: auto; min-height: var(--control-height-xs); gap: var(--space-1-5); padding: 0; border: 0; border-radius: var(--radius-md); background: none; box-shadow: none; color: var(--text-secondary); --focus-outline-offset: var(--border-width-heavy); }
+.field[data-variant="inline"] .trigger { position: static; width: auto; min-height: var(--control-height-xs); gap: var(--space-2); padding: 0; border: 0; border-radius: var(--radius-md); background: none; box-shadow: none; color: var(--text-secondary); --focus-outline-offset: var(--border-width-heavy); }
 .field[data-variant="inline"] .trigger[data-state="open"] { color: var(--foreground); }
 @media (hover: hover) and (pointer: fine) { .field[data-variant="inline"] .trigger:hover:not([data-disabled]) { background: none; box-shadow: none; color: var(--foreground); } }
 .field[data-variant="inline"] .trigger[data-state="open"] .chevron { rotate: none; }

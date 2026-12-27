@@ -1,11 +1,12 @@
 'use client'
 import { ChevronDown } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useState } from 'react'
 import { collapse, fade, transitions } from '../../design-system/motion/presets'
 import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { InlineCounter } from '../../components/kit/kit'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { TextMorph } from '../../components/typography/text-morph/text-morph'
 import { centreArt } from './budget-variance-art'
 import { compactMoney, figures, periodLabels, sampleDepartments, standing, type BudgetDepartment, type BudgetPeriod, type Figures } from './budget-variance-data'
@@ -93,7 +94,6 @@ export function BudgetVariance({ departments = sampleDepartments, title = 'Where
   const uid = useId()
   const [period, setPeriod] = useState<BudgetPeriod>(defaultPeriod)
   const [open, setOpen] = useState<string | null>(null)
-  const periodButtons = useRef<Array<HTMLButtonElement | null>>([])
   const rows = departments.map((d) => figures(d, period))
   const total: Figures = { name: 'Whole station', budget: rows.reduce((a, r) => a + r.budget, 0), actual: rows.reduce((a, r) => a + r.actual, 0) }
   const ranked = [...rows].sort((a, b) => Math.abs(standing(b.actual, b.budget).percent) - Math.abs(standing(a.actual, a.budget).percent))
@@ -101,14 +101,6 @@ export function BudgetVariance({ departments = sampleDepartments, title = 'Where
   const totalStanding = standing(total.actual, total.budget)
 
   const choose = (value: BudgetPeriod) => { setPeriod(value); setOpen(null); onPeriodChange?.(value) }
-  const periodKey = (e: KeyboardEvent, index: number) => {
-    const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0
-    if (!step) return
-    e.preventDefault()
-    const next = (index + step + periodOptions.length) % periodOptions.length
-    choose(periodOptions[next].value)
-    periodButtons.current[next]?.focus()
-  }
 
   return (
     <section data-house="" className={`${s.root} ${className ?? ''}`} aria-labelledby={`${uid}-t`}>
@@ -117,11 +109,7 @@ export function BudgetVariance({ departments = sampleDepartments, title = 'Where
           <h2 id={`${uid}-t`} className={s.title}>{title}</h2>
           <p className={s.period}><TextMorph>{periodLabels[period]}</TextMorph></p>
         </div>
-        <div className={s.periods} role="radiogroup" aria-label="Period">
-          {periodOptions.map((o, i) => (
-            <button key={o.value} ref={(el) => { periodButtons.current[i] = el }} type="button" role="radio" aria-checked={period === o.value} tabIndex={period === o.value ? 0 : -1} className={s.periodButton} onClick={() => choose(o.value)} onKeyDown={(e) => periodKey(e, i)}>{o.label}</button>
-          ))}
-        </div>
+        <SegmentedControl label="Period" options={periodOptions} value={period} onValueChange={(v) => choose(v as BudgetPeriod)} />
       </header>
 
       <div className={`${s.grid} ${s.summary}`}>
@@ -138,6 +126,7 @@ export function BudgetVariance({ departments = sampleDepartments, title = 'Where
           const st = standing(r.actual, r.budget)
           return (
             <li key={r.name} className={s.item}>
+              {/* reuse-ok: the whole ledger row, with its own grid of name, bar and figures, is one disclosure hit area */}
               <button type="button" className={`${s.grid} ${s.row}`} aria-expanded={expanded} aria-controls={panel} onClick={() => setOpen(expanded ? null : r.name)}>
                 <span className={s.cName}>
                   <motion.span className={s.chevron} animate={{ rotate: expanded ? 180 : 0 }} transition={reduced ? { duration: 0 } : transitions.spring} aria-hidden="true"><ChevronDown size={iconSize.md} /></motion.span>

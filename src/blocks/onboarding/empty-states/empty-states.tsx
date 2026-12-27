@@ -1,8 +1,8 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
@@ -10,6 +10,7 @@ import { Button } from "../../../components/actions/button/button";
 import { FRAMES, KINDS, VIEW, shapePath } from "./empty-states-art";
 import type { Frame, Phase, SceneId } from "./empty-states-art";
 import styles from "./empty-states.module.css";
+import SegmentedControl from "../../../components/inputs/segmented-control/segmented-control";
 
 /**
  * One product illustration for four empty states. The tabs pick a state; every shape in the drawing travels to its new
@@ -139,11 +140,9 @@ function createEngine(nodes: Nodes, start: Frame) {
 }
 
 export function EmptyStates() {
-  const uid = useId();
   const reduced = useReducedMotion() ?? false;
   const [view, setView] = useState<View>({ scene: "search", phase: "idle", from: "idle" });
   const [announcement, setAnnouncement] = useState("");
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const paths = useRef<(SVGPathElement | null)[]>([]);
   const engine = useRef<ReturnType<typeof createEngine> | null>(null);
   const shown = useRef({ scene: view.scene, phase: view.phase });
@@ -220,15 +219,6 @@ export function EmptyStates() {
     }, entry.wait);
   }
 
-  function onTabKey(event: KeyboardEvent<HTMLDivElement>) {
-    const index = SCENES.findIndex(item => item.id === view.scene);
-    const next = event.key === "ArrowRight" ? (index + 1) % SCENES.length : event.key === "ArrowLeft" ? (index + SCENES.length - 1) % SCENES.length : event.key === "Home" ? 0 : event.key === "End" ? SCENES.length - 1 : -1;
-    if (next < 0) return;
-    event.preventDefault();
-    choose(SCENES[next]!.id);
-    tabs.current[next]?.focus();
-  }
-
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== "mouse") return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -244,19 +234,9 @@ export function EmptyStates() {
   return (
     <section className={styles.root} aria-label="Empty states">
       <div className={styles.card}>
-        <div className={styles.tabs} role="tablist" aria-label="Empty state" onKeyDown={onTabKey}>
-          {SCENES.map((item, index) => {
-            const selected = item.id === view.scene;
-            return (
-              <button key={item.id} ref={node => { tabs.current[index] = node; }} id={`${uid}-tab-${item.id}`} type="button" role="tab" aria-selected={selected} aria-controls={`${uid}-panel`} tabIndex={selected ? 0 : -1} className={styles.tab} onClick={() => choose(item.id)}>
-                {selected ? <motion.span layoutId={`${uid}-highlight`} className={styles.highlight} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} /> : null}
-                <span className={styles.tabLabel}>{item.tab}</span>
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedControl label="Empty state" value={view.scene} onValueChange={(scene) => choose(scene as SceneId)} options={SCENES.map((item) => ({ value: item.id, label: item.tab }))} />
 
-        <div className={styles.panel} role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${view.scene}`}>
+        <div className={styles.panel}>
           <div className={styles.stage} onPointerMove={onPointerMove} onPointerLeave={() => engine.current?.pointer(0, 0)}>
             <svg className={styles.art} viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} role="img" aria-label={frame.label}>
               <g>

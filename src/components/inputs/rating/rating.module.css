@@ -1,5 +1,5 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-.field { display: grid; justify-items: start; gap: var(--space-1-5); min-width: 0; }
+.field { display: grid; justify-items: start; gap: var(--space-2); min-width: 0; }
 .label { color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); letter-spacing: var(--tracking-body); }
 .row { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); row-gap: var(--space-0-5); max-width: 100%; }
 /* Cells are wider than their stars; the negative inline margin lines the first star up with the label. */

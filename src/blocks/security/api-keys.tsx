@@ -1,9 +1,12 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { AlertTriangle, ChevronDown, Plus } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
+import { HoldToConfirm } from '../../components/actions/hold-to-confirm/hold-to-confirm'
+import { ChipGroup } from '../../components/inputs/chip-group/chip-group'
+import { Input } from '../../components/inputs/input/input'
 import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { collapse, fade, transitions } from '../../design-system/motion/presets'
@@ -28,39 +31,14 @@ const initial: ApiKey[] = [
 ]
 const HOLD_MS = Math.round(duration.considered * 4000)
 
-/** Press and hold (pointer, Enter or Space) for about a second to confirm. A stray click does nothing. The fill runs in CSS. */
+/** The library hold button. Its visible words stay short; the accessible name also says which key goes. */
 function HoldToRevoke({ name, onConfirm }: { name: string; onConfirm: () => void }) {
-  const [holding, setHolding] = useState(false)
-  const done = useRef(onConfirm)
-  const hint = useId()
-  useEffect(() => { done.current = onConfirm })
-  useEffect(() => {
-    if (!holding) return
-    const id = window.setTimeout(() => { setHolding(false); done.current() }, HOLD_MS)
-    return () => window.clearTimeout(id)
-  }, [holding])
-  const key = (e: KeyboardEvent<HTMLButtonElement>) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); setHolding(true) } }
+  const id = useId()
   return (
     <>
-      <button
-        type="button"
-        className={s.hold}
-        data-holding={holding || undefined}
-        aria-describedby={hint}
-        aria-label={`Hold to revoke ${name}`}
-        onPointerDown={(e) => { if (e.button === 0) setHolding(true) }}
-        onPointerUp={() => setHolding(false)}
-        onPointerLeave={() => setHolding(false)}
-        onPointerCancel={() => setHolding(false)}
-        onKeyDown={key}
-        onKeyUp={() => setHolding(false)}
-        onBlur={() => setHolding(false)}
-        onContextMenu={(e) => e.preventDefault()}
-      >
-        <span className={s.holdFill} aria-hidden="true" />
-        <span className={s.holdLabel}>{holding ? 'Keep holding' : 'Hold to revoke'}</span>
-      </button>
-      <span id={hint} className={s.sr}>Hold for about a second to revoke. Anything using this key stops working.</span>
+      <HoldToConfirm tone="danger" label="Hold to revoke" holdingLabel="Keep holding" confirmedLabel="Revoked" duration={HOLD_MS} aria-labelledby={`${id}-name`} onConfirm={onConfirm} />
+      <span id={`${id}-name`} className={s.sr}>Hold to revoke {name}</span>
+      <span className={s.sr}>Anything using this key stops working.</span>
     </>
   )
 }
@@ -87,7 +65,6 @@ export function ApiKeys() {
     wasCreating.current = creating
   }, [creating])
 
-  const toggleScope = (scope: string) => setScopes((list) => (list.includes(scope) ? list.filter((x) => x !== scope) : [...list, scope]))
   const create = (e: FormEvent) => {
     e.preventDefault()
     const label = name.trim()
@@ -179,19 +156,14 @@ export function ApiKeys() {
         {creating && (
           <motion.div id={`${uid}-form`} className={s.clip} {...fold}>
             <form className={s.form} onSubmit={create} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setCreating(false) } }}>
-              <div className={s.field}>
-                <label className={s.legend} htmlFor={`${uid}-name`}>Name</label>
-                <input id={`${uid}-name`} className={s.input} aria-label="Key name" placeholder="Which tool will use it?" value={name} onChange={(e) => setName(e.target.value)} autoFocus autoComplete="off" />
-              </div>
+              <Input id={`${uid}-name`} label="Name" aria-label="Key name" placeholder="Which tool will use it?" value={name} onChange={(e) => setName(e.target.value)} autoFocus autoComplete="off" />
               <div className={s.field}>
                 <span className={s.legend}>Environment</span>
                 <div><SegmentedControl label="Environment" value={env} onValueChange={(v) => setEnv(v as Env)} options={[{ value: 'live', label: 'Live' }, { value: 'test', label: 'Trial' }]} /></div>
               </div>
-              <div className={s.field} data-wide="" role="group" aria-labelledby={`${uid}-scopes`}>
-                <span id={`${uid}-scopes`} className={s.legend}>Scopes</span>
-                <div className={s.scopes}>
-                  {allScopes.map((scope) => <button key={scope} type="button" className={s.scopeBtn} aria-pressed={scopes.includes(scope)} onClick={() => toggleScope(scope)}>{scope}</button>)}
-                </div>
+              <div className={s.field} data-wide="">
+                <span className={s.legend}>Scopes</span>
+                <ChipGroup label="Scopes" options={allScopes.map((scope) => ({ value: scope, label: scope }))} value={scopes} onValueChange={setScopes} />
               </div>
               <div className={s.formActions}>
                 <Button type="submit" size="sm" disabled={!name.trim() || !scopes.length}>Create</Button>
@@ -204,7 +176,7 @@ export function ApiKeys() {
 
       <footer className={s.foot}>
         <p className={s.note}>Store keys on the shed server only. Never paste one into a page or a shared sheet.</p>
-        <Button ref={createRef} size="sm" aria-expanded={creating} aria-controls={`${uid}-form`} onClick={() => { setCreating(!creating); setSecret('') }}>
+        <Button ref={createRef} size="sm" variant={creating ? 'secondary' : 'primary'} aria-expanded={creating} aria-controls={`${uid}-form`} onClick={() => { setCreating(!creating); setSecret('') }}>
           <Plus size={iconSize.md} aria-hidden="true" />Create key
         </Button>
       </footer>

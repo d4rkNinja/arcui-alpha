@@ -213,6 +213,7 @@ function IconMorphDemo() {
     <div className={x.tileGrid}>
       <div className={s.tiles}>
         {morphs.map((item) => (
+          // reuse-ok: the whole tile with its morphing icon is one toggle
           <button key={item.name} type="button" className={s.tile} data-accent={item.name === 'bell'} aria-pressed={!!on[item.name]} onClick={() => setOn({ ...on, [item.name]: !on[item.name] })}>
             <IconMorph name={item.name} state={!!on[item.name]} size={20} />
             <span>{on[item.name] ? item.on : item.off}</span>
@@ -362,6 +363,7 @@ function BreadcrumbDemo() {
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div key={path.join('/')} {...enter}>
           {children.map((c) => (
+            // reuse-ok: the whole folder row is one hit area
             <button key={c} type="button" className={x.crumbRow} onClick={() => setPath([...path, c])} aria-label={`Open ${c}`}><FileText size={iconSize.sm} aria-hidden="true" /><span>{c}</span><ChevronRight size={iconSize.sm} aria-hidden="true" /></button>
           ))}
           {!children.length && <Muted>Nothing inside yet</Muted>}

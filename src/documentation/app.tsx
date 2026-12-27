@@ -1,10 +1,11 @@
-import { Moon, Search as SearchIcon, Sun } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { ElasticIndicator, GlideHighlight } from '../design-system/motion/indicator'
 import { defaultDensity, iconSize, type Density } from '../design-system/tokens/tokens'
 import { useTheme } from '../design-system/themes/theme-provider'
 import { Button } from '../components/actions/button/button'
 import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
+import { SearchField } from '../components/inputs/search-field/search-field'
 import { items } from '../examples/catalog'
 import { ItemPage } from './item-page'
 import { AiIntegration, Animation, Changelog, DesignSystem, GettingStarted, Installation, Listing, Overview, Themes } from './pages'
@@ -27,8 +28,7 @@ function Search() {
   }
   return (
     <div className={s.search}>
-      <SearchIcon className={s.searchIcon} size={iconSize.sm} aria-hidden="true" />
-      <input className={s.input} role="combobox" aria-expanded={hits.length > 0} aria-controls="search-results" aria-activedescendant={hits[active] ? `hit-${active}` : undefined} aria-label="Search every item" placeholder={`Search ${items.length} items`} value={query} onChange={(e) => { setQuery(e.target.value); setActive(0) }} onKeyDown={key} />
+      <SearchField label="Search every item" role="combobox" aria-expanded={hits.length > 0} aria-controls="search-results" aria-activedescendant={hits[active] ? `hit-${active}` : undefined} placeholder={`Search ${items.length} items`} value={query} onValueChange={(v) => { setQuery(v); setActive(0) }} onKeyDown={key} />
       <ul id="search-results" role="listbox" aria-label="Search results" className={s.results} hidden={!hits.length}>
         <GlideHighlight selector='[aria-selected="true"]' className={s.navHighlight} />
         {hits.map((h, i) => <li key={h.name} id={`hit-${i}`} role="option" aria-selected={i === active} className={s.hit} onPointerEnter={() => setActive(i)} onClick={() => go(h.name)}>{h.title} <span className={s.muted}>{h.kind}</span></li>)}

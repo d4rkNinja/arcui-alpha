@@ -25,7 +25,7 @@
 .trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
 .description { padding-top: var(--field-gap); font-size: var(--text-xs); line-height: var(--leading-body); }
 .menu { position: absolute; z-index: var(--z-tooltip); top: calc(100% + var(--space-1-5)); right: 0; left: 0; overflow: hidden; border-radius: var(--radius-panel); padding: var(--menu-pad); background: var(--surface-raised); box-shadow: var(--shadow-floating); transform-origin: top center; will-change: transform, opacity; }
-.menuHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-1) var(--space-2) var(--space-1-5); border-bottom: var(--border-width) solid var(--border-subtle); margin-bottom: var(--space-1); }
+.menuHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-1) var(--space-2) var(--space-2); border-bottom: var(--border-width) solid var(--border-subtle); margin-bottom: var(--space-1); }
 .countLabel { color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .menuActions { display: flex; gap: var(--space-2); }
 .menuAction { padding: 0; border: 0; background: transparent; color: var(--link-accent); font: inherit; font-size: var(--text-xs); font-weight: var(--weight-medium); cursor: pointer; }

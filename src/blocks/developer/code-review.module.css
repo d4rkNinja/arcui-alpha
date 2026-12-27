@@ -29,7 +29,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-4);
   background: var(--frame-head);
   border-bottom: var(--frame-border);
 }
@@ -58,24 +58,8 @@
 
 /* A strip of file tabs with review progress at its end. */
 .strip { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between; border-bottom: var(--frame-border); min-width: 0; }
-.tabs { display: flex; flex-direction: row; flex: 1 1 calc(var(--unit) * 72); min-width: 0; overflow-x: auto; scrollbar-width: thin; }
-.tab {
-  position: relative;
-  flex: none;
-  appearance: none;
-  border: 0;
-  border-inline-end: var(--border-width) solid var(--border-subtle);
-  background: transparent;
-  font: inherit;
-  text-align: start;
-  color: var(--text-secondary);
-  padding: var(--space-3) var(--space-4);
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
-}
-.tab:hover { color: var(--foreground); background: var(--surface-muted); }
-.tabActive, .tabActive:hover { color: var(--foreground); background: var(--accent-subtle); }
-
+/* The line tabs carry their own hairline; pull it over the strip border so the two read as one. */
+.tabs { display: flex; align-items: flex-end; flex: 1 1 calc(var(--unit) * 72); min-width: 0; margin-bottom: calc(-1 * var(--border-width)); padding-inline: var(--space-4); }
 .tabInner { position: relative; display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .tabName { font-family: var(--font-mono); font-size: var(--text-xs); white-space: nowrap; }
 .count {
@@ -85,21 +69,7 @@
   color: var(--text-secondary);
   font-weight: var(--weight-regular);
 }
-.progress { display: flex; flex-direction: column; justify-content: center; gap: var(--space-1); flex: 0 0 auto; min-width: calc(var(--unit) * 40); padding: var(--space-2) var(--space-5); }
-.progressText { white-space: nowrap; display: inline-flex; align-items: baseline; gap: var(--space-1); color: var(--text-secondary); font-size: var(--text-xs); }
-.track {
-  display: block;
-  height: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--surface-muted);
-  overflow: hidden;
-}
-.fill {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transform-origin: left center;
-}
+.progress { display: flex; flex-direction: column; justify-content: center; flex: 0 0 auto; width: calc(var(--unit) * 40); padding: var(--space-2) var(--space-4); }
 
 .split { display: block; min-width: 0; }
 .decision {
@@ -130,7 +100,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-2) var(--space-4);
   background: var(--frame-head);
   border-bottom: var(--frame-border);
 }
@@ -153,35 +123,14 @@
 }
 .statAdd { color: color-mix(in oklab, var(--success) 70%, var(--foreground)); }
 .statDel { color: color-mix(in oklab, var(--danger) 70%, var(--foreground)); }
-.viewed {
-  margin-inline-start: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  appearance: none;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  color: var(--text-secondary);
-  cursor: pointer;
-  border-radius: var(--radius-control);
-  padding: var(--space-1) var(--space-2);
-}
-.box2 {
-  display: grid;
-  place-items: center;
-  width: var(--space-4);
-  height: var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--surface-muted);
-  border: var(--border-width) solid var(--border);
-  color: var(--accent-foreground);
-  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
-}
-.box2On { background: var(--accent); border-color: var(--accent); }
+.viewed { margin-inline-start: auto; display: inline-flex; }
 
 /* Diff */
-.scroller {
+/* Two classes beat the tab panel defaults: the diff sits flush and keeps the page text colour. */
+.card .scroller {
+  margin-top: 0;
+  color: var(--foreground);
+  line-height: inherit;
   container-type: inline-size;
   overflow-x: auto;
   font-family: var(--font-mono);
@@ -193,7 +142,7 @@
 .hunk {
   background: var(--surface-muted);
   color: var(--text-muted);
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-2) var(--space-4);
   line-height: var(--leading-body);
   font-family: var(--font-body);
 }
@@ -248,7 +197,7 @@
 .code {
   font-family: inherit;
   white-space: pre;
-  padding: 0 var(--space-6) 0 var(--space-2);
+  padding: 0 var(--space-8) 0 var(--space-2);
   color: var(--foreground);
 }
 .sign { display: inline-block; width: 2ch; }
@@ -268,7 +217,7 @@
 
 /* Threads: hairline above and below, comments as aligned rows. */
 .thread, .box {
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-4);
   background: var(--surface);
   border-block: var(--border-width) solid var(--border);
   display: grid;
@@ -312,30 +261,6 @@
   gap: var(--space-3);
 }
 .appliedNote { display: inline-flex; align-items: center; gap: var(--space-1); color: color-mix(in oklab, var(--success) 70%, var(--foreground)); }
-.chip {
-  appearance: none;
-  font: inherit;
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
-  background: transparent;
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-pill);
-  padding: var(--space-1) var(--space-3);
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
-}
-.chip[aria-pressed='true'] { background: var(--accent-subtle); color: var(--accent-strong); border-color: var(--accent); }
-.field {
-  width: 100%;
-  box-sizing: border-box;
-  resize: vertical;
-  font: inherit;
-  color: var(--foreground);
-  background: var(--surface);
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-control);
-  padding: var(--space-2) var(--space-3);
-}
 .mono { font-family: var(--font-mono); font-size: var(--text-xs); }
 .reply { display: grid; gap: var(--space-2); }
 .folded {
@@ -350,7 +275,7 @@
   font: inherit;
   color: var(--text-secondary);
   text-align: start;
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-2) var(--space-4);
   cursor: pointer;
 }
 .folded:hover { background: var(--surface-muted); }
@@ -362,7 +287,7 @@
 @container review (max-width: 640px) {
   .header { padding: var(--space-3) var(--space-4); }
   .decision { flex: 1 1 100%; }
-  .progress { flex: 1 1 100%; padding: var(--space-2) var(--space-4); border-top: var(--border-width) solid var(--border-subtle); }
+  .progress { flex: 1 1 100%; width: auto; padding: var(--space-2) var(--space-4); border-top: var(--border-width) solid var(--border-subtle); }
   .fileBar { padding: var(--space-3) var(--space-4); }
   .hunk { padding: var(--space-2) var(--space-4); }
   .thread, .box { padding: var(--space-4); }
@@ -372,7 +297,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fresh, .fresh .code { animation: none; }
-  .mark, .tab { transition: none; }
+  .mark { transition: none; }
 }
-.tabs { position: relative; }
-.edge { box-shadow: inset 0 calc(-1 * var(--space-1)) 0 var(--accent); border-radius: var(--radius-xs); }

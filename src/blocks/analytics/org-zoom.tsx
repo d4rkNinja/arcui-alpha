@@ -1,15 +1,17 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
-import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent } from 'motion/react'
-import { ChevronRight, ChevronUp, Maximize2, Play, Square } from 'lucide-react'
+import { animate, motion, useMotionValue, useMotionValueEvent } from 'motion/react'
+import { ChevronUp, Maximize2, Play, Square } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { fade, transitions } from '../../design-system/motion/presets'
+import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { clamp } from '../../utilities/cx'
 import { InlineCounter, Swap } from '../../components/kit/kit'
 import { CARD, GUTTER, RING, STUDIO, dueLabel, layoutCompany, projectCount, taskCount, type Rect, type ZoomCompany } from './org-zoom-data'
 import { Button } from '../../components/actions/button/button'
+import { Progress } from '../../components/feedback/progress/progress'
+import { Breadcrumb } from '../../components/navigation/breadcrumb/breadcrumb'
 import s from './org-zoom.module.css'
 
 export type { ZoomCompany, ZoomTeam, ZoomProject, ZoomTask } from './org-zoom-data'
@@ -281,21 +283,9 @@ export function OrgZoom({ data = STUDIO, title = 'Crew lanes' }: OrgZoomProps) {
       </header>
 
       <div className={s.bar}>
-        <nav className={s.crumbs} aria-label="Zoom level">
-          <ol>
-            <AnimatePresence initial={false}>
-              {crumbs.map((c, i) => {
-                const last = i === crumbs.length - 1
-                return (
-                  <motion.li key={c.name} {...(reduced ? {} : fade)}>
-                    {last ? <span className={s.step} aria-current="location">{c.name}</span> : <button type="button" className={s.step} onClick={() => flyTo(c.f)}>{c.name}</button>}
-                    {!last && <ChevronRight size={iconSize.sm} aria-hidden="true" />}
-                  </motion.li>
-                )
-              })}
-            </AnimatePresence>
-          </ol>
-        </nav>
+        <div className={s.crumbs}>
+          <Breadcrumb ariaLabel="Zoom level" items={crumbs.map((c) => ({ label: c.name, onClick: () => flyTo(c.f) }))} />
+        </div>
         <div className={s.tools}>
           <Button type="button" variant="secondary" size="sm" className={s.tool} disabled={atTop} onClick={flyOut}><ChevronUp size={iconSize.sm} aria-hidden="true" />Up a level</Button>
           <Button type="button" variant="secondary" size="sm" className={s.tool} onClick={() => flyTo(COMPANY)}><Maximize2 size={iconSize.sm} aria-hidden="true" />Fit every lane</Button>
@@ -305,6 +295,7 @@ export function OrgZoom({ data = STUDIO, title = 'Crew lanes' }: OrgZoomProps) {
           </Button>
           <label className={s.slide}>
             <span>Zoom</span>
+            {/* reuse-ok: one-line zoom control inside the toolbar; Slider stacks its label above the track and would double the toolbar height. */}
             <input
               type="range"
               min={0}
@@ -347,6 +338,7 @@ export function OrgZoom({ data = STUDIO, title = 'Crew lanes' }: OrgZoomProps) {
                   <span className={s.line} style={{ left: lineX, top: lineY, width: lineW }} aria-hidden="true">
                     <span className={s.lineFill} style={{ width: `${team.progress}%` }} />
                   </span>
+                  {/* reuse-ok: lane header placed on the zoomable canvas. */}
                   <button type="button" tabIndex={-1} className={s.laneHead} style={{ width: GUTTER }} data-cursor={cursor === `t${ti}`} aria-label={`${team.name}, ${team.progress}% done`} onClick={() => { if (gesture.current.moved < 4) flyIn(ti, null) }}>
                     <span className={s.laneName}>{team.name}</span>{' '}
                     <span className={s.lanePct}>{team.progress}%</span>
@@ -358,6 +350,7 @@ export function OrgZoom({ data = STUDIO, title = 'Crew lanes' }: OrgZoomProps) {
               const r = layout.teams[ti].projects[pj]
               const focused = focus.team === ti && focus.project === pj
               return (
+                // reuse-ok: project card on the zoomable canvas; the whole card is one hit area.
                 <button key={p.id} type="button" tabIndex={-1} className={s.stop} data-cursor={cursor === `p${ti}.${pj}`} aria-label={`${p.name}, ${p.progress}% done, ${p.tasks.length} jobs`} style={{ left: r.x, top: r.y, width: CARD.w, height: CARD.h }} onClick={() => { if (gesture.current.moved < 4) flyIn(ti, pj) }}>
                   <span className={s.mini} aria-hidden="true">
                     <span className={s.siteName}>{p.name}</span>{' '}
@@ -388,9 +381,8 @@ export function OrgZoom({ data = STUDIO, title = 'Crew lanes' }: OrgZoomProps) {
           <h4 className={s.panelName}><Swap id={roll.name}>{roll.name}</Swap></h4>
           <div className={s.done}>
             <span className={s.big}><InlineCounter value={roll.progress} suffix="%" label="Done so far" /></span>
-            <div className={s.track} role="progressbar" aria-label="Done so far" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roll.progress}>
-              <motion.div className={s.fill} initial={false} animate={{ scaleX: roll.progress / 100 }} transition={reduced ? transitions.instant : transitions.spring} />
-            </div>
+            <span id={`${uid}-done`} className={s.srOnly}>Done so far</span>
+            <Progress size="sm" value={roll.progress} aria-labelledby={`${uid}-done`} />
           </div>
           <dl className={s.stats}>
             <div>

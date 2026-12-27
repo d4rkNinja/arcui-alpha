@@ -43,7 +43,7 @@
   .legend { flex: none; padding-inline: var(--space-4); }
   .choice { border-bottom: 0; border-inline-start: calc(var(--border-width) * 2) solid transparent; }
   .choice:has(:checked) { border-bottom-color: transparent; border-inline-start-color: var(--accent); }
-  .text { padding: var(--space-4) var(--space-5); }
+  .text { padding: var(--space-4) var(--space-4); }
 }
 @media (prefers-reduced-motion: reduce) {
   .dim, .thumb, .track, .choice, .switch { transition: none; }

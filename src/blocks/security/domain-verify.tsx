@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type R
 import { Check, CircleAlert, Clock, Globe, Loader, TriangleAlert, X } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '../../components/inputs/input-group/input-group'
 import { collapse, fade, transitions } from '../../design-system/motion/presets'
 import { iconSize, duration, easing, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -405,22 +406,23 @@ export function DomainVerify({ defaultDomain = 'climate.brightfen.farm', title =
           <div className={s.domainSlot}>
             <AnimatePresence mode="popLayout" initial={false}>
               {phase === 'enter' ? (
-                <motion.form key="form" className={s.domainBox} data-form="true" onSubmit={add} noValidate {...fade} transition={instant ?? fade.transition}>
-                  <Globe size={iconSize.md} className={s.globe} aria-hidden="true" />
-                  <input
-                    id={inputId}
-                    className={s.input}
-                    aria-label="Domain"
-                    aria-invalid={showInvalid || undefined}
-                    aria-describedby={`${inputId}-status`}
-                    placeholder="climate.brightfen.farm"
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    onBlur={() => setTouchedInput(true)}
-                  />
+                <motion.form key="form" className={s.domainForm} onSubmit={add} noValidate {...fade} transition={instant ?? fade.transition}>
+                  <InputGroup className={s.domainField}>
+                    <InputGroupAddon><Globe size={iconSize.md} aria-hidden="true" /></InputGroupAddon>
+                    <InputGroupInput
+                      id={inputId}
+                      aria-label="Domain"
+                      aria-invalid={showInvalid || undefined}
+                      aria-describedby={`${inputId}-status`}
+                      placeholder="climate.brightfen.farm"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      onBlur={() => setTouchedInput(true)}
+                    />
+                  </InputGroup>
                 </motion.form>
               ) : (
                 <motion.div key="added" className={s.domainBox} {...fade} transition={instant ?? fade.transition}>

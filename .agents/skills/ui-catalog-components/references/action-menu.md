@@ -41,7 +41,7 @@ import { ActionMenu } from './components/ui-system/components/actions/action-men
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
 Built from: `action-system`, `button`.
-Used by: `action-toolbar`.
+Used by: `action-toolbar`, `answer-card`, `mail-sidebar`, `roles-permissions`.
 
 ## Tokens
 
@@ -49,7 +49,7 @@ Used by: `action-toolbar`.
 
 ## Density
 
-Follows the density mode through `--menu-item-height`, `--radius-panel`.
+Follows the density mode through `--menu-item-height`, `--radius-panel`, `--space-3`.
 
 ## Motion
 

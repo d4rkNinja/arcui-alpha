@@ -38,16 +38,16 @@ import { ModelCompare } from './components/ui-system/blocks/ai/model-compare'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `model-picker`.
+Built from: `button`, `input`, `model-picker`, `switch`.
 Used by: `ai-app`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--foreground`, `--radius-control`, `--series-1`, `--series-2`, `--series-3`, `--series-4`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent`, `--accent-strong`, `--accent-subtle`, `--control-height-md`, `--foreground`, `--series-1`, `--series-2`, `--series-3`, `--series-4`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--control-height-md`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

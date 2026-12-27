@@ -44,15 +44,15 @@ import { DomainVerify } from './components/ui-system/blocks/security/domain-veri
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `copy-button`.
+Built from: `button`, `copy-button`, `input-group`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--danger`, `--foreground`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--space-3`, `--space-4`.
 
 ## Motion
 

@@ -1,6 +1,6 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
-import { AnimatePresence, LayoutGroup, motion, useInView } from 'motion/react'
+import { AnimatePresence, motion, useInView } from 'motion/react'
 import { CalendarDays, Check, ChevronUp, CircleDashed, Clock, MessageCircle, Plus, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../design-system/motion/presets'
@@ -9,6 +9,9 @@ import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { Button } from '../../components/actions/button/button'
+import { Input } from '../../components/inputs/input/input'
+import { Textarea } from '../../components/inputs/textarea/textarea'
+import { ToggleGroup } from '../../components/inputs/toggle-group/toggle-group'
 import { InlineCounter } from '../../components/kit/kit'
 import { ballotBox, tramMarks, type TramMarkKind } from './voting-board-art'
 import s from './voting-board.module.css'
@@ -122,29 +125,16 @@ function Fold({ open, id, children }: { open: boolean; id?: string; children: Re
   )
 }
 
-/** The order switch: a row of text options with a sliding underline. Arrow keys move and select. */
+/** The order switch. Focusing an option also chooses it, so arrow keys move and select. */
 function OrderIndex({ value, onValueChange }: { value: FeatureSort; onValueChange: (next: string) => void }) {
-  const reduced = useReducedMotion()
-  const uid = useId()
-  const refs = useRef<(HTMLButtonElement | null)[]>([])
-  const key = (e: KeyboardEvent, i: number) => {
-    const to = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (i + 1) % sortLabels.length : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (i - 1 + sortLabels.length) % sortLabels.length : e.key === 'Home' ? 0 : e.key === 'End' ? sortLabels.length - 1 : -1
-    if (to < 0) return
-    e.preventDefault()
-    onValueChange(sortLabels[to].value)
-    refs.current[to]?.focus()
-  }
   return (
-    <div className={s.order} role="radiogroup" aria-label="Order">
-      <LayoutGroup id={`${uid}-order`}>
-        {sortLabels.map((o, i) => (
-          <button key={o.value} ref={(n) => { refs.current[i] = n }} type="button" role="radio" aria-checked={value === o.value} tabIndex={value === o.value ? 0 : -1} className={s.orderItem} onClick={() => onValueChange(o.value)} onKeyDown={(e) => key(e, i)}>
-            <span>{o.label}</span>
-            {value === o.value && <motion.span layoutId="order-line" className={s.orderLine} transition={reduced ? transitions.instant : transitions.layout} />}
-          </button>
-        ))}
-      </LayoutGroup>
-    </div>
+    <ToggleGroup label="Order" size="sm" value={value}>
+      {sortLabels.map((o) => (
+        <ToggleGroup.Item key={o.value} value={o.value} onClick={() => onValueChange(o.value)} onFocus={() => { if (value !== o.value) onValueChange(o.value) }}>
+          {o.label}
+        </ToggleGroup.Item>
+      ))}
+    </ToggleGroup>
   )
 }
 
@@ -344,7 +334,7 @@ export function VotingBoard({
       <header className={s.band}>
         <img className={s.badge} src={ballotBox} alt="" width="28" height="28" />
         <h3 className={s.title}>{title}</h3>
-        <Button ref={suggest} type="button" size="sm" className={s.suggest} disabled={disabled} aria-expanded={open} aria-controls={composerId} onClick={toggle}>
+        <Button ref={suggest} type="button" size="sm" variant={open ? 'secondary' : 'primary'} className={s.suggest} disabled={disabled} aria-expanded={open} aria-controls={composerId} onClick={toggle}>
           <Plus size={iconSize.md} aria-hidden="true" />
           <span className={s.long}>Propose a project</span>
           <span className={s.short}>Propose</span>
@@ -366,8 +356,7 @@ export function VotingBoard({
 
       <Fold open={open} id={composerId}>
         <form className={s.composer} onSubmit={post} onKeyDown={onFieldKey} aria-label="Propose a project">
-          <label className={s.srOnly} htmlFor={`${composerId}-title`}>Proposal title</label>
-          <input ref={titleField} id={`${composerId}-title`} className={s.field} placeholder="What should the workshop restore?" value={draft} maxLength={120} aria-describedby={similar.length ? `${composerId}-similar` : undefined} onChange={(e) => { setDraft(e.target.value); setPostError('') }} />
+          <Input ref={titleField} label="Proposal title" placeholder="What should the workshop restore?" value={draft} maxLength={120} aria-describedby={similar.length ? `${composerId}-similar` : undefined} onChange={(e) => { setDraft(e.target.value); setPostError('') }} />
           <Fold open={similar.length > 0}>
             <div className={s.similar} id={`${composerId}-similar`}>
               <p className={s.similarHead}>Close matches already in the ledger. Vote for one instead of repeating it.</p>
@@ -375,14 +364,13 @@ export function VotingBoard({
                 {similar.map((r) => (
                   <li key={r.id} className={s.similarRow}>
                     <span className={cx(s.grow, s.truncate)}>{r.title}</span>
-                    <Button type="button" size="sm" variant={r.voted ? 'primary' : 'secondary'} aria-label={`${r.voted ? 'Remove vote for' : 'Vote for'} ${r.title}`} onClick={() => { void vote(r.id); if (!r.voted) close() }}>{r.voted ? 'Voted' : 'Vote'}</Button>
+                    <Button type="button" size="sm" variant={r.voted ? 'soft' : 'secondary'} aria-label={`${r.voted ? 'Remove vote for' : 'Vote for'} ${r.title}`} onClick={() => { void vote(r.id); if (!r.voted) close() }}>{r.voted ? 'Voted' : 'Vote'}</Button>
                   </li>
                 ))}
               </ul>
             </div>
           </Fold>
-          <label className={s.srOnly} htmlFor={`${composerId}-details`}>Details</label>
-          <textarea id={`${composerId}-details`} className={cx(s.field, s.area)} placeholder="Why it matters (optional)" rows={2} value={details} onChange={(e) => setDetails(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void post() }} />
+          <Textarea label="Details" placeholder="Why it matters (optional)" rows={2} value={details} onChange={(e) => setDetails(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void post() }} />
           <div className={s.composerActions}>
             <span className={s.postError} role="alert">{postError}</span>
             <Button type="button" variant="ghost" size="sm" onClick={() => close()}>Cancel</Button>
@@ -424,6 +412,7 @@ export function VotingBoard({
                         return (
                           <motion.li key={r.id} layout={reduced ? false : 'position'} transition={transitions.layout} className={s.row} data-fresh={fresh === r.id || undefined}>
                             <div className={s.body}>
+                              {/* reuse-ok: a title link that wraps onto several lines; Button keeps its label on one line. */}
                               {onOpenRequest ? <button type="button" className={cx(s.name, s.link)} onClick={() => onOpenRequest(r.id)}>{r.title}</button> : <p className={s.name}>{r.title}</p>}
                               <div className={s.meta}>
                                 {r.tag && <span className={s.tag}>{r.tag.mark}<span className={s.truncate}>{r.tag.label}</span></span>}
@@ -438,10 +427,10 @@ export function VotingBoard({
                                 </p>
                               )}
                             </div>
-                            <button type="button" className={s.vote} aria-pressed={!!r.voted} aria-disabled={disabled || undefined} aria-label={`Vote for ${r.title}, ${r.votes} votes`} onClick={() => void vote(r.id)}>
+                            <Button type="button" size="sm" variant={r.voted ? 'soft' : 'secondary'} className={s.vote} aria-pressed={!!r.voted} aria-disabled={disabled || undefined} aria-label={`Vote for ${r.title}, ${r.votes} votes`} onClick={() => void vote(r.id)}>
                               <ChevronUp className={s.chevron} size={iconSize.md} aria-hidden="true" />
                               <span aria-hidden="true" className={s.count}><InlineCounter value={r.votes} /></span>
-                            </button>
+                            </Button>
                           </motion.li>
                         )
                       })}

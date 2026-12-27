@@ -60,7 +60,7 @@ Used by: `file-manager`.
 
 ## Density
 
-Follows the density mode through `--control-height-xs`, `--radius-control`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-xs`, `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

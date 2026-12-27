@@ -1,12 +1,14 @@
 'use client'
 import { motion } from 'motion/react'
 import { GripVertical } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { transitions } from '../../design-system/motion/presets'
 import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { clamp } from '../../utilities/cx'
 import { InlineCounter, Swap } from '../../components/kit/kit'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { Switch } from '../../components/inputs/switch/switch'
 import s from './usage-forecast.module.css'
 
 export type UsageMetric = 'api' | 'storage' | 'seats'
@@ -123,7 +125,6 @@ export interface UsageForecastProps {
 
 /** A boat hire yard's supply run. A horizontal tank gauge shows what has been drawn, what is expected and where the allowance sits, a strip of daily bars covers the month, and a ledger lists the warning points. The supply picker sits in the header. All readings are sample data. */
 export function UsageForecast({ title = 'Supply run planner', subtitle = 'Larkspur Cut Hire · 9 narrowboats · Month ends Sep 30', defaultMetric = 'api', onBudgetChange }: UsageForecastProps) {
-  const uid = useId().replace(/:/g, '')
   const reduced = useReducedMotion()
   const calm = transitions.instant
   const [metric, setMetric] = useState<UsageMetric>(defaultMetric)
@@ -133,7 +134,6 @@ export function UsageForecast({ title = 'Supply run planner', subtitle = 'Larksp
   const [dragging, setDragging] = useState(false)
   const [inspect, setInspect] = useState<number | null>(null)
   const gaugeRef = useRef<HTMLDivElement>(null)
-  const pickRefs = useRef<Array<HTMLButtonElement | null>>([])
 
   const cfg = METRICS[metric]
   const budget = budgets[metric]
@@ -171,16 +171,6 @@ export function UsageForecast({ title = 'Supply run planner', subtitle = 'Larksp
   const crossDay = m.fd === null ? null : Math.max(1, Math.ceil(m.fd))
 
   const pick = (next: UsageMetric) => { setMetric(next); setInspect(null) }
-  const onPickKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const at = ORDER.indexOf(metric)
-    const k = e.key
-    const to = k === 'ArrowDown' || k === 'ArrowRight' ? at + 1 : k === 'ArrowUp' || k === 'ArrowLeft' ? at - 1 : k === 'Home' ? 0 : k === 'End' ? ORDER.length - 1 : null
-    if (to === null) return
-    e.preventDefault()
-    const i = (to + ORDER.length) % ORDER.length
-    pick(ORDER[i])
-    pickRefs.current[i]?.focus()
-  }
 
   const setBudget = (next: number) => {
     const v = clamp(Math.round(next / cfg.step) * cfg.step, cfg.min, cfg.max)
@@ -229,17 +219,7 @@ export function UsageForecast({ title = 'Supply run planner', subtitle = 'Larksp
           <h3 className={s.title}>{title}</h3>
           <p className={s.sub}>{subtitle}</p>
         </div>
-        <div className={s.picker} role="radiogroup" aria-label="Usage metric">
-          {ORDER.map((k, i) => {
-            const on = k === metric
-            return (
-              <button key={k} ref={(n) => { pickRefs.current[i] = n }} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className={s.pickItem} onClick={() => pick(k)} onKeyDown={onPickKey}>
-                {on && <motion.span layoutId={`${uid}-mark`} className={s.pickMark} transition={reduced ? calm : transitions.layout} />}
-                <span className={s.pickText}>{METRICS[k].label}</span>
-              </button>
-            )
-          })}
-        </div>
+        <SegmentedControl label="Usage metric" value={metric} onValueChange={(k) => pick(k as UsageMetric)} options={ORDER.map((k) => ({ value: k, label: METRICS[k].label }))} />
       </header>
 
       <div className={s.body}>
@@ -379,11 +359,7 @@ export function UsageForecast({ title = 'Supply run planner', subtitle = 'Larksp
               const on = !!alertsOn[a.p]
               return (
                 <li key={a.p}>
-                  <button type="button" className={s.alertRow} aria-pressed={on} aria-label={`Warn at ${a.p}%, ${a.text}, ${on ? 'on' : 'off'}`} onClick={() => setAlertsOn((v) => ({ ...v, [a.p]: !v[a.p] }))}>
-                    <strong>Warn at {a.p}%</strong>
-                    <span className={s.alertText}>{a.text}</span>
-                    <span className={s.track} aria-hidden="true"><span className={s.knob} /></span>
-                  </button>
+                  <Switch className={s.alertRow} label={`Warn at ${a.p}%`} description={a.text} labelPosition="start" checked={on} onCheckedChange={(next) => setAlertsOn((v) => ({ ...v, [a.p]: next }))} />
                 </li>
               )
             })}

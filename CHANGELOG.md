@@ -4,6 +4,12 @@ This project follows [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+Consistent layout.
+
+- Spacing follows one 4-point scale (2, 4, 8, 12, 16, 24, 32, 48, 64). Default and large control heights are 40px and 48px, buttons have 24px side padding, and card and dialog padding goes from 16px on phones to 24px on wide screens.
+- Blocks and the docs site use the library's own buttons, fields, tabs, tables and other controls in place of native elements. Some blocks now show visible field labels, and some radio groups are now segmented controls or cards.
+- Fixed clipped, wrapping and overflowing layouts, and surfaces with two filled primary buttons.
+
 Design system overhaul.
 
 - Tokens are now three tiers: primitive ramps, semantic meaning per theme, and component tokens. New cool neutral ramp, layered elevation (`--shadow-control`, `--shadow-pressed`, `--shadow-accent`, `--shadow-modal`), `--ring`, `--highlight`, `--surface-selected` and motion tokens for delay, distance and scale. See `DESIGN.md`.

@@ -297,6 +297,7 @@ export function RegionalMultiples({
       </div>
       <p id={hint} className={s.sr}>Use the left and right arrow keys to move the crosshair, Page up and Page down to jump a term, Escape to clear.</p>
       <div className={s.sr}>
+        {/* reuse-ok: screen-reader copy of the chart data, visually hidden with nothing to sort. */}
         <table>
           <caption>{periods[at].long}</caption>
           <thead><tr><th scope="col">Dance style</th><th scope="col">Seats</th><th scope="col">Change on last term</th></tr></thead>

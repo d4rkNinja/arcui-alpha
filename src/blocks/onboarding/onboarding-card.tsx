@@ -105,6 +105,7 @@ export function OnboardingCard({ onDone, steps = sampleSteps, className }: {
               const state = finished || i < at ? 'done' : i === at ? 'now' : 'next'
               return (
                 <li key={s.title} className={styles.stepItem}>
+                  {/* reuse-ok: any part can be opened from here; Stepper only returns to completed steps */}
                   <button type="button" className={styles.stepButton} data-state={state} aria-label={`${state === 'done' ? '' : `${i + 1} `}${s.title}, part ${i + 1} of ${steps.length}`} aria-current={!finished && i === at ? 'step' : undefined} onClick={() => { setFinished(false); go(i) }}>
                     <span className={styles.marker} aria-hidden="true">{state === 'done' ? <Check size={iconSize.xs} /> : i + 1}</span>{' '}
                     <span className={styles.stepTitle} aria-hidden="true">{s.title}</span>

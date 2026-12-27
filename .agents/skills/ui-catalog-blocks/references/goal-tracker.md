@@ -39,16 +39,16 @@ import { GoalTracker } from './components/ui-system/blocks/projects/goal-tracker
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `select`.
+Built from: `button`, `input`, `select`, `toggle-group`.
 Used by: `productivity-workspace`.
 
 ## Tokens
 
-`--accent`, `--accent-subtle`, `--border-strong`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-subtle`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-3`, `--space-4`.
+Follows the density mode through `--radius-control`, `--space-3`, `--space-4`.
 
 ## Motion
 

@@ -52,7 +52,7 @@ A heading row with filters, then the table or list, then the selection bar. Numb
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 

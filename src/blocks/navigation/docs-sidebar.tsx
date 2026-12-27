@@ -3,10 +3,13 @@ import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { BookOpen, Bug, ChevronDown, ChevronRight, Droplets, FileCode, Flower2, Folder, List, PanelLeft, Search, Sprout, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Button } from '../../components/actions/button/button'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { Avatar } from '../../components/data-display/avatar/avatar'
 import { Tooltip } from '../../components/overlays/tooltip/tooltip'
 import { TextMorph } from '../../components/typography/text-morph/text-morph'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
@@ -135,6 +138,7 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== '[' || e.metaKey || e.ctrlKey || e.altKey) return
       const t = e.target as HTMLElement | null
+      // reuse-ok: this is a selector string that skips the [ shortcut inside menus and dialogs, not a hand-rolled one
       if (t?.closest('input, textarea, select, [contenteditable="true"], [role="menu"], [role="dialog"]')) return
       e.preventDefault()
       foldRef.current()
@@ -195,6 +199,7 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
     <div className={styles.treePanel}>
       <label className={styles.filter}>
         <Search size={iconSize.md} aria-hidden="true" />
+        {/* reuse-ok: compact tree filter with no visible label; SearchField and Input always draw one */}
         <input ref={filter} type="search" className={styles.filterInput} aria-label="Filter pages" placeholder="Filter pages" value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -208,6 +213,7 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
           const isOpen = !!q || !closed.includes(g.title)
           return (
             <div key={g.title} className={styles.treeGroup}>
+              {/* reuse-ok: full-width left-aligned tree row; Button centres one label */}
               <button type="button" data-nav="" data-group={g.title} className={styles.groupButton} aria-expanded={isOpen} onClick={() => setClosed(isOpen ? [...closed, g.title] : closed.filter((x) => x !== g.title))}>
                 <ChevronRight size={iconSize.sm} className={cx(styles.chev, isOpen && styles.chevOpen)} aria-hidden="true" />{g.title}
               </button>
@@ -215,6 +221,7 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
                 {isOpen && (
                   <motion.ul className={styles.pageList} initial={foldIn} animate={{ height: 'auto', opacity: 1 }} exit={foldOut} transition={fold$}>
                     {g.pages.map((p) => (
+                      // reuse-ok: full-width truncating tree row; Button centres one label
                       <li key={p.id}><button type="button" data-nav="" className={styles.pageButton} aria-current={p.id === pageId ? 'page' : undefined} onClick={() => open(p.id)}>{p.title}</button></li>
                     ))}
                   </motion.ul>
@@ -229,41 +236,42 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
   )
 
   const outline = (
-    <ul className={styles.outlineList}>
+    <div className={styles.outline}>
+      <ul className={styles.outlineList}>
       {doc.sections.map((s, i) => (
         <li key={s.heading} className={styles.outlineItem}>
-          {i === heading && <motion.span layoutId={`${uid}-${meta.id}-glide`} className={styles.glide} transition={spring} />}
+          {/* reuse-ok: full-width index row that may wrap; Button keeps one centred line */}
           <button type="button" className={styles.outlineButton} aria-current={i === heading ? 'location' : undefined} onClick={() => jump(i)}>{s.heading}</button>
         </li>
       ))}
     </ul>
+      <GlideHighlight selector='[aria-current="location"]' className={styles.glide} />
+    </div>
   )
 
   return (
     <div ref={root} className={cx(styles.root, className)} data-house="">
       <header className={styles.top}>
-        <button type="button" className={styles.fold} aria-label={narrow ? (treeOpen ? 'Hide navigation' : 'Show navigation') : rail ? 'Expand navigation' : 'Collapse navigation'} aria-expanded={narrow ? treeOpen : !rail} aria-keyshortcuts="[" onClick={fold}><PanelLeft size={iconSize.lg} /></button>
+        <Button iconOnly variant="ghost" className={styles.fold} aria-label={narrow ? (treeOpen ? 'Hide navigation' : 'Show navigation') : rail ? 'Expand navigation' : 'Collapse navigation'} aria-expanded={narrow ? treeOpen : !rail} aria-keyshortcuts="[" onClick={fold}><PanelLeft size={iconSize.lg} /></Button>
         <span className={styles.brand}>Fernhollow growing handbook</span>
         <CopyButton value={`https://handbook.fernhollow.example/${meta.id}`} label="Copy link" iconOnly />
-        <button ref={editionToggle} type="button" className={styles.edition} aria-expanded={editionOpen} aria-controls={`${uid}-editions`} onClick={() => setEditionOpen((o) => !o)}>
+        <Button ref={editionToggle} variant="secondary" className={styles.edition} aria-expanded={editionOpen} aria-controls={`${uid}-editions`} onClick={() => setEditionOpen((o) => !o)}>
           <span className={styles.editionLabel}>Edition</span>
           <span className={styles.editionValue}>{version}</span>
           <ChevronDown size={iconSize.sm} className={cx(styles.chev, editionOpen && styles.flip)} aria-hidden="true" />
-        </button>
+        </Button>
       </header>
       <AnimatePresence initial={false}>
         {editionOpen && (
           <motion.div id={`${uid}-editions`} className={styles.editions} initial={foldIn} animate={{ height: 'auto', opacity: 1 }} exit={foldOut} transition={fold$}>
-            <fieldset className={styles.editionSet} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setEditionOpen(false); editionToggle.current?.focus() } }}>
-              <legend className={styles.srOnly}>Handbook edition</legend>
-              {versions.map((v, i) => (
-                <label key={v} className={styles.editionChoice}>
-                  <input type="radio" name={`${uid}-edition`} value={v} checked={v === version} onChange={() => { setVersion(v); setStatus(`Edition ${v}`) }} />
-                  <span>{v}</span>
-                  {i === 0 && <span className={styles.latest}>Newest</span>}
-                </label>
-              ))}
-            </fieldset>
+            <div className={styles.editionSet} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setEditionOpen(false); editionToggle.current?.focus() } }}>
+              <SegmentedControl
+                label="Handbook edition"
+                value={version}
+                onValueChange={(v) => { setVersion(v); setStatus(`Edition ${v}`) }}
+                options={versions.map((v, i) => ({ value: v, label: v, accessory: i === 0 ? <span className={styles.latest}>Newest</span> : undefined }))}
+              />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -274,13 +282,13 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
             {rail ? (
               <nav className={styles.rail} aria-label="Handbook parts">
                 <Tooltip content="Search" side="right">
-                  <button type="button" className={styles.railButton} aria-label="Search pages" onClick={() => { setCollapsed(false); window.requestAnimationFrame(() => filter.current?.focus()) }}><Search size={iconSize.lg} /></button>
+                  <Button iconOnly variant="ghost" className={styles.railButton} aria-label="Search pages" onClick={() => { setCollapsed(false); window.requestAnimationFrame(() => filter.current?.focus()) }}><Search size={iconSize.lg} /></Button>
                 </Tooltip>
                 {groups.map((g, i) => {
                   const Icon = railIcons[i] ?? Folder
                   return (
                     <Tooltip key={g.title} content={g.title} side="right">
-                      <button type="button" className={styles.railButton} data-active={i === activeGroup || undefined} aria-label={g.title} aria-current={i === activeGroup ? 'true' : undefined} onClick={() => open(g.pages[0].id)}><Icon size={iconSize.lg} /></button>
+                      <Button iconOnly variant="ghost" className={styles.railButton} data-active={i === activeGroup || undefined} aria-label={g.title} aria-current={i === activeGroup ? 'true' : undefined} onClick={() => open(g.pages[0].id)}><Icon size={iconSize.lg} /></Button>
                     </Tooltip>
                   )
                 })}
@@ -292,6 +300,7 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
         <div className={styles.main}>
           {!wide && (
             <div className={styles.bar}>
+              {/* reuse-ok: the whole bar is one disclosure hit area with a truncating heading */}
               <button type="button" className={styles.outlineToggle} aria-expanded={outlineOpen} aria-controls={`${uid}-outline`} onClick={() => setOutlineOpen(!outlineOpen)}>
                 <List size={iconSize.md} aria-hidden="true" />
                 <span className={styles.outlineLabel}>Jump to</span>

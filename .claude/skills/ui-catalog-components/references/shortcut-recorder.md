@@ -110,7 +110,7 @@ Built from: `button`.
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--field-height`, `--radius-control`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-sm`, `--field-height`, `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

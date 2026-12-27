@@ -57,7 +57,7 @@ Built from: `button`.
 
 ## Density
 
-Follows the density mode through `--radius-panel`.
+Follows the density mode through `--radius-panel`, `--space-3`.
 
 ## Motion
 

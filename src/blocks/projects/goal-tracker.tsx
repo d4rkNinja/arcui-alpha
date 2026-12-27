@@ -14,6 +14,8 @@ import { jobCardMark, rosterMark, turnstileMark } from './goal-tracker-art'
 import { Select } from '../../components/inputs/select/select'
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './goal-tracker.module.css'
+import { Input } from '../../components/inputs/input/input'
+import { ToggleGroup, ToggleGroupItem } from '../../components/inputs/toggle-group/toggle-group'
 
 export type GoalConfidence = 'on-track' | 'at-risk' | 'off-track'
 export type GoalQuarterStatus = 'active' | 'closed' | 'planning'
@@ -424,16 +426,6 @@ export function GoalTracker({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoPlay, run, reduced])
 
-  const radioKey = (e: KeyboardEvent) => {
-    const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']
-    if (!keys.includes(e.key)) return
-    e.preventDefault()
-    const forward = e.key === 'ArrowRight' || e.key === 'ArrowDown'
-    const next = byRank[(rank[confidence] + (forward ? 1 : 2)) % 3]
-    setConfidence(next)
-    later(() => document.getElementById(`${uid}-${next}`)?.focus(), 0)
-  }
-
   const pickResult = (krId: string) => {
     if (!target) return
     const next = { objectiveId: target.objectiveId, krId }
@@ -469,6 +461,7 @@ export function GoalTracker({
       <div className={s.layout}>
       <nav className={s.timeline} aria-label="Seasons">
         {data.map((q, i) => (
+          // reuse-ok: each season is a whole timeline tile with its dot, name and status
           <button
             key={q.id}
             ref={(node) => {
@@ -521,10 +514,10 @@ export function GoalTracker({
                   </div>
 
                   <div className={s.goalActions}>
-                    <button type="button" className={s.disclose} aria-expanded={expanded} aria-controls={bodyId} onClick={() => toggle(o.id)}>
+                    <Button type="button" variant="ghost" size="sm" className={s.disclose} aria-expanded={expanded} aria-controls={bodyId} onClick={() => toggle(o.id)}>
                       <ChevronDown className={s.chevron} size={iconSize.md} aria-hidden="true" />
                       Key results ({o.keyResults.length})
-                    </button>
+                    </Button>
                     <Button
                       ref={(node: HTMLButtonElement | null) => {
                         if (node) goalButtons.current.set(o.id, node)
@@ -551,6 +544,7 @@ export function GoalTracker({
                         const picked = formOpen && editing?.kr.id === kr.id
                         return (
                           <li key={kr.id} className={s.resultItem} data-picked={picked || undefined}>
+                            {/* reuse-ok: the whole key result row is one hit area */}
                             <button type="button" data-glide-row="" className={s.result} disabled={!editable} onClick={() => open({ objectiveId: o.id, krId: kr.id })}>
                               {editable && <span className={s.srOnly}>Update: </span>}
                               <span className={cx(s.krTitle, s.truncate)}>{kr.title}</span>
@@ -578,18 +572,14 @@ export function GoalTracker({
                           <div className={s.pickResult}>
                             <Select id={`${uid}-kr-${o.id}`} label="Key result" value={editing.kr.id} onValueChange={pickResult} options={o.keyResults.map((k) => ({ value: k.id, label: k.title }))} />
                           </div>
-                          <label className={s.fieldLabel} htmlFor={`${uid}-value`}>Value now{editing.kr.unit ? ` (${editing.kr.unit.trim()})` : ''}</label>
-                          <input ref={valueField} id={`${uid}-value`} className={s.input} type="number" step="any" inputMode="decimal" value={value} aria-invalid={invalid || undefined} onChange={(e) => { setValue(e.target.value); setInvalid(false) }} />
-                          <span className={s.fieldLabel} id={`${uid}-conf`}>Confidence</span>
-                          <div className={s.radios} role="radiogroup" aria-labelledby={`${uid}-conf`} onKeyDown={radioKey}>
-                            {byRank.map((c) => (
-                              <button key={c} id={`${uid}-${c}`} type="button" role="radio" aria-checked={confidence === c} tabIndex={confidence === c ? 0 : -1} className={s.radio} data-confidence={c} onClick={() => setConfidence(c)}>
-                                {confidenceMeta[c].label}
-                              </button>
-                            ))}
+                          <Input ref={valueField} label={`Value now${editing.kr.unit ? ` (${editing.kr.unit.trim()})` : ''}`} type="number" step="any" inputMode="decimal" value={value} aria-invalid={invalid || undefined} onChange={(e) => { setValue(e.target.value); setInvalid(false) }} />
+                          <div className={s.confidence}>
+                            <span className={s.fieldLabel} aria-hidden="true">Confidence</span>
+                            <ToggleGroup label="Confidence" size="sm" value={confidence} onValueChange={(next) => setConfidence(next as GoalConfidence)}>
+                              {byRank.map((c) => <ToggleGroupItem key={c} value={c}>{confidenceMeta[c].label}</ToggleGroupItem>)}
+                            </ToggleGroup>
                           </div>
-                          <label className={s.fieldLabel} htmlFor={`${uid}-note`}>Note</label>
-                          <input id={`${uid}-note`} className={s.input} type="text" placeholder="What moved in the workshop or on the line?" value={note} onChange={(e) => setNote(e.target.value)} />
+                          <Input label="Note" type="text" placeholder="What moved in the workshop or on the line?" value={note} onChange={(e) => setNote(e.target.value)} />
                         </div>
                         <div className={s.formActions}>
                           <span className={s.formError} role="alert">{invalid ? 'Type a number.' : failed ? 'The update did not save.' : ''}</span>

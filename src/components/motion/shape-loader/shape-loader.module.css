@@ -14,7 +14,7 @@
 .title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
 .tag { padding: 0 var(--space-2); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-pill); color: var(--text-secondary); font-size: var(--text-xs); white-space: nowrap; }
 .body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-.stage { display: grid; align-content: start; justify-items: start; gap: var(--space-3); padding: var(--space-5) var(--space-4); border-right: var(--border-width) solid var(--border); color: var(--accent); }
+.stage { display: grid; align-content: start; justify-items: start; gap: var(--space-3); padding: var(--space-4) var(--space-4); border-right: var(--border-width) solid var(--border); color: var(--accent); }
 .caption { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
 .side { display: grid; align-content: start; min-width: 0; }
 .shapes { margin: 0; padding: var(--space-3) var(--space-4); border: 0; border-bottom: var(--border-width) solid var(--border); display: grid; gap: var(--space-1); min-width: 0; }

@@ -24,6 +24,7 @@ Read every row that matches. Do not read the others.
 | a page, app shell, dashboard or multi-section layout | `ui-templates` |
 | any layout | `ui-responsive` |
 | any interactive control, form or overlay | `ui-accessibility` |
+| critiquing a screen or flow before shipping | `ui-review`, if it is installed |
 | finishing any change | the verification skills below |
 
 ## Steps

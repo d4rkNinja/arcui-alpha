@@ -53,7 +53,7 @@
   align-content: start;
   justify-items: center;
   gap: var(--space-0-5);
-  padding: var(--space-4) var(--space-2-5) var(--space-3-5);
+  padding: var(--space-4) var(--space-3) var(--space-4);
   border-radius: var(--radius-control) var(--radius-control) 0 0;
   text-align: center;
   transition: background-color var(--duration-fast) var(--ease-standard);
@@ -107,7 +107,7 @@
 
 .rows { overflow: hidden; }
 
-.feature { display: grid; min-width: 0; align-content: center; gap: var(--space-0-5); padding: calc(var(--space-2-5) + var(--space-px)) var(--space-3) calc(var(--space-2-5) + var(--space-px)) var(--space-8); color: var(--text-secondary); }
+.feature { display: grid; min-width: 0; align-content: center; gap: var(--space-0-5); padding: calc(var(--space-3) + var(--space-px)) var(--space-3) calc(var(--space-3) + var(--space-px)) var(--space-8); color: var(--text-secondary); }
 .hint { color: var(--text-muted); font-size: var(--text-xs); }
 
 .cell {
@@ -115,7 +115,7 @@
   min-width: 0;
   align-items: center;
   justify-content: center;
-  padding: calc(var(--space-2-5) + var(--space-px)) var(--space-2-5);
+  padding: calc(var(--space-3) + var(--space-px)) var(--space-3);
   text-align: center;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
@@ -128,7 +128,7 @@
 .cell[data-featured] .mark[data-on] { color: var(--_ink); }
 
 .empty { margin: 0; overflow: hidden; }
-.empty > span { display: block; padding: var(--space-1) 0 var(--space-3-5) var(--space-8); color: var(--text-muted); font-size: var(--text-xs); }
+.empty > span { display: block; padding: var(--space-1) 0 var(--space-4) var(--space-8); color: var(--text-muted); font-size: var(--text-xs); }
 
 /* ------------------------------------------------------------------------ Controls */
 

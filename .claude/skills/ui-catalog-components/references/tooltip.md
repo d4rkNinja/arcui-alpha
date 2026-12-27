@@ -46,7 +46,7 @@ export function ArchiveButton() {
 
 `dialog` for a decision (with `icon`, `tone` and `footer`), `drawer` for side work, `popover` for small controls, `dropdown-menu` for actions, `tooltip` for a short name. Overlays return focus to their trigger.
 
-Used by: `docs-sidebar`, `floating-button-group`, `prompt-composer`, `sidebar-rail`, `workspace-sidebar`.
+Used by: `answer-card`, `chat-workspace`, `docs-sidebar`, `floating-button-group`, `prompt-composer`, `sidebar-rail`, `workspace-sidebar`.
 
 ## Tokens
 
@@ -54,7 +54,7 @@ Used by: `docs-sidebar`, `floating-button-group`, `prompt-composer`, `sidebar-ra
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-5`.
+Follows the density mode through `--radius-control`, `--space-3`, `--space-5`.
 
 ## Motion
 

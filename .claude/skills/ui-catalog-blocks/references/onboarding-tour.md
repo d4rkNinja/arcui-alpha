@@ -36,7 +36,7 @@ import { OnboardingTour } from './components/ui-system/blocks/onboarding/onboard
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `segmented-control`.
 
 ## Tokens
 

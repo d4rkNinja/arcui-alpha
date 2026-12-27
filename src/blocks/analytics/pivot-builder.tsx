@@ -74,6 +74,7 @@ function Draggable({ id, disabled, className, onStart, onMove, onEnd, children }
       data-chip={id}
       className={className}
       layout="position"
+      // reuse-ok: drag-and-drop chip flying between wells, not a selection marker.
       layoutId={reduced ? undefined : id}
       transition={transitions.layout}
       drag={!disabled}
@@ -246,11 +247,11 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
       <span className={s.grip} aria-hidden="true"><GripVertical size={iconSize.sm} /></span>
       <Menu.Root open={menu === chip.id} onOpenChange={(o) => setMenu(o ? chip.id : null)}>
         <Menu.Trigger asChild>
-          <button type="button" className={s.chipButton} onPointerDown={(e) => e.preventDefault()} onClick={() => { if (performance.now() - lastDrag.current > 150) setMenu(chip.id) }} onKeyDown={chipKeys(well, chip)}>
+          <Button type="button" variant="ghost" size="xs" className={s.chipButton} onPointerDown={(e) => e.preventDefault()} onClick={() => { if (performance.now() - lastDrag.current > 150) setMenu(chip.id) }} onKeyDown={chipKeys(well, chip)}>
             <span className={s.chipText}>{chipText(well, chip)}</span>
             <span className={s.srOnly}> in {laneNames[well].toLowerCase()}. Press Enter for options, Delete to remove.</span>
             <ChevronDown size={iconSize.sm} aria-hidden="true" />
-          </button>
+          </Button>
         </Menu.Trigger>
         <Menu.Portal><Menu.Content className={s.menu} data-house="" align="start" sideOffset={4}>{chipMenu(well, chip)}</Menu.Content></Menu.Portal>
       </Menu.Root>
@@ -271,6 +272,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
       }}>
         <Menu.Root open={menu === id} onOpenChange={(o) => setMenu(o ? id : null)}>
           <Menu.Trigger asChild>
+            {/* reuse-ok: draggable full-width field row, one hit area. */}
             <button type="button" className={s.fieldButton} data-placed={placed.length > 0 || undefined} aria-label={`${field.label}. Press Enter to add to the pivot.`} onPointerDown={(e) => e.preventDefault()} onClick={() => { if (performance.now() - lastDrag.current > 150) setMenu(id) }}>
               <span className={s.fieldIcon} aria-hidden="true">{icons[field.id] ?? <Hash size={iconSize.md} />}</span>
               {field.label}
@@ -355,6 +357,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
           </div>
         ) : (
           <motion.div key={structure} className={s.scroll} tabIndex={0} role="region" aria-label="Bench log table" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
+            {/* reuse-ok: pivot with two header levels, collapsible groups and heat cells; no library table models columns this way. */}
             <table className={s.table}>
               <thead>
                 <tr>
@@ -381,6 +384,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
                     <motion.tr key={row.key} className={row.group ? s.groupRow : undefined} layout={reduced ? false : 'position'} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0 }} transition={transitions.enter}>
                       <th scope="row" className={s.rowHead} style={{ paddingInlineStart: `calc(var(--space-4) + ${row.depth} * var(--space-5))` }}>
                         {row.group ? (
+                          // reuse-ok: chromeless in-cell group toggle that carries the row indent.
                           <button type="button" className={s.groupButton} aria-expanded={!collapsed.includes(row.key)} onClick={() => toggleGroup(row.key)}>
                             <motion.span className={s.chevron} animate={{ rotate: collapsed.includes(row.key) ? 0 : 90 }} transition={reduced ? transitions.instant : transitions.spring}><ChevronRight size={iconSize.sm} aria-hidden="true" /></motion.span>
                             {row.label}

@@ -251,6 +251,7 @@ export function MetricExplorer({ title = 'Autumn menu numbers', updated = 'Count
                 const active = open === m.key
                 return (
                   <li key={m.key} className={s.item} data-active={active || undefined}>
+                    {/* reuse-ok: the whole metric row is one disclosure hit area. */}
                     <button
                       ref={(node) => { rowRefs.current[m.key] = node }}
                       type="button"

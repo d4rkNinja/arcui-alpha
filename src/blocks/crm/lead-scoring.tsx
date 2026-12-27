@@ -9,7 +9,9 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import { leadEmptyArtSvg, leadLedgerSvg, leadMarkSvg } from './lead-scoring-art'
-import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
+import { GlideHighlight } from '../../design-system/motion/indicator'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { ToggleGroup, ToggleGroupItem } from '../../components/inputs/toggle-group/toggle-group'
 import s from './lead-scoring.module.css'
 
 export type LeadSort = 'score' | 'newest'
@@ -147,47 +149,19 @@ const simulate = (signal: AbortSignal, ms: number) =>
   })
 
 function SortControl({ value, onChange }: { value: LeadSort; onChange: (sort: LeadSort) => void }) {
-  const options: { id: LeadSort; label: string }[] = [{ id: 'score', label: 'Highest score' }, { id: 'newest', label: 'Latest' }]
-  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0
-    if (!step) return
-    event.preventDefault()
-    const next = options[(options.findIndex((o) => o.id === value) + step + options.length) % options.length]
-    onChange(next.id)
-    const host = event.currentTarget
-    window.requestAnimationFrame(() => host.querySelector<HTMLElement>(`[data-sort="${next.id}"]`)?.focus())
-  }
-  return (
-    <div className={s.sortGroup} role="radiogroup" aria-label="Order enquiries" onKeyDown={onKey}>
-      <ElasticIndicator selector='[aria-checked="true"]' className={s.sortLine} />
-      {options.map((o) => (
-        <button key={o.id} type="button" role="radio" aria-checked={value === o.id} tabIndex={value === o.id ? 0 : -1} data-sort={o.id} className={s.sortOpt} onClick={() => onChange(o.id)}>
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
+  return <SegmentedControl label="Order enquiries" value={value} onValueChange={(next) => onChange(next as LeadSort)} options={[{ value: 'score', label: 'Highest score' }, { value: 'newest', label: 'Latest' }]} />
 }
 
 function LedgerPicker({ crms, value, onChange, label }: { crms: LeadCrmId[]; value: LeadCrmId; onChange: (crm: LeadCrmId) => void; label: string }) {
-  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0
-    if (!step) return
-    event.preventDefault()
-    const next = crms[(crms.indexOf(value) + step + crms.length) % crms.length]
-    onChange(next)
-    const host = event.currentTarget
-    window.requestAnimationFrame(() => host.querySelector<HTMLElement>(`[data-crm="${next}"]`)?.focus())
-  }
   return (
-    <div className={s.ledgerGroup} role="radiogroup" aria-label={label} onKeyDown={onKey}>
+    <ToggleGroup label={label} size="sm" value={value} onValueChange={(next) => onChange(next as LeadCrmId)}>
       {crms.map((crm) => (
-        <button key={crm} type="button" role="radio" aria-checked={value === crm} data-crm={crm} tabIndex={value === crm ? 0 : -1} className={s.ledgerOpt} onClick={() => onChange(crm)}>
+        <ToggleGroupItem key={crm} value={crm}>
           <LedgerGlyph crm={crm} />
           {crmNames[crm]}
-        </button>
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   )
 }
 
@@ -475,6 +449,7 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
             const scoring = Boolean(lead.scoring) || rescoring
             return (
               <motion.li key={lead.id} className={s.item} data-open={open} layout={reduced ? false : 'position'} transition={transitions.layout}>
+                {/* reuse-ok: the whole ranked row is one hit area */}
                 <button type="button" data-glide-row="" className={s.row} data-lead-trigger="" aria-expanded={open} aria-controls={detailId} onClick={() => toggle(lead.id)}>
                   <span className={s.mark}><FarmMark lead={lead} /></span>
                   <span className={s.head}>

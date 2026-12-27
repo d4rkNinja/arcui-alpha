@@ -32,42 +32,19 @@
   gap: var(--space-2);
 }
 
-.arrow {
-  display: inline-grid;
-  place-items: center;
-  width: calc(var(--unit) * 9);
-  height: calc(var(--unit) * 8);
-  border: var(--frame-border);
-  border-radius: var(--frame-radius);
-  background: var(--surface);
-  color: var(--foreground);
-  cursor: pointer;
-  transition:
-    background-color var(--duration-instant) var(--ease-standard),
-    transform var(--duration-fast) var(--ease-standard);
-}
-
-.arrow:hover {
-  background: var(--surface-muted);
-}
-
-.arrow:active {
-  transform: scale(0.97);
-}
-
 .body {
   display: grid;
   grid-template-columns: minmax(0, calc(var(--unit) * 68)) minmax(0, 1fr);
 }
 
 .tabs {
+  position: relative;
   display: grid;
   align-content: start;
   border-right: var(--frame-border);
 }
 
 .tab {
-  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -93,12 +70,9 @@
   background: var(--accent-subtle);
 }
 
+/* The bar on the leading edge of the chosen story, or under it when the tabs run in a row. */
 .mark {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: calc(var(--unit) * 0.75);
-  background: var(--accent);
+  box-shadow: inset calc(var(--unit) * 0.75) 0 0 var(--accent);
 }
 
 .avatar {
@@ -136,7 +110,7 @@
 .figure {
   margin: 0;
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
 
 .quote {
@@ -205,15 +179,12 @@
   }
 
   .mark {
-    inset-block: auto 0;
-    inset-inline: 0;
-    width: auto;
-    height: calc(var(--unit) * 0.75);
+    box-shadow: inset 0 calc(var(--unit) * -0.75) 0 var(--accent);
   }
 
   .panel {
     min-height: 0;
-    padding: var(--space-5) var(--space-4);
+    padding: var(--space-4) var(--space-4);
   }
 
   .quote {
@@ -222,12 +193,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .arrow,
   .tab {
     transition: none;
-  }
-
-  .arrow:active {
-    transform: none;
   }
 }

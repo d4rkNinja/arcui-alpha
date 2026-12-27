@@ -6,7 +6,7 @@
   border: var(--frame-border); border-radius: var(--frame-radius);
   overflow: hidden;
 }
-.band { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3) var(--space-4); flex-wrap: wrap; padding: var(--space-3) var(--space-5); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border); }
+.band { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3) var(--space-4); flex-wrap: wrap; padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border); }
 .grow { flex: 1 1 calc(var(--unit) * 56); min-width: 0; }
 .title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
 .muted { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }

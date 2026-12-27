@@ -37,8 +37,7 @@
 .slot { box-sizing: border-box; flex: none; width: var(--space-16); height: var(--control-height-md); border: var(--border-width) dashed var(--link-accent); border-radius: var(--radius-control); background: var(--accent-soft); }
 .chip { display: inline-flex; align-items: center; max-width: 100%; min-height: var(--control-height-md); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); touch-action: none; }
 .grip { display: inline-grid; padding-inline-start: var(--space-2); color: var(--text-muted); cursor: grab; }
-.chipButton { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; min-height: calc(var(--control-height-md) - var(--border-width) * 2); padding: 0 var(--space-3) 0 var(--space-1); border: 0; border-radius: var(--radius-control); background: none; color: var(--foreground); font: var(--weight-medium) var(--text-xs) var(--font-body); cursor: pointer; }
-.chipButton > svg { color: var(--text-muted); flex: none; }
+.chipButton { min-width: 0; padding-inline-start: var(--space-1); }
 .chipText { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chipMeta { color: var(--text-secondary); font-weight: var(--weight-regular); }
 .heatDot { width: var(--space-4); height: var(--space-1); border-radius: var(--radius-pill); background: var(--link-accent); flex: none; }
@@ -82,11 +81,11 @@
 .keyText { color: var(--text-secondary); }
 .swatches { display: inline-flex; flex-direction: column; gap: var(--space-1); width: var(--space-12); }
 .swatch { display: block; height: var(--space-1); width: calc(var(--heat) * 100%); border-radius: var(--radius-pill); background: var(--link-accent); }
-.emptyState { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-10) var(--space-6); text-align: start; }
+.emptyState { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-10) var(--space-8); text-align: start; }
 .emptyTitle { margin: 0; font-weight: var(--weight-medium); }
 .emptyText { margin: 0; max-width: var(--width-popover); color: var(--text-secondary); }
 
-@media (pointer: coarse) { .chipButton, .fieldButton, .groupButton, .menuItem { min-height: var(--touch-target); } }
+@media (pointer: coarse) { .fieldButton, .groupButton, .menuItem { min-height: var(--touch-target); } }
 @media (prefers-reduced-motion: reduce) {
   .value, .menu { animation: none; }
   .well, .fieldButton, .value[data-heat]::after { transition: none; }

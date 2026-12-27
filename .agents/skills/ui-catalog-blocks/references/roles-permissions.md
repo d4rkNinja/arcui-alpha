@@ -34,28 +34,26 @@ import { RolesPermissions } from './components/ui-system/blocks/security/roles-p
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `action-menu`, `button`, `checkbox`, `switch`.
 Used by: `admin-dashboard`, `security-dashboard`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--foreground`, `--radius-control`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-secondary`, `--warning`
+`--accent`, `--accent-subtle`, `--control-height-md`, `--control-height-xs`, `--foreground`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--control-height-xs`, `--space-10`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
 - Presets: `collapse`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
 ## Accessibility
 
-- Built on Radix primitives for focus and keyboard behaviour.
 - Handles `ArrowDown`, `ArrowUp`, `Home`, `End`.
 - Announces results to screen readers.
 

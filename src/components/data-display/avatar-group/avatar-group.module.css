@@ -1,11 +1,11 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-.group { --group-size: var(--control-height-md); position: relative; display: inline-flex; height: var(--group-size); align-items: center; padding-left: var(--space-1-5); }
+.group { --group-size: var(--control-height-md); position: relative; display: inline-flex; height: var(--group-size); align-items: center; padding-left: var(--space-2); }
 .group.sm { --group-size: var(--control-height-xs); }
 .group.lg { --group-size: calc(var(--control-height-md) + var(--unit) * 3); }
 /* Each slot is the avatar's visible width, so a slot that opens or closes moves the rest of the stack smoothly. */
 .slot { position: relative; display: inline-flex; flex: 0 0 auto; height: var(--group-size); align-items: center; }
 /* One wrapper per person holds the overlap. Avatars never move on hover or focus; only the ring and name answer the pointer. */
-.lift { position: relative; display: inline-flex; margin-left: calc(-1 * var(--space-1-5)); border-radius: var(--radius-pill); }
+.lift { position: relative; display: inline-flex; margin-left: calc(-1 * var(--space-2)); border-radius: var(--radius-pill); }
 .group .avatar, .group .overflow { box-sizing: border-box; border: 0; box-shadow: 0 0 0 var(--border-width-thick) var(--surface); transition: box-shadow var(--duration-fast) var(--ease-standard); }
 .group .overflow { position: relative; display: inline-grid; place-items: center; overflow: hidden; width: var(--group-size); min-width: var(--group-size); height: var(--group-size); min-height: 0; padding: 0; border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 .group .overflow.sm { font-size: var(--text-3xs); }

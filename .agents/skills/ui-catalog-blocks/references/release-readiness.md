@@ -38,11 +38,11 @@ import { ReleaseReadiness } from './components/ui-system/blocks/projects/release
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `checkbox`, `switch`.
+Built from: `button`, `checkbox`, `progress`, `switch`.
 
 ## Tokens
 
-`--accent`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--danger`, `--foreground`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 

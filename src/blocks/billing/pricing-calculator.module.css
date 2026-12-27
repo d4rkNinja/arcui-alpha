@@ -5,12 +5,12 @@
 .save { color: var(--success); font-size: var(--text-xs); }
 .body { display: flex; flex-direction: column; min-width: 0; }
 .main { min-width: 0; }
-.ledger { display: flex; flex-direction: column; min-width: 0; }
+.ledger { position: relative; display: flex; flex-direction: column; min-width: 0; }
 .row { position: relative; min-width: 0; border-bottom: var(--border-width) solid var(--border-subtle); }
 .row[data-selected] { background: var(--accent-subtle); }
 .row[data-selected] :is(.per, .unit) { color: var(--text-secondary); }
 .row[data-off] .pick { opacity: var(--opacity-disabled); cursor: default; }
-.mark { position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--space-1); background: var(--accent); pointer-events: none; }
+.mark { z-index: var(--z-raised); box-sizing: border-box; border-inline-start: var(--space-1) solid var(--accent); }
 .pick { position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "dot art ident total" ". . gauge gauge" ". . gtext unit"; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-4); cursor: pointer; }
 .pick:has(:focus-visible) { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(var(--focus-outline-width) * -1); }
 .radio { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
@@ -27,10 +27,10 @@
 .gaugeFill[data-over] { background: var(--danger); }
 .gaugeText { grid-area: gtext; color: var(--text-secondary); font-size: var(--text-xs); }
 .unit { grid-area: unit; color: var(--text-muted); font-size: var(--text-xs); text-align: end; }
-.trim { position: relative; z-index: var(--z-raised); margin: 0 var(--space-4) var(--space-3) var(--space-16); min-height: var(--control-height-md); padding: 0; border: 0; background: none; color: var(--link-accent); font: inherit; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: var(--space-1); cursor: pointer; }
+.trim { z-index: var(--z-raised); margin: 0 var(--space-4) var(--space-3) var(--space-16); }
 .covers { padding: var(--space-4); }
 .coversHead { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-secondary); }
-.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--unit) * 56), 1fr)); gap: var(--space-2) var(--space-6); margin: 0; padding: 0; list-style: none; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--unit) * 56), 1fr)); gap: var(--space-2) var(--space-8); margin: 0; padding: 0; list-style: none; }
 .features li { display: flex; align-items: flex-start; gap: var(--space-3); }
 .features svg { flex: none; margin-top: var(--space-1); color: var(--success); }
 .margin { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; padding: var(--space-4); border-top: var(--border-width) solid var(--border-subtle); background: var(--frame-head); }

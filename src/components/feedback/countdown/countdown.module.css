@@ -12,7 +12,7 @@
 
 .units { display: inline-flex; align-items: flex-start; white-space: nowrap; }
 .unit { display: inline-flex; align-items: flex-start; }
-.group { display: inline-grid; justify-items: center; gap: var(--space-1-5); }
+.group { display: inline-grid; justify-items: center; gap: var(--space-2); }
 .number { display: inline-flex; font-variant-numeric: tabular-nums; transition: opacity var(--duration-considered) var(--ease-standard); }
 .countdown[data-pending] .number { opacity: var(--opacity-soft); }
 .name { color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-none); }
@@ -26,7 +26,7 @@
 .countdown[data-variant="large"] .name { font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 
 /* Compact: one line, digits then a quiet unit letter. */
-.countdown[data-variant="compact"] .units { gap: var(--space-1-5); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
+.countdown[data-variant="compact"] .units { gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
 .countdown[data-variant="compact"] .group { display: inline-flex; align-items: baseline; gap: 1px; }
 .countdown[data-variant="compact"] .name { font-size: var(--text-sm); font-weight: var(--weight-regular); line-height: var(--leading-tight); }
 

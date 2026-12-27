@@ -32,8 +32,6 @@
 .ownerRow { display: flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; color: var(--text-secondary); font-size: var(--text-sm); }
 .avatar { flex: none; border-radius: 50%; }
 .goalActions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border-top: var(--border-width) solid var(--border-subtle); background: var(--frame-head); }
-.disclose { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--control-height-sm); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
-.disclose:hover { background: var(--surface-muted); color: var(--foreground); }
 .chevron { transition: transform var(--duration-standard) var(--ease-standard); }
 .disclose[aria-expanded='false'] .chevron { transform: rotate(-90deg); }
 
@@ -73,17 +71,10 @@
 .sourceMark { display: inline-grid; place-items: center; flex: none; margin-inline-start: auto; color: var(--text-secondary); }
 
 .form { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); border-top: var(--border-width) solid var(--border-subtle); background: var(--surface-muted); }
-.formGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
-.fieldLabel { color: var(--text-secondary); font-size: var(--text-sm); }
-.input { box-sizing: border-box; width: 100%; min-width: 0; height: var(--control-height-sm); margin-bottom: var(--space-2); padding: 0 var(--space-3); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-field) var(--font-body); font-variant-numeric: tabular-nums; transition: border-color var(--duration-fast) var(--ease-standard); }
-.pickResult { margin-bottom: var(--space-2); min-width: 0; }
-.input:focus { border-color: var(--accent); }
-.input[aria-invalid='true'] { border-color: var(--danger); }
-.radios { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-2); }
-.radio { height: var(--control-height-xs); padding: 0 var(--space-3); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-secondary); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
-.radio[aria-checked='true'] { border-color: var(--accent); background: var(--accent-subtle); color: var(--foreground); }
-.radio[data-confidence='at-risk'][aria-checked='true'] { border-color: var(--warning); background: color-mix(in oklab, var(--warning) var(--v2-tint), var(--surface)); }
-.radio[data-confidence='off-track'][aria-checked='true'] { border-color: var(--danger); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
+.formGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.confidence { display: grid; justify-items: start; gap: var(--space-2); min-width: 0; }
+.fieldLabel { color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.pickResult { min-width: 0; }
 .formActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .formError { margin-inline-end: auto; color: var(--danger); font-size: var(--text-sm); }
 
@@ -104,7 +95,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chevron, .disclose, .result, .radio, .season, .dot { transition: none; }
+  .chevron, .result, .season, .dot { transition: none; }
 }
 .results { position: relative; }
 .result { position: relative; }

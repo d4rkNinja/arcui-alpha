@@ -38,7 +38,7 @@ import { EnvVariables } from './components/ui-system/blocks/security/env-variabl
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `select`.
+Built from: `button`, `checkbox`, `copy-button`, `input`, `input-group`, `select`, `sortable-data-table`, `tabs`, `textarea`.
 
 ## Tokens
 
@@ -46,11 +46,11 @@ Built from: `button`, `select`.
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-10`, `--space-12`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-12`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
-- Presets: `collapse`, `draw`, `enter`, `fade`, `transitions`.
+- Presets: `collapse`, `enter`, `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
@@ -58,12 +58,13 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 
 ## Accessibility
 
-- Handles `Escape`, `Enter`, `ArrowRight`, `ArrowLeft`.
+- Handles `Escape`, `Enter`.
 - Announces results to screen readers.
 
 ## Responsive
 
 - Adapts to its container width.
+- Has breakpoints for narrow screens.
 - Grows targets to 44px on touch screens.
 
 ## Anti-patterns

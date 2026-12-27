@@ -9,6 +9,7 @@ import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { seedPacket, sproutMark } from './inline-ai-edit-art'
 import { Button } from '../../components/actions/button/button'
+import { Kbd } from '../../components/data-display/kbd/kbd'
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './inline-ai-edit.module.css'
 
@@ -569,8 +570,8 @@ export function InlineAiEdit({
               {d === 'accepted' ? <ins className={s.ins}>{g.ins}</ins> : d === 'rejected' ? <span>{g.del}</span> : <>{g.del && <del className={s.del}>{g.del}</del>}{g.del && g.ins && ' '}{g.ins && <ins className={s.ins}>{g.ins}</ins>}</>}
               {session?.mode === 'review' && !d && (
                 <span className={s.tools}>
-                  <button type="button" tabIndex={-1} aria-label="Keep change" onClick={() => decide(g.n, 'accepted')}><Check size={iconSize.xs} aria-hidden="true" /></button>
-                  <button type="button" tabIndex={-1} aria-label="Drop change" onClick={() => decide(g.n, 'rejected')}><X size={iconSize.xs} aria-hidden="true" /></button>
+                  <Button type="button" variant="ghost" size="xs" iconOnly tabIndex={-1} aria-label="Keep change" onClick={() => decide(g.n, 'accepted')}><Check size={iconSize.xs} aria-hidden="true" /></Button>
+                  <Button type="button" variant="ghost" size="xs" iconOnly tabIndex={-1} aria-label="Drop change" onClick={() => decide(g.n, 'rejected')}><X size={iconSize.xs} aria-hidden="true" /></Button>
                 </span>
               )}{' '}
             </span>
@@ -590,8 +591,8 @@ export function InlineAiEdit({
         <header className={s.head}>
           <img className={s.avatar} src={author.photo ?? v2Avatar(author.name)} alt="" />
           <div className={s.who}><span className={s.name}>{author.name}</span><span className={s.saved}>{saved ? 'Draft kept' : 'Keeping draft'}</span></div>
-          <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-label="Undo" disabled={undone} onClick={undo}><Undo2 size={iconSize.md} aria-hidden="true" /></Button>
-          <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-label="Redo" disabled={future.length === 0} onClick={redo}><Redo2 size={iconSize.md} aria-hidden="true" /></Button>
+          <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Undo" disabled={undone} onClick={undo}><Undo2 size={iconSize.md} aria-hidden="true" /></Button>
+          <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Redo" disabled={future.length === 0} onClick={redo}><Redo2 size={iconSize.md} aria-hidden="true" /></Button>
         </header>
 
         <div className={s.body}>
@@ -605,10 +606,12 @@ export function InlineAiEdit({
 
             <AnimatePresence>
               {bubble && !session && (
-                <motion.button key="bubble" type="button" className={s.bubble} style={{ top: bubble.top, left: bubble.left }} onMouseDown={(e) => e.preventDefault()} onClick={openPrompt}
+                <motion.div key="bubble" className={s.bubble} style={{ top: bubble.top, left: bubble.left }}
                   initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.press}>
-                  <span className={s.artSm} aria-hidden="true" dangerouslySetInnerHTML={{ __html: sproutMark }} />Rewrite
-                </motion.button>
+                  <Button type="button" variant="secondary" size="sm" onMouseDown={(e) => e.preventDefault()} onClick={openPrompt}>
+                    <span className={s.artSm} aria-hidden="true" dangerouslySetInnerHTML={{ __html: sproutMark }} />Rewrite
+                  </Button>
+                </motion.div>
               )}
             </AnimatePresence>
 
@@ -625,6 +628,7 @@ export function InlineAiEdit({
                             <span className={s.targetLabel}><span className={s.artSm} aria-hidden="true" dangerouslySetInnerHTML={{ __html: seedPacket }} />Passage to rewrite</span>
                             {session.orig}
                           </p>
+                          {/* reuse-ok: chromeless combobox row of the floating toolbar; Input forces a visible label and a boxed field */}
                           <input autoFocus className={s.promptInput} role="combobox" aria-expanded aria-controls={`${uid}-list`} aria-activedescendant={options[active] ? `${uid}-o${active}` : undefined} aria-label="Instruction for the rewrite" placeholder="Say what to change"
                             value={query} onChange={(e) => { setQuery(e.target.value); setActive(0) }} onKeyDown={promptKey} />
                           <ul id={`${uid}-list`} role="listbox" aria-label="Quick rewrites" className={s.options}>
@@ -652,7 +656,7 @@ export function InlineAiEdit({
                         <div className={s.bar} role="status"><Check size={iconSize.sm} aria-hidden="true" />Kept {session.applied} {session.applied === 1 ? 'edit' : 'edits'}<Button type="button" variant="ghost" size="sm" className={s.barBtn} onClick={() => { undo(); setSession(null) }}>Undo</Button></div>
                       )}
                       {session.mode === 'error' && (
-                        <div className={s.bar} role="alert"><CircleAlert size={iconSize.sm} aria-hidden="true" />{errorMsg}<Button type="button" variant="ghost" size="sm" className={s.barBtn} onClick={() => void run(session.instruction, session.action)}>Try again</Button><Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-label="Close" onClick={() => closeSession()}><X size={iconSize.sm} aria-hidden="true" /></Button></div>
+                        <div className={s.bar} role="alert"><CircleAlert size={iconSize.sm} aria-hidden="true" />{errorMsg}<Button type="button" variant="ghost" size="sm" className={s.barBtn} onClick={() => void run(session.instruction, session.action)}>Try again</Button><Button type="button" variant="ghost" size="sm" iconOnly aria-label="Close" onClick={() => closeSession()}><X size={iconSize.sm} aria-hidden="true" /></Button></div>
                       )}
                     </motion.div>
                   </AnimatePresence>
@@ -663,7 +667,7 @@ export function InlineAiEdit({
         </div>
 
         <footer className={s.foot}>
-          <p className={s.hint}>{ghost ? <>Press <kbd className={s.kbd}>Tab</kbd> to take the grey suggestion or <kbd className={s.kbd}>Esc</kbd> to drop it.</> : <>Select a passage and press <kbd className={s.kbd}>Ctrl K</kbd>, or finish a paragraph and wait for a suggestion.</>}</p>
+          <p className={s.hint}>{ghost ? <>Press <Kbd size="sm" keys="tab" /> to take the grey suggestion or <Kbd size="sm" keys="esc" /> to drop it.</> : <>Select a passage and press <Kbd size="sm" keys="mod+k" />, or finish a paragraph and wait for a suggestion.</>}</p>
           <span className={s.count}>{words} words</span>
         </footer>
         <p className={s.srOnly} role="status" aria-live="polite">{note}</p>

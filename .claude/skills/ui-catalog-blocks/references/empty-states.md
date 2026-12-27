@@ -24,20 +24,19 @@ import { EmptyStates } from './components/ui-system/blocks/onboarding/empty-stat
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent-soft`, `--border-strong`, `--foreground`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent-soft`, `--border-strong`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--space-10`, `--space-12`, `--space-16`, `--space-3-5`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--space-10`, `--space-16`, `--space-4`, `--space-8`.
 
 ## Motion
 
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
@@ -45,7 +44,6 @@ Follows the density mode through `--space-10`, `--space-12`, `--space-16`, `--sp
 
 - Scenes use role="tablist", "tab" and "tabpanel" with aria-selected and aria-controls.
 - The illustration is a role="img" labelled by the scene; a polite live region reports action results.
-- Handles `ArrowRight`, `ArrowLeft`, `Home`, `End`.
 - Announces results to screen readers.
 
 ## Responsive

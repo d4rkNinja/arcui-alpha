@@ -70,7 +70,7 @@ Built from: `animated-counter`, `button`.
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-3`, `--space-3-5`, `--space-4`.
+Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`.
 
 ## Motion
 

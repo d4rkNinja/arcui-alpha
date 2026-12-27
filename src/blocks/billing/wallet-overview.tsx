@@ -21,6 +21,7 @@ import { Button } from '../../components/actions/button/button'
 import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
 import { MoneyInput } from '../../components/inputs/money-input/money-input'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { SearchField } from '../../components/inputs/search-field/search-field'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { transitions } from '../../design-system/motion/presets'
 import { iconSize, stagger } from '../../design-system/tokens/tokens'
@@ -269,8 +270,10 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
       <header className={styles.head}>
         <h3 className={styles.headTitle}>Job float</h3>
         <div className={styles.tools}>
-          <button
+          <Button
             type="button"
+            iconOnly
+            variant="ghost"
             className={styles.iconButton}
             aria-label="Search ledger"
             aria-expanded={searching}
@@ -278,9 +281,11 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
             onClick={() => { setSearching((s) => !s); if (searching) setQuery('') }}
           >
             <Search size={iconSize.lg} aria-hidden="true" />
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            iconOnly
+            variant="ghost"
             className={styles.iconButton}
             aria-label={seen ? 'Notices' : 'Notices, 1 new'}
             aria-expanded={noticesOpen}
@@ -289,7 +294,7 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
           >
             <Bell size={iconSize.lg} aria-hidden="true" />
             {seen ? null : <span className={styles.dot} aria-hidden="true" />}
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -314,18 +319,19 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
 
       <div className={styles.quick} role="group" aria-label="Money actions">
         {panels.map((p) => (
-          <button
+          <Button
             key={p.id}
+            size="sm"
+            variant="ghost"
             ref={(node) => { actionRefs.current[p.id] = node }}
             type="button"
-            className={styles.action}
             aria-pressed={panel === p.id}
             aria-controls={panel === p.id ? `${uid}-panel` : undefined}
             onClick={() => togglePanel(p.id)}
           >
             <span className={styles.actionIcon} aria-hidden="true">{p.icon}</span>
             {p.label}
-          </button>
+          </Button>
         ))}
       </div>
       <AnimatePresence initial={false}>
@@ -363,9 +369,9 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
         <div className={styles.ledger} id={`${uid}-ledger`}>
           <div className={styles.ledgerHead}>
             <h3 className={styles.ledgerTitle}>Recent activity</h3>
-            <button type="button" className={styles.viewAll} aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>
+            <Button type="button" size="xs" variant="ghost" aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>
               {expanded ? 'Show fewer' : 'Show all'}
-            </button>
+            </Button>
           </div>
           <AnimatePresence initial={false}>
             {searching ? (
@@ -377,18 +383,13 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
                 exit={hide}
                 transition={collapse}
               >
-                <input
-                  className={styles.search}
-                  type="search"
-                  aria-label="Search ledger"
-                  placeholder="Search by client or supplier"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  autoFocus
-                />
+                <div className={styles.search}>
+                  <SearchField label="Search ledger" placeholder="Search by client or supplier" value={query} onValueChange={setQuery} autoFocus />
+                </div>
               </motion.div>
             ) : null}
           </AnimatePresence>
+          {/* reuse-ok: static ledger with animated rows, row headers and a date column hidden on narrow screens; SortableDataTable has no per-column hiding */}
           <table className={styles.table}>
             <caption className={styles.srOnly}>Ledger entries</caption>
             <thead>
@@ -444,15 +445,17 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
                 {hidden ? <span className={styles.masked}>$&bull;&bull;&bull;&bull;&bull;&bull;</span> : <AnimatedCounter value={balance / 100} prefix="$" decimals={2} />}
               </span>
             </div>
-            <button
+            <Button
               type="button"
-              className={styles.eye}
+              iconOnly
+              size="sm"
+              variant="ghost"
               aria-pressed={hidden}
               aria-label={hidden ? 'Reveal figures' : 'Mask figures'}
               onClick={() => setHidden((h) => !h)}
             >
               {hidden ? <EyeOff size={iconSize.md} aria-hidden="true" /> : <Eye size={iconSize.md} aria-hidden="true" />}
-            </button>
+            </Button>
           </div>
           <SegmentedControl label="Range" options={rangeOptions} value={range} onValueChange={(v) => { setRange(v as Range); setScrub(null) }} />
           <p className={styles.change}>
@@ -475,6 +478,7 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
                 </span>
               ))}
             </div>
+            {/* reuse-ok: invisible scrub layer over the bar history; Slider draws its own track and thumb */}
             <input
               className={styles.scrubber}
               type="range"
@@ -500,10 +504,10 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
 
       <footer className={styles.foot}>
         <span>Demo ledger. No money moves.</span>
-        <button type="button" className={styles.topUp} onClick={topUp}>
+        <Button type="button" size="sm" variant="ghost" onClick={topUp}>
           <Plus size={iconSize.md} aria-hidden="true" />
           Credit {money(demoTopUpCents / 100, 'USD', 2)}
-        </button>
+        </Button>
       </footer>
     </section>
   )

@@ -333,6 +333,7 @@ export function SubscriptionCheckout({
                         const on = p.id === plan.id
                         const price = Math.round(p.seatCents * (yearly ? 1 - yearlyDiscount : 1))
                         return (
+                          // reuse-ok: three-line tile on a segmented track; SegmentedControl labels are one line
                           <button key={p.id} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className={s.tier} onClick={() => setPlanId(p.id)} onKeyDown={planKeys}>
                             <span className={s.tierName}>{p.name}</span>
                             <span className={s.tierPrice}><Money cents={price} symbol={symbol} /></span>
@@ -356,6 +357,7 @@ export function SubscriptionCheckout({
                         showValue={false}
                         onValueChange={(n) => { setSeatDraft(null); setCount(n) }}
                       />
+                      {/* reuse-ok: compact unlabelled count box beside the slider; Input and NumberField add a visible label that breaks the row */}
                       <input
                         className={s.count}
                         inputMode="numeric"
@@ -377,6 +379,7 @@ export function SubscriptionCheckout({
                     <div className={s.cycles} role="radiogroup" aria-labelledby={`${uid}-cycle`}>
                       <ElasticIndicator selector={'[role="radio"][aria-checked="true"]'} className={s.pick} />
                       {cycles.map((c) => (
+                        // reuse-ok: two-line tile on a segmented track; SegmentedControl labels are one line
                         <button key={c} type="button" role="radio" aria-checked={billing === c} tabIndex={billing === c ? 0 : -1} className={s.cycleTile} onClick={() => setBilling(c)} onKeyDown={cycleKeys}>
                           <span className={s.cycleName}>{c === 'monthly' ? 'Month by month' : 'Whole season'}</span>
                           <span className={s.per}>{c === 'monthly' ? 'Cancel at any month end' : `Twelve months up front, save ${percentOff}%`}</span>
@@ -408,6 +411,7 @@ export function SubscriptionCheckout({
 
             <div className={s.summary}>
               {!done && (
+                // reuse-ok: the whole total row is one disclosure hit area
                 <button type="button" className={s.summaryHead} aria-expanded={showBody} aria-controls={`${uid}-lines`} onClick={() => !wide && setOpen((o) => !o)} data-static={wide || undefined}>
                   <span className={s.summaryTitle}>Order total</span>
                   <span className={s.summaryTotal}><Money cents={total} symbol={symbol} /></span>
@@ -429,7 +433,7 @@ export function SubscriptionCheckout({
                       <div className={s.coupon}>
                         {coupon ? (
                           <span className={s.chip}><Tag size={iconSize.sm} aria-hidden="true" />{coupon.code}
-                            <button type="button" aria-label={`Remove code ${coupon.code}`} className={s.chipX} onClick={() => setCoupon(null)}><X size={iconSize.xs} aria-hidden="true" /></button>
+                            <Button type="button" iconOnly variant="ghost" size="xs" aria-label={`Remove code ${coupon.code}`} className={s.chipX} onClick={() => setCoupon(null)}><X size={iconSize.xs} aria-hidden="true" /></Button>
                           </span>
                         ) : couponOpen ? (
                           <div className={s.couponRow} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setCouponOpen(false); setCouponError('') } }}>

@@ -8,7 +8,7 @@
 }
 .band {
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4);
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-4);
   background: var(--frame-head); border-bottom: var(--border-width) solid var(--border);
 }
 .grow { flex: 1 1 calc(var(--unit) * 56); min-width: 0; }
@@ -18,7 +18,7 @@
 .bandActions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin-inline-start: auto; }
 
 .layout { display: grid; grid-template-columns: calc(var(--unit) * 44) minmax(0, 1fr); }
-.side { display: grid; align-content: start; gap: var(--space-6); padding: var(--space-5) var(--space-4); border-inline-end: var(--border-width) solid var(--border-subtle); }
+.side { display: grid; align-content: start; gap: var(--space-8); padding: var(--space-4) var(--space-4); border-inline-end: var(--border-width) solid var(--border-subtle); }
 .steps { --dot: calc(var(--unit) * 6); list-style: none; margin: 0; padding: 0; display: grid; }
 .stepItem { position: relative; display: grid; grid-template-columns: var(--dot) minmax(0, 1fr); align-items: center; column-gap: var(--space-3); min-height: var(--touch-target); align-content: start; }
 .stepItem:last-child { min-height: 0; }
@@ -37,10 +37,10 @@
 .stepItem[data-state='done'] .stepLabel { color: var(--text-secondary); }
 .art { display: block; width: 100%; height: auto; }
 
-.body { min-width: 0; min-height: calc(var(--unit) * 60); padding: var(--space-5); overflow: hidden; }
+.body { min-width: 0; min-height: calc(var(--unit) * 60); padding: var(--space-4); overflow: hidden; }
 .step { display: grid; gap: var(--space-4); align-content: start; }
 .q { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); }
-.reasons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.reasons { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .reason {
   position: relative; display: flex; align-items: flex-start; gap: var(--space-3);
   min-height: calc(var(--unit) * 18); padding: var(--space-3); text-align: start; cursor: pointer; overflow: hidden;
@@ -50,7 +50,7 @@
 }
 .reason:hover { background: var(--surface-muted); }
 .reason[aria-pressed='true'] { border-color: var(--accent); }
-.glide { position: absolute; inset: 0; background: var(--accent-subtle); z-index: 0; }
+.glide { z-index: 0; border-radius: var(--frame-radius); background: var(--accent-subtle); }
 .reasonLabel, .radio { position: relative; z-index: var(--z-raised); }
 .radio { flex: none; width: calc(var(--unit) * 4.5); height: calc(var(--unit) * 4.5); display: inline-grid; place-items: center; border-radius: 50%; border: var(--border-width) solid var(--border-strong); color: var(--accent-foreground); transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
 .radio[data-on] { background: var(--accent); border-color: var(--accent); }
@@ -69,9 +69,6 @@
 .label { font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .spin { display: inline-flex; align-items: center; gap: var(--space-2); }
 .value { min-width: calc(var(--unit) * 24); min-height: calc(var(--unit) * 8); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); padding: 0 var(--space-3); border: var(--border-width) solid var(--border-strong); border-radius: var(--frame-radius); font-size: var(--text-sm); }
-.field { display: grid; gap: var(--space-2); }
-.textarea { width: 100%; padding: var(--space-3); font: inherit; font-size: var(--text-sm); color: var(--foreground); background: var(--surface); border: var(--border-width) solid var(--border-strong); border-radius: var(--frame-radius); resize: vertical; }
-.textarea::placeholder { color: var(--text-muted); }
 .impacts { margin: 0; padding: 0; list-style: none; border: var(--frame-border); border-radius: var(--frame-radius); font-size: var(--text-sm); color: var(--text-secondary); overflow: hidden; }
 .impacts li { padding: var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); }
 .impacts li:last-child { border-bottom: 0; }

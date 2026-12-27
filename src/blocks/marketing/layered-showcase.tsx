@@ -206,6 +206,7 @@ export function LayeredShowcase({
           <ol className={s.stops} aria-label="Layers">
             {stopNames.map((name, i) => (
               <li key={i}>
+                {/* reuse-ok: each numbered layer row is one hit area with a current-step edge; StepRail tracks task status, not scroll stops. */}
                 <button type="button" className={s.stopBtn} data-end={i === 0 || i === 6 ? '' : undefined} aria-current={stop === i ? 'step' : undefined} onClick={() => goTo(i)}>{name}</button>
               </li>
             ))}

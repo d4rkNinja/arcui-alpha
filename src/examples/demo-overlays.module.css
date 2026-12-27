@@ -2,12 +2,12 @@
 .pageSheet { max-width: calc(var(--unit) * 96); height: calc(var(--unit) * 84); }
 .pageCookie { max-width: calc(var(--unit) * 163); height: calc(var(--unit) * 120); }
 .pageCookie .block { flex: none; height: calc(var(--unit) * 40); min-height: 0; border-radius: var(--radius-control); }
-.topbar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); border-bottom: var(--border-width) solid var(--border-subtle); }
+.topbar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); }
 .bar { display: block; height: var(--space-2); border-radius: var(--radius-pill); background: var(--surface-muted); }
 .logo { width: calc(var(--unit) * 14); }
 .nav { width: calc(var(--unit) * 8); }
 .dot { width: var(--space-5); height: var(--space-5); margin-inline-start: auto; border-radius: var(--radius-pill); background: var(--surface-muted); }
-.body { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); min-height: 0; padding: var(--space-5); }
+.body { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); min-height: 0; padding: var(--space-4); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .heading { display: flex; flex-direction: column; gap: var(--space-2); }
 .barLg { width: calc(var(--unit) * 36); height: var(--space-3); }
@@ -24,7 +24,7 @@
 .plain:focus-visible { outline: var(--border-width) solid var(--accent); outline-offset: var(--space-1); border-radius: var(--radius-control); }
 
 .strip { width: 100%; max-width: calc(var(--unit) * 163); margin-inline: auto; overflow: hidden; background: var(--surface); border-radius: var(--radius-panel); }
-.fade { padding: var(--space-5) var(--space-5) var(--space-10); padding-inline-end: 50%; mask-image: linear-gradient(var(--foreground), transparent); }
+.fade { padding: var(--space-4) var(--space-4) var(--space-10); padding-inline-end: 50%; mask-image: linear-gradient(var(--foreground), transparent); }
 
 .foot { padding-top: var(--space-3); border-top: var(--border-width) solid var(--border-subtle); }
 .centered { text-align: center; }

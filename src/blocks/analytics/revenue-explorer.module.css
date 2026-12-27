@@ -66,7 +66,7 @@
 .win { position: absolute; top: 0; bottom: 0; border: var(--border-width) solid color-mix(in oklab, var(--accent) 40%, transparent); border-radius: calc(var(--radius-control) / 2); background: color-mix(in oklab, var(--accent) 12%, transparent); cursor: grab; outline: none; touch-action: none; }
 .win:active { cursor: grabbing; }
 .win:focus-visible, .handle:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(var(--unit) * 0.5); }
-.handle { position: absolute; top: 50%; width: var(--space-2); height: var(--space-6); margin-top: calc(var(--space-6) / -2); border: var(--border-width) solid var(--accent); border-radius: var(--radius-pill); background: var(--surface); cursor: ew-resize; outline: none; touch-action: none; }
+.handle { position: absolute; top: 50%; width: var(--space-2); height: var(--space-6); margin-top: calc(var(--space-8) / -2); border: var(--border-width) solid var(--accent); border-radius: var(--radius-pill); background: var(--surface); cursor: ew-resize; outline: none; touch-action: none; }
 .handle[data-side="a"] { left: calc(var(--space-2) / -2 - var(--border-width)); }
 .handle[data-side="b"] { right: calc(var(--space-2) / -2 - var(--border-width)); }
 .years { position: relative; height: var(--space-5); margin-top: var(--space-1); }

@@ -87,7 +87,7 @@ export function LoginSplit({ brand = 'Rollhaven', onSubmit, demoEmail = 'host@ro
           </span>
           <p className={s.switch}>
             {signUp ? 'Already on the guest list?' : 'New to the rink?'}
-            <button type="button" className={s.link} onClick={() => { setMode(signUp ? 'sign-in' : 'sign-up'); reset() }}>{signUp ? 'Sign in' : 'Join the club'}</button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => { setMode(signUp ? 'sign-in' : 'sign-up'); reset() }}>{signUp ? 'Sign in' : 'Join the club'}</Button>
           </p>
         </header>
 

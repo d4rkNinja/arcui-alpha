@@ -1,7 +1,7 @@
 'use client'
-import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, ArrowRight, Check, Table, Upload, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Table, X } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { InlineCounter } from '../../components/kit/kit'
 import { Progress } from '../../components/feedback/progress/progress'
@@ -13,6 +13,8 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import s from './import-wizard.module.css'
+import { FileDropzone } from '../../components/inputs/file-dropzone/file-dropzone'
+import { Stepper } from '../../components/feedback/stepper/stepper'
 
 export type ImportRecord = Record<string, string>
 
@@ -232,6 +234,7 @@ function Cell({ value, message, label, onSave }: { value: string; message: strin
   }
   if (editing)
     return (
+      // reuse-ok: chromeless in-cell editor; InlineEdit cannot show the cell's flagged state or accessible message
       <input
         ref={input}
         className={s.edit}
@@ -246,6 +249,7 @@ function Cell({ value, message, label, onSave }: { value: string; message: strin
       />
     )
   return (
+    // reuse-ok: the whole table cell is the edit trigger
     <button
       ref={button}
       type="button"
@@ -271,13 +275,11 @@ export function ImportWizard({
   noun = ['member', 'members'],
   className,
 }: ImportWizardProps) {
-  const uid = useId()
   const reduced = useReducedMotion()
   const [step, setStep] = useState(0)
   const [dir, setDir] = useState(1)
   const [file, setFile] = useState<Loaded | null>(null)
   const [error, setError] = useState('')
-  const [over, setOver] = useState(false)
   const [data, setData] = useState<string[][]>([])
   const [match, setMatch] = useState<Match[]>([])
   const [resolved, setResolved] = useState(0)
@@ -344,11 +346,6 @@ export function ImportWizard({
     } catch {
       setError('The sheet could not be opened. Check the file and try again.')
     }
-  }
-  const drop = (e: DragEvent) => {
-    e.preventDefault()
-    setOver(false)
-    void readFile(e.dataTransfer.files[0])
   }
   const go = (n: number) => {
     setDir(n > step ? 1 : -1)
@@ -479,30 +476,14 @@ export function ImportWizard({
               <motion.span className={s.compactFill} initial={false} animate={{ scaleX: (step + 1) / stepNames.length }} transition={reduced ? transitions.instant : transitions.spring} />
             </span>
           </p>
-          <nav className={s.index} aria-label="Stages of the import">
-            <ol className={s.steps}>
-              {stepNames.map((label, i) => {
-                const state = i < step ? 'done' : i === step ? 'current' : 'todo'
-                return (
-                  <li key={label} className={s.stepItem} aria-current={state === 'current' ? 'step' : undefined}>
-                    <span className={s.rail} aria-hidden>
-                      <span className={cx(s.node, state !== 'todo' && s.nodeOn)}>{state === 'done' ? <Check size={iconSize.xs} /> : i + 1}</span>
-                      {i < stepNames.length - 1 && (
-                        <span className={s.line}>
-                          <motion.span className={s.lineFill} initial={false} animate={{ scaleY: i < step ? 1 : 0 }} transition={reduced ? transitions.instant : transitions.spring} />
-                        </span>
-                      )}
-                    </span>
-                    {state === 'done' && step < 3 ? (
-                      <button type="button" className={s.stepButton} onClick={() => go(i)}>{label}</button>
-                    ) : (
-                      <span className={cx(s.stepText, state === 'current' && s.stepCurrent)}>{label}</span>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
-          </nav>
+          <Stepper
+            className={s.index}
+            label="Stages of the import"
+            orientation="vertical"
+            steps={stepNames.map((label) => ({ id: label, label }))}
+            current={finished ? stepNames.length : step}
+            onStepSelect={step < 3 ? go : undefined}
+          />
           {step === 2 && (
             <dl className={s.tally}>
               <div className={s.tallyRow}>
@@ -545,9 +526,11 @@ export function ImportWizard({
                               <span className={s.fileName}>{file.name}</span>
                               <span className={s.muted}>{file.rows.length} rows, {file.headers.length} columns, {size(file.bytes)}</span>
                             </div>
-                            <button
+                            <Button
                               type="button"
-                              className={s.remove}
+                              variant="ghost"
+                              size="sm"
+                              iconOnly
                               aria-label={`Remove ${file.name}`}
                               onClick={() => {
                                 setFile(null)
@@ -555,9 +538,10 @@ export function ImportWizard({
                               }}
                             >
                               <X size={iconSize.md} aria-hidden />
-                            </button>
+                            </Button>
                           </div>
                           <div className={s.scroll} tabIndex={0} role="region" aria-label="First rows of the sheet">
+                            {/* reuse-ok: a plain preview of whatever columns the sheet has, with no sorting or selection */}
                             <table className={s.table}>
                               <thead><tr>{file.headers.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
                               <tbody>
@@ -568,34 +552,15 @@ export function ImportWizard({
                           <p className={s.foot}>Showing the first {Math.min(5, file.rows.length)} of {file.rows.length} rows</p>
                         </motion.div>
                       ) : (
-                        <motion.label
-                          key="drop"
-                          className={cx(s.drop, over && s.dropOver)}
-                          onDragOver={(e) => {
-                            e.preventDefault()
-                            setOver(true)
-                          }}
-                          onDragLeave={() => setOver(false)}
-                          onDrop={drop}
-                          exit={{ opacity: 0 }}
-                          transition={reduced ? transitions.instant : transitions.exit}
-                        >
-                          <input
-                            type="file"
-                            accept=".csv,text/csv"
-                            className={s.input}
-                            aria-describedby={`${uid}-hint`}
-                            onChange={(e) => {
-                              void readFile(e.target.files?.[0])
-                              e.target.value = ''
-                            }}
+                        <motion.div key="drop" exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.exit}>
+                          <FileDropzone
+                            accept=".csv"
+                            multiple={false}
+                            label="Drop the sign-up sheet here"
+                            description="or browse for a CSV file"
+                            onFilesChange={(files) => void readFile(files[0])}
                           />
-                          <Upload size={iconSize.lg} className={s.dropIcon} aria-hidden />
-                          <span className={s.dropText}>
-                            <span className={s.dropTitle}>Drop the sign-up sheet here</span>
-                            <span className={s.muted} id={`${uid}-hint`}>or <span className={s.choose}>browse for a CSV file</span></span>
-                          </span>
-                        </motion.label>
+                        </motion.div>
                       )}
                     </AnimatePresence>
                     {error && <p className={s.error} role="alert">{error}</p>}
@@ -668,6 +633,7 @@ export function ImportWizard({
                       </Button>
                     </div>
                     <div className={s.scroll} tabIndex={0} role="region" aria-label="Rows to check">
+                      {/* reuse-ok: in-cell editing and rows that leave when fixed, which the library tables do not offer */}
                       <table className={s.table}>
                         <thead><tr><th className={s.rowNo}>Row</th>{columns.map(({ ci, target }) => <th key={ci}>{target.label}</th>)}</tr></thead>
                         <tbody>

@@ -41,19 +41,18 @@ import { TaskQueue } from './components/ui-system/blocks/ai/task-queue'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `agent-approvals`, `button`, `select`.
+Built from: `agent-approvals`, `button`, `kbd`, `segmented-control`, `select`, `textarea`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent`, `--accent-strong`, `--accent-subtle`, `--control-height-xs`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-xs`, `--space-10`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
-- A travelling `ElasticIndicator` marks the selection.
 - A `GlideHighlight` follows the pointer and keyboard between rows.
 - Presets: `transitions`.
 - Entrances and exits are animated and can be interrupted.
@@ -62,7 +61,7 @@ Follows the density mode through `--control-height-lg`, `--control-height-sm`, `
 
 ## Accessibility
 
-- Handles `Enter`, `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`, `Home`, `End`.
+- Handles `Enter`, `ArrowDown`, `ArrowUp`.
 - Announces results to screen readers.
 
 ## Responsive

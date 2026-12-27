@@ -4,7 +4,7 @@
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { forwardRef, useId, useMemo, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { Variants } from "motion/react";
 import { BookOpenIcon, Settings01Icon, CreditCardIcon, Add01Icon } from "@hugeicons/core-free-icons";
@@ -13,6 +13,7 @@ import { Icon } from "../../../utilities/arc/icons";
 import { SearchField } from "../../../components/inputs/search-field/search-field";
 import SegmentedControl from "../../../components/inputs/segmented-control/segmented-control";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import styles from "./faq-section.module.css";
 
 export type FaqSectionVariant = "accordion" | "columns" | "search";
@@ -128,6 +129,7 @@ function Question({ item, open, onToggle, query = "", reduced, baseId, layout }:
     exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, height: 0, transition: { height: motionTokens.spring.smooth, opacity: { duration: duration.instant } } }}
     transition={reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: duration.fast }, layout: motionTokens.spring.smooth }}>
     <h3 className={styles.heading}>
+      {/* reuse-ok: the whole question row is one hit area; Accordion takes plain string titles and owns its open state, so it cannot highlight matches or be controlled. */}
       <button type="button" id={`${safe}-q`} className={styles.trigger} data-faq-trigger="" aria-expanded={open} aria-controls={`${safe}-a`} onClick={onToggle}>
         <Icon icon={item.category === "Technical" ? Settings01Icon : item.category === "Licensing" ? CreditCardIcon : BookOpenIcon} className={styles.topic} />
         <span className={styles.question}><Highlight text={item.question} query={query} /></span>
@@ -222,17 +224,16 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
     {variant === "columns" && <div className={styles.columnsGrid}>
       <div className={styles.rail}>
         {heading}
-        <LayoutGroup id={`${id}-rail`}>
-          <div className={styles.categories} role="group" aria-label="Question topics">
-            {categories.map(entry => {
-              const count = items.filter(item => (item.category ?? "General") === entry).length;
-              return <button key={entry} type="button" className={styles.category} aria-pressed={entry === activeCategory} onClick={() => chooseCategory(entry)}>
-                {entry === activeCategory && <motion.span layoutId="category" className={styles.categoryHighlight} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true" />}
-                <span>{entry}</span><span className={styles.count}>{count}</span>
-              </button>;
-            })}
-          </div>
-        </LayoutGroup>
+        <div className={styles.categories} role="group" aria-label="Question topics">
+          <GlideHighlight selector='[aria-pressed="true"]' className={styles.categoryHighlight} />
+          {categories.map(entry => {
+            const count = items.filter(item => (item.category ?? "General") === entry).length;
+            // reuse-ok: the whole topic row, with its count at the far edge, is one hit area.
+            return <button key={entry} type="button" className={styles.category} aria-pressed={entry === activeCategory} onClick={() => chooseCategory(entry)}>
+              <span>{entry}</span><span className={styles.count}>{count}</span>
+            </button>;
+          })}
+        </div>
         {contact && <Contact contact={contact} />}
       </div>
       <div className={styles.stage}>

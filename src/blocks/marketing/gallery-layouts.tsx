@@ -1,7 +1,9 @@
 'use client'
-import { AnimatePresence, LayoutGroup, animate, motion, useMotionValue, type Variants } from 'motion/react'
+import { AnimatePresence, animate, motion, useMotionValue, type Variants } from 'motion/react'
 import { ArrowDown, Heart, Layers, LayoutGrid, Library, List, Orbit, X, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { Button } from '../../components/actions/button/button'
+import { ToggleGroup } from '../../components/inputs/toggle-group/toggle-group'
 import { fade, pop, transitions } from '../../design-system/motion/presets'
 import { iconSize, duration, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -53,7 +55,7 @@ const flat = (x: number, y: number, w: number, h: number, i: number): Slot => ({
 function arrange(view: Mode, items: MorphItem[], W: number, H: number, lead: number | null): Arrangement {
   const n = items.length
   const indices = Array.from({ length: n }, (_, i) => i)
-  const cols = W >= 640 ? 6 : W >= 440 ? 5 : W >= 340 ? 4 : 3
+  const cols = W >= 640 ? 6 : W >= 440 ? 5 : W >= 400 ? 4 : 3
   const gap = W >= 400 ? 12 : 8
   const pad = W >= 400 ? 24 : 16
   const size = (W - pad * 2 - (cols - 1) * gap) / cols
@@ -151,7 +153,6 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
   const stage = useRef<HTMLDivElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const cards = useRef<Array<HTMLButtonElement | null>>([])
-  const radios = useRef<Array<HTMLButtonElement | null>>([])
   const closeBtn = useRef<HTMLButtonElement>(null)
   const drag = useRef({ x: 0, moved: 0, on: false })
   const live = useRef({ view, size, paused: false })
@@ -217,13 +218,6 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
     later(() => setWave(null), 1200)
     setView(next)
     setStatus(`${VIEWS.find((v) => v.id === next)?.label} layout chosen`)
-  }
-  const radioKey = (e: KeyboardEvent<HTMLButtonElement>, at: number) => {
-    const next = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (at + 1) % VIEWS.length : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (at + VIEWS.length - 1) % VIEWS.length : e.key === 'Home' ? 0 : e.key === 'End' ? VIEWS.length - 1 : -1
-    if (next < 0) return
-    e.preventDefault()
-    chooseView(VIEWS[next].id)
-    radios.current[next]?.focus()
   }
 
   const { slots, height, cols, labels, pad } = useMemo(() => arrange(view, items, size.w, size.h, view === 'stack' ? (hot ?? active) : null), [view, items, size, hot, active])
@@ -325,17 +319,14 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
       </header>
 
       <div className={s.bar}>
-        <LayoutGroup id={id}>
-          <div className={s.switch} role="radiogroup" aria-label="Layout">
-            {VIEWS.map(({ id: v, label, Icon }, at) => (
-              <button key={v} ref={(el) => { radios.current[at] = el }} type="button" role="radio" aria-checked={view === v} tabIndex={view === v ? 0 : -1} className={s.opt} onClick={() => chooseView(v)} onKeyDown={(e) => radioKey(e, at)}>
-                <Icon size={iconSize.md} aria-hidden="true" />
-                <span>{label}</span>
-                {view === v && <motion.span layoutId="morph-rule" className={s.rule} transition={reduced ? transitions.instant : transitions.layout} />}
-              </button>
-            ))}
-          </div>
-        </LayoutGroup>
+        <ToggleGroup label="Layout" value={view} onValueChange={(v) => chooseView(v as Mode)}>
+          {VIEWS.map(({ id: v, label, Icon }) => (
+            <ToggleGroup.Item key={v} value={v} label={label} onFocus={() => chooseView(v)}>
+              <Icon size={iconSize.md} aria-hidden="true" />
+              <span className={s.optLabel}>{label}</span>
+            </ToggleGroup.Item>
+          ))}
+        </ToggleGroup>
         <p className={s.hint}>Enter opens a card. Arrow keys step between cards.</p>
       </div>
 
@@ -401,16 +392,12 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
 
         <AnimatePresence initial={false}>
           {moreBelow && open === null && (
-            <motion.button
-              key="more"
-              type="button"
-              className={s.more}
-              {...(reduced ? {} : fade)}
-              onClick={() => stage.current?.scrollBy({ top: Math.max(120, size.h * 0.7), behavior: reduced ? 'auto' : 'smooth' })}
-            >
-              <ArrowDown size={iconSize.sm} aria-hidden="true" />
-              More below
-            </motion.button>
+            <motion.div key="more" className={s.more} {...(reduced ? {} : fade)}>
+              <Button type="button" variant="secondary" size="sm" onClick={() => stage.current?.scrollBy({ top: Math.max(120, size.h * 0.7), behavior: reduced ? 'auto' : 'smooth' })}>
+                <ArrowDown size={iconSize.sm} aria-hidden="true" />
+                More below
+              </Button>
+            </motion.div>
           )}
         </AnimatePresence>
 
@@ -423,6 +410,7 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
               key="sheet"
               className={s.sheet}
               data-house=""
+              // reuse-ok: the panel grows out of the clicked card inside this block; Dialog portals to the page with its own entrance and would lose the morph.
               role="dialog"
               aria-modal="true"
               aria-label={opened.name}
@@ -434,7 +422,7 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
               transition={reduced ? transitions.instant : transitions.layout}
               style={toneOf(open)}
             >
-              <button ref={closeBtn} type="button" className={s.close} aria-label="Close" onClick={close}><X size={iconSize.md} aria-hidden="true" /></button>
+              <Button ref={closeBtn} type="button" variant="secondary" size="sm" iconOnly className={s.close} aria-label="Close" onClick={close}><X size={iconSize.md} aria-hidden="true" /></Button>
               <div className={s.hero} data-kind={opened.kind} data-plain={!opened.picture && opened.kind !== 'maker'}>
                 {opened.picture || opened.kind === 'maker' ? <img src={opened.picture ?? v2Avatar(opened.name)} alt="" /> : <span className={s.heroText}>{opened.kind === 'note' ? opened.note : opened.name}</span>}
               </div>
@@ -450,10 +438,10 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
                   )}
                 </p>
                 <div className={s.actions}>
-                  <button type="button" className={s.btn} aria-pressed={saved.has(opened.id)} onClick={() => toggleSaved(opened)}>
+                  <Button type="button" variant={saved.has(opened.id) ? 'soft' : 'secondary'} aria-pressed={saved.has(opened.id)} onClick={() => toggleSaved(opened)}>
                     <Heart size={iconSize.md} aria-hidden="true" fill={saved.has(opened.id) ? 'currentColor' : 'none'} />
                     {verb(opened, saved.has(opened.id))}
-                  </button>
+                  </Button>
                 </div>
               </motion.div>
             </motion.div>
@@ -471,10 +459,10 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
               <AnimatePresence initial={false} mode="popLayout">
                 {savedItems.map((x) => (
                   <motion.li key={x.id} layout={reduced ? false : 'position'} {...(reduced ? {} : pop)}>
-                    <button type="button" className={s.chip} aria-label={`Remove ${x.name}`} onClick={() => toggleSaved(x)}>
+                    <Button type="button" variant="secondary" size="xs" aria-label={`Remove ${x.name}`} onClick={() => toggleSaved(x)}>
                       {x.name}
                       <X size={iconSize.xs} aria-hidden="true" />
-                    </button>
+                    </Button>
                   </motion.li>
                 ))}
               </AnimatePresence>

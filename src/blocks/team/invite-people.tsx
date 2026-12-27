@@ -8,6 +8,8 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { Button } from '../../components/actions/button/button'
+import { InputGroup, InputGroupInput } from '../../components/inputs/input-group/input-group'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { InlineCounter } from '../../components/kit/kit'
 import {
   inviteRoles, invitePlans, parseToken, sampleDirectory, samplePending, sampleList, sampleTeam, splitList,
@@ -36,6 +38,8 @@ export interface InvitePeopleProps {
   /** Heading of the panel. */
   title?: string
 }
+
+const roleOptions = inviteRoles.map((r) => ({ value: r, label: r }))
 
 /** Adds people to a crew by name or email, with a role for each. A two column ledger: the form and the queue on the left, seats, the crew and waiting invites on the right. Sending, resending and revoking are simulated. */
 export function InvitePeople({ team = sampleTeam, pending: initialPending = samplePending, directory = sampleDirectory, plans = invitePlans, title = 'Add to the crew' }: InvitePeopleProps) {
@@ -183,7 +187,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
         <header className={s.head}>
           <h3 id={`${uid}-title`} className={s.title}>{title}</h3>
           <div className={s.headActions}>
-            <Button type="button" variant="ghost" size="sm" iconOnly className={s.reset} aria-label="Reset" onClick={reset}><RotateCcw size={iconSize.md} aria-hidden="true" /></Button>
+            <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Reset" onClick={reset}><RotateCcw size={iconSize.md} aria-hidden="true" /></Button>
             <Button
               className={s.send}
               data-blocked={blockedSend ? '' : undefined}
@@ -201,10 +205,10 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
         <div className={s.cols}>
           <div className={s.form}>
             <p className={s.sub}>Type a name or an address. Paste a whole list and each entry joins the batch below.</p>
-            <div className={s.field} data-open={listOpen ? '' : undefined} onClick={() => input.current?.focus()}>
-              <input
+            <div className={s.field}>
+              <InputGroup>
+              <InputGroupInput
                 ref={input}
-                className={s.input}
                 role="combobox"
                 aria-label="Name or address"
                 aria-expanded={listOpen}
@@ -223,6 +227,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
                   if (/[,;\n]/.test(pasted)) { e.preventDefault(); commit(pasted) }
                 }}
               />
+              </InputGroup>
               <AnimatePresence>
                 {listOpen && (
                   <motion.ul id={`${uid}-list`} role="listbox" aria-label="Suggestions" className={s.list} onMouseDown={(e) => e.preventDefault()} {...(reduced ? fade : pop)}>
@@ -230,6 +235,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
                       const blocked = blockedReason(p)
                       return (
                         <li key={p.email} id={`${uid}-opt-${i}`} role="option" aria-selected={i === activeIndex} aria-disabled={blocked ? true : undefined} className={s.option} data-active={i === activeIndex ? '' : undefined} onMouseEnter={() => !blocked && setActive(i)} onClick={() => !blocked && addPerson(p)}>
+                          {/* reuse-ok: the portrait flies from suggestions to the batch; not a selection marker */}
                           <motion.img layoutId={blocked ? undefined : `av-${p.email}`} className={s.optionAvatar} src={v2Avatar(p.name)} alt="" />
                           <span className={s.optionName}>{p.name}</span>
                           <span className={s.optionEmail}>{blocked || p.email}</span>
@@ -262,12 +268,13 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
                     >
                       {chip.person ? (
                         <>
+                          {/* reuse-ok: the same portrait, shared between the invite lists */}
                           <motion.img layoutId={`av-${chip.person.email}`} transition={spring} className={s.qAvatar} src={v2Avatar(chip.person.name)} alt="" />
                           <span className={s.qText}>
                             <span className={s.qName}>{chip.person.name}</span>
                             <span className={s.qMeta}>{chip.person.email}</span>
                           </span>
-                          <RoleChoice value={chip.role} name={`${uid}-role-${chip.id}`} label={`Role for ${chip.person.name}`} onChange={(role) => setChips((c) => c.map((x) => (x.id === chip.id ? { ...x, role } : x)))} />
+                          <SegmentedControl label={`Role for ${chip.person.name}`} options={roleOptions} value={chip.role} onValueChange={(role) => setChips((c) => c.map((x) => (x.id === chip.id ? { ...x, role: role as InviteRole } : x)))} />
                         </>
                       ) : (
                         <>
@@ -278,7 +285,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
                           <Button type="button" variant="ghost" size="xs" className={s.edit} aria-label={`${chip.text}. ${chip.reason}. Edit`} onClick={() => { setText(chip.text); setChips((c) => c.filter((x) => x.id !== chip.id)); input.current?.focus() }}><Pencil size={iconSize.sm} aria-hidden="true" />Edit</Button>
                         </>
                       )}
-                      <Button type="button" variant="ghost" size="xs" iconOnly className={s.qRemove} aria-label={`Remove ${chip.person?.name ?? chip.text}`} onClick={() => removeChip(chip)}><X size={iconSize.sm} aria-hidden="true" /></Button>
+                      <Button type="button" variant="ghost" size="xs" iconOnly aria-label={`Remove ${chip.person?.name ?? chip.text}`} onClick={() => removeChip(chip)}><X size={iconSize.sm} aria-hidden="true" /></Button>
                     </motion.li>
                   ))}
                 </AnimatePresence>
@@ -337,6 +344,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
                 <AnimatePresence initial={false} mode="popLayout">
                   {pendingList.map((p) => (
                     <motion.li key={p.person.email} className={s.row} layout="position" {...(reduced ? fade : pop)} transition={spring}>
+                      {/* reuse-ok: the same portrait, shared between the invite lists */}
                       <motion.img layoutId={`av-${p.person.email}`} transition={spring} className={s.rowAvatar} src={v2Avatar(p.person.name)} alt="" />
                       <div className={s.rowText}>
                         <span className={s.rowName}>{p.person.name}</span>
@@ -358,21 +366,6 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
         <p className={s.srOnly} role="status" aria-live="polite">{message}</p>
       </section>
     </LayoutGroup>
-  )
-}
-
-/** Role picker for one person: three radio buttons shown inline, so the choice is always visible. */
-function RoleChoice({ value, onChange, label, name }: { value: InviteRole; onChange: (role: InviteRole) => void; label: string; name: string }) {
-  return (
-    <fieldset className={s.roles}>
-      <legend className={s.srOnly}>{label}</legend>
-      {inviteRoles.map((r) => (
-        <label key={r} className={s.roleOption}>
-          <input type="radio" name={name} value={r} checked={r === value} onChange={() => onChange(r)} />
-          <span>{r}</span>
-        </label>
-      ))}
-    </fieldset>
   )
 }
 

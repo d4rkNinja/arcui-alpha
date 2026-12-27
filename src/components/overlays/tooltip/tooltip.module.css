@@ -1,7 +1,7 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a compact inverted label with an optional key hint. */
-.tooltip { --tooltip-y: var(--distance-nudge); z-index: calc(var(--z-tooltip) + 10); display: flex; max-width: calc(var(--unit) * 60); align-items: center; gap: var(--space-2); padding: var(--space-1-5) var(--space-2-5); border-radius: var(--radius-control); background: var(--foreground); color: var(--background); box-shadow: var(--shadow-floating); font-size: var(--text-xs); font-weight: var(--weight-regular); line-height: var(--leading-snug); overflow-wrap: anywhere; transform-origin: var(--radix-tooltip-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-fast) var(--ease-enter); }
+.tooltip { --tooltip-y: var(--distance-nudge); z-index: calc(var(--z-tooltip) + 10); display: flex; max-width: calc(var(--unit) * 60); align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--foreground); color: var(--background); box-shadow: var(--shadow-floating); font-size: var(--text-xs); font-weight: var(--weight-regular); line-height: var(--leading-snug); overflow-wrap: anywhere; transform-origin: var(--radix-tooltip-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-fast) var(--ease-enter); }
 .tooltip[data-side="bottom"] { --tooltip-y: calc(-1 * var(--distance-nudge)); }
-.tooltip:has(.shortcut) { padding-right: var(--space-1-5); }
+.tooltip:has(.shortcut) { padding-right: var(--space-2); }
 /* The first tooltip rises toward its trigger; while warm (data-instant) the next one only appears. */
 @starting-style {
   .tooltip:not([data-instant]) { opacity: 0; transform: translateY(var(--tooltip-y)) scale(var(--scale-enter)); }

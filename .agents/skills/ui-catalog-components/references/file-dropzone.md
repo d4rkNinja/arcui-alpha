@@ -55,6 +55,7 @@ export function AttachmentUpload() {
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `button`.
+Used by: `import-wizard`.
 
 ## Tokens
 
@@ -62,7 +63,7 @@ Built from: `button`.
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-3-5`, `--space-5`.
+Follows the density mode through `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`.
 
 ## Motion
 

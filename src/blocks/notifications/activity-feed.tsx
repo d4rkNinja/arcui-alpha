@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { ArrowUp, CheckCheck, ClipboardCheck, FileText, Image as ImageIcon, MessageSquare, UserPlus, type LucideIcon } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -10,6 +10,8 @@ import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { InlineCounter } from '../../components/kit/kit'
 import { logPhotos } from './activity-feed-art'
 import s from './activity-feed.module.css'
+import { Button } from '../../components/actions/button/button'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 
 export type ActivityType = 'comment' | 'change' | 'deploy' | 'file' | 'member'
 export type ActivityDetail =
@@ -180,16 +182,6 @@ export function ActivityFeed({
     return () => window.clearTimeout(t)
   }, [sweep, inRange.length])
 
-  const filterKeys = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
-    if (!d) return
-    e.preventDefault()
-    const n = (i + d + filters.length) % filters.length
-    setFilter(filters[n].id)
-    const group = e.currentTarget.parentElement
-    window.requestAnimationFrame(() => group?.querySelectorAll<HTMLElement>('[role="radio"]')[n]?.focus())
-  }
-
   let rowIndex = 0
   const sweeping = sweep > 0 && !reduced
   const latest = waiting[waiting.length - 1]
@@ -203,27 +195,22 @@ export function ActivityFeed({
         </header>
 
         <div className={s.strip}>
-          <div className={s.filters} role="radiogroup" aria-label="Kind of entry">
-            {filters.map((f, i) => {
-              const on = filter === f.id
-              return (
-                <button key={f.id} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className={s.filter} onClick={() => setFilter(f.id)} onKeyDown={(e) => filterKeys(e, i)}>
-                  {on && <motion.span layoutId={`${uid}-f`} className={s.thumb} transition={transitions.layout} />}
-                  <span className={s.filterText}>{f.label}<span className={s.fcount}>{counts[f.id] ?? 0}</span></span>
-                </button>
-              )
-            })}
-          </div>
+          <SegmentedControl
+            label="Kind of entry"
+            value={filter}
+            onValueChange={(v) => setFilter(v as typeof filter)}
+            options={filters.map((f) => ({ value: f.id, label: f.label, accessory: <span className={s.fcount}>{counts[f.id] ?? 0}</span> }))}
+          />
         </div>
 
         <AnimatePresence initial={false}>
           {waiting.length > 0 && latest && (
             <motion.div key="new" className={s.newWrap} {...collapse}>
-              <button type="button" className={s.newBtn} onClick={showNew}>
+              <Button type="button" variant="soft" className={s.newBtn} onClick={showNew}>
                 <img className={s.newAvatar} src={v2Avatar(latest.actor)} alt="" />
                 <span>Show {waiting.length} newer {waiting.length === 1 ? 'entry' : 'entries'}</span>
                 <ArrowUp size={iconSize.sm} aria-hidden="true" />
-              </button>
+              </Button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -240,9 +227,9 @@ export function ActivityFeed({
                   <section key={day} className={s.day} aria-label={`${label.name} ${label.date}`}>
                     <div className={s.dayHead}>
                       <h3 className={s.dayTitle}><span className={s.dayName}>{label.name}</span> <span className={s.dayDate}>{label.date}</span></h3>
-                      <button type="button" className={s.dayBtn} onClick={() => markDay(day)} disabled={!dayUnread} aria-label={dayUnread > 0 ? `Mark ${dayUnread} seen on ${label.name}` : `All seen on ${label.name}`}>
+                      <Button type="button" variant="ghost" size="xs" onClick={() => markDay(day)} disabled={!dayUnread} aria-label={dayUnread > 0 ? `Mark ${dayUnread} seen on ${label.name}` : `All seen on ${label.name}`}>
                         {dayUnread > 0 ? `Mark ${dayUnread} seen` : 'All seen'}
-                      </button>
+                      </Button>
                     </div>
                     <ol className={s.events}>
                       <AnimatePresence initial={false}>
@@ -273,8 +260,10 @@ export function ActivityFeed({
                                 <Icon size={iconSize.sm} aria-hidden="true" /><span className={s.srOnly}>{typeLabel[e.type]}</span>
                               </span>
                               {expandable ? (
+                                // reuse-ok: the whole entry is one hit area
                                 <button type="button" className={s.rowBtn} aria-expanded={open} aria-controls={`${uid}-${e.id}`} onClick={() => toggle(e)}>{content}</button>
                               ) : (
+                                // reuse-ok: the whole entry is one hit area
                                 <button type="button" className={s.rowBtn} onClick={() => markRead([e.id])}>{content}</button>
                               )}
                               {expandable && e.detail && (
@@ -311,7 +300,7 @@ export function ActivityFeed({
               )}
             </AnimatePresence>
           </span>
-          <button type="button" className={s.markAll} onClick={markAll} disabled={!unread}><CheckCheck size={iconSize.sm} aria-hidden="true" />Mark all seen</button>
+          <Button type="button" variant="secondary" size="sm" onClick={markAll} disabled={!unread}><CheckCheck size={iconSize.sm} aria-hidden="true" />Mark all seen</Button>
         </footer>
         <p className={s.srOnly} role="status" aria-live="polite">{note}</p>
       </section>

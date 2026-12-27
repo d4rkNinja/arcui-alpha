@@ -24,18 +24,19 @@ import { MailSidebar } from './components/ui-system/blocks/navigation/mail-sideb
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `action-menu`, `button`, `input`, `textarea`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--foreground`, `--radius-control`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-strong`, `--accent-subtle`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-10`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
+- A `GlideHighlight` follows the pointer and keyboard between rows.
 - Presets: `collapse`, `enter`, `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
@@ -44,7 +45,6 @@ Follows the density mode through `--control-height-lg`, `--control-height-md`, `
 
 ## Accessibility
 
-- Built on Radix primitives for focus and keyboard behaviour.
 - Handles `Escape`.
 - Announces results to screen readers.
 

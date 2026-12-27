@@ -10,7 +10,10 @@ import { Roll, Shimmer, type Provider } from './agent-approvals-marks'
 import { pieceFor } from './agent-approvals-art'
 import { boardMark, emptyDesk } from './task-queue-art'
 import { Button } from '../../components/actions/button/button'
-import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
+import { GlideHighlight } from '../../design-system/motion/indicator'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { Textarea } from '../../components/inputs/textarea/textarea'
+import { Kbd } from '../../components/data-display/kbd/kbd'
 import { Select } from '../../components/inputs/select/select'
 import s from './task-queue.module.css'
 
@@ -317,17 +320,6 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
   }
 
   const filters: { id: TaskFilter; label: string }[] = [{ id: 'all', label: 'All jobs' }, { id: 'running', label: 'Active' }, { id: 'review', label: 'To review' }, { id: 'merged', label: 'Published' }]
-  const moveFilter = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const at = filters.findIndex((f) => f.id === filter)
-    const next = e.key === 'ArrowRight' || e.key === 'ArrowDown'
-    const prev = e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-    const to = next ? (at + 1) % filters.length : prev ? (at + filters.length - 1) % filters.length : e.key === 'Home' ? 0 : e.key === 'End' ? filters.length - 1 : -1
-    if (to < 0) return
-    e.preventDefault()
-    setFilter(filters[to].id)
-    const buttons = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button')
-    buttons?.[to]?.focus()
-  }
   const moveRow = (e: KeyboardEvent<HTMLButtonElement>) => {
     const dir = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
     if (!dir) return
@@ -372,7 +364,7 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={`${t.status}-${t.pullRequest ?? 0}-${pending}`} className={s.actionGroup} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
               {t.status === 'ready' && !t.pullRequest && (
-                <Button type="button" variant="primary" size="sm" className={s.primary} disabled={pending} onClick={() => void createPr(t)}>
+                <Button type="button" variant={prompt.trim() ? 'soft' : 'primary'} size="sm" className={s.primary} disabled={pending} onClick={() => void createPr(t)}>
                   {pending ? <LoaderCircle className={s.spin} aria-hidden="true" /> : <Send aria-hidden="true" />}
                   {pending ? 'Sending' : 'Send for review'}
                 </Button>
@@ -422,15 +414,7 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
     <section className={cx(s.root, className)} data-house aria-label="Pairing desk jobs">
       <header className={s.head}>
         <h3 className={s.heading}>Pairing desk</h3>
-        <div className={s.filters} role="radiogroup" aria-label="Filter jobs">
-          <ElasticIndicator selector='[aria-checked="true"]' className={s.filterMark} />
-          {filters.map((f) => (
-            <button key={f.id} type="button" role="radio" aria-checked={filter === f.id} tabIndex={filter === f.id ? 0 : -1} className={s.filter} data-active={filter === f.id} onClick={() => setFilter(f.id)} onKeyDown={moveFilter}>
-              <span className={s.filterLabel}>{f.label}</span>
-              <span className={s.count}><Roll value={counts[f.id]} /></span>
-            </button>
-          ))}
-        </div>
+        <SegmentedControl label="Filter jobs" value={filter} onValueChange={(next) => setFilter(next as TaskFilter)} options={filters.map((f) => ({ value: f.id, label: f.label, accessory: <span className={s.count}><Roll value={counts[f.id]} /></span> }))} />
         <span className={s.headNote}>Sample jobs, simulated</span>
       </header>
 
@@ -444,6 +428,7 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
                 const picked = sel?.id === t.id
                 return (
                   <motion.li key={t.id} className={cx(s.item, fresh === t.id && s.fresh)} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
+                    {/* reuse-ok: the whole job row (title, meta, status) is one hit area with arrow key movement */}
                     <button type="button" data-row data-glide-row="" className={s.pick} data-picked={picked} aria-current={picked ? 'true' : undefined} aria-controls={`${uid}-insp`} onClick={() => setOpen(t.id)} onKeyDown={moveRow}>
                       <span className={s.title}>{t.title}</span>
                       <span className={s.meta}>
@@ -489,8 +474,7 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
       </div>
 
       <form className={s.composer} onSubmit={(e) => { e.preventDefault(); void start() }}>
-        <label className={s.composerLabel} htmlFor={`${uid}-prompt`}>New job</label>
-        <textarea id={`${uid}-prompt`} className={s.prompt} placeholder="Describe the job, for example: draw round 7 for the juniors section" rows={2} value={prompt} onChange={(e) => { setPrompt(e.target.value); if (error) setError('') }} onKeyDown={onKey} />
+        <Textarea label="New job" id={`${uid}-prompt`} placeholder="Describe the job, for example: draw round 7 for the juniors section" rows={2} value={prompt} onChange={(e) => { setPrompt(e.target.value); if (error) setError('') }} onKeyDown={onKey} />
         <div className={s.fields}>
           <div className={s.field}>
             <Select label="Tournament" value={repoName} onValueChange={(next) => { setRepoName(next); setBranch(repositories.find((r) => r.name === next)?.defaultBranch ?? 'Main event') }} options={repositories.map((r) => ({ value: r.name, label: r.name }))} />
@@ -502,8 +486,8 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
             <Select label="Assistant" value={model} onValueChange={setModel} options={models.map((m) => ({ value: m.id, label: m.name }))} />
           </div>
           <div className={s.composerEnd}>
-            <span className={s.hint} aria-hidden="true"><kbd>Control</kbd><kbd>Return</kbd></span>
-            <Button variant="primary" size="sm" type="submit" className={s.start} disabled={!prompt.trim()}>Queue job</Button>
+            <span className={s.hint} aria-hidden="true"><Kbd size="sm" keys="mod+enter" /></span>
+            <Button variant={prompt.trim() ? 'primary' : 'secondary'} size="md" type="submit" className={s.start} disabled={!prompt.trim()}>Queue job</Button>
           </div>
         </div>
         {error && <p className={s.error} role="alert">{error}</p>}

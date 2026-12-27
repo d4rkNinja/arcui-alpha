@@ -35,18 +35,19 @@ import { UsageForecast } from './components/ui-system/blocks/billing/usage-forec
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
+Built from: `segmented-control`, `switch`.
+
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--border-strong`, `--danger`, `--foreground`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--danger`, `--foreground`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
 - Presets: `transitions`.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

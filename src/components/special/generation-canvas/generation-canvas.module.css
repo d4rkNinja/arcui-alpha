@@ -61,7 +61,7 @@
 .generate:hover:not(:disabled) { background: var(--accent-strong); }
 .generate:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.demo { display: flex; flex-direction: column; gap: var(--space-6); align-items: center; width: 100%; }
+.demo { display: flex; flex-direction: column; gap: var(--space-8); align-items: center; width: 100%; }
 .demoSwitch { display: flex; justify-content: center; }
 @container sheet (max-width: 30rem) {
   .actionLabel { display: none; }

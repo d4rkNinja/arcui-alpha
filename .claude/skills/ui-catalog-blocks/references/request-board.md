@@ -43,11 +43,11 @@ import { RequestBoard } from './components/ui-system/blocks/marketing/request-bo
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `input`, `input-group`, `textarea`, `toggle-group`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-soft-hover`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-soft`, `--accent-soft-hover`, `--border-strong`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
@@ -55,6 +55,7 @@ Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `
 
 ## Motion
 
+- A `GlideHighlight` follows the pointer and keyboard between rows.
 - Presets: `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
@@ -63,7 +64,7 @@ Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `
 
 ## Accessibility
 
-- Handles `Escape`, `ArrowLeft`, `ArrowRight`.
+- Handles `Escape`.
 - Announces results to screen readers.
 
 ## Responsive

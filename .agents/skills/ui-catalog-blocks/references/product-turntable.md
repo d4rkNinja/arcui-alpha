@@ -39,15 +39,15 @@ import { ProductTurntable } from './components/ui-system/blocks/marketing/produc
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `radio-cards`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

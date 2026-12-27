@@ -63,7 +63,7 @@ export function PriceFilter() {
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `animated-counter`.
-Used by: `action-toolbar`, `pricing-calculator`, `subscription-checkout`, `usage-estimator`.
+Used by: `action-toolbar`, `connected-scatter`, `knowledge-base`, `model-picker`, `pricing-calculator`, `settings-search`, `subscription-checkout`, `usage-estimator`.
 
 ## Tokens
 

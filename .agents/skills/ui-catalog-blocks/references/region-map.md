@@ -46,7 +46,7 @@ Built from: `button`, `segmented-control`, `select`.
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`, `--table-row-height`.
+Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-5`, `--space-8`, `--table-row-height`.
 
 ## Motion
 

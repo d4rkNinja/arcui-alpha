@@ -139,6 +139,7 @@ export function OtpInput({ length = 6, value = "", onChange, label, description,
     <span className={styles.label}>{label}</span>
     <div ref={scope} className={styles.inputs} role="group" aria-label={label} data-invalid={error ? "true" : undefined}>
       {values.map((character, index) => <div key={`${generatedId}-${index}`} className={styles.slot}>
+        {/* reuse-ok: this block is the one-time code field; each digit slot is its own input */}
         <input
           ref={(node) => { inputRefs.current[index] = node; }}
           className={styles.input}

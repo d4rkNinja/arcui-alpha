@@ -37,15 +37,16 @@ import { CustomerLogos } from './components/ui-system/blocks/marketing/customer-
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
+Built from: `button`.
 Used by: `marketing-site`.
 
 ## Tokens
 
-`--accent-soft`, `--border-strong`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent-soft`, `--border-strong`, `--foreground`, `--surface`, `--surface-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-10`, `--space-12`, `--space-20`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--space-10`, `--space-20`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

@@ -48,7 +48,7 @@ Built from: `button`, `copy-button`, `segmented-control`.
 
 ## Density
 
-Follows the density mode through `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--space-16`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

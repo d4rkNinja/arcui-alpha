@@ -1,7 +1,7 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. Restyled: an icon tile resting on the blank sheets of what will be here. */
-.root { display: flex; width: 100%; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-8) var(--space-5); text-align: center; }
+.root { display: flex; width: 100%; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-8) var(--space-4); text-align: center; }
 .art { position: relative; display: grid; width: calc(var(--unit) * 36); height: calc(var(--unit) * 18); flex: none; place-items: center; }
-.ghost { position: absolute; top: var(--space-1); display: grid; width: calc(var(--unit) * 20); height: calc(var(--unit) * 14); align-content: center; gap: var(--space-1-5); padding-inline: var(--space-2-5); border-radius: var(--radius-control); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); rotate: -9deg; translate: -44% 0; transition: rotate var(--duration-considered) var(--ease-bounce), translate var(--duration-considered) var(--ease-bounce); animation: ghost-fan var(--duration-deliberate) var(--ease-enter) var(--delay-follow) backwards; }
+.ghost { position: absolute; top: var(--space-1); display: grid; width: calc(var(--unit) * 20); height: calc(var(--unit) * 14); align-content: center; gap: var(--space-2); padding-inline: var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); rotate: -9deg; translate: -44% 0; transition: rotate var(--duration-considered) var(--ease-bounce), translate var(--duration-considered) var(--ease-bounce); animation: ghost-fan var(--duration-deliberate) var(--ease-enter) var(--delay-follow) backwards; }
 .ghost + .ghost { rotate: 9deg; translate: 44% 0; }
 .ghost i { height: var(--space-1); border-radius: var(--radius-pill); background: var(--highlight-strong); }
 .ghost i + i { width: 60%; }
@@ -21,7 +21,7 @@
 
 .root[data-size="compact"] { flex-direction: row; align-items: center; padding: var(--space-4); text-align: left; }
 .root[data-size="compact"] .art { width: var(--space-16); height: var(--space-12); }
-.root[data-size="compact"] .ghost { width: var(--space-10); height: var(--control-height-md); padding-inline: var(--space-1-5); }
+.root[data-size="compact"] .ghost { width: var(--space-10); height: var(--control-height-md); padding-inline: var(--space-2); }
 .root[data-size="compact"] .icon { width: var(--control-height-md); height: var(--control-height-md); border-radius: var(--radius-control); }
 .root[data-size="compact"] .icon svg { width: var(--icon-md); height: var(--icon-md); }
 .root[data-size="compact"] .body { flex: 1; align-items: flex-start; }

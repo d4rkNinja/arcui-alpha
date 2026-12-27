@@ -3,8 +3,9 @@
 
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../../components/actions/button/button";
+import SegmentedControl from "../../../components/inputs/segmented-control/segmented-control";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useIsPresent, type HTMLMotionProps, type TargetAndTransition, type Transition, type Variants } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { Alert02Icon, BubbleChatIcon, Cancel01Icon, Mail01Icon, Notification02Icon, Tick02Icon, TickDouble02Icon } from "@hugeicons/core-free-icons";
@@ -81,19 +82,19 @@ function NotificationVisual({ item }: { item: NotificationItem }) {
 
 export function NotificationCenter({ notifications: initial, label = "Notifications", onReadChange, onDismiss, open, onOpenChange, avoidCollisions = true }: NotificationCenterProps) {
   const reduce = useReducedMotion();
-  const layoutId = useId();
   const [internalOpen, setInternalOpen] = useState(false);
   const [items, setItems] = useState(initial);
   const [view, setView] = useState<View>("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const itemRefs = useRef(new Map<string, HTMLButtonElement>());
-  const allTabRef = useRef<HTMLButtonElement>(null);
-  const unreadTabRef = useRef<HTMLButtonElement>(null);
+  const switchRef = useRef<HTMLDivElement>(null);
   const isOpen = open ?? internalOpen;
   const unreadCount = useMemo(() => items.filter((item) => !item.read).length, [items]);
   const readCount = items.length - unreadCount;
   const visible = view === "unread" ? items.filter((item) => !item.read) : items;
   const summary = unreadCount ? `${unreadCount} update${unreadCount === 1 ? "" : "s"} waiting for you` : "You’re all caught up";
+
+  const focusView = (name: View) => switchRef.current?.querySelector<HTMLElement>(`[data-value="${name}"]`)?.focus();
 
   function setOpen(next: boolean) {
     if (open === undefined) setInternalOpen(next);
@@ -105,7 +106,7 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
     if (next && view === "unread") {
       const index = visible.findIndex((entry) => entry.id === item.id);
       const nextId = visible[index + 1]?.id ?? visible[index - 1]?.id;
-      requestAnimationFrame(() => nextId ? itemRefs.current.get(nextId)?.focus() : unreadTabRef.current?.focus());
+      requestAnimationFrame(() => nextId ? itemRefs.current.get(nextId)?.focus() : focusView("unread"));
     }
     setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, read: next } : entry));
     if (next && view === "unread") setExpandedId(null);
@@ -116,13 +117,13 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
     items.filter((item) => !item.read).forEach((item) => onReadChange?.(item, true));
     setItems((current) => current.map((item) => ({ ...item, read: true })));
     setExpandedId(null);
-    requestAnimationFrame(() => (view === "unread" ? unreadTabRef : allTabRef).current?.focus());
+    requestAnimationFrame(() => focusView(view));
   }
 
   function dismiss(item: NotificationItem) {
     const index = visible.findIndex((entry) => entry.id === item.id);
     const nextId = visible[index + 1]?.id ?? visible[index - 1]?.id;
-    requestAnimationFrame(() => nextId ? itemRefs.current.get(nextId)?.focus() : unreadTabRef.current?.focus());
+    requestAnimationFrame(() => nextId ? itemRefs.current.get(nextId)?.focus() : focusView("unread"));
     setItems((current) => current.filter((entry) => entry.id !== item.id));
     if (expandedId === item.id) setExpandedId(null);
     onDismiss?.(item);
@@ -131,7 +132,7 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
   function clearRead() {
     items.filter((item) => item.read).forEach((item) => onDismiss?.(item));
     setItems((current) => current.filter((item) => !item.read));
-    requestAnimationFrame(() => allTabRef.current?.focus());
+    requestAnimationFrame(() => focusView("all"));
   }
 
   const height: Transition = reduce ? instant : { height: motionTokens.spring.smooth, opacity: enter };
@@ -152,8 +153,8 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
         </div>
 
         <div className={styles.toolbar}>
-          <div className={styles.viewSwitch} role="group" aria-label="Show notifications">
-            {(["all", "unread"] as const).map((next) => <button key={next} ref={next === "unread" ? unreadTabRef : allTabRef} type="button" className={view === next ? styles.viewActive : undefined} aria-pressed={view === next} onClick={() => { setView(next); setExpandedId(null); }}>{view === next && <motion.span className={styles.viewHighlight} layoutId={`${layoutId}-view`} transition={reduce ? instant : motionTokens.spring.morph} />}<span>{next === "all" ? "All" : "Unread"}</span></button>)}
+          <div ref={switchRef}>
+            <SegmentedControl label="Show notifications" value={view} onValueChange={(next) => { setView(next as View); setExpandedId(null); }} options={[{ value: "all", label: "All" }, { value: "unread", label: "Unread" }]} />
           </div>
           <AnimatePresence initial={false}>{unreadCount > 0 && <Button variant="ghost" size="sm" key="mark-all" type="button" className={styles.markAll} onClick={markAllRead}><Icon icon={TickDouble02Icon} size={iconSize.md} /><span>Mark all read</span></Button>}</AnimatePresence>
         </div>
@@ -167,6 +168,7 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
               <article className={[styles.item, item.read ? styles.itemRead : "", expandedId === item.id ? styles.itemExpanded : ""].filter(Boolean).join(" ")}>
                 <div className={styles.itemMain}>
                   <NotificationVisual item={item} />
+                  {/* reuse-ok: a two-line row title and preview is one disclosure hit area; Button centres a single-line label */}
                   <button ref={(node) => { if (node) itemRefs.current.set(item.id, node); else itemRefs.current.delete(item.id); }} type="button" className={styles.itemToggle} aria-expanded={expandedId === item.id} aria-label={`${item.title}${item.read ? "" : ", unread"}. ${expandedId === item.id ? "Hide details" : "Show details"}`} onClick={() => setExpandedId((current) => current === item.id ? null : item.id)}>
                     <span className={styles.itemTitle}><strong>{item.title}</strong>
                       <AnimatePresence initial={false}>{!item.read && <motion.span key="dot" className={styles.unreadDot} aria-hidden="true"

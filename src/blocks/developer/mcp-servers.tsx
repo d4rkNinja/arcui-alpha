@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AlertCircle, Check, Eye, Key as KeyRound, Pencil, Plus, Search, Trash2, Undo2, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
@@ -9,6 +10,9 @@ import { Switch } from '../../components/inputs/switch/switch'
 import { Roll, Shimmer, type Brand } from '../ai/agent-approvals-marks'
 import { connectorArt, skeinEmpty, type ConnectorArt } from './mcp-servers-art'
 import { Button } from '../../components/actions/button/button'
+import { Input } from '../../components/inputs/input/input'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '../../components/inputs/input-group/input-group'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './mcp-servers.module.css'
 
@@ -340,16 +344,8 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
               ))}
             </ul>
             <div className={s.permRow}>
-              <span className={s.permLabel} id={`${uid}-${server.id}-perm`}>When the helper calls a tool</span>
-              <div className={s.perm} role="radiogroup" aria-labelledby={`${uid}-${server.id}-perm`}>
-                {(['ask', 'allow-reads'] as McpPermission[]).map((p) => (
-                  <button key={p} type="button" role="radio" aria-checked={perm === p} tabIndex={perm === p ? 0 : -1} className={s.permOption}
-                    onClick={() => setPerm(p)}
-                    onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const next: McpPermission = p === 'ask' ? 'allow-reads' : 'ask'; setPerm(next); e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button')[next === 'ask' ? 0 : 1]?.focus() } }}>
-                    {p === 'ask' ? 'Ask me first' : 'Allow reads, ask for writes'}
-                  </button>
-                ))}
-              </div>
+              <span className={s.permLabel}>When the helper calls a tool</span>
+              <SegmentedControl label="When the helper calls a tool" value={perm} onValueChange={(v) => setPerm(v as McpPermission)} options={[{ value: 'ask', label: 'Ask me first' }, { value: 'allow-reads', label: 'Allow reads, ask for writes' }]} />
             </div>
           </>
         ) : (
@@ -371,17 +367,17 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
       </div>
       {p.step === 'directory' && (
         <div className={s.stepBody}>
-          <label className={s.searchField}>
-            <Search aria-hidden="true" />
-            <span className={s.srOnly}>Search connectors</span>
-            <input ref={search} type="search" placeholder="Search connectors" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); root.current?.querySelector<HTMLButtonElement>('[data-entry]:not(:disabled)')?.focus() } }} />
-          </label>
+          <InputGroup>
+            <InputGroupAddon><Search size={iconSize.md} aria-hidden="true" /></InputGroupAddon>
+            <InputGroupInput ref={search} autoFocus type="search" aria-label="Search connectors" placeholder="Search connectors" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); root.current?.querySelector<HTMLButtonElement>('[data-entry]:not(:disabled)')?.focus() } }} />
+          </InputGroup>
           <ul className={s.entries} onKeyDown={entryKey}>
             <GlideHighlight hover="[data-glide-row]" className={s.glide} />
             {entries.map((d) => {
               const added = servers.some((x) => x.id === d.id || x.name === d.name)
               return (
                 <li key={d.id}>
+                  {/* reuse-ok: the whole directory row (mark, name, description, tag) is one hit area */}
                   <button type="button" data-entry data-glide-row="" className={s.entry} disabled={added} onClick={() => pick(d)}>
                     <Mark art={d.art} />
                     <span className={s.entryText}><span className={s.entryName}>{d.name}</span><span className={s.entryDesc}>{d.description}</span></span>
@@ -393,10 +389,11 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
             {!entries.length && <li className={s.entryDesc}>No connector matches that search.</li>}
           </ul>
           <form className={s.urlForm} onSubmit={(e) => { e.preventDefault(); connectUrl() }}>
-            <label className={s.urlLabel} htmlFor={`${uid}-url`}>Or paste a connector address</label>
             <div className={s.urlRow}>
-              <input id={`${uid}-url`} className={s.urlInput} placeholder="https://hub.example.com/mcp" value={url} onChange={(e) => setUrl(e.target.value)} aria-invalid={url.length > 0 && !validUrl} />
-              <Button variant="primary" size="sm" type="submit" className={s.primary} disabled={!validUrl}>Connect</Button>
+              <div className={s.urlField}>
+                <Input id={`${uid}-url`} className={s.urlInput} label="Or paste a connector address" placeholder="https://hub.example.com/mcp" value={url} onChange={(e) => setUrl(e.target.value)} aria-invalid={url.length > 0 && !validUrl} />
+              </div>
+              <Button variant="primary" type="submit" className={s.primary} disabled={!validUrl}>Connect</Button>
             </div>
           </form>
         </div>
@@ -454,6 +451,7 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
               const cost = costOf(server)
               return (
                 <motion.li key={server.id} className={s.item} data-picked={picked} data-fresh={fresh === server.id} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse} onPointerEnter={() => setHover(server.id)} onPointerLeave={() => setHover(null)}>
+                  {/* reuse-ok: the whole connector row (swatch, mark, name, status, cost) is one hit area */}
                   <button type="button" data-toggle={server.id} data-glide-row="" className={s.row} aria-current={picked ? 'true' : undefined} aria-controls={`${uid}-pane`} onClick={() => choose(server.id)} onKeyDown={(e) => rowKey(e, server.id)} onFocus={() => setHover(server.id)} onBlur={() => setHover(null)}>
                     <span className={s.swatch} style={{ '--n': i } as CSSProperties} aria-hidden="true" />
                     <Mark art={server.art} />

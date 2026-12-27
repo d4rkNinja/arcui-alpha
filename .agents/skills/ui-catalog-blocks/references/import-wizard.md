@@ -38,22 +38,21 @@ import { ImportWizard } from './components/ui-system/blocks/onboarding/import-wi
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `progress`, `segmented-control`, `select`.
+Built from: `button`, `file-dropzone`, `progress`, `segmented-control`, `select`, `stepper`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
+`--accent`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-10`, `--space-12`, `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--radius-control`, `--space-10`, `--space-16`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
 - Presets: `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
-- State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
 ## Accessibility

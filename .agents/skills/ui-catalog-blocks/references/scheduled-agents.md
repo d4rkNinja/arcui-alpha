@@ -39,15 +39,15 @@ import { ScheduledAgents } from './components/ui-system/blocks/ai/scheduled-agen
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `agent-approvals`, `button`, `select`, `switch`.
+Built from: `agent-approvals`, `button`, `chip-group`, `input`, `segmented-control`, `select`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--series-`, `--series-1`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-subtle`, `--border-strong`, `--danger`, `--field-gap`, `--foreground`, `--series-`, `--series-1`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

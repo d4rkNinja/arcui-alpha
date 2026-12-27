@@ -11,7 +11,7 @@
 .model { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--foreground); }
 .model img { flex: none; }
 .model span { min-width: 0; overflow-wrap: anywhere; }
-.badge { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--space-6); padding: 0 var(--space-3); border: var(--border-width) solid color-mix(in oklab, var(--link-accent) 16%, var(--border)); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.badge { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; min-height: var(--space-6); padding: 0 var(--space-3); border: var(--border-width) solid color-mix(in oklab, var(--link-accent) 16%, var(--border)); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .badge[data-status="waiting"] { border-color: color-mix(in oklab, var(--warning) 30%, var(--border)); background: color-mix(in oklab, var(--warning) 9%, var(--surface)); }
 .badge[data-status="done"] { border-color: color-mix(in oklab, var(--success) 28%, var(--border)); background: color-mix(in oklab, var(--success) 8%, var(--surface)); }
 .badge[data-status="stopped"], .badge[data-status="idle"] { border-color: var(--border); background: var(--surface-muted); }
@@ -52,11 +52,7 @@
 .changeSummary { flex: 1 1 calc(var(--unit) * 48); min-width: 0; margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .decide { flex: none; }
 .btnRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
-.noteRow { display: grid; gap: var(--space-2); padding: var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); }
-.noteLabel { font-size: var(--text-sm); font-weight: var(--weight-medium); }
-.noteInput { box-sizing: border-box; width: 100%; min-height: var(--space-16); padding: var(--space-2) var(--space-3); resize: vertical; border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
-.noteInput:focus { border-color: var(--accent); }
-.noteHint { color: var(--text-muted); font-size: var(--text-xs); }
+.noteRow { padding: var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); }
 .changeBody { display: grid; grid-template-columns: calc(var(--unit) * 44) minmax(0, 1fr); min-width: 0; }
 .fileIndex { display: flex; flex-direction: column; min-width: 0; border-inline-end: var(--border-width) solid var(--border-subtle); }
 .tab { display: grid; gap: 0; min-width: 0; padding: var(--space-2) var(--space-3); border: 0; border-inline-start: var(--space-1) solid transparent; border-bottom: var(--border-width) solid var(--border-subtle); border-radius: 0; background: none; color: var(--text-secondary); font: var(--weight-medium) var(--text-xs) / var(--leading-tight) var(--font-body); text-align: start; cursor: pointer; }
@@ -99,14 +95,14 @@
 .checks svg { color: var(--success); }
 .prBtn { display: inline-grid; }
 .prBtn > span { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
-.start { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-6) var(--space-4); }
+.start { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-8) var(--space-4); }
 .startText { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @container (max-width: 639px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
-  .margin { flex-direction: row; flex-wrap: wrap; gap: var(--space-3) var(--space-5); border-inline-end: 0; border-bottom: var(--border-width) solid var(--border-subtle); }
+  .margin { flex-direction: row; flex-wrap: wrap; gap: var(--space-3) var(--space-4); border-inline-end: 0; border-bottom: var(--border-width) solid var(--border-subtle); }
   .result { grid-template-columns: minmax(0, 1fr); }
   .resultSide { border-inline-start: 0; border-top: var(--border-width) solid var(--border-subtle); }
 }

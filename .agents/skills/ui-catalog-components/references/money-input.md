@@ -74,7 +74,7 @@ Used by: `wallet-overview`.
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--radius-panel`, `--space-3`, `--space-3-5`, `--space-5`.
+Follows the density mode through `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 

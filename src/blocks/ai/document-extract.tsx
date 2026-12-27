@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertTriangle, ArrowRight, Check, Crosshair, FileText, Maximize2, Pencil, ScanLine, Square, ZoomIn, ZoomOut } from 'lucide-react'
-import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -10,7 +10,8 @@ import { InlineCounter } from '../../components/kit/kit'
 import { ModelMark } from './model-picker'
 import { crestPaths } from './document-extract-art'
 import { Button } from '../../components/actions/button/button'
-import { ElasticIndicator } from '../../design-system/motion/indicator'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/disclosure/tabs/tabs'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import s from './document-extract.module.css'
 
 export type FieldType = 'string' | 'date' | 'money' | 'currency' | 'iban'
@@ -269,15 +270,6 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
     requestAnimationFrame(() => root.current?.querySelector<HTMLInputElement>(`[id="${uid}-${f.key}"]`)?.focus())
   }
 
-  const moveTab = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const at = tabs.findIndex((t) => t.id === tab)
-    const to = e.key === 'ArrowRight' ? (at + 1) % tabs.length : e.key === 'ArrowLeft' ? (at + tabs.length - 1) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1
-    if (to < 0) return
-    e.preventDefault()
-    setTab(tabs[to].id)
-    e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[to]?.focus()
-  }
-
   const fieldRow = (f: ExtractField, i: number) => {
     const v = values[f.key]
     const parsed = v ? parseValue(f.type, v.text) : null
@@ -292,6 +284,7 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
         </div>
         <div className={s.valueCell}>
           {v ? (
+            // reuse-ok: the visible label sits in its own grid column with the source note; Input draws a label above the field
             <motion.input
               id={`${uid}-${f.key}`}
               className={s.input}
@@ -396,20 +389,15 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
           </li>
         </ol>
 
-        <div className={s.main}>
-          <div className={s.tabs} role="tablist" aria-label="Desk views">
-            <ElasticIndicator selector='[aria-selected="true"]' className={s.tabBg} />
-            {tabs.map((t) => (
-              <button key={t.id} type="button" role="tab" id={`${uid}-tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`${uid}-panel`} tabIndex={tab === t.id ? 0 : -1} className={s.tab} onClick={() => setTab(t.id)} onKeyDown={moveTab}>
-                <span className={s.tabText}>{t.label}</span>
-              </button>
-            ))}
+        <Tabs className={s.main} value={tab} onValueChange={(value) => setTab(value as Tab)}>
+          <div className={s.tabs}>
+            <TabsList variant="line" aria-label="Desk views">
+              {tabs.map((t) => <TabsTrigger key={t.id} value={t.id}>{t.label}</TabsTrigger>)}
+            </TabsList>
           </div>
 
-          <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${tab}`} className={s.panel}>
-            <AnimatePresence mode="wait" initial={false}>
-              {tab === 'values' && (
-                <motion.div key="values" className={s.values} tabIndex={0} role="group" aria-label="Extracted values" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>
+          <TabsContent value="values" className={s.panel}>
+                <div className={s.values} tabIndex={0} role="group" aria-label="Extracted values">
                   <AnimatePresence initial={false}>
                     {needs.length > 0 && (
                       <motion.section key="review" className={s.review} aria-label="Check first" initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduce ? transitions.instant : transitions.collapse}>
@@ -431,6 +419,7 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
                       <h4 className={s.groupTitle}>{g}</h4>
                       {gi === schema.table.group ? (
                         <div className={s.tableWrap}>
+                          {/* reuse-ok: a grid of chromeless in-cell editors; the library tables do not edit cells in place like this */}
                           <table className={s.table} aria-label={schema.table.label}>
                             <thead><tr>{schema.table.columns.map((c, i) => <th key={c} scope="col" data-end={i > 0 || undefined}>{c}</th>)}<th scope="col"><span className={s.srOnly}>Find on the slip</span></th></tr></thead>
                             <tbody>
@@ -442,6 +431,7 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
                                     <motion.tr key={ri} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>
                                       {r.cells.map((c, ci) => (
                                         <td key={ci} data-end={ci > 0 || undefined}>
+                                          {/* reuse-ok: a chromeless in-cell editor named by its column and row */}
                                           <input className={s.cell} aria-label={`${schema.table.columns[ci]}, lot ${ri + 1}`} value={c} onChange={(e) => setRows((all) => all.map((x, k) => (k === ri ? { ...x, cells: x.cells.map((y, m) => (m === ci ? e.target.value : y)) } : x)))} />
                                         </td>
                                       ))}
@@ -458,18 +448,18 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
                       )}
                     </section>
                   ))}
-                </motion.div>
-              )}
+                </div>
+          </TabsContent>
 
-              {tab === 'slip' && (
-                <motion.div key="slip" className={s.viewer} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>
+          <TabsContent value="slip" className={s.panel}>
+                <div className={s.viewer}>
                   <div className={s.toolbar}>
                     <span className={s.hintLine}>{lit ? `Showing: ${sourceName[litSource ?? ''] ?? 'the source'}` : 'Use Find on a value to light its source here.'}</span>
                     <div className={s.zoomTools} role="group" aria-label="Page zoom">
-                      <Button type="button" variant="ghost" size="sm" iconOnly className={s.tool} aria-label="Shrink page" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.25).toFixed(2)))}><ZoomOut size={iconSize.md} aria-hidden /></Button>
+                      <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Shrink page" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.25).toFixed(2)))}><ZoomOut size={iconSize.md} aria-hidden /></Button>
                       <span className={s.zoom} role="status">{Math.round(zoom * 100)}%</span>
-                      <Button type="button" variant="ghost" size="sm" iconOnly className={s.tool} aria-label="Enlarge page" onClick={() => setZoom((z) => Math.min(3, +(z + 0.25).toFixed(2)))}><ZoomIn size={iconSize.md} aria-hidden /></Button>
-                      <Button type="button" variant="ghost" size="sm" iconOnly className={s.tool} aria-label="Fit page to width" aria-pressed={zoom === 1} onClick={() => setZoom(1)}><Maximize2 size={iconSize.md} aria-hidden /></Button>
+                      <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Enlarge page" onClick={() => setZoom((z) => Math.min(3, +(z + 0.25).toFixed(2)))}><ZoomIn size={iconSize.md} aria-hidden /></Button>
+                      <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Fit page to width" aria-pressed={zoom === 1} onClick={() => setZoom(1)}><Maximize2 size={iconSize.md} aria-hidden /></Button>
                     </div>
                   </div>
                   <div
@@ -501,6 +491,7 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
                           <div className={s.leader}><dt>Payout terms</dt><span className={s.fill} aria-hidden /><dd {...spanProps('terms')} className={s.span}>21 days</dd></div>
                           <div className={s.leader}><dt>Weighbridge</dt><span className={s.fill} aria-hidden /><dd>Bay 1, tare 3,980 kg</dd></div>
                         </dl>
+                        {/* reuse-ok: a static table drawn as part of the scanned paper slip */}
                         <table className={s.sheetTable} {...spanProps('lines')}>
                           <thead><tr><th>Lot</th><th>Crates</th><th>Rate</th><th>Amount</th></tr></thead>
                           <tbody>
@@ -521,22 +512,16 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
                       </motion.div>
                     </div>
                   </div>
-                </motion.div>
-              )}
+                </div>
+          </TabsContent>
 
-              {tab === 'output' && (
-                <motion.div key="output" className={s.out} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>
-                  <div role="group" aria-label="Output views" className={s.segments}>
-                    {(['json', 'schema'] as const).map((k) => (
-                      <button key={k} type="button" className={s.segment} aria-pressed={outTab === k} onClick={() => setOutTab(k)}>{outName[k]}</button>
-                    ))}
-                  </div>
-                  <pre className={s.json} tabIndex={0} aria-label={outTab === 'json' ? 'Typed JSON output' : 'JSON schema'}><code>{outTab === 'json' ? jsonText : schemaText}</code></pre>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
+          <TabsContent value="output" className={s.panel}>
+            <div className={s.out}>
+              <SegmentedControl label="Output views" className={s.segments} value={outTab} onValueChange={(value) => setOutTab(value as 'json' | 'schema')} options={(['json', 'schema'] as const).map((k) => ({ value: k, label: outName[k] }))} />
+              <pre className={s.json} tabIndex={0} aria-label={outTab === 'json' ? 'Typed JSON output' : 'JSON schema'}><code>{outTab === 'json' ? jsonText : schemaText}</code></pre>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
       <p className={s.sr} role="status" aria-live="polite">{live}</p>
     </div>

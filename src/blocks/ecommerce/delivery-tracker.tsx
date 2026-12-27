@@ -86,6 +86,7 @@ function VetContact({ open, onOpen, onClose }: { open: boolean; onOpen: () => vo
   return (
     <div className={styles.contactWrap}>
       {open ? (
+        // reuse-ok: the trigger morphs into this panel; not a selection marker
         <motion.div layoutId={`${id}-contact`} layout transition={layout} className={styles.panel} style={{ borderRadius: 'var(--frame-radius)' }} role="group" aria-label="Message the vet">
           <div className={styles.panelHead}>
             <Avatar name="Tamsin Orlov" src={v2Avatar('Tamsin Orlov')} size="md" />
@@ -105,7 +106,7 @@ function VetContact({ open, onOpen, onClose }: { open: boolean; onOpen: () => vo
               {typing && <><span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>Dr. Orlov is typing</>}
             </p>
             <div className={styles.replies} role="group" aria-label="Quick replies">
-              {quickReplies.map((q) => <button key={q} type="button" className={styles.chip} onClick={() => reply(q)}>{q}</button>)}
+              {quickReplies.map((q) => <Button key={q} type="button" size="sm" variant="secondary" onClick={() => reply(q)}>{q}</Button>)}
             </div>
             <div className={styles.callRow}>
               {call === 'idle'
@@ -116,6 +117,7 @@ function VetContact({ open, onOpen, onClose }: { open: boolean; onOpen: () => vo
           </div>
         </motion.div>
       ) : (
+        // reuse-ok: the trigger itself morphs into the message panel, and Button takes no layoutId
         <motion.button layoutId={`${id}-contact`} layout transition={layout} type="button" className={styles.contact} style={{ borderRadius: 'var(--radius-pill)' }} onClick={onOpen}>
           <Avatar name="Tamsin Orlov" src={v2Avatar('Tamsin Orlov')} size="sm" />
           <span>Message Dr. Orlov</span>

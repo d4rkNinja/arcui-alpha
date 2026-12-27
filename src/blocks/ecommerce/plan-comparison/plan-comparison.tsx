@@ -11,6 +11,7 @@ import SegmentedControl from "../../../components/inputs/segmented-control/segme
 import { Switch } from "../../../components/inputs/switch/switch";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./plan-comparison.module.css";
+import { ElasticIndicator } from "../../../design-system/motion/indicator";
 
 type Plan = "team" | "studio";
 type Billing = "monthly" | "yearly";
@@ -92,13 +93,13 @@ export function PlanComparison() {
 
       <div className={styles.matrix} role="table" aria-label="Team and Studio plan comparison">
         <div className={styles.planHeader} role="row">
+          <ElasticIndicator selector={'[data-selected="true"]'} instant={!!reduce} className={styles.selectedRail} />
           <div className={styles.featureHeader} role="columnheader">Features</div>
           {(["team", "studio"] as const).map((plan) => (
-            <div key={plan} className={`${styles.planCell} ${selected === plan ? styles.planSelected : ""}`} role="columnheader" aria-label={`${plan === "team" ? "Team" : "Studio"} plan`}>
+            <div key={plan} className={`${styles.planCell} ${selected === plan ? styles.planSelected : ""}`} role="columnheader" aria-label={`${plan === "team" ? "Team" : "Studio"} plan`} data-selected={selected === plan}>
               <div className={styles.planTop}><h3>{plan === "team" ? "Team" : "Studio"}</h3></div>
               <div className={styles.price}><span className={styles.priceValue} aria-live="polite" aria-atomic="true">$<AnimatedNumber value={pricing[plan][billing]} /></span><span className={styles.pricePeriod}>per seat / mo</span></div>
               <Button type="button" size="sm" variant={(selected ?? "studio") === plan ? "primary" : "secondary"} className={styles.selectButton} aria-pressed={selected === plan} onClick={() => setSelected(current => current === plan ? null : plan)}>{selected === plan ? "Selected" : `Select ${plan === "team" ? "Team" : "Studio"}`}</Button>
-              {selected === plan && <motion.span className={styles.selectedRail} layoutId={`${id}-selected-rail`} transition={reduce ? { duration: 0 } : motionTokens.spring.snappy} aria-hidden="true" />}
             </div>
           ))}
         </div>

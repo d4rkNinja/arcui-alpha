@@ -163,25 +163,6 @@
   display: inline-block;
 }
 
-.track {
-  height: var(--space-2);
-  overflow: hidden;
-  background: var(--surface-muted);
-  border: var(--border-width) solid var(--border-subtle);
-}
-
-.fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: left center;
-  background: var(--accent);
-}
-
-.track[data-ready] .fill {
-  background: var(--success);
-}
-
 .crew {
   display: grid;
   gap: var(--space-2);

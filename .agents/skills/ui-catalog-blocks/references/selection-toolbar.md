@@ -36,15 +36,15 @@ import { SelectionToolbar } from './components/ui-system/blocks/navigation/selec
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `checkbox`.
+Built from: `button`, `checkbox`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--accent-subtle`, `--danger`, `--foreground`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent-strong`, `--accent-subtle`, `--foreground`, `--surface`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

@@ -251,6 +251,7 @@ export function MrrWaterfall({ defaultPeriod = 'q3', defaultUnit = 'usd', defaul
               const panel = `${uid}-${key}`
               return (
                 <div key={key} className={s.row} data-open={open || undefined}>
+                  {/* reuse-ok: the whole waterfall row, label, bar and figure, is one hit area. */}
                   <button
                     ref={(n) => { rowRefs.current[i] = n }}
                     type="button"

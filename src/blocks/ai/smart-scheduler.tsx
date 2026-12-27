@@ -11,6 +11,7 @@ import { cx } from '../../utilities/cx'
 import { quietSky, slabMark } from './smart-scheduler-art'
 import { Button } from '../../components/actions/button/button'
 import { ElasticIndicator } from '../../design-system/motion/indicator'
+import { Input } from '../../components/inputs/input/input'
 import styles from './smart-scheduler.module.css'
 
 const notNames = new Set(['Find', 'Fit', 'Book', 'Schedule', 'Set', 'Plan', 'Arrange', 'Next', 'This', 'Week', 'Morning', 'Mornings', 'Afternoon', 'Afternoons', 'Any', 'Time', 'And', 'Min'])
@@ -393,11 +394,8 @@ export function SmartScheduler({
         <div className={styles.layout}>
           <div className={styles.rail}>
             <form className={styles.form} role="search" onSubmit={(e) => { e.preventDefault(); void run() }}>
-              <label className={styles.fieldLabel} htmlFor={askId}>Describe the huddle</label>
-              <div className={styles.field}>
-                <input id={askId} className={styles.input} placeholder={placeholder} value={query} onChange={(e) => setQuery(e.target.value)} />
-              </div>
-              <Button variant="primary" size="sm" type="submit" className={styles.find} aria-label="Suggest times" disabled={busyIn}>
+              <Input id={askId} label="Describe the huddle" placeholder={placeholder} value={query} onChange={(e) => setQuery(e.target.value)} />
+              <Button variant={picked ? 'secondary' : 'primary'} size="sm" type="submit" className={styles.find} aria-label="Suggest times" disabled={busyIn}>
                 {busyIn ? <Loader2 size={iconSize.md} className={styles.spin} aria-hidden="true" /> : <ArrowRight size={iconSize.md} aria-hidden="true" />}
                 <span className={styles.findText}>Suggest times</span>
               </Button>
@@ -442,6 +440,7 @@ export function SmartScheduler({
                     const on = s.id === shown.id
                     return (
                       <li key={s.id} className={styles.item}>
+                        {/* reuse-ok: the whole time slot (day, time, reason, strip) is one hit area that opens the draft */}
                         <button
                           type="button"
                           ref={(el) => { rows.current[i] = el }}
@@ -479,10 +478,7 @@ export function SmartScheduler({
                             <motion.div key="draft" className={styles.disclosure} {...collapse} transition={reduced ? transitions.instant : transitions.collapse} onKeyDown={(e) => e.key === 'Escape' && back()}>
                               <div className={styles.draft}>
                                 <h4 className={styles.draftHead}>Invite draft</h4>
-                                <label className={styles.titleField}>
-                                  <span className={styles.fieldLabel}>Title</span>
-                                  <input className={styles.titleInput} value={title} onChange={(e) => setTitle(e.target.value)} />
-                                </label>
+                                <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
                                 <p className={styles.dTime}><CalendarDays size={iconSize.sm} aria-hidden="true" /> {picked.day.label}, {formatRange(picked.start, picked.end)} {timeZone}</p>
                                 <div className={styles.dLink}>
                                   <Video size={iconSize.sm} aria-hidden="true" />

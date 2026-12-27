@@ -60,7 +60,7 @@ export function ApiKeyRow({ apiKey }: { apiKey: string }) {
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
 Built from: `button`.
-Used by: `api-keys`, `code-block`, `code-editor`, `contact-section`, `docs-sidebar`, `domain-verify`, `file-explorer`, `team-grid`, `two-factor-setup`, `webhook-tester`.
+Used by: `api-keys`, `code-block`, `code-editor`, `contact-section`, `docs-sidebar`, `domain-verify`, `env-variables`, `file-explorer`, `team-grid`, `two-factor-setup`, `webhook-console`, `webhook-tester`.
 
 ## Tokens
 

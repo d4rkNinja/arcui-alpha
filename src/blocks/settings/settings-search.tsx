@@ -1,12 +1,19 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { Bell, Building2, CalendarDays, Check, ChevronDown, Clock, CreditCard, Globe, KeyRound, LayoutGrid, Link2, Mail, Palette, Search, Shield, SlidersHorizontal, Type, Users, Zap, type LucideIcon } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { fade, transitions } from '../../design-system/motion/presets'
+import { Bell, Building2, CalendarDays, Check, Clock, CreditCard, Globe, KeyRound, LayoutGrid, Link2, Mail, Palette, Search, Shield, SlidersHorizontal, Type, Users, Zap, type LucideIcon } from 'lucide-react'
+import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { fade } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import { Button } from '../../components/actions/button/button'
+import { Kbd } from '../../components/data-display/kbd/kbd'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '../../components/inputs/input-group/input-group'
+import { RadioCards } from '../../components/inputs/radio-cards/radio-cards'
+import { Select } from '../../components/inputs/select/select'
+import { Slider } from '../../components/inputs/slider/slider'
+import { Dialog, DialogContent } from '../../components/overlays/dialog/dialog'
 import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { Switch } from '../../components/inputs/switch/switch'
@@ -49,6 +56,7 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
   const later = useTimeout()
   const pane = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const picked = useRef(false)
   const [baseline, setBaseline] = useState(defaultValues)
   const [values, setValues] = useState(defaultValues)
   const [open, setOpen] = useState(false)
@@ -86,26 +94,22 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
       const row = document.getElementById(`${uid}-row-${id}`)
       if (!row) return
       row.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
-      row.querySelector<HTMLElement>('[data-control]')?.focus({ preventScroll: true })
+      row.querySelector<HTMLElement>('button[aria-checked], [role="slider"], [role="radio"][tabindex="0"], [role="combobox"], [aria-pressed="true"], input')?.focus({ preventScroll: true })
       setFlash(id)
       later(() => setFlash(''), 1800)
     })
   }
-  const pick = (id: string) => {
-    setOpen(false)
+  const openSearch = () => {
+    picked.current = false
     setQuery('')
+    setActive(0)
+    setOpen(true)
+  }
+  const pick = (id: string) => {
+    picked.current = true
+    setOpen(false)
     requestAnimationFrame(() => jump(id))
   }
-  const close = () => {
-    setOpen(false)
-    setQuery('')
-    requestAnimationFrame(() => trigger.current?.focus())
-  }
-
-  useEffect(() => {
-    if (!open) return
-    setActive(0)
-  }, [open, query])
 
   const goSection = (id: string) => {
     setSection(id)
@@ -145,15 +149,13 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
     if (open) return
     if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
       e.preventDefault()
-      setOpen(true)
+      openSearch()
     }
   }
   const onPaletteKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive((current + 1) % Math.max(1, results.length)) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((current - 1 + results.length) % Math.max(1, results.length)) }
     else if (e.key === 'Enter') { e.preventDefault(); if (results[current]) pick(results[current].id) }
-    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() }
-    else if (e.key === 'Tab') e.preventDefault()
   }
 
   const showDock = changed.length > 0 || save === 'saved' || save === 'saving'
@@ -175,7 +177,7 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
                     {save === 'error' && <span className={s.dockError}>Not saved</span>}
                   </span>
                   <span className={s.dockActions}>
-                    <button type="button" className={s.discard} onClick={discard} disabled={save === 'saving'}>Discard</button>
+                    <Button type="button" variant="ghost" size="sm" onClick={discard} disabled={save === 'saving'}>Discard</Button>
                     <Button size="sm" loading={save === 'saving'} onClick={doSave}>{save === 'error' ? 'Retry' : 'Save'}</Button>
                   </span>
                 </>
@@ -183,23 +185,21 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
             </motion.div>
           )}
         </AnimatePresence>
-        {!open && (
-          <motion.div layoutId={`${uid}-search`} className={s.searchWrap} transition={reduced ? transitions.instant : transitions.layout}>
-            <button ref={trigger} type="button" className={s.search} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-              <Search size={iconSize.sm} aria-hidden="true" /><span className={s.searchText}>Search settings</span><kbd className={s.kbd}>⌘K</kbd>
-            </button>
-          </motion.div>
-        )}
+        <Button ref={trigger} type="button" variant="secondary" size="sm" aria-haspopup="dialog" onClick={openSearch}>
+          <Search size={iconSize.sm} aria-hidden="true" />Search settings<span className={s.keys} aria-hidden="true"><Kbd keys="mod+k" size="sm" /></span>
+        </Button>
       </header>
 
       <div className={s.body}>
         <nav className={s.rail} aria-label="Settings sections">
+          {/* The glide primitive travels down the rail as well as across it on narrow screens. */}
+          <GlideHighlight selector='[aria-current="true"]' className={s.railMark} />
           {sections.map((sec) => {
             const Icon = icons[sec.icon]
             const count = settings.filter((d) => d.section === sec.id && changed.includes(d.id)).length
             return (
+              // reuse-ok: a full-width nav row (icon, left-aligned name, edited dot); Button centres a single-line label
               <button key={sec.id} type="button" className={s.railItem} aria-current={section === sec.id ? 'true' : undefined} onClick={() => goSection(sec.id)}>
-                {section === sec.id && <motion.span layoutId={`${uid}-rail`} className={s.railMark} transition={reduced ? transitions.instant : transitions.layout} />}
                 <Icon size={iconSize.sm} aria-hidden="true" />
                 <span className={s.railText}>{sec.label}</span>
                 {count > 0 && <><i className={s.dot} aria-hidden="true" /><span className={s.srOnly}>{count} edited</span></>}
@@ -220,16 +220,26 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
                   const err = errorOf(d)
                   const edited = values[d.id] !== baseline[d.id]
                   const wide = d.kind === 'slider' || d.kind === 'radio'
+                  const mark = edited && <><i className={s.dot} aria-hidden="true" /><span className={s.srOnly}>Edited</span></>
+                  const control = <Control def={d} value={values[d.id]} onChange={(v) => set(d.id, v)} ids={{ label: `${uid}-l-${d.id}`, desc: `${uid}-d-${d.id}${err ? ` ${uid}-e-${d.id}` : ''}` }} invalid={Boolean(err)} />
                   return (
                     <div key={d.id} id={`${uid}-row-${d.id}`} className={s.row} data-wide={wide ? '' : undefined} data-flash={flash === d.id ? '' : undefined}>
-                      <div className={s.rowText}>
-                        <span id={`${uid}-l-${d.id}`} className={s.rowLabel}>{d.label}{edited && <><i className={s.dot} aria-hidden="true" /><span className={s.srOnly}>Edited</span></>}</span>
-                        <span id={`${uid}-d-${d.id}`} className={s.rowHint}>{d.description}</span>
-                        {err && <span id={`${uid}-e-${d.id}`} role="alert" className={s.rowError}>{err}</span>}
-                      </div>
-                      <div className={s.control}>
-                        <Control def={d} value={values[d.id]} onChange={(v) => set(d.id, v)} name={`${uid}-n-${d.id}`} ids={{ label: `${uid}-l-${d.id}`, desc: `${uid}-d-${d.id}${err ? ` ${uid}-e-${d.id}` : ''}` }} invalid={Boolean(err)} />
-                      </div>
+                      {d.kind === 'slider' ? (
+                        // The slider draws its own label and value, so the hint follows it like a field description.
+                        <div className={s.sliderRow}>
+                          {control}
+                          <span className={s.rowHint}>{d.description}{mark}</span>
+                        </div>
+                      ) : (
+                        <>
+                          <div className={s.rowText}>
+                            <span id={`${uid}-l-${d.id}`} className={s.rowLabel}>{d.label}{mark}</span>
+                            <span id={`${uid}-d-${d.id}`} className={s.rowHint}>{d.description}</span>
+                            {err && <span id={`${uid}-e-${d.id}`} role="alert" className={s.rowError}>{err}</span>}
+                          </div>
+                          <div className={s.control}>{control}</div>
+                        </>
+                      )}
                     </div>
                   )
                 })}
@@ -239,28 +249,28 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
         </div>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div className={s.overlay} {...fade}>
-            <motion.div layoutId={`${uid}-search`} className={s.palette} role="dialog" aria-modal="true" aria-label="Search settings" onKeyDown={onPaletteKey} transition={reduced ? transitions.instant : transitions.layout}>
-              <div className={s.paletteInput}>
-                <Search size={iconSize.md} aria-hidden="true" />
-                <input
-                  autoFocus
-                  role="combobox"
-                  aria-label="Search settings"
-                  aria-expanded="true"
-                  aria-controls={`${uid}-results`}
-                  aria-activedescendant={results[current] ? `${uid}-opt-${results[current].id}` : undefined}
-                  aria-autocomplete="list"
-                  placeholder="Search settings"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-                <kbd className={s.kbd}>Esc</kbd>
-              </div>
+      <Dialog open={open} onOpenChange={(next) => (next ? openSearch() : setOpen(false))}>
+        <DialogContent data-house="" title="Search settings" aria-describedby={undefined} onCloseAutoFocus={(e) => { e.preventDefault(); if (!picked.current) trigger.current?.focus() }}>
+          <div className={s.palette} onKeyDown={onPaletteKey}>
+            <InputGroup>
+              <InputGroupAddon><Search size={iconSize.md} aria-hidden="true" /></InputGroupAddon>
+              <InputGroupInput
+                autoFocus
+                role="combobox"
+                aria-label="Search settings"
+                aria-expanded="true"
+                aria-controls={`${uid}-results`}
+                aria-activedescendant={results[current] ? `${uid}-opt-${results[current].id}` : undefined}
+                aria-autocomplete="list"
+                placeholder="Search settings"
+                value={query}
+                onChange={(e) => { setQuery(e.target.value); setActive(0) }}
+              />
+            </InputGroup>
+            {!q && results.length > 0 && <span className={s.resultsHead} aria-hidden="true">Suggested</span>}
+            <div className={s.resultsFrame}>
+              <GlideHighlight selector="[data-active]" className={s.resultMark} />
               <ul id={`${uid}-results`} role="listbox" aria-label={q ? 'Results' : 'Suggested settings'} className={s.results}>
-                {!q && results.length > 0 && <li role="presentation" className={s.resultsHead}>Suggested</li>}
                 {results.map((d, i) => {
                   const Icon = icons[d.icon]
                   return (
@@ -271,20 +281,18 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
                 })}
                 {q && results.length === 0 && <li role="presentation" className={s.noResults}>No setting matches “{query}”.</li>}
               </ul>
-            </motion.div>
-            <div className={s.scrim} onClick={close} aria-hidden="true" />
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
       <p className={s.srOnly} role="status" aria-live="polite">{message}</p>
     </div>
   )
 }
 
-function Control({ def, value, onChange, ids, name, invalid }: { def: SettingDefinition; value: SettingValue; onChange: (v: SettingValue) => void; ids: { label: string; desc: string }; name: string; invalid: boolean }) {
-  const Icon = icons[def.icon]
+function Control({ def, value, onChange, ids, invalid }: { def: SettingDefinition; value: SettingValue; onChange: (v: SettingValue) => void; ids: { label: string; desc: string }; invalid: boolean }) {
   if (def.kind === 'switch') {
-    return <Switch data-control="" checked={value === true} onCheckedChange={onChange} aria-labelledby={ids.label} aria-describedby={ids.desc} />
+    return <Switch checked={value === true} onCheckedChange={onChange} aria-labelledby={ids.label} aria-describedby={ids.desc} />
   }
   if (def.kind === 'segmented') {
     return <SegmentedControl label={def.label} value={String(value)} onValueChange={onChange} options={def.options ?? []} />
@@ -292,64 +300,20 @@ function Control({ def, value, onChange, ids, name, invalid }: { def: SettingDef
   if (def.kind === 'slider') {
     const min = def.min ?? 0
     const max = def.max ?? 100
-    const num = Number(value)
-    const pct = max > min ? Math.round(((num - min) / (max - min)) * 100) : 0
-    const text = `${num}${def.unit ?? ''}`
-    return (
-      <div className={s.slider}>
-        <input
-          type="range"
-          data-control=""
-          className={s.range}
-          style={{ '--fill': `${pct}%` } as CSSProperties}
-          min={min}
-          max={max}
-          step={def.step ?? 1}
-          value={num}
-          aria-labelledby={ids.label}
-          aria-describedby={ids.desc}
-          aria-valuetext={text}
-          onChange={(e) => onChange(e.target.value)}
-        />
-        <span className={s.sliderEnds} aria-hidden="true"><span>{min}{def.unit}</span><span>{max}{def.unit}</span></span>
-        <output className={s.sliderValue} aria-hidden="true">{text}</output>
-      </div>
-    )
+    const format = (n: number) => `${n}${def.unit ?? ''}`
+    return <Slider label={def.label} min={min} max={max} step={def.step ?? 1} value={Number(value)} onValueChange={(n) => onChange(String(n))} format={format} marks={[{ value: min, label: format(min) }, { value: max, label: format(max) }]} />
   }
   if (def.kind === 'radio') {
-    return (
-      <div className={s.cards} role="radiogroup" aria-labelledby={ids.label} aria-describedby={ids.desc}>
-        {(def.options ?? []).map((o) => {
-          const checked = String(value) === o.value
-          return (
-            <label key={o.value} className={s.card} data-checked={checked ? '' : undefined}>
-              <input type="radio" className={s.radio} name={name} value={o.value} checked={checked} data-control={checked ? '' : undefined} onChange={() => onChange(o.value)} />
-              <span className={s.cardBody}>
-                <span className={s.cardLabel}>{o.label}</span>
-                {o.hint && <span className={s.cardHint}>{o.hint}</span>}
-              </span>
-            </label>
-          )
-        })}
-      </div>
-    )
+    return <RadioCards className={s.cards} options={(def.options ?? []).map((o) => ({ value: o.value, label: o.label, description: o.hint }))} value={String(value)} onValueChange={onChange} aria-labelledby={ids.label} aria-describedby={ids.desc} />
   }
   if (def.kind === 'select') {
-    return (
-      <label className={s.select}>
-        <Icon size={iconSize.sm} aria-hidden="true" />
-        <select data-control="" aria-labelledby={ids.label} aria-describedby={ids.desc} value={String(value)} onChange={(e) => onChange(e.target.value)}>
-          {(def.options ?? []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
-        <ChevronDown size={iconSize.sm} aria-hidden="true" />
-      </label>
-    )
+    return <Select variant="inline" label={def.label} options={def.options ?? []} value={String(value)} onValueChange={onChange} aria-describedby={ids.desc} />
   }
   return (
-    <label className={s.text} data-invalid={invalid ? '' : undefined}>
-      {def.prefix && <span className={s.prefix}>{def.prefix}</span>}
-      <input data-control="" aria-labelledby={ids.label} aria-describedby={ids.desc} aria-invalid={invalid || undefined} placeholder={def.placeholder} value={String(value)} onChange={(e) => onChange(e.target.value)} />
-    </label>
+    <InputGroup className={s.text}>
+      {def.prefix && <InputGroupAddon>{def.prefix}</InputGroupAddon>}
+      <InputGroupInput aria-labelledby={ids.label} aria-describedby={ids.desc} aria-invalid={invalid || undefined} placeholder={def.placeholder} value={String(value)} onChange={(e) => onChange(e.target.value)} />
+    </InputGroup>
   )
 }
 

@@ -35,7 +35,7 @@ import { WorkspaceSidebar } from './components/ui-system/blocks/navigation/works
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `avatar`, `text-morph`, `tooltip`.
+Built from: `avatar`, `button`, `text-morph`, `tooltip`.
 
 ## Tokens
 

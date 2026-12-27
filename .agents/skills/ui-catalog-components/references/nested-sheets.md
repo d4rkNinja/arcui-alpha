@@ -72,7 +72,7 @@ Built from: `segmented-control`, `switch`.
 
 ## Density
 
-Follows the density mode through `--button-height`, `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--button-height`, `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

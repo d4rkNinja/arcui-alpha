@@ -20,7 +20,8 @@ import {
 } from './eval-suite-data'
 import { modelGlyph } from './eval-suite-art'
 import { Button } from '../../components/actions/button/button'
-import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import styles from './eval-suite.module.css'
 
 export type { EvalCase, EvalCaseResult, EvalModel, EvalOutcome, EvalRunRecord, EvalSuiteData } from './eval-suite-data'
@@ -458,15 +459,6 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
     setLimit(PAGE)
     setOpen(null)
   }
-  const filterKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const i = filters.findIndex((f) => f.id === filter)
-    const to = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (i + 1) % filters.length : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (i + filters.length - 1) % filters.length : e.key === 'Home' ? 0 : e.key === 'End' ? filters.length - 1 : -1
-    if (to < 0) return
-    e.preventDefault()
-    pick(filters[to].id)
-    e.currentTarget.querySelectorAll<HTMLButtonElement>('button')[to]?.focus()
-  }
-
   const triageCase = async (id: string, action: 'expected' | 'issue' | 'undo') => {
     if (action === 'undo') {
       setTriage((t) => omit(t, id))
@@ -607,20 +599,13 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
         </div>
 
         <div className={styles.listArea}>
-          <div className={styles.filter} role="radiogroup" aria-label="Show answers" onKeyDown={filterKey}>
-            <ElasticIndicator selector='[aria-checked="true"]' className={styles.pill} />
-            {filters.map((f) => {
-              const on = filter === f.id
-              return (
-                <button key={f.id} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className={styles.fbtn} onClick={() => pick(f.id)}>
-                  <span className={styles.fText}>
-                    {f.label}
-                    {(f.id === 'all' || started) && <span className={styles.count}> {countFor(f.id)}</span>}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
+          <SegmentedControl
+            label="Show answers"
+            className={styles.filter}
+            value={filter}
+            onValueChange={(next) => pick(next as Filter)}
+            options={filters.map((f) => ({ value: f.id, label: f.label, accessory: f.id === 'all' || started ? <span className={styles.count}>{countFor(f.id)}</span> : undefined }))}
+          />
             {visible.length === 0 ? (
               <p className={styles.empty} role="status">
                 {emptyText}
@@ -638,6 +623,7 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
                   return (
                     <motion.li key={c.id} className={styles.caseItem} initial={reduced ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.spring}>
                       {can ? (
+                        // reuse-ok: the whole answer row (title, category, tags) is one disclosure hit area
                         <button type="button" data-glide-row="" className={styles.caseRow} aria-expanded={isOpen} aria-controls={isOpen ? drillId : undefined} onClick={() => setOpen(isOpen ? null : c.id)}>
                           <CaseBody title={c.title} category={c.category} tag={tag} kind={k} baseline={c.baseline} now={r.outcome} triaged={t && !t.busy ? (t.kind === 'issue' ? t.key : 'Accepted') : undefined} chevron />
                         </button>

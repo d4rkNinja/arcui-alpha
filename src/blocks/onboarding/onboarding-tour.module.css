@@ -42,39 +42,6 @@
 }
 .brand { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-medium); white-space: nowrap; }
 .logo { display: inline-block; width: var(--space-5); height: var(--space-5); color: var(--accent-strong); }
-.shifts { display: inline-flex; border: var(--border-width) solid var(--border); border-radius: var(--radius-control); overflow: hidden; background: var(--surface); }
-.shiftBtn {
-  appearance: none;
-  border: 0;
-  font: inherit;
-  font-size: var(--text-xs);
-  height: var(--space-8);
-  padding: 0 var(--space-3);
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color var(--duration-fast) var(--ease-standard);
-}
-.shiftBtn + .shiftBtn { border-inline-start: var(--border-width) solid var(--border); }
-.shiftBtn:hover { background: var(--surface-muted); }
-.shiftOn, .shiftOn:hover { background: var(--accent); color: var(--accent-foreground); }
-.add, .create {
-  appearance: none;
-  font: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: var(--space-8);
-  border-radius: var(--radius-control);
-  white-space: nowrap;
-  transition: background-color var(--duration-fast) var(--ease-standard);
-}
-.add { padding: 0 var(--space-3); border: var(--border-width) solid var(--border); background: var(--surface); color: var(--foreground); font-weight: var(--weight-regular); }
-.add:hover { background: var(--surface-muted); }
-.create { padding: 0 var(--space-4); border: 0; background: var(--accent); color: var(--accent-foreground); font-weight: var(--weight-medium); }
-.create:hover { background: var(--accent-strong); }
 
 /* Content: a ruled weekly grid, saws down the side and days across. */
 .body { padding: var(--space-4); padding-bottom: var(--space-16); }
@@ -163,19 +130,6 @@
 .segments { display: flex; gap: var(--space-1); flex: 1; min-width: var(--space-12); }
 .segment { display: block; flex: 1; height: var(--space-2); background: var(--surface-muted); overflow: hidden; }
 .segmentFill { display: block; height: 100%; background: var(--accent); transform-origin: left center; }
-.minimize {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  width: var(--space-8);
-  height: var(--space-8);
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-.minimize:hover { background: var(--surface-muted); }
 
 /* A ruled checklist with square tick boxes, no rail. */
 .list { list-style: none; margin: 0; padding: 0; border-top: var(--border-width) solid var(--border); }
@@ -197,24 +151,8 @@
 .itemText { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; flex: 1; }
 .itemTitle { overflow-wrap: anywhere; }
 .itemDone { color: var(--text-muted); text-decoration: line-through; }
-.show {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: var(--text-xs);
-  color: var(--accent-strong);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  margin-inline-start: calc(var(--space-2) * -1);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.show:hover { background: var(--surface-muted); }
 .cta { width: 100%; }
+.show { margin-inline-start: calc(var(--space-2) * -1); }
 .pillButton {
   appearance: none;
   border: 0;
@@ -237,17 +175,6 @@
 .tipTitle { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .tipBody { margin: 0; color: var(--text-secondary); }
 .tipActions { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
-.skip {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  color: var(--text-secondary);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-.skip:hover { color: var(--foreground); background: var(--surface-muted); }
 
 /* Narrow: the dock becomes a sheet along the bottom and the app leaves room for it. */
 @container tour (max-width: 700px) {
@@ -263,8 +190,7 @@
 }
 @container tour (max-width: 520px) {
   .createLabel { display: none; }
-  .create { padding: 0 var(--space-3); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shiftBtn, .add, .create, .reader, .box, .app { transition: none; }
+  .reader, .box, .app { transition: none; }
 }

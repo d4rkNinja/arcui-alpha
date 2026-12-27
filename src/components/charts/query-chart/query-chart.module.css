@@ -16,7 +16,7 @@
 .step[data-state='pending'] .stepLabel { color: var(--text-secondary); font-weight: var(--weight-regular); }
 .stepDetail { grid-column: 2; color: var(--text-secondary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .stepDetail:empty { display: none; }
-.stage { padding: var(--space-5) var(--space-4); min-width: 0; }
+.stage { padding: var(--space-4) var(--space-4); min-width: 0; }
 .dot { width: var(--space-2); height: var(--space-2); border-radius: 50%; border: var(--border-width) solid var(--border-strong); }
 .ok { color: var(--success); }
 .bad { color: var(--danger); }
@@ -26,7 +26,7 @@
 .input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; color: var(--foreground); height: var(--control-height-lg); padding-inline: var(--space-4); transition: background var(--duration-fast) var(--ease-standard); }
 .input:focus-visible { outline: var(--border-width-thick) solid var(--link-accent); outline-offset: calc(-1 * calc(var(--unit) * 0.5)); background: var(--accent-soft); }
 .input::placeholder { color: var(--text-muted); }
-.submit { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: calc(var(--unit) * 20); padding-inline: var(--space-5); border: 0; border-left: var(--frame-border); background: var(--link-accent); color: var(--surface); font: inherit; font-weight: var(--weight-medium); cursor: pointer; flex: none; transition: transform var(--duration-instant) var(--ease-standard); }
+.submit { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: calc(var(--unit) * 20); padding-inline: var(--space-4); border: 0; border-left: var(--frame-border); background: var(--link-accent); color: var(--surface); font: inherit; font-weight: var(--weight-medium); cursor: pointer; flex: none; transition: transform var(--duration-instant) var(--ease-standard); }
 .submit:active { transform: scale(0.97); }
 .log { min-width: 0; border-top: var(--frame-border); background: var(--surface); }
 .logHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border); }

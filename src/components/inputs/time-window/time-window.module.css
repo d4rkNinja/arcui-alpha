@@ -8,7 +8,7 @@
 .deltaValue { font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 .deltaText { color: var(--text-muted); }
 
-.lead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); min-width: 0; padding: var(--space-4) var(--space-4) var(--space-3); }
+.lead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-8); min-width: 0; padding: var(--space-4) var(--space-4) var(--space-3); }
 .summary { display: flex; flex-direction: column; min-width: 0; }
 .total { font: var(--weight-medium) var(--text-2xl) / 1.3 var(--font-display); letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; }
 .totalNote { color: var(--text-muted); font-size: var(--text-sm); }

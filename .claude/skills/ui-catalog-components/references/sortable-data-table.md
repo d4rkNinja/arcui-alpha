@@ -63,6 +63,7 @@ export function Projects() {
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
 Built from: `button`.
+Used by: `env-variables`, `journey-flow`, `webhook-tester`.
 
 ## Tokens
 
@@ -70,7 +71,7 @@ Built from: `button`.
 
 ## Density
 
-Follows the density mode through `--check-size`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-6`, `--table-head-height`, `--table-row-height`.
+Follows the density mode through `--check-size`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-6`, `--space-8`, `--table-head-height`, `--table-row-height`.
 
 ## Motion
 

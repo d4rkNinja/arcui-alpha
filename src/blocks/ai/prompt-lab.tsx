@@ -11,6 +11,8 @@ import { InlineCounter } from '../../components/kit/kit'
 import { ModelMark } from './model-picker'
 import { Button } from '../../components/actions/button/button'
 import { GlideHighlight } from '../../design-system/motion/indicator'
+import { Kbd } from '../../components/data-display/kbd/kbd'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import s from './prompt-lab.module.css'
 
 export const fillTemplate = (t: string, vars: Record<string, string>) => t.replace(/\{\{(\w+)\}\}/g, (m, k) => vars[k] || m)
@@ -275,12 +277,14 @@ export function PromptLab({ name = 'Bulletin read', versions = sampleVersions, p
             <div role="radiogroup" aria-label="Versions" className={s.vlist}>
               <GlideHighlight hover="[data-glide-row]" className={s.glide} />
               {versions.map((v) => (
+                // reuse-ok: each version is a full-width radio row with avatar and two lines, one hit area
                 <button key={v.id} type="button" role="radio" aria-checked={v.id === open} data-glide-row="" className={s.vrow} onClick={() => loadVersion(v)}>
                   <img src={v2Avatar(v.author.name)} alt="" width={24} height={24} className={s.avatar} />
                   <span className={s.vtext}>
                     <span><b>{v.label}</b> {v.message}</span>
                     <span className={s.muted}>{v.author.name} · {v.when}</span>
                   </span>
+                  {/* reuse-ok: a labelled "On air" badge that travels on promote, not a selection pill */}
                   {prod === v.id && <motion.span layoutId="prod-marker" transition={reduce ? transitions.instant : transitions.spring} className={s.prodTag}><Check size={iconSize.sm} aria-hidden />On air</motion.span>}
                 </button>
               ))}
@@ -290,6 +294,7 @@ export function PromptLab({ name = 'Bulletin read', versions = sampleVersions, p
               <Button type="button" variant="ghost" size="sm" className={s.textBtn} disabled={prod === open} onClick={promote}>Promote to production</Button>
               {undo && <Button type="button" variant="ghost" size="sm" className={s.textBtn} onClick={undoPromote}><Undo2 size={iconSize.sm} aria-hidden />Undo</Button>}
             </div>
+            {/* reuse-ok: full-width disclosure row (mark, engine, effort, chevron), one hit area */}
             <button type="button" className={s.engineBtn} aria-expanded={engineOpen} aria-controls="pl-engine" onClick={() => setEngineOpen(!engineOpen)}>
               <ModelMark mark={model.mark} size={14} />
               <span className={s.engineText}>Engine <Swap id={model.id}>{model.short}</Swap> <span className={s.muted}><Swap id={effort}>{effortName[effort]}</Swap></span></span>
@@ -300,6 +305,7 @@ export function PromptLab({ name = 'Bulletin read', versions = sampleVersions, p
                 <motion.div key="engine" id="pl-engine" className={s.engineWrap} {...grow}>
                   <div role="radiogroup" aria-label="Model" className={s.vlist}>
                     {models.map((m) => (
+                      // reuse-ok: full-width model row with mark and tick, one hit area
                       <button key={m.id} type="button" role="radio" aria-checked={m.id === modelId} data-glide-row="" className={s.vrow} onClick={() => { setModelId(m.id); setEffort(m.defaultEffort) }}>
                         <ModelMark mark={m.mark} size={16} />
                         <span className={s.vtext}>{m.name}</span>
@@ -307,10 +313,8 @@ export function PromptLab({ name = 'Bulletin read', versions = sampleVersions, p
                       </button>
                     ))}
                   </div>
-                  <div role="radiogroup" aria-label="Effort" className={s.seg}>
-                    {(['low', 'medium', 'high'] as const).map((e) => (
-                      <button key={e} type="button" role="radio" aria-checked={effort === e} className={s.segBtn} onClick={() => setEffort(e)}>{effortName[e]}</button>
-                    ))}
+                  <div className={s.seg}>
+                    <SegmentedControl fullWidth label="Effort" value={effort} onValueChange={(v) => setEffort(v as PromptEffort)} options={(['low', 'medium', 'high'] as const).map((e) => ({ value: e, label: effortName[e] }))} />
                   </div>
                 </motion.div>
               )}
@@ -335,6 +339,7 @@ export function PromptLab({ name = 'Bulletin read', versions = sampleVersions, p
                   ) : (
                     <div className={s.editor}>
                       <Mirror text={draft[sec.key]} vars={all} active={focusVar} flash={flash} />
+                      {/* reuse-ok: canvas-like editor, a transparent textarea laid exactly over the highlighted mirror */}
                       <textarea
                         className={s.area}
                         aria-label={sec.field}
@@ -347,13 +352,14 @@ export function PromptLab({ name = 'Bulletin read', versions = sampleVersions, p
                 </section>
               )
             })}
-            <p className={s.hint}>Write <kbd className={s.kbd}>{'{{'}</kbd> to insert a placeholder</p>
+            <p className={s.hint}>Write <Kbd size="sm">{'{{'}</Kbd> to insert a placeholder</p>
 
             <section className={s.section} aria-label="Test item">
               <div className={s.sectionHead}><h4 className={s.sectionTitle}>Test item</h4></div>
               <div role="radiogroup" aria-label="Saved bulletin items" className={s.cases}>
                 <GlideHighlight hover="[data-glide-row]" className={s.glide} />
                 {testCases.map((c) => (
+                  // reuse-ok: each test item is a full-width radio row, one hit area
                   <button key={c.id} type="button" role="radio" aria-checked={caseId === c.id} data-glide-row="" className={s.caseBtn} onClick={() => { setCaseId(c.id); setValues(c.values); setRun((r) => ({ ...r, phase: 'idle', count: 0 })) }}>
                     {c.label}
                   </button>
@@ -363,6 +369,7 @@ export function PromptLab({ name = 'Bulletin read', versions = sampleVersions, p
                 {all.map((v) => (
                   <label key={v} className={s.field} style={{ ['--tone' as string]: `var(--series-${toneOf(all, v)})` }}>
                     <span className={s.fieldLabel}>{v}</span>
+                    {/* reuse-ok: key and value grid with the variable colour on its label; Input would stack its own label above */}
                     <input
                       className={s.input}
                       value={values[v] ?? ''}
@@ -380,9 +387,9 @@ export function PromptLab({ name = 'Bulletin read', versions = sampleVersions, p
             <section className={s.section} aria-label="Reply">
               <div className={s.sectionHead}>
                 <h4 className={s.sectionTitle}>Reply</h4>
-                <Button type="button" variant="primary" size="sm" className={s.run} onClick={() => (running ? stop() : start())} aria-keyshortcuts="Control+Enter Meta+Enter">
+                <Button type="button" variant="primary" size="sm" className={s.run} onClick={() => (running ? stop() : start())} shortcut={running || run.phase === 'error' ? undefined : 'Ctrl+Enter'} aria-keyshortcuts="Control+Enter Meta+Enter">
                   <Swap id={running ? 'stop' : run.phase === 'error' ? 'retry' : 'run'}>
-                    {running ? <><Square size={iconSize.sm} fill="currentColor" aria-hidden />Stop</> : run.phase === 'error' ? <><RotateCcw size={iconSize.sm} aria-hidden />Retry</> : <><Play size={iconSize.sm} aria-hidden />Run<kbd className={s.runKbd}>Ctrl+Enter</kbd></>}
+                    {running ? <><Square size={iconSize.sm} fill="currentColor" aria-hidden />Stop</> : run.phase === 'error' ? <><RotateCcw size={iconSize.sm} aria-hidden />Retry</> : <><Play size={iconSize.sm} aria-hidden />Run</>}
                   </Swap>
                 </Button>
               </div>

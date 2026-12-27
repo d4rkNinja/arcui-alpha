@@ -32,12 +32,12 @@ Built from: `button`, `segmented-control`, `switch`.
 
 ## Density
 
-Follows the density mode through `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-3-5`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
+- A travelling `ElasticIndicator` marks the selection.
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

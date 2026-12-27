@@ -3,7 +3,7 @@
   --ink-black: var(--foreground);
   --ink-blue: oklch(46% .17 262); /* token-ok: user-selectable ink colour */
   --ink-violet: oklch(49% .2 292); /* token-ok: user-selectable ink colour */
-  display: grid; gap: var(--space-2-5); width: 100%; min-width: 0; font-family: var(--font-body); letter-spacing: var(--tracking-body);
+  display: grid; gap: var(--space-3); width: 100%; min-width: 0; font-family: var(--font-body); letter-spacing: var(--tracking-body);
 }
 :global(:root[data-theme="dark"]) .root { --ink-blue: oklch(76% .12 258); --ink-violet: oklch(77% .13 295); } /* token-ok: user-selectable ink colours */
 
@@ -44,7 +44,7 @@
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .group { display: flex; align-items: center; gap: var(--space-0-5); }
-.divider { width: 1px; height: calc(var(--unit) * 5); margin: 0 var(--space-1-5); background: var(--border); }
+.divider { width: 1px; height: calc(var(--unit) * 5); margin: 0 var(--space-2); background: var(--border); }
 
 .choice { display: flex; align-items: center; gap: var(--space-0-5); }
 .option {
@@ -60,10 +60,10 @@
 .toolbar .iconButton { width: calc(var(--unit) * 9); padding: 0; }
 .swap { display: grid; place-items: center; }
 
-.exports { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1-5); }
+.exports { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .exportLabel { margin-right: var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }
 .exports .export { width: calc(var(--unit) * 22); }
-.exportContent { display: inline-flex; grid-area: 1 / 1; align-items: center; justify-content: center; gap: var(--space-1-5); }
+.exportContent { display: inline-flex; grid-area: 1 / 1; align-items: center; justify-content: center; gap: var(--space-2); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

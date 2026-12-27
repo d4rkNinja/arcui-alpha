@@ -77,7 +77,7 @@ A chart card: title, the headline number, the chart, then a legend people can to
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--row-height`, `--space-6`.
+Follows the density mode through `--radius-control`, `--row-height`, `--space-3`, `--space-8`.
 
 ## Motion
 

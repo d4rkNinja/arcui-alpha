@@ -67,7 +67,7 @@ export function MailLayout() {
 
 ## Density
 
-Follows the density mode through `--space-6`.
+Follows the density mode through `--space-6`, `--space-8`.
 
 ## Motion
 

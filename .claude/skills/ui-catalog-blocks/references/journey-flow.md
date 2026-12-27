@@ -32,16 +32,16 @@ import { JourneyFlow } from './components/ui-system/blocks/analytics/journey-flo
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `sortable-data-table`.
 Used by: `analytics-platform`.
 
 ## Tokens
 
-`--accent`, `--accent-subtle`, `--foreground`, `--radius-control`, `--series-1`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--table-head-height`, `--table-row-height`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-subtle`, `--foreground`, `--radius-control`, `--series-1`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-20`, `--space-3`, `--space-4`, `--space-6`, `--table-head-height`, `--table-row-height`.
+Follows the density mode through `--radius-control`, `--space-20`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 

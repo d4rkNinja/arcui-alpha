@@ -38,32 +38,33 @@ import { SettingsSearch } from './components/ui-system/blocks/settings/settings-
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `segmented-control`, `switch`.
+Built from: `button`, `dialog`, `input-group`, `kbd`, `radio-cards`, `segmented-control`, `select`, `slider`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-secondary`
+`--accent`, `--accent-strong`, `--accent-subtle`, `--control-height-lg`, `--danger`, `--foreground`, `--menu-item-height`, `--menu-item-radius`, `--surface`, `--surface-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--radius-control`, `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-lg`, `--menu-item-height`, `--space-16`, `--space-3`, `--space-4`.
 
 ## Motion
 
-- Presets: `fade`, `transitions`.
+- A `GlideHighlight` follows the pointer and keyboard between rows.
+- Presets: `fade`.
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
 ## Accessibility
 
-- Handles `ArrowDown`, `ArrowUp`, `Enter`, `Escape`.
+- Handles `ArrowDown`, `ArrowUp`, `Enter`.
 - Announces results to screen readers.
 
 ## Responsive
 
 - Adapts to its container width.
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

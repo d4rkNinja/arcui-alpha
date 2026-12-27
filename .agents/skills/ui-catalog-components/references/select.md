@@ -56,7 +56,7 @@ export function RegionSelect() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `account-clusters`, `chat-workspace`, `env-variables`, `goal-tracker`, `import-wizard`, `knowledge-base`, `region-map`, `scheduled-agents`, `subscription-checkout`, `task-queue`, `webhook-tester`.
+Used by: `account-clusters`, `chat-workspace`, `env-variables`, `goal-tracker`, `import-wizard`, `knowledge-base`, `region-map`, `scheduled-agents`, `settings-search`, `subscription-checkout`, `task-queue`, `team-members` and 1 more.
 
 ## Tokens
 
@@ -64,7 +64,7 @@ Used by: `account-clusters`, `chat-workspace`, `env-variables`, `goal-tracker`, 
 
 ## Density
 
-Follows the density mode through `--control-height-xs`, `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-6`.
+Follows the density mode through `--control-height-xs`, `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-3`, `--space-6`.
 
 ## Motion
 

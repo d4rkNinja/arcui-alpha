@@ -1,9 +1,14 @@
 'use client'
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { CalendarDays, Check, ChevronUp, Clock, Loader, MessageSquare, Plus } from 'lucide-react'
 import { useId, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Button } from '../../components/actions/button/button'
+import { InputGroup, InputGroupButton, InputGroupInput } from '../../components/inputs/input-group/input-group'
+import { Input } from '../../components/inputs/input/input'
+import { Textarea } from '../../components/inputs/textarea/textarea'
+import { ToggleGroup } from '../../components/inputs/toggle-group/toggle-group'
 import { InlineCounter } from '../../components/kit/kit'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import { transitions } from '../../design-system/motion/presets'
 import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -162,9 +167,6 @@ export function RequestBoard({
     setAnnounce(`Comment posted on ${r.title}.`)
   }
   const onFormKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFormOpen(false) }
-  const onSortKey = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') pickSort(sort === 'top' ? 'new' : 'top')
-  }
   const hop = reduced ? transitions.instant : { duration: duration.fast, ease: easing.enter }
   const slide = reduced ? transitions.instant : transitions.collapse
 
@@ -173,47 +175,41 @@ export function RequestBoard({
       <div className={styles.frame}>
         <div className={styles.head}>
           <h2 className={styles.heading}>{title}</h2>
-          <Button size="sm" onClick={() => setFormOpen((v) => !v)} aria-expanded={formOpen}><Plus size={iconSize.md} aria-hidden /> Suggest a change</Button>
+          <Button size="sm" variant={formOpen ? 'secondary' : 'primary'} onClick={() => setFormOpen((v) => !v)} aria-expanded={formOpen}><Plus size={iconSize.md} aria-hidden /> Suggest a change</Button>
         </div>
         <div className={styles.cols}>
           <div className={styles.margin}>
-            <LayoutGroup id={`${uid}-f`}>
-              <div className={styles.index} role="radiogroup" aria-label="Status">
-                {[{ id: 'all' as const, name: 'All' }, ...statuses].map((s) => {
-                  const on = filter === s.id
-                  const Icon = s.id === 'all' ? null : statusIcon[s.id]
-                  return (
-                    <button key={s.id} type="button" role="radio" aria-checked={on} className={cx(styles.entry, on && styles.entryOn)} onClick={() => pickFilter(s.id)}>
-                      {on && <motion.span layoutId="mark" className={styles.entryMark} transition={reduced ? transitions.instant : transitions.morph} />}
-                      <span className={styles.entryBody}>
-                        {Icon && <Icon size={iconSize.sm} aria-hidden />}
-                        <span className={styles.entryName}>{s.name}</span>
-                        <span className={styles.count}>{counts[s.id]}</span>
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            </LayoutGroup>
-            <LayoutGroup id={`${uid}-s`}>
-              <div className={styles.sort} role="radiogroup" aria-label="Order by" onKeyDown={onSortKey}>
-                {(['top', 'new'] as const).map((s) => (
-                  <button key={s} type="button" role="radio" aria-checked={sort === s} tabIndex={sort === s ? 0 : -1} className={cx(styles.sortBtn, sort === s && styles.sortBtnOn)} onClick={() => pickSort(s)}>
-                    <span>{s === 'top' ? 'Top' : 'New'}</span>
-                    {sort === s && <motion.span layoutId="rule" className={styles.sortRule} transition={reduced ? transitions.instant : transitions.morph} />}
+            {/* reuse-ok: status index rows with an icon, name and count, each one hit area; RadioGroup draws radio dots and framed rows. */}
+            <div className={styles.index} role="radiogroup" aria-label="Status">
+              <GlideHighlight selector='[aria-checked="true"]' className={styles.entryMark} />
+              {[{ id: 'all' as const, name: 'All' }, ...statuses].map((s) => {
+                const on = filter === s.id
+                const Icon = s.id === 'all' ? null : statusIcon[s.id]
+                return (
+                  // reuse-ok: the whole status row is one hit area.
+                  <button key={s.id} type="button" role="radio" aria-checked={on} className={cx(styles.entry, on && styles.entryOn)} onClick={() => pickFilter(s.id)}>
+                    <span className={styles.entryBody}>
+                      {Icon && <Icon size={iconSize.sm} aria-hidden />}
+                      <span className={styles.entryName}>{s.name}</span>
+                      <span className={styles.count}>{counts[s.id]}</span>
+                    </span>
                   </button>
-                ))}
-              </div>
-            </LayoutGroup>
+                )
+              })}
+            </div>
+            <ToggleGroup label="Order by" size="sm" className={styles.sort} value={sort}>
+              {(['top', 'new'] as const).map((s) => (
+                <ToggleGroup.Item key={s} value={s} onClick={() => pickSort(s)} onFocus={() => { if (sort !== s) pickSort(s) }}>
+                  {s === 'top' ? 'Top' : 'New'}
+                </ToggleGroup.Item>
+              ))}
+            </ToggleGroup>
             <AnimatePresence initial={false}>
               {formOpen && (
                 <motion.div key="form" className={styles.formWrap} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
                   <form className={styles.form} onSubmit={submit} onKeyDown={onFormKey} noValidate>
-                    <div>
-                      <input className={styles.field} aria-label="Request title" placeholder="Title" value={draft.title} aria-invalid={!!error} aria-describedby={error ? `${uid}-err` : undefined} onChange={(e) => { setDraft({ ...draft, title: e.target.value }); setError('') }} autoFocus />
-                      <AnimatePresence>{error && <motion.p id={`${uid}-err`} role="alert" className={styles.error} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>{error}</motion.p>}</AnimatePresence>
-                    </div>
-                    <textarea className={styles.field} aria-label="Details" placeholder="What should change on the job?" value={draft.details} onChange={(e) => setDraft({ ...draft, details: e.target.value })} />
+                    <Input label="Request title" placeholder="Title" value={draft.title} error={error || undefined} onChange={(e) => { setDraft({ ...draft, title: e.target.value }); setError('') }} autoFocus />
+                    <Textarea label="Details" placeholder="What should change on the job?" value={draft.details} onChange={(e) => setDraft({ ...draft, details: e.target.value })} />
                     <AnimatePresence initial={false}>
                       {similar.length > 0 && (
                         <motion.div key="similar" className={styles.similarWrap} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
@@ -222,9 +218,9 @@ export function RequestBoard({
                         </motion.div>
                       )}
                     </AnimatePresence>
-                    <div className={styles.chips} role="radiogroup" aria-label="Category">
-                      {categories.map((c) => <button key={c} type="button" role="radio" aria-checked={draft.category === c} className={cx(styles.chip, draft.category === c && styles.chipOn)} onClick={() => setDraft({ ...draft, category: c })}>{c}</button>)}
-                    </div>
+                    <ToggleGroup label="Category" size="sm" className={styles.categories} value={draft.category} onValueChange={(c) => setDraft((d) => ({ ...d, category: c }))}>
+                      {categories.map((c) => <ToggleGroup.Item key={c} value={c} onFocus={() => setDraft((d) => ({ ...d, category: c }))}>{c}</ToggleGroup.Item>)}
+                    </ToggleGroup>
                     <Button type="submit" size="sm">Post request</Button>
                   </form>
                 </motion.div>
@@ -242,6 +238,7 @@ export function RequestBoard({
                   return (
                     <motion.li key={r.id} layout={!reduced} className={cx(styles.row, fresh === r.id && styles.rowFresh)} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.exit } }} transition={reduced ? transitions.instant : transitions.layout}>
                       <div className={styles.body}>
+                        {/* reuse-ok: a title that wraps onto several lines and discloses the thread; Button keeps its label on one line. */}
                         <button type="button" className={styles.titleBtn} aria-expanded={open} onClick={() => { setOpenId(open ? null : r.id); setComment('') }}>{r.title}</button>
                         <p className={styles.details}>{r.details}</p>
                         <div className={styles.meta}>
@@ -263,17 +260,19 @@ export function RequestBoard({
                                 {!r.comments.length && <li className={styles.count}>No comments yet.</li>}
                               </ul>
                               <form className={styles.commentForm} onSubmit={(e) => post(e, r)}>
-                                <input className={styles.field} aria-label={`Comment on ${r.title}`} placeholder="Add a comment" value={comment} onChange={(e) => setComment(e.target.value)} />
-                                <Button type="submit" size="sm" disabled={!comment.trim()}>Post</Button>
+                                <InputGroup>
+                                  <InputGroupInput aria-label={`Comment on ${r.title}`} placeholder="Add a comment" value={comment} onChange={(e) => setComment(e.target.value)} />
+                                  <InputGroupButton type="submit" disabled={!comment.trim()}>Post</InputGroupButton>
+                                </InputGroup>
                               </form>
                             </motion.div>
                           )}
                         </AnimatePresence>
                       </div>
-                      <button type="button" className={cx(styles.vote, r.voted && styles.voteOn)} aria-pressed={!!r.voted} aria-label={`Vote for ${r.title}, ${r.votes} votes`} onClick={() => vote(r)}>
+                      <Button type="button" size="sm" variant={r.voted ? 'soft' : 'secondary'} className={styles.vote} aria-pressed={!!r.voted} aria-label={`Vote for ${r.title}, ${r.votes} votes`} onClick={() => vote(r)}>
                         <motion.span className={styles.voteIcon} animate={{ y: 0 }} key={String(r.voted)} initial={r.voted && !reduced ? { y: 4 } : false} transition={hop}><ChevronUp size={iconSize.md} aria-hidden /></motion.span>
                         <InlineCounter value={r.votes} />
-                      </button>
+                      </Button>
                     </motion.li>
                   )
                 })}

@@ -85,6 +85,7 @@ export function FileManager({ initial = sample, limitMb = 500, onUpload }: { ini
         <div className={s.tools}>
           <div className={s.search}><SearchField label="Search files" placeholder="Name of a file" value={query} onValueChange={setQuery} /></div>
           <Button variant="secondary" onClick={() => picker.current?.click()}><Upload size={iconSize.md} aria-hidden="true" />Upload</Button>
+          {/* reuse-ok: hidden picker behind Upload; the whole block is already the drop target and owns the file list */}
           <input ref={picker} type="file" multiple className={kit.srOnly} tabIndex={-1} aria-hidden="true" onChange={(e) => { upload([...(e.target.files ?? [])]); e.target.value = '' }} />
         </div>
         {error && <p role="alert" className={kit.danger}>{error}</p>}

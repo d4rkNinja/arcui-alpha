@@ -24,28 +24,27 @@ import { BillingOverview } from './components/ui-system/blocks/billing/billing-o
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `segmented-control`.
+Built from: `button`, `input`, `radio-cards`, `segmented-control`, `tabs`.
 Used by: `saas-app`.
 
 ## Tokens
 
-`--accent`, `--accent-subtle`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
+`--accent`, `--control-height-sm`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-sm`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
 - Presets: `enter`, `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
-- State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
 ## Accessibility
 
-- Handles `Escape`, `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`, `Home`, `End`.
+- Handles `Escape`.
 - Announces results to screen readers.
 
 ## Responsive

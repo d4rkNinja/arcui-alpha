@@ -56,7 +56,7 @@ Built from: `segmented-control`.
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--radius-control`, `--space-3`, `--space-4`.
 
 ## Motion
 

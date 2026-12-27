@@ -17,7 +17,7 @@
 .language::before { content: "·"; margin-right: var(--space-2); color: var(--border-strong); }
 /* The source area follows its content height on a spring. Before it measures, a collapsed block clips from CSS. */
 .viewport { --code-collapsed: calc(var(--code-lines, 0) * var(--text-sm) * 1.7 + var(--space-5) * 2); overflow: hidden; }
-.pre { position: relative; overflow: auto; margin: 0; padding: var(--space-5); color: var(--foreground); font-family: var(--font-mono); font-size: var(--text-sm); font-variant-ligatures: none; line-height: var(--leading-loose); tab-size: 2; white-space: pre; }
+.pre { position: relative; overflow: auto; margin: 0; padding: var(--space-4); color: var(--foreground); font-family: var(--font-mono); font-size: var(--text-sm); font-variant-ligatures: none; line-height: var(--leading-loose); tab-size: 2; white-space: pre; }
 /* Block so new source can rise in with a transform; inline code ignores transforms. */
 .code { position: relative; display: block; flex: 1; }
 .pre[data-numbered] { display: flex; align-items: flex-start; gap: var(--space-4); }

@@ -9,7 +9,7 @@
   width: 100%;
   height: var(--folder-stack-height, calc(var(--unit) * 110));
   box-sizing: border-box;
-  padding-bottom: var(--space-6);
+  padding-bottom: var(--space-8);
   overflow: hidden;
 }
 .group { position: relative; height: calc(var(--unit) * 36.5); flex: none; max-width: 100%; }

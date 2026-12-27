@@ -1,12 +1,16 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
-import { AtSign, Bell, BellOff, CalendarClock, Check, ChevronDown, ClipboardList, Inbox, Mail, MessageCircle, Minus, Newspaper, Radio, ShieldAlert, SlidersHorizontal, Smartphone, Undo2, UserRound, type LucideIcon } from 'lucide-react'
+import { AtSign, Bell, BellOff, CalendarClock, Check, ChevronDown, ClipboardList, Inbox, Mail, MessageCircle, Newspaper, Radio, ShieldAlert, SlidersHorizontal, Smartphone, Undo2, UserRound, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { collapse, draw, enter, fade, pop, transitions } from '../../design-system/motion/presets'
+import { collapse, enter, fade, pop, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
+import { Button } from '../../components/actions/button/button'
+import { Checkbox } from '../../components/inputs/checkbox/checkbox'
+import { RadioCards } from '../../components/inputs/radio-cards/radio-cards'
+import { Switch } from '../../components/inputs/switch/switch'
 import {
   categories as defaultCategories, channels as defaultChannels, defaultOverrides, defaultRecipient, defaultRouting, projects as defaultProjects,
   type Channel, type ChannelId, type EventCategory, type NotificationEvent, type NotificationPreferencesState, type Overrides, type Project, type Recipient, type Routing,
@@ -54,22 +58,6 @@ function RidgeMark() {
     <svg viewBox="0 0 24 24" className={s.appMark} aria-hidden="true">
       <path d="M2 19 9 7l4 7 3-4 6 9z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
-  )
-}
-
-/** Check, mixed or empty mark used by the channel master toggles. */
-function HeadMark({ state }: { state: boolean | 'mixed' }) {
-  const reduced = useReducedMotion()
-  return (
-    <span className={s.headBoxMark} data-state={String(state)} aria-hidden="true">
-      <AnimatePresence initial={false}>
-        {state !== false && (
-          <motion.span key="fill" className={s.fill} initial={reduced ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.press}>
-            {state === 'mixed' ? <Minus size={iconSize.xs} strokeWidth={3} /> : <Check size={iconSize.xs} strokeWidth={3} />}
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </span>
   )
 }
 
@@ -221,6 +209,7 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
     return (
       <li key={ev.id} className={s.card} data-open={isOpen || undefined} data-muted={isM || undefined}>
         <h4 className={s.cardHeading}>
+          {/* reuse-ok: a whole alert row (icon, name, tag, channel pips, chevron) is one disclosure hit area */}
           <button type="button" className={s.cardHead} data-head="" aria-expanded={isOpen} aria-controls={`${uid}-${ev.id}`} onClick={() => setOpenId(isOpen ? '' : ev.id)}>
             <Icon size={iconSize.md} aria-hidden="true" className={s.cardIcon} />
             <span className={s.cardName}>{ev.label}</span>
@@ -246,10 +235,8 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
                   return (
                     <li key={c.id} className={s.channelRow} data-off={!checked || isM || undefined}>
                       <div className={s.channelSide}>
-                        <span className={s.boxWrap}>
-                          <span className={s.cellBox} tabIndex={0} role="checkbox" aria-checked={checked} aria-disabled={!!lock || undefined} aria-label={`${ev.label} by ${c.label}${lock ? `. Always on: ${lock}` : ''}`} title={lock} onClick={() => setCell(ev, c.id)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setCell(ev, c.id) } }}>
-                            <CellVisual checked={checked} locked={!!lock} ripple={ripple[key]} />
-                          </span>
+                        <span className={s.boxWrap} data-ripple={ripple[key] !== undefined || undefined} style={ripple[key] !== undefined ? ({ '--i': ripple[key] } as CSSProperties) : undefined}>
+                          <Switch className={lock ? s.locked : undefined} checked={checked} aria-disabled={!!lock || undefined} aria-label={`${ev.label} by ${c.label}${lock ? `. Always on: ${lock}` : ''}`} title={lock} onCheckedChange={() => setCell(ev, c.id)} />
                         </span>
                         <span className={s.channelText}><span className={s.channelName}><Ch size={14} aria-hidden="true" />{c.label}</span><span className={s.channelNote}>{channelNote(c.id)}</span></span>
                       </div>
@@ -259,10 +246,10 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
                 })}
               </ul>
               <div className={s.silenceRow}>
-                <button type="button" className={s.silence} aria-pressed={isM} aria-disabled={!!ev.unmutable || undefined} title={ev.unmutable} onClick={() => toggleMute(ev)}>
+                <Button type="button" variant="secondary" size="sm" className={ev.unmutable ? s.locked : undefined} aria-pressed={isM} aria-disabled={!!ev.unmutable || undefined} title={ev.unmutable} onClick={() => toggleMute(ev)}>
                   {isM ? <BellOff size={iconSize.md} aria-hidden="true" /> : <Bell size={iconSize.md} aria-hidden="true" />}
                   {ev.unmutable ? 'Cannot be silenced' : isM ? 'Silenced, tap to resume' : 'Silence this alert'}
-                </button>
+                </Button>
                 {ev.unmutable && <span className={s.channelNote}>{ev.unmutable}</span>}
               </div>
             </motion.div>
@@ -284,12 +271,16 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
         <div className={s.barItems}>
           {channels.map((c) => {
             const Icon = channelIcons[c.id]
+            const id = `${uid}-all-${c.id}`
+            const state = columnState(c.id)
             return (
-              <span key={c.id} className={s.barItem} role="checkbox" tabIndex={0} aria-checked={columnState(c.id)} aria-label={`${c.label} for all events, ${columnCount(c.id)} of ${events.length}`} onClick={() => setColumn(c.id)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setColumn(c.id) } }}>
-                <HeadMark state={columnState(c.id)} />
-                <Icon size={iconSize.sm} aria-hidden="true" />
-                <span className={s.barName}>{c.short}</span>
-                <span className={s.barCount}>{columnCount(c.id)} of {events.length}</span>
+              <span key={c.id} className={s.barItem}>
+                <Checkbox id={id} checked={state === 'mixed' ? 'indeterminate' : state} aria-label={`${c.label} for all events, ${columnCount(c.id)} of ${events.length}`} onCheckedChange={() => setColumn(c.id)} />
+                <label className={s.barText} htmlFor={id}>
+                  <Icon size={iconSize.sm} aria-hidden="true" />
+                  <span className={s.barName}>{c.short}</span>
+                  <span className={s.barCount}>{columnCount(c.id)} of {events.length}</span>
+                </label>
               </span>
             )
           })}
@@ -310,7 +301,7 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
           <motion.div key={strip.id} className={s.strip} style={{ overflow: 'hidden' }} {...panelAnim}>
             <div className={s.stripInner} role="status">
               <span className={s.stripText}>{strip.text}</span>
-              <button type="button" className={s.undo} onClick={undo}><Undo2 size={iconSize.sm} aria-hidden="true" />Undo</button>
+              <Button type="button" variant="secondary" size="xs" onClick={undo}><Undo2 size={iconSize.sm} aria-hidden="true" />Undo</Button>
             </div>
           </motion.div>
         )}
@@ -320,14 +311,7 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
         {panel && (
           <motion.div id={`${uid}-units`} key="units" className={s.units} style={{ overflow: 'hidden' }} onKeyDown={(e) => { if (e.key === 'Escape') setPanel(false) }} {...panelAnim}>
             <div className={s.unitsGrid}>
-              <div className={s.unitIndex} role="radiogroup" aria-label="Unit">
-                {projects.map((p) => (
-                  <button key={p.id} type="button" role="radio" aria-checked={project === p.id} className={s.unitButton} onClick={() => setProject(p.id)}>
-                    <span>{p.name}</span>
-                    <span className={s.unitLead}>Led by {p.lead}</span>
-                  </button>
-                ))}
-              </div>
+              <RadioCards className={s.unitIndex} aria-label="Unit" minColumnWidth={200} value={project} onValueChange={setProject} options={projects.map((p) => ({ value: p.id, label: p.name, description: `Led by ${p.lead}` }))} />
               <div className={s.unitMain}>
                 <p className={s.unitHelp}>Change where this unit receives each alert. Switches that differ from the team setting are marked.</p>
                 <div className={s.overrideList} role="group" aria-label={`${projectName} routing`}>
@@ -342,9 +326,8 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
                           const value = effective(project, ev.id, c.id)
                           return (
                             <span key={c.id} className={s.overrideCell} data-overridden={overridden || undefined}>
-                              <button type="button" role="checkbox" aria-checked={value} aria-disabled={!!lock || undefined} aria-label={`${ev.label} by ${c.label} in ${projectName}${overridden ? ', differs from team setting' : ''}`} className={s.miniBox} data-on={value || undefined} onClick={() => { if (!lock) setOverride(project, ev, c.id, !value) }}>
-                                {value && <Check size={iconSize.xs} strokeWidth={3} aria-hidden="true" />}
-                              </button>
+                              <Checkbox checked={value} className={lock ? s.locked : undefined} aria-disabled={!!lock || undefined} aria-label={`${ev.label} by ${c.label} in ${projectName}${overridden ? ', differs from team setting' : ''}`} onCheckedChange={() => { if (!lock) setOverride(project, ev, c.id, !value) }} />
+                              {/* reuse-ok: a 16px corner badge; the smallest Button would cover the checkbox it sits on */}
                               {overridden && <button type="button" className={s.reset} aria-label={`Reset ${ev.label} by ${c.label} to team setting`} onClick={() => setOverride(project, ev, c.id, undefined)}><Undo2 size={iconSize.xs} aria-hidden="true" /></button>}
                             </span>
                           )
@@ -355,7 +338,7 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
                 </div>
                 <div className={s.unitFoot}>
                   <span className={s.channelNote}>{projectName}, led by {projectLead}</span>
-                  <button type="button" className={s.outline} onClick={() => resetProject(project)} disabled={!Object.keys(data.overrides[project] ?? {}).length}>Reset unit</button>
+                  <Button type="button" variant="secondary" size="sm" onClick={() => resetProject(project)} disabled={!Object.keys(data.overrides[project] ?? {}).length}>Reset unit</Button>
                 </div>
               </div>
             </div>
@@ -368,33 +351,16 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={status} className={s.statusText} {...(reduced ? fade : enter)}>
               {status === 'saved' && <Check size={iconSize.sm} aria-hidden="true" />}{statusText[status]}
-              {status === 'error' && <button type="button" className={s.retry} onClick={save}>Retry</button>}
+              {status === 'error' && <Button type="button" variant="ghost" size="xs" onClick={save}>Retry</Button>}
             </motion.span>
           </AnimatePresence>
           <span className={s.statusSizer} aria-hidden="true">Couldn&apos;t save Retry</span>
         </span>
-        <button type="button" className={s.overrides} aria-expanded={panel} aria-controls={`${uid}-units`} onClick={() => setPanel(!panel)}>
+        <Button type="button" variant="secondary" size="sm" aria-expanded={panel} aria-controls={`${uid}-units`} onClick={() => setPanel(!panel)}>
           <SlidersHorizontal size={iconSize.sm} aria-hidden="true" />Unit overrides <span className={s.count}>{overrideCount}</span>
-        </button>
+        </Button>
       </footer>
       <p className={s.srOnly} role="status" aria-live="polite">{announce}</p>
     </section>
-  )
-}
-
-function CellVisual({ checked, locked, ripple }: { checked: boolean; locked: boolean; ripple?: number }) {
-  const reduced = useReducedMotion()
-  return (
-    <span className={s.track} data-state={String(checked)} data-locked={locked || undefined} data-ripple={ripple !== undefined || undefined} style={ripple !== undefined ? ({ '--i': ripple } as CSSProperties) : undefined}>
-      <span className={s.thumb}>
-        <AnimatePresence initial={false}>
-          {checked && (
-            <motion.svg key="tick" viewBox="0 0 24 24" className={s.tick} aria-hidden="true" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.press}>
-              <motion.path d="M6 12.500l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round" {...(reduced ? {} : draw)} />
-            </motion.svg>
-          )}
-        </AnimatePresence>
-      </span>
-    </span>
   )
 }

@@ -46,15 +46,15 @@ import { MagicLink } from './components/ui-system/blocks/authentication/magic-li
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `input-group`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--border-strong`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--border-strong`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

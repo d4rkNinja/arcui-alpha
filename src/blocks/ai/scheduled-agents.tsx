@@ -7,6 +7,9 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import { Switch } from '../../components/inputs/switch/switch'
+import { Input } from '../../components/inputs/input/input'
+import { ChipGroup } from '../../components/inputs/chip-group/chip-group'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { Roll, Shimmer, type Provider } from './agent-approvals-marks'
 import { noticeBoard, sourceGlyph, weekSheet } from './scheduled-agents-art'
 import { pieceFor } from './agent-approvals-art'
@@ -226,6 +229,7 @@ function RunLedger({ routine, now }: { routine: Routine; now: number }) {
         const label = `${statusWord[r.status]}, ${whenLabel(r.at, now)}, ${Math.round(r.durationMs / 1000)} seconds. ${r.summary}`
         const Icon = r.status === 'success' ? Check : r.status === 'failed' ? X : Minus
         return (
+          // reuse-ok: each run is a full-width ledger row (icon, time, duration bar) and one roving focus stop
           <button key={r.id} type="button" className={s.entry} data-status={r.status} data-new={(i === 0 && r.id.startsWith('run-')) || undefined} tabIndex={i === Math.min(roving, items.length - 1) ? 0 : -1} aria-label={label} title={label} onFocus={() => setRoving(i)} onKeyDown={move}>
             <span className={s.entryIcon}><Icon aria-hidden="true" /></span>
             <span className={s.entryWhen}>{whenLabel(r.at, now)}</span>
@@ -453,6 +457,7 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
                 return (
                   <motion.li key={r.id} className={s.item} data-open={isOpen} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
                     <div className={s.row} data-paused={!r.enabled} style={{ '--accent-line': `var(--series-${r.accent ?? 1})` } as CSSProperties}>
+                      {/* reuse-ok: routine row title that opens its details; a centred fixed-height Button label would break the row alignment */}
                       <button ref={(el) => { names.current[r.id] = el }} type="button" className={s.name} aria-expanded={isOpen} aria-controls={panelId} onClick={() => setOpen(isOpen ? null : r.id)} onKeyDown={(e) => move(e, r.id)}>
                         <span className={s.nameText}>{r.name}</span>
                         <ChevronRight className={s.nameChev} data-open={isOpen} aria-hidden="true" />
@@ -524,15 +529,13 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
                     <h5 className={s.subhead}>Recent runs</h5>
                     <RunLedger key={sel.id} routine={sel} now={now} />
                     <div className={s.editor}>
-                      <div className={s.freq} role="radiogroup" aria-label="Frequency">
-                        {(Object.keys(freqLabel) as Frequency[]).map((f) => (
-                          <button key={f} type="button" role="radio" aria-checked={sel.schedule.frequency === f} className={s.freqOption} onClick={() => { const schedule = { ...sel.schedule, frequency: f, day: f === 'weekly' ? sel.schedule.day ?? 0 : undefined }; patch(sel.id, { schedule }); onSave?.({ ...sel, schedule }, { created: false }); setNote(`${sel.name} now runs: ${words(schedule)}`) }}>{freqLabel[f]}</button>
-                        ))}
-                      </div>
+                      <SegmentedControl label="Frequency" value={sel.schedule.frequency} onValueChange={(next) => { const f = next as Frequency; const schedule = { ...sel.schedule, frequency: f, day: f === 'weekly' ? sel.schedule.day ?? 0 : undefined }; patch(sel.id, { schedule }); onSave?.({ ...sel, schedule }, { created: false }); setNote(`${sel.name} now runs: ${words(schedule)}`) }} options={(Object.keys(freqLabel) as Frequency[]).map((f) => ({ value: f, label: freqLabel[f] }))} />
                       {sel.schedule.frequency === 'weekly' && (
                         <Select variant="inline" label="Day" value={String(sel.schedule.day ?? 1)} onValueChange={(next) => { const schedule = { ...sel.schedule, day: Number(next) }; patch(sel.id, { schedule }); onSave?.({ ...sel, schedule }, { created: false }) }} options={dayNames.map((d, i) => ({ value: String(i), label: d }))} />
                       )}
-                      <input className={s.field} type="time" aria-label="Time" value={sel.schedule.time} onChange={(e) => { if (!e.target.value) return; const schedule = { ...sel.schedule, time: e.target.value }; patch(sel.id, { schedule }); onSave?.({ ...sel, schedule }, { created: false }) }} />
+                      <div className={s.field}>
+                        <Input label="Time" type="time" value={sel.schedule.time} onChange={(e) => { if (!e.target.value) return; const schedule = { ...sel.schedule, time: e.target.value }; patch(sel.id, { schedule }); onSave?.({ ...sel, schedule }, { created: false }) }} />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -551,6 +554,7 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
                         <ul className={s.dayList}>
                           {day.entries.map((e) => (
                             <li key={e.key} className={s.slot}>
+                              {/* reuse-ok: each agenda entry is one row-sized hit area that opens the routine */}
                               <button type="button" className={s.slotButton} data-live={e.id in running || undefined} onClick={() => setOpen(e.id)}>
                                 <span className={s.slotTime}>{e.label}</span>
                                 <span className={s.slotName}>{nameOf(e.id)}</span>
@@ -573,25 +577,16 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
         {adding && (
           <motion.div id={`${uid}-new`} className={s.reveal} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
             <form className={s.composer} onSubmit={(e) => { e.preventDefault(); create() }}>
-              <label className={s.composerLabel} htmlFor={`${uid}-sentence`}>Describe the routine in a sentence</label>
-              <input id={`${uid}-sentence`} ref={sentenceInput} className={s.sentence} placeholder={exampleSentence} value={sentence} onChange={(e) => onSentence(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); closeAdd() } }} />
+              <Input label="Describe the routine in a sentence" id={`${uid}-sentence`} ref={sentenceInput} placeholder={exampleSentence} value={sentence} onChange={(e) => onSentence(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); closeAdd() } }} />
               <div className={s.setup}>
                 <fieldset className={s.group}>
                   <legend className={s.legend}>When</legend>
-                  <div className={s.optionRow}>
-                    {(Object.keys(freqLabel) as Frequency[]).map((f) => (
-                      <button key={f} type="button" className={s.option} aria-pressed={parsed.schedule?.frequency === f} onClick={() => setChips((c) => ({ ...c, schedule: { frequency: f, time: c.schedule?.time ?? '07:30', day: f === 'weekly' ? c.schedule?.day ?? 0 : undefined } }))}>{freqLabel[f]}</button>
-                    ))}
-                  </div>
+                  <SegmentedControl label="When" value={parsed.schedule?.frequency ?? ''} onValueChange={(next) => { const f = next as Frequency; setChips((c) => ({ ...c, schedule: { frequency: f, time: c.schedule?.time ?? '07:30', day: f === 'weekly' ? c.schedule?.day ?? 0 : undefined } })) }} options={(Object.keys(freqLabel) as Frequency[]).map((f) => ({ value: f, label: freqLabel[f] }))} />
                   <p className={s.hint}>{parsed.schedule ? words(parsed.schedule) : 'Not set yet'}</p>
                 </fieldset>
                 <fieldset className={s.group}>
                   <legend className={s.legend}>Reads</legend>
-                  <div className={s.optionRow}>
-                    {(Object.keys(sourceInfo) as SourceId[]).map((id) => (
-                      <button key={id} type="button" className={s.option} aria-pressed={parsed.sources.includes(id)} onClick={() => setChips((c) => ({ ...c, sources: c.sources.includes(id) ? c.sources.filter((x) => x !== id) : [...c.sources, id] }))}><Art svg={sourceGlyph(id)} className={s.glyph} />{sourceInfo[id].label}</button>
-                    ))}
-                  </div>
+                  <ChipGroup label="Reads" value={parsed.sources} onValueChange={(next) => setChips((c) => ({ ...c, sources: next as SourceId[] }))} options={(Object.keys(sourceInfo) as SourceId[]).map((id) => ({ value: id, label: sourceInfo[id].label }))} />
                 </fieldset>
                 <div className={s.group}>
                   <Select id={`${uid}-dest`} label="Posts to" value={parsed.destination} onValueChange={(next) => setChips((c) => ({ ...c, destination: next }))} options={channels.map((c) => ({ value: c, label: c }))} />

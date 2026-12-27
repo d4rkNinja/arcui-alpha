@@ -21,7 +21,7 @@
 .heading { min-width: 0; }
 .title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); letter-spacing: var(--tracking-snug); }
 .description { margin: var(--space-1) 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
-.header > button { flex: none; margin-top: calc(-1 * var(--space-1-5)); }
+.header > button { flex: none; margin-top: calc(-1 * var(--space-2)); }
 
 .search { padding: var(--space-4) var(--dialog-pad) var(--space-2); }
 /* The dialog title already says what is being searched, so the field's label is for assistive tech only. */
@@ -39,7 +39,7 @@
 .name { font-weight: var(--weight-medium); }
 .detail { color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
 .row > :last-child { flex: none; }
-.empty { margin: 0; padding: var(--space-6) 0; color: var(--text-secondary); text-align: center; }
+.empty { margin: 0; padding: var(--space-8) 0; color: var(--text-secondary); text-align: center; }
 .foot { flex: none; margin: 0; padding: var(--space-2) var(--dialog-pad); border-top: var(--border-width) solid var(--ring); background: var(--frame-head); color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 
 @media (max-width: 480px) {

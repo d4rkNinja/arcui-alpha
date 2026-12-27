@@ -38,16 +38,16 @@ import { PromptLab } from './components/ui-system/blocks/ai/prompt-lab'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `model-picker`.
+Built from: `button`, `kbd`, `model-picker`, `segmented-control`.
 Used by: `ai-app`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--series-`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--control-height-lg`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--series-`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-lg`, `--control-height-md`, `--radius-control`, `--space-3`, `--space-4`.
 
 ## Motion
 

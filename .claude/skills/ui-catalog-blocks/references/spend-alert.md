@@ -47,21 +47,21 @@ import { SpendAlert } from './components/ui-system/blocks/billing/spend-alert'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `switch`.
+Built from: `button`, `input`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-soft`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-xs`, `--radius-control`, `--space-16`, `--space-20`, `--space-24`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--space-16`, `--space-20`, `--space-24`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
+- A travelling `ElasticIndicator` marks the selection.
 - Presets: `transitions`.
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

@@ -34,11 +34,11 @@ import { SidebarRail } from './components/ui-system/blocks/navigation/sidebar-ra
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `avatar`, `tooltip`.
+Built from: `avatar`, `button`, `drawer`, `tooltip`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-foreground`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
@@ -53,7 +53,6 @@ Follows the density mode through `--control-height-lg`, `--control-height-md`, `
 
 ## Accessibility
 
-- Built on Radix primitives for focus and keyboard behaviour.
 - Announces results to screen readers.
 
 ## Responsive

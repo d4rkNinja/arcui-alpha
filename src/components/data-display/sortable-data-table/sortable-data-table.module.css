@@ -29,7 +29,7 @@
 .sortButton { display: flex; width: 100%; height: var(--head-h); align-items: center; justify-content: flex-start; border: 0; padding: 0 var(--table-cell-pad-x); background: transparent; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sortButton:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); border-radius: var(--radius-sm); }
 .table th[data-numeric] .sortButton { justify-content: flex-end; }
-.sortInner { display: inline-flex; align-items: center; gap: var(--space-1-5); transition: color var(--duration-fast) var(--ease-standard); }
+.sortInner { display: inline-flex; align-items: center; gap: var(--space-2); transition: color var(--duration-fast) var(--ease-standard); }
 .table th[data-sorted] .sortInner { color: var(--link-accent); }
 /* Right-aligned columns lead with the arrow so the label lines up with the digits below it. */
 .table th[data-numeric] .sortInner { flex-direction: row-reverse; }
@@ -98,7 +98,7 @@ td .selectHit { height: var(--row-h); }
   .table th:not([data-sorted]) .sortIcon { display: none; }
   .table tbody { display: block; width: 100%; }
   /* Rows fold into two lines: the first column with its number, then the remaining details. */
-  .table tbody tr { --row-fill: var(--surface); position: relative; display: flex; box-sizing: border-box; width: 100%; min-height: calc(var(--row-h) + var(--space-6)); flex-wrap: wrap; align-items: center; align-content: center; gap: var(--space-1) var(--space-2); padding: var(--space-2-5) var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); background-color: var(--row-fill); transition: background-color var(--duration-fast) var(--ease-standard); }
+  .table tbody tr { --row-fill: var(--surface); position: relative; display: flex; box-sizing: border-box; width: 100%; min-height: calc(var(--row-h) + var(--space-6)); flex-wrap: wrap; align-items: center; align-content: center; gap: var(--space-1) var(--space-2); padding: var(--space-3) var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); background-color: var(--row-fill); transition: background-color var(--duration-fast) var(--ease-standard); }
   .table tbody tr::after { order: 1; flex-basis: 100%; content: ""; }
   .table[data-selectable] tbody tr { padding-inline-start: var(--touch-target); }
   .table[data-selectable] tbody tr[data-selected] { --row-fill: color-mix(in oklab, var(--accent) 9%, var(--surface)); box-shadow: inset var(--border-width-thick) 0 0 var(--accent); }
@@ -112,7 +112,7 @@ td .selectHit { height: var(--row-h); }
   .table td[data-sorted]:not([data-primary]) { color: var(--foreground); }
   .table td.selectCell { position: absolute; top: 0; bottom: 0; inset-inline-start: 0; display: flex; align-items: center; padding: 0; }
   .table td.selectCell .selectHit { justify-content: center; height: 100%; }
-  .table .empty { flex: 1 0 100%; height: auto; padding: var(--space-6) 0; }
+  .table .empty { flex: 1 0 100%; height: auto; padding: var(--space-8) 0; }
   .table[data-selectable] tbody tr:has(.empty) { padding-inline-start: var(--space-3); }
 }
 

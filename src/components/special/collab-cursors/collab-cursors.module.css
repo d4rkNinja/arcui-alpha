@@ -55,19 +55,19 @@
 .collabAvatar { object-fit: cover; }
 
 .doc {
-  padding: var(--space-6) calc(var(--space-24) + var(--space-8)) var(--space-8) var(--space-6);
+  padding: var(--space-8) calc(var(--space-24) + var(--space-8)) var(--space-8) var(--space-8);
   min-height: calc(var(--unit) * 60);
   min-width: 0;
 }
 
 .block { overflow: hidden; font-size: var(--text-base); line-height: var(--leading-relaxed); }
 .block[data-kind='title'] { font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); padding-bottom: var(--space-3); }
-.block[data-kind='heading'] { font-weight: var(--weight-medium); padding-top: var(--space-5); }
-.block[data-kind='paragraph'] { padding-top: var(--space-5); }
+.block[data-kind='heading'] { font-weight: var(--weight-medium); padding-top: var(--space-4); }
+.block[data-kind='paragraph'] { padding-top: var(--space-4); }
 .block[data-kind='heading'] + .block[data-kind='paragraph'] { padding-top: 0; }
 .block[data-kind='title'] + .block[data-kind='paragraph'] { padding-top: 0; }
 .meta { margin: 0; padding: var(--space-1) 0; font-size: var(--text-sm); color: var(--text-muted); }
-.meta + .block[data-kind='paragraph'] { padding-top: var(--space-5); }
+.meta + .block[data-kind='paragraph'] { padding-top: var(--space-4); }
 
 .text { display: block; min-height: 1lh; transition: opacity var(--duration-exit) var(--ease-standard); }
 .text[data-faded='true'] { opacity: var(--opacity-soft); }
@@ -208,7 +208,7 @@
   .body { grid-template-columns: minmax(0, 1fr); }
   .margin { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: var(--border-width) solid var(--border); padding: var(--space-3) var(--space-4); }
   .editor { flex-direction: row; align-items: center; gap: var(--space-2); }
-  .doc { padding: var(--space-5) var(--space-12) var(--space-6) var(--space-4); }
+  .doc { padding: var(--space-4) var(--space-10) var(--space-8) var(--space-4); }
   .tag { padding: 0; width: var(--space-8); justify-content: center; }
   .tagName { display: none; }
   .by { display: none; }

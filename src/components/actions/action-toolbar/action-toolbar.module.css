@@ -16,11 +16,11 @@
 
 /* The ruler draws every action once at its natural width; the fit is arithmetic on those boxes. */
 .ruler { position: absolute; inset-inline: 0; top: 0; display: flex; gap: var(--space-0-5); height: 0; padding-inline: var(--space-0-5); overflow: hidden; visibility: hidden; pointer-events: none; }
-.ghost { display: inline-flex; align-items: center; gap: var(--button-gap); padding-inline: var(--space-2-5); border: var(--border-width) solid transparent; font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
+.ghost { display: inline-flex; align-items: center; gap: var(--button-gap); padding-inline: var(--space-3); border: var(--border-width) solid transparent; font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
 .rulerIcon { display: inline-block; flex: none; width: var(--icon-md); height: var(--icon-md); }
 .rulerIcon > svg { display: block; }
 
-.tip { z-index: var(--z-tooltip); display: grid; gap: var(--space-0-5); max-width: min(calc(var(--unit) * 64), var(--radix-tooltip-content-available-width)); padding: var(--space-2) var(--space-2-5); border-radius: var(--radius-control); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); font-size: var(--text-xs); transform-origin: var(--radix-tooltip-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-fast) var(--ease-enter); }
+.tip { z-index: var(--z-tooltip); display: grid; gap: var(--space-0-5); max-width: min(calc(var(--unit) * 64), var(--radix-tooltip-content-available-width)); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); font-size: var(--text-xs); transform-origin: var(--radix-tooltip-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-fast) var(--ease-enter); }
 @starting-style {
   .tip[data-state='delayed-open'] { opacity: 0; transform: translateY(calc(-1 * var(--distance-nudge))); }
 }

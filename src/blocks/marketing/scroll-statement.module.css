@@ -68,7 +68,7 @@
 .overlay { position: absolute; left: 0; top: 0; color: color-mix(in oklab, var(--accent) calc(var(--lit, 0) * 100%), var(--text-muted)); pointer-events: none; white-space: nowrap; }
 
 /* Name on the left, drawn signature on the right */
-.sign { margin-top: var(--space-5); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--space-16); }
+.sign { margin-top: var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--space-16); }
 .signature { width: calc(var(--space-16) * 2); height: auto; overflow: visible; flex: none; }
 .signature path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .name { margin: 0; display: grid; gap: var(--space-1); font-size: var(--text-base); font-weight: var(--weight-medium); }
@@ -76,7 +76,7 @@
 
 @container promises (min-width: 560px) {
   .sentence { font-size: var(--text-3xl); }
-  .stage { padding-inline: var(--space-12); }
+  .stage { padding-inline: var(--space-10); }
 }
 @container promises (min-width: 960px) {
   .sentence { font-size: var(--text-4xl); }

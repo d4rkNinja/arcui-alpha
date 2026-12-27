@@ -1,10 +1,11 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
-import { Check, CircleAlert, Copy, Download, Smartphone } from 'lucide-react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { Check, Copy, Download, Smartphone } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
 import { Checkbox } from '../../components/inputs/checkbox/checkbox'
+import { OtpInput } from './otp-input/otp-input'
 import { draw, fade, transitions } from '../../design-system/motion/presets'
 import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -86,11 +87,11 @@ export function TwoFactorSetup({ issuer = 'Rillwater', account = 'ines.holloway@
   const reduced = useReducedMotion()
   const baseId = useId()
   const later = useTimeout()
-  const slots = useRef<(HTMLInputElement | null)[]>([])
+  const codeRef = useRef<HTMLDivElement>(null)
   const aborter = useRef<AbortController | null>(null)
   const ticket = useRef(0)
   const [step, setStep] = useState(0)
-  const [digits, setDigits] = useState<string[]>(() => Array(6).fill(''))
+  const [code, setCode] = useState('')
   const [error, setError] = useState<null | 'mismatch' | 'failed'>(null)
   const [checking, setChecking] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -139,9 +140,12 @@ export function TwoFactorSetup({ issuer = 'Rillwater', account = 'ines.holloway@
 
   useEffect(() => {
     if (step !== 1) return
-    const first = slots.current.findIndex((el) => el && !el.value)
-    slots.current[first < 0 ? 5 : first]?.focus()
+    const inputs = Array.from(codeRef.current?.querySelectorAll('input') ?? [])
+    ;(inputs.find((el) => !el.value) ?? inputs[5])?.focus()
   }, [step])
+
+  /** The code field is the library's one-time code input; only the keys it does not handle are added here. */
+  const focusSlot = useCallback((i: number) => codeRef.current?.querySelectorAll('input')[i]?.focus(), [])
 
   const submit = useCallback(
     async (code: string) => {
@@ -160,7 +164,7 @@ export function TwoFactorSetup({ issuer = 'Rillwater', account = 'ines.holloway@
         } else {
           setError('mismatch')
           setNote('That code does not match')
-          slots.current[5]?.focus()
+          later(() => focusSlot(5), 0)
         }
       } catch {
         if (mine !== ticket.current || signal.aborted) return
@@ -169,66 +173,22 @@ export function TwoFactorSetup({ issuer = 'Rillwater', account = 'ines.holloway@
         setNote('The code could not be checked')
       }
     },
-    [verifyCode, verify, cleanSecret, simulated, goTo],
+    [verifyCode, verify, cleanSecret, simulated, goTo, later, focusSlot],
   )
 
-  const fill = (from: number, text: string) => {
-    const next = [...digits]
-    text.split('').slice(0, 6 - from).forEach((d, i) => {
-      next[from + i] = d
-    })
-    setDigits(next)
+  const change = (next: string) => {
+    setCode(next)
     setError(null)
-    const end = Math.min(5, from + text.length)
-    const target = next.findIndex((d) => !d)
-    slots.current[target < 0 ? end : target]?.focus()
-    if (next.every(Boolean)) void submit(next.join(''))
+    if (next.length === 6) void submit(next)
   }
-
-  const onChange = (i: number, raw: string) => {
-    const value = raw.replace(/\D/g, '')
-    if (!value) {
-      const next = [...digits]
-      next[i] = ''
-      setDigits(next)
-      setError(null)
-      return
-    }
-    fill(i, value.length > 1 ? value : value.slice(-1))
-  }
-  const onKey = (i: number, event: KeyboardEvent<HTMLInputElement>) => {
-    const move = (to: number) => {
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault()
-      slots.current[Math.max(0, Math.min(5, to))]?.focus()
-    }
-    if (event.key === 'Backspace' && !digits[i] && i > 0) {
+      focusSlot(event.key === 'Home' ? 0 : 5)
+    } else if (event.key === 'Enter' && code.length === 6) {
       event.preventDefault()
-      const next = [...digits]
-      next[i - 1] = ''
-      setDigits(next)
-      setError(null)
-      slots.current[i - 1]?.focus()
-    } else if (event.key === 'ArrowLeft') move(i - 1)
-    else if (event.key === 'ArrowRight') move(i + 1)
-    else if (event.key === 'Home') move(0)
-    else if (event.key === 'End') move(5)
-    else if (event.key === 'Enter' && digits.every(Boolean)) {
-      event.preventDefault()
-      void submit(digits.join(''))
+      void submit(code)
     }
-  }
-  const onPaste = (event: ClipboardEvent<HTMLInputElement>) => {
-    const text = event.clipboardData.getData('text').replace(/\D/g, '')
-    if (!text) return
-    event.preventDefault()
-    const next = Array<string>(6).fill('')
-    text.split('').slice(0, 6).forEach((d, i) => {
-      next[i] = d
-    })
-    setDigits(next)
-    setError(null)
-    slots.current[Math.min(5, text.length)]?.focus()
-    if (next.every(Boolean)) void submit(next.join(''))
   }
 
   const enable = async () => {
@@ -256,7 +216,7 @@ export function TwoFactorSetup({ issuer = 'Rillwater', account = 'ines.holloway@
   }
 
   const restart = () => {
-    setDigits(Array(6).fill(''))
+    setCode('')
     setError(null)
     setSaved(false)
     setEnableFailed(false)
@@ -284,10 +244,10 @@ export function TwoFactorSetup({ issuer = 'Rillwater', account = 'ines.holloway@
     )
   }
 
-  const full = digits.every(Boolean)
+  const full = code.length === 6
   const primary =
     step === 0 ? { label: 'I added it', onClick: () => goTo(1), disabled: false }
-    : step === 1 ? { label: 'Verify', onClick: () => void submit(digits.join('')), disabled: !full }
+    : step === 1 ? { label: 'Verify', onClick: () => void submit(code), disabled: !full }
     : step === 2 ? { label: 'Turn on', onClick: () => void enable(), disabled: !saved }
     : { label: 'Done', onClick: () => (onDone ? onDone() : restart()), disabled: false }
   const stepTransition = (active: boolean) => (reduced ? transitions.instant : active ? transitions.spring : { duration: duration.exit, ease: easing.exit })
@@ -363,38 +323,16 @@ export function TwoFactorSetup({ issuer = 'Rillwater', account = 'ines.holloway@
           <motion.div className={s.step} data-active={step === 1} inert={step !== 1} aria-hidden={step !== 1} initial={false} animate={{ opacity: step === 1 ? 1 : 0, x: reduced || step === 1 ? 0 : step < 1 ? 12 : -12 }} transition={stepTransition(step === 1)}>
             <h4 className={s.h}>Type the code from your phone</h4>
             <p className={s.p}>Open {issuer} in the app and read the code on screen now.</p>
-            <div className={s.slots} role="group" aria-label="Six digit code">
-              {digits.map((d, i) => (
-                <input
-                  key={i}
-                  ref={(el) => {
-                    slots.current[i] = el
-                  }}
-                  className={s.slot}
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  autoComplete={i === 0 ? 'one-time-code' : 'off'}
-                  aria-label={`Code box ${i + 1} of 6`}
-                  aria-invalid={error === 'mismatch' || undefined}
-                  aria-describedby={`${baseId}-msg`}
-                  value={d}
-                  disabled={checking}
-                  onChange={(e) => onChange(i, e.target.value)}
-                  onKeyDown={(e) => onKey(i, e)}
-                  onPaste={onPaste}
-                  onFocus={(e) => e.target.select()}
-                />
-              ))}
+            <div ref={codeRef} className={s.code} onKeyDown={onKey}>
+              <OtpInput
+                label="Six digit code"
+                value={code}
+                onChange={change}
+                disabled={checking}
+                description={error ? undefined : 'The app swaps in a new code every half minute.'}
+                error={error === 'mismatch' ? 'That code is not a match. Read a fresh one from the app and try again.' : error === 'failed' ? 'The code could not be checked. Try once more.' : undefined}
+              />
             </div>
-            <p className={s.msg} id={`${baseId}-msg`}>
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span key={error ?? 'hint'} className={cx(s.msgSwap, error && s.err)} role={error ? 'alert' : undefined} {...swapMotion}>
-                  {error && <CircleAlert size={iconSize.sm} aria-hidden="true" />}
-                  {error === 'mismatch' ? 'That code is not a match. Read a fresh one from the app and try again.' : error === 'failed' ? 'The code could not be checked. Try once more.' : 'The app swaps in a new code every half minute.'}
-                </motion.span>
-              </AnimatePresence>
-            </p>
             {simulated && (
               <div className={s.auth}>
                 <span className={s.authText}>
@@ -405,7 +343,7 @@ export function TwoFactorSetup({ issuer = 'Rillwater', account = 'ines.holloway@
                   </span>
                   <span className={s.timerText}>New code in {remaining} s</span>
                 </span>
-                <button type="button" className={s.link} onClick={() => fill(0, demoCode)}>Fill it in</button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => change(demoCode)}>Fill it in</Button>
               </div>
             )}
           </motion.div>

@@ -4,7 +4,6 @@
 .who { display: grid; min-width: 0; flex: 1; line-height: var(--leading-tight); }
 .userName, .workspaceName { display: inline-flex; overflow: hidden; font-weight: var(--weight-medium); white-space: nowrap; }
 .plan { overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
-.toggle { display: inline-grid; width: var(--control-height-md); height: var(--control-height-md); flex: none; place-items: center; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); cursor: pointer; }
 
 .scroll { min-height: 0; flex: 1; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
 .group { padding: 0; }
@@ -53,7 +52,7 @@
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 
 @media (hover: hover) and (pointer: fine) {
-  .switcher:hover, .toggle:hover { background: var(--surface-muted); }
+  .switcher:hover { background: var(--surface-muted); }
   .row:not([data-active]):hover { background: var(--surface-muted); }
 }
 

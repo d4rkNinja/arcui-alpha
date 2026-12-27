@@ -6,6 +6,7 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import { Button } from '../../components/actions/button/button'
+import { InputGroup, InputGroupInput } from '../../components/inputs/input-group/input-group'
 import { coopGlyph, crateStack, harvestGlyph, tagArt } from './magic-link-art'
 import s from './magic-link.module.css'
 
@@ -227,29 +228,31 @@ export function MagicLink({
               <form className={s.form} onSubmit={submit} noValidate>
                 <label className={s.label} htmlFor={fieldId}>{emailLabel}</label>
                 <div className={s.row}>
-                  <input
-                    ref={input}
-                    id={fieldId}
-                    className={s.input}
-                    type="email"
-                    name="email"
-                    autoComplete="email"
-                    inputMode="email"
-                    placeholder="name@larderlane.org"
-                    value={email}
-                    aria-invalid={error ? true : undefined}
-                    aria-describedby={hintId}
-                    onChange={(e) => {
-                      setEmail(e.target.value)
-                      setError('')
-                    }}
-                  />
+                  <InputGroup className={s.field}>
+                    <InputGroupInput
+                      ref={input}
+                      id={fieldId}
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      inputMode="email"
+                      placeholder="name@larderlane.org"
+                      value={email}
+                      aria-invalid={error ? true : undefined}
+                      aria-describedby={hintId}
+                      onChange={(e) => {
+                        setEmail(e.target.value)
+                        setError('')
+                      }}
+                    />
+                  </InputGroup>
                   <Button type="submit" className={s.send} loading={busy === 'send'} disabled={anyBusy && busy !== 'send'}>Email me a link</Button>
                 </div>
                 <div className={s.message} id={hintId}>
                   {error ? (
                     <span key="error" className={cx(s.note, s.noteError)} role="alert"><AlertTriangle size={iconSize.sm} aria-hidden="true" />{error}</span>
                   ) : showFix ? (
+                    // reuse-ok: sentence-shaped correction that wraps with a long address; Button labels never wrap
                     <button key="fix" type="button" className={cx(s.note, s.fix)} onClick={() => { setEmail(fix); setWarned('') }}>
                       Did you mean <strong>{fix}</strong>?
                     </button>
@@ -262,6 +265,7 @@ export function MagicLink({
                   <ul className={s.list}>
                     {providers.map((p) => (
                       <li key={p}>
+                        {/* reuse-ok: the whole row is one hit area */}
                         <button type="button" className={s.rowBtn} aria-busy={busy === p || undefined} disabled={anyBusy && busy !== p} onClick={() => void provider(p)}>
                           <Art svg={providerGlyph[p]} className={s.glyph} />
                           <span className={s.rowLabel}>{providerLabel[p]}</span>
@@ -292,6 +296,7 @@ export function MagicLink({
                 <ul className={s.list} aria-label="Open your inbox">
                   {mailApps.map((app) => (
                     <li key={app}>
+                      {/* reuse-ok: the whole row is one hit area */}
                       <button type="button" className={s.rowBtn} onClick={() => openMail(app)}>
                         <Mail size={iconSize.md} aria-hidden="true" />
                         <span className={s.rowLabel}>Open {mailLabel[app]}</span>

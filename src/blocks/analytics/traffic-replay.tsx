@@ -362,6 +362,7 @@ export function TrafficReplay({
               const revealed = i < prog.v
               return (
                 <li key={m.id} className={s.entry} data-reached={i < prog.r ? '' : undefined}>
+                  {/* reuse-ok: the whole timeline moment is one hit area. */}
                   <button type="button" data-glide-row="" className={s.item} aria-current={i === active ? 'true' : undefined} data-incident={m.kind === 'incident' ? '' : undefined} onClick={() => jump(m.time)}>
                     <span className={s.node} aria-hidden="true">{i + 1}</span>
                     <span className={s.itemBody}>

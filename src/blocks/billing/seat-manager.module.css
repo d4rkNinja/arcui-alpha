@@ -36,9 +36,6 @@
 .notice[data-tone='warning'] svg { color: var(--warning); }
 .noticeText { flex: 1; min-width: 0; }
 
-.textBtn { appearance: none; border: 0; background: transparent; font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-secondary); padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); cursor: pointer; white-space: nowrap; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
-.textBtn:hover:not(:disabled) { background: var(--surface-muted); color: var(--foreground); }
-.accentBtn { color: var(--accent-strong); }
 
 /* Invites as cards */
 .invites { padding: var(--space-4); }
@@ -50,12 +47,11 @@
 .card2[data-undo] { border-style: dashed; background: var(--surface-muted); }
 .cardBody, .undoBody { grid-area: 1 / 1; display: grid; gap: var(--space-1); padding: var(--space-3); min-width: 0; font-size: var(--text-sm); }
 .undoBody { align-content: space-between; }
+.undo { justify-self: start; }
 .email { min-width: 0; overflow-wrap: anywhere; }
 .by { min-width: 0; color: var(--text-secondary); font-size: var(--text-xs); }
 .cardActions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--border-width) solid var(--border-subtle); }
 .slot { display: inline-grid; min-width: calc(var(--unit) * 9); min-height: calc(var(--unit) * 9); place-items: center; }
-.iconBtn { appearance: none; display: grid; place-items: center; width: calc(var(--unit) * 9); height: calc(var(--unit) * 9); border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
-.iconBtn:hover { background: var(--surface-muted); color: var(--foreground); }
 .none { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
 .bayArt { display: inline-block; width: calc(var(--unit) * 18); height: calc(var(--unit) * 10); color: var(--text-secondary); }
 .bayArt svg { display: block; }
@@ -75,9 +71,8 @@
 .stepLabel { font-size: var(--text-xs); color: var(--text-secondary); }
 .stepRow { display: inline-flex; align-items: center; gap: var(--space-1); }
 .stepSub { font-size: var(--text-xs); color: var(--text-secondary); }
-.stepBtn { appearance: none; display: grid; place-items: center; width: calc(var(--unit) * 10); height: calc(var(--unit) * 10); border: var(--border-width) solid var(--border); background: var(--surface); color: var(--text-secondary); border-radius: var(--radius-control); cursor: pointer; touch-action: manipulation; }
-.stepBtn:hover:not([aria-disabled='true']) { background: var(--surface-muted); color: var(--foreground); }
-.stepBtn[aria-disabled='true'] { color: var(--text-muted); cursor: default; }
+.stepBtn { touch-action: manipulation; }
+.stepRow .stepBtn[aria-disabled='true'] { color: var(--text-muted); cursor: default; }
 .count { min-width: calc(var(--unit) * 12); display: grid; place-items: center; font-size: var(--text-2xl); border-radius: var(--radius-control); }
 
 .ledger { display: grid; gap: var(--space-2); margin: 0; font-size: var(--text-sm); }
@@ -95,7 +90,7 @@
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @container seats (min-width: 40rem) {
-  .foot { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-6); }
+  .foot { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-8); }
 }
 
 @container seats (max-width: 32rem) {
@@ -109,5 +104,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .spin { animation: none; }
-  .textBtn, .iconBtn, .seg { transition: none; }
+  .seg { transition: none; }
 }

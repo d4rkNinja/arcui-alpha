@@ -54,16 +54,16 @@ import { SiteFooter } from './components/ui-system/blocks/marketing/site-footer/
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `segmented-control`.
+Built from: `button`, `input-group`, `segmented-control`.
 Used by: `marketing-site`.
 
 ## Tokens
 
-`--border-strong`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--danger`, `--foreground`, `--radius-control`, `--success`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--space-10`, `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--radius-control`, `--space-10`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 

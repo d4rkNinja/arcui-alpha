@@ -7,6 +7,8 @@ import { enter, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { Button } from '../../components/actions/button/button'
 import { HoldToConfirm } from '../../components/actions/hold-to-confirm/hold-to-confirm'
+import { Textarea } from '../../components/inputs/textarea/textarea'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import { InlineCounter } from '../../components/kit/kit'
 import { RINK_FLOOR, RINK_INNER, RINK_LANE, RINK_LINE, RINK_OUTER, RINK_SKATER, RINK_VIEWBOX, skaterAt } from './cancel-flow-art'
 import s from './cancel-flow.module.css'
@@ -161,13 +163,14 @@ export function CancelFlow({ plan = 'Family season pass', summary = 'Okonkwo-Val
                     {REASONS.map((r, i) => {
                       const on = r.id === reason
                       return (
+                        // reuse-ok: the whole tile is one hit area exposed as a pressed button; RadioCards would change its role and draw its own dot
                         <button key={r.id} ref={(n) => { refs.current[i] = n }} type="button" className={s.reason} aria-pressed={on} tabIndex={on || (!reason && i === 0) ? 0 : -1} onClick={() => setReason(r.id)}>
-                          {on && <motion.span layoutId={`${uid}-sel`} className={s.glide} transition={still ?? transitions.layout} />}
                           <span className={s.radio} data-on={on || undefined} aria-hidden="true">{on && <Check size={iconSize.xs} />}</span>
                           <span className={s.reasonLabel}>{r.label}</span>
                         </button>
                       )
                     })}
+                    <GlideHighlight selector='[aria-pressed="true"]' className={s.glide} />
                   </div>
                 </>
               )}
@@ -206,10 +209,7 @@ export function CancelFlow({ plan = 'Family season pass', summary = 'Okonkwo-Val
                     </div>
                   )}
                   {reason === 'feature' && (
-                    <label className={s.field}>
-                      <span className={s.label}>What should the crew add?</span>
-                      <textarea className={s.textarea} rows={3} value={note} placeholder="An earlier session, a quiet hour, anything" onChange={(e) => setNote(e.target.value)} />
-                    </label>
+                    <Textarea label="What should the crew add?" rows={3} value={note} placeholder="An earlier session, a quiet hour, anything" onChange={(e) => setNote(e.target.value)} />
                   )}
                   <div><Button onClick={accept}>Accept offer</Button></div>
                 </>

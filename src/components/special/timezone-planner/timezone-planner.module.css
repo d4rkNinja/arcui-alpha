@@ -44,7 +44,7 @@
 .summary {
   display: grid;
   gap: var(--space-1);
-  padding: var(--space-5) var(--space-4) var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-4);
   text-align: start;
 }
 .host { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }

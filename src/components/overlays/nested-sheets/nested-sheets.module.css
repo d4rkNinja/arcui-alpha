@@ -47,7 +47,7 @@
   cursor: grab;
 }
 .title { flex: 1; min-width: 0; margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); text-align: left; }
-.back { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-height-sm); padding: 0 var(--space-2-5) 0 var(--space-1-5); border: 0; border-radius: var(--radius-control); background: var(--surface); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-control); color: var(--text-secondary); font: inherit; font-size: var(--text-xs); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
+.back { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-height-sm); padding: 0 var(--space-3) 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: var(--surface); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-control); color: var(--text-secondary); font: inherit; font-size: var(--text-xs); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
 .back:hover { box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-control-hover); color: var(--foreground); }
 .chrome { display: grid; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); padding: 0; color: var(--text-muted); background: none; border: 0; border-radius: var(--radius-control); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
 .chrome:hover { background: var(--highlight); color: var(--foreground); }
@@ -115,9 +115,9 @@
 .reset:hover { box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-control-hover); }
 .stage { container-type: inline-size; position: relative; width: 100%; min-height: calc(var(--unit) * 112); overflow: hidden; }
 .ticket { display: grid; grid-template-columns: calc(var(--unit) * 36) minmax(0, 1fr); align-items: start; min-height: calc(var(--unit) * 112); }
-.margin { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); box-sizing: border-box; height: 100%; padding: var(--space-5) var(--space-4); border-right: var(--border-width) solid var(--border-subtle); }
+.margin { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); box-sizing: border-box; height: 100%; padding: var(--space-4) var(--space-4); border-right: var(--border-width) solid var(--border-subtle); }
 .avatar { width: calc(var(--unit) * 14); height: calc(var(--unit) * 14); margin-bottom: var(--space-2); border-radius: 50%; object-fit: cover; }
-.main { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5) var(--space-4); min-width: 0; }
+.main { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-4); min-width: 0; }
 .ticketHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .ticketTitle { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); }
 .facts { margin: 0; border-top: var(--border-width) solid var(--border-subtle); }

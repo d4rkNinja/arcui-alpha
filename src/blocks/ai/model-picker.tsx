@@ -1,11 +1,12 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, ChevronDown } from 'lucide-react'
-import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { markShapes, type MarkName } from './model-picker-art'
+import { Slider } from '../../components/inputs/slider/slider'
 import s from './model-picker.module.css'
 
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
@@ -201,6 +202,7 @@ export function ModelPicker({
 
   const row = (m: PickerModel) => (
     <label key={m.id} className={s.row} data-checked={m.id === id || undefined}>
+      {/* reuse-ok: the whole engine row is one hit area; the radio is its hidden state */}
       <input
         type="radio"
         name={`${uid}-engine`}
@@ -222,7 +224,6 @@ export function ModelPicker({
   )
 
   const at = levels && current ? levels.indexOf(current) : 0
-  const fill = levels && levels.length > 1 ? at / (levels.length - 1) : 1
 
   return (
     <section
@@ -257,26 +258,29 @@ export function ModelPicker({
         </section>
       )}
 
-      <fieldset className={s.depth}>
-        <legend className={s.legend}>Thinking depth</legend>
+      <div className={s.depth}>
         {levels && current ? (
-          <div className={s.scale} style={{ gridTemplateColumns: `repeat(${levels.length}, minmax(0, 1fr))`, ['--notch-count' as string]: levels.length * 2 } as CSSProperties}>
-            <span className={s.rail} aria-hidden>
-              <motion.span className={s.railFill} initial={false} animate={{ scaleX: fill }} transition={reduce ? transitions.instant : transitions.spring} />
-            </span>
-            {levels.map((l, i) => (
-              <label key={l} className={s.notch} data-reached={i <= at || undefined} data-checked={l === current || undefined}>
-                <input type="radio" name={`${uid}-effort`} value={l} className={s.radio} checked={l === current} onChange={() => chooseEffort(l)} />
-                <span className={s.notchDot} aria-hidden />
-                <span className={s.notchLabel}>{effortLabel[l]}</span>
-              </label>
-            ))}
-          </div>
+          <Slider
+            label="Thinking depth"
+            min={0}
+            max={Math.max(1, levels.length - 1)}
+            disabled={levels.length < 2}
+            value={at}
+            onValueChange={(v) => { if (levels[v] && levels[v] !== current) chooseEffort(levels[v]) }}
+            marks={levels.map((l, i) => ({ value: i, label: effortLabel[l] }))}
+            format={(v) => effortLabel[levels[v] ?? current]}
+            showValue={false}
+            bubble={false}
+          />
         ) : (
-          <p className={s.none}>This engine has no depth setting.</p>
+          <>
+            <p className={s.legend}>Thinking depth</p>
+            <p className={s.none}>This engine has no depth setting.</p>
+          </>
         )}
-      </fieldset>
+      </div>
 
+      {/* reuse-ok: the whole disclosure row (label, current engine, chevron) is one hit area */}
       <button ref={trigger} type="button" className={s.trigger} aria-expanded={isOpen} aria-controls={panelId} onClick={() => setOpen(!isOpen)}>
         <span className={s.triggerLabel}>Switch engine</span>
         <span className={s.triggerNow}>{model.name}</span>
@@ -293,6 +297,7 @@ export function ModelPicker({
               </fieldset>
               {groups.length > 0 && (
                 <>
+                  {/* reuse-ok: full-width disclosure row inside the list, one hit area */}
                   <button type="button" className={s.moreBtn} aria-expanded={more} aria-controls={moreId} onClick={() => setMore(!more)}>
                     <span>Everything else, by maker</span>
                     <ChevronDown size={iconSize.sm} aria-hidden className={s.chev} data-open={more || undefined} />

@@ -52,7 +52,7 @@
   .spinner { animation: none; }
 }
 
-.close.close { margin: calc(-1 * var(--space-1-5)) calc(-1 * var(--space-1)) calc(-1 * var(--space-1-5)) 0; }
+.close.close { margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0; }
 .copy { overflow-wrap: anywhere; }
 @media (pointer: coarse) {
   .close.close { width: var(--touch-target); min-height: var(--touch-target); margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0; }

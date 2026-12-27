@@ -11,6 +11,7 @@ import { AnimatedCounter } from '../../components/data-display/animated-counter/
 import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { Slider } from '../../components/inputs/slider/slider'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import { puppetArt, type PuppetKind } from './pricing-calculator-art'
 import s from './pricing-calculator.module.css'
 
@@ -97,8 +98,8 @@ export function PricingCalculator({ plans = samplePlans, initialSeats = 14, seat
                   const share = Math.min(1, seats / p.maxSeats)
                   return (
                     <div key={p.id} className={s.row} data-selected={selected ? '' : undefined} data-off={fit ? undefined : ''}>
-                      {selected && <motion.span layoutId="pass-mark" className={s.mark} aria-hidden="true" transition={spring} />}
                       <label className={s.pick}>
+                        {/* reuse-ok: the whole row, with its art, gauge and price, is one radio hit area; RadioCards cannot lay that out */}
                         <input
                           className={s.radio}
                           type="radio"
@@ -111,6 +112,7 @@ export function PricingCalculator({ plans = samplePlans, initialSeats = 14, seat
                         <img className={s.art} src={puppetArt(KINDS[index % KINDS.length])} alt="" width={32} height={32} />
                         <span className={s.ident}>
                           <span className={s.planName}>{p.name}</span>
+                          {/* reuse-ok: a text badge that follows the recommended pass, not a selection marker */}
                           {best === p.id && <motion.span layoutId="pass-flag" className={s.badge} transition={spring}>Best fit</motion.span>}
                         </span>
                         <span className={s.total}>
@@ -122,10 +124,11 @@ export function PricingCalculator({ plans = samplePlans, initialSeats = 14, seat
                         <span className={s.gaugeText}>{fit ? `${seats} of ${p.maxSeats} places used` : `Crew is ${seats - p.maxSeats} over this pass`}</span>
                         <span className={s.unit}>{free ? 'Free for small crews' : `$${Number.isInteger(rate(p)) ? rate(p) : rate(p).toFixed(2)} a head, each month`}</span>
                       </label>
-                      {!fit && <button type="button" className={s.trim} onClick={() => { setSeats(p.maxSeats); setChosen(p.id) }}>Trim crew to {p.maxSeats}</button>}
+                      {!fit && <Button variant="soft" size="xs" className={s.trim} onClick={() => { setSeats(p.maxSeats); setChosen(p.id) }}>Trim crew to {p.maxSeats}</Button>}
                     </div>
                   )
                 })}
+                <GlideHighlight selector="[data-selected]" className={s.mark} />
               </div>
             </LayoutGroup>
 

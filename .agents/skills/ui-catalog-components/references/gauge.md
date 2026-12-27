@@ -61,7 +61,7 @@ A chart card: title, the headline number, the chart, then a legend people can to
 
 ## Density
 
-Sizes are fixed artwork or inherit from its container.
+Follows the density mode through `--space-3`.
 
 ## Motion
 

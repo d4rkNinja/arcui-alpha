@@ -9,6 +9,7 @@ import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { ArrowUpRight01Icon as ArrowUpRight, Tick02Icon as Check } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
 import { Button } from "../../../components/actions/button/button";
+import { InputGroup, InputGroupInput } from "../../../components/inputs/input-group/input-group";
 import SegmentedControl from "../../../components/inputs/segmented-control/segmented-control";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./site-footer.module.css";
@@ -118,11 +119,10 @@ function Newsletter({ title, description, placeholder = "Work email", onSubscrib
 
   return <form className={styles.newsletter} onSubmit={submit} noValidate aria-labelledby={title ? `${id}-title` : undefined}>
     {title && <h2 id={`${id}-title`} className={styles.newsletterTitle}>{title}</h2>}
-    <div className={styles.newsletterRow} data-invalid={error ? "" : undefined} data-done={state === "done" ? "" : undefined}>
+    <InputGroup className={styles.newsletterRow} data-done={state === "done" ? "" : undefined}>
       <label className={styles.srOnly} htmlFor={`${id}-email`}>Email address</label>
-      <input
+      <InputGroupInput
         id={`${id}-email`}
-        className={styles.newsletterInput}
         type="email"
         inputMode="email"
         autoComplete="email"
@@ -137,7 +137,7 @@ function Newsletter({ title, description, placeholder = "Work email", onSubscrib
       <Button type="submit" size="sm" variant="primary" loading={state === "loading"} className={styles.newsletterButton} aria-disabled={state === "done" || undefined}>
         {state === "done" ? <><Icon icon={Check} />Subscribed</> : "Subscribe"}
       </Button>
-    </div>
+    </InputGroup>
     <div className={styles.messageSlot} id={`${id}-message`} aria-live="polite">
       <AnimatePresence initial={false} mode="popLayout">
         {message && <motion.p key={message} className={styles.message} data-tone={tone} role={tone === "error" ? "alert" : undefined}

@@ -13,6 +13,7 @@ import { transitions } from '../../design-system/motion/presets'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { powerPathArt } from './release-readiness-art'
 import styles from './release-readiness.module.css'
+import { Progress } from '../../components/feedback/progress/progress'
 
 /** One thing the crew confirms before the array is switched on. */
 export interface ReleaseCheck {
@@ -160,22 +161,7 @@ export function ReleaseReadiness({
         <aside className={styles.side} aria-label="Sign-off">
           <p className={styles.fraction}><Swap id={`${count}`}>{count} of {total}</Swap></p>
           <p className={styles.summary} aria-live="polite"><Swap id={summary}>{summary}</Swap></p>
-          <div
-            className={styles.track}
-            data-ready={ready || undefined}
-            role="progressbar"
-            aria-label="Checks confirmed"
-            aria-valuemin={0}
-            aria-valuemax={total}
-            aria-valuenow={count}
-          >
-            <motion.span
-              className={styles.fill}
-              initial={false}
-              animate={{ scaleX: total ? count / total : 0 }}
-              transition={reduced ? transitions.instant : transitions.number}
-            />
-          </div>
+          <Progress value={count} max={total} label="Checks confirmed" size="sm" />
           <ul className={styles.crew} aria-label="Crew on site">
             {crew.map((member) => (
               <li key={member.name} className={styles.person}>

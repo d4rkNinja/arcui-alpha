@@ -52,7 +52,7 @@ export function RangeToggle() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `account-clusters`, `account-health`, `activity-surface`, `api-keys`, `billing-overview`, `candlestick-chart`, `chord-chart`, `citation-list`, `cohort-retention`, `collab-cursors`, `comparison-chart`, `connected-scatter` and 42 more.
+Used by: `account-clusters`, `account-health`, `activity-feed`, `activity-surface`, `api-keys`, `billing-overview`, `budget-variance`, `candlestick-chart`, `chord-chart`, `citation-list`, `cohort-retention`, `collab-cursors` and 59 more.
 
 ## Tokens
 
@@ -60,7 +60,7 @@ Used by: `account-clusters`, `account-health`, `activity-surface`, `api-keys`, `
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-6`, `--tab-height`.
+Follows the density mode through `--radius-control`, `--space-3`, `--space-6`, `--tab-height`.
 
 ## Motion
 

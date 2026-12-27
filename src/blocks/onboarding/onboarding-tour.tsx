@@ -11,6 +11,7 @@ import { clamp, cx } from '../../utilities/cx'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { bladeMark, tagMark } from './onboarding-tour-art'
 import s from './onboarding-tour.module.css'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 
 export interface TourStep {
   id: string
@@ -243,29 +244,32 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
 
   return (
     <div data-house="" className={cx(s.frame, className)} ref={frame}>
-      <div className={s.app} data-dock={mode === 'card' ? '' : undefined}>
+      {/* The dock margin eases out, so the highlighted control is measured again once it has landed. */}
+      <div className={s.app} data-dock={mode === 'card' ? '' : undefined} onTransitionEnd={(e) => { if (e.target === e.currentTarget) measure() }}>
         <header className={s.top}>
           <span className={s.brand}>
             <span className={s.logo} aria-hidden dangerouslySetInnerHTML={{ __html: bladeMark }} />
             <span className={s.brandName}>Hollowtor stoneworks</span>
           </span>
-          <div className={s.shifts} role="group" aria-label="Shift hours" data-tour="hours">
-            {shifts.map((x) => (
-              <button key={x.id} type="button" className={cx(s.shiftBtn, shift === x.id && s.shiftOn)} aria-pressed={shift === x.id} onClick={() => { setShift(x.id); act('hours') }}>
-                {x.label} {String(x.from).padStart(2, '0')}:00
-              </button>
-            ))}
+          <div data-tour="hours">
+            <SegmentedControl
+              label="Shift hours"
+              value={shift}
+              onValueChange={(value) => { setShift(value as typeof shift); act('hours') }}
+              options={shifts.map((x) => ({ value: x.id, label: `${x.label} ${String(x.from).padStart(2, '0')}:00` }))}
+            />
           </div>
         </header>
         <main className={s.body}>
           <div className={s.headRow}>
             <h2 className={s.heading}>Saw rota <span className={s.muted}>week of Jun 9, {bookings.length} slots booked</span></h2>
-            <button type="button" className={s.create} data-tour="book" aria-label="Book slot" onClick={book}>
+            <Button type="button" variant="soft" size="sm" data-tour="book" aria-label="Book slot" onClick={book}>
               <Plus size={iconSize.md} aria-hidden />
               <span className={s.createLabel}>Book slot</span>
-            </button>
+            </Button>
           </div>
           <div className={s.rotaWrap} tabIndex={0} role="region" aria-label="Saw rota, scrolls sideways on narrow screens">
+            {/* reuse-ok: a read only week grid with row headers and animated bookings */}
             <table className={s.rota}>
               <caption className={s.sr}>Saw bookings for the week of Jun 9</caption>
               <thead>
@@ -302,11 +306,12 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
             <div className={s.masons}>
               <span className={s.faces} role="img" aria-label={`Masons on the rota: ${masons.join(', ')}`}>{masons.map((n) => <Face key={n} name={n} />)}</span>
               <span className={s.muted}>{masons.length} masons</span>
-              <button type="button" className={s.add} data-tour="masons" aria-label="Add mason" onClick={() => { setMasons((t) => (t.length < startMasons.length + newcomers.length ? [...t, newcomers[t.length - startMasons.length]] : t)); act('mason') }}>
+              <Button type="button" variant="secondary" size="sm" data-tour="masons" aria-label="Add mason" onClick={() => { setMasons((t) => (t.length < startMasons.length + newcomers.length ? [...t, newcomers[t.length - startMasons.length]] : t)); act('mason') }}>
                 <UserPlus size={iconSize.md} aria-hidden />
                 <span>Add mason</span>
-              </button>
+              </Button>
             </div>
+            {/* reuse-ok: the whole ruled row is one toggle */}
             <button type="button" className={cx(s.reader, reader && s.readerOn)} data-tour="reader" aria-pressed={reader} onClick={() => { setReader(!reader); if (!reader) act('reader') }}>
               <span className={s.readMark} aria-hidden dangerouslySetInnerHTML={{ __html: tagMark }} />
               <span className={s.readText}>
@@ -348,7 +353,7 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
             <p className={s.tipBody}>{step.body}</p>
             <div className={s.tipActions}>
               <span className={s.tipCount}>Step {(active ?? 0) + 1} of {total}</span>
-              <button type="button" className={s.skip} onClick={skip}>Skip</button>
+              <Button type="button" variant="ghost" size="sm" onClick={skip}>Skip</Button>
               <Button ref={primary} size="sm" onClick={() => complete(step.id)}>
                 {justDone ? <><Check size={iconSize.sm} aria-hidden /> Done</> : single || (active ?? 0) === total - 1 ? 'Finish' : 'Next'}
               </Button>
@@ -363,7 +368,7 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
           <motion.div key="card" className={s.card} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
             <div className={s.cardHead}>
               <h3 className={s.cardTitle} id={`${uid}-t`}>Shop setup</h3>
-              <button type="button" className={s.minimize} aria-label="Tuck away the setup list" onClick={() => setMinimized(true)}><Minus size={iconSize.md} aria-hidden /></button>
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Tuck away the setup list" onClick={() => setMinimized(true)}><Minus size={iconSize.md} aria-hidden /></Button>
             </div>
             <Segments value={doneCount} max={total} />
             <p className={s.next}>{nextText}<span className={s.sr}>. {doneCount} of {total} steps done.</span></p>
@@ -376,9 +381,9 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
                     <span className={s.itemText}>
                       <span className={cx(s.itemTitle, done && s.itemDone)}>{x.title}<span className={s.sr}>{done ? ', done' : ''}</span></span>
                       {!done && (
-                        <button type="button" className={s.show} aria-label={`Point out: ${x.title}`} onClick={() => start(steps.indexOf(x), true)}>
+                        <Button type="button" variant="ghost" size="xs" className={s.show} aria-label={`Point out: ${x.title}`} onClick={() => start(steps.indexOf(x), true)}>
                           Point out <ArrowRight size={iconSize.sm} aria-hidden />
-                        </button>
+                        </Button>
                       )}
                     </span>
                   </li>

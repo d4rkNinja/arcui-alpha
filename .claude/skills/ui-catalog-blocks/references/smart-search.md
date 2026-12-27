@@ -42,7 +42,7 @@ import { SmartSearch } from './components/ui-system/blocks/ai/smart-search'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `kbd`.
 
 ## Tokens
 
@@ -50,7 +50,7 @@ Built from: `button`.
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEve
 import { ChevronDown, Table2 } from 'lucide-react'
 import { InlineCounter } from '../../components/kit/kit'
 import { Button } from '../../components/actions/button/button'
+import { SortableDataTable } from '../../components/data-display/sortable-data-table/sortable-data-table'
 import { ElasticIndicator } from '../../design-system/motion/indicator'
 import { collapse, enter, fade, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -173,6 +174,7 @@ export function JourneyFlow({ className }: {
           <div className={s.routes} role="radiogroup" aria-labelledby={`${uid}-r`} onKeyDown={routeKey}>
             <ElasticIndicator selector={`.${s.route}[aria-checked='true']`} className={s.routeMark} />
             {channels.map((c, i) => (
+              // reuse-ok: two-line route row with a count, one hit area; RadioGroup draws radio dots and framed rows.
               <button key={c.id} ref={(n) => { routeButtons.current[i] = n }} type="button" role="radio" aria-checked={c.id === channel} tabIndex={c.id === channel ? 0 : -1} className={s.route} onClick={() => setChannel(c.id)}>
                 <span className={s.routeName}>{c.label}</span>
                 <span className={s.routeCount}>{num(c.vec[0])} asked</span>
@@ -227,6 +229,7 @@ export function JourneyFlow({ className }: {
               const on = selected === id
               return (
                 <li key={name} className={s.cell}>
+                  {/* reuse-ok: the whole stage tile with its figure and bar is one hit area. */}
                   <button type="button" className={s.cellBtn} aria-pressed={on} onClick={() => select(id)}>
                     <span className={s.cellName}>{name}</span>
                     <span className={s.cellValue}><InlineCounter value={n} /></span>
@@ -268,13 +271,12 @@ export function JourneyFlow({ className }: {
               {tableOpen && (
                 <motion.div id={`${uid}-table`} style={{ overflow: 'hidden' }} {...expand}>
                   <div className={s.tableWrap}>
-                    <table className={s.table}>
-                      <caption className={s.sr}>People moving between steps, {current.label}</caption>
-                      <thead><tr><th scope="col">Step to step</th><th scope="col">People</th><th scope="col">Share of those who asked</th></tr></thead>
-                      <tbody>
-                        {linkDefs.map((l) => <tr key={`${l.from}-${l.to}`}><td>{nodeName(l.from)} to {nodeName(l.to)}</td><td>{num(l.value(vec))}</td><td>{pct(l.value(vec), visits, 1)}%</td></tr>)}
-                      </tbody>
-                    </table>
+                    <SortableDataTable
+                      caption={`People moving between steps, ${current.label}`}
+                      rowKey="id"
+                      rows={linkDefs.map((l) => ({ id: `${l.from}-${l.to}`, step: `${nodeName(l.from)} to ${nodeName(l.to)}`, people: l.value(vec), share: `${pct(l.value(vec), visits, 1)}%` }))}
+                      columns={[{ key: 'step', label: 'Step to step', sortable: false }, { key: 'people', label: 'People', sortable: false, render: (v) => num(v as number) }, { key: 'share', label: 'Share of those who asked', sortable: false, numeric: true }]}
+                    />
                   </div>
                 </motion.div>
               )}

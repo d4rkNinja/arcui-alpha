@@ -3,6 +3,7 @@ import { animate, motion, useInView, useMotionValue, useMotionValueEvent, type A
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { Button } from '../../components/actions/button/button'
+import { RadioCards } from '../../components/inputs/radio-cards/radio-cards'
 import { transitions } from '../../design-system/motion/presets'
 import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -133,7 +134,6 @@ export function ProductTurntable({
   const [added, setAdded] = useState<string[]>([])
   const [touched, setTouched] = useState(false)
   const [deg, setDeg] = useState(0)
-  const [byKey, setByKey] = useState(false)
   const angle = useMotionValue(0)
   const stage = useRef<HTMLDivElement>(null)
   const run = useRef<AnimationPlaybackControls | null>(null)
@@ -213,7 +213,6 @@ export function ProductTurntable({
   }
   const specs = (product.specs ?? []).slice(0, 3)
   const isAdded = added.includes(current)
-  const glide = reduced || byKey ? { duration: 0 } : transitions.morph
   const labelId = `${group}-finish`
   const panelTones = { ...SHADE_TONES, ...finishTones(current) } as CSSProperties
   const turnStyle = { '--turn': `${(deg / 360) * 100}%` } as CSSProperties
@@ -312,31 +311,19 @@ export function ProductTurntable({
             <p className={styles.groupLabel} id={labelId}>
               Stone finish
             </p>
-            <div className={styles.picker} role="radiogroup" aria-labelledby={labelId}>
-              {materials.map((m) => {
-                const on = m.id === current
-                return (
-                  <label key={m.id} className={styles.option} data-on={on || undefined}>
-                    <input
-                      className={styles.radio}
-                      type="radio"
-                      name={group}
-                      value={m.id}
-                      checked={on}
-                      onKeyDown={() => setByKey(true)}
-                      onPointerDown={() => setByKey(false)}
-                      onChange={() => pick(m.id)}
-                    />
-                    {on && <motion.span layoutId={`${group}-glide`} className={styles.glide} transition={glide} />}
-                    <span className={styles.swatch} style={finishTones(m.id) as CSSProperties} aria-hidden="true" />
-                    <span className={styles.optionName}>{m.name}</span>
-                    <span className={styles.mark} aria-hidden="true">
-                      {on && <Check size={iconSize.sm} />}
-                    </span>
-                  </label>
-                )
-              })}
-            </div>
+            <RadioCards
+              className={styles.picker}
+              layout="list"
+              aria-labelledby={labelId}
+              name={group}
+              value={current}
+              onValueChange={pick}
+              options={materials.map((m) => ({
+                value: m.id,
+                label: m.name,
+                icon: <span className={styles.swatch} style={finishTones(m.id) as CSSProperties} />,
+              }))}
+            />
           </div>
         </div>
         <span className={styles.sr} role="status">

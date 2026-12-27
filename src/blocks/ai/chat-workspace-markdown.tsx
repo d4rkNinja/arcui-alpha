@@ -4,6 +4,8 @@ import { Check, Copy } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTimeout } from '../../hooks/use-timers'
 import type { ChatSource } from './chat-workspace-data'
+import { Button } from '../../components/actions/button/button'
+import { Tooltip } from '../../components/overlays/tooltip/tooltip'
 import s from './chat-workspace.module.css'
 
 /** Brew cards: the label before each colon is a key and amounts with units are values. */
@@ -46,10 +48,9 @@ export function Inline({ text, sources }: { text: string; sources: ChatSource[] 
 
 function Citation({ n, source }: { n: number; source: ChatSource }) {
   return (
-    <span className={s.cite}>
+    <Tooltip content={<span className={s.citeBody}><strong>{source.title}</strong><span>{source.domain}</span></span>}>
       <a className={s.citeLink} href={source.url} target="_blank" rel="noreferrer" aria-label={`Source ${n}: ${source.title}, ${source.domain}`}>{n}</a>
-      <span className={s.citePreview} role="tooltip"><strong>{source.title}</strong><span>{source.domain}</span></span>
-    </span>
+    </Tooltip>
   )
 }
 
@@ -66,9 +67,9 @@ function CodeBlock({ lang, code, onCopied }: { lang: string; code: string; onCop
     <div className={s.code}>
       <div className={s.codeHead}>
         <span>{lang || 'text'}</span>
-        <button type="button" className={s.codeCopy} onClick={copy} aria-label={copied ? 'Copied' : 'Copy code'}>
+        <Button type="button" variant="ghost" size="sm" onClick={copy} aria-label={copied ? 'Copied' : 'Copy code'}>
           {copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}{copied ? 'Copied' : 'Copy'}
-        </button>
+        </Button>
       </div>
       <pre className={s.codeBody}><code>{highlight(code, lang)}</code></pre>
     </div>
@@ -130,11 +131,14 @@ export function Markdown({ text, sources, onCopied }: { text: string; sources: C
         if (b.kind === 'ul') return <ul key={i}>{b.items.map((t, j) => <li key={j}><Inline text={t} sources={sources} /></li>)}</ul>
         if (b.kind === 'table') {
           const [head, ...body] = b.rows
+          // Columns whose every cell leads with a figure align to the end.
+          const end = head.map((_, j) => (j > 0 && body.length > 0 && body.every((row) => /^\d/.test(row[j] ?? '')) ? true : undefined))
           return (
             <div key={i} className={s.tableWrap} tabIndex={0} role="region" aria-label="Recipe table">
+              {/* reuse-ok: a static table rendered from markdown, with no sorting or row actions */}
               <table className={s.recipe}>
-                <thead><tr>{head.map((c, j) => <th key={j} scope="col"><Inline text={c} sources={sources} /></th>)}</tr></thead>
-                <tbody>{body.map((row, r) => <tr key={r}>{row.map((c, j) => (j === 0 ? <th key={j} scope="row"><Inline text={c} sources={sources} /></th> : <td key={j}><Inline text={c} sources={sources} /></td>))}</tr>)}</tbody>
+                <thead><tr>{head.map((c, j) => <th key={j} scope="col" data-end={end[j]}><Inline text={c} sources={sources} /></th>)}</tr></thead>
+                <tbody>{body.map((row, r) => <tr key={r}>{row.map((c, j) => (j === 0 ? <th key={j} scope="row"><Inline text={c} sources={sources} /></th> : <td key={j} data-end={end[j]}><Inline text={c} sources={sources} /></td>))}</tr>)}</tbody>
               </table>
             </div>
           )

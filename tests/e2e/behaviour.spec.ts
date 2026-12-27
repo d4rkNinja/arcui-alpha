@@ -33,7 +33,7 @@ test('global search, viewport switching, appearance and source copy work', async
   await expect(frame).toHaveCSS('width', '320px')
   await page.getByText('Dark', { exact: true }).first().click()
   await expect(page.frameLocator('iframe').locator('html')).toHaveAttribute('data-theme', 'dark')
-  await expect(page.getByLabel('Source code')).toContainText('export function Kanban')
+  await expect(page.getByRole('region', { name: 'tsx source code' }).last()).toContainText('export function Kanban')
 })
 
 test('a single token change propagates to components', async ({ page }) => {

@@ -45,7 +45,7 @@ Built from: `action-system`, `button`, `input`.
 
 ## Density
 
-Follows the density mode through `--dialog-pad`, `--radius-control`, `--radius-surface`, `--row-height`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--dialog-pad`, `--radius-control`, `--radius-surface`, `--row-height`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

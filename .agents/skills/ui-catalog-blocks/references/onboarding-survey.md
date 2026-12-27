@@ -43,26 +43,27 @@ import { OnboardingSurvey } from './components/ui-system/blocks/onboarding/onboa
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `progress`, `radio-cards`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--danger`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--danger`, `--foreground`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--space-3`, `--space-4`.
 
 ## Motion
 
 - Presets: `transitions`.
 - Entrances and exits are animated and can be interrupted.
+- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
 ## Accessibility
 
-- Handles `Enter`, `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`.
+- Handles `Enter`.
 - Announces results to screen readers.
 
 ## Responsive

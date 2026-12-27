@@ -1568,7 +1568,7 @@
       "motion"
      ]
     },
-    "registry": "generated, resolution checked"
+    "registry": "install verified in clean projects"
    }
   },
   {
@@ -1887,6 +1887,7 @@
       "arc-icons",
       "button",
       "foundation",
+      "kbd",
       "motion"
      ]
     },
@@ -1952,7 +1953,9 @@
       "arc-icons",
       "button",
       "foundation",
-      "motion"
+      "motion",
+      "segmented-control",
+      "switch"
      ]
     },
     "registry": "generated, resolution checked"
@@ -2104,7 +2107,8 @@
       "input",
       "motion",
       "segmented-control",
-      "textarea"
+      "textarea",
+      "toggle-group"
      ]
     },
     "registry": "generated, resolution checked"
@@ -3049,7 +3053,8 @@
      ],
      "registry": [
       "button",
-      "motion"
+      "motion",
+      "segmented-control"
      ]
     },
     "registry": "generated, resolution checked"
@@ -4115,7 +4120,7 @@
       "motion"
      ]
     },
-    "registry": "generated, resolution checked"
+    "registry": "install verified in clean projects"
    }
   },
   {
@@ -4183,7 +4188,7 @@
       "motion"
      ]
     },
-    "registry": "generated, resolution checked"
+    "registry": "install verified in clean projects"
    }
   },
   {
@@ -4902,7 +4907,8 @@
       "avatar",
       "button",
       "foundation",
-      "motion"
+      "motion",
+      "segmented-control"
      ]
     },
     "registry": "generated, resolution checked"
@@ -5303,7 +5309,7 @@
       "motion"
      ]
     },
-    "registry": "generated, resolution checked"
+    "registry": "install verified in clean projects"
    }
   },
   {
@@ -5755,7 +5761,7 @@
       "motion"
      ]
     },
-    "registry": "generated, resolution checked"
+    "registry": "install verified in clean projects"
    }
   },
   {
@@ -6917,6 +6923,7 @@
       "arc-icons",
       "button",
       "foundation",
+      "input-group",
       "motion",
       "segmented-control"
      ]
@@ -7833,7 +7840,7 @@
       "motion"
      ]
     },
-    "registry": "generated, resolution checked"
+    "registry": "install verified in clean projects"
    }
   },
   {
@@ -16113,6 +16120,7 @@
       "checkbox",
       "foundation",
       "motion",
+      "progress",
       "switch",
       "utils"
      ]
@@ -16181,6 +16189,7 @@
       "foundation",
       "money-input",
       "motion",
+      "search-field",
       "segmented-control",
       "utils"
      ]
@@ -16286,6 +16295,7 @@
       "motion"
      ],
      "registry": [
+      "button",
       "checkbox",
       "foundation",
       "motion",
@@ -16494,6 +16504,7 @@
      ],
      "registry": [
       "arc-v2-avatars",
+      "button",
       "foundation",
       "motion",
       "utils"
@@ -16698,6 +16709,7 @@
      "registry": [
       "arc-v2-avatars",
       "avatar",
+      "button",
       "foundation",
       "motion",
       "text-morph",
@@ -16760,13 +16772,14 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-dialog",
       "lucide-react",
       "motion"
      ],
      "registry": [
       "arc-v2-avatars",
       "avatar",
+      "button",
+      "drawer",
       "foundation",
       "kit",
       "motion",
@@ -16910,9 +16923,11 @@
      "registry": [
       "arc-v2-avatars",
       "avatar",
+      "button",
       "copy-button",
       "foundation",
       "motion",
+      "segmented-control",
       "text-morph",
       "tooltip",
       "utils"
@@ -16980,9 +16995,12 @@
       "arc-v2-avatars",
       "button",
       "foundation",
+      "input",
       "kit",
       "motion",
+      "radio-cards",
       "segmented-control",
+      "tabs",
       "utils"
      ]
     },
@@ -17047,8 +17065,11 @@
      ],
      "registry": [
       "button",
+      "chip-group",
       "copy-button",
       "foundation",
+      "hold-to-confirm",
+      "input",
       "kit",
       "motion",
       "segmented-control",
@@ -17111,16 +17132,18 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-dropdown-menu",
       "lucide-react",
       "motion"
      ],
      "registry": [
+      "action-menu",
       "arc-v2-avatars",
       "button",
       "foundation",
+      "input",
       "kit",
-      "motion"
+      "motion",
+      "textarea"
      ]
     },
     "registry": "generated, resolution checked"
@@ -17178,7 +17201,6 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-select",
       "lucide-react",
       "motion"
      ],
@@ -17186,8 +17208,10 @@
       "arc-v2-avatars",
       "button",
       "foundation",
+      "input-group",
       "kit",
       "motion",
+      "select",
       "utils"
      ]
     },
@@ -17328,6 +17352,7 @@
       "foundation",
       "kit",
       "motion",
+      "sortable-data-table",
       "utils"
      ]
     },
@@ -17393,8 +17418,11 @@
      "registry": [
       "arc-use-copy-feedback",
       "button",
+      "checkbox",
       "foundation",
+      "input",
       "motion",
+      "password-field",
       "utils"
      ]
     },
@@ -17463,7 +17491,8 @@
       "foundation",
       "hold-to-confirm",
       "kit",
-      "motion"
+      "motion",
+      "textarea"
      ]
     },
     "registry": "generated, resolution checked"
@@ -17666,6 +17695,7 @@
      "registry": [
       "button",
       "foundation",
+      "input-group",
       "motion",
       "utils"
      ]
@@ -17799,6 +17829,8 @@
       "foundation",
       "kit",
       "motion",
+      "segmented-control",
+      "switch",
       "utils"
      ]
     },
@@ -17930,9 +17962,12 @@
      "registry": [
       "arc-v2-avatars",
       "button",
+      "copy-button",
       "foundation",
+      "input",
       "kit",
       "motion",
+      "tabs",
       "utils"
      ]
     },
@@ -17991,16 +18026,18 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-dropdown-menu",
       "lucide-react",
       "motion"
      ],
      "registry": [
+      "action-menu",
       "arc-v2-avatars",
       "button",
+      "checkbox",
       "foundation",
       "kit",
       "motion",
+      "switch",
       "utils"
      ]
     },
@@ -18339,10 +18376,12 @@
       "motion"
      ],
      "registry": [
+      "breadcrumb",
       "button",
       "foundation",
       "kit",
       "motion",
+      "progress",
       "utils"
      ]
     },
@@ -18414,8 +18453,10 @@
      ],
      "registry": [
       "arc-v2-avatars",
+      "button",
       "foundation",
       "motion",
+      "toggle-group",
       "utils"
      ]
     },
@@ -18490,6 +18531,7 @@
       "kit",
       "motion",
       "text-shimmer",
+      "textarea",
       "utils"
      ]
     },
@@ -18564,8 +18606,10 @@
       "arc-v2-avatars",
       "button",
       "foundation",
+      "input-group",
       "kit",
       "motion",
+      "segmented-control",
       "utils"
      ]
     },
@@ -18713,6 +18757,7 @@
       "foundation",
       "motion",
       "select",
+      "tooltip",
       "utils"
      ]
     },
@@ -18784,6 +18829,7 @@
      "registry": [
       "button",
       "foundation",
+      "input",
       "kit",
       "motion",
       "utils"
@@ -18856,10 +18902,16 @@
      ],
      "registry": [
       "button",
+      "dialog",
       "foundation",
+      "input-group",
+      "kbd",
       "kit",
       "motion",
+      "radio-cards",
       "segmented-control",
+      "select",
+      "slider",
       "switch",
       "utils"
      ]
@@ -19069,9 +19121,11 @@
      ],
      "registry": [
       "arc-v2-avatars",
+      "button",
       "foundation",
       "kit",
       "motion",
+      "segmented-control",
       "utils"
      ]
     },
@@ -19215,6 +19269,7 @@
       "arc-v2-avatars",
       "button",
       "foundation",
+      "kbd",
       "motion",
       "utils"
      ]
@@ -19280,9 +19335,12 @@
      "registry": [
       "arc-v2-avatars",
       "button",
+      "checkbox",
       "foundation",
-      "kit",
       "motion",
+      "progress",
+      "tabs",
+      "textarea",
       "utils"
      ]
     },
@@ -19350,6 +19408,7 @@
       "button",
       "foundation",
       "motion",
+      "segmented-control",
       "utils"
      ]
     },
@@ -19413,12 +19472,14 @@
      ],
      "registry": [
       "button",
+      "file-dropzone",
       "foundation",
       "kit",
       "motion",
       "progress",
       "segmented-control",
       "select",
+      "stepper",
       "utils"
      ]
     },
@@ -19699,8 +19760,12 @@
       "arc-v2-avatars",
       "button",
       "foundation",
+      "input",
+      "input-group",
       "kit",
       "motion",
+      "textarea",
+      "toggle-group",
       "utils"
      ]
     },
@@ -19764,12 +19829,15 @@
       "motion"
      ],
      "registry": [
+      "arc-use-copy-feedback",
       "arc-v2-avatars",
       "button",
       "drawer",
       "foundation",
+      "input",
       "kit",
       "motion",
+      "textarea",
       "utils"
      ]
     },
@@ -19849,6 +19917,7 @@
      ],
      "registry": [
       "arc-v2-avatars",
+      "button",
       "foundation",
       "kit",
       "motion"
@@ -19983,8 +20052,12 @@
      ],
      "registry": [
       "arc-v2-avatars",
+      "button",
+      "checkbox",
       "foundation",
       "motion",
+      "radio-cards",
+      "switch",
       "utils"
      ]
     },
@@ -20053,9 +20126,16 @@
      ],
      "registry": [
       "button",
+      "checkbox",
+      "copy-button",
       "foundation",
+      "input",
+      "input-group",
       "motion",
       "select",
+      "sortable-data-table",
+      "tabs",
+      "textarea",
       "utils"
      ]
     },
@@ -20135,6 +20215,7 @@
       "foundation",
       "kit",
       "motion",
+      "segmented-control",
       "text-morph"
      ]
     },
@@ -20338,6 +20419,7 @@
       "kit",
       "motion",
       "segmented-control",
+      "slider",
       "utils"
      ]
     },
@@ -20597,6 +20679,7 @@
       "motion"
      ],
      "registry": [
+      "button",
       "foundation",
       "kit",
       "motion",
@@ -20669,10 +20752,12 @@
       "motion"
      ],
      "registry": [
+      "action-menu",
       "button",
       "foundation",
+      "input-group",
       "motion",
-      "popover",
+      "tooltip",
       "utils"
      ]
     },
@@ -20737,7 +20822,8 @@
      ],
      "registry": [
       "foundation",
-      "motion"
+      "motion",
+      "slider"
      ]
     },
     "registry": "generated, resolution checked"
@@ -20808,8 +20894,10 @@
      "registry": [
       "button",
       "foundation",
+      "input",
       "model-picker",
       "motion",
+      "switch",
       "utils"
      ]
     },
@@ -20876,9 +20964,11 @@
       "arc-v2-avatars",
       "button",
       "foundation",
+      "kbd",
       "kit",
       "model-picker",
       "motion",
+      "segmented-control",
       "utils"
      ]
     },
@@ -20947,6 +21037,8 @@
       "kit",
       "model-picker",
       "motion",
+      "segmented-control",
+      "tabs",
       "utils"
      ]
     },
@@ -21012,8 +21104,11 @@
      "registry": [
       "agent-approvals",
       "button",
+      "kbd",
       "motion",
+      "segmented-control",
       "select",
+      "textarea",
       "utils"
      ]
     },
@@ -21084,7 +21179,9 @@
      ],
      "registry": [
       "button",
+      "kbd",
       "motion",
+      "tabs",
       "utils"
      ]
     },
@@ -21150,7 +21247,10 @@
      "registry": [
       "agent-approvals",
       "button",
+      "chip-group",
+      "input",
       "motion",
+      "segmented-control",
       "select",
       "switch",
       "utils"
@@ -21219,6 +21319,7 @@
       "agent-approvals",
       "button",
       "motion",
+      "segmented-control",
       "utils"
      ]
     },
@@ -21284,7 +21385,11 @@
      "registry": [
       "agent-approvals",
       "button",
+      "foundation",
+      "input",
+      "input-group",
       "motion",
+      "segmented-control",
       "switch",
       "utils"
      ]
@@ -21352,8 +21457,11 @@
      "registry": [
       "agent-approvals",
       "button",
+      "foundation",
       "motion",
+      "search-field",
       "select",
+      "slider",
       "switch",
       "utils"
      ]
@@ -21422,6 +21530,7 @@
       "button",
       "foundation",
       "motion",
+      "segmented-control",
       "utils"
      ]
     },
@@ -21551,6 +21660,7 @@
      ],
      "registry": [
       "arc-v2-avatars",
+      "button",
       "foundation",
       "motion",
       "switch",
@@ -21618,6 +21728,7 @@
      "registry": [
       "button",
       "foundation",
+      "kbd",
       "motion",
       "utils"
      ]
@@ -21686,6 +21797,7 @@
       "arc-v2-avatars",
       "button",
       "foundation",
+      "input",
       "motion",
       "utils"
      ]
@@ -21821,6 +21933,8 @@
       "button",
       "foundation",
       "motion",
+      "segmented-control",
+      "toggle-group",
       "utils"
      ]
     },
@@ -21891,6 +22005,7 @@
       "button",
       "copy-button",
       "foundation",
+      "input-group",
       "motion",
       "utils"
      ]
@@ -21963,6 +22078,7 @@
       "copy-button",
       "foundation",
       "motion",
+      "otp-input",
       "utils"
      ]
     },
@@ -22029,6 +22145,8 @@
       "button",
       "foundation",
       "motion",
+      "progress",
+      "radio-cards",
       "utils"
      ]
     },
@@ -22100,8 +22218,12 @@
       "button",
       "copy-button",
       "foundation",
+      "input-group",
+      "kbd",
       "motion",
       "select",
+      "sortable-data-table",
+      "tabs",
       "utils"
      ]
     },
@@ -22300,6 +22422,7 @@
      "registry": [
       "button",
       "foundation",
+      "input-group",
       "motion",
       "utils"
      ]
@@ -22367,8 +22490,11 @@
       "arc-v2-avatars",
       "button",
       "foundation",
+      "input",
       "kit",
       "motion",
+      "textarea",
+      "toggle-group",
       "utils"
      ]
     },
@@ -22435,9 +22561,11 @@
       "arc-v2-avatars",
       "button",
       "foundation",
+      "input",
       "kit",
       "motion",
       "select",
+      "toggle-group",
       "utils"
      ]
     },
@@ -22503,6 +22631,7 @@
      "registry": [
       "button",
       "foundation",
+      "input",
       "motion",
       "switch",
       "utils"
@@ -22578,6 +22707,7 @@
       "button",
       "foundation",
       "motion",
+      "radio-cards",
       "utils"
      ]
     },
@@ -22644,6 +22774,7 @@
       "arc-v2-avatars",
       "button",
       "foundation",
+      "input-group",
       "motion",
       "utils"
      ]

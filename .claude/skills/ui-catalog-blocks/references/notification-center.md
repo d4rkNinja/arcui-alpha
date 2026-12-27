@@ -38,7 +38,7 @@ import { NotificationCenter } from './components/ui-system/blocks/settings/notif
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `avatar`, `button`.
+Built from: `avatar`, `button`, `segmented-control`.
 
 ## Tokens
 
@@ -46,12 +46,11 @@ Built from: `avatar`, `button`.
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--radius-panel`, `--space-12`, `--space-14`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-7`, `--space-8`.
+Follows the density mode through `--radius-control`, `--radius-panel`, `--space-16`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

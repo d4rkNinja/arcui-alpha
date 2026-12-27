@@ -64,12 +64,11 @@
 .dots i:nth-child(3) { animation-delay: var(--duration-fast); }
 @keyframes bounce { 0%, 60%, 100% { opacity: var(--opacity-soft); transform: translateY(0); } 30% { opacity: 1; transform: translateY(calc(-1 * calc(var(--unit) * 0.5))); } }
 .replies { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.chip { border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); padding: var(--space-1) var(--space-3); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-xs); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
 .callRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (hover: hover) and (pointer: fine) {
-  .chip:hover, .contact:hover { background: var(--surface-muted); }
+  .contact:hover { background: var(--surface-muted); }
 }
 
 @container tracker (max-width: 559px) {
@@ -82,6 +81,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dot, .stopLabel, .contact, .chip { transition: none; }
+  .dot, .stopLabel, .contact { transition: none; }
   .dots i { animation: none; opacity: var(--opacity-muted); }
 }

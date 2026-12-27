@@ -42,11 +42,11 @@ import { ConnectedScatter } from './components/ui-system/blocks/analytics/connec
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `segmented-control`.
+Built from: `button`, `segmented-control`, `slider`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--foreground`, `--series-1`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
+`--border-strong`, `--foreground`, `--series-1`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

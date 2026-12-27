@@ -47,7 +47,7 @@ Each data region has `skeleton` while loading, `empty-state` when there is nothi
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-12`, `--space-16`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-16`, `--space-3`, `--space-4`.
 
 ## Motion
 

@@ -148,7 +148,7 @@
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.demo { display: grid; gap: var(--space-5); justify-items: end; width: 100%; max-width: calc(var(--unit) * 160); margin-inline: auto; }
+.demo { display: grid; gap: var(--space-4); justify-items: end; width: 100%; max-width: calc(var(--unit) * 160); margin-inline: auto; }
 .demo .grow { justify-self: stretch; }
 .switchRow { display: inline-flex; align-items: center; gap: var(--space-3); font-size: var(--text-base); }
 

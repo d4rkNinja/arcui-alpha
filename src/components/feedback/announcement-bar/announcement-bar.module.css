@@ -3,7 +3,7 @@
 .collapse { overflow: hidden; container-type: inline-size; font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 
 /* The side column mirrors the controls, so the message stays centered on the page rather than in the leftover space. */
-.bar { --icon: var(--control-height-sm); --control-gap: calc(var(--unit) * 0.5); --muted: var(--text-secondary); display: grid; grid-template-columns: calc(var(--controls, 0) * var(--icon) + max(var(--controls, 0) - 1, 0) * var(--control-gap)) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-1-5) var(--space-2) var(--space-1-5) var(--space-4); border-bottom: var(--border-width) solid var(--border); background: var(--surface-muted); color: var(--foreground); }
+.bar { --icon: var(--control-height-sm); --control-gap: calc(var(--unit) * 0.5); --muted: var(--text-secondary); display: grid; grid-template-columns: calc(var(--controls, 0) * var(--icon) + max(var(--controls, 0) - 1, 0) * var(--control-gap)) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--border); background: var(--surface-muted); color: var(--foreground); }
 .bar[data-tone="inverted"] { --muted: color-mix(in oklab, var(--accent-foreground) 88%, transparent); border-bottom-color: transparent; background: var(--accent); color: var(--accent-foreground); }
 
 .side { min-width: 0; }
@@ -11,11 +11,11 @@
 
 /* Faces overlap in place; the entering one reports its height and the viewport springs to it. */
 .face { position: absolute; top: 0; right: 0; left: 0; display: flex; min-height: calc(var(--unit) * 8); align-items: center; justify-content: center; }
-.message { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: var(--space-0-5) var(--space-3); margin: 0; padding: var(--space-1-5) 0; font-size: var(--text-sm); line-height: var(--leading-body); text-align: center; text-wrap: balance; }
+.message { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: var(--space-0-5) var(--space-3); margin: 0; padding: var(--space-2) 0; font-size: var(--text-sm); line-height: var(--leading-body); text-align: center; text-wrap: balance; }
 .text { min-width: 0; }
 
 /* The countdown is one run of text: every cell shares the line box, so digits, colons, and the day mark sit on the message baseline. */
-.countdown { display: inline-flex; align-items: baseline; gap: var(--space-1-5); color: var(--muted); white-space: nowrap; }
+.countdown { display: inline-flex; align-items: baseline; gap: var(--space-2); color: var(--muted); white-space: nowrap; }
 .countdownLabel { color: inherit; }
 .time { display: inline-flex; align-items: baseline; color: var(--foreground); font-variant-numeric: tabular-nums; font-weight: var(--weight-medium); line-height: inherit; }
 .time[data-pending] { opacity: 0; }
@@ -46,9 +46,9 @@
 
 /* Narrow bars drop the mirror column and read from the start edge. */
 @container (max-width: 560px) {
-  .bar { grid-template-columns: 0 minmax(0, 1fr) auto; gap: 0 var(--space-2); padding-left: var(--space-3-5); }
+  .bar { grid-template-columns: 0 minmax(0, 1fr) auto; gap: 0 var(--space-2); padding-left: var(--space-4); }
   .face { justify-content: flex-start; }
-  .message { justify-content: flex-start; column-gap: var(--space-2-5); text-align: left; }
+  .message { justify-content: flex-start; column-gap: var(--space-3); text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {

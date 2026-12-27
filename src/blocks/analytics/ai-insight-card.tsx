@@ -265,14 +265,10 @@ export function AiInsightCard({
         <p className={styles.title}>
           <span>{metric.label}</span> <span className={styles.period}>{metric.period}</span>
         </p>
-        <button type="button" className={styles.main} aria-expanded={open} aria-controls={panelId} onClick={onMain}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span key={label} className={styles.mainLabel} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-              {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : open ? <ChevronUp size={iconSize.sm} aria-hidden="true" /> : <Sparkles size={iconSize.sm} aria-hidden="true" />}
-              {label}
-            </motion.span>
-          </AnimatePresence>
-        </button>
+        <Button type="button" variant={open ? 'soft' : 'secondary'} size="sm" className={styles.main} aria-expanded={open} aria-controls={panelId} onClick={onMain}>
+          {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : open ? <ChevronUp size={iconSize.sm} aria-hidden="true" /> : <Sparkles size={iconSize.sm} aria-hidden="true" />}
+          {label}
+        </Button>
       </header>
 
       <div className={styles.top}>
@@ -342,6 +338,7 @@ export function AiInsightCard({
                 )}
                 <div className={styles.follow} role="group" aria-label="Questions to ask next">
                   {followUps.map((f) => (
+                    // reuse-ok: full-width question rows, left aligned and wrapping; Button centres a single-line label.
                     <button key={f.id} type="button" className={styles.fchip} aria-pressed={follow === f.id} disabled={phase === 'thinking' || phase === 'streaming'} onClick={() => void ask(f)}>
                       {f.label}
                     </button>

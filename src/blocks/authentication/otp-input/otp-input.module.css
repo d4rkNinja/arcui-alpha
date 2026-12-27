@@ -24,7 +24,7 @@
 .words { position: relative; display: block; }
 .word { display: inline-block; white-space: pre; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 360px) { .inputs { gap: var(--space-1-5); }.slot { height: var(--touch-target); } }
+@media (max-width: 360px) { .inputs { gap: var(--space-2); }.slot { height: var(--touch-target); } }
 @media (forced-colors: active) { .ring { display: none; } .input:focus-visible { outline: var(--border-width-thick) solid CanvasText; outline-offset: calc(var(--unit) * 0.5); } .input { color: CanvasText; } .glyph { display: none; } }
 @media (prefers-reduced-motion: reduce) { .input, .ring { transition: none; } }
 

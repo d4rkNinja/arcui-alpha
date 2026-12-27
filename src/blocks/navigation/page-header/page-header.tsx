@@ -8,7 +8,7 @@ import { Fragment, useEffect, useId, useRef, useState } from "react";
 import type { FocusEvent, ReactNode, UIEvent } from "react";
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
-import { AnimatePresence, LayoutGroup, motion, type Transition, type Variants } from "motion/react";
+import { AnimatePresence, motion, type Transition, type Variants } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { ArchiveIcon, ArchiveRestoreIcon, BellIcon, BellOffIcon, BellRingIcon, Calendar03Icon, Tick02Icon, ArrowRight01Icon, CircleIcon, AlertCircleIcon, CircleDashedIcon, MoreHorizontalIcon, LayoutTable01Icon, FileTextIcon, FileVideoIcon, Link02Icon, MegaphoneIcon, PenToolIcon, Add01Icon, PresentationIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
@@ -18,6 +18,7 @@ import { AvatarGroup } from "../../../components/data-display/avatar-group/avata
 import { Button } from "../../../components/actions/button/button";
 import { Progress } from "../../../components/feedback/progress/progress";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { ElasticIndicator } from "../../../design-system/motion/indicator";
 import styles from "./page-header.module.css";
 import { writeClipboard } from "../../../utilities/arc/use-copy-feedback";
 
@@ -449,20 +450,18 @@ export function PageHeader() {
             </div>
           </motion.div>
 
-          <LayoutGroup id={id}>
             <TabsPrimitive.List asChild aria-label="Project sections">
               <motion.div ref={tabList} layoutScroll className={styles.tabs}>
+                <ElasticIndicator selector={'[role="tab"][data-state="active"]'} instant={!!reduce} className={styles.indicator} />
                 {sections.map(item => {
                   const count = item.value === "issues" ? issues.length : item.value === "updates" ? updates.length : item.value === "files" ? files.length : null;
                   return <TabsPrimitive.Trigger key={item.value} value={item.value} className={styles.tab}>
                     <span className={styles.tabLabel}>{item.label}</span>
                     {count !== null && <span className={styles.count}><AnimatedCounter value={count} /></span>}
-                    {view.section === item.value && <motion.span className={styles.indicator} layoutId="indicator" layoutDependency={view.section} transition={reduce ? still : motionTokens.spring.morph} aria-hidden="true" />}
                   </TabsPrimitive.Trigger>;
                 })}
               </motion.div>
             </TabsPrimitive.List>
-          </LayoutGroup>
         </header>
 
         <div ref={scroller} className={styles.scroller} onScroll={onScroll}>

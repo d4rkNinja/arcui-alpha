@@ -3,7 +3,7 @@
 .list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5); margin: 0; padding: 0; list-style: none; }
 .list li { display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: var(--space-0-5); color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-snug); }
 .chevron { display: inline-flex; flex: none; color: var(--border-strong); }
-.crumb { display: inline-flex; min-width: 0; min-height: var(--control-height-sm); align-items: center; justify-content: center; gap: var(--space-1-5); margin: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); font: inherit; text-align: start; text-decoration: none; overflow-wrap: anywhere; transition: color var(--duration-fast) var(--ease-standard); }
+.crumb { display: inline-flex; min-width: 0; min-height: var(--control-height-sm); align-items: center; justify-content: center; gap: var(--space-2); margin: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); font: inherit; text-align: start; text-decoration: none; overflow-wrap: anywhere; transition: color var(--duration-fast) var(--ease-standard); }
 a.crumb, button.crumb { cursor: pointer; }
 .icon { display: inline-flex; flex: none; color: var(--text-muted); }
 .icon svg { width: var(--icon-sm); height: var(--icon-sm); }

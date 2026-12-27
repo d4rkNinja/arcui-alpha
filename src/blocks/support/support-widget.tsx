@@ -10,6 +10,7 @@ import { narrowboatArt } from './support-widget-art'
 import { ARTICLES, replyTo, SCHEDULES, SUGGESTIONS, type ArticleIcon, type HelpArticle } from './support-widget-data'
 import { Button } from '../../components/actions/button/button'
 import s from './support-widget.module.css'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '../../components/inputs/input-group/input-group'
 
 const icons: Record<ArticleIcon, typeof Mail> = { mail: Mail, calendar: CalendarClock, shield: ShieldCheck, users: Users, card: CreditCard, plug: Plug, file: FileText, anchor: Anchor, lock: Lock, fuel: Fuel, wrench: Wrench, map: Map, compass: Compass }
 
@@ -139,17 +140,18 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
 
       <AnimatePresence initial={false}>
         {open ? (
+          // reuse-ok: a non modal help panel docked inside the widget; Dialog and Drawer are modal and trap focus
           <motion.div key="panel" data-house className={s.panel} role="dialog" aria-label={view.name === 'chat' ? 'Conversation' : 'Help'} onKeyDown={onPanelKey} {...drawer} transition={reduced ? calm : transitions.spring}>
             <header className={s.header}>
               <div className={s.headRow}>
                 {view.name !== 'home' && (
-                  <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label="Back to help" onClick={() => go({ name: 'home' }, -1, 'Help home.')}><ChevronLeft size={iconSize.lg} aria-hidden="true" /></Button>
+                  <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Back to help" onClick={() => go({ name: 'home' }, -1, 'Help home.')}><ChevronLeft size={iconSize.lg} aria-hidden="true" /></Button>
                 )}
                 <h3 className={s.headTitle}>
                   <span>{title}</span>
                   {view.name === 'chat' && <span className={s.reply}>Usually replies within 9 minutes</span>}
                 </h3>
-                <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label="Close help" onClick={() => toggle(false)}><X size={iconSize.lg} aria-hidden="true" /></Button>
+                <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Close help" onClick={() => toggle(false)}><X size={iconSize.lg} aria-hidden="true" /></Button>
               </div>
             </header>
 
@@ -165,6 +167,7 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
                             const Icon = icons[a.icon]
                             return (
                               <li key={a.id}>
+                                {/* reuse-ok: the whole topic tile is one hit area */}
                                 <button type="button" ref={(n) => { rows.current[i] = n }} className={searching ? s.hit : s.tile} onKeyDown={(e) => onTileKey(e, i)} onClick={() => go({ name: 'article', id: a.id }, 1, `${a.title}. Article opened.`)}>
                                   <Icon size={iconSize.lg} className={s.tileIcon} aria-hidden="true" />
                                   <span className={s.tileTitle}>{a.title}</span>
@@ -176,10 +179,10 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
                         </ul>
                       )}
                       {list.length === 0 && <p className={s.empty}>Nothing matches “{query.trim()}”. Write to the wharf desk below and we will help.</p>}
-                      <label className={s.finder}>
-                        <Search size={iconSize.md} aria-hidden="true" />
-                        <input ref={search} type="search" aria-label="Find a topic" placeholder="Find a topic" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onSearchKey} />
-                      </label>
+                      <InputGroup className={s.finder}>
+                        <InputGroupAddon><Search size={iconSize.md} aria-hidden="true" /></InputGroupAddon>
+                        <InputGroupInput ref={search} type="search" aria-label="Find a topic" placeholder="Find a topic" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onSearchKey} />
+                      </InputGroup>
                     </>
                   )}
                   {view.name === 'article' && article && (
@@ -214,8 +217,10 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
                         <div className={s.suggest}>{SUGGESTIONS.map((x) => <Button variant="secondary" size="xs" key={x} type="button" className={s.chip} onClick={() => send(x)}>{x}</Button>)}</div>
                       )}
                       <form className={s.compose} onSubmit={submit}>
-                        <input ref={input} aria-label="Message" placeholder="Write a message" value={draft} onChange={(e) => setDraft(e.target.value)} />
-                        <Button variant="primary" size="sm" iconOnly type="submit" className={s.send} aria-label="Send message" disabled={!draft.trim()}><SendHorizontal size={iconSize.md} aria-hidden="true" /></Button>
+                        <InputGroup className={s.composeField}>
+                          <InputGroupInput ref={input} aria-label="Message" placeholder="Write a message" value={draft} onChange={(e) => setDraft(e.target.value)} />
+                        </InputGroup>
+                        <Button variant="primary" iconOnly type="submit" aria-label="Send message" disabled={!draft.trim()}><SendHorizontal size={iconSize.md} aria-hidden="true" /></Button>
                       </form>
                     </div>
                   )}
@@ -227,8 +232,10 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
               <form className={s.foot} onSubmit={startChat}>
                 <label className={s.footLabel} htmlFor={`${uid}-opener`}>Not covered? Write to the wharf desk</label>
                 <div className={s.footRow}>
-                  <input id={`${uid}-opener`} ref={starter} className={s.footInput} placeholder="Describe what you need" value={opener} onChange={(e) => setOpener(e.target.value)} />
-                  <Button variant="primary" size="sm" iconOnly type="submit" className={s.send} aria-label="Start chat"><SendHorizontal size={iconSize.md} aria-hidden="true" /></Button>
+                  <InputGroup className={s.composeField}>
+                    <InputGroupInput id={`${uid}-opener`} ref={starter} placeholder="Describe what you need" value={opener} onChange={(e) => setOpener(e.target.value)} />
+                  </InputGroup>
+                  <Button variant="primary" iconOnly type="submit" aria-label="Start chat"><SendHorizontal size={iconSize.md} aria-hidden="true" /></Button>
                 </div>
               </form>
             )}

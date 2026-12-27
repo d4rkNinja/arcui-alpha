@@ -110,7 +110,7 @@
   pointer-events: none;
   will-change: transform, opacity;
 }
-.reel[data-align='end'] .item { justify-content: flex-end; padding-right: var(--space-6); }
+.reel[data-align='end'] .item { justify-content: flex-end; padding-right: var(--space-8); }
 .reel[data-align='start'] .item { justify-content: flex-start; padding-left: var(--space-4); }
 
 .confirm {

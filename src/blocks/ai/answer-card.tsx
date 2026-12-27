@@ -6,7 +6,9 @@ import { collapse as collapseMotion, transitions } from '../../design-system/mot
 import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
-import { Popover, PopoverContent, PopoverTrigger } from '../../components/overlays/popover/popover'
+import { ActionMenu } from '../../components/actions/action-menu/action-menu'
+import { InputGroup, InputGroupInput } from '../../components/inputs/input-group/input-group'
+import { Tooltip } from '../../components/overlays/tooltip/tooltip'
 import { cx } from '../../utilities/cx'
 import { ModelGlyph } from './answer-card-art'
 import { Button } from '../../components/actions/button/button'
@@ -89,15 +91,12 @@ function Inline({ text, sources, onLight, lit }: { text: string; sources: Answer
           const src = sources[n - 1]
           if (!src) return null
           return (
-            <span key={i} className={s.citeWrap}>
+            <Tooltip key={i} content={<span className={s.cardBody}><b>{src.title}</b><span>{src.site}</span></span>}>
+              {/* reuse-ok: a citation chip inside running text; Button heights would break the line */}
               <button type="button" className={s.cite} data-lit={lit === n || undefined} style={{ ['--tone' as string]: toneOf(n) }} aria-label={`Source ${n}: ${src.title}, ${src.site}`} onMouseEnter={() => onLight(n)} onMouseLeave={() => onLight(null)} onFocus={() => onLight(n)} onBlur={() => onLight(null)}>
                 {n}
               </button>
-              <span className={s.card} role="tooltip">
-                <b>{src.title}</b>
-                <span>{src.site}</span>
-              </span>
-            </span>
+            </Tooltip>
           )
         }
         return part.startsWith('**') && part.length > 4 ? <strong key={i}>{part.slice(2, -2)}</strong> : <Fragment key={i}>{part}</Fragment>
@@ -258,6 +257,7 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
       <div className={s.body}>
         <aside className={s.margin} aria-label="Sources">
           <h3 className={s.blockHead}>
+            {/* reuse-ok: the whole section header is one disclosure hit area */}
             <button type="button" className={s.headBtn} aria-expanded={openSources} aria-controls={`${uid}-sources`} onClick={() => setOpenSources(!openSources)}>
               <span>Sources</span>
               <span className={s.badge}>{sources.length}</span>
@@ -313,20 +313,14 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
                 <Morph id={copied === 'share' ? 'ok' : 'ln'}>{copied === 'share' ? <Check size={iconSize.md} aria-hidden /> : <Share2 size={iconSize.md} aria-hidden />}</Morph>
                 <span>Share link</span>
               </Button>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button type="button" variant="ghost" size="sm" className={s.act} aria-label="Rewrite" disabled={streaming}><PenLine size={iconSize.md} aria-hidden /><span>Rewrite</span></Button>
-                </PopoverTrigger>
-                <PopoverContent data-house aria-label="Rewrite" className={s.menu}>
-                  {([['retry', 'Same again'], ['concise', 'Shorter'], ['detailed', 'Longer']] as const).map(([m, label]) => (
-                    <button key={m} type="button" className={s.menuItem} onClick={() => { setDir(1); regenerate(m) }}>{label}</button>
-                  ))}
-                  <span className={s.menuLabel}>Switch model</span>
-                  {answerModels.map((m) => (
-                    <button key={m} type="button" className={s.menuItem} aria-current={m === model || undefined} onClick={() => { setDir(1); regenerate('model', m) }}>{m}</button>
-                  ))}
-                </PopoverContent>
-              </Popover>
+              <ActionMenu
+                trigger={<Button type="button" variant="ghost" size="sm" className={s.act} aria-label="Rewrite" disabled={streaming}><PenLine size={iconSize.md} aria-hidden /><span>Rewrite</span></Button>}
+                announce={false}
+                actions={[
+                  ...([['retry', 'Same again'], ['concise', 'Shorter'], ['detailed', 'Longer']] as const).map(([m, label]) => ({ id: m, label, run: () => { setDir(1); regenerate(m) } })),
+                  ...answerModels.map((m) => ({ id: m, label: m, group: 'Switch model', icon: m === model ? <Check size={iconSize.md} aria-hidden /> : undefined, description: m === model ? 'Current' : undefined, run: () => { setDir(1); regenerate('model', m) } })),
+                ]}
+              />
               <Button type="button" variant="ghost" size="sm" className={s.act} aria-label="Copy text" disabled={streaming} onClick={doCopy}>
                 <Morph id={copied === 'copy' ? 'ok' : 'cp'}>{copied === 'copy' ? <Check size={iconSize.md} aria-hidden /> : <ClipboardCopy size={iconSize.md} aria-hidden />}</Morph>
                 <span>Copy text</span>
@@ -336,18 +330,16 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
                 <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label="Mark as useful" aria-pressed={feedback === 'up'} disabled={streaming} onClick={() => rate('up')}>
                   <Smile size={iconSize.md} aria-hidden />
                 </Button>
-                <Popover>
-                  <PopoverTrigger asChild>
+                <ActionMenu
+                  align="end"
+                  announce={false}
+                  trigger={
                     <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label="Mark as not useful" aria-pressed={feedback === 'down'} disabled={streaming}>
                       <Frown size={iconSize.md} aria-hidden />
                     </Button>
-                  </PopoverTrigger>
-                  <PopoverContent data-house aria-label="What went wrong?" className={s.menu}>
-                    {['Wrong facts', 'Not useful', 'Too long', 'Something else'].map((r) => (
-                      <button key={r} type="button" className={s.menuItem} onClick={() => rate('down', r)}>{r}</button>
-                    ))}
-                  </PopoverContent>
-                </Popover>
+                  }
+                  actions={['Wrong facts', 'Not useful', 'Too long', 'Something else'].map((r) => ({ id: r, label: r, group: 'What went wrong?', run: () => rate('down', r) }))}
+                />
               </span>
             </div>
 
@@ -359,14 +351,14 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
                 <div>
                   <dt>Version</dt>
                   <dd className={s.versions}>
-                    <Button type="button" variant="ghost" size="xs" iconOnly className={s.step} aria-label="Previous version" disabled={idx === 0} onClick={() => { setDir(-1); setIdx(idx - 1) }}>‹</Button>
+                    <Button type="button" variant="ghost" size="xs" iconOnly aria-label="Previous version" disabled={idx === 0} onClick={() => { setDir(-1); setIdx(idx - 1) }}>‹</Button>
                     <span className={s.vnum} aria-label={`Version ${idx + 1} of ${versions.length}`}>
                       <AnimatePresence mode="popLayout" initial={false}>
                         <motion.span key={idx} initial={reduce ? false : { opacity: 0, y: 6 * dir }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 * dir }} transition={reduce ? { duration: duration.instant * 0 } : { duration: duration.fast, ease: easing.enter }}>{idx + 1}</motion.span>
                       </AnimatePresence>
                       /{versions.length}
                     </span>
-                    <Button type="button" variant="ghost" size="xs" iconOnly className={s.step} aria-label="Next version" disabled={idx >= versions.length - 1} onClick={() => { setDir(1); setIdx(idx + 1) }}>›</Button>
+                    <Button type="button" variant="ghost" size="xs" iconOnly aria-label="Next version" disabled={idx >= versions.length - 1} onClick={() => { setDir(1); setIdx(idx + 1) }}>›</Button>
                   </dd>
                 </div>
               )}
@@ -374,6 +366,7 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
           </article>
 
           <div className={s.reasonWrap}>
+            {/* reuse-ok: a full width disclosure row, the whole row is one hit area */}
             <button type="button" className={s.rowBtn} aria-expanded={openReason} aria-controls={`${uid}-reason`} onClick={() => setOpenReason(!openReason)}>
               <Morph id={phase === 'thinking' ? 'think' : 'done'}>
                 {phase === 'thinking' ? <span className={s.shimmer}>Reading the sources</span> : `How it was worked out, ${thoughtFor}s`}
@@ -398,6 +391,7 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
               <GlideHighlight hover="[data-glide-row]" className={s.glide} />
               {followUps.map((q) => (
                 <li key={q}>
+                  {/* reuse-ok: the whole suggestion row is one hit area and long questions wrap */}
                   <button type="button" data-glide-row="" className={s.relatedBtn} disabled={streaming} onClick={() => sendFollow(q)}>
                     <span>{q}</span>
                   </button>
@@ -409,9 +403,11 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
         <form className={s.composerWrap} onSubmit={(e) => { e.preventDefault(); if (streaming) { setPhase('stopped'); setLive('Answer stopped'); return } sendFollow(draft); setDraft('') }}>
           <Button type="button" variant="ghost" size="sm" className={s.ideas} aria-expanded={openIdeas} aria-controls={`${uid}-ideas`} aria-label="Ideas" onClick={() => setOpenIdeas(!openIdeas)}>
             <Lightbulb size={iconSize.md} aria-hidden />
-            <span>Ideas</span>
+            <span className={s.ideasLabel}>Ideas</span>
           </Button>
-          <input ref={composer} className={s.input} aria-label="Ask a follow-up question" placeholder="Ask about the harvest" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <InputGroup className={s.input}>
+            <InputGroupInput ref={composer} aria-label="Ask a follow-up question" placeholder="Ask about the harvest" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          </InputGroup>
           <Button variant="primary" size="sm" iconOnly type="submit" className={s.send} aria-label={streaming ? 'Stop' : 'Send'} disabled={!streaming && !draft.trim()}>
             <Morph id={streaming ? 's' : 'a'}>{streaming ? <Square size={iconSize.xs} fill="currentColor" aria-hidden /> : <ArrowUp size={iconSize.md} aria-hidden />}</Morph>
           </Button>

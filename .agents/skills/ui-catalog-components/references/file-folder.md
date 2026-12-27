@@ -46,7 +46,7 @@ One signature piece per page, with a plain alternative path to the same result.
 
 ## Density
 
-Follows the density mode through `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

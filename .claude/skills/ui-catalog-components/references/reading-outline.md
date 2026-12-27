@@ -57,7 +57,7 @@ One primary navigation per screen. Mark the current place with `aria-current`; t
 
 ## Density
 
-Follows the density mode through `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 

@@ -56,13 +56,15 @@ export function CheckoutSteps({ step, goTo }: { step: number; goTo: (index: numb
 
 Each data region has `skeleton` while loading, `empty-state` when there is nothing, `alert` with a retry when it fails. `toast` confirms results that leave no other trace.
 
+Used by: `import-wizard`.
+
 ## Tokens
 
 `--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--ring`, `--shadow-accent`, `--shadow-control`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

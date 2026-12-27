@@ -4,13 +4,16 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { Check, CircleAlert, Eye, EyeOff, LoaderCircle, RotateCw, X } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
+import { Kbd } from '../../components/data-display/kbd/kbd'
+import { SortableDataTable, type DataColumn } from '../../components/data-display/sortable-data-table/sortable-data-table'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/disclosure/tabs/tabs'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '../../components/inputs/input-group/input-group'
 import { fade, transitions } from '../../design-system/motion/presets'
 import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import { idleDock, tallyMark } from './webhook-tester-art'
-import { ElasticIndicator } from '../../design-system/motion/indicator'
 import { Select } from '../../components/inputs/select/select'
 import s from './webhook-tester.module.css'
 
@@ -211,14 +214,12 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
   const [live, setLive] = useState<WebhookDelivery | null>(null)
   const [retrying, setRetrying] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('body')
-  const [mod, setMod] = useState('Control')
   const [secretCopied, setSecretCopied] = useState(false)
   const [note, setNote] = useState('')
 
   useEffect(() => {
     aborter.current = new AbortController()
     const current = aborter.current
-    if (/Mac|iPhone|iPad/.test(navigator.platform)) setMod('⌘')
     return () => current.abort()
   }, [])
 
@@ -358,17 +359,6 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
     setEventType(type)
     setBody(payloadText(events.find((e) => e.type === type)))
   }
-  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const i = TABS.findIndex((t) => t.id === tab)
-    const down = e.key === 'ArrowDown' || e.key === 'ArrowRight'
-    const up = e.key === 'ArrowUp' || e.key === 'ArrowLeft'
-    const next = down ? (i + 1) % TABS.length : up ? (i + TABS.length - 1) % TABS.length : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : -1
-    if (next < 0) return
-    e.preventDefault()
-    setTab(TABS[next].id)
-    window.requestAnimationFrame(() => document.getElementById(`${baseId}-tab-${TABS[next].id}`)?.focus())
-  }
-
   // Status banner: live run while sending, otherwise the selected delivery.
   const shown = busy ? null : phase === 'done' && live ? live : selected
   const resp = shown?.response
@@ -389,6 +379,31 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
     : `POST ${shown.request.url}\n${Object.entries(shown.request.headers).map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${shown.request.body}`
   const tabLabel = TABS.find((t) => t.id === tab)?.label ?? ''
 
+  const choose = (id: string) => { interacted.current = true; setSelectedId(id); setLive(null); if (phase === 'done') setPhase('idle') }
+  const logRows = deliveries.map((d) => ({ id: d.id, status: d.response.status, event: d.event, time: d.time, took: ok(d.response.status) ? d.response.durationMs : undefined, delivery: d }))
+  const logColumns: DataColumn<(typeof logRows)[number]>[] = [
+    { key: 'status', label: 'Result', numeric: false, render: (_, { delivery: d }) => {
+      const good = ok(d.response.status)
+      return (
+        <span className={s.chip} data-ok={good}>
+          {good ? <Check size={iconSize.xs} aria-hidden="true" /> : <X size={iconSize.xs} aria-hidden="true" />}
+          {d.response.status ? String(d.response.status) : d.response.timedOut ? 'No answer' : 'Error'}
+        </span>
+      )
+    } },
+    { key: 'event', label: 'Event', render: (_, { delivery: d }) => (
+      <Button type="button" variant={d.id === selectedId ? 'soft' : 'ghost'} size="xs" className={s.mono} aria-current={d.id === selectedId || undefined} onClick={() => choose(d.id)}>{d.event}</Button>
+    ) },
+    { key: 'time', label: 'Time', render: (_, row) => <span className={s.num}>{row.time}</span> },
+    { key: 'took', label: 'Took', numeric: true, render: (_, row) => <span className={s.num}>{row.took === undefined ? '' : `${row.took} ms`}</span> },
+    { key: 'delivery', label: 'Actions', sortable: false, render: (_, { delivery: d }) => !ok(d.response.status) && (
+      <Button type="button" variant="secondary" size="xs" disabled={retrying === d.id || busy} aria-label={`Retry ${d.event} from ${d.time}`} onClick={() => { interacted.current = true; void run({ event: d.event, body: d.request.body, url: d.request.url }, { retry: d }) }}>
+        {retrying === d.id ? <LoaderCircle size={iconSize.sm} className={reduced ? undefined : s.spin} aria-hidden="true" /> : <RotateCw size={iconSize.sm} aria-hidden="true" />}
+        Retry
+      </Button>
+    ) },
+  ]
+
   return (
     <section ref={cardRef} data-house="" className={cx(s.card, className)} aria-label="Dock event rehearsal" onPointerDownCapture={() => { interacted.current = true }} onKeyDownCapture={() => { interacted.current = true }}>
       <header className={s.header}>
@@ -405,27 +420,29 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
             <div className={s.field}>
               <dt><label className={s.fieldLabel} htmlFor={`${baseId}-url`}>Target URL</label></dt>
               <dd className={s.fieldBody}>
-                <span className={s.method}>Push to</span>
-                <input
-                  id={`${baseId}-url`}
-                  className={cx(s.input, s.mono)}
-                  value={url}
-                  inputMode="url"
-                  spellCheck={false}
-                  autoComplete="off"
-                  aria-invalid={!urlOk || undefined}
-                  aria-describedby={`${baseId}-status`}
-                  onChange={(e) => {
-                    setUrl(e.target.value)
-                    onEndpointChange?.(e.target.value)
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      send()
-                    }
-                  }}
-                />
+                <InputGroup>
+                  <InputGroupAddon variant="segment">Push to</InputGroupAddon>
+                  <InputGroupInput
+                    id={`${baseId}-url`}
+                    className={s.mono}
+                    value={url}
+                    inputMode="url"
+                    spellCheck={false}
+                    autoComplete="off"
+                    aria-invalid={!urlOk || undefined}
+                    aria-describedby={`${baseId}-status`}
+                    onChange={(e) => {
+                      setUrl(e.target.value)
+                      onEndpointChange?.(e.target.value)
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        send()
+                      }
+                    }}
+                  />
+                </InputGroup>
               </dd>
             </div>
             <div className={s.field}>
@@ -457,6 +474,7 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
                   <Tint text={body} />
                   {'\n'}
                 </pre>
+                {/* reuse-ok: a transparent layer over the tinted payload; CodeEditor is uncontrolled and takes no invalid state or send key */}
                 <textarea
                   ref={areaRef}
                   className={cx(s.area, s.mono)}
@@ -483,7 +501,7 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
                 </AnimatePresence>
               </span>
               <span className={s.hintKeys}>
-                Fire with <kbd className={s.kbd}>{mod}</kbd><kbd className={s.kbd}>Return</kbd>
+                Fire with <Kbd keys="mod+enter" size="sm" />
               </span>
               <Button type="button" variant="ghost" size="xs" className={s.format} disabled={Boolean(error)} onClick={format}>Reformat</Button>
             </div>
@@ -507,27 +525,27 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
           </div>
 
           <div className={s.viewer}>
-            <div role="tablist" aria-label="Reply details" aria-orientation="vertical" className={s.index}>
-              <ElasticIndicator selector='[aria-selected="true"]' className={s.ink} />
-              {TABS.map((t) => (
-                <button key={t.id} id={`${baseId}-tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls={`${baseId}-panel`} tabIndex={tab === t.id ? 0 : -1} className={s.tab} onClick={() => setTab(t.id)} onKeyDown={onTabKey}>
-                  {t.label}
-                </button>
-              ))}
-            </div>
-            <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${tab}`} tabIndex={0} className={s.panelBody}>
-              <span className={s.copy}><CopyButton value={panelText} iconOnly variant="plain" label={`Copy ${tabLabel.toLowerCase()}`} disabled={!panelText} /></span>
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.pre key={`${shown?.id ?? 'none'}-${tab}`} className={cx(s.out, s.mono)} {...fade} transition={reduced ? transitions.instant : fade.transition}>
-                  {panelText ? (tab === 'body' ? <Tint text={panelText} /> : panelText) : (
-                    <span className={s.empty}>
-                      <span className={s.idle} aria-hidden="true" dangerouslySetInnerHTML={{ __html: idleDock }} />
-                      {busy ? 'Waiting for the reply' : 'Send an event to see the reply'}
-                    </span>
-                  )}
-                </motion.pre>
-              </AnimatePresence>
-            </div>
+            <Tabs value={tab} onValueChange={(next) => setTab(next as Tab)}>
+              <div className={s.index}>
+                <TabsList variant="line" aria-label="Reply details">
+                  {TABS.map((t) => <TabsTrigger key={t.id} value={t.id}>{t.label}</TabsTrigger>)}
+                </TabsList>
+              </div>
+              {/* Force mounted: the panel keeps its own crossfade between replies. */}
+              <TabsContent forceMount value={tab} className={s.panelBody}>
+                <span className={s.copy}><CopyButton value={panelText} iconOnly variant="plain" label={`Copy ${tabLabel.toLowerCase()}`} disabled={!panelText} /></span>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.pre key={`${shown?.id ?? 'none'}-${tab}`} className={cx(s.out, s.mono)} {...fade} transition={reduced ? transitions.instant : fade.transition}>
+                    {panelText ? (tab === 'body' ? <Tint text={panelText} /> : panelText) : (
+                      <span className={s.empty}>
+                        <span className={s.idle} aria-hidden="true" dangerouslySetInnerHTML={{ __html: idleDock }} />
+                        {busy ? 'Waiting for the reply' : 'Send an event to see the reply'}
+                      </span>
+                    )}
+                  </motion.pre>
+                </AnimatePresence>
+              </TabsContent>
+            </Tabs>
           </div>
         </div>
       </div>
@@ -537,50 +555,7 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
           <h4 className={s.logTitle}>Delivery log</h4>
           {failed > 0 && <span className={s.failed}>{failed} did not go through</span>}
         </div>
-        <table className={s.table}>
-          <caption className={s.srOnly}>Latest dispatches</caption>
-          <thead>
-            <tr>
-              <th scope="col" className={s.colStatus}>Result</th>
-              <th scope="col">Event</th>
-              <th scope="col" className={s.colTime}>Time</th>
-              <th scope="col" className={s.colMs}>Took</th>
-              <th scope="col" className={s.colAct}><span className={s.srOnly}>Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <AnimatePresence initial={false}>
-              {deliveries.map((d) => {
-                const good = ok(d.response.status)
-                const label = d.response.status ? String(d.response.status) : d.response.timedOut ? 'No answer' : 'Error'
-                return (
-                  <motion.tr key={d.id} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.layout} className={s.del} data-selected={d.id === selectedId} data-failed={!good}>
-                    <td>
-                      <span className={s.chip} data-ok={good}>
-                        {good ? <Check size={iconSize.xs} aria-hidden="true" /> : <X size={iconSize.xs} aria-hidden="true" />}
-                        {label}
-                      </span>
-                    </td>
-                    <td className={s.cellEvent}>
-                      <button type="button" className={cx(s.delBtn, s.mono)} aria-current={d.id === selectedId || undefined} onClick={() => { interacted.current = true; setSelectedId(d.id); setLive(null); if (phase === 'done') setPhase('idle') }}>{d.event}</button>
-                    </td>
-                    <td className={cx(s.num, s.colTime)}>{d.time}</td>
-                    <td className={cx(s.num, s.colMs)}>{good ? `${d.response.durationMs} ms` : ''}</td>
-                    <td className={s.colAct}>
-                      {!good && (
-                        <Button type="button" variant="secondary" size="xs" className={s.retry} disabled={retrying === d.id || busy} aria-label={`Retry ${d.event} from ${d.time}`} onClick={() => { interacted.current = true; void run({ event: d.event, body: d.request.body, url: d.request.url }, { retry: d }) }}>
-                          {retrying === d.id ? <LoaderCircle size={iconSize.sm} className={reduced ? undefined : s.spin} aria-hidden="true" /> : <RotateCw size={iconSize.sm} aria-hidden="true" />}
-                          Retry
-                        </Button>
-                      )}
-                    </td>
-                  </motion.tr>
-                )
-              })}
-            </AnimatePresence>
-          </tbody>
-        </table>
-        {deliveries.length === 0 && <p className={s.noRows}>Nothing has been sent yet.</p>}
+        <SortableDataTable rows={logRows} columns={logColumns} rowKey="id" caption="Latest dispatches" emptyMessage="Nothing has been sent yet." />
       </div>
     </section>
   )

@@ -1,13 +1,14 @@
 'use client'
-import { AnimatePresence, motion, useAnimate } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Lock, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { collapse, fade, pop } from '../../design-system/motion/presets'
-import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { money } from '../../utilities/cx'
 import { Button } from '../../components/actions/button/button'
+import { Input } from '../../components/inputs/input/input'
 import { InlineCounter } from '../../components/kit/kit'
 import { teaTinArt } from './order-summary-art'
 import s from './order-summary.module.css'
@@ -88,7 +89,6 @@ export function OrderSummary({
   const [code, setCode] = useState('')
   const [coupon, setCoupon] = useState<Coupon | null>(null)
   const [error, setError] = useState('')
-  const [shakeScope, animate] = useAnimate<HTMLDivElement>()
   const [pay, setPay] = useState<PayState>('idle')
   useEffect(() => {
     alive.current = true
@@ -119,7 +119,6 @@ export function OrderSummary({
       setCode('')
     } else {
       setError('We do not recognise that code.')
-      if (!reduced && shakeScope.current) void animate(shakeScope.current, { x: [0, -6, 6, -4, 4, 0] }, { duration: duration.considered, ease: easing.standard })
     }
   }
   const remove = () => {
@@ -162,36 +161,31 @@ export function OrderSummary({
           </div>
 
           <div className={s.promo}>
-            <label className={s.promoLabel} htmlFor={`${uid}-code`}>Promo code</label>
             <AnimatePresence mode="popLayout" initial={false}>
               {coupon ? (
                 <motion.div key="chip" className={s.chipRow} {...(reduced ? fade : pop)}>
+                  <span className={s.promoLabel}>Promo code</span>
                   <span className={s.chip}>
                     {coupon.code}
-                    <button type="button" className={s.chipRemove} aria-label={`Remove code ${coupon.code}`} onClick={remove}><X size={iconSize.xs} aria-hidden="true" /></button>
+                    <Button iconOnly variant="ghost" size="xs" className={s.chipRemove} aria-label={`Remove code ${coupon.code}`} onClick={remove}><X size={iconSize.xs} aria-hidden="true" /></Button>
                   </span>
                   <span className={s.success}>{coupon.percent}% off</span>
                 </motion.div>
               ) : (
                 <motion.form key="form" onSubmit={apply} noValidate {...(reduced ? fade : pop)}>
-                  <div ref={shakeScope} className={s.field} data-invalid={error ? '' : undefined}>
-                    <input
-                      id={`${uid}-code`}
-                      ref={field}
-                      className={s.input}
-                      placeholder={placeholder}
-                      value={code}
-                      autoComplete="off"
-                      aria-invalid={error ? true : undefined}
-                      aria-describedby={error ? `${uid}-error` : undefined}
-                      onChange={(e) => {
-                        setCode(e.target.value)
-                        if (error) setError('')
-                      }}
-                    />
-                    <button type="submit" className={s.apply}>Apply</button>
-                  </div>
-                  {error && <p id={`${uid}-error`} role="alert" className={s.error}>{error}</p>}
+                  <Input
+                    label="Promo code"
+                    ref={field}
+                    placeholder={placeholder}
+                    value={code}
+                    autoComplete="off"
+                    error={error || undefined}
+                    onChange={(e) => {
+                      setCode(e.target.value)
+                      if (error) setError('')
+                    }}
+                    trailing={<Button type="submit" variant="soft" size="xs">Apply</Button>}
+                  />
                 </motion.form>
               )}
             </AnimatePresence>

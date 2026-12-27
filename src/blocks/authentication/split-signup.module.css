@@ -206,14 +206,14 @@
   flex: 1;
   align-items: center;
   justify-content: center;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-8) var(--space-4);
 }
 
 .formWrap,
 .done {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
   width: 100%;
   max-width: calc(var(--unit) * 88);
 }
@@ -221,7 +221,7 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .heading {
@@ -289,63 +289,14 @@
   gap: var(--space-1) var(--space-3);
 }
 
-.input {
-  width: 100%;
-  min-height: var(--control-height-lg);
-  padding: 0 var(--space-3);
-  color: var(--foreground);
-  font: inherit;
-  font-size: var(--text-base);
-  background: var(--surface);
-  border: var(--border-width) solid var(--border-strong);
-  border-radius: var(--radius-control);
-  transition: border-color var(--duration-fast) var(--ease-standard);
-}
-
-.input::placeholder {
-  color: var(--text-muted);
-}
-
-.input:hover {
-  border-color: var(--text-muted);
-}
-
-.input[aria-invalid='true'] {
-  border-color: var(--danger);
-}
-
-.passwordWrap {
-  position: relative;
-}
-
-.password {
-  padding-right: var(--space-10);
-}
-
-.eye {
-  position: absolute;
-  top: 50%;
-  right: var(--space-2);
-  display: grid;
-  width: calc(var(--unit) * 8);
-  height: calc(var(--unit) * 8);
-  place-items: center;
-  color: var(--text-secondary);
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-control);
-  cursor: pointer;
-  translate: 0 -50%;
-  transition: transform var(--duration-instant) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
-}
-
-.eye:active {
-  transform: scale(0.97);
-}
-
 .eyeIcon {
   display: grid;
   place-items: center;
+}
+
+/* The button is taller than the label beside it; pull it in so the label stays as close to its field as the one above. */
+.forgot {
+  margin-block: calc(-1 * var(--space-1));
 }
 
 .error {
@@ -356,34 +307,6 @@
   overflow: hidden;
   color: var(--danger);
   font-size: var(--text-sm);
-}
-
-.link,
-.linkStrong {
-  padding: 0;
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: var(--text-sm);
-  background: none;
-  border: 0;
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-
-.link {
-  text-decoration: underline;
-  text-underline-offset: var(--space-1);
-}
-
-.linkStrong {
-  color: var(--foreground);
-  font-weight: var(--weight-medium);
-}
-
-.link:hover,
-.linkStrong:hover {
-  color: var(--foreground);
-  text-decoration: underline;
 }
 
 .create {
@@ -513,7 +436,7 @@
   }
 
   .body {
-    padding: var(--space-10) var(--space-6);
+    padding: var(--space-10) var(--space-8);
   }
 }
 
@@ -529,11 +452,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .input,
-  .eye {
-    transition: none;
-  }
-
   .ripple,
   .steam,
   .walk,
@@ -546,3 +464,4 @@
     opacity: var(--opacity-disabled);
   }
 }
+.forgot span { text-decoration: underline; text-underline-offset: var(--space-1); }

@@ -53,7 +53,7 @@ export function DeleteProject({ onDelete }: { onDelete: () => void }) {
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
 Built from: `button`.
-Used by: `cancel-flow`.
+Used by: `api-keys`, `cancel-flow`.
 
 ## Tokens
 

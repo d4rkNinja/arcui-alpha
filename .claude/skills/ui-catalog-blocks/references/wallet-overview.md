@@ -33,7 +33,7 @@ import { WalletOverview } from './components/ui-system/blocks/billing/wallet-ove
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `animated-counter`, `button`, `money-input`, `segmented-control`.
+Built from: `animated-counter`, `button`, `money-input`, `search-field`, `segmented-control`.
 
 ## Tokens
 

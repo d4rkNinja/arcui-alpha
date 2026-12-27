@@ -43,11 +43,11 @@ import { CodeReview } from './components/ui-system/blocks/developer/code-review'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `checkbox`, `progress`, `tabs`, `textarea`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -55,7 +55,6 @@ Follows the density mode through `--radius-control`, `--space-12`, `--space-3`, 
 
 ## Motion
 
-- A travelling `ElasticIndicator` marks the selection.
 - Presets: `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
@@ -63,7 +62,7 @@ Follows the density mode through `--radius-control`, `--space-12`, `--space-3`, 
 
 ## Accessibility
 
-- Handles `Escape`, `Enter`, `ArrowDown`, `ArrowRight`, `ArrowUp`, `ArrowLeft`, `Home`, `End`.
+- Handles `Escape`, `Enter`, `ArrowDown`, `ArrowUp`, `Home`, `End`.
 - Announces results to screen readers.
 
 ## Responsive

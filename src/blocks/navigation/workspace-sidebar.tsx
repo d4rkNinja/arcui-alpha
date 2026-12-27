@@ -4,6 +4,7 @@ import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, motion, Reorder } from 'motion/react'
 import { BookOpen, Check, ChevronsUpDown, ClipboardList, PanelLeftClose, PanelLeftOpen, PawPrint, Plus, Search, Syringe, Truck, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactElement } from 'react'
+import { Button } from '../../components/actions/button/button'
 import { Avatar } from '../../components/data-display/avatar/avatar'
 import { Tooltip } from '../../components/overlays/tooltip/tooltip'
 import { TextMorph } from '../../components/typography/text-morph/text-morph'
@@ -81,6 +82,7 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== '[' || e.metaKey || e.ctrlKey || e.altKey) return
       const t = e.target as HTMLElement | null
+      // reuse-ok: this is a selector string that skips the [ shortcut inside menus and dialogs, not a hand-rolled one
       if (t?.closest('input, textarea, select, [contenteditable="true"], [role="menu"], [role="dialog"]')) return
       e.preventDefault()
       toggleRef.current()
@@ -134,9 +136,9 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
           <Avatar name="Tamsin Orlov" src={v2Avatar('Tamsin Orlov')} size="md" status="online" />
           <span className={styles.who}><span className={styles.userName}>Dr. Tamsin Orlov</span><span className={styles.plan}>On duty until 18:00</span></span>
         </div>
-        <button type="button" className={styles.toggle} aria-label={collapsed ? 'Unfold sidebar' : 'Fold sidebar'} aria-expanded={!collapsed} aria-keyshortcuts="[" onClick={() => toggle()}>
+        <Button iconOnly variant="ghost" aria-label={collapsed ? 'Unfold sidebar' : 'Fold sidebar'} aria-expanded={!collapsed} aria-keyshortcuts="[" onClick={() => toggle()}>
           {collapsed ? <PanelLeftOpen size={iconSize.lg} /> : <PanelLeftClose size={iconSize.lg} />}
-        </button>
+        </Button>
       </div>
 
       <div className={styles.scroll}>
@@ -150,6 +152,7 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
                 return (
                   <Reorder.Item key={f.id} value={f} drag={collapsed || q ? false : 'y'} layout={reduced ? undefined : 'position'} className={styles.item} whileDrag={reduced ? undefined : { scale: 1.02 }}>
                     <Tip label={f.name} on={collapsed}>
+                      {/* reuse-ok: the whole pinned row is one hit area and a drag handle; Button centres one label */}
                       <button type="button" className={styles.row} data-active={active === f.id || undefined} aria-current={active === f.id ? 'page' : undefined} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" onClick={() => open(f.id, f.name)} onKeyDown={(e) => onFavKey(e, i)}>
                         <Icon size={iconSize.md} className={styles.glyph} aria-hidden="true" />
                         <span className={styles.text}>{f.name}</span>
@@ -169,6 +172,7 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
               {shownProjects.map((p) => (
                 <motion.li key={p.id} className={styles.stop} initial={reduced ? false : { opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }} transition={reduced ? transitions.instant : transitions.enter} layout={reduced ? false : 'position'}>
                   <Tip label={p.name} on={collapsed}>
+                    {/* reuse-ok: the whole run row is one hit area with marker, name and counts */}
                     <button type="button" className={styles.row} data-active={active === p.id || undefined} aria-current={active === p.id ? 'page' : undefined} onClick={() => open(p.id, p.name)}>
                       <span className={styles.marker} style={{ '--tone': p.tone } as CSSProperties} aria-hidden="true" />
                       <span className={styles.text}>{p.name}</span>
@@ -184,10 +188,12 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
                 {creating && !collapsed ? (
                   <form className={cx(styles.row, styles.creating)} onSubmit={(e) => { e.preventDefault(); create() }}>
                     <Plus size={iconSize.md} className={styles.glyph} aria-hidden="true" />
+                    {/* reuse-ok: chromeless in-row name editor; Input adds a visible label and field border */}
                     <input ref={newName} className={styles.nameInput} aria-label="New route name" placeholder="Name this run" value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={() => { if (!draft) setCreating(false) }} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setCreating(false); setDraft('') } }} />
                   </form>
                 ) : (
                   <Tip label="New route" on={collapsed}>
+                    {/* reuse-ok: a list row that lines up with the run rows above it */}
                     <button type="button" className={cx(styles.row, styles.add)} onClick={() => { if (collapsed) toggle(false); setCreating(true) }}>
                       <Plus size={iconSize.md} className={styles.glyph} aria-hidden="true" />
                       <span className={styles.text}>New route</span>
@@ -204,6 +210,7 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
       <Tip label="Search" on={collapsed}>
         <label className={styles.search} onClick={() => { if (collapsed) { toggle(false); window.requestAnimationFrame(() => search.current?.focus()) } }}>
           <Search size={iconSize.md} aria-hidden="true" />
+          {/* reuse-ok: footer filter strip with no visible label; SearchField and Input always draw one */}
           <input ref={search} className={styles.searchInput} type="search" aria-label="Search sidebar" placeholder="Filter sheets and runs" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); setQuery('') } }} />
         </label>
       </Tip>
@@ -212,6 +219,7 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
         <Menu.Root>
           <Tip label={workspace.name} on={collapsed} side="top">
             <Menu.Trigger asChild>
+              {/* reuse-ok: two-line switcher row is one hit area and collapses to the logo */}
               <button type="button" className={styles.switcher}>
                 <span className={styles.logo}><PawPrint size={iconSize.lg} aria-hidden="true" /></span>
                 <span className={styles.who}>

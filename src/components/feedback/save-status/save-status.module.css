@@ -20,7 +20,7 @@
 .textarea { box-sizing: border-box; width: 100%; padding: var(--space-2) var(--space-3); border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); color: var(--foreground); font: inherit; font-size: var(--text-field); line-height: var(--leading-body); resize: vertical; transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter); }
 .textarea:hover { border-color: var(--field-border-hover); }
 .textarea:focus { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); outline: 0; }
-.demoOptions { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.demoOptions { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
 .demoOptions label { display: flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); cursor: pointer; }
 .demoOptions input { accent-color: var(--accent); }
 

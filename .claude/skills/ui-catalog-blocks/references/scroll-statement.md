@@ -43,7 +43,7 @@ Place inside one page container. Pass your data and callbacks as props and remov
 
 ## Density
 
-Follows the density mode through `--space-10`, `--space-12`, `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--space-10`, `--space-16`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

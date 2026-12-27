@@ -54,7 +54,7 @@ export function Faq() {
 
 ## Density
 
-Follows the density mode through `--radius-panel`, `--radius-surface`, `--row-height`, `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--radius-panel`, `--radius-surface`, `--row-height`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

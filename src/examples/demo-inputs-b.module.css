@@ -1,6 +1,6 @@
 /* Fixed widths taken from the reference previews. The doubled selectors win over the stage width classes. */
 .w232.w232 { max-width: calc(var(--unit) * 58); --number-field-width: 100%; }
-.cardEdit.cardEdit { padding: calc(var(--space-5) + var(--space-0-5)); padding-bottom: calc(var(--space-5) + var(--space-6)); }
+.cardEdit.cardEdit { padding: calc(var(--space-4) + var(--space-0-5)); padding-bottom: calc(var(--space-4) + var(--space-8)); }
 .w218.w218 { max-width: calc(var(--unit) * 54.5); }
 .w360.w360 { max-width: calc(var(--unit) * 90); }
 .w380.w380 { max-width: calc(var(--unit) * 95); }
@@ -10,17 +10,17 @@
 .w520.w520 { max-width: calc(var(--unit) * 130); }
 .w540.w540 { max-width: calc(var(--unit) * 135); }
 .w560.w560 { max-width: calc(var(--unit) * 136); }
-.cardMoney.cardMoney { padding: calc(var(--space-5) + var(--space-0-5)); gap: calc(var(--space-4) + var(--space-0-5)); }
+.cardMoney.cardMoney { padding: calc(var(--space-4) + var(--space-0-5)); gap: calc(var(--space-4) + var(--space-0-5)); }
 
 .w560.w560 { max-width: calc(var(--unit) * 140); }
 /* Morph select card: fixed row rhythm taken from the reference (title 55px, rows 60px, footer 74px). */
-.morphCard.morphCard { gap: 0; padding: 0 var(--space-6); }
+.morphCard.morphCard { gap: 0; padding: 0 var(--space-8); }
 .morphCard .issue { display: flex; align-items: center; box-sizing: border-box; height: calc(var(--unit) * 13.75); padding: 0; }
 .morphCard .line { box-sizing: border-box; height: calc(var(--unit) * 15); padding-block: 0; }
-.morphCard .foot { box-sizing: border-box; height: calc(var(--unit) * 18.5); padding: var(--space-6) 0 0; }
+.morphCard .foot { box-sizing: border-box; height: calc(var(--unit) * 18.5); padding: var(--space-8) 0 0; }
 
 
-.card { gap: var(--space-4); padding: var(--space-5); }
+.card { gap: var(--space-4); padding: var(--space-4); }
 .tight { gap: var(--space-2); padding: var(--space-3); }
 .group { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .groupWide { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }

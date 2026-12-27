@@ -47,6 +47,7 @@ export function ProjectTabs() {
 `Tabs` for peer views (`variant="line"` for page sections), `SegmentedControl` for a small mode switch, `Accordion` for optional detail.
 
 Built from: `button`.
+Used by: `agent-approvals`, `billing-overview`, `code-review`, `document-extract`, `env-variables`, `webhook-console`, `webhook-tester`.
 
 ## Tokens
 

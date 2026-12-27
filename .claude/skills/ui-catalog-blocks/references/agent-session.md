@@ -42,7 +42,7 @@ import { AgentSession } from './components/ui-system/blocks/ai/agent-session'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `text-shimmer`.
+Built from: `button`, `text-shimmer`, `textarea`.
 
 ## Tokens
 
@@ -50,7 +50,7 @@ Built from: `button`, `text-shimmer`.
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--radius-control`, `--space-10`, `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-lg`, `--control-height-md`, `--radius-control`, `--space-10`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 

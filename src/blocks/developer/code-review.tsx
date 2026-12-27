@@ -1,16 +1,18 @@
 'use client'
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Check, ChevronRight, FileCode2, MessageSquare, Plus } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
-import { InlineCounter } from '../../components/kit/kit'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/disclosure/tabs/tabs'
+import { Progress } from '../../components/feedback/progress/progress'
+import { Checkbox } from '../../components/inputs/checkbox/checkbox'
+import { Textarea } from '../../components/inputs/textarea/textarea'
 import { transitions } from '../../design-system/motion/presets'
 import { iconSize, duration } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
-import { ElasticIndicator } from '../../design-system/motion/indicator'
 import s from './code-review.module.css'
 
 export interface Person {
@@ -320,17 +322,17 @@ function CommentBox({ num, original, canSuggest, onPost, onClose }: BoxProps) {
   }
   return (
     <div className={s.box} onKeyDown={keys}>
-      <textarea ref={area} className={s.field} rows={2} aria-label={`Note on line ${num}`} placeholder="What should change on this line?" value={body} onChange={(e) => setBody(e.target.value)} />
-      {suggest && <textarea className={cx(s.field, s.mono)} rows={2} aria-label="Edited version of this line" value={code} onChange={(e) => setCode(e.target.value)} spellCheck={false} />}
+      <Textarea ref={area} rows={2} label={`Note on line ${num}`} placeholder="What should change on this line?" value={body} onChange={(e) => setBody(e.target.value)} />
+      {suggest && <Textarea className={s.mono} rows={2} label="Edited version of this line" value={code} onChange={(e) => setCode(e.target.value)} spellCheck={false} />}
       <div className={s.actions}>
         {canSuggest && (
-          <button type="button" className={s.chip} aria-pressed={suggest} onClick={() => setSuggest(!suggest)}>
+          <Button type="button" variant="secondary" size="xs" aria-pressed={suggest} onClick={() => setSuggest(!suggest)}>
             Suggest an edit
-          </button>
+          </Button>
         )}
         <span className={s.grow} />
         <Button type="button" variant="ghost" size="xs" className={s.textButton} onClick={onClose}>Cancel</Button>
-        <Button size="sm" disabled={!body.trim()} onClick={post}>Comment</Button>
+        <Button size="sm" variant="soft" disabled={!body.trim()} onClick={post}>Comment</Button>
       </div>
     </div>
   )
@@ -409,7 +411,7 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
           )}
           <div className={s.actions}>
             {thread.suggestion && !thread.resolved && (
-              <Button size="sm" disabled={thread.suggestion.applied} onClick={onApply}>
+              <Button size="sm" variant="soft" disabled={thread.suggestion.applied} onClick={onApply}>
                 {thread.suggestion.applied ? <><Check size={iconSize.sm} aria-hidden /> Applied</> : 'Take this edit'}
               </Button>
             )}
@@ -435,11 +437,11 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
                 }
               }}
             >
-              <textarea ref={replyRef} className={s.field} rows={2} aria-label="Answer" placeholder="Write an answer" value={draft} onChange={(e) => setDraft(e.target.value)} />
+              <Textarea ref={replyRef} rows={2} label="Answer" placeholder="Write an answer" value={draft} onChange={(e) => setDraft(e.target.value)} />
               <div className={s.actions}>
                 <span className={s.grow} />
                 <Button type="button" variant="ghost" size="xs" className={s.textButton} onClick={() => setReplying(false)}>Cancel</Button>
-                <Button size="sm" disabled={!draft.trim()} onClick={sendReply}>Post answer</Button>
+                <Button size="sm" variant="soft" disabled={!draft.trim()} onClick={sendReply}>Post answer</Button>
               </div>
             </div>
           )}
@@ -464,7 +466,6 @@ export function CodeReview({
   onSubmitReview,
   className,
 }: CodeReviewProps) {
-  const uid = useId()
   const reduced = useReducedMotion()
   const later = useTimeout()
   const [files, setFiles] = useState(filesProp)
@@ -482,7 +483,6 @@ export function CodeReview({
   const counter = useRef(0)
   const alive = useRef(true)
   const gutters = useRef(new Map<string, HTMLButtonElement>())
-  const tabs = useRef(new Map<string, HTMLButtonElement>())
   useEffect(() => {
     alive.current = true
     return () => {
@@ -509,16 +509,6 @@ export function CodeReview({
     setBox(null)
     setFresh([])
     setFocusLine(null)
-  }
-  const tabKeys = (e: KeyboardEvent, i: number) => {
-    const last = files.length - 1
-    const forward = e.key === 'ArrowDown' || e.key === 'ArrowRight'
-    const back = e.key === 'ArrowUp' || e.key === 'ArrowLeft'
-    const next = forward ? (i + 1) % files.length : back ? (i - 1 + files.length) % files.length : e.key === 'Home' ? 0 : e.key === 'End' ? last : -1
-    if (next < 0) return
-    e.preventDefault()
-    select(files[next].id)
-    tabs.current.get(files[next].id)?.focus()
   }
   const isViewed = file ? viewed.includes(file.id) : false
   const toggleViewed = () => {
@@ -638,8 +628,6 @@ export function CodeReview({
   const slash = file ? file.path.lastIndexOf('/') + 1 : 0
 
   if (!file) return null
-  const panelId = `${uid}-panel`
-  const pct = files.length ? viewed.length / files.length : 0
   const slide = reduced ? 0 : dir
 
   const items: ReactNode[] = []
@@ -658,6 +646,7 @@ export function CodeReview({
     items.push(
       <Band key={line.id} enter={isFresh}>
         <div className={cx(s.row, s[line.kind], isFresh && s.fresh)}>
+          {/* reuse-ok: the line-number gutter cell is the hit area; it must stay a bare grid column inside the diff row */}
           <button
             type="button"
             ref={(n) => {
@@ -737,33 +726,16 @@ export function CodeReview({
         </div>
       </header>
 
+      <Tabs value={file.id} onValueChange={select}>
       <div className={s.strip}>
-        <LayoutGroup id={uid}>
-          <div className={s.tabs} role="tablist" aria-orientation="horizontal" aria-label="Changed files">
-            <ElasticIndicator selector='[aria-selected="true"]' className={s.edge} />
-            {files.map((f, i) => {
-              const active = f.id === file.id
+        <div className={s.tabs}>
+          <TabsList variant="line" aria-label="Changed files">
+            {files.map((f) => {
               const open = openCount(f)
               const done = viewed.includes(f.id)
               const cut = f.path.lastIndexOf('/') + 1
               return (
-                <button
-                  key={f.id}
-                  ref={(n) => {
-                    if (n) tabs.current.set(f.id, n)
-                    else tabs.current.delete(f.id)
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`${uid}-tab-${f.id}`}
-                  aria-selected={active}
-                  aria-controls={panelId}
-                  aria-label={`${f.path}${done ? ', reviewed' : ''}${open ? `, ${open} open ${open === 1 ? 'conversation' : 'conversations'}` : ''}`}
-                  tabIndex={active ? 0 : -1}
-                  className={cx(s.tab, active && s.tabActive)}
-                  onClick={() => select(f.id)}
-                  onKeyDown={(e) => tabKeys(e, i)}
-                >
+                <TabsTrigger key={f.id} value={f.id} aria-label={`${f.path}${done ? ', reviewed' : ''}${open ? `, ${open} open ${open === 1 ? 'conversation' : 'conversations'}` : ''}`}>
                   <span className={s.tabInner} aria-hidden>
                     {done ? <Check size={iconSize.sm} /> : <FileCode2 size={iconSize.sm} />}
                     <span className={s.tabName}>{f.path.slice(cut)}</span>
@@ -773,19 +745,13 @@ export function CodeReview({
                       </span>
                     )}
                   </span>
-                </button>
+                </TabsTrigger>
               )
             })}
-          </div>
-        </LayoutGroup>
+          </TabsList>
+        </div>
         <div className={s.progress}>
-          <span className={s.progressText}>
-            <strong className={s.strong}><InlineCounter value={viewed.length} /></strong>
-            <span className={s.strong}>/{files.length}</span> reviewed
-          </span>
-          <span className={s.track} role="progressbar" aria-label="Files reviewed" aria-valuemin={0} aria-valuemax={files.length} aria-valuenow={viewed.length}>
-            <motion.span className={s.fill} initial={false} animate={{ scaleX: pct }} transition={reduced ? transitions.instant : transitions.spring} />
-          </span>
+          <Progress size="sm" label={`${viewed.length}/${files.length} reviewed`} value={viewed.length} max={files.length} />
         </div>
       </div>
 
@@ -799,13 +765,13 @@ export function CodeReview({
             {file.status === 'added' && <span className={s.badge}>New file</span>}
             <span className={s.statAdd}>+{stat.a}</span>
             <span className={s.statDel}>−{stat.d}</span>
-            <button type="button" role="checkbox" aria-checked={isViewed} className={s.viewed} onClick={toggleViewed}>
-              <span className={cx(s.box2, isViewed && s.box2On)} aria-hidden>{isViewed && <Check size={iconSize.xs} />}</span>
-              Reviewed
-            </button>
+            <span className={s.viewed}>
+              <Checkbox label="Reviewed" checked={isViewed} onCheckedChange={toggleViewed} />
+            </span>
           </div>
 
-          <div className={s.scroller} id={panelId} role="tabpanel" aria-labelledby={`${uid}-tab-${file.id}`}>
+          {/* Force mounted: the panel keeps its own slide between files. */}
+          <TabsContent forceMount value={file.id} className={s.scroller}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={file.id}
@@ -818,9 +784,10 @@ export function CodeReview({
                 <AnimatePresence initial={false}>{items}</AnimatePresence>
               </motion.div>
             </AnimatePresence>
-          </div>
+          </TabsContent>
         </div>
       </div>
+      </Tabs>
       <p className={s.sr} role="status" aria-live="polite">{note}</p>
     </section>
   )

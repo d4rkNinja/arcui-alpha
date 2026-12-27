@@ -5,10 +5,10 @@
   border: var(--frame-border); border-radius: var(--frame-radius); overflow: hidden;
 }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--unit) * 76)); min-height: calc(var(--unit) * 144); }
-.formCol { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; padding: var(--space-6) var(--space-8); }
-.top, .bottom { display: flex; align-items: center; gap: var(--space-3) var(--space-5); flex-wrap: wrap; }
+.formCol { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; padding: var(--space-8) var(--space-8); }
+.top, .bottom { display: flex; align-items: center; gap: var(--space-3) var(--space-4); flex-wrap: wrap; }
 .top { justify-content: space-between; }
-.bottom { justify-content: flex-start; gap: var(--space-6); padding-top: var(--space-4); border-top: var(--border-width) solid var(--border-subtle); }
+.bottom { justify-content: flex-start; gap: var(--space-8); padding-top: var(--space-4); border-top: var(--border-width) solid var(--border-subtle); }
 .brand { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .switch { margin: 0; display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); font-size: var(--text-sm); color: var(--text-secondary); }
 .link { padding: 0; border: 0; background: none; font: inherit; font-size: var(--text-sm); color: var(--text-secondary); cursor: pointer; text-decoration: underline; text-underline-offset: var(--space-1); border-radius: var(--radius-control); transition: color var(--duration-fast) var(--ease-standard); }
@@ -44,9 +44,11 @@
   .board { display: none; }
 }
 @container (max-width: 420px) {
-  .formCol { padding: var(--space-4); gap: var(--space-5); }
-  .bottom { gap: var(--space-5); }
+  .formCol { padding: var(--space-4); gap: var(--space-4); }
+  .bottom { gap: var(--space-4); }
 }
 @media (prefers-reduced-motion: reduce) {
   .link { transition: none; }
 }
+/* The switch is a link inside a sentence, so it stays underlined. */
+.switch button span { text-decoration: underline; text-underline-offset: var(--space-1); }

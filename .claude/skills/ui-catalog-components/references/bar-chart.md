@@ -58,7 +58,7 @@ Built from: `animated-counter`.
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-5`.
+Follows the density mode through `--radius-control`, `--space-4`.
 
 ## Motion
 

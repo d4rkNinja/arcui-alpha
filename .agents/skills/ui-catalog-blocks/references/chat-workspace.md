@@ -36,16 +36,16 @@ import { ChatWorkspace } from './components/ui-system/blocks/ai/chat-workspace'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `select`.
+Built from: `button`, `select`, `tooltip`.
 Used by: `ai-app`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--foreground`, `--radius-control`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-12`, `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-lg`, `--control-height-md`, `--radius-control`, `--space-10`, `--space-16`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

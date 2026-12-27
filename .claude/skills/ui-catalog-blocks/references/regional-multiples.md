@@ -52,7 +52,7 @@ Built from: `segmented-control`, `switch`.
 
 ## Density
 
-Follows the density mode through `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--space-3`, `--space-4`.
 
 ## Motion
 

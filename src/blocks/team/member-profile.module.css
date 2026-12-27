@@ -31,7 +31,7 @@
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
-  padding: var(--space-5);
+  padding: var(--space-4);
   border-right: var(--frame-border);
   background: var(--frame-head);
 }
@@ -207,7 +207,7 @@
 }
 
 .panel {
-  padding: var(--space-4) var(--space-6) var(--space-6);
+  padding: var(--space-4) var(--space-8) var(--space-8);
 }
 
 .group {
@@ -301,21 +301,7 @@
 }
 
 .star {
-  display: inline-flex;
-  align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border: var(--border-width) solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: var(--text-xs);
-  cursor: pointer;
-}
-
-.star:hover {
-  background: var(--surface-muted);
 }
 
 .starOn {
@@ -333,41 +319,9 @@
 
 .pair {
   display: grid;
+  align-items: start;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
-}
-
-.field {
-  display: grid;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-}
-
-.fieldHead {
-  display: flex;
-  justify-content: space-between;
-  color: var(--text-secondary);
-}
-
-.input {
-  box-sizing: border-box;
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: var(--border-width) solid var(--border-strong);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--foreground);
-  font: inherit;
-  font-size: var(--text-sm);
-}
-
-.input[aria-invalid='true'] {
-  border-color: var(--danger);
-}
-
-textarea.input {
-  min-height: calc(var(--unit) * 28);
-  resize: vertical;
 }
 
 .error {

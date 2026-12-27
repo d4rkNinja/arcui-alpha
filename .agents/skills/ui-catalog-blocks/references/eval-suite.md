@@ -37,19 +37,18 @@ import { EvalSuite } from './components/ui-system/blocks/ai/eval-suite'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-subtle`, `--control-height-sm`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
-- A travelling `ElasticIndicator` marks the selection.
 - A `GlideHighlight` follows the pointer and keyboard between rows.
 - Presets: `transitions`.
 - Entrances and exits are animated and can be interrupted.

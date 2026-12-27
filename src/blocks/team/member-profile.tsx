@@ -5,10 +5,13 @@ import { useId, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Button } from '../../components/actions/button/button'
 import { InlineCounter } from '../../components/kit/kit'
 import { Drawer, DrawerContent } from '../../components/overlays/drawer/drawer'
+import { Input } from '../../components/inputs/input/input'
+import { Textarea } from '../../components/inputs/textarea/textarea'
 import { transitions } from '../../design-system/motion/presets'
 import { iconSize, duration, easing, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
+import { useCopyFeedback } from '../../utilities/arc/use-copy-feedback'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
 import { diveArt } from './member-profile-art'
@@ -108,7 +111,8 @@ export function MemberProfile({
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [glow, setGlow] = useState<string[]>([])
-  const [share, setShare] = useState<'Share' | 'Copied' | 'Failed'>('Share')
+  const clipboard = useCopyFeedback(1800)
+  const share = clipboard.state === 'copied' ? 'Copied' : clipboard.state === 'error' ? 'Failed' : 'Share'
   const [announce, setAnnounce] = useState('')
   const [root, setRoot] = useState<HTMLElement | null>(null)
 
@@ -126,8 +130,7 @@ export function MemberProfile({
     }
   }
   const copy = async () => {
-    try { await navigator.clipboard.writeText(url); setShare('Copied'); setAnnounce('Profile link copied.') } catch { setShare('Failed'); setAnnounce('Could not copy the link.') }
-    later(() => setShare('Share'), 1800)
+    setAnnounce((await clipboard.copy(url)) ? 'Profile link copied.' : 'Could not copy the link.')
   }
   const openEdit = () => { setDraft(profile); setErrors({}); setSaveError(''); setOpen(true) }
   const save = async (e: FormEvent) => {
@@ -194,9 +197,11 @@ export function MemberProfile({
               ))}
             </dl>
             <LayoutGroup id={uid}>
+              {/* reuse-ok: a vertical section index; Tabs and SegmentedControl only lay out horizontally */}
               <div className={styles.tabs} role="tablist" aria-label="Diver sections" aria-orientation="vertical" onKeyDown={onTabKey}>
                 <ElasticIndicator selector='[aria-selected="true"]' className={styles.marker} />
                 {tabs.map((t) => (
+                  // reuse-ok: whole row of the vertical section index
                   <button key={t.id} id={`${uid}-tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls={`${uid}-panel`} tabIndex={tab === t.id ? 0 : -1} className={cx(styles.tab, tab === t.id && styles.tabOn)} onClick={() => pickTab(t.id)}>
                     <span className={styles.tabLabel}>{t.label}</span><span className={styles.tabCount}>{t.count}</span>
                   </button>
@@ -236,10 +241,10 @@ export function MemberProfile({
                             <p className={styles.projectDesc}>{p.description}</p>
                             <span className={styles.projectMeta}>{p.visibility}, {p.updated}</span>
                           </div>
-                          <button type="button" className={cx(styles.star, p.starred && styles.starOn)} aria-pressed={!!p.starred} aria-label={`Star ${p.name}, ${p.stars} stars`} onClick={() => star(p)}>
+                          <Button type="button" variant="secondary" size="xs" className={cx(styles.star, p.starred && styles.starOn)} aria-pressed={!!p.starred} aria-label={`Star ${p.name}, ${p.stars} stars`} onClick={() => star(p)}>
                             <motion.span key={String(p.starred)} className={styles.starIcon} initial={p.starred && !reduced ? { scale: 0.7 } : false} animate={{ scale: 1 }} transition={spring.playful}><Star size={iconSize.sm} fill={p.starred ? 'currentColor' : 'none'} aria-hidden /></motion.span>
                             {p.stars}
-                          </button>
+                          </Button>
                         </li>
                       ))}
                     </ul>
@@ -254,26 +259,13 @@ export function MemberProfile({
       <Drawer open={open} onOpenChange={(o) => { if (!saving) setOpen(o) }}>
         <DrawerContent data-house="" title="Edit profile" container={root}>
           <form className={styles.form} onSubmit={save} noValidate>
-            <label className={styles.field}>Name
-              <input className={styles.input} value={draft.name} aria-invalid={!!errors.name} aria-describedby={errors.name ? `${uid}-e-name` : undefined} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-              {errors.name && <p id={`${uid}-e-name`} className={styles.error}>{errors.name}</p>}
-            </label>
-            <label className={styles.field}>Headline
-              <input className={styles.input} value={draft.headline} onChange={(e) => setDraft({ ...draft, headline: e.target.value })} />
-            </label>
+            <Input label="Name" value={draft.name} error={errors.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+            <Input label="Headline" value={draft.headline} onChange={(e) => setDraft({ ...draft, headline: e.target.value })} />
             <div className={styles.pair}>
-              <label className={styles.field}>Location
-                <input className={styles.input} value={draft.location} onChange={(e) => setDraft({ ...draft, location: e.target.value })} />
-              </label>
-              <label className={styles.field}>Website
-                <input className={styles.input} value={draft.website} aria-invalid={!!errors.website} aria-describedby={errors.website ? `${uid}-e-web` : undefined} onChange={(e) => setDraft({ ...draft, website: e.target.value })} />
-                {errors.website && <p id={`${uid}-e-web`} className={styles.error}>{errors.website}</p>}
-              </label>
+              <Input label="Location" value={draft.location} onChange={(e) => setDraft({ ...draft, location: e.target.value })} />
+              <Input label="Website" value={draft.website} error={errors.website} onChange={(e) => setDraft({ ...draft, website: e.target.value })} />
             </div>
-            <label className={styles.field}>
-              <span className={styles.fieldHead}><span>Bio</span><span aria-live="polite">{BIO_MAX - draft.bio.length} left</span></span>
-              <textarea className={styles.input} maxLength={BIO_MAX} value={draft.bio} onChange={(e) => setDraft({ ...draft, bio: e.target.value })} />
-            </label>
+            <Textarea label="Bio" description={`${BIO_MAX - draft.bio.length} left`} maxLength={BIO_MAX} value={draft.bio} onChange={(e) => setDraft({ ...draft, bio: e.target.value })} />
             {saveError && <p role="alert" className={styles.error}>{saveError}</p>}
             <div className={styles.footer}>
               <Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>

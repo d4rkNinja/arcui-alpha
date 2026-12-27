@@ -11,6 +11,7 @@ import { TextShimmer } from '../../components/typography/text-shimmer/text-shimm
 import { assistantMark } from './agent-session-art'
 import { SAMPLE_SCRIPT, useSimulatedRun, type AgentRunState, type ProposedChange, type PullRequest, type RunResult, type RunScript, type RunStep, type StepMark } from './agent-session-script'
 import { Button } from '../../components/actions/button/button'
+import { Textarea } from '../../components/inputs/textarea/textarea'
 import s from './agent-session.module.css'
 
 export type { AgentRunState, ProposedChange, PullRequest, RunResult, RunScript, RunStep } from './agent-session-script'
@@ -62,6 +63,7 @@ const StepRow = memo(function StepRow({ step, index, open, onToggle }: RowProps)
   const io = step.io ?? { input: `${step.verb} ${step.target ?? ''}`.trim(), output: '' }
   return (
     <>
+      {/* reuse-ok: the whole step row is one disclosure hit area laid out as a ledger grid */}
       <button type="button" className={s.row} data-step={step.id} data-status={step.status} aria-expanded={open} aria-controls={panel} onClick={() => onToggle(step.id)}>
         <span className={s.index} aria-hidden="true">{ordinal(index)}</span>
         <span className={s.mark}><Icon size={iconSize.md} aria-hidden="true" /></span>
@@ -125,11 +127,10 @@ function ChangeCard({ change, onApprove, onReject }: ChangeProps) {
       </div>
       <Collapse open={rejecting}>
         <div className={s.noteRow}>
-          <label className={s.noteLabel} htmlFor={`${id}-note`}>What should change?</label>
-          <textarea
-            id={`${id}-note`}
+          <Textarea
             ref={noteRef}
-            className={s.noteInput}
+            label="What should change?"
+            description="Enter returns the change. Escape cancels."
             value={note}
             placeholder="Tell the assistant what to fix"
             onChange={(e) => setNote(e.target.value)}
@@ -138,12 +139,13 @@ function ChangeCard({ change, onApprove, onReject }: ChangeProps) {
               else if (e.key === 'Escape') { e.stopPropagation(); closeNote() }
             }}
           />
-          <span className={s.noteHint}>Enter returns the change. Escape cancels.</span>
         </div>
       </Collapse>
       <div className={s.changeBody}>
+        {/* reuse-ok: vertical file index with two line entries; Tabs and SegmentedControl only lay out a horizontal row */}
         <div className={s.fileIndex} role="tablist" aria-label="Files in this change" aria-orientation="vertical">
           {change.files.map((f, i) => (
+            // reuse-ok: a whole two line file row is one tab
             <button key={f.path} ref={(el) => { tabs.current[i] = el }} type="button" role="tab" id={`${id}-t${i}`} aria-selected={file === i} aria-controls={`${id}-p${i}`} tabIndex={file === i ? 0 : -1} title={f.path} className={s.tab} onClick={() => setFile(i)} onKeyDown={(e) => tabKey(e, i)}>
               <span>{f.path}</span>
               <small>{f.status === 'added' ? 'New file' : 'Edited'}</small>
@@ -322,6 +324,7 @@ export function AgentSession({ task = 'Cap how many puppets one member can borro
           ) : (
             <div className={s.body}>
               {showFold && (
+                // reuse-ok: a full width, left aligned ledger row that folds the older steps
                 <button type="button" className={s.fold} aria-expanded={foldOpen} aria-controls={listId} onClick={() => (finished ? setFolded(!folded) : setEarlier(!earlier))}>
                   <ListChecks size={iconSize.md} aria-hidden="true" />
                   <span>{foldLabel}</span>

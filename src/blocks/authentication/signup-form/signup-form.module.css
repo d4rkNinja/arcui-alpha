@@ -5,7 +5,7 @@
 .track { position: relative; }
 .step { display: grid; min-width: 0; padding: var(--space-8); }
 
-.heading { display: grid; gap: var(--space-2); margin-bottom: var(--space-6); }
+.heading { display: grid; gap: var(--space-2); margin-bottom: var(--space-8); }
 .heading h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: var(--weight-regular); letter-spacing: var(--tracking-display); line-height: var(--leading-display); text-wrap: balance; outline: none; }
 .heading p { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); text-wrap: pretty; }
 .address { color: var(--foreground); overflow-wrap: anywhere; }
@@ -13,7 +13,7 @@
 .sso { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .sso .ssoButton { min-width: 0; padding-inline: var(--space-2); }
 .providerMark { flex: none; }
-.divider { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-5) 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-none); }
+.divider { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-4) 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-none); }
 .divider::before, .divider::after { flex: 1; height: 1px; background: var(--border); content: ""; }
 
 .form { display: grid; gap: var(--space-4); }
@@ -32,14 +32,14 @@
 .meter[data-level="4"] span[data-on] { background: var(--success); }
 
 /* The checkbox keeps a full size hit area; pull it out so the square lines up with the fields. */
-.updates { margin: calc(var(--space-2) * -1) 0 calc(var(--space-2) * -1) calc((var(--control-height-md) - var(--space-5)) / -2); }
+.updates { margin: calc(var(--space-2) * -1) 0 calc(var(--space-2) * -1) calc((var(--control-height-md) - var(--space-4)) / -2); }
 .row { overflow: hidden; }
 .submitError { margin: 0; color: var(--danger); font-size: var(--text-xs); line-height: var(--leading-body); }
 .legal { margin: var(--space-4) 0 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); text-wrap: pretty; }
 .textButton { border: 0; padding: 0; background: none; color: var(--text-secondary); font: inherit; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard), text-decoration-color var(--duration-fast) var(--ease-standard); }
 
-.success { display: block; width: calc(var(--unit) * 12); height: calc(var(--unit) * 12); margin-bottom: var(--space-6); overflow: visible; color: var(--success); }
-.details { display: grid; margin: 0 0 var(--space-6); border-top: var(--border-width) solid var(--border); padding: 0; }
+.success { display: block; width: calc(var(--unit) * 12); height: calc(var(--unit) * 12); margin-bottom: var(--space-8); overflow: visible; color: var(--success); }
+.details { display: grid; margin: 0 0 var(--space-8); border-top: var(--border-width) solid var(--border); padding: 0; }
 .details div { display: flex; justify-content: space-between; gap: var(--space-4); border-bottom: var(--border-width) solid var(--border); padding: var(--space-3) 0; font-size: var(--text-sm); line-height: var(--leading-body); }
 .details dt { color: var(--text-secondary); }
 .details dd { margin: 0; text-align: right; }
@@ -55,10 +55,10 @@
   .textButton:hover { color: var(--foreground); text-decoration-color: currentColor; }
 }
 @container signup (max-width: 380px) {
-  .step { padding: var(--space-6) var(--space-5); }
+  .step { padding: var(--space-8) var(--space-4); }
   .heading h2 { font-size: var(--text-2xl); }
-  .sso .ssoButton { gap: var(--space-1-5); font-size: var(--text-xs); }
-  .footer { padding-inline: var(--space-5); }
+  .sso .ssoButton { gap: var(--space-2); font-size: var(--text-xs); }
+  .footer { padding-inline: var(--space-4); }
   .meter span { width: calc(var(--unit) * 3.5); }
 }
 @media (max-width: 480px) { .block { border-radius: var(--radius-panel); } }

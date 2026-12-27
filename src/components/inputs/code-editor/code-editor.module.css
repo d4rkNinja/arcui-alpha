@@ -4,7 +4,7 @@
 .root:has(.input:focus) { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
 .head, .status { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); background: var(--frame-head); color: var(--text-muted); font-size: var(--text-xs); }
 .head { justify-content: space-between; border-bottom: var(--border-width) solid var(--border-subtle); }
-.status { flex-wrap: wrap; border-top: var(--border-width) solid var(--border-subtle); padding-block: var(--space-1-5); font-variant-numeric: tabular-nums; }
+.status { flex-wrap: wrap; border-top: var(--border-width) solid var(--border-subtle); padding-block: var(--space-2); font-variant-numeric: tabular-nums; }
 .hint { margin-inline-start: auto; padding-inline-end: var(--space-2); }
 .language { font-weight: var(--weight-medium); color: var(--text-secondary); }
 .scroll { display: flex; max-height: calc(var(--unit) * 80); overflow: auto; }

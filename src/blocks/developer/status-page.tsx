@@ -139,6 +139,7 @@ export function StatusPage({ services = SERVICES, incidents = INCIDENTS, default
               const mine = inc.services.includes(service.id)
               return (
                 <li key={inc.id} className={s.incident} data-level={inc.level} data-mine={mine || undefined}>
+                  {/* reuse-ok: the whole incident row (title, facts, chevron) is one disclosure hit area */}
                   <button type="button" className={s.incidentHead} aria-expanded={open} aria-controls={`${uid}-${inc.id}`} onClick={() => setOpenIncident(open ? null : inc.id)}>
                     <span className={s.grow}>
                       <span className={s.incidentTitle}>{inc.title}</span>
@@ -174,6 +175,7 @@ export function StatusPage({ services = SERVICES, incidents = INCIDENTS, default
                 const on = svc.id === selected
                 return (
                   <li key={svc.id} className={s.service} data-selected={on || undefined}>
+                    {/* reuse-ok: a bare text trigger under the row selection mark; Button's pressed well would draw a second selection inside it */}
                     <button type="button" className={s.name} aria-pressed={on} aria-label={`${svc.name}, ${uptime(svc.id)}% in service`} onClick={() => select(svc.id)}>
                       <Icon size={iconSize.md} aria-hidden="true" />
                       <span>{svc.name}</span>

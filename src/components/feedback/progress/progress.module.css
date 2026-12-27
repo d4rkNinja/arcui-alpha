@@ -17,7 +17,7 @@
 
 .tick { position: absolute; top: 50%; left: calc(var(--space-1) + (100% - var(--space-2)) * var(--at)); width: var(--space-1); height: var(--space-1); border-radius: var(--radius-pill); background: var(--border-strong); translate: -50% -50%; transition: background-color var(--duration-standard) var(--ease-standard), scale var(--duration-considered) var(--ease-bounce); }
 .tick[data-reached] { background: var(--accent-foreground); scale: 1.25; }
-.milestones { position: relative; height: calc(var(--text-xs) * 2); margin: var(--space-1-5) 0 0; padding: 0; list-style: none; font-size: var(--text-xs); }
+.milestones { position: relative; height: calc(var(--text-xs) * 2); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--text-xs); }
 .milestones li { position: absolute; top: 0; left: calc(var(--at) * 100%); color: var(--text-muted); white-space: nowrap; translate: -50% 0; transition: color var(--duration-standard) var(--ease-standard); }
 .milestones li[data-end] { translate: -100% 0; }
 .milestones li:first-child:not([data-end]) { translate: calc(var(--at) * -100%) 0; }

@@ -72,7 +72,7 @@ Stack fields with `--space-4`. Every field has a visible label. Put help in `des
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-panel`, `--space-11`, `--space-3`, `--space-3-5`.
+Follows the density mode through `--control-height-md`, `--radius-panel`, `--space-10`, `--space-3`, `--space-4`.
 
 ## Motion
 

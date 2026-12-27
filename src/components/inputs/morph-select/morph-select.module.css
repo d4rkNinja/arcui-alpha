@@ -21,7 +21,7 @@
 /* The lid is the trigger row. It stays at the top of the surface in both states and sits above the list, so the selected value stays visible. */
 .lid { position: absolute; z-index: var(--z-raised); top: 0; right: 0; left: 0; height: var(--ms-h); }
 
-.trigger { box-sizing: border-box; display: flex; height: var(--ms-h); align-items: center; gap: var(--space-2); padding: 0 var(--space-11) 0 var(--space-3-5); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
+.trigger { box-sizing: border-box; display: flex; height: var(--ms-h); align-items: center; gap: var(--space-2); padding: 0 var(--space-10) 0 var(--space-4); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
 .lid .trigger { --focus-outline-offset: calc(-1 * calc(var(--unit) * 1)); border-radius: var(--radius-pill); position: absolute; inset: 0; width: 100%; margin: 0; border: 0; background: transparent; color: inherit; cursor: pointer; font-family: inherit; letter-spacing: inherit; text-align: left; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .lid .trigger:disabled { cursor: not-allowed; }
 /* An invisible copy that says how wide the closed trigger wants to be. It sits in flow until the first measurement lands, so the server render already has the right size. */
@@ -41,7 +41,7 @@
 .chevron { position: absolute; top: 50%; right: calc(var(--unit) * 3); display: grid; width: calc(var(--unit) * 4); height: calc(var(--unit) * 4); margin-top: calc(-1 * var(--space-2)); place-items: center; color: var(--text-muted); pointer-events: none; }
 
 /* Search takes the lid's place when the list is long. */
-.searchRow { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-0-5) 0 var(--space-3-5); }
+.searchRow { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-0-5) 0 var(--space-4); }
 .searchRow[inert] { pointer-events: none; }
 .searchIcon { flex: none; color: var(--text-muted); }
 .input { min-width: 0; height: 100%; flex: 1; padding: 0; border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-field); letter-spacing: var(--tracking-body); outline: none; }
@@ -55,19 +55,19 @@
 }
 
 /* The list hangs under the lid at its own width, so it measures the same whatever size the surface is mid spring. */
-.listFace { position: absolute; top: var(--ms-h); left: 0; box-sizing: border-box; width: max(var(--ms-trigger-w), min(var(--ms-panel-w), calc(100vw - calc(var(--unit) * 8)), 100cqw)); padding: 0 var(--space-1-5) var(--space-1-5); }
+.listFace { position: absolute; top: var(--ms-h); left: 0; box-sizing: border-box; width: max(var(--ms-trigger-w), min(var(--ms-panel-w), calc(100vw - calc(var(--unit) * 8)), 100cqw)); padding: 0 var(--space-2) var(--space-2); }
 .root[data-align="end"] .listFace { right: 0; left: auto; }
 .listFace::before { content: ""; position: absolute; top: 0; right: calc(var(--unit) * 3.5); left: calc(var(--unit) * 3.5); height: 1px; background: var(--border-subtle); }
 .listFace[inert] { pointer-events: none; }
-.scroll { max-height: var(--ms-list-max); overflow-y: auto; overscroll-behavior: contain; padding-top: var(--space-1-5); scrollbar-width: thin; }
+.scroll { max-height: var(--ms-list-max); overflow-y: auto; overscroll-behavior: contain; padding-top: var(--space-2); scrollbar-width: thin; }
 .options { position: relative; display: grid; gap: var(--space-0-5); }
 .highlight { position: absolute; top: 0; right: 0; left: 0; border-radius: var(--radius-3xl); background: color-mix(in oklab, var(--foreground) 6.5%, transparent); pointer-events: none; }
 
 .group { display: grid; gap: var(--space-0-5); }
 .group + .group { margin-top: var(--space-1); }
-.groupLabel { padding: var(--space-2) var(--space-2-5) var(--space-1); color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-regular); }
+.groupLabel { padding: var(--space-2) var(--space-3) var(--space-1); color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-regular); }
 
-.option { position: relative; display: flex; min-height: calc(var(--unit) * 9); box-sizing: border-box; align-items: center; gap: var(--space-2); padding: 0 var(--space-2-5) 0 var(--space-2); border-radius: var(--radius-3xl); color: var(--text-secondary); cursor: pointer; user-select: none; -webkit-user-select: none; transition: color var(--duration-fast) var(--ease-standard); }
+.option { position: relative; display: flex; min-height: calc(var(--unit) * 9); box-sizing: border-box; align-items: center; gap: var(--space-2); padding: 0 var(--space-3) 0 var(--space-2); border-radius: var(--radius-3xl); color: var(--text-secondary); cursor: pointer; user-select: none; -webkit-user-select: none; transition: color var(--duration-fast) var(--ease-standard); }
 .option[data-active], .option[aria-selected="true"] { color: var(--foreground); }
 .option[aria-disabled="true"] { color: var(--text-muted); cursor: not-allowed; opacity: var(--opacity-muted); }
 /* Line up the option icon with the trigger value. */
@@ -75,7 +75,7 @@
 .meta { flex: none; color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .check { display: grid; width: calc(var(--unit) * 4); height: calc(var(--unit) * 4); flex: none; place-items: center; color: var(--foreground); opacity: 0; transform: scale(.8); transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-standard) var(--ease-standard); }
 .check[data-on] { opacity: 1; transform: none; }
-.empty { margin: 0; padding: var(--space-3) var(--space-2-5) var(--space-3-5); color: var(--text-muted); font-size: var(--text-sm); }
+.empty { margin: 0; padding: var(--space-3) var(--space-3) var(--space-4); color: var(--text-muted); font-size: var(--text-sm); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 

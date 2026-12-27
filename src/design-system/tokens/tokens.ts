@@ -269,7 +269,7 @@ export const radius = {
   '2xs': '.125rem', xs: '.25rem', sm: '.375rem', md: '.5rem', lg: '.625rem', xl: '.75rem', '2xl': '.875rem', '3xl': '1rem', '4xl': '1.25rem',
   control: '.625rem', panel: '.875rem', surface: '1.125rem', pill: '9999px',
 } as const
-export const controlHeight = { xs: '1.75rem', sm: '2rem', md: '2.25rem', lg: '2.5rem' } as const
+export const controlHeight = { xs: '1.75rem', sm: '2rem', md: '2.5rem', lg: '3rem' } as const
 export const size = {
   'icon-xs': '.75rem', 'icon-sm': '.875rem', 'icon-md': '1rem', 'icon-lg': '1.25rem', 'icon-xl': '1.5rem',
   'touch-target': '2.75rem',
@@ -310,11 +310,11 @@ export const accessibility = { 'focus-outline-width': '2px', 'focus-outline-offs
  */
 export const component = {
   'button-height': 'var(--control-height-md)',
-  'button-pad-x': 'var(--space-3-5)',
+  'button-pad-x': 'var(--space-8)',
   'button-gap': 'var(--space-2)',
   'field-height': 'var(--control-height-md)',
   'field-pad-x': 'var(--space-3)',
-  'field-gap': 'var(--space-1-5)',
+  'field-gap': 'var(--space-2)',
   'field-bg': 'var(--surface)',
   /* A field is a shallow well: the inverse of the raised buttons beside it. */
   'field-shadow': 'inset 0 1px 2px var(--highlight)',
@@ -322,22 +322,22 @@ export const component = {
   'field-border-hover': 'color-mix(in oklab, var(--text-muted) 55%, var(--border-strong))',
   'menu-pad': 'var(--space-1)',
   'menu-item-height': 'var(--control-height-sm)',
-  'menu-item-pad-x': 'var(--space-2-5)',
+  'menu-item-pad-x': 'var(--space-3)',
   /* Concentric with the menu: outer radius minus the padding around the item. */
   'menu-item-radius': 'max(var(--radius-xs), calc(var(--radius-panel) - var(--menu-pad)))',
   'tab-height': 'var(--control-height-sm)',
   'tab-pad-x': 'var(--space-3)',
   'indicator-radius': 'max(var(--radius-xs), calc(var(--radius-control) - var(--space-0-5)))',
   'nav-item-height': 'var(--control-height-sm)',
-  'row-height': 'var(--control-height-lg)',
+  'row-height': 'var(--table-row-height)',
   'table-row-height': '2.5rem',
   'table-head-height': '2.125rem',
   'table-cell-pad-x': 'var(--space-3)',
-  'card-pad': 'var(--space-6)',
+  'card-pad': 'clamp(var(--space-4), 4vw, var(--space-8))',
   'card-gap': 'var(--space-4)',
-  'dialog-pad': 'var(--space-6)',
+  'dialog-pad': 'clamp(var(--space-4), 4vw, var(--space-8))',
   'toolbar-height': 'var(--control-height-lg)',
-  'chip-height': '1.375rem',
+  'chip-height': '1.5rem',
   'chip-pad-x': 'var(--space-2)',
   'avatar-size': 'var(--control-height-sm)',
   'check-size': '1rem',
@@ -355,15 +355,15 @@ export const density: Record<Density, Record<string, string>> = {
   compact: {
     'control-height-xs': '1.5rem', 'control-height-sm': '1.75rem', 'control-height-md': '2rem', 'control-height-lg': '2.25rem',
     'radius-control': '.5rem', 'radius-panel': '.75rem', 'radius-surface': '1rem',
-    'space-3': '.625rem', 'space-3-5': '.75rem', 'space-4': '.875rem', 'space-5': '1rem', 'space-6': '1rem', 'space-7': '1.125rem', 'space-8': '1.25rem', 'space-9': '1.5rem', 'space-10': '1.75rem', 'space-11': '2rem', 'space-12': '2.25rem', 'space-14': '2.5rem', 'space-16': '2.75rem', 'space-20': '3rem', 'space-24': '3.5rem',
+    'space-3': '.75rem', 'space-3-5': '.75rem', 'space-4': '.75rem', 'space-5': '1rem', 'space-6': '1rem', 'space-7': '1rem', 'space-8': '1.25rem', 'space-9': '1.5rem', 'space-10': '1.5rem', 'space-11': '1.75rem', 'space-12': '2rem', 'space-14': '2.5rem', 'space-16': '2.5rem', 'space-20': '3rem', 'space-24': '3.5rem',
     'table-row-height': '2rem', 'table-head-height': '1.875rem', 'chip-height': '1.25rem', 'switch-width': '1.75rem', 'switch-height': '1rem', 'slider-thumb': '.875rem',
   },
   default: {},
   comfortable: {
     'text-sm': '.875rem', 'text-base': '.9375rem', 'text-lg': '1.0625rem', 'text-xl': '1.25rem', 'text-2xl': '1.5rem', 'text-3xl': '1.875rem', 'text-4xl': '2.5rem', 'text-5xl': '3.25rem',
-    'control-height-xs': '2rem', 'control-height-sm': '2.375rem', 'control-height-md': '2.75rem', 'control-height-lg': '3rem',
+    'control-height-xs': '2rem', 'control-height-sm': '2.5rem', 'control-height-md': '3rem', 'control-height-lg': '3.5rem',
     'radius-control': '.75rem', 'radius-panel': '1rem', 'radius-surface': '1.375rem',
-    'space-3': '.875rem', 'space-3-5': '1rem', 'space-4': '1.25rem', 'space-5': '1.375rem', 'space-6': '1.5rem', 'space-7': '1.625rem', 'space-8': '1.75rem', 'space-9': '2rem', 'space-10': '2.25rem', 'space-11': '2.5rem', 'space-12': '3rem', 'space-14': '3.25rem', 'space-16': '3.5rem', 'space-20': '4rem', 'space-24': '4.5rem',
+    'space-3': '1rem', 'space-3-5': '1rem', 'space-4': '1.25rem', 'space-5': '1.25rem', 'space-6': '1.5rem', 'space-7': '1.5rem', 'space-8': '1.75rem', 'space-9': '2rem', 'space-10': '2.25rem', 'space-11': '2.5rem', 'space-12': '3rem', 'space-14': '3.25rem', 'space-16': '3.5rem', 'space-20': '4rem', 'space-24': '4.5rem',
     'table-row-height': '3rem', 'table-head-height': '2.5rem', 'chip-height': '1.625rem', 'switch-width': '2.375rem', 'switch-height': '1.375rem', 'check-size': '1.125rem', 'slider-thumb': '1.125rem',
   },
 }

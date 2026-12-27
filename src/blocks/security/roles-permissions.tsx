@@ -1,15 +1,17 @@
 'use client'
-import * as Dropdown from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, motion } from 'motion/react'
-import { BookOpen, ChevronDown, KeyRound, Minus, Check, Package, Receipt, Snowflake, MoreHorizontal, type LucideIcon } from 'lucide-react'
+import { BookOpen, ChevronDown, KeyRound, Package, Receipt, Snowflake, MoreHorizontal, Copy, RotateCcw, Trash2, type LucideIcon } from 'lucide-react'
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { collapse, transitions } from '../../design-system/motion/presets'
-import { iconSize, duration, stagger } from '../../design-system/tokens/tokens'
+import { iconSize, duration } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { Swap } from '../../components/kit/kit'
 import { Button } from '../../components/actions/button/button'
+import { ActionMenu } from '../../components/actions/action-menu/action-menu'
+import { Checkbox } from '../../components/inputs/checkbox/checkbox'
+import { Switch } from '../../components/inputs/switch/switch'
 import s from './roles-permissions.module.css'
 
 /** Granted permission keys per role id, as `group:permission`. */
@@ -67,7 +69,6 @@ export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallo
   const [open, setOpen] = useState<Record<string, boolean>>({ recipes: true, production: true, stock: true, sales: true })
   const [roleId, setRoleId] = useState(ROLES[1].id)
   const [activeRow, setActiveRow] = useState(`g-${GROUPS[0].id}`)
-  const [ripple, setRipple] = useState<{ role: string; group: string } | null>(null)
   const [saving, setSaving] = useState(false)
   const [note, setNote] = useState('')
   const rows = useRef(new Map<string, HTMLButtonElement>())
@@ -92,14 +93,12 @@ export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallo
   const togglePerm = (r: Role, g: Group, p: Perm) => {
     if (r.locked) return
     const on = !has(r.id, keyOf(g, p))
-    setRipple(null)
     setKeys(r.id, [keyOf(g, p)], on)
     setNote(`${r.name} ${on ? 'can now' : 'can no longer'} ${p.name.toLowerCase()}.`)
   }
   const toggleGroup = (r: Role, g: Group) => {
     if (r.locked) return
     const on = groupState(r.id, g) !== true
-    setRipple({ role: r.id, group: g.id })
     setKeys(r.id, g.perms.map((p) => keyOf(g, p)), on)
     setNote(`${on ? 'Turned on' : 'Turned off'} every ${g.name.toLowerCase()} permission for ${r.name}.`)
   }
@@ -160,33 +159,20 @@ export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallo
     }, SAVE_MS)
   }
 
-  const thumbMove = (delay: number) => (reduced ? transitions.instant : { ...transitions.press, delay })
   const fade = reduced ? transitions.instant : transitions.enter
   const rowGroupMotion = reduced ? { ...collapse, transition: transitions.instant } : collapse
   const crew = Array.from({ length: Math.min(4, role.people) }, (_, i) => PEOPLE[(i + roles.indexOf(role)) % PEOPLE.length])
 
-  const renderSwitch = ({ rowKey, index, state, label, locked, delay, kind, onToggle }: { rowKey: string; index: number; state: boolean | 'mixed'; label: string; locked?: boolean; delay: number; kind: 'switch' | 'checkbox'; onToggle: () => void }) => (
-    <button
-      ref={(node) => { if (node) rows.current.set(rowKey, node); else rows.current.delete(rowKey) }}
-      type="button"
-      role={kind}
-      className={s.switch}
-      aria-checked={state}
-      aria-disabled={locked || undefined}
-      aria-label={label}
-      tabIndex={rowKey === currentRow ? 0 : -1}
-      onFocus={() => setActiveRow(rowKey)}
-      onClick={onToggle}
-      onKeyDown={(e) => onRowKey(e, index)}
-    >
-      <span className={s.track}>
-        <motion.span layout={!reduced} className={s.thumb} transition={thumbMove(delay)}>
-          {state === true && <Check size={iconSize.xs} strokeWidth={3} aria-hidden="true" />}
-          {state === 'mixed' && <Minus size={iconSize.xs} strokeWidth={3} aria-hidden="true" />}
-        </motion.span>
-      </span>
-    </button>
-  )
+  /** A group row holds a tri-state checkbox, a permission row holds a switch. Both join the same roving tab stop. */
+  const controlProps = (rowKey: string, index: number, label: string, locked?: boolean) => ({
+    ref: (node: HTMLButtonElement | null) => { if (node) rows.current.set(rowKey, node); else rows.current.delete(rowKey) },
+    className: locked ? s.locked : undefined,
+    'aria-disabled': locked || undefined,
+    'aria-label': label,
+    tabIndex: rowKey === currentRow ? 0 : -1,
+    onFocus: () => setActiveRow(rowKey),
+    onKeyDown: (e: KeyboardEvent) => onRowKey(e, index),
+  })
 
   return (
     <div className={s.frame} data-house>
@@ -200,9 +186,8 @@ export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallo
             {changes > 0 && (
               <motion.div key="review" className={s.actions} role="group" aria-label="Review changes" initial={reduced ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.spring}>
                 <span className={s.reviewText}><Swap id={changes}>{plural(changes, 'unsaved change', 'unsaved changes')}</Swap></span>
-                <Button type="button" variant="secondary" size="sm" className={s.btn} onClick={discard} disabled={saving}>Discard</Button>
-                <Button type="button" size="sm" onClick={save} disabled={saving}>
-                  {saving && <span className={s.spinner} aria-hidden="true" />}
+                <Button type="button" variant="secondary" size="sm" onClick={discard} disabled={saving}>Discard</Button>
+                <Button type="button" size="sm" loading={saving} onClick={save}>
                   {saving ? 'Saving' : 'Save changes'}
                 </Button>
               </motion.div>
@@ -219,24 +204,26 @@ export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallo
                 const active = r.id === role.id
                 return (
                   <li key={r.id} className={s.roleItem} data-active={active || undefined}>
+                    {/* reuse-ok: the whole two-line role row is one hit area with a roving tab stop, which Button's single-line label would break */}
                     <button ref={(node) => { roleBtns.current[i] = node }} type="button" className={s.roleBtn} aria-current={active ? 'true' : undefined} tabIndex={active ? 0 : -1} onClick={() => setRoleId(r.id)} onKeyDown={(e) => onRoleKey(e, i)}>
                       <span className={s.roleName}>{r.locked && <KeyRound size={iconSize.sm} aria-hidden="true" />}{r.name}</span>
                       <span className={s.people}>{r.people === 0 ? 'No people yet' : plural(r.people, 'person', 'people')}{n > 0 && <span className={s.changed}> · {n} changed</span>}</span>
                     </button>
-                    <Dropdown.Root>
-                      <Dropdown.Trigger asChild>
+                    <ActionMenu
+                      align="end"
+                      shortcuts={false}
+                      announce={false}
+                      actions={[
+                        { id: 'duplicate', label: 'Duplicate role', icon: <Copy size={iconSize.md} aria-hidden="true" />, disabled: roles.length >= MAX_ROLES, run: () => duplicate(r) },
+                        { id: 'reset', label: 'Reset changes', icon: <RotateCcw size={iconSize.md} aria-hidden="true" />, disabled: r.locked || roleChanges(r.id) === 0, run: () => resetRole(r) },
+                        ...(isNew ? [{ id: 'remove', label: 'Remove role', icon: <Trash2 size={iconSize.md} aria-hidden="true" />, run: () => removeRole(r) }] : []),
+                      ]}
+                      trigger={
                         <Button type="button" variant="ghost" size="sm" iconOnly className={s.optBtn} aria-label={`${r.name} role options`}>
                           <MoreHorizontal size={iconSize.md} aria-hidden="true" />
                         </Button>
-                      </Dropdown.Trigger>
-                      <Dropdown.Portal>
-                        <Dropdown.Content data-house className={s.menu} align="end" sideOffset={4}>
-                          <Dropdown.Item className={s.menuItem} disabled={roles.length >= MAX_ROLES} onSelect={() => duplicate(r)}>Duplicate role</Dropdown.Item>
-                          <Dropdown.Item className={s.menuItem} disabled={r.locked || roleChanges(r.id) === 0} onSelect={() => resetRole(r)}>Reset changes</Dropdown.Item>
-                          {isNew && <Dropdown.Item className={s.menuItem} onSelect={() => removeRole(r)}>Remove role</Dropdown.Item>}
-                        </Dropdown.Content>
-                      </Dropdown.Portal>
-                    </Dropdown.Root>
+                      }
+                    />
                   </li>
                 )
               })}
@@ -262,22 +249,22 @@ export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallo
               return (
                 <div key={g.id} className={s.group}>
                   <div className={s.groupHead}>
-                    <button type="button" className={s.toggle} aria-expanded={open[g.id]} aria-label={`${open[g.id] ? 'Collapse' : 'Expand'} ${g.name}`} onClick={() => setOpen((o) => ({ ...o, [g.id]: !o[g.id] }))}>
+                    <Button type="button" variant="ghost" size="xs" iconOnly className={s.toggle} aria-expanded={open[g.id]} aria-label={`${open[g.id] ? 'Collapse' : 'Expand'} ${g.name}`} onClick={() => setOpen((o) => ({ ...o, [g.id]: !o[g.id] }))}>
                       <ChevronDown size={iconSize.sm} aria-hidden="true" />
-                    </button>
+                    </Button>
                     <Icon size={iconSize.md} className={s.groupIcon} aria-hidden="true" />
                     <span className={s.groupName}>{g.name}</span>
                     <span className={s.count}>{onCount} of {g.perms.length} on</span>
                     <span className={s.allLabel} aria-hidden="true">All</span>
                     <span className={s.control}>
-                      {renderSwitch({ rowKey: gKey, index: gi, state: gState, label: `All ${g.name.toLowerCase()} permissions for ${role.name}`, locked: role.locked, delay: 0, kind: 'checkbox', onToggle: () => toggleGroup(role, g) })}
+                      <Checkbox {...controlProps(gKey, gi, `All ${g.name.toLowerCase()} permissions for ${role.name}`, role.locked)} checked={gState === 'mixed' ? 'indeterminate' : gState} onCheckedChange={() => toggleGroup(role, g)} />
                       <AnimatePresence initial={false}>{gChanged && <motion.span key="dot" className={s.dot} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.press} aria-hidden="true" />}</AnimatePresence>
                     </span>
                   </div>
                   <AnimatePresence initial={false}>
                     {open[g.id] && (
                       <motion.ul key="perms" className={s.perms} {...rowGroupMotion}>
-                        {g.perms.map((p, pi) => {
+                        {g.perms.map((p) => {
                           const k = keyOf(g, p)
                           const rowKey = `p-${k}`
                           const changed = has(role.id, k) !== wasSaved(role.id, k)
@@ -286,7 +273,7 @@ export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallo
                               <span className={s.permName}>{p.name}</span>
                               <span className={s.reach}>{reach(k)} of {roles.length} roles</span>
                               <span className={s.control}>
-                                {renderSwitch({ rowKey, index: navRows.indexOf(rowKey), state: has(role.id, k), label: `${p.name} for ${role.name}`, locked: role.locked, delay: ripple && ripple.role === role.id && ripple.group === g.id ? pi * stagger.item : 0, kind: 'switch', onToggle: () => togglePerm(role, g, p) })}
+                                <Switch {...controlProps(rowKey, navRows.indexOf(rowKey), `${p.name} for ${role.name}`, role.locked)} checked={has(role.id, k)} onCheckedChange={() => togglePerm(role, g, p)} />
                                 <AnimatePresence initial={false}>{changed && <motion.span key="dot" className={s.dot} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.press} aria-hidden="true" />}</AnimatePresence>
                               </span>
                             </li>

@@ -4,10 +4,12 @@
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { Tick02Icon, MinusSignIcon } from "@hugeicons/core-free-icons";
 import { Button } from "../../../components/actions/button/button";
+import SegmentedControl from "../../../components/inputs/segmented-control/segmented-control";
+import { Switch } from "../../../components/inputs/switch/switch";
 import { Icon } from "../../../utilities/arc/icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { comparisonColumns, comparisonSections } from "./comparison-table-data";
@@ -41,7 +43,6 @@ export interface ComparisonTableProps {
 
 const snappy = motionTokens.spring.snappy;
 const smooth = motionTokens.spring.smooth;
-const morph = motionTokens.spring.morph;
 
 function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
   const [inner, setInner] = useState(initial);
@@ -129,21 +130,10 @@ export function ComparisonTable({
           <h2 id={`${uid}-title`} className={styles.title}>{title}</h2>
           {description && <p className={styles.description}>{description}</p>}
         </div>
-        <label className={styles.toggle}>
-          <span>Only differences</span>
-          <input type="checkbox" role="switch" aria-checked={differencesOnly} checked={differencesOnly} onChange={event => setDifferencesOnly(event.target.checked)} />
-          <span className={styles.switch} aria-hidden="true"><span className={styles.thumb} /></span>
-        </label>
+        <Switch label="Only differences" labelPosition="start" checked={differencesOnly} onCheckedChange={setDifferencesOnly} />
       </header>
 
-      {narrow && others.length > 1 && <div className={styles.picker} role="group" aria-label={`Compare ${own.name} with`}>
-        <LayoutGroup id={`${uid}-picker`}>
-          {others.map(column => <button key={column.id} type="button" className={styles.pick} aria-pressed={column.id === compareWith} onClick={() => setCompareWith(column.id)}>
-            {column.id === compareWith && <motion.span layoutId="pick" className={styles.pickHighlight} transition={reduced ? { duration: 0 } : morph} />}
-            <span>{column.name}</span>
-          </button>)}
-        </LayoutGroup>
-      </div>}
+      {narrow && others.length > 1 && <SegmentedControl label={`Compare ${own.name} with`} options={others.map(column => ({ value: column.id, label: column.name }))} value={compareWith} onValueChange={setCompareWith} fullWidth />}
 
       <div className={styles.scroller} style={maxHeight !== undefined ? { maxHeight, overflowY: "auto" } : undefined} tabIndex={maxHeight !== undefined ? 0 : undefined} aria-label={maxHeight !== undefined ? title : undefined} role={maxHeight !== undefined ? "region" : undefined}>
         <div role="table" aria-labelledby={`${uid}-title`} className={styles.table} style={gridStyle}>

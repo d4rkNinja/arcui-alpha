@@ -26,7 +26,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-4);
 }
 
 .shopHeader {
@@ -63,7 +63,7 @@
   grid-template-columns: var(--space-16) minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-4);
   border-bottom: var(--border-width) solid var(--border-subtle);
 }
 
@@ -115,10 +115,10 @@
 /* The crate drawer: what is in it, above the total. */
 .crate { overflow: hidden; border-top: var(--border-width) solid var(--border); background: var(--surface-sunken); }
 .lines { margin: 0; padding: var(--space-1) 0; list-style: none; }
-.line { display: flex; align-items: center; gap: var(--space-3); min-height: var(--row-height); padding: 0 var(--space-3) 0 var(--space-5); font-size: var(--text-sm); }
+.line { display: flex; align-items: center; gap: var(--space-3); min-height: var(--row-height); padding: 0 var(--space-3) 0 var(--space-4); font-size: var(--text-sm); }
 .qty { min-width: 3ch; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .lineName { flex: 1; min-width: 0; }
-.empty { margin: 0; padding: var(--space-3) var(--space-5); color: var(--text-muted); font-size: var(--text-sm); }
+.empty { margin: 0; padding: var(--space-3) var(--space-4); color: var(--text-muted); font-size: var(--text-sm); }
 .total { display: inline-flex; align-items: baseline; gap: var(--space-2); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 
 .face {

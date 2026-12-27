@@ -45,7 +45,7 @@ export function BioField() {
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `animated-counter`.
-Used by: `contact-section`.
+Used by: `agent-session`, `cancel-flow`, `code-review`, `contact-section`, `env-variables`, `mail-sidebar`, `member-profile`, `request-board`, `task-queue`, `voting-board`.
 
 ## Tokens
 
@@ -53,7 +53,7 @@ Used by: `contact-section`.
 
 ## Density
 
-Follows the density mode through `--field-height`, `--radius-control`.
+Follows the density mode through `--field-height`, `--radius-control`, `--space-3`.
 
 ## Motion
 

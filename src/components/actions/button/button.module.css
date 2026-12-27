@@ -5,9 +5,9 @@
 .button:is([aria-haspopup]:not([aria-haspopup="false"]), [data-state], [role="combobox"]) { transform: none !important; }
 
 .xs { --button-size: var(--control-height-xs); padding-inline: var(--space-2); gap: var(--space-1); border-radius: max(var(--radius-xs), calc(var(--radius-control) - var(--radius-2xs))); font-size: var(--text-xs); }
-.sm { --button-size: var(--control-height-sm); padding-inline: var(--space-2-5); gap: var(--space-1-5); border-radius: max(var(--radius-sm), calc(var(--radius-control) - var(--space-px))); }
+.sm { --button-size: var(--control-height-sm); padding-inline: var(--space-3); gap: var(--space-2); border-radius: max(var(--radius-sm), calc(var(--radius-control) - var(--space-px))); }
 .md { --button-size: var(--button-height); }
-.lg { --button-size: var(--control-height-lg); padding-inline: var(--space-5); border-radius: calc(var(--radius-control) + var(--space-px)); font-size: var(--text-base); }
+.lg { --button-size: var(--control-height-lg); padding-inline: var(--space-4); border-radius: calc(var(--radius-control) + var(--space-px)); font-size: var(--text-base); }
 
 /* Primary: a solid accent key with a lit top edge and a shaded lower one. */
 .primary { color: var(--accent-foreground); background: var(--accent); box-shadow: var(--shadow-accent); }

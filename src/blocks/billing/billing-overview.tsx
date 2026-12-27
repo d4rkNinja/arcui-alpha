@@ -1,10 +1,13 @@
 'use client'
-import { AnimatePresence, LayoutGroup, motion, useInView } from 'motion/react'
+import { AnimatePresence, motion, useInView } from 'motion/react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { AlertTriangle, Check, Clock, Download, RotateCcw, Undo2 } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { Input } from '../../components/inputs/input/input'
+import { RadioCards } from '../../components/inputs/radio-cards/radio-cards'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/disclosure/tabs/tabs'
 import { enter, fade, transitions } from '../../design-system/motion/presets'
 import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -113,7 +116,7 @@ function AllowanceRow({ label, value, max, figure, left }: { label: string; valu
         <span>{label}</span>
         {tone && <span className={s.badge} data-tone={tone}><AlertTriangle size={iconSize.xs} aria-hidden="true" />{tone === 'danger' ? 'Over the limit' : 'Nearly used up'}</span>}
       </th>
-      <td className={s.afigure}>{figure}</td>
+      <td className={`${s.afigure} ${s.num}`}>{figure}</td>
       <td className={s.ascale}>
         <div className={s.strip} role="meter" aria-label={`${label} used`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, pct)}>
           {Array.from({ length: SEGMENTS }, (_, i) => (
@@ -129,7 +132,7 @@ function AllowanceRow({ label, value, max, figure, left }: { label: string; valu
           ))}
         </div>
       </td>
-      <td className={s.aleft}>{pct}% used, {left}</td>
+      <td className={`${s.aleft} ${s.num}`}>{pct}% used, {left}</td>
     </tr>
   )
 }
@@ -159,8 +162,6 @@ export function BillingOverview() {
   const [status, setStatus] = useState('')
   const upgradeRef = useRef<HTMLButtonElement>(null)
   const updateRef = useRef<HTMLButtonElement>(null)
-  const radios = useRef<Array<HTMLButtonElement | null>>([])
-  const tabs = useRef<Array<HTMLButtonElement | null>>([])
   const wasPicking = useRef(false)
   const wasEditing = useRef(false)
 
@@ -187,31 +188,7 @@ export function BillingOverview() {
     setStatus(`You are now on ${target.name}, billed ${choicePeriod}. Simulated, nothing was charged.`)
   }
   const pickKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') { e.stopPropagation(); closePicker(); return }
-    const enabled = plans.map((p, i) => ({ p, i })).filter(({ p }) => usage.volunteers <= p.volunteers)
-    const at = enabled.findIndex(({ p }) => p.id === choice)
-    let next = -1
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (at + 1) % enabled.length
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (at - 1 + enabled.length) % enabled.length
-    else if (e.key === 'Home') next = 0
-    else if (e.key === 'End') next = enabled.length - 1
-    if (next < 0) return
-    e.preventDefault()
-    setChoice(enabled[next].p.id)
-    radios.current[enabled[next].i]?.focus()
-  }
-  const tabKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const order: TabId[] = ['charges', 'allowance']
-    const at = order.indexOf(tab)
-    let next = -1
-    if (e.key === 'ArrowRight') next = (at + 1) % order.length
-    else if (e.key === 'ArrowLeft') next = (at - 1 + order.length) % order.length
-    else if (e.key === 'Home') next = 0
-    else if (e.key === 'End') next = order.length - 1
-    if (next < 0) return
-    e.preventDefault()
-    setTab(order[next])
-    tabs.current[next]?.focus()
+    if (e.key === 'Escape') { e.stopPropagation(); closePicker() }
   }
 
   const saveCard = () => {
@@ -275,11 +252,11 @@ export function BillingOverview() {
             <AnimatePresence mode="wait" initial={false}>
               {editing ? (
                 <motion.form key="edit" className={s.cardForm} {...swap} onSubmit={(e) => { e.preventDefault(); saveCard() }} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setEditing(false); setCardError('') } }}>
-                  <input className={s.input} aria-label="Card number" inputMode="numeric" autoComplete="off" placeholder="Card number" maxLength={23} value={number} aria-invalid={!!cardError || undefined} onChange={(e) => { setNumber(e.target.value.replace(/[^\d ]/g, '')); setCardError('') }} autoFocus />
-                  <input className={s.input} aria-label="Expiry" inputMode="numeric" autoComplete="off" placeholder="MM/YY" maxLength={5} value={expiry} aria-invalid={!!cardError || undefined} onChange={(e) => { setExpiry(e.target.value.replace(/[^\d/]/g, '')); setCardError('') }} />
+                  <Input label="Card number" inputMode="numeric" autoComplete="off" maxLength={23} value={number} aria-invalid={!!cardError || undefined} onChange={(e) => { setNumber(e.target.value.replace(/[^\d ]/g, '')); setCardError('') }} autoFocus />
+                  <Input label="Expiry" inputMode="numeric" autoComplete="off" placeholder="MM/YY" maxLength={5} value={expiry} aria-invalid={!!cardError || undefined} onChange={(e) => { setExpiry(e.target.value.replace(/[^\d/]/g, '')); setCardError('') }} />
                   <p className={s.err} role="alert">{cardError}</p>
                   <div className={s.formActions}>
-                    <Button size="sm" type="submit">Save card</Button>
+                    <Button size="sm" type="submit" variant={picking ? 'soft' : 'primary'}>Save card</Button>
                     <Button size="sm" variant="secondary" type="button" onClick={() => { setEditing(false); setCardError('') }}>Cancel</Button>
                   </div>
                 </motion.form>
@@ -306,22 +283,20 @@ export function BillingOverview() {
               {picking && (
                 <motion.section key="picker" className={s.picker} aria-label="Choose a plan" {...swap}>
                   <SegmentedControl label="Billing period" value={choicePeriod} onValueChange={(v) => setChoicePeriod(v as Period)} options={periodOptions} />
-                  <LayoutGroup id={groupId}>
-                    <div className={s.plans} role="radiogroup" aria-label="Plans" onKeyDown={pickKey}>
-                      {plans.map((p, i) => {
-                        const blocked = usage.volunteers > p.volunteers
-                        const on = p.id === choice
-                        return (
-                          <button key={p.id} ref={(n) => { radios.current[i] = n }} type="button" role="radio" aria-checked={on} disabled={blocked} tabIndex={on ? 0 : -1} className={s.plan} onClick={() => setChoice(p.id)}>
-                            {on && <motion.span layoutId="plan-pick" className={s.planPick} transition={reduced ? transitions.instant : transitions.layout} />}
-                            <span className={s.planTitle}>{p.name}</span>
-                            <span className={s.planPrice}>£{monthly(p, choicePeriod)} a month</span>
-                            <span className={s.planFacts}>{blocked ? `Seats ${p.volunteers} volunteers, you have ${usage.volunteers}` : `${p.volunteers} volunteers, ${p.lotsLabel} plant lots, ${shownFrame(p)} of cold frame`}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </LayoutGroup>
+                  <RadioCards
+                    aria-label="Plans"
+                    value={choice}
+                    onValueChange={setChoice}
+                    onKeyDown={pickKey}
+                    options={plans.map((p) => ({
+                      value: p.id,
+                      label: p.name,
+                      description: `${p.volunteers} volunteers, ${p.lotsLabel} plant lots, ${shownFrame(p)} of cold frame`,
+                      meta: `£${monthly(p, choicePeriod)} a month`,
+                      disabled: usage.volunteers > p.volunteers,
+                      disabledReason: `Seats ${p.volunteers} volunteers, you have ${usage.volunteers}`,
+                    }))}
+                  />
                   <div className={s.quote}>
                     <div className={s.quoteText} aria-live="polite">
                       <span className={s.quoteLabel}>To pay today</span>
@@ -338,70 +313,60 @@ export function BillingOverview() {
             </AnimatePresence>
           </AutoHeight>
 
-          <LayoutGroup id={`${groupId}-tabs`}>
-            <div className={s.tabbar} role="tablist" aria-label="Billing sections" onKeyDown={tabKey}>
-              <button ref={(n) => { tabs.current[0] = n }} type="button" role="tab" id={`${groupId}-tab-charges`} aria-selected={tab === 'charges'} aria-controls={`${groupId}-panel`} tabIndex={tab === 'charges' ? 0 : -1} className={s.tab} onClick={() => setTab('charges')}>
-                Charges{owing.length > 0 && <span className={s.tabCount}>{owing.length} unpaid</span>}
-                {tab === 'charges' && <motion.span layoutId="billing-tab" className={s.tabLine} transition={reduced ? transitions.instant : transitions.layout} />}
-              </button>
-              <button ref={(n) => { tabs.current[1] = n }} type="button" role="tab" id={`${groupId}-tab-allowance`} aria-selected={tab === 'allowance'} aria-controls={`${groupId}-panel`} tabIndex={tab === 'allowance' ? 0 : -1} className={s.tab} onClick={() => setTab('allowance')}>
-                Allowance
-                {tab === 'allowance' && <motion.span layoutId="billing-tab" className={s.tabLine} transition={reduced ? transitions.instant : transitions.layout} />}
-              </button>
+          <Tabs value={tab} onValueChange={(v) => setTab(v as TabId)}>
+            <div className={s.tabbar}>
+              <TabsList variant="line" aria-label="Billing sections" className={s.tabs}>
+                <TabsTrigger value="charges">Charges{owing.length > 0 && <span className={s.tabCount}>{owing.length} unpaid</span>}</TabsTrigger>
+                <TabsTrigger value="allowance">Allowance</TabsTrigger>
+              </TabsList>
             </div>
-          </LayoutGroup>
 
-          <div id={`${groupId}-panel`} role="tabpanel" aria-labelledby={`${groupId}-tab-${tab}`}>
-            <AnimatePresence mode="wait" initial={false}>
-              {tab === 'charges' ? (
-                <motion.div key="charges" {...swap}>
-                  <p className={s.balance}>
-                    {owing.length ? <>Open balance <strong>{fmt(owed)}</strong> across {owing.length} {owing.length === 1 ? 'charge' : 'charges'}.</> : 'Nothing is waiting to be paid.'}
-                  </p>
-                  <ul className={s.ledger} aria-label="Charges">
-                    <AnimatePresence initial={false}>
-                      {invoices.map((inv) => {
-                        const [day, mon] = inv.date.split(' ')
-                        const payable = inv.status === 'refused' || inv.status === 'open'
-                        return (
-                          <motion.li key={inv.id} className={s.entry} layout="position" transition={reduced ? transitions.instant : transitions.layout}>
-                            <span className={s.stamp} aria-hidden="true"><span className={s.stampDay}>{day}</span><span className={s.stampMon}>{mon}</span></span>
-                            <span className={s.entryMain}>
-                              <span className={s.entryName}>{inv.name}</span>
-                              <AnimatePresence mode="popLayout" initial={false}><motion.span key={inv.sub} className={s.entrySub} {...swap}>{inv.date}. {inv.sub}</motion.span></AnimatePresence>
-                            </span>
-                            <span className={s.amount}>{fmt(inv.amount)}</span>
-                            <AnimatePresence mode="popLayout" initial={false}>
-                              <motion.span key={inv.status} className={s.pill} data-tone={statusTone[inv.status]} {...swap}>{statusIcon[inv.status]}{statusText[inv.status]}</motion.span>
-                            </AnimatePresence>
-                            <span className={s.entryActions}>
-                              {payable && <Button size="sm" variant="secondary" loading={paying === inv.id} aria-label={`Settle now: ${inv.name}`} onClick={() => pay(inv)}>Settle now</Button>}
-                              <Button size="sm" variant="ghost" iconOnly aria-label={`Download receipt for ${inv.name}, ${inv.date}`} onClick={() => setStatus(`Receipt for ${inv.name}, ${inv.date} downloaded. Simulated.`)}><Download size={iconSize.md} aria-hidden="true" /></Button>
-                            </span>
-                          </motion.li>
-                        )
-                      })}
-                    </AnimatePresence>
-                  </ul>
-                </motion.div>
-              ) : (
-                <motion.div key="allowance" {...swap}>
-                  <p className={s.balance}>Period from 2 Nov to 1 Dec. Cells fill as the allowance is used.</p>
-                  <div className={s.tableWrap}>
-                    <table className={s.table}>
-                      <caption className={s.sr}>Allowance used in this billing period</caption>
-                      <thead><tr><th scope="col">Allowance</th><th scope="col">Used of limit</th><th scope="col">Scale</th><th scope="col">Remaining</th></tr></thead>
-                      <tbody>
-                        <AllowanceRow label="Volunteers" value={usage.volunteers} max={plan.volunteers} left={`${volunteersLeft} places free`} figure={<><strong>{usage.volunteers}</strong> of <InlineCounter value={plan.volunteers} /></>} />
-                        <AllowanceRow label="Plant lots posted" value={usage.lots} max={plan.lots} left={`${num(lotsLeft)} lots free`} figure={<><strong><InlineCounter value={usage.lots} animateOnView /></strong> of {plan.lotsLabel}</>} />
-                        <AllowanceRow label="Cold frame space" value={usage.frame} max={plan.frame} left={`${frameLeft.toFixed(1)} m² free`} figure={<><strong><InlineCounter value={usage.frame} decimals={1} animateOnView /></strong> of {plan.frame} m²</>} />
-                      </tbody>
-                    </table>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+            <TabsContent value="charges" className={s.panel}>
+              <p className={s.balance}>
+                {owing.length ? <>Open balance <strong>{fmt(owed)}</strong> across {owing.length} {owing.length === 1 ? 'charge' : 'charges'}.</> : 'Nothing is waiting to be paid.'}
+              </p>
+              <ul className={s.ledger} aria-label="Charges">
+                <AnimatePresence initial={false}>
+                  {invoices.map((inv) => {
+                    const [day, mon] = inv.date.split(' ')
+                    const payable = inv.status === 'refused' || inv.status === 'open'
+                    return (
+                      <motion.li key={inv.id} className={s.entry} layout="position" transition={reduced ? transitions.instant : transitions.layout}>
+                        <span className={s.stamp} aria-hidden="true"><span className={s.stampDay}>{day}</span><span className={s.stampMon}>{mon}</span></span>
+                        <span className={s.entryMain}>
+                          <span className={s.entryName}>{inv.name}</span>
+                          <AnimatePresence mode="popLayout" initial={false}><motion.span key={inv.sub} className={s.entrySub} {...swap}>{inv.date}. {inv.sub}</motion.span></AnimatePresence>
+                        </span>
+                        <span className={s.amount}>{fmt(inv.amount)}</span>
+                        <AnimatePresence mode="popLayout" initial={false}>
+                          <motion.span key={inv.status} className={s.pill} data-tone={statusTone[inv.status]} {...swap}>{statusIcon[inv.status]}{statusText[inv.status]}</motion.span>
+                        </AnimatePresence>
+                        <span className={s.entryActions}>
+                          {payable && <Button size="sm" variant="secondary" loading={paying === inv.id} aria-label={`Settle now: ${inv.name}`} onClick={() => pay(inv)}>Settle now</Button>}
+                          <Button size="sm" variant="ghost" iconOnly aria-label={`Download receipt for ${inv.name}, ${inv.date}`} onClick={() => setStatus(`Receipt for ${inv.name}, ${inv.date} downloaded. Simulated.`)}><Download size={iconSize.md} aria-hidden="true" /></Button>
+                        </span>
+                      </motion.li>
+                    )
+                  })}
+                </AnimatePresence>
+              </ul>
+            </TabsContent>
+            <TabsContent value="allowance" className={s.panel}>
+              <p className={s.balance}>Period from 2 Nov to 1 Dec. Cells fill as the allowance is used.</p>
+              <div className={s.tableWrap}>
+                {/* reuse-ok: semantic read-only table with per-row meter strips and a stacked phone layout; the library tables are for sorting and editing */}
+                <table className={s.table}>
+                  <caption className={s.sr}>Allowance used in this billing period</caption>
+                  <thead><tr><th scope="col">Allowance</th><th scope="col" className={s.num}>Used of limit</th><th scope="col">Scale</th><th scope="col" className={s.num}>Remaining</th></tr></thead>
+                  <tbody>
+                    <AllowanceRow label="Volunteers" value={usage.volunteers} max={plan.volunteers} left={`${volunteersLeft} places free`} figure={<><strong>{usage.volunteers}</strong> of <InlineCounter value={plan.volunteers} /></>} />
+                    <AllowanceRow label="Plant lots posted" value={usage.lots} max={plan.lots} left={`${num(lotsLeft)} lots free`} figure={<><strong><InlineCounter value={usage.lots} animateOnView /></strong> of {plan.lotsLabel}</>} />
+                    <AllowanceRow label="Cold frame space" value={usage.frame} max={plan.frame} left={`${frameLeft.toFixed(1)} m² free`} figure={<><strong><InlineCounter value={usage.frame} decimals={1} animateOnView /></strong> of {plan.frame} m²</>} />
+                  </tbody>
+                </table>
+              </div>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
       <p className={s.sr} role="status" aria-live="polite">{status}</p>

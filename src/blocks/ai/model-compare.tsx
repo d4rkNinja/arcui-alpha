@@ -8,6 +8,8 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { ModelMark, type PickerMark } from './model-picker'
 import { Button } from '../../components/actions/button/button'
+import { Input } from '../../components/inputs/input/input'
+import { Switch } from '../../components/inputs/switch/switch'
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './model-compare.module.css'
 
@@ -322,12 +324,7 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
       <div className={s.frame}>
         <header className={s.head}>
           <h3 className={s.title}>Two drafts, one slot <span className={s.round}>Heat {round}</span></h3>
-          <label className={s.blind}>
-            Hide names
-            <button type="button" role="switch" aria-checked={blind} aria-label="Hide names" className={s.switch} onClick={() => setBlind(!blind)}>
-              <span />
-            </button>
-          </label>
+          <div className={s.blind}><Switch label="Hide names" labelPosition="start" checked={blind} onCheckedChange={setBlind} /></div>
         </header>
 
         <div className={s.layout}>
@@ -338,6 +335,7 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
                 <GlideHighlight hover="[data-glide-row]" className={s.glide} />
                 {prompts.map((p, i) => (
                   <li key={p.id}>
+                    {/* reuse-ok: each brief is a full-width row and one hit area that picks and runs it */}
                     <button type="button" data-glide-row="" className={s.brief} aria-pressed={promptIdx === i} onClick={() => { setText(p.text); start(i, p.text) }}>{p.label}</button>
                   </li>
                 ))}
@@ -369,8 +367,8 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
 
           <div className={s.main}>
             <form className={s.promptRow} onSubmit={(e) => { e.preventDefault(); if (running) stop(); else run() }}>
-              <input className={s.input} aria-label="Prompt" value={text} onChange={(e) => setText(e.target.value)} />
-              <Button variant="primary" size="sm" type="submit" className={s.run} aria-keyshortcuts="Control+Enter Meta+Enter">
+              <div className={s.input}><Input label="Prompt" value={text} onChange={(e) => setText(e.target.value)} /></div>
+              <Button variant="primary" size="md" type="submit" className={s.run} aria-keyshortcuts="Control+Enter Meta+Enter">
                 <Swap id={running ? 'stop' : 'run'}>{running ? <><Square size={iconSize.sm} aria-hidden fill="currentColor" />Call it</> : <><Play size={iconSize.sm} aria-hidden />Start heat</>}</Swap>
               </Button>
             </form>

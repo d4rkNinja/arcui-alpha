@@ -52,21 +52,21 @@ import { ContactSection } from './components/ui-system/blocks/marketing/contact-
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `avatar`, `button`, `copy-button`, `input`, `segmented-control`, `textarea`.
+Built from: `avatar`, `button`, `copy-button`, `input`, `segmented-control`, `textarea`, `toggle-group`.
 Used by: `portfolio-site`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-12`, `--space-20`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--radius-control`, `--radius-panel`, `--space-10`, `--space-24`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
+- A `GlideHighlight` follows the pointer and keyboard between rows.
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
@@ -75,7 +75,7 @@ Follows the density mode through `--control-height-sm`, `--radius-control`, `--r
 - Fields use labelled Arc Input and Textarea; errors appear after the first submit and update as you type.
 - A failed send shows a role="alert" message and keeps the form.
 - Office open status is written out, not shown by color alone.
-- Handles `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`, `Home`, `End`.
+- Handles `ArrowDown`, `ArrowRight`, `ArrowUp`, `ArrowLeft`, `Home`, `End`.
 - Announces results to screen readers.
 
 ## Responsive

@@ -8,7 +8,7 @@
 .triggerName { max-width: calc(var(--unit) * 44); overflow: hidden; font-weight: var(--weight-medium); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
 .chevron { flex: none; margin-left: calc(-1 * var(--space-0-5)); color: var(--text-muted); transition: rotate var(--duration-standard) var(--ease-enter), color var(--duration-fast) var(--ease-standard); }
 .trigger[data-state="open"] .chevron { rotate: 180deg; color: var(--link-accent); }
-@media (min-width: 640px) { .trigger.trigger[data-name] { padding-right: var(--space-2-5); } }
+@media (min-width: 640px) { .trigger.trigger[data-name] { padding-right: var(--space-3); } }
 @media (max-width: 639px) { .triggerName, .chevron { display: none; } }
 
 .face { position: relative; display: inline-grid; width: var(--face-size); height: var(--face-size); flex: none; }
@@ -36,10 +36,10 @@
 .panel[data-inline][data-align="center"] { left: 50%; margin-left: calc(-0.5 * var(--panel-width)); }
 
 /* Identity is the frame head of the sheet. */
-.header { display: flex; align-items: center; gap: var(--space-2-5); margin: calc(-1 * var(--menu-pad)) calc(-1 * var(--menu-pad)) 0; padding: var(--space-3) calc(var(--menu-pad) + var(--menu-item-pad-x)); border-bottom: var(--border-width) solid var(--ring); border-radius: var(--radius-panel) var(--radius-panel) 0 0; background: var(--frame-head); --presence-surface: var(--frame-head); }
+.header { display: flex; align-items: center; gap: var(--space-3); margin: calc(-1 * var(--menu-pad)) calc(-1 * var(--menu-pad)) 0; padding: var(--space-3) calc(var(--menu-pad) + var(--menu-item-pad-x)); border-bottom: var(--border-width) solid var(--ring); border-radius: var(--radius-panel) var(--radius-panel) 0 0; background: var(--frame-head); --presence-surface: var(--frame-head); }
 .identity { display: grid; min-width: 0; flex: 1; gap: var(--space-0-5); }
 /* The name keeps its room; a long plan or role shrinks and truncates first. */
-.nameRow { display: flex; min-width: 0; align-items: center; gap: var(--space-1-5); }
+.nameRow { display: flex; min-width: 0; align-items: center; gap: var(--space-2); }
 .name { min-width: 0; flex: 0 1 auto; overflow: hidden; color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
 .plan { display: inline-block; min-width: 0; max-width: 55%; flex: 0 100 auto; overflow: hidden; margin-inline-start: auto; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--accent-soft); box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); color: var(--accent-strong); font-size: var(--text-2xs); font-weight: var(--weight-medium); line-height: var(--line-sm); text-overflow: ellipsis; white-space: nowrap; }
 .email { overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }

@@ -4,7 +4,7 @@
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent, ReactNode } from "react";
-import { AnimatePresence, LayoutGroup, motion, useAnimate, useIsPresent } from "motion/react";
+import { AnimatePresence, motion, useAnimate, useIsPresent } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { Variants } from "motion/react";
 import { Tick02Icon, Clock01Icon, Mail01Icon, BubbleChatIcon, CallIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
@@ -15,6 +15,8 @@ import { CopyButton } from "../../../components/actions/copy-button/copy-button"
 import { Input } from "../../../components/inputs/input/input";
 import SegmentedControl from "../../../components/inputs/segmented-control/segmented-control";
 import { Textarea } from "../../../components/inputs/textarea/textarea";
+import { ToggleGroup } from "../../../components/inputs/toggle-group/toggle-group";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { v2Avatar } from "../../../utilities/arc/v2-avatars";
 import styles from "./contact-section.module.css";
@@ -122,28 +124,13 @@ function MorphPanel({ faceKey, direction = 1, axis = "y", reduced, className, ch
   </div>;
 }
 
-/** Topic chips as a radio group: the chosen chip fills in place (nothing glides between chips) and arrow keys move the choice. */
+/** Topics as a radio group. Focusing an option also chooses it, so arrow keys move the choice like native radios. */
 function TopicPicker({ topics, value, onChange }: { topics: string[]; value: string; onChange: (topic: string) => void }) {
-  const id = useId();
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  function onKeyDown(event: KeyboardEvent) {
-    const delta = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
-    if (!delta) return;
-    event.preventDefault();
-    const next = (topics.indexOf(value) + delta + topics.length) % topics.length;
-    onChange(topics[next]!);
-    refs.current[next]?.focus();
-  }
   return <div className={styles.topicField}>
-    <span id={`${id}-label`} className={styles.fieldLabel}>Topic</span>
-    <LayoutGroup id={id}>
-      <div className={styles.topics} role="radiogroup" aria-labelledby={`${id}-label`} onKeyDown={onKeyDown}>
-        {topics.map((topic, index) => <button key={topic} ref={node => { refs.current[index] = node; }} type="button" role="radio" aria-checked={topic === value} tabIndex={topic === value ? 0 : -1} className={styles.topic} onClick={() => onChange(topic)}>
-          <span className={styles.topicHighlight} aria-hidden="true" />
-          <span>{topic}</span>
-        </button>)}
-      </div>
-    </LayoutGroup>
+    <span className={styles.fieldLabel} aria-hidden="true">Topic</span>
+    <ToggleGroup label="Topic" size="sm" value={value} onValueChange={onChange}>
+      {topics.map(topic => <ToggleGroup.Item key={topic} value={topic} onFocus={() => onChange(topic)}>{topic}</ToggleGroup.Item>)}
+    </ToggleGroup>
   </div>;
 }
 
@@ -368,18 +355,18 @@ function Channels({ channels, value, onChange, reduced }: { channels: ContactCha
     refs.current[next]?.focus();
   }
   return <div className={styles.channels}>
-    <LayoutGroup id={id}>
-      <div className={styles.channelList} role="tablist" aria-orientation="vertical" aria-label="Ways to reach us" onKeyDown={onKeyDown}>
-        {channels.map((channel, index) => {
-          const selected = channel.value === active.value;
-          return <button key={channel.value} ref={node => { refs.current[index] = node; }} type="button" role="tab" id={`${id}-tab-${channel.value}`} aria-selected={selected} aria-controls={`${id}-panel`} tabIndex={selected ? 0 : -1} className={styles.channel} onClick={() => choose(channel.value)}>
-            {selected && <motion.span layoutId="channel" className={styles.channelHighlight} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true" />}
-            <span className={styles.channelIcon}>{channel.icon}</span>
-            <span className={styles.channelText}><span>{channel.label}</span><span>{channel.meta}</span></span>
-          </button>;
-        })}
-      </div>
-    </LayoutGroup>
+    {/* reuse-ok: vertical two-line tab rows with an icon; Tabs only draws a horizontal pill or underline bar. */}
+    <div className={styles.channelList} role="tablist" aria-orientation="vertical" aria-label="Ways to reach us" onKeyDown={onKeyDown}>
+      <GlideHighlight selector='[aria-selected="true"]' className={styles.channelHighlight} />
+      {channels.map((channel, index) => {
+        const selected = channel.value === active.value;
+        // reuse-ok: the whole icon, title and response time row is one tab.
+        return <button key={channel.value} ref={node => { refs.current[index] = node; }} type="button" role="tab" id={`${id}-tab-${channel.value}`} aria-selected={selected} aria-controls={`${id}-panel`} tabIndex={selected ? 0 : -1} className={styles.channel} onClick={() => choose(channel.value)}>
+          <span className={styles.channelIcon}>{channel.icon}</span>
+          <span className={styles.channelText}><span>{channel.label}</span><span>{channel.meta}</span></span>
+        </button>;
+      })}
+    </div>
     <MorphPanel faceKey={active.value} direction={direction} axis="y" reduced={reduced} className={styles.channelPanel} id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${active.value}`}>
       <div className={styles.channelDetail}>{active.detail}</div>
     </MorphPanel>

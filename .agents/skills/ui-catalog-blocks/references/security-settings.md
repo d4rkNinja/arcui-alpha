@@ -40,7 +40,7 @@ import { SecuritySettings } from './components/ui-system/blocks/security/securit
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `checkbox`, `input`, `password-field`.
 Used by: `saas-app`, `security-dashboard`.
 
 ## Tokens
@@ -49,7 +49,7 @@ Used by: `saas-app`, `security-dashboard`.
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--radius-control`, `--space-3`, `--space-4`.
 
 ## Motion
 

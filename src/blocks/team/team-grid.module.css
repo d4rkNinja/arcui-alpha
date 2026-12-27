@@ -111,7 +111,7 @@
 }
 
 .profile {
-  padding: var(--space-6);
+  padding: var(--space-8);
   min-width: 0;
 }
 
@@ -244,8 +244,6 @@
   gap: var(--space-2);
 }
 
-.pageButton { width: calc(var(--unit) * 9); }
-
 .pageCount {
   min-width: calc(var(--unit) * 14);
   text-align: center;
@@ -297,13 +295,13 @@
 
 .stage {
   min-height: calc(var(--unit) * 70);
-  padding: var(--space-6);
+  padding: var(--space-8);
 }
 
 .stageInner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 40);
-  gap: var(--space-6);
+  gap: var(--space-8);
   align-items: start;
 }
 
@@ -384,7 +382,7 @@
 }
 
 .regionInner {
-  padding: var(--space-2) var(--space-4) var(--space-5) var(--space-16);
+  padding: var(--space-2) var(--space-4) var(--space-4) var(--space-16);
 }
 
 @container (max-width: 560px) {

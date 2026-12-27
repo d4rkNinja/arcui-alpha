@@ -1,11 +1,14 @@
 'use client'
-import { AlertCircle, Check, Plus, Search, Upload, X } from 'lucide-react'
+import { AlertCircle, Check, Plus, Upload } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../design-system/motion/presets'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
+import { SearchField } from '../../components/inputs/search-field/search-field'
+import { Slider } from '../../components/inputs/slider/slider'
 import { Switch } from '../../components/inputs/switch/switch'
 import { Roll, Shimmer } from './agent-approvals-marks'
 import { notebookStack, sourceArt } from './knowledge-base-art'
@@ -168,6 +171,7 @@ function Stage({ src, reduced }: { src: KnowledgeSource; reduced: boolean }) {
       <span className={s.stageWord}>
         {src.status === 'indexed' ? 'Indexed' : src.status === 'failed' ? `Stopped at ${stepAt}` : src.status === 'queued' ? 'Queued' : <><Shimmer>{gerund[src.status]}</Shimmer> <span className={s.pct}>{pct}%</span></>}
       </span>
+      {/* reuse-ok: four notched steps with a red failed state; Progress has no error tone or unlabelled step notches */}
       <div className={s.track} role="progressbar" aria-label={`${src.name} ingestion`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={`${label}, ${pct} percent`}>
         <motion.span className={s.trackFill} initial={false} animate={{ scaleX: overall(src) }} transition={reduced ? transitions.instant : transitions.spring} />
         <span className={s.notch} aria-hidden="true" />
@@ -202,17 +206,6 @@ function Reveal({ open, id, label, children }: { open: boolean; id: string; labe
         </motion.div>
       )}
     </AnimatePresence>
-  )
-}
-
-function Slider({ label, value, min, max, step, onChange, format }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; format?: (v: number) => string }) {
-  const id = useId()
-  return (
-    <div className={s.slider}>
-      <label htmlFor={id}>{label}</label>
-      <output htmlFor={id}>{format ? format(value) : value}</output>
-      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
-    </div>
   )
 }
 
@@ -401,19 +394,21 @@ export function KnowledgeBase({ title = 'Dye studio notebook', sources: initial 
       <Reveal open={adding} id={`${uid}-add`} label="Add a document">
         <div className={s.addStrip}>
           {addItems.map((item) => (
-            <button key={item.kind} type="button" className={s.addChoice} onClick={() => { addSource(item.kind); setAdding(false) }}>
-              <span className={s.sourceMark} aria-hidden="true" dangerouslySetInnerHTML={{ __html: sourceArt[item.kind] }} />{item.label}
-            </button>
+            <Button key={item.kind} type="button" variant="secondary" size="sm" className={s.addChoice} onClick={() => { addSource(item.kind); setAdding(false) }}>
+              <Mark kind={item.kind} />{item.label}
+            </Button>
           ))}
-          <button type="button" className={s.addChoice} onClick={() => { file.current?.click(); setAdding(false) }}><Upload aria-hidden="true" />Upload from this computer</button>
+          <Button type="button" variant="secondary" size="sm" onClick={() => { file.current?.click(); setAdding(false) }}><Upload size={iconSize.md} aria-hidden="true" />Upload from this computer</Button>
         </div>
       </Reveal>
 
       <div className={s.body}>
         <div className={s.rail}>
+          {/* reuse-ok: vertical tab rail that turns horizontal when narrow; Tabs only lays its list out in a row */}
           <div className={s.tabs} role="tablist" aria-label="Notebook views" aria-orientation="vertical">
             <ElasticIndicator selector='[aria-selected="true"]' className={s.tabBg} />
             {views.map((t) => (
+              // reuse-ok: vertical tab rail that turns horizontal when narrow; Tabs only lays its list out in a row
               <button key={t.id} type="button" role="tab" id={`${uid}-tab-${t.id}`} aria-selected={view === t.id} aria-controls={`${uid}-panel`} tabIndex={view === t.id ? 0 : -1} className={s.tab} onClick={() => setView(t.id)} onKeyDown={viewKey}>
                 <span className={s.tabLabel}>{t.label}{t.count !== undefined && <span className={s.tabCount}> <Roll value={t.count} /></span>}</span>
               </button>
@@ -463,7 +458,7 @@ export function KnowledgeBase({ title = 'Dye studio notebook', sources: initial 
                 <div className={s.drop} data-dragging={dragging} onDragOver={(e) => { e.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={drop}>
                   <Upload className={s.dropIcon} aria-hidden="true" />
                   <div className={s.dropText}>
-                    <p className={s.dropLine}>Release files onto this strip, or <button type="button" className={s.browse} onClick={() => file.current?.click()}>choose from disk</button></p>
+                    <p className={s.dropLine}>Release files onto this strip, or <Button type="button" variant="secondary" size="xs" onClick={() => file.current?.click()}>choose from disk</Button></p>
                     <p className={s.dropHint}>Accepts .pdf, .docx, .md and .txt. Files in this preview never leave your browser.</p>
                   </div>
                 </div>
@@ -472,13 +467,10 @@ export function KnowledgeBase({ title = 'Dye studio notebook', sources: initial 
             {view === 'retrieval' && (
               <motion.div key="retrieval" className={s.retrieval} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
                 <form className={s.queryRow} onSubmit={(e) => { e.preventDefault(); void search(query) }}>
-                  <label className={s.queryField}>
-                    <Search aria-hidden="true" />
-                    <span className={s.srOnly}>Test a question</span>
-                    <input type="text" value={query} placeholder="Ask something the helper should know" onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); clearQuery() } }} />
-                    {query && <Button type="button" variant="ghost" size="xs" iconOnly className={s.clear} aria-label="Clear question" onClick={clearQuery}><X aria-hidden="true" /></Button>}
-                  </label>
-                  <Button variant="primary" size="sm" type="submit" className={s.primary} disabled={!query.trim()}>Search</Button>
+                  <div className={s.queryField}>
+                    <SearchField label="Test a question" value={query} placeholder="Ask something the helper should know" onValueChange={(v) => (v ? setQuery(v) : clearQuery())} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); clearQuery() } }} />
+                  </div>
+                  <Button variant="primary" size="md" type="submit" className={s.primary} disabled={!query.trim()}>Search</Button>
                 </form>
                 {phase === 'idle' && (
                   <div className={s.suggestions}>
@@ -503,6 +495,7 @@ export function KnowledgeBase({ title = 'Dye studio notebook', sources: initial 
                         const isOpen = openResult === c.id
                         return (
                           <motion.li key={c.id} layout={reduced ? false : 'position'} className={s.result} transition={transitions.layout}>
+                            {/* reuse-ok: the whole passage card (rank, text, score bar) is one disclosure hit area */}
                             <button type="button" data-glide-row="" className={s.resultButton} aria-expanded={isOpen} aria-controls={`${uid}-${c.id}`} aria-label={`${i + 1}. ${sourceName(c.sourceId)}${c.location ? `, ${c.location}` : ''}. ${applied ? 'Reranker score' : 'Similarity'} ${score.toFixed(2)}${applied && moved ? `. ${moved > 0 ? `Up ${moved}` : `Down ${-moved}`} after reranking, was ${was + 1}` : ''}`} onClick={() => setOpenResult(isOpen ? null : c.id)}>
                               <span className={s.rankNum}>{i + 1}</span>
                               <span className={s.resultBody}>
@@ -533,12 +526,12 @@ export function KnowledgeBase({ title = 'Dye studio notebook', sources: initial 
             {view === 'tuning' && (
               <motion.div key="tuning" className={s.tuning} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
                 <h4 className={s.tuneTitle}>How the notebook is cut and searched</h4>
-                <Slider label="Chunk size" value={settings.chunkSize} min={128} max={2048} step={64} onChange={(v) => update({ chunkSize: v })} format={(v) => `${v} tokens`} />
-                <Slider label="Overlap" value={settings.overlap} min={0} max={Math.floor(settings.chunkSize / 2)} step={16} onChange={(v) => update({ overlap: v })} format={(v) => `${v} tokens`} />
-                <Slider label="Passages to return" value={settings.topK} min={1} max={8} step={1} onChange={(v) => update({ topK: v })} />
+                <Slider className={s.slider} bubble={false} label="Chunk size" value={settings.chunkSize} min={128} max={2048} step={64} onValueChange={(v) => update({ chunkSize: v })} format={(v) => `${v} tokens`} />
+                <Slider className={s.slider} bubble={false} label="Overlap" value={settings.overlap} min={0} max={Math.floor(settings.chunkSize / 2)} step={16} onValueChange={(v) => update({ overlap: v })} format={(v) => `${v} tokens`} />
+                <Slider className={s.slider} bubble={false} label="Passages to return" value={settings.topK} min={1} max={8} step={1} onValueChange={(v) => update({ topK: v })} />
                 <div className={s.setRow}><Switch label="Search by keyword and meaning" checked={settings.hybrid} onCheckedChange={(v) => update({ hybrid: v })} /></div>
                 <div className={s.setRow}><Switch label="Rerank the passages" checked={settings.rerank} onCheckedChange={(v) => update({ rerank: v })} /></div>
-                <Select label="Vector model" value={settings.embeddingModel} onValueChange={(next) => update({ embeddingModel: next })} options={embeddingModels.map((m) => ({ value: m.value, label: m.label }))} />
+                <div className={s.slider}><Select label="Vector model" value={settings.embeddingModel} onValueChange={(next) => update({ embeddingModel: next })} options={embeddingModels.map((m) => ({ value: m.value, label: m.label }))} /></div>
                 {stale && (
                   <div className={s.stale}>
                     <span>The cutting changed. Re-index to apply it.</span>
@@ -550,6 +543,7 @@ export function KnowledgeBase({ title = 'Dye studio notebook', sources: initial 
           </AnimatePresence>
         </div>
       </div>
+      {/* reuse-ok: hidden picker shared by the add strip and drop strip; FileDropzone has no open() and keeps its own file list */}
       <input ref={file} className={s.srOnly} type="file" multiple accept=".pdf,.docx,.md,.txt" tabIndex={-1} aria-label="Choose files to upload" onChange={(e) => { onFiles(e.target.files); e.target.value = '' }} />
       <span className={s.srOnly} role="status" aria-live="polite">{note}</span>
     </section>

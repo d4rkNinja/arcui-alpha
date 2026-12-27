@@ -49,7 +49,7 @@
 .table tbody tr + tr > * { border-top: var(--border-width) solid var(--border-subtle); }
 .table tfoot th, .table tfoot td { border-top: var(--border-width) solid var(--border); }
 .table .r { text-align: right; }
-.table td:last-child, .table th:last-child { padding-left: var(--space-5); }
+.table td:last-child, .table th:last-child { padding-left: var(--space-4); }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); font-size: var(--text-sm); }
 .icon { display: inline-grid; place-items: center; flex: none; width: var(--control-height-xs); height: var(--control-height-xs); border: 0; background: none; border-radius: var(--frame-radius); color: var(--text-secondary); cursor: pointer; }
 .icon:hover { color: var(--foreground); background: var(--surface-muted); }

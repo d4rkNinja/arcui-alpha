@@ -39,15 +39,15 @@ import { AnswerCard } from './components/ui-system/blocks/ai/answer-card'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `popover`.
+Built from: `action-menu`, `button`, `input-group`, `tooltip`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--control-height-xs`, `--foreground`, `--radius-control`, `--series-`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--control-height-xs`, `--foreground`, `--radius-control`, `--series-`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-xs`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--control-height-lg`, `--control-height-xs`, `--radius-control`, `--space-10`, `--space-3`, `--space-4`.
 
 ## Motion
 

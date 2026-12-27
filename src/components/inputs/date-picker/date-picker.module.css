@@ -17,7 +17,7 @@
 .trigger[aria-expanded="true"] .chevron { rotate: 180deg; }
 /* Grows out of the trigger's calendar icon and returns there on close. */
 .popover { position: absolute; z-index: var(--z-header); top: calc(100% + var(--space-2)); left: 0; width: calc((var(--control-height-lg) + var(--space-0-5)) * 7 + var(--space-1) * 6 + var(--space-3) * 2); max-width: calc(100vw - var(--space-8)); overflow: hidden; border-radius: var(--radius-panel); padding: var(--space-3); background: var(--surface-raised); box-shadow: var(--shadow-floating); transform-origin: var(--space-5) 0; will-change: transform, opacity; }
-.presets { display: flex; flex-wrap: wrap; gap: var(--space-1-5); margin-bottom: var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); padding-bottom: var(--space-3); }
+.presets { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); padding-bottom: var(--space-3); }
 .footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: var(--space-3) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)); border-top: var(--border-width) solid var(--border-subtle); padding: var(--space-2) var(--space-3); background: var(--frame-head); color: var(--text-muted); font-size: var(--text-xs); }
 /* Old and new status lines share one cell, pinned to the trailing edge so a shorter line never shifts. */
 .status { display: grid; min-width: 0; justify-items: end; }

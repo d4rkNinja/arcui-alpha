@@ -31,45 +31,15 @@
   gap: var(--space-1);
 }
 
-.iconButton {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: calc(var(--unit) * 9);
-  height: calc(var(--unit) * 9);
-  padding: 0;
-  border: 0;
-  border-radius: var(--frame-radius);
-  background: none;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
-}
-
-.iconButton:hover,
-.eye:hover {
-  background: var(--surface-muted);
-  color: var(--foreground);
-}
-
-.iconButton[aria-expanded='true'] {
+.tools .iconButton[aria-expanded='true'] {
   background: var(--accent-subtle);
   color: var(--accent-strong);
 }
 
-.iconButton:focus-visible,
-.eye:focus-visible,
-.action:focus-visible,
-.viewAll:focus-visible,
-.topUp:focus-visible {
-  outline: var(--border-width-thick) solid var(--accent);
-  outline-offset: calc(-1 * calc(var(--unit) * 0.5));
-}
-
 .dot {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
+  top: 0;
+  right: 0;
   width: calc(var(--unit) * 1.5);
   height: calc(var(--unit) * 1.5);
   border-radius: 50%;
@@ -97,32 +67,9 @@
 .quick {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
   border-bottom: var(--border-width) solid var(--border-subtle);
-}
-
-.action {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: calc(var(--unit) * 10);
-  padding: 0 var(--space-4);
-  border: 0;
-  border-right: var(--border-width) solid var(--border-subtle);
-  background: none;
-  color: var(--foreground);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-standard);
-}
-
-.action:hover {
-  background: var(--surface-muted);
-}
-
-.action[aria-pressed='true'] {
-  background: var(--accent-subtle);
-  color: var(--accent-strong);
 }
 
 .actionIcon {
@@ -157,7 +104,7 @@
 /* Ledger left, margin column right */
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 60);
+  grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 68);
 }
 
 .ledger {
@@ -179,37 +126,13 @@
   font-weight: var(--weight-medium);
 }
 
-.viewAll {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: var(--text-sm);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.viewAll:hover {
-  color: var(--foreground);
-}
-
 .searchWrap {
   overflow: hidden;
 }
 
 .search {
-  width: 100%;
-  box-sizing: border-box;
-  padding: var(--space-2) var(--space-4);
-  border: 0;
+  padding: var(--space-3) var(--space-4);
   border-bottom: var(--border-width) solid var(--border-subtle);
-  border-radius: 0;
-  background: var(--surface);
-  color: var(--foreground);
-  font: inherit;
-  font-size: var(--text-sm);
 }
 
 .table {
@@ -342,20 +265,6 @@
   letter-spacing: var(--tracking-wide);
 }
 
-.eye {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: calc(var(--unit) * 7);
-  height: calc(var(--unit) * 7);
-  padding: 0;
-  border: 0;
-  border-radius: var(--frame-radius);
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
 .swap {
   position: relative;
   display: inline-block;
@@ -455,25 +364,6 @@
   color: var(--text-muted);
 }
 
-.topUp {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border: 0;
-  border-radius: var(--frame-radius);
-  background: none;
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.topUp:hover {
-  background: var(--surface-muted);
-  color: var(--foreground);
-}
-
 .srOnly {
   position: absolute;
   width: 1px;
@@ -496,9 +386,8 @@
 }
 
 @container (max-width: 440px) {
-  .action {
-    flex: 1 1 50%;
-    border-bottom: var(--border-width) solid var(--border-subtle);
+  .quick > * {
+    flex: 1 1 calc(50% - var(--space-1));
   }
 
   .colDate {
@@ -512,9 +401,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .action,
-  .bar,
-  .iconButton {
+  .bar {
     transition: none;
   }
 }

@@ -43,7 +43,7 @@
   min-width: 0;
   height: var(--_h);
   align-items: center;
-  padding: 0 var(--space-3-5);
+  padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -57,8 +57,8 @@
 }
 .option[data-selected] { color: var(--foreground); cursor: default; }
 .option:has(.badge) { padding-right: calc(var(--space-1) + var(--space-px)); }
-.root[data-size="lg"] .option { padding-inline: var(--space-5); }
-.root[data-size="lg"] .option:has(.badge) { padding-right: var(--space-1-5); }
+.root[data-size="lg"] .option { padding-inline: var(--space-4); }
+.root[data-size="lg"] .option:has(.badge) { padding-right: var(--space-2); }
 
 @media (hover: hover) and (pointer: fine) {
   .option:not([data-selected]):hover { color: var(--text-secondary); }
@@ -109,7 +109,7 @@
 
 /* ------------------------------------------------------------------------ Price */
 
-.price { display: inline-flex; min-width: 0; flex-wrap: wrap; align-items: flex-end; gap: var(--space-1) var(--space-2-5); }
+.price { display: inline-flex; min-width: 0; flex-wrap: wrap; align-items: flex-end; gap: var(--space-1) var(--space-3); }
 .amount {
   display: inline-flex;
   align-items: flex-start;
@@ -134,7 +134,7 @@
   white-space: nowrap;
 }
 .wasSlot { display: inline-block; overflow-x: clip; }
-.was { display: inline-block; padding-right: var(--space-1-5); color: var(--text-muted); font-variant-numeric: tabular-nums; text-decoration-thickness: 1px; }
+.was { display: inline-block; padding-right: var(--space-2); color: var(--text-muted); font-variant-numeric: tabular-nums; text-decoration-thickness: 1px; }
 .period { position: relative; display: inline-block; overflow-x: clip; overflow-clip-margin: 2px; }
 .periodSizer { display: inline-block; visibility: hidden; }
 .periodText { position: absolute; top: 0; left: 0; display: inline-block; }

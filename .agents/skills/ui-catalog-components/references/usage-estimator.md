@@ -57,7 +57,7 @@ Used by: `ai-app`.
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

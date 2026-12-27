@@ -51,6 +51,8 @@ export function SaveItem({ onSave }: { onSave: () => void }) {
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
+Used by: `agent-approvals`, `command-palette`, `inline-ai-edit`, `prompt-lab`, `settings-search`, `smart-search`, `task-queue`, `webhook-tester`.
+
 ## Tokens
 
 `--accent`, `--accent-soft`, `--foreground`, `--surface`, `--surface-raised`, `--text-secondary`

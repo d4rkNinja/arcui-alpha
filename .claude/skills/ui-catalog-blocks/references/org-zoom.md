@@ -33,22 +33,20 @@ import { OrgZoom } from './components/ui-system/blocks/analytics/org-zoom'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `breadcrumb`, `button`, `progress`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--control-height-xs`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-xs`, `--space-12`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--space-12`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 
-- Presets: `fade`, `transitions`.
-- Entrances and exits are animated and can be interrupted.
+- Presets: `transitions`.
 - Position and size changes are animated with shared layout.
-- State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
 ## Accessibility

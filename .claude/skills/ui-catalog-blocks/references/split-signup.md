@@ -45,15 +45,15 @@ import { SplitSignup } from './components/ui-system/blocks/authentication/split-
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `input-group`.
 
 ## Tokens
 
-`--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent-strong`, `--accent-subtle`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--radius-control`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--radius-control`, `--space-10`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

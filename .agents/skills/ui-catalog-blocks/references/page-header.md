@@ -32,12 +32,12 @@ Built from: `animated-counter`, `avatar`, `avatar-group`, `button`, `progress`.
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-11`, `--space-24`, `--space-3`, `--space-3-5`, `--space-4`, `--space-5`, `--space-6`, `--space-8`, `--space-9`.
+Follows the density mode through `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-24`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
+- A travelling `ElasticIndicator` marks the selection.
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

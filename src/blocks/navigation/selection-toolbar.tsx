@@ -6,6 +6,7 @@ import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
+import { Button } from '../../components/actions/button/button'
 import { Checkbox } from '../../components/inputs/checkbox/checkbox'
 import styles from './selection-toolbar.module.css'
 
@@ -55,9 +56,9 @@ export function SelectionToolbar({ count = 2, actions = sampleActions, onClear =
           exit={reduced ? { opacity: 0 } : { opacity: 0, x: -4, transition: transitions.exit }}
           transition={reduced ? transitions.instant : transitions.spring}
         >
-          <button type="button" className={styles.clear} aria-label="Clear chosen items" onClick={onClear}>
+          <Button iconOnly size="sm" variant="secondary" aria-label="Clear chosen items" onClick={onClear}>
             <X size={iconSize.md} aria-hidden />
-          </button>
+          </Button>
           <span className={styles.visuallyHidden} role="status" aria-live="polite">{count} {plural(count)} chosen</span>
           <span className={styles.summary} aria-hidden>
             <span className={styles.count}>
@@ -81,10 +82,10 @@ export function SelectionToolbar({ count = 2, actions = sampleActions, onClear =
           </span>
           <span className={styles.actions}>
             {actions.map((a) => (
-              <button key={a.label} type="button" className={cx(styles.action, a.destructive && styles.destructive)} onClick={a.onClick}>
+              <Button key={a.label} size="sm" variant={a.destructive ? 'danger' : 'secondary'} onClick={a.onClick}>
                 {a.icon}
                 {a.label}
-              </button>
+              </Button>
             ))}
           </span>
         </motion.div>

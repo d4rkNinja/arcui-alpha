@@ -1,14 +1,21 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
-import { ArrowLeftRight, Check, Copy, Eye, EyeOff, Plus, Rocket, Search, Trash2, TriangleAlert, Upload } from 'lucide-react'
+import { ArrowLeftRight, Check, Eye, EyeOff, Plus, Rocket, Search, Trash2, TriangleAlert, Upload } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { collapse, draw, enter, fade, transitions } from '../../design-system/motion/presets'
+import { collapse, enter, fade, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { envNames, fingerprint, isEnvKey, parseEnvLines, SAMPLE_DOTENV, VARIABLES, type EnvName, type EnvVariable } from './env-variables-data'
 import { Select } from '../../components/inputs/select/select'
 import { Button } from '../../components/actions/button/button'
+import { CopyButton } from '../../components/actions/copy-button/copy-button'
+import { SortableDataTable, type DataColumn } from '../../components/data-display/sortable-data-table/sortable-data-table'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/disclosure/tabs/tabs'
+import { Checkbox } from '../../components/inputs/checkbox/checkbox'
+import { Input } from '../../components/inputs/input/input'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '../../components/inputs/input-group/input-group'
+import { Textarea } from '../../components/inputs/textarea/textarea'
 import s from './env-variables.module.css'
 
 export { parseEnv, envNames, VARIABLES, SAMPLE_DOTENV } from './env-variables-data'
@@ -48,28 +55,17 @@ function normalize(rows: EnvVariable[]): EnvVariable[] {
   return out.sort((a, b) => (first.get(a.key) ?? 0) - (first.get(b.key) ?? 0) || envNames.indexOf(a.environments[0]) - envNames.indexOf(b.environments[0]))
 }
 
-/** One toggle per environment. With `grid` the names are hidden on wide layouts because the column heads carry them. */
+/** One checkbox per environment. With `grid` the names are hidden on wide layouts because the column heads carry them. */
 function EnvScopes({ value, onToggle, label, grid }: { value: EnvName[]; onToggle: (e: EnvName) => void; label: (e: EnvName) => string; grid?: boolean }) {
-  const reduced = useReducedMotion()
+  const uid = useId()
   return (
     <div className={s.scopes} data-grid={grid || undefined}>
-      {envNames.map((e) => {
-        const on = value.includes(e)
-        return (
-          <button key={e} type="button" className={s.scope} aria-pressed={on} aria-label={label(e)} onClick={() => onToggle(e)}>
-            <span className={s.scopeBox} data-on={on || undefined} aria-hidden="true">
-              <AnimatePresence initial={false}>
-                {on && (
-                  <motion.span key="c" className={s.scopeFill} initial={reduced ? false : { scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.press}>
-                    <svg viewBox="0 0 24 24" className={s.scopeTick}><motion.path d="M6 12.500l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round" {...(reduced ? {} : draw)} /></svg>
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </span>
-            <span className={s.scopeText}>{e}</span>
-          </button>
-        )
-      })}
+      {envNames.map((e) => (
+        <span key={e} className={s.scope}>
+          <Checkbox id={`${uid}-${e}`} aria-label={label(e)} checked={value.includes(e)} onCheckedChange={() => onToggle(e)} />
+          <label className={s.scopeText} htmlFor={`${uid}-${e}`}>{e}</label>
+        </span>
+      ))}
     </div>
   )
 }
@@ -104,17 +100,9 @@ function Row({ row, glow, toggle, reassign, save, remove, say }: RowProps) {
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')
   const [conflict, setConflict] = useState<EnvName | null>(null)
-  const [copied, setCopied] = useState(false)
   const editButton = useRef<HTMLButtonElement>(null)
-  const later = useTimeout()
   const uid = useId()
 
-  const copy = async () => {
-    try { await navigator.clipboard?.writeText(row.value) } catch { /* clipboard unavailable: the label still confirms the action */ }
-    setCopied(true)
-    later(() => setCopied(false), 1500)
-    say(`${row.key} copied`)
-  }
   const open = () => { setDraft(row.sensitive ? '' : row.value); setError(''); setEditing(true) }
   const close = () => { setEditing(false); setError(''); editButton.current?.focus() }
   const commit = () => {
@@ -151,7 +139,7 @@ function Row({ row, glow, toggle, reassign, save, remove, say }: RowProps) {
               <span className={s.writeOnly}>Write only</span>
             ) : (
               <>
-                {revealed && <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label={`Copy ${row.key}`} onClick={copy}>{copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}</Button>}
+                {revealed && <CopyButton iconOnly variant="plain" value={row.value} label={`Copy ${row.key}`} onCopied={() => say(`${row.key} copied`)} />}
                 <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-pressed={revealed} aria-label={`${revealed ? 'Conceal' : 'Show'} ${row.key}`} onClick={() => setRevealed(!revealed)}>{revealed ? <EyeOff size={iconSize.md} aria-hidden="true" /> : <Eye size={iconSize.md} aria-hidden="true" />}</Button>
               </>
             )}
@@ -173,13 +161,9 @@ function Row({ row, glow, toggle, reassign, save, remove, say }: RowProps) {
           <motion.div id={`${uid}-edit`} role="presentation" className={s.editor} style={{ overflow: 'hidden' }} {...(reduced ? fade : collapse)}>
             <div className={s.editorInner}>
               <p className={s.meta}>Last changed {row.updated} by {row.updatedBy}</p>
-              <label className={s.field}>
-                <span className={s.fieldLabel}>{row.sensitive ? `New value for ${row.key}` : `Value for ${row.key}`}</span>
-                <input className={s.input} value={draft} autoFocus aria-invalid={!!error} aria-describedby={error ? `${uid}-err` : undefined} placeholder={row.sensitive ? 'Write-only, the saved value stays hidden' : ''} onChange={(e) => { setDraft(e.target.value); setError('') }} onKeyDown={editKey} />
-              </label>
-              {error && <p id={`${uid}-err`} className={s.error}>{error}</p>}
+              <Input label={row.sensitive ? `New value for ${row.key}` : `Value for ${row.key}`} value={draft} autoFocus error={error || undefined} placeholder={row.sensitive ? 'Write-only, the saved value stays hidden' : ''} onChange={(e) => { setDraft(e.target.value); setError('') }} onKeyDown={editKey} />
               <div className={s.formActions}>
-                <Button type="button" variant="primary" size="sm" className={s.primary} onClick={commit}>Save</Button>
+                <Button type="button" variant="soft" size="sm" className={s.primary} onClick={commit}>Save</Button>
                 <Button type="button" variant="secondary" size="sm" className={s.outline} onClick={close}>Cancel</Button>
                 <Button type="button" variant="danger" size="sm" className={s.danger} onClick={() => remove(row)}><Trash2 size={iconSize.sm} aria-hidden="true" />Remove variable</Button>
               </div>
@@ -220,7 +204,6 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
   const finish = useTimeout()
   const addButton = useRef<HTMLButtonElement>(null)
   const importButton = useRef<HTMLButtonElement>(null)
-  const viewButtons = useRef<Array<HTMLButtonElement | null>>([])
   useEffect(() => { latest.current = rows })
 
   const say = (text: string) => setNote(text)
@@ -309,14 +292,24 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
     apply(rows.map((r) => (r.key === key ? { ...r, environments: r.environments.filter((e) => e !== b) } : r)).concat({ id: newId(), key, value: from.value, environments: [b], sensitive: from.sensitive, ...stamp }), [b], [key], `${key} copied from ${a} to ${b}`)
   }
   const counts = envNames.map((e) => rows.filter((r) => r.environments.includes(e)).length)
-  const viewKey = (e: KeyboardEvent, index: number) => {
-    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-    if (!step) return
-    e.preventDefault()
-    const next = (index + step + VIEWS.length) % VIEWS.length
-    setView(VIEWS[next].value)
-    viewButtons.current[next]?.focus()
-  }
+  const compareRows = compareKeys.filter((k) => k.toLowerCase().includes(needle)).map((k) => {
+    const va = find(k, a), vb = find(k, b)
+    const same = !!va && !!vb && va.value === vb.value
+    return { key: k, from: va ? fingerprint(va.value) : '', to: vb ? fingerprint(vb.value) : '', status: same ? 'Same' : va && vb ? 'Different' : va ? `Only in ${a}` : `Only in ${b}`, same, copy: !!va && !same }
+  })
+  /* The environment name sits beside each code only on phones, where the table folds and drops its column heads. */
+  const code = (env: EnvName) => (value: unknown) => <span className={s.mono}><span className={s.cellEnv}>{env}: </span>{value ? String(value) : <span className={s.hint}>Not set</span>}</span>
+  const compareColumns: DataColumn<(typeof compareRows)[number]>[] = [
+    { key: 'key', label: 'Key', render: (_, r) => <span className={s.mono}>{r.key}</span> },
+    { key: 'from', label: a, render: code(a) },
+    { key: 'to', label: b, render: code(b) },
+    { key: 'status', label: 'Status', render: (_, r) => (
+      <span className={s.compareStatus}>
+        <span className={s.status} data-same={r.same || undefined}>{r.status}</span>
+        {r.copy && <Button type="button" variant="ghost" size="xs" aria-label={`Copy to ${b}: ${r.key} from ${a}`} onClick={() => copyAcross(r.key)}>Copy to {b}</Button>}
+      </span>
+    ) },
+  ]
   const waiting = pending.length > 0
 
   return (
@@ -326,21 +319,21 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
           <h2 id={`${uid}-t`} className={s.title}>{title}</h2>
           <p className={s.sub}><code className={s.project}>{project}</code><span className={s.dot} aria-hidden="true" /><span>{keys} keys across {envNames.length} environments</span></p>
         </div>
-        <Button variant="primary" size="sm" ref={addButton} type="button" className={s.primary} aria-expanded={panel === 'add'} onClick={() => setPanel(panel === 'add' ? null : 'add')}><Plus size={iconSize.md} aria-hidden="true" />New key</Button>
+        <Button variant={panel || pending.length ? 'secondary' : 'primary'} size="sm" ref={addButton} type="button" className={s.primary} aria-expanded={panel === 'add'} onClick={() => setPanel(panel === 'add' ? null : 'add')}><Plus size={iconSize.md} aria-hidden="true" />New key</Button>
       </header>
 
+      <Tabs value={view} onValueChange={setView}>
       <div className={s.tabs}>
-        <div className={s.tabList} role="tablist" aria-label="View">
-          {VIEWS.map((o, i) => (
-            <button key={o.value} ref={(el) => { viewButtons.current[i] = el }} id={`${uid}-tab-${o.value}`} type="button" role="tab" aria-selected={view === o.value} aria-controls={`${uid}-panel`} tabIndex={view === o.value ? 0 : -1} className={s.tab} onClick={() => setView(o.value)} onKeyDown={(e) => viewKey(e, i)}>{o.label}</button>
-          ))}
+        <div className={s.tabList}>
+          <TabsList variant="line" aria-label="View">
+            {VIEWS.map((o) => <TabsTrigger key={o.value} value={o.value}>{o.label}</TabsTrigger>)}
+          </TabsList>
         </div>
         <span className={s.tabSpace} />
-        <label className={s.search}>
-          <Search size={iconSize.md} aria-hidden="true" />
-          <span className={s.srOnly}>Find a key</span>
-          <input className={s.searchInput} type="search" value={query} placeholder="Find a key" autoComplete="off" onChange={(e) => setQuery(e.target.value)} />
-        </label>
+        <InputGroup className={s.search}>
+          <InputGroupAddon><Search size={iconSize.md} aria-hidden="true" /></InputGroupAddon>
+          <InputGroupInput type="search" aria-label="Find a key" value={query} placeholder="Find a key" autoComplete="off" onChange={(e) => setQuery(e.target.value)} />
+        </InputGroup>
         <Button variant="secondary" size="sm" ref={importButton} type="button" className={s.outline} aria-expanded={panel === 'import'} onClick={() => setPanel(panel === 'import' ? null : 'import')}><Upload size={iconSize.md} aria-hidden="true" />Paste .env</Button>
       </div>
 
@@ -349,11 +342,9 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
           <motion.form key="add" className={s.panel} style={{ overflow: 'hidden' }} noValidate onSubmit={(e) => { e.preventDefault(); submitAdd() }} onKeyDown={(e) => { if (e.key === 'Escape') { setPanel(null); addButton.current?.focus() } }} {...(reduced ? fade : collapse)}>
             <div className={s.panelInner}>
               <h3 className={s.panelTitle}>New variable</h3>
-              <label className={s.field}><span className={s.fieldLabel}>Key</span><input className={`${s.input} ${s.mono}`} value={addKey} placeholder="PAGER_GATEWAY_KEY" autoComplete="off" spellCheck={false} aria-invalid={tried && !!keyError} aria-describedby={`${uid}-ke`} onChange={(e) => setAddKey(e.target.value)} /></label>
-              <p id={`${uid}-ke`} className={s.error}>{tried ? keyError : ''}</p>
-              <label className={s.field}><span className={s.fieldLabel}>Value</span><input className={`${s.input} ${s.mono}`} type={addSensitive ? 'password' : 'text'} value={addValue} autoComplete="off" aria-invalid={tried && !!valueError} aria-describedby={`${uid}-ve`} onChange={(e) => setAddValue(e.target.value)} /></label>
-              <p id={`${uid}-ve`} className={s.error}>{tried ? valueError : ''}</p>
-              <label className={s.check}><input type="checkbox" checked={addSensitive} onChange={(e) => setAddSensitive(e.target.checked)} />Secret, cannot be read back after saving</label>
+              <Input className={s.mono} label="Key" value={addKey} placeholder="PAGER_GATEWAY_KEY" autoComplete="off" spellCheck={false} error={(tried && keyError) || undefined} onChange={(e) => setAddKey(e.target.value)} />
+              <Input className={s.mono} label="Value" type={addSensitive ? 'password' : 'text'} value={addValue} autoComplete="off" error={(tried && valueError) || undefined} onChange={(e) => setAddValue(e.target.value)} />
+              <Checkbox label="Secret, cannot be read back after saving" checked={addSensitive} onCheckedChange={(v) => setAddSensitive(v === true)} />
               <div className={s.fieldLabel} id={`${uid}-ae`}>Applies to</div>
               <div role="group" aria-labelledby={`${uid}-ae`}><EnvScopes value={addEnvs} onToggle={(e) => setAddEnvs(addEnvs.includes(e) ? addEnvs.filter((x) => x !== e) : [...addEnvs, e])} label={(e) => `${e} for the new variable`} /></div>
               <p className={s.error} role={tried && envError ? 'alert' : undefined}>{tried || taken.length ? envError : ''}</p>
@@ -365,10 +356,10 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
           <motion.div key="import" className={s.panel} style={{ overflow: 'hidden' }} onKeyDown={(e) => { if (e.key === 'Escape') { setPanel(null); importButton.current?.focus() } }} {...(reduced ? fade : collapse)}>
             <div className={s.panelInner}>
               <h3 className={s.panelTitle}>Bring in a .env file</h3>
-              <label className={s.field}><span className={s.fieldLabel}>Paste KEY=value lines</span><textarea className={`${s.input} ${s.area} ${s.mono}`} value={paste} spellCheck={false} rows={6} onChange={(e) => setPaste(e.target.value)} /></label>
+              <Textarea className={s.mono} label="Paste KEY=value lines" value={paste} spellCheck={false} rows={6} onChange={(e) => setPaste(e.target.value)} />
               <div className={s.fieldLabel} id={`${uid}-ie`}>Add to</div>
               <div role="group" aria-labelledby={`${uid}-ie`}><EnvScopes value={importEnvs} onToggle={(e) => setImportEnvs(importEnvs.includes(e) ? importEnvs.filter((x) => x !== e) : [...importEnvs, e])} label={(e) => `${e} for imported variables`} /></div>
-              <label className={s.check}><input type="checkbox" checked={importSensitive} onChange={(e) => setImportSensitive(e.target.checked)} />Mark imported values as secret</label>
+              <Checkbox label="Mark imported values as secret" checked={importSensitive} onCheckedChange={(v) => setImportSensitive(v === true)} />
               <p className={s.summary} role="status">
                 <span className={s.good}>{parsed.ok.length} valid</span>
                 {overwrites > 0 && <span className={s.warn}>{overwrites} will overwrite</span>}
@@ -390,9 +381,7 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
         )}
       </AnimatePresence>
 
-      <AnimatePresence mode="wait" initial={false}>
-        {view === 'variables' ? (
-          <motion.div key="variables" id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-variables`} className={s.body} {...(reduced ? fade : enter)}>
+        <TabsContent value="variables" className={s.body}>
             <div role="table" aria-label="Settings by environment" className={s.table}>
               <div role="row" className={s.matrixHead}>
                 <span role="columnheader">Key</span>
@@ -407,9 +396,8 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
               </div>
             </div>
             {!visible.length && <p className={s.empty}>{query ? `No keys match "${query}".` : 'No variables yet. Add a key or paste a .env file.'}</p>}
-          </motion.div>
-        ) : (
-          <motion.div key="compare" id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-compare`} className={s.body} {...(reduced ? fade : enter)}>
+        </TabsContent>
+        <TabsContent value="compare" className={s.body}>
             <div className={s.compareBar}>
               <div className={s.selectField}><Select label="From" value={a} onValueChange={(next) => setA(next as EnvName)} options={envNames.map((e) => ({ value: e, label: e }))} /></div>
               <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label="Swap environments" onClick={() => { setA(b); setB(a) }}><ArrowLeftRight size={iconSize.md} aria-hidden="true" /></Button>
@@ -417,33 +405,12 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
             </div>
             <p className={s.hint}>A short code stands in for each value, so two codes match when the values match.</p>
             {a === b ? <p className={s.empty}>Pick two different environments to compare.</p> : (
-              <div className={s.compareScroll}>
-                <table className={s.compare}>
-                  <thead><tr><th scope="col">Key</th><th scope="col">{a}</th><th scope="col">{b}</th><th scope="col"><span className={s.srOnly}>Status</span></th></tr></thead>
-                  <tbody>
-                    {compareKeys.filter((k) => k.toLowerCase().includes(needle)).map((k) => {
-                      const va = find(k, a), vb = find(k, b)
-                      const same = va && vb && va.value === vb.value
-                      const status = same ? 'Same' : va && vb ? 'Different' : va ? `Only in ${a}` : `Only in ${b}`
-                      return (
-                        <tr key={k}>
-                          <th scope="row" className={s.mono}>{k}</th>
-                          <td className={s.mono}>{va ? fingerprint(va.value) : <span className={s.hint}>Not set</span>}</td>
-                          <td className={s.mono}>{vb ? fingerprint(vb.value) : <span className={s.hint}>Not set</span>}</td>
-                          <td className={s.compareStatus}>
-                            <span className={s.status} data-same={!!same || undefined}>{status}</span>
-                            {va && !same && <Button type="button" variant="ghost" size="xs" className={s.link} aria-label={`Copy to ${b}: ${k} from ${a}`} onClick={() => copyAcross(k)}>Copy to {b}</Button>}
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
+              <div className={s.compareTable}>
+                <SortableDataTable rows={compareRows} columns={compareColumns} rowKey="key" caption={`Values in ${a} and ${b}`} emptyMessage="No keys match." />
               </div>
             )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </TabsContent>
+      </Tabs>
 
       <footer className={s.deployBar}>
         <AnimatePresence initial={false} mode="wait">
@@ -452,7 +419,7 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
               <span className={s.bannerText}>
                 {deploy === 'done' ? <><Check size={iconSize.md} aria-hidden="true" />Redeployed {pending.join(' and ')}</> : deploy === 'error' ? <><TriangleAlert size={iconSize.md} aria-hidden="true" />Redeploy failed. Your changes are still waiting.</> : <><Rocket size={iconSize.md} aria-hidden="true" />Changes to {pending.join(' and ')} are not live yet.</>}
               </span>
-              {deploy !== 'done' && <Button type="button" variant="primary" size="sm" className={s.primary} disabled={deploy === 'pending'} onClick={redeploy}>{deploy === 'pending' ? 'Redeploying' : deploy === 'error' ? 'Try again' : 'Redeploy'}</Button>}
+              {deploy !== 'done' && <Button type="button" variant={panel ? 'secondary' : 'primary'} size="sm" className={s.primary} disabled={deploy === 'pending'} onClick={redeploy}>{deploy === 'pending' ? 'Redeploying' : deploy === 'error' ? 'Try again' : 'Redeploy'}</Button>}
             </motion.div>
           ) : (
             <motion.p key="idle" className={s.railEmpty} {...(reduced ? fade : enter)}>Nothing is waiting. Edited environments appear here until you redeploy.</motion.p>

@@ -57,15 +57,15 @@ import { FeatureLaunch } from './components/ui-system/blocks/ai/feature-launch'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `switch`.
+Built from: `button`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 

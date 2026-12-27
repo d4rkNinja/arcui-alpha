@@ -34,7 +34,7 @@
 .meter { width: var(--space-6); height: calc(var(--unit) * 0.75); background: color-mix(in oklab, var(--link-accent) 25%, transparent); overflow: hidden; }
 .meter span { display: block; height: 100%; background: var(--link-accent); }
 .desks { display: grid; min-width: 0; }
-.lane { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5); border-bottom: var(--border-width) solid var(--border); min-width: 0; transition: background var(--duration-standard) var(--ease-standard); }
+.lane { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border); min-width: 0; transition: background var(--duration-standard) var(--ease-standard); }
 .lane:last-child { border-bottom: 0; }
 .lane[data-target] { background: var(--accent-soft); }
 .switch { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--unit) * 0.75); background: var(--link-accent); transform: scaleY(0); transform-origin: top; opacity: 0; transition: transform var(--duration-considered) var(--ease-enter), opacity var(--duration-exit) var(--ease-standard); }

@@ -58,7 +58,7 @@
 .badgeDone { border-color: var(--success); background: var(--success); color: var(--surface); }
 .badgeFailed { border-color: var(--danger); background: var(--danger); color: var(--surface); }
 
-.details { display: flex; flex-direction: column; padding: 0 var(--space-4) var(--space-3) calc(var(--space-4) + var(--space-6) + var(--space-4)); }
+.details { display: flex; flex-direction: column; padding: 0 var(--space-4) var(--space-3) calc(var(--space-4) + var(--space-8) + var(--space-4)); }
 .details:empty { display: none; }
 .activity { display: flex; align-items: center; gap: var(--space-2); overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
 .activity > span { min-width: 0; overflow-wrap: anywhere; }
@@ -85,7 +85,7 @@
   .bar { flex-wrap: wrap; }
   .headActions { justify-content: flex-start; }
   .line { column-gap: var(--space-3); padding-inline: var(--space-3); }
-  .details { padding-inline-start: calc(var(--space-3) + var(--space-6) + var(--space-3)); }
+  .details { padding-inline-start: calc(var(--space-3) + var(--space-8) + var(--space-3)); }
   .rowRun::before { inset-inline-start: calc(var(--space-3) + var(--space-3)); }
 }
 

@@ -45,15 +45,15 @@ import { VotingBoard } from './components/ui-system/blocks/marketing/voting-boar
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `input`, `textarea`, `toggle-group`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent-subtle`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-12`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--space-12`, `--space-3`, `--space-4`.
 
 ## Motion
 
@@ -65,7 +65,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 
 ## Accessibility
 
-- Handles `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`, `Home`, `End`, `Escape`, `Enter`.
+- Handles `Escape`, `Enter`.
 - Announces results to screen readers.
 
 ## Responsive

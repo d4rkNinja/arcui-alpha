@@ -51,7 +51,7 @@ Used by: `marketing-site`, `offices-map`.
 
 ## Density
 
-Follows the density mode through `--space-10`, `--space-12`, `--space-16`, `--space-20`, `--space-24`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-7`, `--space-8`.
+Follows the density mode through `--space-10`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-7`, `--space-8`.
 
 ## Motion
 

@@ -32,16 +32,16 @@ import { TeamMembers } from './components/ui-system/blocks/team/team-members'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `input-group`, `select`.
 Used by: `saas-app`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-strong`, `--accent-subtle`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--success`, `--surface`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-10`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--space-3`, `--space-4`.
 
 ## Motion
 
@@ -53,7 +53,6 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 
 ## Accessibility
 
-- Built on Radix primitives for focus and keyboard behaviour.
 - Handles `Enter`, `Space`, `Escape`.
 - Announces results to screen readers.
 

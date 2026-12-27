@@ -42,7 +42,7 @@ Built from: `button`, `checkbox`, `input`, `password-field`.
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

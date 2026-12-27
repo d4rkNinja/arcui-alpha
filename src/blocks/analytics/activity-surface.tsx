@@ -213,6 +213,7 @@ export function ActivitySurface({ title = 'Shop rhythm by hour', subtitle = 'Nov
                 const good = up === m.goodWhenUp
                 return (
                   <li key={k} className={s.measure} data-on={on || undefined}>
+                    {/* reuse-ok: the whole measure row is one disclosure hit area. */}
                     <button type="button" className={s.measureHead} aria-pressed={on} aria-expanded={on} aria-controls={`${hintId}-${k}`} onClick={() => chooseMetric(k)}>
                       <span className={s.measureName}>{m.label}</span>
                       <span className={s.measureTotal}><InlineCounter value={m.total} /></span>
@@ -229,6 +230,7 @@ export function ActivitySurface({ title = 'Shop rhythm by hour', subtitle = 'Nov
                             const lead = readStats(grids[k]).peaks[0].value
                             return (
                               <li key={`${p.day}-${p.hour}`}>
+                                {/* reuse-ok: the whole ranked hour row with its bar is one hit area. */}
                                 <button type="button" className={s.peak} aria-pressed={sameCell(selected, p) && isolated === p.day} onClick={() => peakPress(p)}>
                                   <span className={s.rank} aria-hidden="true">{i + 1}</span>
                                   <span className={s.peakName}>{DAYS[p.day]} {hourLabel(p.hour)}</span>

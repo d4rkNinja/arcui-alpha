@@ -64,10 +64,11 @@ Used by: `marketing-site`.
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-10`, `--space-12`, `--space-16`, `--space-20`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--radius-control`, `--space-10`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 
+- A `GlideHighlight` follows the pointer and keyboard between rows.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

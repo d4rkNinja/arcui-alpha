@@ -2,10 +2,11 @@
 import { iconSize } from '../../design-system/tokens/tokens'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { AlertCircle, Check, FileText, Gauge, History, Layers, ListChecks, Loader2, Lock, MapPin, Quote, Ruler, Search, Sparkles, Tag } from 'lucide-react'
+import { AlertCircle, Check, FileText, Gauge, History, Layers, ListChecks, Lock, MapPin, Quote, Ruler, Search, Sparkles, Tag } from 'lucide-react'
 import { useInterval } from '../../hooks/use-timers'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { Switch } from '../../components/inputs/switch/switch'
+import { Button } from '../../components/actions/button/button'
 import { cx } from '../../utilities/cx'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cutSlice, streakMark, strewnField } from './feature-launch-art'
@@ -353,10 +354,9 @@ export function AiFeatureLaunch({
         <header className={styles.head}>
           <h3 className={styles.heading}>New in the register</h3>
           <span className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={() => void tryIt()} aria-busy={trying}>
-              {trying && <Loader2 size={iconSize.sm} className={styles.spin} aria-hidden="true" />}
+            <Button type="button" variant="primary" onClick={() => void tryIt()} loading={trying}>
               {tryLabel}
-            </button>
+            </Button>
           </span>
         </header>
 
@@ -364,6 +364,7 @@ export function AiFeatureLaunch({
           <div className={styles.side}>
           <div className={styles.index} role="group" aria-label="Tour" onKeyDown={indexKey}>
             {steps.map((s, i) => (
+              // reuse-ok: each tour step is a full-width row with its own autoplay progress rule, all one hit area
               <button key={s.id} type="button" className={styles.entry} data-on={i === at || undefined} aria-label={`${i + 1} ${s.title}, step ${i + 1} of ${steps.length}`} aria-current={i === at ? 'step' : undefined} tabIndex={i === at ? 0 : -1} onClick={() => go(i, true)}>
                 <span className={styles.rule} aria-hidden="true">
                   <span className={styles.ruleFill} style={{ transform: `scaleY(${i === at ? progress : 0})` }} />
@@ -414,7 +415,7 @@ export function AiFeatureLaunch({
             <span className={styles.creditMark}>{modelMark ?? <StreakMark />}</span>
             Read by {modelName}
           </span>
-          <button type="button" className={styles.linkBtn} onClick={learn}>{learnMoreLabel}</button>
+          <Button type="button" variant="ghost" size="sm" className={styles.learn} onClick={learn}>{learnMoreLabel}</Button>
           <p className={styles.status} role="status" aria-live="polite">{message}</p>
         </footer>
       </div>

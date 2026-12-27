@@ -6,6 +6,7 @@ import { transitions } from '../../design-system/motion/presets'
 import { iconSize, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
+import { Button } from '../../components/actions/button/button'
 import { InlineCounter } from '../../components/kit/kit'
 import { sampleBrands, shapePaths, type LogoFieldBrand } from './customer-logos-data'
 import s from './customer-logos.module.css'
@@ -183,9 +184,10 @@ export function CustomerLogos({ brands = sampleBrands, count = 24000, title = 'W
               onAnimationStart={() => storyHead.current?.focus({ preventScroll: true })}
             >
               <div className={s.storyHead}>
+                {/* reuse-ok: shared-element flight of the logo from its tile into the story, not a selection marker. */}
                 <motion.span className={s.bigMark} layoutId={reduced ? undefined : `logo-${current.id}`} transition={spring.smooth}><Mark brand={current} /></motion.span>
                 <h3 ref={storyHead} tabIndex={-1} className={s.storyTitle}>{current.name}</h3>
-                <button type="button" className={s.close} aria-label="Close story" onClick={close}><X size={iconSize.sm} aria-hidden="true" /></button>
+                <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Close story" onClick={close}><X size={iconSize.sm} aria-hidden="true" /></Button>
               </div>
               <p className={s.stat}><span>{current.caseStudy.stat}</span> {current.caseStudy.statLabel}</p>
               <blockquote className={s.quote}>{current.caseStudy.quote}</blockquote>
@@ -205,6 +207,7 @@ export function CustomerLogos({ brands = sampleBrands, count = 24000, title = 'W
             const body = (
               <span className={s.body} ref={(n) => { inner.current[i] = n }}>
                 <span className={s.mark}>
+                  {/* reuse-ok: shared-element flight of the logo from its tile into the story, not a selection marker. */}
                   {openId !== brand.id && <motion.span className={s.glyph} layoutId={reduced ? undefined : `logo-${brand.id}`} transition={spring.smooth}><Mark brand={brand} /></motion.span>}
                 </span>
                 <span className={s.names}>
@@ -217,6 +220,7 @@ export function CustomerLogos({ brands = sampleBrands, count = 24000, title = 'W
             return (
               <li key={brand.id} className={s.cell} data-open={openId === brand.id || undefined} ref={(n) => { cells.current[i] = n }}>
                 {brand.caseStudy ? (
+                  // reuse-ok: the whole logo tile is one hit area that opens its story.
                   <button type="button" className={s.hit} ref={(n) => { focusables.current[i] = n }} tabIndex={active === i ? 0 : -1} aria-expanded={openId === brand.id} aria-controls={openId === brand.id ? storyId : undefined} aria-label={`${brand.name}. ${brand.caseStudy.stat}. Read story`} onFocus={focusIn(i)} onBlur={leave} onClick={() => (openId === brand.id ? close() : open(brand))}>{body}</button>
                 ) : (
                   <div className={s.hit} data-static="">{body}</div>

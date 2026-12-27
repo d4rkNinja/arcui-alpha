@@ -43,15 +43,15 @@ import { McpServers } from './components/ui-system/blocks/developer/mcp-servers'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `agent-approvals`, `button`, `switch`.
+Built from: `agent-approvals`, `button`, `input`, `input-group`, `segmented-control`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--space-12`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-sm`, `--space-10`, `--space-3`, `--space-4`.
 
 ## Motion
 
@@ -63,7 +63,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 
 ## Accessibility
 
-- Handles `ArrowDown`, `ArrowUp`, `Home`, `End`, `Escape`, `ArrowRight`, `ArrowLeft`.
+- Handles `ArrowDown`, `ArrowUp`, `Home`, `End`, `Escape`.
 - Announces results to screen readers.
 
 ## Responsive

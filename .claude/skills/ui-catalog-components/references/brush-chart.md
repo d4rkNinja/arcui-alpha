@@ -58,7 +58,7 @@ A chart card: title, the headline number, the chart, then a legend people can to
 
 ## Density
 
-Follows the density mode through `--space-3`, `--space-3-5`, `--space-7`.
+Follows the density mode through `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

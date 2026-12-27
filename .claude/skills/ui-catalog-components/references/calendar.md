@@ -61,7 +61,7 @@ Used by: `date-picker`.
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--radius-control`, `--space-3`, `--space-3-5`.
+Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`.
 
 ## Motion
 

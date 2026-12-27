@@ -37,53 +37,13 @@
 /* Margin column with the vertical step index */
 .body { display: grid; grid-template-columns: calc(var(--space-16) * 3) minmax(0, 1fr); }
 .margin {
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-4) var(--space-4);
   border-right: var(--border-width) solid var(--border);
   display: grid;
   align-content: start;
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
 .compact { display: none; margin: 0; }
-.steps { list-style: none; margin: 0; padding: 0; }
-.stepItem {
-  display: grid;
-  grid-template-columns: var(--space-6) minmax(0, 1fr);
-  column-gap: var(--space-3);
-  min-height: var(--space-12);
-}
-.stepItem:last-child { min-height: 0; }
-.rail { display: flex; flex-direction: column; align-items: center; }
-.node {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--space-6);
-  height: var(--space-6);
-  border-radius: 50%;
-  border: var(--border-width) solid var(--border-strong);
-  color: var(--text-secondary);
-  background: var(--surface);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-  transition: background-color var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard), border-color var(--duration-standard) var(--ease-standard);
-}
-.nodeOn { background: var(--accent); border-color: var(--accent); color: var(--accent-foreground); }
-.line { position: relative; flex: 1; width: 1px; margin: var(--space-1) 0; background: var(--border-strong); overflow: hidden; }
-.lineFill { position: absolute; inset: 0; background: var(--accent); transform-origin: top center; }
-.stepText, .stepButton { padding-top: var(--space-1); color: var(--text-secondary); }
-.stepCurrent { color: var(--foreground); font-weight: var(--weight-medium); }
-.stepButton {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  align-self: start;
-  border-radius: var(--radius-control);
-  color: var(--accent-strong);
-}
-.stepButton:hover { text-decoration: underline; }
 
 .tally { margin: 0; border-top: var(--border-width) solid var(--border); }
 .tallyRow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: var(--border-width) solid var(--border-subtle); }
@@ -92,32 +52,13 @@
 .danger { color: var(--danger); }
 
 /* Main column */
-.main { min-width: 0; padding: 0 var(--space-5); }
+.main { min-width: 0; padding: 0 var(--space-4); }
 .height { overflow: clip; margin: 0 calc(var(--space-1) * -1); padding: 0 var(--space-1); }
-.step { padding: var(--space-5) 0; }
+.step { padding: var(--space-4) 0; }
 .sub { margin: 0 0 var(--space-4); color: var(--text-secondary); }
 .hint { margin: var(--space-3) 0 0; color: var(--text-secondary); min-height: var(--space-4); }
 .error { margin: var(--space-3) 0 0; color: var(--danger); }
 
-/* Drop zone: left aligned, one row */
-.drop {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-6) var(--space-5);
-  border: var(--border-width) dashed var(--border-strong);
-  border-radius: var(--frame-radius);
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
-}
-.drop:hover, .dropOver { background: var(--accent-subtle); border-color: var(--accent); }
-.drop:has(.input:focus-visible) { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(var(--unit) * 0.5); }
-.input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
-.dropIcon { color: var(--accent); flex: none; }
-.dropText { display: grid; gap: var(--space-1); }
-.dropTitle { font-weight: var(--weight-medium); }
-.choose { color: var(--foreground); border-bottom: var(--border-width) solid var(--border-strong); }
 .sampleRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
 
 /* Loaded sheet */
@@ -127,25 +68,12 @@
 .fileMeta { display: grid; flex: 1; min-width: 0; }
 .fileName { overflow-wrap: anywhere; font-weight: var(--weight-medium); }
 .fileMeta .muted { font-size: var(--text-xs); }
-.remove {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  width: var(--space-10);
-  height: var(--space-10);
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-.remove:hover { background: var(--surface-muted); color: var(--foreground); }
 .scroll { overflow: auto; max-height: calc(var(--space-16) * 4); }
 .file .scroll { border: 0; }
 .table { border-collapse: collapse; width: 100%; white-space: nowrap; }
 .table th { text-align: left; font-weight: var(--weight-regular); color: var(--text-secondary); padding: var(--space-3); position: sticky; top: 0; background: var(--surface); z-index: var(--z-raised); border-bottom: var(--border-width) solid var(--border); }
 .table td { padding: var(--space-2) var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); }
-.rowNo { color: var(--text-secondary); width: var(--space-10); font-variant-numeric: tabular-nums; }
+.table .rowNo { color: var(--text-secondary); width: var(--space-10); text-align: right; font-variant-numeric: tabular-nums; }
 .foot { margin: 0; padding: var(--space-3) var(--space-4); border-top: var(--border-width) solid var(--border); color: var(--text-secondary); font-size: var(--text-xs); }
 
 /* Column matching ledger */
@@ -198,7 +126,7 @@
   background: var(--surface);
   color: var(--foreground);
 }
-.clear { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-5) var(--space-4); color: var(--success); }
+.clear { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-4) var(--space-4); color: var(--success); }
 
 /* Import result ledger */
 .summary { margin: var(--space-4) 0 0; border-top: var(--border-width) solid var(--border-strong); }
@@ -223,11 +151,7 @@
   .compactTrack { height: calc(var(--unit) * 0.5); background: var(--border); overflow: hidden; }
   .compactFill { display: block; height: 100%; background: var(--accent); transform-origin: left center; }
   .main { padding: 0 var(--space-4); }
-  .drop { padding: var(--space-4); }
   .ledgerHead { display: none; }
   .mapRow { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-2); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .node, .drop { transition: none; }
-}

@@ -45,15 +45,15 @@ import { ComparisonTable } from './components/ui-system/blocks/marketing/compari
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `segmented-control`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-strong`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-strong`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-12`, `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-sm`, `--radius-panel`, `--space-10`, `--space-16`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

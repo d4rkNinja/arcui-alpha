@@ -242,6 +242,7 @@ export function HorizonOverview({
 
       <p id={hint} className={s.sr}>Use the left and right arrow keys to move the crosshair, Shift with an arrow to move a week, Escape to clear.</p>
       <div className={s.sr}>
+        {/* reuse-ok: screen-reader copy of the chart data, visually hidden with nothing to sort. */}
         <table>
           <caption>{days[at].long}, against the {baselineLabel}</caption>
           <thead><tr><th scope="col">Route</th><th scope="col">Value</th><th scope="col">Busiest</th><th scope="col">Quietest</th></tr></thead>

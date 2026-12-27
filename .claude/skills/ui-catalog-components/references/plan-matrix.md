@@ -71,7 +71,7 @@ A heading row with filters, then the table or list, then the selection bar. Numb
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-3-5`, `--space-4`, `--space-8`.
+Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

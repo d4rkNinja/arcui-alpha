@@ -21,14 +21,14 @@
 .trigger[data-state="open"] .icon i:last-child { rotate: 0deg; }
 @media (hover: hover) and (pointer: fine) { .trigger:hover .icon, .trigger:hover .lead { color: var(--foreground); } .trigger[data-state="open"]:hover .icon, .trigger[data-state="open"]:hover .lead { color: var(--link-accent); } }
 .panel { overflow: hidden; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
-.panelInner { max-width: 68ch; overflow-wrap: anywhere; padding: 0 var(--space-12) var(--space-4) var(--row-inset); }
+.panelInner { max-width: 68ch; overflow-wrap: anywhere; padding: 0 var(--space-10) var(--space-4) var(--row-inset); }
 /* Answers line up under the question, past its glyph. */
 .panelInner[data-inset] { padding-left: calc(var(--row-inset) + var(--icon-md) + var(--space-3)); }
 
 .lg { --row-inset: var(--space-5); border-radius: var(--radius-surface); }
 .lg .trigger { min-height: calc(var(--row-height) + var(--space-6)); gap: var(--space-4); font-size: var(--text-lg); letter-spacing: var(--tracking-snug); }
 .lg .panel { font-size: var(--text-base); line-height: var(--leading-relaxed); }
-.lg .panelInner { max-width: 62ch; padding-bottom: var(--space-6); }
+.lg .panelInner { max-width: 62ch; padding-bottom: var(--space-8); }
 @media (max-width: 520px) { .lg .trigger { font-size: var(--text-base); } .lg .panel { font-size: var(--text-sm); } .panelInner { padding-right: var(--row-inset); } }
 @media (pointer: coarse) { .trigger { min-height: var(--touch-target); } }
 @media (prefers-reduced-motion: reduce) { .item::after, .lead, .icon, .icon i { transition: none; } }

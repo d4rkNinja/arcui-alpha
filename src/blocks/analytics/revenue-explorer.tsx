@@ -304,6 +304,7 @@ export function RevenueExplorer() {
             <p className={s.toolsHead}>Shown in the chart, total for the range</p>
             <div className={s.legend} role="group" aria-label="Lines shown">
               {series.map((x) => (
+                // reuse-ok: full-width legend row with swatch and total, one hit area.
                 <button key={x.key} type="button" className={s.chip} aria-pressed={on[x.key]} style={{ '--swatch': x.swatch } as CSSProperties} onClick={() => setOn((cur) => ({ ...cur, [x.key]: !cur[x.key] }))}>
                   <span className={s.swatch} aria-hidden="true" /><span>{x.label}</span><span className={s.chipSum}>{k(total(lists[x.key], win))}</span>
                 </button>

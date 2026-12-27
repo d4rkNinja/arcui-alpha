@@ -41,7 +41,7 @@ import { OtpInput } from './components/ui-system/blocks/authentication/otp-input
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Used by: `login-centered`.
+Used by: `login-centered`, `two-factor-setup`.
 
 ## Tokens
 

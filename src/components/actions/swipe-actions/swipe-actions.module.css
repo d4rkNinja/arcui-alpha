@@ -45,7 +45,7 @@
 .menu[data-state="closed"] { animation: menu-out var(--duration-instant) var(--ease-standard) both; }
 .highlight { z-index: 0; border-radius: var(--menu-item-radius); background: var(--highlight); }
 .menu:has([data-tone="danger"][data-highlighted]) .highlight { background: color-mix(in oklab, var(--danger) var(--v2-tint), transparent); }
-.item { position: relative; z-index: var(--z-raised); display: flex; min-height: var(--menu-item-height); align-items: center; gap: var(--space-2-5); padding: 0 var(--menu-item-pad-x); border-radius: var(--menu-item-radius); color: var(--foreground); font-size: var(--text-sm); cursor: pointer; outline: none; }
+.item { position: relative; z-index: var(--z-raised); display: flex; min-height: var(--menu-item-height); align-items: center; gap: var(--space-3); padding: 0 var(--menu-item-pad-x); border-radius: var(--menu-item-radius); color: var(--foreground); font-size: var(--text-sm); cursor: pointer; outline: none; }
 .item[data-tone="danger"] { color: var(--danger); }
 .itemIcon { display: inline-flex; width: var(--icon-md); color: var(--text-muted); }
 .itemIcon svg { width: var(--icon-md); height: var(--icon-md); }

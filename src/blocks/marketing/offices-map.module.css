@@ -39,7 +39,7 @@
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); }
 
 /* Map */
-.mapWrap { padding: var(--space-5) var(--space-4); min-width: 0; }
+.mapWrap { padding: var(--space-4) var(--space-4); min-width: 0; }
 .map { position: relative; width: 100%; color: var(--text-muted); }
 .land { position: absolute; inset: 0; width: 100%; height: 100%; display: block; fill: currentColor; color: var(--text-muted); }
 .arcs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }

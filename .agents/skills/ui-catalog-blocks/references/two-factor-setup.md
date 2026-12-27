@@ -44,15 +44,15 @@ import { TwoFactorSetup } from './components/ui-system/blocks/authentication/two
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `checkbox`, `copy-button`.
+Built from: `button`, `checkbox`, `copy-button`, `otp-input`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 
@@ -63,7 +63,7 @@ Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `
 
 ## Accessibility
 
-- Handles `ArrowLeft`, `ArrowRight`, `Home`, `End`, `Enter`.
+- Handles `Home`, `End`, `Enter`.
 - Announces results to screen readers.
 
 ## Responsive

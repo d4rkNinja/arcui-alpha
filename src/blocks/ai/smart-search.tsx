@@ -7,6 +7,7 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
 import { emptyTray, readerMark } from './smart-search-art'
 import { Button } from '../../components/actions/button/button'
+import { Kbd } from '../../components/data-display/kbd/kbd'
 import styles from './smart-search.module.css'
 
 export interface AiSearchResult {
@@ -383,6 +384,7 @@ export function AiSearchBar({
           const n = Number(p.slice(1, -1))
           const r = index.find((x) => x.id === sources[n - 1]) ?? flat.find((x) => x.id === sources[n - 1])
           return (
+            // reuse-ok: inline superscript citation inside running text; Button heights would break the line
             <button key={k} type="button" className={styles.cite} aria-label={`Source ${n}${r ? `: ${r.title}` : ''}`} onClick={() => jump(n)} onMouseEnter={() => setLit(n)} onMouseLeave={() => setLit(null)} onFocus={() => setLit(n)} onBlur={() => setLit(null)}>
               {n}
             </button>
@@ -417,15 +419,16 @@ export function AiSearchBar({
             <span className={styles.opened} role="status">{opened}</span>
           ) : (
             <span className={styles.hints}>
-              <span className={styles.hint} data-hide="small"><span className={styles.keys}><kbd className={styles.kbd}>↑</kbd><kbd className={styles.kbd}>↓</kbd></span> Move</span>
-              <span className={styles.hint} data-hide="small"><kbd className={styles.kbd}>Return</kbd> Open</span>
-              <span className={styles.hint}><kbd className={styles.kbd}>Tab</kbd> Ask the reader</span>
+              <span className={styles.hint} data-hide="small"><Kbd size="sm" keys={['up', 'down']} /> Move</span>
+              <span className={styles.hint} data-hide="small"><Kbd size="sm" keys="enter" /> Open</span>
+              <span className={styles.hint}><Kbd size="sm" keys="tab" /> Ask the reader</span>
             </span>
           )}
         </header>
 
         <div className={styles.field}>
           {loading ? <Loader2 size={iconSize.lg} className={styles.spin} aria-hidden="true" /> : <Search size={iconSize.lg} className={styles.sIcon} aria-hidden="true" />}
+          {/* reuse-ok: chromeless full-width combobox bar; SearchField adds a visible label and a boxed field */}
           <input
             ref={input}
             className={styles.input}
@@ -504,7 +507,7 @@ export function AiSearchBar({
                 <>
                   {!asked && (
                     <div role="listbox" id={askId} aria-label="Ask the reader">
-                      {option(<><span className={styles.askIcon}>{model.mark ?? readerIcon}</span><span className={styles.plainTitle}>Ask the reader about “{query.trim()}”</span><kbd className={styles.kbd}>Tab</kbd></>)}
+                      {option(<><span className={styles.askIcon}>{model.mark ?? readerIcon}</span><span className={styles.plainTitle}>Ask the reader about “{query.trim()}”</span><Kbd size="sm" keys="tab" /></>)}
                     </div>
                   )}
                   <div role="listbox" id={listId} aria-label="Results">

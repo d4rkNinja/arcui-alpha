@@ -26,10 +26,10 @@
 .btn:focus-visible, .chapterBtn:focus-visible { outline: var(--focus-ring, var(--border-width-thick) solid var(--link-accent)); outline-offset: calc(-1 * calc(var(--unit) * 0.5)); }
 
 .screen { --lh: 1.75; --gutter: 4ch; position: relative; overflow: hidden; min-width: 0; height: calc(var(--rows) * var(--lh) * 1em); box-sizing: content-box; padding: 0; font: var(--weight-regular) var(--text-sm) / var(--lh) var(--font-mono); -webkit-mask-image: linear-gradient(to bottom, transparent, black 1.5em); mask-image: linear-gradient(to bottom, transparent, black 1.5em); }
-.content { padding-block: var(--space-5); will-change: transform; }
+.content { padding-block: var(--space-4); will-change: transform; }
 .line { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); animation: rise var(--duration-standard) var(--ease-enter) both; }
 .gutter { padding-inline-end: var(--space-3); border-inline-end: var(--border-width) solid var(--border-subtle); color: var(--text-muted); text-align: end; font-variant-numeric: tabular-nums; }
-.body { min-width: 0; padding-inline: var(--space-4) var(--space-5); overflow-wrap: anywhere; word-break: break-all; white-space: pre-wrap; }
+.body { min-width: 0; padding-inline: var(--space-4) var(--space-4); overflow-wrap: anywhere; word-break: break-all; white-space: pre-wrap; }
 .cwd, .symbol { color: var(--text-muted); }
 .prog { color: var(--foreground); }
 .arg { color: var(--foreground); }

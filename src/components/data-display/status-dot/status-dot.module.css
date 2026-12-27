@@ -1,7 +1,7 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* Every shape is the same box with different settings, so a status change is a morph rather than a swap. */
 .root { --sd-size: calc(var(--unit) * 2.5); --sd-stroke: calc(var(--unit) * 0.375); --sd-cutout: var(--status-dot-cutout, var(--surface)); display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); letter-spacing: var(--tracking-body); vertical-align: middle; white-space: nowrap; }
-.sm { --sd-size: calc(var(--unit) * 2); --sd-stroke: calc(var(--unit) * 0.313); gap: var(--space-1-5); font-size: var(--text-xs); }
+.sm { --sd-size: calc(var(--unit) * 2); --sd-stroke: calc(var(--unit) * 0.313); gap: var(--space-2); font-size: var(--text-xs); }
 .md { --sd-size: calc(var(--unit) * 2.5); }
 .lg { --sd-size: calc(var(--unit) * 3); --sd-stroke: calc(var(--unit) * 0.438); gap: var(--space-2); }
 

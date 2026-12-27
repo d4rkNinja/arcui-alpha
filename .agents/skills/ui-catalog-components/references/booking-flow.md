@@ -52,7 +52,7 @@ One signature piece per page, with a plain alternative path to the same result.
 
 ## Density
 
-Follows the density mode through `--space-10`, `--space-12`, `--space-20`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--space-10`, `--space-12`, `--space-20`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 

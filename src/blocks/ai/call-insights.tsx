@@ -403,6 +403,7 @@ export function CallInsights({
             </section>
 
             <section className={styles.talk} aria-label="Talk time">
+              {/* reuse-ok: a full width disclosure row, the whole row is one hit area */}
               <button type="button" className={styles.disc} aria-expanded={talkOpen} aria-controls={`${uid}-talk`} onClick={() => setTalkOpen((v) => !v)}>
                 <ChevronDown size={iconSize.sm} className={styles.chev} aria-hidden="true" />
                 <span className={styles.discTitle}>Talk time</span>
@@ -441,6 +442,7 @@ export function CallInsights({
                   const on = m.id === sel.id
                   const who = bySpeaker.get(m.speakerId)
                   return (
+                    // reuse-ok: each replay point is a whole ledger tile that acts as one radio; RadioCards cannot lay out this grid
                     <button key={m.id} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} data-glide-row="" className={styles.row} onClick={() => choose(i, false)}>
                       <span className={styles.rowTime}>{long(m.at)}</span>
                       <span className={styles.rowKind}><Icon size={iconSize.sm} aria-hidden="true" /> {kinds[m.type].label}</span>

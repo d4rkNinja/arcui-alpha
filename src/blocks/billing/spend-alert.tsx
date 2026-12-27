@@ -1,6 +1,6 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
-import { AnimatePresence, LayoutGroup, motion, useInView } from 'motion/react'
+import { AnimatePresence, motion, useInView } from 'motion/react'
 import { AlertTriangle, Check, ChevronDown, Mail } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../design-system/motion/presets'
@@ -9,6 +9,8 @@ import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import { Button } from '../../components/actions/button/button'
 import { Switch } from '../../components/inputs/switch/switch'
+import { Input } from '../../components/inputs/input/input'
+import { ElasticIndicator } from '../../design-system/motion/indicator'
 import { clerkMark, dutyPhoneMark, lampWarnMark, signalLampMark } from './spend-alert-art'
 import s from './spend-alert.module.css'
 
@@ -265,10 +267,10 @@ export function SpendAlert({
       <section className={s.lead} aria-labelledby={`${uid}-msg`}>
         <div className={s.leadHead}>
           <h4 className={s.sectionTitle} id={`${uid}-msg`}>What the line control will read</h4>
-          <button type="button" className={s.disclose} aria-expanded={previewOpen} aria-controls={`${uid}-preview`} onClick={() => setPreviewOpen((o) => !o)}>
-            <ChevronDown className={s.chevron} size={iconSize.md} aria-hidden="true" />
+          <Button variant="ghost" size="xs" aria-expanded={previewOpen} aria-controls={`${uid}-preview`} onClick={() => setPreviewOpen((o) => !o)}>
+            <ChevronDown className={s.chevron} data-closed={!previewOpen || undefined} size={iconSize.md} aria-hidden="true" />
             {previewOpen ? 'Hide the message' : 'Show the message'}
-          </button>
+          </Button>
         </div>
         <AnimatePresence initial={false}>
           {previewOpen && (
@@ -317,11 +319,12 @@ export function SpendAlert({
 
       <section className={s.block} aria-labelledby={`${uid}-alert`}>
         <h4 className={s.sectionTitle} id={`${uid}-alert`}>Raise the alert when spend reaches</h4>
-        <LayoutGroup id={`${uid}-steps`}>
           <div className={s.steps} role="radiogroup" aria-labelledby={`${uid}-alert`}>
+            <ElasticIndicator selector='[aria-checked="true"]' className={s.stepMark} />
             {steps.map((m, i) => {
               const on = m === threshold
               return (
+                // reuse-ok: two-line step tile in a joined strip; SegmentedControl labels are one line
                 <button
                   key={m}
                   ref={(n) => { stepRefs.current[i] = n }}
@@ -334,18 +337,17 @@ export function SpendAlert({
                   onClick={() => update({ threshold: m })}
                   onKeyDown={(e) => stepKey(e, i)}
                 >
-                  {on && <motion.span layoutId="step-mark" className={s.stepMark} transition={reduced ? transitions.instant : transitions.layout} />}
                   <span className={s.stepPct}>{m}%</span>
                   <span className={s.stepAmt}>{money((budget * m) / 100)}</span>
                 </button>
               )
             })}
           </div>
-        </LayoutGroup>
       </section>
 
       <section className={s.block} aria-labelledby={`${uid}-who`}>
         <h4 className={s.sectionTitle} id={`${uid}-who`}>Who is told</h4>
+        {/* reuse-ok: three fixed rows of semantic table with a switch in each; the library tables are for sorting and editing data */}
         <table className={s.table}>
           <thead>
             <tr><th scope="col">Channel</th><th scope="col" className={s.numCol}>Fires at</th><th scope="col" className={s.switchCol}><span className={s.srOnly}>Switch</span></th></tr>
@@ -369,17 +371,20 @@ export function SpendAlert({
 
       <section className={cx(s.block, s.limits)} aria-label="Limits">
         <div className={s.limit}>
-          <label className={s.sectionTitle} htmlFor={`${uid}-budget`}>Budget for the month</label>
-          <div className={s.budget} data-invalid={badBudget || undefined}>
-            <span aria-hidden="true">{symbol}</span>
-            <input id={`${uid}-budget`} className={s.budgetInput} inputMode="decimal" autoComplete="off" value={budgetText} aria-invalid={badBudget || undefined} aria-describedby={`${uid}-helper`} onChange={(e) => commitBudget(e.target.value)} onBlur={() => setBudgetText(validBudget ? budget.toLocaleString('en-US') : '')} onKeyDown={budgetKey} />
-            <span className={s.currency} aria-hidden="true">{currency}</span>
-          </div>
-          <div className={cx(s.hint, s.helper)} id={`${uid}-helper`}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={helper} className={cx(s.truncate, badBudget && s.invalid)} {...fade}>{helper}</motion.span>
-            </AnimatePresence>
-          </div>
+          <Input
+            label="Budget for the month"
+            className={s.budgetInput}
+            inputMode="decimal"
+            autoComplete="off"
+            leading={symbol}
+            trailing={currency}
+            value={budgetText}
+            description={badBudget ? undefined : helper}
+            error={badBudget ? helper : undefined}
+            onChange={(e) => commitBudget(e.target.value)}
+            onBlur={() => setBudgetText(validBudget ? budget.toLocaleString('en-US') : '')}
+            onKeyDown={budgetKey}
+          />
         </div>
         <div className={s.limit}>
           <div className={s.limitRow}>

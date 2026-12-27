@@ -4,7 +4,7 @@
 .md { --tg-h: var(--control-height-md); }
 .group[aria-disabled="true"] { opacity: var(--opacity-disabled); }
 
-.item { position: relative; display: inline-flex; min-width: var(--tg-h); height: var(--tg-h); flex: 0 0 auto; align-items: center; justify-content: center; border: 0; border-radius: var(--tg-radius); padding: 0 var(--space-2-5); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-none); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.item { position: relative; display: inline-flex; min-width: var(--tg-h); height: var(--tg-h); flex: 0 0 auto; align-items: center; justify-content: center; border: 0; border-radius: var(--tg-radius); padding: 0 var(--space-3); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-none); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .sm .item { padding: 0 var(--space-2); font-size: var(--text-xs); }
 .item:disabled { cursor: not-allowed; opacity: var(--opacity-disabled); }
 @media (hover: hover) and (pointer: fine) {
@@ -16,7 +16,7 @@
 .item[data-state="on"]:focus-visible { background: transparent; }
 
 /* Label and icon give a small press; the item box itself never scales, so neighbours stay put. */
-.content { position: relative; z-index: var(--z-raised); display: inline-flex; align-items: center; gap: var(--space-1-5); transition: transform var(--duration-spring) var(--ease-spring); }
+.content { position: relative; z-index: var(--z-raised); display: inline-flex; align-items: center; gap: var(--space-2); transition: transform var(--duration-spring) var(--ease-spring); }
 .content svg { flex: none; width: calc(var(--unit) * 4); height: calc(var(--unit) * 4); stroke-width: 1.6; }
 .sm .content svg { width: calc(var(--unit) * 3.5); height: calc(var(--unit) * 3.5); }
 .item:active:not(:disabled) .content { transform: scale(var(--press-scale, .96)); transition-duration: var(--duration-fast); transition-timing-function: var(--ease-standard); }

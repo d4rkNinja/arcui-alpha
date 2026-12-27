@@ -36,15 +36,15 @@ import { BudgetVariance } from './components/ui-system/blocks/billing/budget-var
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `text-morph`.
+Built from: `segmented-control`, `text-morph`.
 
 ## Tokens
 
-`--accent-soft`, `--border-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--border-strong`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 
@@ -52,10 +52,6 @@ Follows the density mode through `--control-height-sm`, `--radius-control`, `--s
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
-
-## Accessibility
-
-- Handles `ArrowDown`, `ArrowRight`, `ArrowUp`, `ArrowLeft`.
 
 ## Responsive
 

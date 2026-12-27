@@ -46,16 +46,16 @@ import { KnowledgeBase } from './components/ui-system/blocks/ai/knowledge-base'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `agent-approvals`, `button`, `select`, `switch`.
+Built from: `agent-approvals`, `button`, `search-field`, `select`, `slider`, `switch`.
 Used by: `ai-app`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--space-12`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--space-12`, `--space-3`, `--space-4`.
 
 ## Motion
 

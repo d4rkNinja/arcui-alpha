@@ -346,12 +346,13 @@ export function UsageBilling({
               {alerts.map((a) => (
                 <motion.li key={a.id} layout={!reduced ? 'position' : false} className={s.alert} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.layout}>
                   <label className={s.amount}><span className={s.srOnly}>Alert amount</span>{money.symbol}
+                    {/* reuse-ok: compact amount cell inside the alert row; Input and MoneyInput add a visible label that breaks the row */}
                     <input inputMode="numeric" value={drafts[a.id] ?? String(a.amount)} onChange={(e) => setDrafts((d) => ({ ...d, [a.id]: e.target.value.replace(/[^\d]/g, '') }))}
                       onBlur={() => commitAmount(a)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitAmount(a) } }} />
                   </label>
                   <Switch label="Email" checked={a.email} onCheckedChange={(v) => setAlertList(alerts.map((x) => (x.id === a.id ? { ...x, email: v } : x)))} />
                   <Switch label="Crew chat" checked={a.slack} onCheckedChange={(v) => setAlertList(alerts.map((x) => (x.id === a.id ? { ...x, slack: v } : x)))} />
-                  <button type="button" className={s.iconBtn} aria-label={`Remove alert at ${money.whole(a.amount)}`} onClick={() => setAlertList(alerts.filter((x) => x.id !== a.id))}><Trash2 size={iconSize.sm} aria-hidden="true" /></button>
+                  <Button iconOnly size="sm" variant="ghost" className={s.iconBtn} aria-label={`Remove alert at ${money.whole(a.amount)}`} onClick={() => setAlertList(alerts.filter((x) => x.id !== a.id))}><Trash2 size={iconSize.sm} aria-hidden="true" /></Button>
                 </motion.li>
               ))}
             </AnimatePresence>
@@ -360,6 +361,7 @@ export function UsageBilling({
         </Section>
 
         <Section id={`${uid}-inv`} title="Invoices" aside={<span className={s.sub}>{payment.brand} ending {payment.last4}</span>}>
+          {/* reuse-ok: static invoice list with row headers, a column hidden on narrow screens and a per-row download; SortableDataTable has no per-column hiding */}
           <table className={s.table}>
             <thead><tr><th scope="col">Invoice</th><th scope="col" className={s.hideNarrow}>Issued</th><th scope="col" className={s.right}>Amount</th><th scope="col">Status</th><th scope="col"><span className={s.srOnly}>Download</span></th></tr></thead>
             <tbody>{invoiceList.map((inv) => <InvoiceRow key={inv.id} inv={inv} money={money.full} onDownload={onDownloadInvoice} />)}</tbody>
@@ -400,9 +402,7 @@ function InvoiceRow({ inv, money, onDownload }: { inv: BillingInvoice; money: (n
       <td className={s.right}>{money(inv.amount)}</td>
       <td><span className={s.status} data-s={inv.status}><span className={s.dot} aria-hidden="true" />{inv.status === 'paid' ? 'Paid' : inv.status === 'open' ? 'Open' : 'Failed'}</span></td>
       <td className={s.right}>
-        <button type="button" className={s.iconBtn} aria-label={`Download ${inv.number}`} aria-busy={st === 'busy'} onClick={() => void go()}>
-          <AnimatePresence mode="popLayout" initial={false}><motion.span key={st} className={s.iconSwap} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={transitions.press}>{icon}</motion.span></AnimatePresence>
-        </button>
+        <Button iconOnly size="sm" variant="ghost" aria-label={`Download ${inv.number}`} aria-busy={st === 'busy'} onClick={() => void go()}>{icon}</Button>
         <span className={s.srOnly} role="status">{st === 'done' ? `${inv.number} downloaded` : ''}</span>
       </td>
     </tr>

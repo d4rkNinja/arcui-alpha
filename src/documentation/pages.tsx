@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Search as SearchIcon } from 'lucide-react'
 import { ElasticIndicator, GlideHighlight } from '../design-system/motion/indicator'
 import { enter, item as rise, list, press, lift, pop, collapse, shake, success, draw, staggered, transitions } from '../design-system/motion/presets'
 import * as tokens from '../design-system/tokens/tokens'
-import { iconSize } from '../design-system/tokens/tokens'
 import { useTheme } from '../design-system/themes/theme-provider'
 import { Button } from '../components/actions/button/button'
-import { CopyButton } from '../components/actions/copy-button/copy-button'
 import { Switch } from '../components/inputs/switch/switch'
 import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
 import { Input } from '../components/inputs/input/input'
+import { SearchField } from '../components/inputs/search-field/search-field'
+import { ChipGroup } from '../components/inputs/chip-group/chip-group'
+import { CodeBlock } from '../components/data-display/code-block/code-block'
 import { items, type Item, type Kind } from '../examples/catalog'
 import changelog from '../../CHANGELOG.md?raw'
 import { installCommand, REGISTRY_URL } from './item-page'
@@ -18,13 +18,11 @@ import s from './docs.module.css'
 
 const Page = ({ title, lead, children }: { title: string; lead: string; children?: React.ReactNode }) => (
   <motion.div className={s.page} {...enter}>
-    <header><h1 className={s.h1}>{title}</h1><p className={s.lead}>{lead}</p></header>
+    <header className={s.pageHead}><h1 className={s.h1}>{title}</h1><p className={s.lead}>{lead}</p></header>
     {children}
   </motion.div>
 )
-const Code = ({ children }: { children: string }) => (
-  <div className={s.toolbar} style={{ alignItems: 'flex-start' }}><pre className={s.code} tabIndex={0} style={{ flex: '1 1 16rem', minWidth: 0 }}>{children}</pre><CopyButton value={children} /></div>
-)
+const Code = ({ children, language = 'bash' }: { children: string; language?: string }) => <CodeBlock code={children} language={language} />
 const count = (kind: Kind) => items.filter((i) => i.kind === kind).length
 
 export function Overview() {
@@ -68,6 +66,7 @@ export function DesignSystem() {
       <div className={s.ramp} role="img" aria-label={`Neutral ramp of ${Object.keys(tokens.neutral).length} steps`}>{Object.entries(tokens.neutral).map(([k, v]) => <span key={k} style={{ background: v }} title={`neutral-${k}`} />)}</div>
       <h2 className={s.h2}>2. Semantic colour</h2>
       <div className={s.tableWrap} tabIndex={0} role="region" aria-label="Colour tokens">
+        {/* reuse-ok: a static token reference table with no sorting or selection */}
         <table className={s.table}><thead><tr><th>Token</th><th>Current</th><th>Light</th><th>Dark</th></tr></thead>
           <tbody>{semantic.map((k) => <tr key={k}><td><code>--{k}</code></td><td><span className={s.swatch} style={{ background: `var(--${k})` }} /></td><td><code>{tokens.color.light[k]}</code></td><td><code>{tokens.color.dark[k]}</code></td></tr>)}</tbody>
         </table>
@@ -76,6 +75,7 @@ export function DesignSystem() {
       <div className={s.levels}>{shadows.map((k) => <div key={k} className={s.level} style={{ boxShadow: `var(--${k})` }}><code>--{k}</code></div>)}</div>
       <h2 className={s.h2}>3. Component tokens and density</h2>
       <div className={s.tableWrap} tabIndex={0} role="region" aria-label="Density tokens">
+        {/* reuse-ok: a static token reference table with no sorting or selection */}
         <table className={s.table}><thead><tr><th>Token</th>{densities.map((d) => <th key={d}>{d}</th>)}</tr></thead>
           <tbody>{densityKeys.map((k) => <tr key={k}><td><code>--{k}</code></td>{densities.map((d) => <td key={d}><code>{tokens.density[d][k] ?? base[k]}</code></td>)}</tr>)}</tbody>
         </table>
@@ -83,6 +83,7 @@ export function DesignSystem() {
       <h2 className={s.h2}>Scales</h2>
       <div className={s.cols}>
         {scales.map(([title, values]) => (
+          // reuse-ok: a static token reference table with no sorting or selection
           <section key={title}><h3>{title}</h3><div className={s.tableWrap}><table className={s.table}><tbody>{Object.entries(values).map(([k, v]) => <tr key={k}><td><code>{k}</code></td><td><code>{v}</code></td></tr>)}</tbody></table></div></section>
         ))}
       </div>
@@ -105,14 +106,14 @@ export function Themes() {
         <SegmentedControl label="Density" value={theme.density} onValueChange={(v) => theme.set({ density: v as typeof theme.density })} options={Object.keys(tokens.density).map((v) => ({ value: v, label: v }))} />
         <SegmentedControl label="Brand shape" value={theme.brand} onValueChange={(v) => theme.set({ brand: v })} options={Object.keys(tokens.brands).map((v) => ({ value: v, label: v }))} />
       </div>
-      <div className={s.chips} role="group" aria-label="Accent">{Object.keys(tokens.accent).map((a) => <button key={a} type="button" className={s.chip} aria-pressed={theme.accent === a} onClick={() => theme.set({ accent: a as typeof theme.accent })}>{a}</button>)}</div>
+      <ChipGroup label="Accent" multiple={false} value={[theme.accent]} onValueChange={(v) => v[0] && theme.set({ accent: v[0] as typeof theme.accent })} options={Object.keys(tokens.accent).map((a) => ({ value: a, label: a }))} />
       <Switch label="Reduced motion" checked={theme.reducedMotion} onCheckedChange={(v) => theme.set({ reducedMotion: v })} />
       <h2 className={s.h2}>Edit tokens live</h2>
       <div className={s.cols}>
-        {['radius-control', 'radius-panel', 'space-4', 'text-sm', 'duration-standard', 'link-accent'].map((t) => <label key={t}><code>--{t}</code><input className={s.input} placeholder="CSS value" value={custom[t] ?? ''} onChange={(e) => set(t, e.target.value)} /></label>)}
+        {['radius-control', 'radius-panel', 'space-4', 'text-sm', 'duration-standard', 'link-accent'].map((t) => <Input key={t} label={`--${t}`} placeholder="CSS value" value={custom[t] ?? ''} onChange={(e) => set(t, e.target.value)} />)}
       </div>
-      <Code>{css}</Code>
-      <Button variant="secondary" onClick={() => Object.keys(custom).forEach((k) => set(k, ''))}>Reset tokens</Button>
+      <Code language="css">{css}</Code>
+      <div><Button variant="secondary" onClick={() => Object.keys(custom).forEach((k) => set(k, ''))}>Reset tokens</Button></div>
     </Page>
   )
 }
@@ -127,11 +128,12 @@ export function Animation() {
     ['enter', 'Smooth entrance and exit', <motion.div key="e" className={s.card} {...enter}>Entrance</motion.div>],
     ['pop', 'Overlay and menu pop', <motion.div key="o" className={s.card} {...pop}>Pop</motion.div>],
     ['staggered', 'Staggered entrance', <motion.ul key="s" className={s.chips} {...staggered} style={{ padding: 0, listStyle: 'none' }}>{['One', 'Two', 'Three'].map((x) => <motion.li key={x} variants={rise} className={s.chip}>{x}</motion.li>)}</motion.ul>],
-    ['collapse', 'Expand and collapse', <div key="c"><button type="button" className={s.chip} aria-expanded={open} onClick={() => setOpen(!open)}>Toggle</button>{open && <motion.div {...collapse} style={{ overflow: 'hidden' }}><p>Revealed content.</p></motion.div>}</div>],
+    ['collapse', 'Expand and collapse', <div key="c"><Button type="button" variant="secondary" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>Toggle</Button>{open && <motion.div {...collapse} style={{ overflow: 'hidden' }}><p>Revealed content.</p></motion.div>}</div>],
     ['success', 'Success feedback', <motion.div key="ok" className={s.card} {...success}>Saved</motion.div>],
     ['shake', 'Error feedback', <motion.div key="no" className={s.card} {...shake}>Check this field</motion.div>],
     ['draw', 'Drawn confirmation and chart lines', <svg key="d" viewBox="0 0 24 24" width="48" aria-hidden="true"><motion.path d="M5 13l4 4L19 7" fill="none" stroke="var(--success)" strokeWidth="2" {...draw} /></svg>],
     ['layout', 'Shared layout and morphing', <motion.div key="m" layout transition={transitions.layout} className={s.card} style={{ width: run % 2 ? '100%' : '50%' }}>Morph</motion.div>],
+    // reuse-ok: these demos show the motion primitives on plain elements
     ['elastic indicator', 'The selected item: the leading edge arrives first', <div key="ei" className={s.tabsDemo}><ElasticIndicator selector='[aria-pressed="true"]' className={s.tabsPill} />{['Day', 'Week', 'Quarter'].map((x) => <button key={x} type="button" aria-pressed={tab === x} onClick={() => setTab(x)}>{x}</button>)}</div>],
     ['glide highlight', 'The row under the pointer or keyboard', <ul key="gh" className={s.rows}><GlideHighlight hover="li" className={s.navHighlight} />{['Overview', 'Invoices', 'Settings'].map((x) => <li key={x}>{x}</li>)}</ul>],
   ]
@@ -140,8 +142,10 @@ export function Animation() {
       <div><Button onClick={() => setRun(run + 1)}>Replay all</Button></div>
       <div className={s.cols}>{demos.map(([name, label, demo]) => <section key={name}><h2 className={s.h2}>{name}</h2><p className={s.muted}>{label}</p><div key={run}>{demo}</div></section>)}</div>
       <h2 className={s.h2}>Durations, delays, distances and scales</h2>
+      {/* reuse-ok: a static token reference table with no sorting or selection */}
       <div className={s.cols}>{([['Duration (s)', tokens.duration], ['Delay (s)', tokens.delay], ['Distance (px)', tokens.distance], ['Scale', tokens.scale]] as const).map(([title, values]) => <div key={title} className={s.tableWrap}><table className={s.table}><thead><tr><th>{title}</th><th>Value</th></tr></thead><tbody>{Object.entries(values).map(([k, v]) => <tr key={k}><td><code>{k}</code></td><td><code>{v}</code></td></tr>)}</tbody></table></div>)}</div>
       <h2 className={s.h2}>Springs</h2>
+      {/* reuse-ok: a static token reference table with no sorting or selection */}
       <div className={s.tableWrap} tabIndex={0} role="region" aria-label="Spring presets"><table className={s.table}><tbody>{Object.entries(tokens.spring).map(([k, v]) => <tr key={k}><td><code>{k}</code></td><td><code>{JSON.stringify(v)}</code></td></tr>)}</tbody></table></div>
     </Page>
   )
@@ -156,8 +160,8 @@ export function Listing({ title, lead, kinds, animated }: { title: string; lead:
   const shown = pool.filter((i: Item) => (category === 'all' || i.category === category) && (origin === 'all' || i.origin === origin) && `${i.title} ${i.name}`.toLowerCase().includes(query.toLowerCase()))
   return (
     <Page title={title} lead={lead}>
-      <Input label={`Filter ${title.toLowerCase()}`} type="search" leading={<SearchIcon size={iconSize.sm} aria-hidden="true" />} clearable placeholder={`Filter ${pool.length} items`} value={query} onChange={(e) => setQuery(e.target.value)} />
-      <div className={s.chips} role="group" aria-label="Category">{categories.map((c) => <button key={c} type="button" className={s.chip} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>)}</div>
+      <SearchField label={`Filter ${title.toLowerCase()}`} placeholder={`Filter ${pool.length} items`} value={query} onValueChange={setQuery} resultCount={shown.length} />
+      <ChipGroup label="Category" multiple={false} value={[category]} onValueChange={(v) => setCategory(v[0] ?? 'all')} options={categories.map((c) => ({ value: c, label: c }))} />
       <div><SegmentedControl label="Origin" value={origin} onValueChange={setOrigin} options={[{ value: 'all', label: 'All sources' }, { value: 'arc', label: 'Arc (MIT)' }, { value: 'original', label: 'Original' }]} /></div>
       <p className={s.muted} role="status">{shown.length} shown</p>
       <ul className={s.cards}>

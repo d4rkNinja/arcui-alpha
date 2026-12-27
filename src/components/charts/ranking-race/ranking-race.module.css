@@ -17,7 +17,7 @@
 .fill { position: absolute; inset-block: 0; inset-inline-start: 0; width: 100%; transform-origin: left center; background: var(--link-accent); }
 .dot { position: absolute; top: 50%; width: calc(var(--space-1) / 2); height: calc(var(--space-1) / 2); translate: -50% -50%; border-radius: 50%; background: var(--border-strong); }
 .dotOn { background: var(--surface); }
-.thumb { position: absolute; top: 50%; width: var(--space-5); height: var(--space-5); margin: calc(var(--space-5) / -2) 0 0 calc(var(--space-5) / -2); border: var(--border-width) solid var(--border-strong); border-radius: 50%; background: var(--control-thumb); box-shadow: var(--control-thumb-shadow); }
+.thumb { position: absolute; top: 50%; width: var(--space-5); height: var(--space-5); margin: calc(var(--space-4) / -2) 0 0 calc(var(--space-4) / -2); border: var(--border-width) solid var(--border-strong); border-radius: 50%; background: var(--control-thumb); box-shadow: var(--control-thumb-shadow); }
 .ends { display: flex; justify-content: space-between; color: var(--text-muted); font-size: var(--text-xs); }
 
 .plot { position: relative; display: block; min-width: 0; padding: var(--space-3) var(--space-4); outline-offset: calc(var(--space-1) * -1); }

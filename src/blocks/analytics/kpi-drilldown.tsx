@@ -302,12 +302,14 @@ function Detail({
           {dimensions.map((x) => {
             const on = x.value === dim
             return (
+              // reuse-ok: vertical split-by rows with a travelling bar; SegmentedControl is a horizontal track.
               <button key={x.value} type="button" className={cx(s.dim, on && s.dimOn)} aria-pressed={on} onClick={() => setDim(x.value)}>
                 {x.label}
               </button>
             )
           })}
         </div>
+        {/* reuse-ok: compact breakdown inside an open row: drops the share column when narrow and crossfades on split change; SortableDataTable draws its own card and cannot hide columns. */}
         <table className={s.table}>
           <thead>
             <tr>
@@ -409,6 +411,7 @@ export function KpiDrilldown({
           const text = show(v.value, v.kpi.format)
           return (
             <li key={id} className={cx(s.row, isOpen && s.rowOpen)}>
+              {/* reuse-ok: the whole KPI row is one disclosure hit area. */}
               <button
                 ref={(node) => {
                   if (node) heads.current.set(id, node)

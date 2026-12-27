@@ -43,24 +43,26 @@ import { NotificationPreferences } from './components/ui-system/blocks/settings/
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
+Built from: `button`, `checkbox`, `radio-cards`, `switch`.
+
 ## Tokens
 
-`--accent-soft`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent-soft`, `--control-height-md`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-10`, `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--control-height-xs`, `--radius-control`, `--space-12`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 
-- Presets: `collapse`, `draw`, `enter`, `fade`, `pop`, `transitions`.
+- Presets: `collapse`, `enter`, `fade`, `pop`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
 ## Accessibility
 
-- Handles `ArrowDown`, `ArrowUp`, `Home`, `End`, `Space`, `Enter`, `Escape`.
+- Handles `ArrowDown`, `ArrowUp`, `Home`, `End`, `Escape`.
 - Announces results to screen readers.
 
 ## Responsive

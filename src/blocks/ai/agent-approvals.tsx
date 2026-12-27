@@ -9,7 +9,9 @@ import { Roll, Shimmer, type Brand, type Provider } from './agent-approvals-mark
 import { actionGlyph, emptyTray, pieceFor } from './agent-approvals-art'
 
 import { Button } from '../../components/actions/button/button'
-import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
+import { Kbd } from '../../components/data-display/kbd/kbd'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/disclosure/tabs/tabs'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './agent-approvals.module.css'
 
 export type Risk = 'low' | 'medium' | 'high'
@@ -215,11 +217,14 @@ function ArgRow({ arg, value, edited, onChange, onRestore }: { arg: ApprovalArgu
       <dd className={s.argValue}>
         {editing ? (
           arg.multiline ? (
+            // reuse-ok: in-place editor beside its dt label; Textarea always draws a second label of its own
             <textarea className={s.field} aria-label={arg.label} rows={3} value={draft} autoFocus onChange={(e) => setDraft(e.target.value)} onKeyDown={key} onBlur={() => finish(true)} />
           ) : (
+            // reuse-ok: in-place editor beside its dt label; Input always draws a second label of its own
             <input className={cx(s.field, arg.mono && s.mono)} aria-label={arg.label} value={draft} autoFocus onChange={(e) => setDraft(e.target.value)} onKeyDown={key} onBlur={() => finish(true)} />
           )
         ) : editable ? (
+          // reuse-ok: the value text is the edit trigger and must wrap; Button is single line and centred
           <button ref={button} type="button" className={cx(s.valueButton, arg.mono && s.mono)} aria-label={`${arg.label}: ${value}${edited ? ' (edited)' : ''}. Edit`} onClick={() => { setDraft(value); setEditing(true) }}>{value}</button>
         ) : (
           <span className={cx(s.valueStatic, arg.mono && s.mono)}>{value}</span>
@@ -357,6 +362,7 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement
     if (!e.currentTarget.contains(target) || e.metaKey || e.ctrlKey || e.altKey) return
+    // reuse-ok: a selector that skips shortcuts inside dialogs, not a dialog
     if (target.closest('input, textarea, select, [role="dialog"]')) return
     const key = e.key.toLowerCase()
     if (key === 'escape' && allowFor) { e.preventDefault(); setAllowFor(null) }
@@ -367,33 +373,25 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
     else if (current && key === 'enter' && target === e.currentTarget) { e.preventDefault(); void decide(current, 'approved') }
   }
 
-  const moveTab = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const at = railTabs.findIndex((t) => t.id === tab)
-    const to = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (at + 1) % railTabs.length : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (at + railTabs.length - 1) % railTabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? railTabs.length - 1 : -1
-    if (to < 0) return
-    e.preventDefault()
-    setTab(railTabs[to].id)
-    e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[to]?.focus()
-  }
-
   const busy = Boolean(sending)
   const allowId = `${uid}-allow`
   const tabCount: Record<RailTab, number> = { waiting: pending.length, permits: rules.length, trail: log.length }
 
   const rail = (
     <aside className={s.rail} aria-label="Queue and records">
-      <div className={s.tabs} role="tablist" aria-label="Records">
-        <ElasticIndicator selector='[aria-selected="true"]' className={s.tabMark} />
-        {railTabs.map((t) => (
-          <button key={t.id} type="button" role="tab" id={`${uid}-tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`${uid}-panel`} tabIndex={tab === t.id ? 0 : -1} className={s.tab} onClick={() => setTab(t.id)} onKeyDown={moveTab}>
-            <span className={s.tabText}>{t.label} <span className={s.tabCount}><Roll value={tabCount[t.id]} /></span></span>
-            {t.id === 'permits' && <span className={s.wash} key={wash} data-wash={wash > 0} />}
-          </button>
-        ))}
-      </div>
-      <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${tab}`} className={s.railBody}>
-        {tab === 'waiting' && (
-          pending.length ? (
+      <Tabs className={s.records} value={tab} onValueChange={(value) => setTab(value as RailTab)}>
+        <div className={s.tabBar}>
+          <TabsList variant="line" aria-label="Records">
+            {railTabs.map((t) => (
+              <TabsTrigger key={t.id} value={t.id}>
+                {t.label} <span className={s.tabCount}><Roll value={tabCount[t.id]} /></span>
+                {t.id === 'permits' && <span className={s.wash} key={wash} data-wash={wash > 0} />}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+        <TabsContent value="waiting" className={s.railBody}>
+          {pending.length ? (
             <div className={s.ranks}>
               {riskOrder.map((risk) => {
                 const group = ordered.filter((r) => r.risk === risk)
@@ -406,6 +404,7 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
                       <AnimatePresence initial={false}>
                         {group.map((r) => (
                           <motion.li key={r.id} className={s.rowItem} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
+                            {/* reuse-ok: the whole queue row is one hit area with a two line summary */}
                             <button type="button" data-glide-row="" className={s.rowButton} aria-current={r === current ? 'true' : undefined} data-current={r === current} onClick={() => { setSlide(3); setAllowFor(null); setFocusId(r.id) }}>
                               <Art svg={actionGlyph(r.tool.id)} className={s.glyph} />
                               <span className={s.rowText}>
@@ -421,22 +420,22 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
                 )
               })}
             </div>
-          ) : <p className={s.muted}>Nothing is waiting.</p>
-        )}
-        {tab === 'permits' && (
-          rules.length ? (
+          ) : <p className={s.muted}>Nothing is waiting.</p>}
+        </TabsContent>
+        <TabsContent value="permits" className={s.railBody}>
+          {rules.length ? (
             <ul className={s.ruleList}>
               {rules.map((rule) => (
                 <li key={rule.id} className={s.ruleRow}>
                   <span className={s.ruleName}>{rule.label}</span>
                   <span className={s.muted}>{rule.scope === 'workspace' ? `Any assistant at ${workspace}` : rule.agent?.name}</span>
-                  <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconButton} aria-label={`Remove permit: ${rule.label}`} onClick={() => removeRule(rule)}><X aria-hidden="true" /></Button>
+                  <Button type="button" variant="ghost" size="xs" iconOnly className={s.iconButton} aria-label={`Remove permit: ${rule.label}`} onClick={() => removeRule(rule)}><X aria-hidden="true" /></Button>
                 </li>
               ))}
             </ul>
-          ) : <p className={s.muted}>No permits yet. Choose Standing permit on a request to add one.</p>
-        )}
-        {tab === 'trail' && (
+          ) : <p className={s.muted}>No permits yet. Choose Standing permit on a request to add one.</p>}
+        </TabsContent>
+        <TabsContent value="trail" className={s.railBody}>
           <ul className={s.log} aria-label="Decision trail">
             {log.map((l) => (
               <li key={l.id} className={s.logRow}>
@@ -446,12 +445,12 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
               </li>
             ))}
           </ul>
-        )}
-      </div>
+        </TabsContent>
+      </Tabs>
       <p className={s.keys} aria-hidden="true">
-        <span><kbd>S</kbd> Sign off</span>
-        <span><kbd>R</kbd> Send back</span>
-        <span><kbd>,</kbd><kbd>.</kbd> Move</span>
+        <span><Kbd size="sm">S</Kbd> Sign off</span>
+        <span><Kbd size="sm">R</Kbd> Send back</span>
+        <span><Kbd size="sm">,</Kbd><Kbd size="sm">.</Kbd> Move</span>
       </p>
     </aside>
   )
@@ -480,10 +479,10 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
                     <RiskPill risk={current.risk} long />
                   </div>
                   <div className={s.decide}>
-                    <Button type="button" variant="danger" size="sm" className={s.block} disabled={busy} onClick={() => void decide(current, 'denied')}>Send back</Button>
-                    <Button type="button" variant="secondary" size="sm" className={s.outline} disabled={busy} aria-expanded={allowFor === current.id} aria-controls={allowId} onClick={() => setAllowFor(allowFor === current.id ? null : current.id)}>Standing permit <ChevronRight className={s.allowChev} data-open={allowFor === current.id} aria-hidden="true" /></Button>
-                    <Button type="button" variant="primary" size="sm" className={s.primary} disabled={busy} onClick={() => void decide(current, 'approved')}>
-                      {sending === current.id ? <Shimmer>Sending</Shimmer> : failure?.id === current.id ? 'Retry' : <>Sign off <kbd className={s.kbd}>Return</kbd></>}
+                    <Button type="button" variant="danger" size="sm" disabled={busy} onClick={() => void decide(current, 'denied')}>Send back</Button>
+                    <Button type="button" variant="secondary" size="sm" disabled={busy} aria-expanded={allowFor === current.id} aria-controls={allowId} onClick={() => setAllowFor(allowFor === current.id ? null : current.id)}>Standing permit <ChevronRight className={s.allowChev} data-open={allowFor === current.id} aria-hidden="true" /></Button>
+                    <Button type="button" variant="primary" size="sm" className={s.primary} disabled={busy} shortcut={sending === current.id || failure?.id === current.id ? undefined : 'Enter'} onClick={() => void decide(current, 'approved')}>
+                      {sending === current.id ? <Shimmer>Sending</Shimmer> : failure?.id === current.id ? 'Retry' : 'Sign off'}
                     </Button>
                   </div>
                 </div>
@@ -491,8 +490,8 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
                   <div className={s.allowPanel}>
                     <p className={s.panelTitle}>Stop asking about this kind of request</p>
                     <div className={s.allowChoices}>
-                      <Button type="button" variant="ghost" size="sm" className={s.choice} disabled={busy} onClick={() => always(current, 'agent')}>Only {current.agent.name}</Button>
-                      <Button type="button" variant="ghost" size="sm" className={s.choice} disabled={busy} onClick={() => always(current, 'workspace')}>Any assistant at {workspace}</Button>
+                      <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => always(current, 'agent')}>Only {current.agent.name}</Button>
+                      <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => always(current, 'workspace')}>Any assistant at {workspace}</Button>
                     </div>
                   </div>
                 </Reveal>

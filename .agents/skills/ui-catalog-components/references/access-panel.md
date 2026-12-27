@@ -58,7 +58,7 @@ Built from: `button`.
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--control-height-xs`, `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--control-height-sm`, `--control-height-xs`, `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`.
 
 ## Motion
 

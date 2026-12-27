@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Eye, EyeOff, Mountain, TriangleAlert, Waves } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '../../components/actions/button/button'
+import { InputGroup, InputGroupButton, InputGroupInput } from '../../components/inputs/input-group/input-group'
 import { transitions } from '../../design-system/motion/presets'
 import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -270,19 +271,20 @@ export function SplitSignup({
 
                     <div className={styles.field}>
                       <label htmlFor={emailId}>Email</label>
-                      <input
-                        id={emailId}
-                        className={styles.input}
-                        type="email"
-                        autoComplete="email"
-                        value={email}
-                        aria-invalid={errors.email ? true : undefined}
-                        aria-describedby={errors.email ? `${emailId}-err` : undefined}
-                        onChange={(e) => {
-                          setEmail(e.target.value)
-                          if (errors.email) setErrors((x) => ({ ...x, email: undefined }))
-                        }}
-                      />
+                      <InputGroup>
+                        <InputGroupInput
+                          id={emailId}
+                          type="email"
+                          autoComplete="email"
+                          value={email}
+                          aria-invalid={errors.email ? true : undefined}
+                          aria-describedby={errors.email ? `${emailId}-err` : undefined}
+                          onChange={(e) => {
+                            setEmail(e.target.value)
+                            if (errors.email) setErrors((x) => ({ ...x, email: undefined }))
+                          }}
+                        />
+                      </InputGroup>
                       <div aria-live="polite">
                         <AnimatePresence initial={false}>
                           {errors.email && (
@@ -297,9 +299,11 @@ export function SplitSignup({
                     <div className={styles.field}>
                       <div className={styles.labelRow}>
                         <label htmlFor={passId}>Password</label>
-                        <button
+                        <Button
                           type="button"
-                          className={styles.link}
+                          variant="ghost"
+                          size="xs"
+                          className={styles.forgot}
                           aria-expanded={reset}
                           aria-controls={resetId}
                           onClick={() => {
@@ -308,12 +312,11 @@ export function SplitSignup({
                           }}
                         >
                           Email me a reset link
-                        </button>
+                        </Button>
                       </div>
-                      <div className={styles.passwordWrap}>
-                        <input
+                      <InputGroup>
+                        <InputGroupInput
                           id={passId}
-                          className={cx(styles.input, styles.password)}
                           type={show ? 'text' : 'password'}
                           autoComplete="current-password"
                           placeholder="At least 8 characters"
@@ -325,14 +328,14 @@ export function SplitSignup({
                             if (errors.password) setErrors((x) => ({ ...x, password: undefined }))
                           }}
                         />
-                        <button type="button" className={styles.eye} aria-pressed={show} aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow((v) => !v)}>
+                        <InputGroupButton iconOnly aria-pressed={show} aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow((v) => !v)}>
                           <AnimatePresence mode="wait" initial={false}>
                             <motion.span key={show ? 'off' : 'on'} className={styles.eyeIcon} initial={reduced ? false : { opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: duration.instant } }} transition={reduced ? { duration: 0 } : transitions.instant}>
                               {show ? <EyeOff size={iconSize.md} /> : <Eye size={iconSize.md} />}
                             </motion.span>
                           </AnimatePresence>
-                        </button>
-                      </div>
+                        </InputGroupButton>
+                      </InputGroup>
                       <div aria-live="polite">
                         <AnimatePresence initial={false}>
                           {(errors.password || server) && (
@@ -380,9 +383,9 @@ export function SplitSignup({
           {!session && (
             <div className={styles.create}>
               <span>New to {brand}?</span>
-              <button type="button" className={styles.linkStrong} onClick={() => onCreateAccount?.()}>
+              <Button type="button" variant="ghost" size="sm" onClick={() => onCreateAccount?.()}>
                 Reserve a first stay
-              </button>
+              </Button>
             </div>
           )}
           <p className={styles.foot}>

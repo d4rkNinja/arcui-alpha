@@ -35,7 +35,7 @@ import { DocsSidebar } from './components/ui-system/blocks/navigation/docs-sideb
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `avatar`, `copy-button`, `text-morph`, `tooltip`.
+Built from: `avatar`, `button`, `copy-button`, `segmented-control`, `text-morph`, `tooltip`.
 Used by: `docs-starter`.
 
 ## Tokens
@@ -44,13 +44,13 @@ Used by: `docs-starter`.
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-10`, `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-10`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 
+- A `GlideHighlight` follows the pointer and keyboard between rows.
 - Presets: `transitions`.
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

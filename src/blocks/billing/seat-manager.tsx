@@ -492,7 +492,7 @@ export function SeatManager({ workspace = 'Marlow Street Pantry', plan = sampleP
               <span className={s.noticeText}>{notice.text}</span>
             </motion.span>
           </AnimatePresence>
-          {full && !limit && <button type="button" className={cx(s.textBtn, s.accentBtn)} onClick={() => setTargetTo(targetRef.current + 1)}>Add a seat</button>}
+          {full && !limit && <Button size="xs" variant="soft" onClick={() => setTargetTo(targetRef.current + 1)}>Add a seat</Button>}
         </div>
       </div>
 
@@ -514,7 +514,7 @@ export function SeatManager({ workspace = 'Marlow Street Pantry', plan = sampleP
                       {status === 'undo' ? (
                         <motion.div key="undo" className={s.undoBody} {...fade} transition={swap}>
                           <span className={s.email} role="status">Withdrew the invite for {invite.email}</span>
-                          <button type="button" className={s.textBtn} onClick={() => undo(invite)}>Undo</button>
+                          <Button size="xs" variant="soft" className={s.undo} onClick={() => undo(invite)}>Undo</Button>
                         </motion.div>
                       ) : (
                         <motion.div key="row" className={s.cardBody} {...fade} transition={swap}>
@@ -526,11 +526,11 @@ export function SeatManager({ workspace = 'Marlow Street Pantry', plan = sampleP
                                 <motion.span key={status} style={{ display: 'inline-grid' }} {...fade} transition={swap}>
                                   {status === 'resending' ? <LoaderCircle size={iconSize.md} className={reduced ? undefined : s.spin} aria-label="Sending" role="status" />
                                     : status === 'sent' ? <span className={s.sent}><Check size={iconSize.sm} aria-hidden="true" />Sent</span>
-                                    : <button type="button" className={s.iconBtn} title="Send again" aria-label={`Send again to ${invite.email}`} onClick={() => { stopAuto(); void resend(invite) }}><RotateCw size={iconSize.md} aria-hidden="true" /></button>}
+                                    : <Button iconOnly size="sm" variant="ghost" title="Send again" aria-label={`Send again to ${invite.email}`} onClick={() => { stopAuto(); void resend(invite) }}><RotateCw size={iconSize.md} aria-hidden="true" /></Button>}
                                 </motion.span>
                               </AnimatePresence>
                             </span>
-                            <button type="button" className={s.iconBtn} title="Withdraw" aria-label={`Withdraw the invite for ${invite.email}`} onClick={() => revoke(invite)}><X size={iconSize.md} aria-hidden="true" /></button>
+                            <Button iconOnly size="sm" variant="ghost" title="Withdraw" aria-label={`Withdraw the invite for ${invite.email}`} onClick={() => revoke(invite)}><X size={iconSize.md} aria-hidden="true" /></Button>
                           </span>
                         </motion.div>
                       )}
@@ -557,15 +557,15 @@ export function SeatManager({ workspace = 'Marlow Street Pantry', plan = sampleP
         <div className={s.stepper} role="group" aria-labelledby={`${baseId}-seats`}>
           <span className={s.stepLabel} id={`${baseId}-seats`}>Seats to pay for</span>
           <span className={s.stepRow}>
-            <button type="button" className={s.stepBtn} aria-label="Remove one seat" aria-disabled={target <= minSeats} onPointerDown={(e) => startHold(e, -1)} onPointerUp={endHold} onPointerLeave={endHold} onPointerCancel={endHold} onClick={(e) => e.detail === 0 && bump(-1)}>
+            <Button iconOnly variant="secondary" className={s.stepBtn} aria-label="Remove one seat" aria-disabled={target <= minSeats} onPointerDown={(e) => startHold(e, -1)} onPointerUp={endHold} onPointerLeave={endHold} onPointerCancel={endHold} onClick={(e) => e.detail === 0 && bump(-1)}>
               <Minus size={iconSize.md} aria-hidden="true" />
-            </button>
+            </Button>
             <span className={s.count} role="spinbutton" tabIndex={0} aria-labelledby={`${baseId}-seats`} aria-valuemin={minSeats} aria-valuemax={maxSeats} aria-valuenow={target} aria-valuetext={`${target} seats`} onKeyDown={onCountKey}>
               <Roll text={String(target)} />
             </span>
-            <button type="button" className={s.stepBtn} aria-label="Add one seat" aria-disabled={target >= maxSeats} onPointerDown={(e) => startHold(e, 1)} onPointerUp={endHold} onPointerLeave={endHold} onPointerCancel={endHold} onClick={(e) => e.detail === 0 && bump(1)}>
+            <Button iconOnly variant="secondary" className={s.stepBtn} aria-label="Add one seat" aria-disabled={target >= maxSeats} onPointerDown={(e) => startHold(e, 1)} onPointerUp={endHold} onPointerLeave={endHold} onPointerCancel={endHold} onClick={(e) => e.detail === 0 && bump(1)}>
               <Plus size={iconSize.md} aria-hidden="true" />
-            </button>
+            </Button>
           </span>
           <span className={s.stepSub}>{purchased} paid for today</span>
         </div>

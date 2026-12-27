@@ -35,19 +35,18 @@ import { DocumentExtract } from './components/ui-system/blocks/ai/document-extra
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `model-picker`.
+Built from: `button`, `model-picker`, `segmented-control`, `tabs`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--series-`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--series-`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-10`, `--space-12`, `--space-24`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-10`, `--space-12`, `--space-24`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
-- A travelling `ElasticIndicator` marks the selection.
 - Presets: `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
@@ -55,7 +54,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 
 ## Accessibility
 
-- Handles `ArrowRight`, `ArrowLeft`, `Home`, `End`, `Escape`.
+- Handles `Escape`.
 - Announces results to screen readers.
 
 ## Responsive

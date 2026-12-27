@@ -51,13 +51,15 @@ export function FormatBar() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
+Used by: `contact-section`, `gallery-layouts`, `goal-tracker`, `lead-scoring`, `request-board`, `voting-board`.
+
 ## Tokens
 
 `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--ring`, `--shadow-control`, `--surface-muted`, `--surface-selected`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-3`.
 
 ## Motion
 

@@ -1,9 +1,10 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
-import * as Dialog from '@radix-ui/react-dialog'
-import { AnimatePresence, motion, type PanInfo } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { CalendarDays, ChevronRight, FileText, FlaskConical, House, Inbox, MessageCircle, PanelLeft, Route, Settings, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Button } from '../../components/actions/button/button'
+import { Drawer, DrawerContent } from '../../components/overlays/drawer/drawer'
 import { InlineCounter } from '../../components/kit/kit'
 import { Avatar } from '../../components/data-display/avatar/avatar'
 import { Tooltip } from '../../components/overlays/tooltip/tooltip'
@@ -96,6 +97,7 @@ export function SidebarRail({ className, defaultCollapsed = true, onCollapsedCha
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== '[' || e.metaKey || e.ctrlKey || e.altKey) return
       const t = e.target as HTMLElement | null
+      // reuse-ok: this is a selector string that skips the [ shortcut inside menus and dialogs, not a hand-rolled one
       if (t?.closest('input, textarea, select, [contenteditable="true"], [role="menu"], [role="dialog"]')) return
       e.preventDefault()
       foldRef.current()
@@ -118,11 +120,11 @@ export function SidebarRail({ className, defaultCollapsed = true, onCollapsedCha
         const Icon = e.icon
         const here = page === e.id || e.children?.some((c) => c.id === page)
         const body = (
-          <button type="button" className={styles.tab} data-active={here || undefined} aria-current={!e.children && page === e.id ? 'page' : undefined} aria-label={icons ? e.label : undefined} onClick={() => go(e.children ? e.children[0].id : e.id)}>
+          <Button variant="ghost" className={styles.tab} data-active={here || undefined} aria-current={!e.children && page === e.id ? 'page' : undefined} aria-label={icons ? e.label : undefined} onClick={() => go(e.children ? e.children[0].id : e.id)}>
             <span className={styles.icon}><Icon size={iconSize.lg} aria-hidden="true" />{e.dot && icons && <span className={styles.badge} aria-hidden="true" />}</span>
             {!icons && <span className={styles.label}>{e.label}</span>}
             {!icons && e.dot && <span className={styles.pill}>3</span>}
-          </button>
+          </Button>
         )
         return <div key={e.id} className={styles.tabWrap}>{icons ? <Tooltip content={e.label} side="bottom">{body}</Tooltip> : body}</div>
       })}
@@ -136,6 +138,7 @@ export function SidebarRail({ className, defaultCollapsed = true, onCollapsedCha
         const here = page === e.id || e.children?.some((c) => c.id === page)
         return (
           <div key={e.id}>
+            {/* reuse-ok: full-width drawer row with icon, label, count and chevron; Button centres one label */}
             <button type="button" className={styles.link} data-active={here || undefined} aria-current={!e.children && page === e.id ? 'page' : undefined} aria-expanded={e.children ? group : undefined} onClick={() => { if (e.children) setGroup(!group); else go(e.id) }}>
               <span className={styles.icon}><Icon size={iconSize.lg} aria-hidden="true" /></span>
               <span className={styles.label}>{e.label}</span>
@@ -147,6 +150,7 @@ export function SidebarRail({ className, defaultCollapsed = true, onCollapsedCha
                 {group && (
                   <motion.ul className={styles.children} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={reduced ? { opacity: 0, transition: transitions.instant } : { height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
                     {e.children.map((c) => (
+                      // reuse-ok: full-width left-aligned child row; Button centres one label
                       <li key={c.id}><button type="button" className={styles.child} data-active={page === c.id || undefined} aria-current={page === c.id ? 'page' : undefined} onClick={() => go(c.id)}>{c.label}</button></li>
                     ))}
                   </motion.ul>
@@ -165,8 +169,8 @@ export function SidebarRail({ className, defaultCollapsed = true, onCollapsedCha
         <div className={styles.brand}><Logo /><span className={styles.brandName}>Fernhill desk</span></div>
         {!narrow && tabs}
         <div className={styles.tools}>
-          <button type="button" className={styles.fold} aria-label={narrow ? 'Open navigation' : icons ? 'Show tab labels' : 'Hide tab labels'} aria-expanded={narrow ? sheet : !icons} aria-keyshortcuts="[" onClick={fold}><PanelLeft size={iconSize.lg} /></button>
-          {!narrow && <Tooltip content="Settings" side="bottom"><button type="button" className={styles.fold} aria-label="Settings" onClick={openSettings}><Settings size={iconSize.lg} /></button></Tooltip>}
+          <Button iconOnly size="sm" variant="ghost" aria-label={narrow ? 'Open navigation' : icons ? 'Show tab labels' : 'Hide tab labels'} aria-expanded={narrow ? sheet : !icons} aria-keyshortcuts="[" onClick={fold}><PanelLeft size={iconSize.lg} /></Button>
+          {!narrow && <Tooltip content="Settings" side="bottom"><Button iconOnly size="sm" variant="ghost" aria-label="Settings" onClick={openSettings}><Settings size={iconSize.lg} /></Button></Tooltip>}
           <Avatar name="Tamsin Orlov" src={v2Avatar('Tamsin Orlov')} size="sm" status="online" />
         </div>
       </header>
@@ -176,7 +180,7 @@ export function SidebarRail({ className, defaultCollapsed = true, onCollapsedCha
           <motion.nav key="sub" className={styles.sub} aria-label={`${parent.label} rounds`} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={reduced ? { opacity: 0, transition: transitions.instant } : { height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
             <ul className={styles.subList}>
               {parent.children.map((c) => (
-                <li key={c.id}><button type="button" className={styles.subTab} data-active={page === c.id || undefined} aria-current={page === c.id ? 'page' : undefined} onClick={() => go(c.id)}>{c.label}</button></li>
+                <li key={c.id}><Button size="sm" variant="ghost" className={styles.subTab} data-active={page === c.id || undefined} aria-current={page === c.id ? 'page' : undefined} onClick={() => go(c.id)}>{c.label}</Button></li>
               ))}
             </ul>
           </motion.nav>
@@ -216,18 +220,15 @@ export function SidebarRail({ className, defaultCollapsed = true, onCollapsedCha
         </AnimatePresence>
       </div>
 
-      <Dialog.Root open={sheet} onOpenChange={setSheet}>
-        <Dialog.Portal>
-          <Dialog.Overlay data-house="" className={styles.scrim} />
-          <Dialog.Content data-house="" className={styles.sheet} aria-describedby={undefined} onOpenAutoFocus={(e) => { e.preventDefault(); document.querySelector<HTMLElement>('[data-sheet] [aria-current="page"], [data-sheet] [data-active]')?.focus() }}>
-            <motion.div data-sheet="" className={styles.sheetBody} drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={{ left: 0.4, right: 0 }} onDragEnd={(_, info: PanInfo) => { if (info.offset.x < -80 || info.velocity.x < -500) setSheet(false) }} initial={reduced ? false : { x: '-100%' }} animate={{ x: 0 }} transition={reduced ? transitions.instant : transitions.spring}>
-              <div className={styles.sheetHead}><Logo /><Dialog.Title className={styles.brandName}>Fernhill desk</Dialog.Title></div>
-              {sideNav}
-              <button type="button" className={styles.link} onClick={openSettings}><span className={styles.icon}><Settings size={iconSize.lg} aria-hidden="true" /></span><span className={styles.label}>Settings</span></button>
-            </motion.div>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      <Drawer open={sheet} onOpenChange={setSheet}>
+        <DrawerContent side="left" size="sm" title="Fernhill desk" icon={<Logo />} data-house="" aria-describedby={undefined} onOpenAutoFocus={(e) => { e.preventDefault(); document.querySelector<HTMLElement>('[data-sheet] [aria-current="page"], [data-sheet] [data-active]')?.focus() }}>
+          <div data-sheet="" className={styles.sheetBody}>
+            {sideNav}
+            {/* reuse-ok: a full-width drawer row that matches the section rows above it */}
+            <button type="button" className={styles.link} onClick={openSettings}><span className={styles.icon}><Settings size={iconSize.lg} aria-hidden="true" /></span><span className={styles.label}>Settings</span></button>
+          </div>
+        </DrawerContent>
+      </Drawer>
       <p className={styles.srOnly} role="status" aria-live="polite">{status}</p>
     </div>
   )

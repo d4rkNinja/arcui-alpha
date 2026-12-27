@@ -1,10 +1,11 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
-import * as Select from '@radix-ui/react-select'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
-import { Check, ChevronDown, Crown, Search, UserX, X } from 'lucide-react'
+import { Crown, Search, UserX, X } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '../../components/inputs/input-group/input-group'
+import { Select } from '../../components/inputs/select/select'
 import { InlineCounter } from '../../components/kit/kit'
 import { enter, fade, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -30,30 +31,7 @@ const pendingSeed: Invite[] = [
   { email: 'odette.farrow@marlowe-hall.example', role: 'Reserve', sent: '20 Sept' },
 ]
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-/** A small role picker built on Radix select, with full keyboard support. */
-function RoleSelect({ value, onChange, label, plain }: { value: Role; onChange: (role: Role) => void; label: string; plain?: boolean }) {
-  return (
-    <Select.Root value={value} onValueChange={(v) => onChange(v as Role)}>
-      <Select.Trigger className={s.role} data-plain={plain || undefined} aria-label={label}>
-        <Select.Value />
-        <Select.Icon><ChevronDown size={iconSize.sm} aria-hidden="true" /></Select.Icon>
-      </Select.Trigger>
-      <Select.Portal>
-        <Select.Content className={s.menu} data-house position="popper" sideOffset={4} align="end">
-          <Select.Viewport>
-            {roles.map((r) => (
-              <Select.Item key={r} value={r} className={s.opt}>
-                <Select.ItemText>{r}</Select.ItemText>
-                <Select.ItemIndicator><Check size={iconSize.sm} aria-hidden="true" /></Select.ItemIndicator>
-              </Select.Item>
-            ))}
-          </Select.Viewport>
-        </Select.Content>
-      </Select.Portal>
-    </Select.Root>
-  )
-}
+const roleOptions = roles.map((r) => ({ value: r, label: r }))
 
 /** A tour roster for a choir: typed or pasted addresses become chips, then pending invites that hold a place on the coach. Singers, roles and invites are sample data. */
 export function TeamMembers({ seats = 12 }: {
@@ -156,10 +134,10 @@ export function TeamMembers({ seats = 12 }: {
         <div className={s.roster}>
           <div className={s.band}>
             <h4 className={s.sub}>Singers <span className={s.subCount}><InlineCounter value={members.length} /></span></h4>
-            <div className={s.search}>
-              <Search size={iconSize.md} aria-hidden="true" />
-              <input className={s.searchInput} type="search" aria-label="Search singers" placeholder="Find by name or email" value={query} onChange={(e) => setQuery(e.target.value)} />
-            </div>
+            <InputGroup className={s.search}>
+              <InputGroupAddon><Search size={iconSize.md} aria-hidden="true" /></InputGroupAddon>
+              <InputGroupInput type="search" aria-label="Search singers" placeholder="Find by name or email" value={query} onChange={(e) => setQuery(e.target.value)} />
+            </InputGroup>
           </div>
           <div className={s.cols} aria-hidden="true"><span>Name</span><span className={s.activeHead}>Last rehearsal</span><span>Role</span><span /></div>
           <ul className={s.list} aria-label="Singers">
@@ -181,7 +159,7 @@ export function TeamMembers({ seats = 12 }: {
                   ) : (
                     <>
                       <span className={s.active}>{m.active}</span>
-                      {m.role === 'Director' ? <span className={s.owner}><Crown size={iconSize.sm} aria-hidden="true" />Director</span> : <RoleSelect plain value={m.role} label={`Role for ${m.name}`} onChange={(r) => { setMembers((list) => list.map((x) => (x.email === m.email ? { ...x, role: r } : x))); setStatus(`${m.name} is now ${r}.`) }} />}
+                      {m.role === 'Director' ? <span className={s.owner}><Crown size={iconSize.sm} aria-hidden="true" />Director</span> : <span className={s.role}><Select variant="inline" value={m.role} label={`Role for ${m.name}`} options={roleOptions} onValueChange={(r) => { setMembers((list) => list.map((x) => (x.email === m.email ? { ...x, role: r as Role } : x))); setStatus(`${m.name} is now ${r}.`) }} /></span>}
                       {m.role === 'Director' ? <span /> : <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-label={`Remove ${m.name}`} onClick={() => setRemoving(m.email)}><UserX size={iconSize.md} aria-hidden="true" /></Button>}
                     </>
                   )}
@@ -197,18 +175,19 @@ export function TeamMembers({ seats = 12 }: {
           <div className={s.sec}>
             <div className={s.invite}>
               <LayoutGroup id={uid}>
-                <div className={s.field} onClick={() => input.current?.focus()}>
+                <InputGroup className={s.field}>
                   <AnimatePresence initial={false}>
                     {chips.map((c) => (
+                      // reuse-ok: the address flies from the field to the waiting list; not a selection marker
                       <motion.span key={c} layoutId={reduced ? undefined : `chip-${c}`} className={s.chip} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={quick}>
                         <span>{c}</span>
-                        <Button type="button" variant="ghost" size="xs" iconOnly className={s.chipX} aria-label={`Remove ${c}`} onClick={() => setChips((list) => list.filter((x) => x !== c))}><X size={iconSize.xs} aria-hidden="true" /></Button>
+                        <Button type="button" variant="ghost" size="xs" iconOnly aria-label={`Remove ${c}`} onClick={() => setChips((list) => list.filter((x) => x !== c))}><X size={iconSize.xs} aria-hidden="true" /></Button>
                       </motion.span>
                     ))}
                   </AnimatePresence>
-                  <input ref={input} className={s.bare} aria-labelledby={`${uid}-i`} aria-invalid={!!error || undefined} aria-describedby={`${uid}-h`} placeholder={chips.length ? '' : 'singer@example.com'} value={text} onChange={(e) => { setText(e.target.value); if (error) setError('') }} onKeyDown={key} onPaste={paste} onBlur={() => { if (emailPattern.test(text.trim())) commit() }} autoComplete="off" />
-                </div>
-                <RoleSelect value={role} onChange={setRole} label="Role for new invites" />
+                  <InputGroupInput ref={input} className={s.bare} aria-labelledby={`${uid}-i`} aria-invalid={!!error || undefined} aria-describedby={`${uid}-h`} placeholder={chips.length ? '' : 'singer@example.com'} value={text} onChange={(e) => { setText(e.target.value); if (error) setError('') }} onKeyDown={key} onPaste={paste} onBlur={() => { if (emailPattern.test(text.trim())) commit() }} autoComplete="off" />
+                </InputGroup>
+                <Select value={role} onValueChange={(r) => setRole(r as Role)} label="Role for new invites" options={roleOptions} />
                 <Button disabled={!chips.length && !emailPattern.test(text.trim())} onClick={submit}>Send invite</Button>
               </LayoutGroup>
             </div>
@@ -226,6 +205,7 @@ export function TeamMembers({ seats = 12 }: {
                     {pending.map((p) => (
                       <motion.li key={p.email} layout="position" className={s.pending} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={quick}>
                         <span className={s.whoText}>
+                          {/* reuse-ok: the address arrives from the invite field; not a selection marker */}
                           <motion.span layoutId={reduced ? undefined : `chip-${p.email}`} className={s.pendingMail} transition={quick}>{p.email}</motion.span>
                           <span className={s.mail}>{p.role} · Invited {p.sent}</span>
                         </span>

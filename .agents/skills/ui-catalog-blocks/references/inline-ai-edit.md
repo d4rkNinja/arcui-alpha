@@ -38,15 +38,15 @@ import { InlineAiEdit } from './components/ui-system/blocks/ai/inline-ai-edit'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `kbd`.
 
 ## Tokens
 
-`--accent`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--shadow-floating`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-24`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--space-24`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

@@ -5,12 +5,6 @@
 
 /* Control bar: path on the left, camera tools on the right. */
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); }
-.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.crumbs li { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; color: var(--text-muted); }
-.step { display: inline-flex; align-items: center; min-width: 0; min-height: var(--control-height-xs); padding: 0; border: 0; background: none; color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-tight) var(--font-body); text-align: start; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
-button.step { color: var(--link-accent); text-decoration: underline; text-underline-offset: var(--space-1); }
-button.step:hover { color: var(--foreground); }
-.step[aria-current="location"] { font-weight: var(--weight-medium); cursor: default; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .slide { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); }
 .slide input { width: calc(var(--unit) * 28); accent-color: var(--link-accent); cursor: pointer; }
@@ -68,8 +62,6 @@ button.step:hover { color: var(--foreground); }
 .panelName { margin: 0; font: var(--weight-medium) var(--text-lg) / var(--leading-tight) var(--font-display); }
 .done { display: flex; flex-direction: column; gap: var(--space-2); }
 .big { font: var(--weight-regular) var(--text-3xl) / var(--leading-display) var(--font-display); font-variant-numeric: tabular-nums; }
-.track { height: var(--space-1); background: var(--surface-muted); overflow: hidden; }
-.fill { height: 100%; background: var(--link-accent); transform-origin: left; }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-block: var(--border-width) solid var(--border-subtle); }
 .stats > div { min-width: 0; padding: var(--space-2) var(--space-2); }
 .stats > div + div { border-left: var(--border-width) solid var(--border-subtle); }
@@ -88,5 +80,4 @@ button.step:hover { color: var(--foreground); }
   .stage { height: calc(var(--unit) * 112); }
   .panel { border-top: 0; border-left: var(--border-width) solid var(--border-subtle); }
 }
-@media (pointer: coarse) { .step, .slide input { min-height: var(--touch-target); } }
-@media (prefers-reduced-motion: reduce) { .step { transition: none; } }
+@media (pointer: coarse) { .slide input { min-height: var(--touch-target); } }

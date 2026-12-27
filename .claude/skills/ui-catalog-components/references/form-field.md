@@ -79,7 +79,7 @@ Built from: `animated-counter`.
 
 ## Density
 
-Follows the density mode through `--field-height`, `--radius-control`, `--space-10`, `--space-3`, `--space-3-5`.
+Follows the density mode through `--field-height`, `--radius-control`, `--space-10`, `--space-3`, `--space-4`.
 
 ## Motion
 

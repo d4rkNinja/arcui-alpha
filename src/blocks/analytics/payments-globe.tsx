@@ -361,6 +361,7 @@ export function PaymentsGlobe({ title = 'Cone deliveries today', autoRotate = tr
             const out = px < -1 || px > 101 || py < -1 || py > 101
             const hq = i === HQ
             return (
+              // reuse-ok: map node placed by coordinates on the canvas.
               <button
                 key={c.code}
                 type="button"
@@ -443,6 +444,7 @@ export function PaymentsGlobe({ title = 'Cone deliveries today', autoRotate = tr
         </aside>
 
         <div className={s.ledger}>
+          {/* reuse-ok: live ranking with one selection shared with the map and rows that reorder; SortableDataTable only offers checkbox multi-selection and user sorting. */}
           <table className={s.table}>
             <caption className={s.caption}>Sample batches. Pick a district to bring it into view, pick it again to show all.</caption>
             <thead>
@@ -456,6 +458,7 @@ export function PaymentsGlobe({ title = 'Cone deliveries today', autoRotate = tr
               {top.map(({ i, v }, rank) => (
                 <motion.tr key={i} layout={reduced ? false : 'position'} transition={transitions.layout} data-on={selected === i || undefined}>
                   <td>
+                    {/* reuse-ok: text-only district selector filling its cell; Button would centre it and change the row height. */}
                     <button type="button" className={s.pick} aria-pressed={selected === i} onClick={() => select(selected === i ? null : i)}>
                       <span className={s.rank} aria-hidden="true">{rank + 1}</span>
                       <span className={s.pickName}>{GLOBE_CITIES[i].name}</span>

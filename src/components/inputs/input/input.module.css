@@ -33,7 +33,7 @@
 .count[data-full] { color: var(--danger); }
 .count[data-full] .countFill { stroke: var(--danger); }
 
-.success { display: grid; flex: none; width: var(--icon-lg); height: var(--icon-lg); margin-inline-end: var(--space-1-5); place-items: center; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--success) var(--v2-edge), var(--surface)); color: var(--success); animation: pop var(--duration-considered) var(--ease-bounce); }
+.success { display: grid; flex: none; width: var(--icon-lg); height: var(--icon-lg); margin-inline-end: var(--space-2); place-items: center; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--success) var(--v2-edge), var(--surface)); color: var(--success); animation: pop var(--duration-considered) var(--ease-bounce); }
 .success svg { width: var(--icon-xs); height: var(--icon-xs); fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The row's space is padding inside the clipped slot, so the height animates from a true zero. */

@@ -4,7 +4,7 @@
 .ring:focus-visible .track { stroke: var(--highlight-strong); }
 .track { fill: none; stroke: var(--surface-muted); transition: stroke var(--duration-fast) var(--ease-standard); }
 .list { display: grid; flex: 1 1 calc(var(--unit) * 48); max-width: var(--width-popover); gap: var(--space-0-5); margin: 0; padding: 0; list-style: none; }
-.item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; width: 100%; min-height: var(--row-height); align-items: center; gap: var(--space-0-5) var(--space-2); padding: var(--space-1) var(--space-2-5); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); text-align: start; cursor: pointer; transition: var(--transition-colors); }
+.item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; width: 100%; min-height: var(--row-height); align-items: center; gap: var(--space-0-5) var(--space-2); padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); text-align: start; cursor: pointer; transition: var(--transition-colors); }
 .item[data-on] { background: var(--highlight); }
 .item[aria-pressed="false"] .name { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--border-strong); }
 .item[aria-pressed="false"] .swatch { background: transparent; }

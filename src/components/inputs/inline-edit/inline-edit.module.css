@@ -7,7 +7,7 @@
 /* Room for the actions is reserved in every state, so the text never rewraps when editing starts. */
 /* Inter at every size here: a heading host keeps its semantics but not the display face. */
 .line { display: block; min-width: 0; margin: 0; padding-inline-end: calc(var(--space-24) + var(--space-0-5)); color: var(--ink); font-family: var(--font-body); font-size: var(--size); font-weight: var(--weight); line-height: var(--leading); letter-spacing: var(--tracking-body); }
-.root[data-multiline] .line { padding-inline-end: calc(var(--space-11) + var(--space-0-5)); }
+.root[data-multiline] .line { padding-inline-end: calc(var(--space-16) + var(--space-0-5)); }
 .box { position: relative; display: inline-block; max-width: 100%; vertical-align: top; }
 .root[data-multiline] .box { display: block; }
 
@@ -46,7 +46,7 @@ textarea.control { white-space: pre-wrap; overflow-wrap: break-word; }
 .root[data-flash="off"] .frame { transition-duration: var(--duration-considered); }
 
 /* The slot rides on the frame's edge, so it follows the width morph instead of jumping to the new width. */
-.slot { position: absolute; top: 50%; left: calc(100% + calc(var(--unit) * 1.5)); display: grid; min-height: calc(var(--unit) * 7); margin-top: calc(-1 * var(--space-3-5)); pointer-events: auto; }
+.slot { position: absolute; top: 50%; left: calc(100% + calc(var(--unit) * 1.5)); display: grid; min-height: calc(var(--unit) * 7); margin-top: calc(-1 * var(--space-4)); pointer-events: auto; }
 .root[data-multiline] .slot { top: 0; left: calc(100% + calc(var(--unit) * 2)); margin-top: calc(var(--pad-y) + var(--leading) / 2 - calc(var(--space-3) + var(--space-px))); }
 .slotItem { display: grid; grid-area: 1 / 1; min-height: calc(var(--unit) * 7); place-items: center start; }
 .actions { display: flex; gap: var(--space-1); }
@@ -59,7 +59,7 @@ textarea.control { white-space: pre-wrap; overflow-wrap: break-word; }
 /* The message row opens from a true zero; its spacing lives inside the clipped slot. */
 .reveal { display: block; overflow: hidden; }
 .revealInner { position: relative; display: block; }
-.message { display: flex; align-items: flex-start; gap: var(--space-1-5); padding: var(--space-1-5) var(--pad-x) var(--space-1) calc(var(--pad-x) + 1px); color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-regular); line-height: var(--leading-body); }
+.message { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) var(--pad-x) var(--space-1) calc(var(--pad-x) + 1px); color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-regular); line-height: var(--leading-body); }
 .message[data-tone="error"] { color: var(--danger); }
 .messageIcon { flex: none; margin-top: var(--space-0-5); color: var(--danger); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -67,17 +67,17 @@ textarea.control { white-space: pre-wrap; overflow-wrap: break-word; }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-right-color: var(--text-muted); border-top-color: transparent; } .layer, .save, .cancel, .pencil { transition: none; } }
 
 .line { padding-inline-end: calc(var(--space-24) + var(--space-3)); }
-.root[data-multiline] .line { padding-inline-end: calc(var(--space-12) + var(--space-0-5)); min-height: calc(var(--unit) * 17); }
+.root[data-multiline] .line { padding-inline-end: calc(var(--space-16) + var(--space-0-5)); min-height: calc(var(--unit) * 17); }
 .slot { margin-top: calc(-1 * var(--space-4)); }
 :root .root[data-variant="title"] { --size: var(--v2-text-heading); }
 :root .control { caret-color: var(--accent); }
 @media (pointer: coarse) {
   :root .root { --edit-target: var(--touch-target); }
-  :root .line { padding-inline-end: calc(var(--space-24) + var(--space-11)); font-size: max(var(--size), var(--text-field)); }
+  :root .line { padding-inline-end: calc(var(--space-24) + var(--space-16)); font-size: max(var(--size), var(--text-field)); }
   :root .display { min-height: var(--touch-target); }
-  :root .slot { margin-top: calc(-1 * var(--space-7)); }
+  :root .slot { margin-top: calc(-1 * var(--space-8)); }
   :root .root[data-multiline] .slot { margin-top: 0; }
-  :root .root[data-multiline] .line { padding-inline-end: calc(var(--space-16) + var(--space-1-5)); min-height: calc(var(--unit) * 23); }
+  :root .root[data-multiline] .line { padding-inline-end: calc(var(--space-16) + var(--space-2)); min-height: calc(var(--unit) * 23); }
   :root .retry { min-height: var(--touch-target); }
 }
 
