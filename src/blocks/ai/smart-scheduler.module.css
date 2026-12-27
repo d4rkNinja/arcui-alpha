@@ -22,7 +22,7 @@
 .find:hover:not(:disabled) { background: var(--accent-strong); }
 .find:active:not(:disabled) { transform: scale(0.97); }
 .find:disabled { cursor: default; }
-.spin { animation: spin var(--duration-ambient) linear infinite; }
+.spin { animation: spin calc(var(--loop-spin) * 16 / 7) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .readback { padding: var(--space-3) var(--space-4) var(--space-4); border-top: var(--border-width) solid var(--border-subtle); }
@@ -37,7 +37,7 @@
 
 .stage { min-width: 0; min-height: 12rem; border-top: var(--border-width) solid var(--border-subtle); }
 .state { margin: var(--space-10) var(--space-4); text-align: center; color: var(--text-secondary); }
-.shimmer { animation: pulse var(--duration-ambient) ease-in-out infinite; }
+.shimmer { animation: pulse calc(var(--loop-pulse) * 8 / 7) var(--ease-in-out) infinite; }
 @keyframes pulse { 50% { opacity: 0.45; } }
 .err { display: flex; align-items: center; justify-content: center; gap: var(--space-2); color: var(--danger); }
 .none { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); margin: var(--space-8) var(--space-4); color: var(--text-secondary); }

@@ -5,6 +5,7 @@ import { AlertTriangle, ArrowRight, CalendarClock, CalendarDays, Check, ChevronL
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { collapse, transitions } from '../../design-system/motion/presets'
+import { stagger } from '../../design-system/tokens/tokens'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
 import { quietSky, slabMark } from './smart-scheduler-art'
@@ -563,7 +564,7 @@ export function SmartScheduler({
 
 function Seg({ children, i, reduced }: { children: ReactNode; i: number; reduced: boolean }) {
   return (
-    <motion.span className={styles.seg} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: i * 0.05 }}>
+    <motion.span className={styles.seg} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: i * stagger.word * 1.25 }}>
       {children}
     </motion.span>
   )

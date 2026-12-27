@@ -7,6 +7,6 @@
 .roll { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
 .rollItem { display: inline-block; }
 .shimmer { color: var(--text-secondary); }
-.shimmer[data-active="true"] { background: linear-gradient(90deg, var(--text-muted) 35%, var(--foreground) 50%, var(--text-muted) 65%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sweep calc(var(--duration-ambient) * 1.5) linear infinite; }
+.shimmer[data-active="true"] { background: linear-gradient(90deg, var(--text-muted) 35%, var(--foreground) 50%, var(--text-muted) 65%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sweep calc(var(--loop-shimmer) * 4 / 3) linear infinite; }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .shimmer[data-active="true"] { animation: none; background: none; color: var(--text-secondary); } }

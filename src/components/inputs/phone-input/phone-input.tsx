@@ -252,7 +252,7 @@ function MessageRow({ id, text, tone }: { id: string; text: string; tone: "hint"
     <AnimatePresence initial={false} mode="popLayout">
       <motion.span key={text} id={id} className={tone === "error" ? styles.error : styles.hint} role={tone === "error" ? "alert" : undefined}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }} transition={{ duration: reduced ? .12 : motionTokens.duration.standard, ease: enterEase }}>{text}</motion.span>
+        exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }} transition={{ duration: reduced ? motionTokens.duration.exit : motionTokens.duration.standard, ease: enterEase }}>{text}</motion.span>
     </AnimatePresence>
   </motion.span>;
 }

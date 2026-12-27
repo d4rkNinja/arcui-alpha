@@ -39,13 +39,13 @@
 .panel[data-inline] { position: absolute; top: calc(100% + 8px); left: auto; }
 .panel[data-inline][data-align="end"] { right: 0; }
 .panel[data-inline][data-align="start"] { left: 0; }
-.panel[data-inline][data-align="center"] { left: 50%; margin-left: -7.75rem; }
+.panel[data-inline][data-align="center"] { left: 50%; margin-left: -7.75rem; } /* token-ok: geometry, half of the fixed panel width */
 
 .header { display: flex; align-items: center; gap: var(--space-2-5); padding: var(--space-2) var(--space-2) var(--space-2); }
 .identity { display: grid; min-width: 0; flex: 1; gap: var(--space-0-5); }
 /* The name keeps its room; a long plan or role shrinks and truncates first. */
 .nameRow { display: flex; min-width: 0; align-items: center; gap: var(--space-1-5); }
-.name { min-width: 0; flex: 0 1 auto; overflow: hidden; color: var(--foreground); font-size: calc(var(--text-sm) - 1px); font-weight: var(--weight-medium); letter-spacing: var(--tracking-snug); line-height: var(--leading-tight); text-overflow: ellipsis; white-space: nowrap; }
+.name { min-width: 0; flex: 0 1 auto; overflow: hidden; color: var(--foreground); font-size: calc(var(--text-sm) - var(--space-px)); font-weight: var(--weight-medium); letter-spacing: var(--tracking-snug); line-height: var(--leading-tight); text-overflow: ellipsis; white-space: nowrap; }
 .plan { display: inline-block; min-width: 0; max-width: 55%; flex: 0 100 auto; overflow: hidden; height: 17px; padding: 0 calc(var(--space-1) + var(--space-px)); border: .5px solid var(--menu-line); border-radius: var(--radius-xs); background: color-mix(in oklab, var(--foreground) 4%, transparent); color: var(--text-secondary); font-size: var(--text-2xs); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--line-xs); text-overflow: ellipsis; white-space: nowrap; }
 .email { overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); letter-spacing: var(--tracking-snug); line-height: var(--leading-tight); text-overflow: ellipsis; white-space: nowrap; }
 
@@ -56,7 +56,7 @@
 /* One highlight follows the pointer and the keyboard. It is the only hover treatment in the menu. */
 .highlight { position: absolute; top: 0; right: 0; left: 0; border-radius: var(--radius-sm); background: color-mix(in oklab, var(--foreground) 6%, transparent); opacity: 0; pointer-events: none; }
 
-.item { position: relative; display: flex; width: 100%; height: var(--row); box-sizing: border-box; align-items: center; gap: var(--space-2-5); margin: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--foreground); font: inherit; font-size: calc(var(--text-sm) - 1px); text-align: left; cursor: pointer; outline: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
+.item { position: relative; display: flex; width: 100%; height: var(--row); box-sizing: border-box; align-items: center; gap: var(--space-2-5); margin: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--foreground); font: inherit; font-size: calc(var(--text-sm) - var(--space-px)); text-align: left; cursor: pointer; outline: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
 .icon { display: inline-grid; width: 16px; flex: none; place-items: center; color: var(--text-secondary); transition: color var(--duration-fast) var(--ease-standard); }
 .item:focus .icon { color: var(--foreground); }
 .itemLabel { position: relative; display: inline-flex; min-width: 0; flex: 1; }
@@ -68,22 +68,22 @@
 .key { display: inline-block; min-width: 1.05em; font: inherit; text-align: center; }
 
 .row { position: relative; display: flex; height: 36px; align-items: center; gap: var(--space-2-5); padding: 0 var(--space-1) 0 var(--space-2); }
-.rowLabel { flex: 1; color: var(--foreground); font-size: calc(var(--text-sm) - 1px); }
+.rowLabel { flex: 1; color: var(--foreground); font-size: calc(var(--text-sm) - var(--space-px)); }
 .row .icon .dot { --dot-size: 10px; }
 /* The thumb slides under the icons; the group owns the stacking context. */
 .segments { --segment: 28px; position: relative; isolation: isolate; display: inline-grid; height: 26px; flex: none; grid-auto-columns: var(--segment); grid-auto-flow: column; padding: var(--space-0-5); border-radius: calc(var(--radius-sm) + var(--space-px)); background: color-mix(in oklab, var(--foreground) 5%, transparent); }
-.thumb { position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px; width: var(--segment); border-radius: calc(var(--radius-xs) + var(--space-px)); background: var(--surface-raised); box-shadow: 0 1px 1.5px oklch(0% 0 0 / .08), 0 0 0 .5px var(--menu-line); transform: translateX(calc(var(--index) * 100%)); transition: transform var(--duration-spring) var(--ease-spring); }
+.thumb { position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px; width: var(--segment); border-radius: calc(var(--radius-xs) + var(--space-px)); background: var(--surface-raised); box-shadow: 0 1px 1.5px color-mix(in oklab, var(--static-black) 8%, transparent), 0 0 0 .5px var(--menu-line); transform: translateX(calc(var(--index) * 100%)); transition: transform var(--duration-spring) var(--ease-spring); }
 :global([data-theme="dark"]) .thumb { background: color-mix(in oklab, var(--foreground) 20%, var(--surface-raised)); box-shadow: none; }
 .segment { display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: calc(var(--radius-xs) + var(--space-px)); background: transparent; color: var(--text-muted); cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
 .segment .dot { --dot-size: 9px; --presence-surface: var(--surface-raised); }
 @media (hover: hover) and (pointer: fine) { .segment:hover { color: var(--text-secondary); } }
 .segment[aria-checked="true"] { color: var(--foreground); }
 
-.spinner { animation: user-menu-spin .8s linear infinite; } /* motion: continuous spinner */
+.spinner { animation: user-menu-spin calc(var(--loop-spin) * 8 / 7) linear infinite; } /* motion: continuous spinner */
 @keyframes user-menu-spin { to { transform: rotate(360deg); } }
 
 /* Below 640px the same content rises as a bottom sheet with larger rows. */
-.scrim { position: fixed; inset: 0; z-index: var(--z-toast); background: oklch(0% 0 0 / .32); -webkit-tap-highlight-color: transparent; }
+.scrim { position: fixed; inset: 0; z-index: var(--z-toast); background: color-mix(in oklab, var(--static-black) 32%, transparent); -webkit-tap-highlight-color: transparent; }
 .sheet { --row: 46px; --inset: 10px; position: fixed; top: auto; right: 0; bottom: 0; left: 0; z-index: calc(var(--z-toast) + 1); width: auto; max-width: none; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-2) var(--inset) calc(var(--space-3) + env(safe-area-inset-bottom)); border-bottom: 0; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
 .handle { display: block; width: 36px; height: 5px; margin: 0 auto var(--space-2-5); border-radius: var(--radius-pill); background: var(--border-strong); cursor: grab; }
 .sheet .header { padding: var(--space-1) var(--space-2) var(--space-3); }
@@ -94,7 +94,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .trigger, .chevron, .dot, .dot::before, .dot::after, .segment, .thumb, .item, .icon { transition: none; }
-  .spinner { animation-duration: 2.4s; }
+  .spinner { animation-duration: var(--loop-breathe); }
 }
 
 :root .panel { --menu-radius: var(--radius-panel); --menu-line: var(--border); box-shadow: var(--shadow-raised); }
@@ -113,7 +113,7 @@
   :root .panel .segments { --segment: 36px; height: 32px; }
   :root .panel .row { height: 44px; }
   :root .panel .keys { display: none; }
-  :root .panel[data-inline][data-align="center"] { margin-left: calc(min(16.5rem, calc(100vw - var(--space-8))) / -2); }
+  :root .panel[data-inline][data-align="center"] { margin-left: calc(min(16.5rem, calc(100vw - var(--space-8))) / -2); } /* token-ok: geometry, half of the fixed phone panel width */
 }
 
 :root .trigger.trigger { padding: var(--space-1); border-radius: var(--radius-pill); }

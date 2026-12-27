@@ -1,0 +1,962 @@
+{
+ "access-panel": {
+  "use": "Users need to invite people to one shared document, change their roles, remove them with undo and set who can open the link.",
+  "avoid": "An inline panel that sends nothing without onInvite; use `drawer` to overlay it, or `team-members` for a whole roster."
+ },
+ "account-clusters": {
+  "use": "Maintainers need to see where a repair backlog piles up by asset type, trail or condition, sized by repair hours or asset count.",
+  "avoid": "It generates sample trail records and only takes a count; for your own hierarchy use `treemap`."
+ },
+ "account-health": {
+  "use": "An account manager prepares a check-in and needs one account's score, readings, written summary, next step and agreement countdown together.",
+  "avoid": "For ranking many enquiries use `lead-scoring`, or `metric-card` for one figure. Summary and next step are simulated without handlers."
+ },
+ "action-menu": {
+  "use": "A record or page has several related commands behind one button, some with shortcuts, a pending state or a confirm step.",
+  "avoid": "For a short plain list use `dropdown-menu`, or `context-menu` for right click. Sample actions only wait, so pass your own."
+ },
+ "action-system": {
+  "use": "The same commands must run from buttons, menus, toolbars and keys while sharing pending, error, confirm and undo state.",
+  "avoid": "For a single button use `action-button`; for a searchable command list use `command-palette`."
+ },
+ "action-toolbar": {
+  "use": "An editor or record header has more commands than fit on narrow screens and the extras must move into a More menu.",
+  "avoid": "For a few fixed buttons use `floating-button-group`; for bulk actions on selected items use `selection-toolbar`."
+ },
+ "activity-feed": {
+  "use": "Staff need to catch up on a log of inspections or site events by day, filter it, open entries and mark them as seen.",
+  "avoid": "For a plain newest-first history use `timeline`; for account notifications use `notification-center`. New arrivals are simulated."
+ },
+ "activity-popups": {
+  "use": "A page needs to surface real recent events, such as bookings or signups, as a small dismissible stack that cycles by itself.",
+  "avoid": "Never feed it invented events. For results of the user's own actions use `toast-stack`; for a readable log use `activity-feed`."
+ },
+ "activity-surface": {
+  "use": "Staff need to compare hour by hour patterns across one week and find the busiest hours for a chosen measure.",
+  "avoid": "It only shows its built-in sample week and takes no data; use `heatmap-chart` for your own day by hour counts."
+ },
+ "add-to-cart": {
+  "use": "Shoppers add products from a list and should see a copy of each one fly into a cart whose count updates.",
+  "avoid": "Tracks a count, not cart lines or checkout. To adjust quantities in place use `quantity-stepper`."
+ },
+ "admin-dashboard": {
+  "use": "Staff need one internal app to manage users, invites, roles and an activity trail, and you want a starting frame to replace sample data in.",
+  "avoid": "Use `saas-app` for billing and revenue; only brand is configurable, data is sample and the header has a demo page state picker."
+ },
+ "agent-approvals": {
+  "use": "A person must sign off queued tool calls from several assistants, editing the details first or granting a standing permit.",
+  "avoid": "Decisions are simulated without `onDecision`; for one run that pauses on a file change use `agent-session`."
+ },
+ "agent-log": {
+  "use": "Users need to review an agent run step by step, opening each lookup to see what was sent and what came back, plus tokens and cost.",
+  "avoid": "Without `steps` it replays a simulated run; for single calls use `tool-step`, for several agents at once use `run-timeline`."
+ },
+ "agent-pill": {
+  "use": "Users need to watch a running agent from a small docked bar with step progress, a step log, and approve, stop or retry controls.",
+  "avoid": "Use `agent-log` to inspect each call's input and output; without a `status` prop it only plays a scripted run."
+ },
+ "agent-session": {
+  "use": "Users need to follow one assistant run step by step, approve or return its proposed change, then ask for a review of the result.",
+  "avoid": "It plays a script unless you pass `run`; for a queue of sign-offs use `agent-approvals`, for a run record only `agent-log`."
+ },
+ "ai-app": {
+  "use": "A new AI product needs chat, a prompt lab with model comparison, a knowledge base and a usage estimate under one navigation.",
+  "avoid": "Use `chat-workspace` if you only need chat; replies and data are samples, so connect your own model calls."
+ },
+ "ai-insight-card": {
+  "use": "A dashboard figure rose or fell and the reader wants a written reason tied to particular days, with follow-up questions.",
+  "avoid": "Answers are sample text unless you pass `explain`; for a figure with no explanation use `metric-card`."
+ },
+ "analytics-platform": {
+  "use": "A team is starting a product analytics app with metric, traffic, journey, retention and pivot views across three pages.",
+  "avoid": "Use `saas-app` or single blocks such as `metric-explorer` for one report; all data is sample and only brand is configurable."
+ },
+ "answer-card": {
+  "use": "Readers need to check one AI answer against numbered sources, ask for a shorter or longer version and say whether it helped.",
+  "avoid": "The answer text is hard-coded and no prop replaces it; for your own replies use `streaming-text` with `citation-list`."
+ },
+ "answer-rating": {
+  "use": "An AI or help desk reply needs thumbs up and down, with reasons and an optional note collected after the mark.",
+  "avoid": "Sends are simulated without onFeedback. For a numeric score use `rating`; for emoji responses use `reactions`."
+ },
+ "api-keys": {
+  "use": "Users need to create scoped access keys per environment, copy a new secret once and revoke old keys.",
+  "avoid": "For app settings values use `env-variables` or `secret-manager`. Takes no props and all keys are simulated, so wire your own."
+ },
+ "app-shell": {
+  "use": "A new app needs a frame with a sidebar that collapses on desktop, a sheet menu on phones, a theme toggle and your own page content.",
+  "avoid": "For top tabs use `sidebar-rail`; `workspace-sidebar` is a sample sidebar with fixed content. Pages switch in state, not by URL."
+ },
+ "area-chart": {
+  "use": "A dashboard needs to show how a few totals rise and fall over ordered periods, with the volume under each line filled in.",
+  "avoid": "Fills overlap and get hard to read with many series; use `line-chart`, or `streamgraph` for layered totals."
+ },
+ "ask-palette": {
+  "use": "Users need one box to find pages and commands and also ask an assistant, with streamed answers, footnotes and follow-up steps.",
+  "avoid": "Replies are simulated without your handler and some copy is themed. For commands only use `command-palette`."
+ },
+ "assistant-character": {
+  "use": "A helper needs a friendly face that shows whether it is idle, listening, thinking, writing, done or failed.",
+  "avoid": "Use `dot-loader` or `shape-loader` for a plain wait indicator; it is a drawn owl and loops through states if `status` is unset."
+ },
+ "assistant-panel": {
+  "use": "Users need help on a document page from a floating chat that proposes edits they can apply, discard or undo.",
+  "avoid": "Replies are scripted unless you pass `respond`; to rewrite a selected passage in place use `inline-ai-edit`."
+ },
+ "audio-recorder": {
+  "use": "A thread needs voice notes that people record, review, send and replay, as an interface prototype.",
+  "avoid": "No microphone or audio is used and there is no start callback; see `voice-session` for reading live mic levels."
+ },
+ "avatar-uploader": {
+  "use": "A profile form asks for a photo that the user picks or drops, crops to a square and uploads with visible progress.",
+  "avoid": "Upload is simulated without onUpload. For several files or other file types use `upload-queue` or `file-dropzone`."
+ },
+ "batch-column": {
+  "use": "A team needs to ask one question about every row of a list and get an answer with its source, or a retry, for each row.",
+  "avoid": "Answers are simulated without `enrich` and there is one AI column; for a general editable grid use `record-table`."
+ },
+ "billing-overview": {
+  "use": "An account owner needs to see charges and allowances, change plan or update the card on one billing page.",
+  "avoid": "For metered spend and alerts use `usage-billing`. Takes no data props and every charge is simulated."
+ },
+ "booking-flow": {
+  "use": "A visitor needs to reserve a studio class by picking seats, a day and a time slot from one compact button.",
+  "avoid": "Use `date-picker` and `time-picker` for other bookings; copy says wheels and confirming is simulated unless `onConfirm` is set."
+ },
+ "budget-variance": {
+  "use": "A treasurer needs to see which cost centres ran furthest over or under plan in a period, down to individual line items.",
+  "avoid": "For a bridge between two totals use `mrr-waterfall` or `waterfall-chart`. Default figures are sample data."
+ },
+ "cache-visualizer": {
+  "use": "Readers need to understand why reusing a long prompt prefix costs less, shown question by question with the cached share of each.",
+  "avoid": "An explainer with illustrative prices, not live usage; use `stream-metrics` for a real reply or `usage-estimator` for monthly cost."
+ },
+ "call-insights": {
+  "use": "A team has finished a call and needs to review the written note, marked quotes, talk time and who promised what by when.",
+  "avoid": "No audio plays, even with `loadClip`, and you supply the note; `media-player` is a player layout to wire your own audio to."
+ },
+ "cancel-flow": {
+  "use": "A subscriber wants to cancel and you want to ask why, make a matching offer and require a deliberate hold before ending it.",
+  "avoid": "For one confirmation use `inline-confirm` or `hold-to-confirm`. Reasons, offers and end date are hard coded skating pass text."
+ },
+ "candlestick-chart": {
+  "use": "A page must show the open, high, low, close and volume of each period, such as the daily history of a traded instrument.",
+  "avoid": "Shows at most the latest 60 candles and defaults to sample prices; for closing values only use `line-chart`."
+ },
+ "chat-workspace": {
+  "use": "A prototype needs a full chat layout with a conversation rail, model choice, streaming replies, citations, edit and retry.",
+  "avoid": "Replies are scripted and there is no send callback, so it cannot reach a model; use `chat-thread` or `prompt-composer`."
+ },
+ "chord-chart": {
+  "use": "Users need to see how much moves in both directions between a handful of groups, such as handoffs between depots or teams.",
+  "avoid": "For one-way movement through ordered stages use `sankey-chart`; for links without volumes use `network-graph`."
+ },
+ "citation-list": {
+  "use": "An AI answer cites sources and readers need numbered inline chips tied to a list of titles, sites and quoted passages.",
+  "avoid": "Without `sources` it plays a simulated lookup; for a whole answer page with a composer use `answer-card`."
+ },
+ "code-diff-stepper": {
+  "use": "A tutorial or walkthrough needs readers to see how one short snippet changes across several named revisions.",
+  "avoid": "Use `diff-review` to accept or reject changes, or `code-block` for a single version."
+ },
+ "code-editor": {
+  "use": "Users need to edit a short code snippet in place, with line numbers and simple JavaScript highlighting.",
+  "avoid": "No autocomplete or language modes, so not a full editor. For read-only code use `code-block`."
+ },
+ "code-review": {
+  "use": "A reviewer needs to read diffs across several files, leave line notes, apply suggested edits and approve the change.",
+  "avoid": "To accept or discard one assistant edit use `diff-review`; to walk through snippet revisions use `code-diff-stepper`."
+ },
+ "cohort-retention": {
+  "use": "Product staff need to compare how well each signup month is retained, as a grid of percentages or as curves.",
+  "avoid": "The group filter shifts your `cohorts` by fixed made-up offsets; use `heatmap-chart` when every figure must be real."
+ },
+ "collab-cursors": {
+  "use": "Users need to watch an assistant edit a shared draft beside a colleague, then keep or discard its changes.",
+  "avoid": "Use `inline-ai-edit` for rewriting a selection; the colleague is simulated and edits are scripted unless you pass `run`."
+ },
+ "commerce-platform": {
+  "use": "A small shop needs a starting frame with a product page, order summary, delivery tracking and a seat map.",
+  "avoid": "The viewer shows a fixed chair drawing under a carafe title and payment is simulated; compose `order-summary` for checkout only."
+ },
+ "commit-graph": {
+  "use": "Someone about to land a change request needs to see how a merge, rebase or squash would reshape the branch history.",
+  "avoid": "A preview that runs no git operations; to review the changed lines themselves use `code-review` or `diff-review`."
+ },
+ "comparison-chart": {
+  "use": "A report asks how this period compares with the last, as raw values or indexed to 100, with the difference plotted underneath.",
+  "avoid": "Takes exactly two series; for more lines use `line-chart`, or `slope-chart` for before and after pairs."
+ },
+ "connected-scatter": {
+  "use": "Readers need to see how two linked measures, such as costs and takings, moved together month by month against a target ratio.",
+  "avoid": "If the order over time does not matter use `scatter-chart`; to plot each measure against time use `line-chart`."
+ },
+ "connection-banner": {
+  "use": "An app must tell people they have gone offline, retry on a countdown and confirm when the connection returns.",
+  "avoid": "Covers connection state only. For other lasting messages use `alert`; for document saving use `save-status`."
+ },
+ "content-loader": {
+  "use": "A card or panel is waiting on data and its placeholders should turn into the real content without the layout jumping.",
+  "avoid": "For plain placeholder shapes use `skeleton`; for a known percentage use `progress`."
+ },
+ "crm-app": {
+  "use": "A sales team needs a starting app with contacts, a deal board, lead scoring, account health and call insights.",
+  "avoid": "Use `record-table` or `kanban` if you need one view; records and scores are sample data and only brand is configurable."
+ },
+ "customer-logos": {
+  "use": "A marketing page needs to list customers and show a short case story beside the list when a visitor picks one.",
+  "avoid": "For a passing row of brand marks with no stories use `logo-marquee`. For quotes from people use `testimonial-stories`."
+ },
+ "delivery-tracker": {
+  "use": "A customer waiting for a home visit or delivery needs to follow the route, see the arrival time and message the person coming.",
+  "avoid": "For a plain dated history use `timeline`. Route, updates and chat are a fixed simulation; only the starting stop can be set."
+ },
+ "depth-gallery": {
+  "use": "A portfolio or tour needs visitors to flip through captioned pictures with one in front and the rest receding.",
+  "avoid": "Use `carousel` for flat slides or non-image content, and `pan-board` to browse many pictures at once."
+ },
+ "developer-platform": {
+  "use": "An API product needs a console with a quickstart, API keys, webhook tools and a status page.",
+  "avoid": "Use `api-keys` or `webhook-console` alone for one screen of work; keys, events and uptime are all sample or simulated."
+ },
+ "diff-review": {
+  "use": "An assistant proposes edits to one file and a person needs to keep or discard each change before the result is applied.",
+  "avoid": "Handles one file and saves nothing until you use `onResolve`; for a full change request with comments use `code-review`."
+ },
+ "docs-sidebar": {
+  "use": "A handbook or documentation site needs a filterable page tree, an on-page index that follows scrolling and code beside the text.",
+  "avoid": "For only a reading progress index use `reading-outline`, or `tree-view` for a bare tree. Unwritten pages show sample text."
+ },
+ "docs-starter": {
+  "use": "A product needs a small documentation site with guides, a code setup reference and a page showing code revisions.",
+  "avoid": "Use `docs-sidebar` alone for guides only; content is sample and there is no Markdown loading or search backend."
+ },
+ "document-extract": {
+  "use": "A prototype must show a person checking low confidence values read from a delivery slip before handing over typed data.",
+  "avoid": "The slip and results are hard-coded and no file is read; take real uploads with `file-dropzone` and wire your own extraction."
+ },
+ "domain-verify": {
+  "use": "A customer connects their own domain and needs to copy DNS records, watch each one pass and see the certificate issued.",
+  "avoid": "For generic setup progress use `stepper`. DNS checks and the certificate are simulated unless you pass verify and issueCertificate."
+ },
+ "dot-loader": {
+  "use": "A job takes a while, may report progress and should end in a visible success or failure mark in the same spot.",
+  "avoid": "For a labelled progress bar use `progress`; for a smaller wait mark inside controls use `shape-loader`."
+ },
+ "drag-confirm": {
+  "use": "A booking or purchase step must be deliberate, so the user drags a ticket stub along a track to commit.",
+  "avoid": "For destructive actions use `inline-confirm` or `hold-to-confirm`; for routine saves use `action-button`."
+ },
+ "emoji-grid": {
+  "use": "Users need to insert emoji into a message or log entry, with search, categories, skin tones and recent picks.",
+  "avoid": "A curated set of about 230 emoji, not full Unicode. For one tap responses on a post use `reactions`."
+ },
+ "env-variables": {
+  "use": "Developers need to add, import, compare and redeploy environment variables across several environments.",
+  "avoid": "For access keys that are issued and revoked use `api-keys`; for a simple secret list use `secret-manager`. Save through onChange."
+ },
+ "eval-suite": {
+  "use": "A team needs to run a new prompt or model version against the accepted one and triage the cases that got worse or better.",
+  "avoid": "Results are simulated unless you pass `onRun`; to judge two drafts by eye use `model-compare`, which is sample only."
+ },
+ "feature-launch": {
+  "use": "Admins need a short tour of a new AI feature with a switch that turns it on for the whole group.",
+  "avoid": "Saving is simulated until wired; for a one line notice use `announcement-bar`, to point at parts of a page use `onboarding-tour`."
+ },
+ "feedback-widget": {
+  "use": "A product wants a corner button where people pick a rating and leave a short note without leaving the page.",
+  "avoid": "Default copy is about a class and sending is simulated without onSubmit. For rating one reply use `answer-rating`."
+ },
+ "file-explorer": {
+  "use": "Users need to browse a small folder tree and read a text file's contents beside it.",
+  "avoid": "Read only. For rename, delete and upload use `file-manager`; for a tree without a preview use `tree-view`."
+ },
+ "file-folder": {
+  "use": "A page needs a playful way to keep a handful of pictures in a folder that opens and previews one at a time.",
+  "avoid": "Use `file-manager` or `file-explorer` for real files; it shows images only and fans out five by default."
+ },
+ "file-manager": {
+  "use": "Users need to browse files by folder, upload, rename and delete them with undo, while watching a storage limit.",
+  "avoid": "For uploads alone use `upload-queue`; for browsing and preview use `file-explorer`. Upload progress is simulated."
+ },
+ "filter-builder": {
+  "use": "Users need to compose their own record filters from field, operator and value rows joined by and or or.",
+  "avoid": "Outputs rows and a sentence but filters no data. For a few fixed filters use `filter-toolbar` or `chip-group`."
+ },
+ "funnel-chart": {
+  "use": "Users need to see how many people drop off at each step of a booking or signup flow, optionally split by audience.",
+  "avoid": "Steps must form one narrowing path; for branching routes use `sankey-chart` or `journey-flow`."
+ },
+ "gallery-layouts": {
+  "use": "Shoppers need to browse one catalogue as a grid, shelves, price list, pile or ring and save items to a list.",
+  "avoid": "For a single row of slides use `carousel` or `depth-gallery`. The saved list stays in the block and has no callback."
+ },
+ "generation-canvas": {
+  "use": "Users need to prompt for images, watch four variations form, then pick, vary, enlarge or save one.",
+  "avoid": "Use `prompt-composer` for text replies; results are sample map sheets unless `onGenerate` is set and labels are about maps."
+ },
+ "goal-rings": {
+  "use": "People track a few daily targets and need to see progress past 100 percent and move between days.",
+  "avoid": "Draws straight tracks, not rings; for circular arcs use `radial-chart`, for one start-to-target goal use `goal-tracker`."
+ },
+ "goal-tracker": {
+  "use": "A team reviews objectives by season, with measurable key results from start to target, and logs check-ins against them.",
+  "avoid": "For daily targets use `goal-rings`; for one value against a range use `gauge`. Saves are simulated without onCheckIn."
+ },
+ "heatmap-chart": {
+  "use": "Users need to spot busy and quiet cells across two categories, such as weekday by hour, and select one of them.",
+  "avoid": "For a year of daily counts use `activity-heatmap`; for retention by signup month use `cohort-retention`."
+ },
+ "horizon-chart": {
+  "use": "A monitoring view must compare the shape of many same-unit series, such as load per service, in very little height.",
+  "avoid": "Negative values are lost and folded bands take practice to read; with few series use `line-chart` or `small-multiples-chart`."
+ },
+ "horizon-overview": {
+  "use": "Analysts need to scan many daily series at once and spot which ran above or below their baseline, and when.",
+  "avoid": "For the folded chart alone use `horizon-chart`; when readers need each line's exact shape use `regional-multiples`."
+ },
+ "import-wizard": {
+  "use": "An admin has a CSV of members or contacts and needs to match columns, fix bad cells and import the rows in batches.",
+  "avoid": "To only accept files use `file-dropzone` or `upload-queue`. Sending is simulated unless you pass onImportBatch."
+ },
+ "inline-ai-edit": {
+  "use": "Writers need to rewrite a selected passage with AI and keep or drop each change in place.",
+  "avoid": "Rewrites are canned unless you pass `onRequestEdit`, and text is plain; for formatted writing use `rich-text-editor`."
+ },
+ "inline-confirm": {
+  "use": "A destructive action needs its consequence spelled out, and maybe a typed phrase, right where the button is.",
+  "avoid": "For a low risk action with undo use `confirm-morph`; for a larger decision use `dialog`."
+ },
+ "inline-translate": {
+  "use": "Readers need to switch a short message into another language in place and go back to the original.",
+  "avoid": "Simulated: it streams translations you pass in and calls no service. To rewrite text with AI use `inline-ai-edit`."
+ },
+ "integration-connect": {
+  "use": "An assistant setup screen needs tiles showing which tools are linked, what each may access, and how to disconnect.",
+  "avoid": "Use `integration-ring` to wire real auth with `onConnect`; here linking is simulated and `autoPlay` is on by default."
+ },
+ "integration-ring": {
+  "use": "A marketing or settings page needs to show many integrations in motion, each opening a short panel with a Connect button.",
+  "avoid": "Use `integration-connect` or `mcp-servers` for permissions or disconnecting; connecting is simulated unless `onConnect` is set."
+ },
+ "invite-people": {
+  "use": "A team lead adds several people by name or email, picks a role for each and checks that the plan has enough seats.",
+  "avoid": "For a searchable roster use `team-members`; for sharing one table use `access-panel`. Sending is simulated with no callbacks."
+ },
+ "invite-rewards": {
+  "use": "Members in a referral programme need to share a link, email invites and follow each invite until it earns credit.",
+  "avoid": "Sharing and sending are simulated without `onShare` and `onInvite`; to add teammates use `invite-people`."
+ },
+ "job-monitor": {
+  "use": "A print operator watches a long press run and needs spoilage, proof rejects, the run log and pause, cancel or retry controls.",
+  "avoid": "Wording is fixed to printing and it simulates without `status`; for a general live reading feed use `streaming-chart`."
+ },
+ "journey-flow": {
+  "use": "Organisers need to see where people drop out between first enquiry and the final step, compared by the route they came in through.",
+  "avoid": "Stages, routes and counts are fixed with no data prop; for your own flow use `sankey-chart` or `funnel-chart`."
+ },
+ "kanban": {
+  "use": "A small team needs to move cards between a few status columns by dragging, with arrow buttons for keyboard users.",
+  "avoid": "Cards cannot be added or edited, and `onMove` must save moves; for one ordered list use `reorderable-list`."
+ },
+ "knowledge-base": {
+  "use": "Users need to add sources for an assistant, watch them being indexed, then test which passages a question retrieves.",
+  "avoid": "Indexing is always simulated and only `onQuery` can do real retrieval; for plain uploads use `upload-queue` or `file-manager`."
+ },
+ "kpi-drilldown": {
+  "use": "Managers need a list of headline figures where any row opens into its trend, the period before and a breakdown.",
+  "avoid": "For headline numbers alone use `stat-row`; for one large chart at a time on sample data see `metric-explorer`."
+ },
+ "layered-showcase": {
+  "use": "A product page needs to explain what is inside something by pulling it apart layer by layer as the visitor scrolls.",
+  "avoid": "For turning an object use `product-turntable`; for product photos use `product-viewer`. The artwork is always a five layer cider press."
+ },
+ "lead-scoring": {
+  "use": "A sales team needs to rank inbound enquiries by fit, see why each scored that way and push good ones to a sales system.",
+  "avoid": "For the health of an existing account use `account-health`. Pushes are simulated unless you pass onPush; scoring is yours to supply."
+ },
+ "limit-upsell": {
+  "use": "A user hits a usage limit and needs to see the allowance, pick monthly or yearly billing and upgrade on the spot.",
+  "avoid": "Upgrade is simulated without onUpgrade. To only show usage use `usage-meter`; to compare plans use `plan-comparison`."
+ },
+ "link-preview": {
+  "use": "Authors paste links into a short note and should see each one become a chip with a preview beside the text.",
+  "avoid": "Previews are samples or placeholders without resolve. For preview on hover use `hover-card`; for formatting `rich-text-editor`."
+ },
+ "live-count": {
+  "use": "A venue page needs to show how many people are there right now, with the busiest areas, arrival pings and recent activity.",
+  "avoid": "Counts are simulated until you pass `count` and the floor plan is gym themed; for named people use `live-presence`."
+ },
+ "live-presence": {
+  "use": "Users need to see which teammates are here right now, as initial chips that open into a list of names.",
+  "avoid": "Nothing tracks presence and the crew is simulated without `people`; for a fixed team stack use `avatar-group`."
+ },
+ "login-split": {
+  "use": "Returning users sign in with email then password on a page that shows a schedule or session board beside the form.",
+  "avoid": "For passkey first use `login-centered`, without a password `magic-link`, with provider buttons `split-signup`. Sign in is simulated."
+ },
+ "magic-link": {
+  "use": "Users who sign in rarely should get an emailed link instead of remembering a password, with a timed resend.",
+  "avoid": "For a typed six digit code use `otp-input`; for passwords use `login-split`. No email is sent unless you pass onSendLink."
+ },
+ "mail-sidebar": {
+  "use": "A shared office mailbox needs folders, topic filters, messages that can be moved between folders and an inline composer.",
+  "avoid": "For app alerts use `notification-center`; for live conversation use `chat-thread`. Takes no props and all mail is sample data."
+ },
+ "marketing-site": {
+  "use": "A product needs a starting public site with a home page, pricing calculator and FAQ.",
+  "avoid": "Compose `cta-section`, `faq-section` and `site-footer` if you route your own pages; logos, quotes and figures are samples."
+ },
+ "mcp-servers": {
+  "use": "Users manage which connectors and tools an AI assistant may use, sign in to them and watch the context budget they take.",
+  "avoid": "To sign off individual agent requests use `agent-approvals`. Connecting and account authorisation are simulated."
+ },
+ "media-player": {
+  "use": "A page needs a queue of recorded talks with play, skip and scrub that can fold into a one line bar.",
+  "avoid": "No audio is played; connect your own through `onPlayingChange`, `currentTime` and `onSeek`."
+ },
+ "member-profile": {
+  "use": "A member's page needs identity, facts, an activity log, projects and an editable details sheet in one view.",
+  "avoid": "To show a whole staff use `team-grid`. Edits are not persisted unless you pass onSave."
+ },
+ "metric-explorer": {
+  "use": "Owners need to pick one of four headline measures and scrub its history against the period before, over 30 days to 12 months.",
+  "avoid": "The measures and series are built in with no data prop; for your own figures use `kpi-drilldown` or `line-chart`."
+ },
+ "mobile-tab-bar": {
+  "use": "A phone layout needs a few top level sections in a thumb friendly tab bar with icons and badge counts.",
+  "avoid": "You dock it yourself. For views inside a page use `tabs` or `segmented-control`."
+ },
+ "model-benchmark": {
+  "use": "Users want to put one prompt to two to four assistants, watch the answers arrive on a shared clock and pick the best.",
+  "avoid": "Simulated without `answers`; for a two-draft blind vote use `model-compare`, for regression cases use `eval-suite`."
+ },
+ "model-compare": {
+  "use": "A team needs to judge two model drafts of the same brief without seeing model names, and keep a running tally.",
+  "avoid": "No model is called and a typed prompt still gets sample drafts; to just choose an engine use `model-picker`."
+ },
+ "model-picker": {
+  "use": "Users need to choose which model and thinking depth a tool uses, after reading its speed, context size and cost.",
+  "avoid": "For cost estimates and a side by side spec table use `model-spec`; for a plain list of names use `select`."
+ },
+ "model-spec": {
+  "use": "Someone weighing an AI model needs its context window, prices, monthly cost and scores, with a comparison against one rival.",
+  "avoid": "Prices and scores are samples; to rank several models by cost use `usage-estimator`, to only switch use `model-picker`."
+ },
+ "mrr-waterfall": {
+  "use": "Finance staff need to explain how forward bookings moved from opening to closing value and list the bookings behind each change.",
+  "avoid": "Months and bookings are fixed sample data with no data prop; for your own bridge use `waterfall-chart`."
+ },
+ "multi-step-form": {
+  "use": "A form is long enough that people should answer one group of fields at a time and be able to step back.",
+  "avoid": "For tap-to-answer questions use `onboarding-survey`. Workshop enrolment heading and success text stay even with your own steps."
+ },
+ "nested-sheets": {
+  "use": "Editing leads from a record into further layers that stack with a back step, as sheets on phones and dialogs on wide screens.",
+  "avoid": "For a single layer use `bottom-sheet`, `drawer` or `dialog`."
+ },
+ "network-graph": {
+  "use": "Users need to see which services or people connect to which, and pick out one node and its neighbours.",
+  "avoid": "No automatic layout or link weights, so keep graphs small; for weighted flows use `sankey-chart` or `chord-chart`."
+ },
+ "notification-preferences": {
+  "use": "Users need to choose which channels each kind of alert reaches them on, with sample messages, muting and per-unit overrides.",
+  "avoid": "For mixed app settings use `settings-search`; to read alerts use `notification-center`. Saving is simulated without onChange."
+ },
+ "offices-map": {
+  "use": "A company page needs to show branches around the world with their local time, desk hours, team and address.",
+  "avoid": "For office cards beside a contact form use `contact-section`. The dotted world map is not a street map and gives no directions."
+ },
+ "onboarding-card": {
+  "use": "A first-time user needs a short skippable introduction of a few illustrated steps before starting.",
+  "avoid": "To track real setup tasks use `onboarding-checklist`; to collect answers use `onboarding-survey`. Only four drawings are built in."
+ },
+ "onboarding-survey": {
+  "use": "A new account needs to answer a few multiple choice questions so you can prepare the workspace, then review the answers.",
+  "avoid": "For typed fields use `multi-step-form`. Nothing is saved or prepared unless you pass personalize and onComplete."
+ },
+ "onboarding-tour": {
+  "use": "New users should learn a tool by doing each setup task while a list or tooltip points at the control to use.",
+  "avoid": "For a list in your own app use `onboarding-checklist`. It only points at parts of its built-in saw rota, so adapt the source."
+ },
+ "orchestration": {
+  "use": "A prototype needs to show a lead agent splitting a task across parallel workers, with a retry, running cost and a merged summary.",
+  "avoid": "Simulation only, and the closing summary is fixed text even with your own plan; to replay real run spans use `run-timeline`."
+ },
+ "order-summary": {
+  "use": "A buyer needs to check one item, apply a discount code, see duty and tax and pay the total.",
+  "avoid": "For memberships with card and address fields use `subscription-checkout`. Payment is simulated unless you pass onPay."
+ },
+ "org-zoom": {
+  "use": "Coordinators need to zoom from all crews into one crew or site and see which jobs are open, held up or due next.",
+  "avoid": "For a nested list with selection and sorting use `tree-table`; to size groups by value use `treemap`."
+ },
+ "pan-board": {
+  "use": "Visitors need to wander a large set of pictures by dragging or scrolling and open any one to see it big.",
+  "avoid": "Use `depth-gallery` or `carousel` when order matters; pictures repeat endlessly and cannot be edited or rearranged."
+ },
+ "payment-cards": {
+  "use": "An account page needs to show several cards, each with its balance and latest transactions.",
+  "avoid": "It only displays data you pass; use `wallet-overview` to move money or `subscription-checkout` to take card details."
+ },
+ "payments-globe": {
+  "use": "A wall display must follow deliveries arriving at one hub from surrounding districts, with a map, hourly replay and ranking.",
+  "avoid": "Districts and batches are simulated and no data prop replaces them; to show your branch locations use `offices-map`."
+ },
+ "pipeline-diagram": {
+  "use": "A product or docs page needs to illustrate how records from a few sources are sorted and routed to several destinations.",
+  "avoid": "Movement and count are simulated, not tied to a real feed; for an editable, runnable automation use `workflow-steps`."
+ },
+ "pivot-builder": {
+  "use": "Analysts need to group and total flat records their own way by dragging fields into rows and columns, then export a CSV.",
+  "avoid": "For a fixed set of columns use `sortable-data-table`; if people only need to filter rows use `filter-builder`."
+ },
+ "pointer-gallery": {
+  "use": "A landing or portfolio section needs a decorative trail of pictures that appears as the pointer moves across it.",
+  "avoid": "Use `depth-gallery` or `carousel` when people must view each picture; the trail fades and has no keyboard control."
+ },
+ "portfolio-site": {
+  "use": "An independent designer or studio needs a starting site with about, selected work and contact pages.",
+  "avoid": "Compose `depth-gallery` and `contact-section` for your own routes; text and pictures are samples and sending needs wiring."
+ },
+ "precision-range": {
+  "use": "Users need to set a minimum and maximum with fine steps on a ruler, with named preset marks to snap near.",
+  "avoid": "For one value or a plain range use `slider`; for a range over a data distribution use `range-histogram-slider`."
+ },
+ "pricing-calculator": {
+  "use": "Visitors pick a team size and billing period and need to see which per-seat plan fits and what it costs.",
+  "avoid": "To compare features side by side use `plan-comparison` or `plan-matrix`. The trial button is simulated and has no callback."
+ },
+ "product-turntable": {
+  "use": "A shop page lets visitors turn an object through 360 degrees and choose its finish before ordering.",
+  "avoid": "For photos, zoom and sets use `product-viewer`. The object is always a CSS drawing of a stone lantern, so replace the art for yours."
+ },
+ "product-viewer": {
+  "use": "A product page needs finish and pack choices, a photo strip, hover lens and large zoom view, shown on a restored chair.",
+  "avoid": "There is no prop for your own photos; use `carousel` or `product-turntable`, and `add-to-cart` for a cart."
+ },
+ "productivity-workspace": {
+  "use": "A team needs a starting workspace with tasks, scheduling across time zones, files and goals.",
+  "avoid": "Use `task-plan`, `kanban` or `file-manager` alone for one job; data is sample and nothing is saved."
+ },
+ "promo-code": {
+  "use": "A checkout or booking asks for a discount code and must show whether it worked and what the new total is.",
+  "avoid": "Codes are samples checked in the browser until you pass validate. For an order with payment use `order-summary`."
+ },
+ "prompt-composer": {
+  "use": "Users need a prompt box with model and depth choice, slash commands, record mentions, attachments and a streamed reply.",
+  "avoid": "It shows one exchange, and commands and records are fixed; use `chat-thread` for history or `mention-input` for your own."
+ },
+ "prompt-lab": {
+  "use": "A team needs to edit prompt templates with variables, compare versions against test items and promote one to production.",
+  "avoid": "Runs are simulated and ignore your template text; to score versions across many cases use `eval-suite`."
+ },
+ "proportion-bar": {
+  "use": "A panel must show how one total splits into a few shares, such as seats by language, with exact values listed beside it.",
+  "avoid": "For splits across several periods use `stacked-bar-chart`; for a ring or unit grid use `donut-chart` or `waffle-chart`."
+ },
+ "pull-to-refresh": {
+  "use": "A mobile feed needs to reload when pulled down from the top, with a Refresh button as the other way to do it.",
+  "avoid": "Use `activity-feed` for a filtered timeline; refreshing is simulated unless you pass both `items` and `onRefresh`."
+ },
+ "quantity-stepper": {
+  "use": "Shoppers add an item from a list and then raise or lower its quantity in the same spot, within set limits.",
+  "avoid": "For typing a number in a form use `number-field`; for a fly to cart effect use `add-to-cart`."
+ },
+ "query-chart": {
+  "use": "People who do not write SQL need to ask a database a question and get a short reading, small charts and the query used.",
+  "avoid": "Simulated unless you pass both `generateSql` and `runQuery`; to build summaries by dragging fields use `pivot-builder`."
+ },
+ "quick-create": {
+  "use": "Users need to log one of a few record types from a header button without opening a page or dialog.",
+  "avoid": "One text field and one choice per entry. For longer forms use `multi-step-form`; for plain commands use `action-menu`."
+ },
+ "quick-settings": {
+  "use": "A shift or desk tool needs a small panel to start a focus session, mute alerts and adjust two levels.",
+  "avoid": "Use `settings-search` or `notification-preferences` for larger settings; row titles are fixed desk wording."
+ },
+ "quickstart": {
+  "use": "A new developer needs to install an SDK, create a key and copy the first example for their kind of app.",
+  "avoid": "Use `code-block` for one snippet or `api-keys` to manage keys; keys are fake unless `generateKey` is set."
+ },
+ "radar-chart": {
+  "use": "Users need to compare score profiles across three or more measures and swap which profile they compare against.",
+  "avoid": "Poor for exact ranking or many profiles; use `bar-chart`, or `slope-chart` for before and after scores."
+ },
+ "radial-chart": {
+  "use": "A usage panel needs a few quotas as concentric arcs, each measured against its own limit.",
+  "avoid": "Fits only three or four rings; for one score use `gauge`, for a single allowance use `usage-meter`."
+ },
+ "radial-hierarchy": {
+  "use": "Users need to drill into a nested breakdown, such as hours by team and activity, and see each part as a share of its group.",
+  "avoid": "Arc sizes are hard to compare; for rectangular drill-down use `treemap`, for flat shares use `donut-chart`."
+ },
+ "radial-menu": {
+  "use": "A touch screen needs three to six quick actions on one button that can be chosen with a single press and drag.",
+  "avoid": "Use `speed-dial` for a simple action stack, or `action-menu` for longer lists, groups or confirmations."
+ },
+ "ranking-race": {
+  "use": "A report needs to show how a leaderboard changed over many periods, with rows overtaking each other during playback.",
+  "avoid": "For a current ranking use `bar-chart`, and for rank moves between two points use `slope-chart`."
+ },
+ "reading-outline": {
+  "use": "Readers of a long article need to see which section they are in, how much is left and jump between headings.",
+  "avoid": "A horizontal strip for one article. For a multi page tree use `docs-sidebar`; for process steps use `step-rail`."
+ },
+ "record-table": {
+  "use": "A page needs a searchable list with sorting and removal with undo, or spreadsheet editing through its `DataGrid` export.",
+  "avoid": "Changes stay in the page unless you save them; for plain sorting use `sortable-data-table`, for nested rows `tree-table`."
+ },
+ "redaction-preview": {
+  "use": "A customer message must have names, emails, phone and card numbers swapped for placeholders before it reaches a model.",
+  "avoid": "Pattern matching, not a compliance guarantee, and replies are simulated without `send`; pass `detect` for real checks."
+ },
+ "region-map": {
+  "use": "Facility staff need to compare rooms on a floor plan by a chosen measure, zoom into one and see how they rank.",
+  "avoid": "The plan, rooms and values are built in with no data prop; for your own grid of values use `heatmap-chart`."
+ },
+ "regional-multiples": {
+  "use": "Readers need to compare the trend and change of several categories side by side, reading the same period across all of them.",
+  "avoid": "To fit many series in very little height use `horizon-overview`; for the chart alone use `small-multiples-chart`."
+ },
+ "release-readiness": {
+  "use": "A crew must confirm a list of checks before a go-live or switch-on button unlocks, with a sign-off summary beside it.",
+  "avoid": "For optional setup tasks use `onboarding-checklist`. Nothing is switched on unless you pass onShip."
+ },
+ "request-board": {
+  "use": "A crew or customer community needs to post ideas, vote on them, filter by status and discuss each one in comments.",
+  "avoid": "For columns by stage with duplicate suggestions use `voting-board`. Changes stay in state unless you save from the callbacks."
+ },
+ "request-path": {
+  "use": "A teaching page needs to explain how a domain name lookup travels between servers and why asking again is faster.",
+  "avoid": "An animation that resolves nothing; for real request spans use `trace-waterfall`, for DNS record setup use `domain-verify`."
+ },
+ "revenue-explorer": {
+  "use": "Treasurers need to see new, raised and lapsed recurring pledges over time, zoom into a range and compare it with earlier months.",
+  "avoid": "It takes no props and shows only sample pledges; for your own series use `area-chart` or `brush-chart`."
+ },
+ "roles-permissions": {
+  "use": "An admin needs to review and change what each role can do, duplicate a role and save the permission grants.",
+  "avoid": "To invite people and set their access use `access-panel`. Roles and permissions are built-in samples; only onSave is wired."
+ },
+ "run-timeline": {
+  "use": "Users need to replay a run by several agents to see who did what and when, with handoffs, tool calls, failures and cost.",
+  "avoid": "For one agent's steps and raw results use `agent-log`; for spans across backend services use `trace-waterfall`."
+ },
+ "saas-app": {
+  "use": "A new SaaS product needs a starting app with a home dashboard, team, billing and security settings.",
+  "avoid": "Use `admin-dashboard` for internal user management; figures, billing and settings are simulated and only brand is configurable."
+ },
+ "sankey-chart": {
+  "use": "Users need to follow how a quantity splits and merges across stages, such as applicants from first contact to outcome.",
+  "avoid": "For a single drop-off path use `funnel-chart`; for two-way flows between the same groups use `chord-chart`."
+ },
+ "save-status": {
+  "use": "An autosaving editor needs a quiet inline note that says saving, saved, offline or failed with a retry.",
+  "avoid": "Only shows the status you pass in. For explicit Save and Discard buttons use `unsaved-bar`."
+ },
+ "scatter-chart": {
+  "use": "A view needs readings shown as unjoined points across categories or periods, with keyboard inspection and selection.",
+  "avoid": "The x axis is labels, not numbers; for two measures over time use `connected-scatter`, for one numeric spread `swarm-plot`."
+ },
+ "scheduled-agents": {
+  "use": "Users need to manage recurring assistant jobs: pause them, change the schedule, run one now and read its latest note.",
+  "avoid": "No server runs jobs, and its demo clock calls `onRun` unless you pass `now`; for one live run use `agent-session`."
+ },
+ "scroll-statement": {
+  "use": "A landing or about page needs to present a few promises or principles that light up one by one as the visitor scrolls.",
+  "avoid": "For a short heading use `in-view-title` or `text-reveal`. It is built for a handful of sentences, not body copy."
+ },
+ "seat-manager": {
+  "use": "A billing admin changes the number of paid seats and needs to see who holds them, open invites and the prorated cost.",
+  "avoid": "To add people with roles use `invite-people`. Charges and invite emails are simulated unless you pass handlers."
+ },
+ "seat-map": {
+  "use": "Guests need to choose specific places on a venue plan with price bands, then hold them before paying.",
+  "avoid": "For booking a class by day and time use `booking-flow`. It takes no payment and holds are only real through onHold."
+ },
+ "secret-manager": {
+  "use": "A settings page asks people to add, test, rotate, reveal and remove keys for the outside services they connect.",
+  "avoid": "Its five invented providers are fixed in code and tests are simulated without `testKey`; to issue your own keys use `api-keys`."
+ },
+ "security-dashboard": {
+  "use": "A security or operations team needs a starting view of posture, roles, service health, dependencies and a run log.",
+  "avoid": "Nothing monitors real systems and the audit page is a simulated `agent-log`; use `security-settings` for account settings only."
+ },
+ "security-settings": {
+  "use": "A user needs one place to end signed-in sessions, change their password and turn on two-step sign in.",
+  "avoid": "For real authenticator pairing use `two-factor-setup`. All checks are simulated and the pairing pattern cannot be scanned."
+ },
+ "selection-toolbar": {
+  "use": "Users select rows or items and need the count and bulk actions to take the place of the panel title.",
+  "avoid": "For a table with selection built in use `record-table`; for an always visible toolbar that overflows use `action-toolbar`."
+ },
+ "service-status": {
+  "use": "An internal dashboard needs the health, uptime, latency and incident notes of several systems, refreshed on a countdown.",
+  "avoid": "Sample readings without `providers` and some mill wording; for a public incident page use `status-page`."
+ },
+ "settings-search": {
+  "use": "An app has many settings across sections and users need to search, jump to one, edit it and save the changes.",
+  "avoid": "For alert channel routing use `notification-preferences`. Saving is simulated unless you pass onSave."
+ },
+ "shape-loader": {
+  "use": "A button or row needs a tiny wait mark that folds into a tick or cross when the task ends.",
+  "avoid": "Shows no percentage. For measured progress use `dot-loader` or `progress`; for loading content use `skeleton`."
+ },
+ "share-panel": {
+  "use": "Users send an item to teammates, choose who can open its link, post it to other channels or copy it from one button.",
+  "avoid": "Copy is fixed to riders and routes and sending is simulated without onSend. For roles and removal use `access-panel`."
+ },
+ "shortcut-sheet": {
+  "use": "An app has keyboard shortcuts that people need to look up in a searchable list opened with the ? key.",
+  "avoid": "Lists shortcuts only. To run commands use `command-palette`; to let users rebind keys use `shortcut-recorder`."
+ },
+ "sidebar-rail": {
+  "use": "An app has a few top-level sections with some sub-pages and works better with navigation tabs across the top than a sidebar.",
+  "avoid": "For your own pages in a left sidebar use `app-shell`. Sections and page content are hard coded sample data."
+ },
+ "site-menu": {
+  "use": "A website needs bottom docked navigation with grouped mega menus that folds into a Menu sheet on narrow widths.",
+  "avoid": "Not a top header. For app navigation use `sidebar-rail` or `workspace-sidebar`; for a short action list `dropdown-menu`."
+ },
+ "sketch-board": {
+  "use": "Users need to draw a quick diagram with mouse, touch or pen, with rough shapes tidied and a fading pointer for explaining.",
+  "avoid": "Use `signature-pad` for signatures or image export; there is no text, selection, export or live sharing."
+ },
+ "small-multiples-chart": {
+  "use": "Users need to compare the trend of one measure across several regions or products without one crowded chart.",
+  "avoid": "To overlay series on one plot use `line-chart`; for a ledger that dims steady trends use `regional-multiples`."
+ },
+ "smart-scheduler": {
+  "use": "Someone wants to type a meeting request in one sentence, get up to three times that fit everyone and send the invite.",
+  "avoid": "Calendars and sending are simulated until you pass `findSlots` and `onSend`; to pick a date by hand use `date-picker`."
+ },
+ "smart-search": {
+  "use": "Users need to search a collection and, on Tab, get a short cited answer beside the matching results.",
+  "avoid": "Results and answers are samples until you pass `search` and `answer`; to run actions use `command-palette`."
+ },
+ "speed-dial": {
+  "use": "A screen has one round add button that should fan out into a few quick actions.",
+  "avoid": "Keep it to a few items. For commands with shortcuts use `action-menu`; for press and drag selection use `radial-menu`."
+ },
+ "spend-alert": {
+  "use": "A budget owner sets a monthly cap and an alert level, chooses who is told and whether paid runs pause at the limit.",
+  "avoid": "For allowances and invoices use `usage-billing`. Saving and test alerts are simulated without onSave and onSendTest."
+ },
+ "spin-wheel": {
+  "use": "A promotion or giveaway needs a visitor to spin for one weighted prize and copy its code.",
+  "avoid": "The draw runs in the browser unless `pickWinner` returns it, so validate prizes on your server."
+ },
+ "split-signup": {
+  "use": "Returning guests sign in with email, password or a provider on a page with a large illustrated half and a guest quote.",
+  "avoid": "This is sign in, not account creation: use `signup-form` for that. Auth is simulated without onSignIn and onProvider."
+ },
+ "spoiler": {
+  "use": "Readers need to choose when to see answers, plot details or a sensitive photo, revealed with a tap.",
+  "avoid": "Hidden content stays in the page, so never use it for secrets; see `redaction-preview` or `expandable-text`."
+ },
+ "stacked-bar-chart": {
+  "use": "A report needs to show what makes up each period's total, with a switch to compare the parts side by side.",
+  "avoid": "Stacking assumes positive values; for one measure use `bar-chart`, for a single total use `proportion-bar`."
+ },
+ "stat-row": {
+  "use": "A dashboard needs a few headline numbers in one row, each with its signed change.",
+  "avoid": "For a number with more context use `metric-card`; for marketing figures use `stats-band`. Default values are sample data."
+ },
+ "status-page": {
+  "use": "Customers need to check whether services are working, read past incidents and see daily history and waiting times.",
+  "avoid": "For one live status tile use `service-status`. Takes sample data, four fixed service ids and always shows a Simulate a fault button."
+ },
+ "step-rail": {
+  "use": "A setup or approval process has ordered steps that are done, current or blocked, each with its own action.",
+  "avoid": "For a compact progress indicator use `stepper`; for filling a form step by step use `multi-step-form`."
+ },
+ "story-expander": {
+  "use": "A list of articles or field notes needs each one to open from its thumbnail into a reading sheet without leaving the page.",
+  "avoid": "Use `expandable-card` or `dialog` for short detail; the headings Field notes and Sample notes are fixed."
+ },
+ "stream-metrics": {
+  "use": "Users or developers need the wait, speed, token count and cost of one AI reply, as a card or a line under the message.",
+  "avoid": "Shows figures you pass and measures nothing itself; for what fills the context window use `token-budget`."
+ },
+ "streaming-chart": {
+  "use": "An operator watches a live sensor feed that must scroll, hold still for reading and mark unusual readings.",
+  "avoid": "Runs a sample feed without `points` and only marks readings you flag; for fixed history use `line-chart` or `brush-chart`."
+ },
+ "streaming-text": {
+  "use": "A finished piece of text should appear to stream in with a caret, such as a demo assistant reply.",
+  "avoid": "Restarts whenever the text changes, so not for live token streams. For a waiting state use `text-shimmer`."
+ },
+ "subscription-checkout": {
+  "use": "A customer buys a per-seat membership and needs to choose tier, seats, billing and extras, then enter payment and address.",
+  "avoid": "For a one-off item use `order-summary`. No card is charged: pass onPay and use your payment provider's fields."
+ },
+ "success-burst": {
+  "use": "A milestone action such as launching or clearing a departure deserves a brief celebration once it succeeds.",
+  "avoid": "Success is simulated without onRun. For routine saves use `action-button`."
+ },
+ "support-widget": {
+  "use": "Customers need help from a docked drawer where they can search topics first and then write to the team.",
+  "avoid": "For an AI chat launcher use `assistant-panel`; for a contact form use `contact-section`. Replies are simulated; forward with onSend."
+ },
+ "swarm-plot": {
+  "use": "Users need to see how hundreds of individual records spread along one measure and drag across the plot to select a range.",
+  "avoid": "With your own `items` the `SwarmPlot` export cannot split rows; use `Beeswarm` from it, or `ridgeline` for smoothed shapes."
+ },
+ "task-plan": {
+  "use": "Users need to edit a list of steps before it runs and then follow progress, such as approving an assistant's plan.",
+  "avoid": "`TaskPlan` only simulates; use its `AgentPlan` export with `status` for real work, or `agent-log` to review a finished run."
+ },
+ "task-queue": {
+  "use": "Staff need to queue assistant jobs, watch their status, review the changed records and send finished ones for approval.",
+  "avoid": "Progress is simulated and missing steps or file names are invented; to approve individual tool calls use `agent-approvals`."
+ },
+ "team-grid": {
+  "use": "A website needs to introduce staff with portraits, roles and contact details that open in place.",
+  "avoid": "For one person's full profile use `member-profile`; to manage invites and roles use `team-members`."
+ },
+ "team-members": {
+  "use": "An organiser manages a roster with limited places: search members, change roles, remove people and invite by email.",
+  "avoid": "For adding people against plan seats use `invite-people`. Only the seat count is a prop; people and emails are simulated."
+ },
+ "terminal": {
+  "use": "A landing page or tutorial needs to play a scripted command line session with output and chapters.",
+  "avoid": "It runs nothing and takes no input; use `code-block` for commands people only need to copy."
+ },
+ "testimonial-stories": {
+  "use": "A marketing page needs a few named customer or student quotes that visitors can step through one at a time.",
+  "avoid": "For organisations with case results use `customer-logos`. The default people are invented and drawings are built in."
+ },
+ "ticket-stub": {
+  "use": "A ticket or voucher needs a satisfying tear-off gesture to redeem it or enter a draw.",
+  "avoid": "Use `drag-confirm` or `hold-to-confirm` to confirm risky actions; redemption is not stored unless you handle `onTornChange`."
+ },
+ "tilt-card": {
+  "use": "A membership, collectible or pass needs a two sided card that leans and shines and flips on click.",
+  "avoid": "Use `card` or `expandable-card` for ordinary content; use the `HoloCard` export for your own faces, as `TiltCard` is sample specific."
+ },
+ "time-window": {
+  "use": "Users need to pick, pan and resize a date window over a daily series and read the total for that period.",
+  "avoid": "One series, no data fetching. For picking calendar dates use `date-range-picker`; for dense series with events `brush-chart`."
+ },
+ "timeline-chart": {
+  "use": "A project view needs tasks as bars on a shared week axis with percent done, a today line and colours by group.",
+  "avoid": "No dependencies, editing or group filter; for a dated history of events use `timeline`."
+ },
+ "timezone-planner": {
+  "use": "People in different time zones need to find one meeting time and see who is inside working hours.",
+  "avoid": "Use `time-picker` to enter one time or `smart-scheduler` for typed requests; offsets are fixed and ignore daylight saving."
+ },
+ "token-budget": {
+  "use": "Users of a chat assistant need to see what fills the model's context window and fold older messages before it runs out.",
+  "avoid": "`items` is read once and the buttons add sample turns; for one reply's tokens and cost use `stream-metrics`."
+ },
+ "tool-step": {
+  "use": "A chat or agent view must show a tool call, or all calls in a turn, with input, output, errors and an allow or deny prompt.",
+  "avoid": "Without `onApprove` or `onRetry` the outcome is simulated; for a whole run with totals use `agent-log`."
+ },
+ "trace-waterfall": {
+  "use": "Engineers need to see where time went inside one request across services, including failed spans and the slowest one.",
+  "avoid": "Replays one trace as an animation, sample spans by default; for agent runs with handoffs use `run-timeline`."
+ },
+ "traffic-replay": {
+  "use": "Organisers need to replay how visitor numbers rose and fell during an event, with key moments marked along the way.",
+  "avoid": "For a live feed of readings use `streaming-chart`; to explore a long series without playback use `brush-chart`."
+ },
+ "triage-lanes": {
+  "use": "A team needs incoming reports classified and routed to desks, with unsure ones held for a person to confirm.",
+  "avoid": "Simulated without `classify` and worded for a night train; for a manual status board use `kanban`."
+ },
+ "trial-countdown": {
+  "use": "A trial account needs to show days left, what will be lost and a way to add payment, as a banner, card or header pill.",
+  "avoid": "Card step is simulated without onAddPayment. For a launch timer use `countdown`; for usage limits use `limit-upsell`."
+ },
+ "two-factor-setup": {
+  "use": "A user turns on authenticator app codes by scanning a QR code, entering a code and saving backup codes.",
+  "avoid": "For entering a code at sign in use `otp-input`. Pass verifyCode; without it codes are checked in the browser and 123456 passes."
+ },
+ "undo-history": {
+  "use": "An editor needs undo and redo with a clickable list of labelled changes, with state held by its useHistory hook.",
+  "avoid": "For undoing removal of list rows use `undoable-list`; for a read-only event log use `timeline`."
+ },
+ "undoable-list": {
+  "use": "Users archive or delete messages or requests from a list and need a few seconds to undo before it commits.",
+  "avoid": "Rows are fixed to sender, subject, preview and time. For tables use `record-table`; for swipe actions use `swipe-actions`."
+ },
+ "unsaved-bar": {
+  "use": "A settings form has been edited and needs Save and Discard kept in reach until the changes are stored.",
+  "avoid": "You track dirty yourself and saving is simulated without onSave. For autosave use `save-status`."
+ },
+ "upload-queue": {
+  "use": "Users upload several files and need per file progress, pause, retry, remove and an overall total.",
+  "avoid": "Uploads are simulated without onUpload. For only a drop target use `file-dropzone`; for one portrait `avatar-uploader`."
+ },
+ "usage-billing": {
+  "use": "A customer on a metered plan needs allowances, spend against forecast, budget alerts, a plan upgrade and past invoices.",
+  "avoid": "For only a cap and alert settings use `spend-alert`. Upgrades and invoice downloads are simulated without handlers."
+ },
+ "usage-estimator": {
+  "use": "Someone needs to compare what a monthly AI workload costs on different models by changing token and request volumes.",
+  "avoid": "Rates are samples until you pass `models`; for one model use `model-spec`, for spend so far use `usage-billing`."
+ },
+ "usage-forecast": {
+  "use": "A manager needs to know when a monthly allowance of fuel or another supply will run out and what going over would cost.",
+  "avoid": "For money spend with invoices use `usage-billing`. Supplies and readings are fixed sample data; only titles and budget callback are props."
+ },
+ "virtual-keyboard": {
+  "use": "A kiosk or touch screen needs an on screen keyboard for a short note that also follows physical typing.",
+  "avoid": "English keys, editing at the end of the text only. For normal text entry use `textarea`."
+ },
+ "virtual-list": {
+  "use": "A view must scroll through thousands of equal-height rows without rendering them all at once.",
+  "avoid": "Rows share one fixed height and there are no columns or sorting; for a data grid use `record-table`."
+ },
+ "voice-input": {
+  "use": "Users want to dictate a note in place of typing, watch the words arrive and then insert or cancel them.",
+  "avoid": "Speech is scripted unless you pass createWebSpeechRecognizer or your own. To record audio use `audio-recorder`."
+ },
+ "voice-session": {
+  "use": "A voice assistant needs a visual for listening, thinking and speaking, with mute, timer, end and a live transcript.",
+  "avoid": "The demo session is scripted with no speech recognition; wire the parts yourself or use `voice-input` for dictation."
+ },
+ "voting-board": {
+  "use": "A community votes on proposals grouped by stage and should see likely duplicates while typing a new one.",
+  "avoid": "For a single list with comments use `request-board`. Votes are simulated without onVote; set live to false."
+ },
+ "wallet-overview": {
+  "use": "A small business needs to see a job float or account balance, its history and ledger, and add or move money.",
+  "avoid": "For subscription charges use `billing-overview`. Data is local sample state with no callbacks, and no money moves."
+ },
+ "waterfall-chart": {
+  "use": "Finance users need to see how gains and losses take a starting figure to an ending one, such as recurring revenue by period.",
+  "avoid": "Assumes totals stay above zero; for rows that open into the bookings behind them use `mrr-waterfall`."
+ },
+ "webhook-console": {
+  "use": "An operator needs to see recent webhook deliveries, inspect payloads, retry failures and manage destination endpoints.",
+  "avoid": "To edit and fire test payloads use `webhook-tester`. Deliveries are simulated; only endpoints and onRetry connect to your data."
+ },
+ "webhook-tester": {
+  "use": "A developer wants to send a signed test event with an edited JSON body to their endpoint and read the reply.",
+  "avoid": "For monitoring many destinations use `webhook-console`. Nothing leaves the browser unless you pass onSend; keep real secrets server side."
+ },
+ "wheel-picker": {
+  "use": "Touch users set a date and time by flicking reels with preset times; use the DateReel export for real dates.",
+  "avoid": "The WheelPicker export only returns a day and time string. For typing or a month grid use `date-picker` or `time-picker`."
+ },
+ "workflow-steps": {
+  "use": "Users need to view an automation with a trigger, actions and a branch, add or remove steps and test run it.",
+  "avoid": "Runs are simulated without `onRunStep` and a branch must come last; for a picture of data routing use `pipeline-diagram`."
+ },
+ "workspace-sidebar": {
+  "use": "A practice or field team app needs a sidebar with a duty card, reorderable shortcuts, the day's runs and a workspace switcher.",
+  "avoid": "For your own nav items use `app-shell`; for the switcher alone use `workspace-switcher`. Contents are hard coded sample data."
+ },
+ "workspace-switcher": {
+  "use": "Users belong to several workspaces and need to switch, search, create or join one from a header or sidebar.",
+  "avoid": "Copy is fixed to gyms and setters and switching is simulated without onSwitch. For account actions use `user-menu`."
+ },
+ "zoom-lens": {
+  "use": "Users need to magnify small detail on a map, chart or picture without leaving the page.",
+  "avoid": "Use `image-compare` to compare two images; content renders again inside the lens, so avoid heavy or stateful children."
+ }
+}

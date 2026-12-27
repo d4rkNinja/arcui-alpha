@@ -120,8 +120,8 @@ export function SunMoonIcon({ state = false, ...props }: IconMorphIconProps) {
   return <Frame {...props}>
     <defs>
       <mask id={`${id}-bite`} maskUnits="userSpaceOnUse" x="-8" y="-8" width="40" height="40">
-        <rect x="-8" y="-8" width="40" height="40" fill="white" stroke="none" />
-        <motion.circle cx={30} cy={-6} r={6.5} fill="black" stroke="none" initial={false} animate={shadow} transition={t} />
+        <rect x="-8" y="-8" width="40" height="40" fill="var(--static-white)" stroke="none" />
+        <motion.circle cx={30} cy={-6} r={6.5} fill="var(--static-black)" stroke="none" initial={false} animate={shadow} transition={t} />
       </mask>
       <clipPath id={`${id}-disc`}>
         <motion.circle cx={12} cy={12} r={4.5} initial={false} animate={disc} transition={t} />
@@ -163,8 +163,8 @@ export function BellIcon({ state = false, ...props }: IconMorphIconProps) {
   return <Frame {...props}>
     <defs>
       <mask id={`${id}-cut`} maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32">
-        <rect x="-4" y="-4" width="32" height="32" fill="white" stroke="none" />
-        <motion.path d="M3 3 L21 21" stroke="black" strokeWidth={5} initial={false} animate={slashOn} transition={slash} />
+        <rect x="-4" y="-4" width="32" height="32" fill="var(--static-white)" stroke="none" />
+        <motion.path d="M3 3 L21 21" stroke="var(--static-black)" strokeWidth={5} initial={false} animate={slashOn} transition={slash} />
       </mask>
     </defs>
     <g mask={`url(#${id}-cut)`}>

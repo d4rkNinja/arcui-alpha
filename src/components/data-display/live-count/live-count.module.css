@@ -16,7 +16,7 @@
 .dotLive { background: var(--success); }
 .dotIdle { background: var(--text-muted); }
 .dotWarn { background: var(--warning); }
-.pulse { animation: pulse calc(var(--duration-ambient)) var(--ease-in-out) infinite; }
+.pulse { animation: pulse calc(var(--loop-pulse) * 8 / 7) var(--ease-in-out) infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
 .countLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin: 0; min-height: 2.75rem; }
 .count { display: inline-flex; }

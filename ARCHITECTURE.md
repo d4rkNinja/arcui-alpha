@@ -3,7 +3,7 @@
 ## Layers
 
 ```text
-design-system/tokens  ->  design-system/motion  ->  components  ->  blocks  ->  screens  ->  templates
+design-system/tokens  ->  design-system/motion  ->  components  ->  blocks  ->  templates
         |                        |                      ^
         +-> themes (ThemeProvider)                      +-- components/kit, components/charts/core
 ```
@@ -20,10 +20,10 @@ Dependencies only point left. `scripts/build-registry.mjs` fails on a circular r
 | `src/components/kit` | layout and status primitives shared by original items |
 | `src/components/charts/core` | scales, legend, tooltip, sync, the cartesian engine |
 | `src/blocks/<domain>` | working feature sections |
-| `src/screens`, `src/templates` | application views and starters |
+| `src/templates` | application starters |
 | `src/hooks`, `src/utilities` | shared hooks and helpers |
 | `src/examples` | demos and the discovered catalogue |
-| `src/registry` | vendored manifest, Pro use case mapping, guidance, inventory |
+| `src/registry` | vendored manifest, Pro use case mapping, guidance, use cases, inventory |
 | `src/documentation` | the docs and playground site |
 | `cli` | `init`, `add`, `list` and the registry builder |
 
@@ -44,3 +44,4 @@ Dependencies only point left. `scripts/build-registry.mjs` fails on a circular r
 | `npm run test:e2e` | browser sweep (five widths, axe light and dark, reduced motion), interaction run, variant views, behaviour, visual regression |
 | `npm run test:install` | install into clean Vite projects with this CLI and with shadcn |
 | `npm run check:tokens`, `npm run audit:licenses`, `npm run inventory` | compliance and coverage |
+| `npm run skills` | regenerates the catalogue skills from `src/registry/use-cases.json`; a test fails if they are stale |

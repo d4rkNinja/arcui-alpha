@@ -8,7 +8,7 @@
 .waiting, .streaming { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in oklab, var(--accent) 16%, transparent); }
 .stopped, .idle { color: var(--text-secondary); background: var(--surface-muted); border-color: var(--border); }
 .error { color: var(--danger); background: color-mix(in oklab, var(--danger) 9%, var(--surface)); border-color: color-mix(in oklab, var(--danger) 20%, transparent); }
-.spin { animation: spin calc(var(--duration-ambient) * 0.6) linear infinite; }
+.spin { animation: spin calc(var(--loop-spin) * 48 / 35) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .ledger { display: grid; grid-template-columns: minmax(0, 1fr); }

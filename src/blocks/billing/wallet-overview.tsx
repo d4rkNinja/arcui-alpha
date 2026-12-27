@@ -23,6 +23,7 @@ import { MoneyInput } from '../../components/inputs/money-input/money-input'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { transitions } from '../../design-system/motion/presets'
+import { stagger } from '../../design-system/tokens/tokens'
 import styles from './wallet-overview.module.css'
 
 type WalletId = 'main' | 'reserve'
@@ -469,7 +470,7 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
                     style={{ height: `${Math.max(level, 0.08) * 100}%` }}
                     initial={reduced ? false : { scaleY: 0 }}
                     animate={{ scaleY: 1 }}
-                    transition={reduced ? transitions.instant : { ...transitions.enter, delay: i * 0.02 }}
+                    transition={reduced ? transitions.instant : { ...transitions.enter, delay: i * stagger.word * .5 }}
                   />
                 </span>
               ))}

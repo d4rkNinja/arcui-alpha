@@ -141,7 +141,7 @@
   border-radius: 50%;
   border: 2px solid color-mix(in oklab, var(--accent-foreground) 35%, transparent);
   border-top-color: var(--accent-foreground);
-  animation: spin calc(var(--duration-ambient) / 2) linear infinite;
+  animation: spin calc(var(--loop-spin) * 8 / 7) linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -164,6 +164,6 @@
   .reel[data-align='start'] .item { padding-left: var(--space-2); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spinner { animation-duration: var(--duration-ambient); }
+  .spinner { animation-duration: calc(var(--loop-spin) * 16 / 7); }
   .pick, .confirm { transition: none; }
 }

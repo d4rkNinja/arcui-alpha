@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// ui-system: initialise a project and add components, blocks, screens or templates.
+// ui-system: initialise a project and add components, blocks or templates.
 //   ui-system init [--template saas-app]
-//   ui-system add button analytics-dashboard
+//   ui-system add button budget-variance
 //   ui-system list chart
 //   ui-system tokens        (after editing the installed tokens.ts)
 import { spawnSync } from 'node:child_process'

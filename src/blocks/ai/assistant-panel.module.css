@@ -56,7 +56,7 @@
 .said { margin: 0; color: var(--foreground); overflow-wrap: anywhere; }
 .ctxTag { display: block; color: var(--accent-strong); font-size: var(--text-xs); }
 .answer { margin: 0; color: var(--text-secondary); line-height: var(--leading-relaxed); overflow-wrap: anywhere; }
-.dots::after { content: ''; display: inline-block; width: 1.5ch; text-align: start; animation: dots calc(var(--duration-ambient)) steps(4, end) infinite; }
+.dots::after { content: ''; display: inline-block; width: 1.5ch; text-align: start; animation: dots calc(var(--loop-pulse) * 8 / 7) steps(4, end) infinite; }
 @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
 .status { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }
 .status[data-tone="danger"] { color: var(--danger); }

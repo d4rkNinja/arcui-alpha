@@ -20,16 +20,9 @@
     "whenToUse": ["You need the whole flow, ready to connect to your data.", "Replace the sample data through props or by editing your installed copy."],
     "antiPatterns": ["Do not ship the sample data to production.", "Do not treat simulated network calls as real security or payment handling."]
   },
-  "screen": {
-    "summary": "A complete application screen composed from shared blocks.",
-    "accessibility": ["One primary navigation with the current page marked.", "A sheet replaces the sidebar on narrow containers and closes with Escape."],
-    "motion": ["Page changes use the page preset.", "The navigation highlight moves between items."],
-    "whenToUse": ["Starting a product area with realistic structure."],
-    "antiPatterns": ["Do not copy components into the screen; import and compose them."]
-  },
   "template": {
     "summary": "A starter application with branding, navigation, theme support and page states.",
-    "accessibility": ["Inherits the screen frame behaviour.", "Loading, empty and error states are announced."],
+    "accessibility": ["One primary navigation with the current page marked; a sheet replaces the sidebar on narrow containers and closes with Escape.", "Loading, empty and error states are announced."],
     "motion": ["Page and state changes use shared presets."],
     "whenToUse": ["Starting a new project."],
     "antiPatterns": ["Do not fork the frame per project; pass branding instead."]

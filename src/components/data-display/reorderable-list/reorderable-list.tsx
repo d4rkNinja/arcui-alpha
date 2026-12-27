@@ -12,7 +12,7 @@ import styles from "./reorderable-list.module.css";
 
 export type ReorderableItem = { id: string; title: string; detail?: string };
 
-const settle = { bounceStiffness: 1156, bounceDamping: 68 };
+const settle = { bounceStiffness: motionTokens.spring.resize.stiffness, bounceDamping: motionTokens.spring.resize.damping };
 
 export function ReorderableList({ items, onReorder, label = "Reorder items" }: { items: ReorderableItem[]; onReorder: (items: ReorderableItem[]) => void; label?: string }) {
   const [moved, setMoved] = useState<string | null>(null);

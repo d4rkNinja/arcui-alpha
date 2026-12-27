@@ -68,7 +68,7 @@
 .alert { color: var(--danger); }
 .check { width: 18px; height: 18px; }
 .check { color: var(--success); }
-.spinner { animation: spin .7s linear infinite; }
+.spinner { animation: spin var(--loop-spin) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .ring { width: 16px; height: 16px; }

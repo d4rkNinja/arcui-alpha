@@ -21,7 +21,7 @@ const rules = [
   { id: 'raw-radius', pattern: /borderRadius\s*:\s*[1-9]/g },
   { id: 'raw-spacing', pattern: new RegExp(declaration('(?:padding|margin|gap|row-gap|column-gap)(?:-[a-z]+){0,2}|(?:padding|margin)(?:[A-Z][a-z]+){0,2}|rowGap|columnGap') + length, 'g') },
   { id: 'raw-spacing', pattern: /(?<![\w-])(?:gap|padding|margin)(?:[A-Z][a-z]+)?\s*:\s*(?:[2-9]|[1-9]\d+)(?=\s*[,}])/g, inlineStyle: true },
-  { id: 'raw-font-size', pattern: new RegExp(declaration('font-size|font') + String.raw`(?<![\w.#(-])(?:\d+\.?\d*|\.\d+)(?:px|rem)\b`, 'g'), css: true },
+  { id: 'raw-font-size', pattern: new RegExp(declaration('font-size|font') + String.raw`(?<![\w.#(-])(?!1px\b)(?:\d+\.?\d*|\.\d+)(?:px|rem)\b`, 'g'), css: true },
   { id: 'raw-font-size', pattern: /fontSize\s*[:=]\s*[{'"]*\d{2}/g },
   { id: 'raw-z-index', pattern: /(?:z-index|zIndex)\s*:\s*['"]?[1-9]/g },
   { id: 'raw-spring', pattern: /(?:stiffness|damping|bounceStiffness|bounceDamping)\s*:\s*\d+(?:\.\d+)?(?=\s*(?:[,}]|$))/g },

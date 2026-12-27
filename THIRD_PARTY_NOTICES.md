@@ -21,7 +21,7 @@ MIT License, Copyright (c) Arc. Permission is granted to use, copy, modify, merg
 
 ## Original items that follow public previews
 
-The components, blocks and screens written in this repository for Arc Pro use cases contain no Arc Pro source. Their layouts and much of their sample copy follow the public preview pages closely. Arc Pro is a paid product, so review this, and replace the sample content with your own, before publishing or redistributing these items.
+The components and blocks written in this repository for Arc Pro use cases contain no Arc Pro source. Their layouts and much of their sample copy follow the public preview pages closely. Arc Pro is a paid product, so review this, and replace the sample content with your own, before publishing or redistributing these items.
 
 ## Map data
 

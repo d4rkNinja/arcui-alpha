@@ -19,10 +19,10 @@ const fade: Variants = { hidden: { opacity: 0, y: 0, filter: "blur(0px)" }, show
 const slot = { initial: { width: 0, opacity: 0, scale: .9 }, animate: { width: "auto", opacity: 1, scale: 1 }, exit: { width: 0, opacity: 0, scale: .9 } };
 
 /** The shared name bubble glides between people on an even curve and never overshoots. */
-const GLIDE = { duration: .16, ease: [.2, .8, .2, 1] as [number, number, number, number] };
+const GLIDE = { duration: motionTokens.duration.instant * 2, ease: [...motionTokens.ease.standard] as [number, number, number, number] };
 /** A short hover-intent wait before the first name shows, and a grace period so crossing the gap between avatars doesn't blink. */
-const SHOW_DELAY = 60;
-const HIDE_DELAY = 90;
+const SHOW_DELAY = motionTokens.duration.instant * 750;
+const HIDE_DELAY = motionTokens.duration.exit * 750;
 
 export function AvatarGroup({ members, max = 4, size = "md", label = "Team members" }: AvatarGroupProps) {
   const reduceMotion = !!useReducedMotion();

@@ -110,7 +110,7 @@
 }
 
 .spin {
-  animation: spin calc(var(--duration-ambient) * 0.6) linear infinite;
+  animation: spin calc(var(--loop-spin) * 48 / 35) linear infinite;
 }
 
 .body {
@@ -224,7 +224,7 @@
 }
 
 .reason[data-scoring='true'] {
-  animation: pulse var(--duration-ambient) var(--ease-in-out) infinite;
+  animation: pulse calc(var(--loop-pulse) * 8 / 7) var(--ease-in-out) infinite;
 }
 
 .scoreNum {
@@ -297,7 +297,7 @@
   width: 30%;
   height: 100%;
   background: var(--text-muted);
-  animation: slide calc(var(--duration-ambient) * 0.9) var(--ease-in-out) infinite;
+  animation: slide calc(var(--loop-pulse) * 36 / 35) var(--ease-in-out) infinite;
 }
 
 .chev {

@@ -194,13 +194,13 @@ function CopyButton({ label, icon, onCopy, reduced, className, focusable = false
     try { await onCopy(); setState("done"); } catch { setState("error"); }
     timer.current = window.setTimeout(() => setState("idle"), 1400);
   };
-  const glyph = state === "done" ? <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="M4 12l5 5L20 6" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: .04 }} /></svg> : state === "error" ? <Icon icon={Cancel01Icon} size={14} /> : icon;
+  const glyph = state === "done" ? <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="M4 12l5 5L20 6" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: motionTokens.duration.instant / 2 }} /></svg> : state === "error" ? <Icon icon={Cancel01Icon} size={14} /> : icon;
   return <Button variant="ghost" size="sm" tabIndex={focusable ? undefined : -1} className={[styles.action, className].filter(Boolean).join(" ")} data-state={state} aria-label={state === "done" ? "Copied" : state === "error" ? "Copy failed" : label} title={label}
     onClick={event => { event.stopPropagation(); void run(); }}>
     <AnimatePresence initial={false} mode="popLayout">
       <motion.span key={state} className={styles.actionGlyph} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .85 }}
-        animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : .1, ease: [...motionTokens.ease.standard] } }}
-        transition={{ duration: reduced ? 0 : .16, ease: [...motionTokens.ease.standard] }}>{glyph}</motion.span>
+        animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : motionTokens.duration.instant * 1.25, ease: [...motionTokens.ease.standard] } }}
+        transition={{ duration: reduced ? 0 : motionTokens.duration.instant * 2, ease: [...motionTokens.ease.standard] }}>{glyph}</motion.span>
     </AnimatePresence>
   </Button>;
 }

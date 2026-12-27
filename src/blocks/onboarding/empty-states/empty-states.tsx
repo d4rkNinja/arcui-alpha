@@ -64,7 +64,7 @@ function springOf({ visualDuration, bounce }: { visualDuration: number; bounce: 
   const root = (2 * Math.PI) / (visualDuration * 1.2);
   return { k: root * root, c: 2 * Math.min(1, Math.max(.05, 1 - bounce)) * root };
 }
-const MORPH = springOf(motionTokens.spring.morph), SMOOTH = springOf(motionTokens.spring.smooth), SWAY = { k: 90, c: 19 };
+const MORPH = springOf(motionTokens.spring.morph), SMOOTH = springOf(motionTokens.spring.smooth), SWAY = { k: 90, c: 19 }; // token-ok: pointer parallax physics of the artwork, not a UI transition
 
 type Channel = { pos: Float64Array; vel: Float64Array; target: Float64Array; k: number; c: number; still: boolean };
 const channel = (values: number[], spring: { k: number; c: number }): Channel =>

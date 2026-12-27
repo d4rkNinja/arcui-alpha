@@ -48,7 +48,7 @@ function ItemView({ item }: { item: Item }) {
   }, [item.path])
 
   const meta = arcFree.find((m) => m.name === item.name)
-  const component = meta?.exports[0] ?? (item.name === 'inbox' ? 'InboxScreen' : pascal(item.name))
+  const component = meta?.exports[0] ?? pascal(item.name)
   const props = parseProps(source, component)
   const deps = dependencies(source)
   const general = guidance[item.kind]

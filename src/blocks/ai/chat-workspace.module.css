@@ -60,7 +60,7 @@
 .chev { transition: transform var(--duration-fast) var(--ease-standard); }
 .chev[data-open] { transform: rotate(90deg); }
 .reasoningText { margin: 0; padding-inline-start: var(--space-4); border-inline-start: var(--border-width) solid var(--border); color: var(--text-secondary); overflow: hidden; }
-[data-shimmer] { background: linear-gradient(90deg, var(--text-muted) 40%, var(--foreground) 50%, var(--text-muted) 60%) 100% 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer var(--duration-ambient) linear infinite; }
+[data-shimmer] { background: linear-gradient(90deg, var(--text-muted) 40%, var(--foreground) 50%, var(--text-muted) 60%) 100% 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer calc(var(--loop-shimmer) * 8 / 9) linear infinite; }
 @keyframes shimmer { to { background-position: 0 0; } }
 .tool { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
 .status { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text-secondary); }

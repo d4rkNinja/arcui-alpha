@@ -5,7 +5,7 @@
 import { createElement, lazy, type ComponentType } from 'react'
 import arcFree from '../registry/arc-free.json'
 
-export type Kind = 'component' | 'chart' | 'block' | 'screen' | 'template'
+export type Kind = 'component' | 'chart' | 'block' | 'template'
 export type Item = {
   name: string
   title: string
@@ -17,12 +17,12 @@ export type Item = {
   Demo: ComponentType
 }
 
-const modules = import.meta.glob<Record<string, ComponentType>>(['../components/*/*/*.tsx', '../blocks/**/*.tsx', '../screens/*.tsx', '../templates/*.tsx'])
-export const sources = import.meta.glob<string>(['../components/**/*.{ts,tsx,css}', '../blocks/**/*.{ts,tsx,css}', '../screens/*.tsx', '../templates/*.tsx'], { query: '?raw', import: 'default' })
+const modules = import.meta.glob<Record<string, ComponentType>>(['../components/*/*/*.tsx', '../blocks/**/*.tsx', '../templates/*.tsx'])
+export const sources = import.meta.glob<string>(['../components/**/*.{ts,tsx,css}', '../blocks/**/*.{ts,tsx,css}', '../templates/*.tsx'], { query: '?raw', import: 'default' })
 
 const pascal = (s: string) => s.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('')
 const human = (s: string) => pascal(s).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^Ai /, 'AI ')
-const helpers = ['core', 'kit', 'screen-kit', 'template-shell']
+const helpers = ['core', 'kit', 'template-shell']
 const arcNames = new Set(arcFree.map((i) => i.name))
 
 const vendored: Item[] = arcFree.map((i) => {
@@ -53,9 +53,7 @@ const original: Item[] = Object.entries(modules).flatMap(([path, load]) => {
   if (arcNames.has(root === 'components' ? parts[3] : parts[parts.length - 2])) return []
   if (root === 'components' && parts[3] !== name) return []
   const category = root === 'components' || root === 'blocks' ? parts[2] : root
-  const kind: Kind = root === 'screens' ? 'screen' : root === 'templates' ? 'template' : root === 'blocks' ? 'block' : category === 'charts' ? 'chart' : 'component'
-  // Screens and templates whose export differs from the file name.
-  const alias: Record<string, string> = { inbox: 'InboxScreen' }
+  const kind: Kind = root === 'templates' ? 'template' : root === 'blocks' ? 'block' : category === 'charts' ? 'chart' : 'component'
   return [{
     name,
     title: human(name),
@@ -66,7 +64,7 @@ const original: Item[] = Object.entries(modules).flatMap(([path, load]) => {
     path,
     Demo: lazy(async () => {
       const mod = await load()
-      const component = mod[`${pascal(name)}Demo`] ?? mod[alias[name] ?? pascal(name)]
+      const component = mod[`${pascal(name)}Demo`] ?? mod[pascal(name)]
       if (!component) throw new Error(`No export ${pascal(name)} in ${path}`)
       return { default: () => createElement(component) }
     }),

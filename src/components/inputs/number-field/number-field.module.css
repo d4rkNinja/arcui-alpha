@@ -33,7 +33,7 @@
 /* At a limit the button dims and refuses, but stays in the tab order; the limit hint remains available. */
 .step[aria-disabled="true"] { opacity: .32; cursor: not-allowed; }
 .step:disabled { opacity: .35; cursor: not-allowed; }
-.control[data-strain="max"] .step[aria-disabled="true"]:last-child, .control[data-strain="min"] .step[aria-disabled="true"]:first-child { opacity: .6; color: var(--nf-limit); transition: opacity 60ms linear, color 60ms linear; }
+.control[data-strain="max"] .step[aria-disabled="true"]:last-child, .control[data-strain="min"] .step[aria-disabled="true"]:first-child { opacity: .6; color: var(--nf-limit); transition: opacity calc(var(--duration-instant) * .75) linear, color calc(var(--duration-instant) * .75) linear; }
 .valueWrap { position: relative; display: flex; min-width: 0; flex: 1; align-self: stretch; align-items: center; justify-content: center; cursor: text; }
 .control[data-disabled] .valueWrap { cursor: not-allowed; }
 /* The number, its prefix, and its suffix travel as one centered group. Tabular digits keep every column the same width. */

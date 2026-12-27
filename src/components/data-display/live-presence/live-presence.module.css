@@ -128,7 +128,7 @@
 .mark i {
   flex: 1;
   background: var(--foreground);
-  animation: pulse calc(var(--duration-ambient) * 0.6) var(--ease-in-out) infinite;
+  animation: pulse calc(var(--loop-pulse) * 24 / 35) var(--ease-in-out) infinite;
 }
 
 .mark i:nth-child(2) {

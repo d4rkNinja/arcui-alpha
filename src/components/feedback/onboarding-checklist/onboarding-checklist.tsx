@@ -47,7 +47,7 @@ type Action =
   | { type: "group" | "hide" };
 
 /** How long a checked step stays in place, struck through, before it folds into the completed row. */
-const SETTLE_MS = 720;
+const SETTLE_MS = motionTokens.duration.slow * 2000;
 const enter = [...motionTokens.ease.enter] as [number, number, number, number];
 const standard = [...motionTokens.ease.standard] as [number, number, number, number];
 const subscribe = () => () => {};
@@ -159,7 +159,7 @@ function CheckButton({ checked, labelledBy, onToggle, reduced }: { checked: bool
     <span className={styles.checkVisual} aria-hidden="true">
       <motion.span className={styles.checkFill} initial={false} animate={{ scale: checked ? 1 : .6, opacity: checked ? 1 : 0 }} transition={reduced ? { duration: 0 } : { scale: motionTokens.spring.snappy, opacity: { duration: checked ? motionTokens.duration.instant : motionTokens.duration.fast } }} />
       <svg className={styles.checkMark} viewBox="0 0 22 22" fill="none">
-        <motion.path d="M6.75 11.25 9.75 14.25 15.25 8.25" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" initial={false} animate={{ pathLength: checked ? 1 : 0, opacity: checked ? 1 : 0 }} transition={reduced ? { duration: 0 } : checked ? { pathLength: { duration: motionTokens.duration.standard, ease: enter }, opacity: { duration: .05 } } : { pathLength: quick, opacity: quick }} />
+        <motion.path d="M6.75 11.25 9.75 14.25 15.25 8.25" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" initial={false} animate={{ pathLength: checked ? 1 : 0, opacity: checked ? 1 : 0 }} transition={reduced ? { duration: 0 } : checked ? { pathLength: { duration: motionTokens.duration.standard, ease: enter }, opacity: { duration: motionTokens.duration.instant * .625 } } : { pathLength: quick, opacity: quick }} />
       </svg>
     </span>
   </button>;

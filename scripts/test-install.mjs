@@ -12,7 +12,7 @@ const run = (command, cwd) => {
   console.log(`> ${command}`)
   execFileSync(command, { cwd, stdio: 'inherit', shell: true })
 }
-const items = ['button', 'dialog', 'sankey-chart', 'line-chart', 'kanban', 'analytics-dashboard']
+const items = ['button', 'dialog', 'sankey-chart', 'line-chart', 'kanban', 'budget-variance']
 
 function scaffold(name) {
   run(`npm create vite@latest ${name} -- --template react-ts --no-interactive --no-immediate`, work)
@@ -26,7 +26,7 @@ function writeApp(dir) {
 import { Button } from './components/ui-system/components/actions/button/button'
 import { SankeyChart } from './components/ui-system/components/charts/sankey-chart/sankey-chart'
 import { Kanban } from './components/ui-system/components/data-display/kanban/kanban'
-import { AnalyticsDashboard } from './components/ui-system/screens/analytics-dashboard'
+import { BudgetVariance } from './components/ui-system/blocks/billing/budget-variance'
 import { SaasApp } from './components/ui-system/templates/saas-app'
 
 export default function App() {
@@ -35,7 +35,7 @@ export default function App() {
       <Button>Installed</Button>
       <SankeyChart />
       <Kanban />
-      <AnalyticsDashboard />
+      <BudgetVariance />
       <SaasApp brand={{ name: 'Clean install', accent: 'green' }} />
     </ThemeProvider>
   )
@@ -100,7 +100,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 import { Button } from '../components/ui-system/components/actions/button/button'
 import { SankeyChart } from '../components/ui-system/components/charts/sankey-chart/sankey-chart'
 import { Kanban } from '../components/ui-system/components/data-display/kanban/kanban'
-import { AnalyticsDashboard } from '../components/ui-system/screens/analytics-dashboard'
+import { BudgetVariance } from '../components/ui-system/blocks/billing/budget-variance'
 import { FileManager } from '../components/ui-system/blocks/files/file-manager'
 import { SaasApp } from '../components/ui-system/templates/saas-app'
 
@@ -111,7 +111,7 @@ export default function Page() {
       <SankeyChart />
       <Kanban />
       <FileManager />
-      <AnalyticsDashboard />
+      <BudgetVariance />
       <SaasApp />
     </Providers>
   )

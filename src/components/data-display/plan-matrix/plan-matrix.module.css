@@ -3,8 +3,6 @@
 .root {
   --_line: var(--spectrum-line, var(--arc-gradient-line));
   --_ink-fill: var(--spectrum-ink, var(--arc-gradient-ink));
-  --_ink: oklch(47% .1 300);
-  --_tint: var(--spectrum-tint, oklch(90% .045 300 / .22));
   --_bg: var(--plan-matrix-bg, var(--background));
   min-width: 0;
   color: var(--foreground);
@@ -12,10 +10,6 @@
   font-size: var(--text-sm);
   letter-spacing: var(--tracking-body);
   line-height: var(--leading-body);
-}
-:global(:root[data-theme="dark"]) .root {
-  --_ink: oklch(82% .07 300);
-  --_tint: var(--spectrum-tint, oklch(60% .06 300 / .08));
 }
 
 /* v2: the featured plan reads in the accent on neutral surfaces. The --spectrum-* overrides still apply. */

@@ -101,7 +101,7 @@
 .inkbar { position: relative; display: block; width: var(--space-10); height: var(--space-1); background: var(--border); overflow: hidden; }
 .inkbar::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: var(--link-accent); animation: sweep var(--duration-ambient) var(--ease-standard) infinite alternate; }
 @keyframes sweep { from { transform: translateX(0); } to { transform: translateX(150%); } }
-.pulse { animation: pulse var(--duration-ambient) ease-in-out infinite; }
+.pulse { animation: pulse var(--duration-ambient) var(--ease-in-out) infinite; }
 @keyframes pulse { 50% { opacity: 0.45; } }
 .cite {
   display: inline-grid;

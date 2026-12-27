@@ -4,6 +4,7 @@ import { ArrowLeftRight, Building2, CalendarDays, Check, ChevronDown, ChevronRig
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../design-system/motion/presets'
+import { zIndex } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import {
@@ -78,7 +79,7 @@ function Draggable({ id, disabled, className, onStart, onMove, onEnd, children }
       dragSnapToOrigin
       dragMomentum={false}
       dragElastic={0}
-      whileDrag={reduced ? undefined : { scale: 1.03, zIndex: 5 }}
+      whileDrag={reduced ? undefined : { scale: 1.03, zIndex: Number(zIndex.raised) + 4 }}
       onDragStart={onStart}
       onDrag={(_, info) => onMove(info.point.x - window.scrollX, info.point.y - window.scrollY)}
       onDragEnd={(_, info) => onEnd(info.point.x - window.scrollX, info.point.y - window.scrollY)}

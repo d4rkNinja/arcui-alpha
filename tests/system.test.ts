@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildItems, closure, toShadcn } from '../cli/registry.mjs'
+import { catalogueSkills, itemGuidance } from '../scripts/build-skills.mjs'
 import { buildCss } from '../src/design-system/tokens/build-css'
 import * as tokens from '../src/design-system/tokens/tokens'
 import { type } from '../src/design-system/typography/type-styles'
@@ -17,6 +18,17 @@ describe('token source', () => {
   })
 })
 
+describe('density', () => {
+  it('keeps the spacing scale in order, so a larger step is never smaller', () => {
+    const pixels = (value: string) => (value.endsWith('rem') ? parseFloat(value) * 16 : parseFloat(value))
+    const order = Object.keys(tokens.space).sort((a, b) => pixels(tokens.space[a as unknown as keyof typeof tokens.space]) - pixels(tokens.space[b as unknown as keyof typeof tokens.space]))
+    for (const [name, overrides] of Object.entries(tokens.density)) {
+      const sizes = order.map((step) => pixels(overrides[`space-${step}`] ?? tokens.space[step as unknown as keyof typeof tokens.space]))
+      expect(sizes, name).toEqual([...sizes].sort((a, b) => a - b))
+    }
+  })
+})
+
 describe('registry', () => {
   const items = buildItems()
   it('owns every file exactly once and has no cycles or missing dependencies', () => {
@@ -25,7 +37,7 @@ describe('registry', () => {
     for (const item of items.values()) for (const dep of item.registryDependencies) expect(items.has(dep)).toBe(true)
   })
   it('resolves the foundation and motion engine once for any set of items', () => {
-    const names = closure(items, ['button', 'saas-app', 'analytics-dashboard']).map((i) => i.name)
+    const names = closure(items, ['button', 'saas-app', 'budget-variance']).map((i) => i.name)
     expect(names.filter((n) => n === 'foundation')).toHaveLength(1)
     expect(names.filter((n) => n === 'motion')).toHaveLength(1)
     expect(names.indexOf('foundation')).toBeLessThan(names.indexOf('button'))
@@ -35,6 +47,16 @@ describe('registry', () => {
     expect(json.dependencies).toContain('motion')
     expect(json.registryDependencies).toContain('@ui-system/motion')
     expect(json.files.every((f) => f.target.startsWith('@components/ui-system/') && f.content.length > 0)).toBe(true)
+  })
+})
+
+describe('catalogue skills', () => {
+  it('says when to use every item (add it to src/registry/use-cases.json)', () => {
+    expect(itemGuidance().filter((i) => !i.use || !i.avoid).map((i) => i.name)).toEqual([])
+  })
+  it('matches the committed skill files (run `npm run skills` if this fails)', () => {
+    for (const [name, content] of catalogueSkills())
+      for (const base of ['.agents/skills', '.claude/skills']) expect(lf(readFileSync(`${base}/${name}/SKILL.md`, 'utf8'))).toBe(content)
   })
 })
 

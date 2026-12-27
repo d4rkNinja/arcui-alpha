@@ -54,7 +54,7 @@
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-dasharray: 10 8;
-  animation: drift var(--duration-ambient) linear infinite;
+  animation: drift calc(var(--loop-pulse) * 8 / 7) linear infinite;
 }
 
 .steam {
@@ -62,7 +62,7 @@
   stroke-width: 3;
   stroke-linecap: round;
   stroke-dasharray: 40 90;
-  animation: rise var(--duration-ambient) var(--ease-standard) infinite;
+  animation: rise calc(var(--loop-pulse) * 8 / 7) var(--ease-standard) infinite;
 }
 
 .walk {
@@ -71,7 +71,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 2 12;
-  animation: walk var(--duration-ambient) linear infinite;
+  animation: walk calc(var(--loop-pulse) * 8 / 7) linear infinite;
 }
 
 .halo {
@@ -79,7 +79,7 @@
   stroke-width: 2;
   transform-box: fill-box;
   transform-origin: center;
-  animation: ping var(--duration-ambient) var(--ease-standard) infinite;
+  animation: ping calc(var(--loop-pulse) * 8 / 7) var(--ease-standard) infinite;
 }
 
 @keyframes drift {

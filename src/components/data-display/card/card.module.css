@@ -25,9 +25,9 @@
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .action { position: relative; z-index: var(--z-raised); display: flex; flex: none; flex-wrap: wrap; gap: var(--space-3); }
 
-.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: oklch(10% 0 0 / .46); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: color-mix(in oklab, var(--static-black) 46%, transparent); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
 /* Centered with auto margins, so transform stays free for the morph. */
-.panel { position: fixed; inset: 0; z-index: calc(var(--z-overlay) + 1); width: min(calc(100vw - var(--space-8)), 30rem); height: fit-content; max-height: calc(100dvh - var(--space-8)); margin: auto; overflow: hidden auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); transition: background-color 300ms var(--ease-standard), box-shadow 300ms var(--ease-standard); }
+.panel { position: fixed; inset: 0; z-index: calc(var(--z-overlay) + 1); width: min(calc(100vw - var(--space-8)), 30rem); height: fit-content; max-height: calc(100dvh - var(--space-8)); margin: auto; overflow: hidden auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); transition: background-color calc(var(--duration-instant) * 3.75) var(--ease-standard), box-shadow calc(var(--duration-instant) * 3.75) var(--ease-standard); }
 /* The surface leaves with the card's own look and picks up the floating shade and shadow on the way, so nothing switches on the first frame. */
 @starting-style { .panel { background: var(--surface); box-shadow: none; } }
 .panel:focus { outline: none; }

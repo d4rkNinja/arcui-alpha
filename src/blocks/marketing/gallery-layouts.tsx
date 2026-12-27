@@ -3,7 +3,7 @@ import { AnimatePresence, LayoutGroup, animate, motion, useMotionValue, type Var
 import { ArrowDown, Heart, Layers, LayoutGrid, Library, List, Orbit, X, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { fade, pop, transitions } from '../../design-system/motion/presets'
-import { stagger } from '../../design-system/tokens/tokens'
+import { duration, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { clamp, money } from '../../utilities/cx'
@@ -438,7 +438,7 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
               <div className={s.hero} data-kind={opened.kind} data-plain={!opened.picture && opened.kind !== 'maker'}>
                 {opened.picture || opened.kind === 'maker' ? <img src={opened.picture ?? v2Avatar(opened.name)} alt="" /> : <span className={s.heroText}>{opened.kind === 'note' ? opened.note : opened.name}</span>}
               </div>
-              <motion.div className={s.body} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { ...transitions.enter, delay: reduced ? 0 : 0.12 } }} exit={{ opacity: 0, transition: transitions.instant }}>
+              <motion.div className={s.body} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { ...transitions.enter, delay: reduced ? 0 : duration.exit } }} exit={{ opacity: 0, transition: transitions.instant }}>
                 <h3 className={s.sheetTitle}>{opened.name}</h3>
                 <p className={s.facts}>
                   {opened.kind === 'piece' ? (

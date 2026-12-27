@@ -6,7 +6,7 @@
 .dots { display: inline-flex; flex: none; gap: var(--space-1); }
 .dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--control-track); transition: background-color var(--duration-standard) var(--ease-standard); }
 .dot[data-status="success"] { background: var(--success); }
-.dot[data-status="running"] { background: var(--link-accent); animation: breathe calc(var(--duration-ambient) * 1.25) var(--ease-in-out) infinite; }
+.dot[data-status="running"] { background: var(--link-accent); animation: breathe calc(var(--loop-breathe) * 5 / 6) var(--ease-in-out) infinite; }
 .dot[data-status="approval"] { background: var(--warning); }
 .dot[data-status="error"] { background: var(--danger); }
 .dot[data-status="denied"] { background: var(--border-strong); }
@@ -44,11 +44,11 @@
 .errIcon { color: var(--danger); }
 .askIcon { color: var(--link-accent); }
 .mutedIcon { color: var(--text-muted); }
-.spin { color: var(--text-secondary); animation: spin var(--duration-ambient) linear infinite; }
+.spin { color: var(--text-secondary); animation: spin calc(var(--loop-spin) * 16 / 7) linear infinite; }
 .chevron { flex: none; margin-top: var(--space-1); color: var(--text-secondary); transition: transform var(--duration-spring) var(--ease-spring); }
 .head .chevron { margin-top: 0; }
 .chevron[data-open] { transform: rotate(180deg); }
-.shimmer { background: linear-gradient(90deg, var(--text-secondary) 40%, var(--foreground) 50%, var(--text-secondary) 60%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer calc(var(--duration-ambient) * 1.5) linear infinite; }
+.shimmer { background: linear-gradient(90deg, var(--text-secondary) 40%, var(--foreground) 50%, var(--text-secondary) 60%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer calc(var(--loop-shimmer) * 4 / 3) linear infinite; }
 .toggle:focus-visible, .head:focus-visible { outline: var(--focus-outline-width) solid var(--link-accent); outline-offset: calc(var(--focus-outline-width) * -1); }
 
 .panelClip { overflow: hidden; }

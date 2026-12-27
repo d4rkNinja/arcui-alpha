@@ -7,7 +7,7 @@ import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent, ReactNode 
 import { AnimatePresence, animate, motion, useInView, useMotionValue } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { Variants } from "motion/react";
-import { motionTokens } from "../../../design-system/motion/motion-tokens";
+import { motionTokens, motionTokensV2 } from "../../../design-system/motion/motion-tokens";
 import styles from "./activity-heatmap.module.css";
 
 export interface ActivityDay {
@@ -59,7 +59,7 @@ const LEVELS = [0, 1, 2, 3, 4] as const;
 const enter = [...motionTokens.ease.enter] as [number, number, number, number];
 const standard = [...motionTokens.ease.standard] as [number, number, number, number];
 /** Total wave travel in ms, kept under the system's stagger budget however many weeks the range spans. */
-const WAVE = 420;
+const WAVE = Math.round((motionTokensV2.duration.considered + motionTokensV2.duration.fast) * 1000);
 const toUtc = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 const toIso = (time: number) => new Date(time).toISOString().slice(0, 10);
 
@@ -189,7 +189,7 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   }, [inView, reduced, reveal]);
   useEffect(() => {
     if (reveal !== "revealing") return;
-    const timer = window.setTimeout(() => setReveal("done"), WAVE + 700);
+    const timer = window.setTimeout(() => setReveal("done"), WAVE + Math.round((motionTokensV2.duration.considered * 2 + motionTokensV2.duration.fast) * 1000));
     return () => window.clearTimeout(timer);
   }, [reveal]);
 
@@ -331,7 +331,7 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   }, [ringShown]);
 
   const maxDiagonal = Math.max(1, model.weeks - 1 + 6);
-  const step = Math.min(12, WAVE / maxDiagonal);
+  const step = Math.min(motionTokens.stagger.char * 750, WAVE / maxDiagonal);
   const cells = useMemo(() => Array.from({ length: 7 }, (_, row) => <div key={row} role="row" className={styles.row}>
     {Array.from({ length: model.weeks }, (_, col) => {
       const index = col * 7 + row - model.lead;

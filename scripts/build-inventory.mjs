@@ -1,5 +1,6 @@
 // Writes src/registry/inventory.json: one record per catalogue entry and per extra item, with coverage taken from
-// real test evidence in evidence/items (run the browser sweep first). Fails if any catalogue entry is uncovered.
+// real test evidence in evidence/items (run the browser sweep first). Fails if any catalogue entry is uncovered,
+// except Pro use cases that alternatives.json maps to null on purpose.
 //   npm run inventory
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -68,6 +69,7 @@ function record(name) {
 
 const catalogue = []
 const missing = []
+const notCovered = []
 for (const entry of free) {
   const found = record(entry.name.startsWith('theme-switch-') ? 'theme-switch' : entry.name)
   if (!found) missing.push(entry.name)
@@ -76,8 +78,10 @@ for (const entry of free) {
 for (const entry of pro) {
   const local = alternatives[entry.name]
   const found = local && record(local)
-  if (!found) missing.push(entry.name)
-  catalogue.push({ name: entry.name, catalogueKind: entry.kind, catalogueCategory: entry.category, tier: 'pro', note: 'independent alternative for the same use case; no Pro source used', coveredBy: found || null })
+  if (local === null) notCovered.push(entry.name)
+  else if (!found) missing.push(entry.name)
+  const note = local === null ? 'no alternative in this repository' : 'independent alternative for the same use case; no Pro source used'
+  catalogue.push({ name: entry.name, catalogueKind: entry.kind, catalogueCategory: entry.category, tier: 'pro', note, coveredBy: found || null })
 }
 
 const used = new Set(catalogue.map((c) => c.coveredBy?.localName))
@@ -89,6 +93,7 @@ const summary = {
   free: catalogue.filter((c) => c.tier === 'free').length,
   pro: catalogue.filter((c) => c.tier === 'pro').length,
   uncovered: missing,
+  notCovered,
   extraItems: extras.length,
   distinctItems: new Set(all.map((a) => a.localName)).size,
   responsivePass: all.filter((a) => a.responsive.passed).length === all.length,

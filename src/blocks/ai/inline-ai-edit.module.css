@@ -51,7 +51,7 @@
 .bar > :first-child { margin-inline-end: auto; }
 .barBtn, .barPrimary { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-height-sm); padding: 0 var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-xs); cursor: pointer; }
 .barPrimary { border-color: transparent; background: var(--accent); color: var(--accent-foreground); }
-.spinner { width: var(--space-3); height: var(--space-3); border-radius: 50%; border: calc(var(--border-width) * 2) solid var(--border-strong); border-top-color: var(--accent); animation: spin var(--duration-ambient) linear infinite; }
+.spinner { width: var(--space-3); height: var(--space-3); border-radius: 50%; border: calc(var(--border-width) * 2) solid var(--border-strong); border-top-color: var(--accent); animation: spin calc(var(--loop-spin) * 16 / 7) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); background: var(--frame-head); border-top: var(--frame-border); }

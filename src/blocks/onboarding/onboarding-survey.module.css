@@ -273,7 +273,7 @@
   border-radius: 50%;
   background: var(--accent);
   opacity: 0.25;
-  animation: dot calc(var(--duration-ambient) * 0.75) var(--ease-in-out) infinite;
+  animation: dot calc(var(--loop-pulse) * 6 / 7) var(--ease-in-out) infinite;
 }
 
 .dots i:nth-child(2n) {

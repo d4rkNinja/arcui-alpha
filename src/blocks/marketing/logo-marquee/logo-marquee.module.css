@@ -55,7 +55,7 @@
 .track {
   display: flex;
   width: max-content;
-  animation: travel 39s linear infinite;
+  animation: travel calc(var(--loop-drift) * .975) linear infinite;
   will-change: transform;
 }
 

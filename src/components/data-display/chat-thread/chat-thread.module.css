@@ -74,7 +74,7 @@
 .gallery:not([data-count="1"]) .image { border-radius: var(--radius-sm); }
 .gallery:not([data-count="1"]) { overflow: hidden; border-radius: var(--radius-3xl); }
 .image img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.more { position: absolute; inset: 0; display: grid; place-items: center; background: oklch(0% 0 0 / .45); color: #fff; font-size: var(--text-lg); font-weight: var(--weight-medium); }
+.more { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in oklab, var(--static-black) 45%, transparent); color: var(--static-white); font-size: var(--text-lg); font-weight: var(--weight-medium); }
 
 .file {
   display: flex; max-width: 100%; align-items: center; gap: var(--space-2-5); padding: calc(var(--space-2) + var(--space-px)) var(--space-3-5) calc(var(--space-2) + var(--space-px)) calc(var(--space-2-5) + var(--space-px));
@@ -114,7 +114,7 @@
 .pickerWrap[data-below] .picker[data-mine] { transform-origin: 18px 0; }
 .emoji {
   display: grid; width: 34px; height: 34px; place-items: center; padding: 0;
-  border: 0; border-radius: var(--radius-pill); background: transparent; cursor: pointer; font-size: 19px; line-height: var(--leading-none);
+  border: 0; border-radius: var(--radius-pill); background: transparent; cursor: pointer; font-size: calc(var(--text-xl) + var(--space-px)); line-height: var(--leading-none);
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard);
 }
@@ -160,9 +160,9 @@
 
 .typing { display: grid; height: 36px; box-sizing: border-box; place-items: center; padding: 0 var(--space-3-5); }
 .dots { display: inline-flex; gap: var(--space-1); }
-.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); animation: breathe 1.2s var(--ease-in-out) infinite; } /* motion: typing indicator loop */
-.dots i:nth-child(2) { animation-delay: .16s; }
-.dots i:nth-child(3) { animation-delay: .32s; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); animation: breathe calc(var(--loop-breathe) / 2) var(--ease-in-out) infinite; } /* motion: typing indicator loop */
+.dots i:nth-child(2) { animation-delay: calc(var(--duration-instant) * 2); }
+.dots i:nth-child(3) { animation-delay: calc(var(--duration-instant) * 4); }
 @keyframes breathe {
   0%, 60%, 100% { opacity: .35; transform: translateY(0); }
   30% { opacity: 1; transform: translateY(-3px); }
@@ -210,7 +210,7 @@
 .mirror,
 .textarea {
   box-sizing: border-box; width: 100%; margin: 0; padding: calc(var(--space-2) + var(--space-px)) var(--space-1-5) calc(var(--space-2) + var(--space-px)) var(--space-4); border: 0;
-  font: inherit; font-size: max(var(--text-base), var(--text-field-floor, 0px)); letter-spacing: var(--tracking-body); line-height: calc(var(--line-sm) + var(--space-0-5));
+  font: inherit; font-size: max(var(--text-base), var(--text-field-floor)); letter-spacing: var(--tracking-body); line-height: calc(var(--line-sm) + var(--space-0-5));
   overflow-wrap: break-word; white-space: pre-wrap; word-break: break-word;
 }
 .mirror { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; }
@@ -269,7 +269,7 @@
 :root .picker { bottom: calc(100% + 4px); padding: calc(var(--space-0-5) + var(--space-px)); gap: 0; box-shadow: var(--shadow-raised); }
 :root .pickerWrap[data-below] .picker { top: calc(100% + 4px); }
 :root .emoji {
-  width: 30px; height: 30px; font-size: 17px;
+  width: 30px; height: 30px; font-size: calc(var(--text-xl) - var(--space-px));
   transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 :root .emoji:active { transform: scale(var(--press-scale-icon)); }
@@ -308,7 +308,7 @@
 :root .box { border-radius: calc(var(--radius-3xl) + var(--space-0-5)); }
 :root .field { border-radius: calc(var(--radius-3xl) + var(--space-px)); }
 :root .mirror,
-:root .textarea { padding: var(--space-2) var(--space-1-5) var(--space-2) var(--space-3-5); font-size: max(var(--text-field), var(--text-field-floor, 0px)); line-height: var(--line-sm); }
+:root .textarea { padding: var(--space-2) var(--space-1-5) var(--space-2) var(--space-3-5); font-size: max(var(--text-field), var(--text-field-floor)); line-height: var(--line-sm); }
 :root .send {
   width: var(--control-height-sm); height: var(--control-height-sm); margin: 0 calc(var(--space-0-5) + var(--space-px)) calc(var(--space-0-5) + var(--space-px)) 0;
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);

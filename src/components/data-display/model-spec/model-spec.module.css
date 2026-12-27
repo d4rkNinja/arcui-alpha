@@ -17,7 +17,7 @@
 .markBox { flex: none; width: var(--space-12); height: var(--space-12); display: grid; place-items: center; }
 .tiles { display: block; width: 100%; height: 100%; transition: color var(--duration-considered) var(--ease-standard); }
 .tile { fill: currentColor; transform-box: fill-box; transform-origin: center; transition: transform var(--duration-considered) var(--ease-standard), opacity var(--duration-considered) var(--ease-standard); transition-delay: calc(var(--d, 0) * var(--duration-considered)); }
-.tiles[data-loading] .tile { animation: idle calc(var(--duration-ambient) * 1.2) var(--ease-in-out) infinite; animation-delay: calc(var(--d, 0) * var(--duration-ambient)); }
+.tiles[data-loading] .tile { animation: idle calc(var(--loop-pulse) * 48 / 35) var(--ease-in-out) infinite; animation-delay: calc(var(--d, 0) * var(--duration-ambient)); }
 @keyframes idle { 50% { opacity: 0.35; } }
 
 .modalities { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); margin: 0; padding: 0; list-style: none; border-bottom: var(--border-width) solid var(--border-subtle); }
@@ -84,7 +84,7 @@
 .glyph { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
 .skeleton { display: flex; flex-direction: column; gap: var(--space-3); padding-block: var(--space-4); min-height: 14rem; }
-.skeleton span { display: block; height: var(--space-8); background: var(--surface-muted); animation: idle calc(var(--duration-ambient) * 1.2) var(--ease-in-out) infinite; }
+.skeleton span { display: block; height: var(--space-8); background: var(--surface-muted); animation: idle calc(var(--loop-pulse) * 48 / 35) var(--ease-in-out) infinite; }
 .error { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-6) var(--space-4); color: var(--danger); }
 .error p { margin: 0; }
 

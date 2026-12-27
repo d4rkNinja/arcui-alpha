@@ -6,7 +6,7 @@
 
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-width: 0; padding: var(--space-3) var(--space-5); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border); }
 .heading { margin: 0; font: var(--weight-medium) var(--text-base) var(--font-body); }
-.badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-3); border: var(--border-width) solid color-mix(in oklab, var(--warning) var(--v2-edge), var(--surface)); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--warning) calc(var(--v2-tint) + 3%), var(--surface)); color: color-mix(in oklab, var(--warning) 70%, var(--foreground)); font: var(--weight-medium) var(--text-xs) / 1.7 var(--font-body); }
+.badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-3); border: var(--border-width) solid color-mix(in oklab, var(--warning) var(--v2-edge), var(--surface)); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--warning) calc(var(--v2-tint) + 3%), var(--surface)); color: color-mix(in oklab, var(--warning) 70%, var(--foreground)); font: var(--weight-medium) var(--text-xs) / var(--leading-loose) var(--font-body); }
 
 /* Body: the rail sits above the request when narrow and to its left when wide */
 .body { display: flex; flex-direction: column; min-width: 0; }
@@ -43,7 +43,7 @@
 .glyph { display: inline-block; flex: none; width: var(--icon-lg); height: var(--icon-lg); color: var(--text-secondary); }
 .allowed { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--success); }
 .allowed svg { width: var(--icon-sm); height: var(--icon-sm); }
-.risk { --tone: var(--success); display: inline-flex; align-items: center; flex: none; gap: var(--space-1); padding: 0 var(--space-2); border: var(--border-width) solid color-mix(in oklab, var(--tone) var(--v2-edge), var(--surface)); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--tone) calc(var(--v2-tint) + 3%), var(--surface)); color: color-mix(in oklab, var(--tone) 70%, var(--foreground)); font: var(--weight-medium) var(--text-xs) / 1.7 var(--font-body); white-space: nowrap; }
+.risk { --tone: var(--success); display: inline-flex; align-items: center; flex: none; gap: var(--space-1); padding: 0 var(--space-2); border: var(--border-width) solid color-mix(in oklab, var(--tone) var(--v2-edge), var(--surface)); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--tone) calc(var(--v2-tint) + 3%), var(--surface)); color: color-mix(in oklab, var(--tone) 70%, var(--foreground)); font: var(--weight-medium) var(--text-xs) / var(--leading-loose) var(--font-body); white-space: nowrap; }
 .risk[data-risk="medium"] { --tone: var(--warning); }
 .risk[data-risk="high"] { --tone: var(--danger); }
 .risk svg { width: var(--icon-sm); height: var(--icon-sm); }
@@ -103,7 +103,7 @@
 .decide button:disabled, .allowChoices button:disabled { opacity: .6; cursor: default; }
 .allowChev { width: var(--icon-md); height: var(--icon-md); color: var(--text-secondary); transition: transform var(--duration-standard) var(--ease-standard); }
 .allowChev[data-open="true"] { transform: rotate(90deg); }
-.kbd { padding: 0 var(--space-2); border: var(--border-width) solid color-mix(in oklab, var(--accent-foreground) 55%, transparent); border-radius: var(--frame-radius); font: var(--weight-regular) var(--text-xs) / 1.4 var(--font-body); }
+.kbd { padding: 0 var(--space-2); border: var(--border-width) solid color-mix(in oklab, var(--accent-foreground) 55%, transparent); border-radius: var(--frame-radius); font: var(--weight-regular) var(--text-xs) / var(--leading-snug) var(--font-body); }
 .allowPanel { padding: var(--space-3) var(--space-5); border-bottom: var(--border-width) solid var(--border); background: var(--surface-muted); }
 .panelTitle { margin: 0 0 var(--space-2); font-weight: var(--weight-medium); font-size: var(--text-xs); color: var(--text-secondary); }
 .allowChoices { display: flex; flex-wrap: wrap; gap: var(--space-2); }

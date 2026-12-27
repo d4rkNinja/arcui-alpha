@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
 const index: { name: string; kind: string }[] = JSON.parse(readFileSync('public/r/index.json', 'utf8'))
-const items = index.filter((i) => ['component', 'chart', 'block', 'screen', 'template'].includes(i.kind))
+const items = index.filter((i) => ['component', 'chart', 'block', 'template'].includes(i.kind))
 const controls = 'main button:not([disabled]), main [role="tab"], main [role="radio"], main [role="switch"], main [role="checkbox"], main [role="slider"], main [role="spinbutton"], main [tabindex="0"]'
 const fields = 'main input:not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]), main textarea'
 

@@ -77,7 +77,7 @@ export function DatePicker({ label, value, onChange, description, placeholder = 
     onChange?.(date);
     window.clearTimeout(closeTimer.current);
     if (reduce || !date) close();
-    else closeTimer.current = window.setTimeout(close, 180);
+    else closeTimer.current = window.setTimeout(close, motionTokens.duration.standard * 1000);
   };
   const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if ((event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") && !open) { event.preventDefault(); show(); }

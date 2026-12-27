@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { GripVertical } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { transitions } from '../../design-system/motion/presets'
+import { stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { clamp } from '../../utilities/cx'
 import { InlineCounter, Swap } from '../../components/kit/kit'
@@ -323,7 +324,7 @@ export function UsageForecast({ title = 'Supply run planner', subtitle = 'Larksp
                       key={d} className={s.bar} data-forecast={d > TODAY || undefined} data-over={over || undefined} data-active={inspect === d || undefined}
                       x={pad + i * bw + bw * 0.12} width={bw * 0.76}
                       initial={reduced ? false : { y: BAR_H, height: 0 }} animate={{ y: BAR_H - h, height: h }}
-                      transition={reduced ? calm : { ...transitions.page, delay: i * 0.012 }}
+                      transition={reduced ? calm : { ...transitions.page, delay: i * stagger.char * .75 }}
                     />
                   )
                 })}

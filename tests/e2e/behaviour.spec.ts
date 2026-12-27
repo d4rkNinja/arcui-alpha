@@ -12,7 +12,7 @@ test('every documentation section loads without errors or overflow', async ({ pa
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 800 })
-    for (const path of ['', 'getting-started', 'design-system', 'themes', 'animation', 'components', 'animated', 'charts', 'blocks', 'screens', 'templates', 'installation', 'ai', 'changelog', 'item/button', 'item/sankey-chart']) {
+    for (const path of ['', 'getting-started', 'design-system', 'themes', 'animation', 'components', 'animated', 'charts', 'blocks', 'templates', 'installation', 'ai', 'changelog', 'item/button', 'item/sankey-chart']) {
       await ready(page, path)
       await expect(page.locator('h1').first()).toBeVisible()
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

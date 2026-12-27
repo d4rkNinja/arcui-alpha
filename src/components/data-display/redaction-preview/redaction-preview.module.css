@@ -16,7 +16,7 @@
 .step[data-state='done'] { color: var(--foreground); }
 .step[data-state='done'] .bar::after { transform: scaleX(1); background: var(--success); }
 .step[data-state='active'] { color: var(--foreground); }
-.step[data-state='active'] .bar::after { transform: scaleX(0.4); animation: sweep calc(var(--duration-ambient) * 0.75) var(--ease-in-out) infinite alternate; }
+.step[data-state='active'] .bar::after { transform: scaleX(0.4); animation: sweep calc(var(--loop-shimmer) * 2 / 3) var(--ease-in-out) infinite alternate; }
 .stepName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes sweep { from { transform: translateX(0) scaleX(0.4); } to { transform: translateX(150%) scaleX(0.4); } }
 
@@ -72,7 +72,7 @@
 .primary[data-variant="outline"]:hover:not(:disabled) { background: var(--surface-muted); }
 .primary:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .mark16 { flex: none; color: var(--accent); }
-.spin { display: inline-block; width: var(--icon-sm); height: var(--icon-sm); flex: none; border-radius: 50%; border: calc(var(--border-width) * 2) solid color-mix(in oklab, currentColor 25%, transparent); border-top-color: currentColor; animation: turn var(--duration-ambient) linear infinite; }
+.spin { display: inline-block; width: var(--icon-sm); height: var(--icon-sm); flex: none; border-radius: 50%; border: calc(var(--border-width) * 2) solid color-mix(in oklab, currentColor 25%, transparent); border-top-color: currentColor; animation: turn calc(var(--loop-spin) * 16 / 7) linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -91,6 +91,6 @@
 @media (prefers-reduced-motion: reduce) {
   .step[data-state='active'] .bar::after { animation: none; }
   .bar::after { transition: none; }
-  .spin { animation-duration: calc(var(--duration-ambient) * 3); }
+  .spin { animation-duration: calc(var(--loop-spin) * 48 / 7); }
   .layer, .layer[data-visible], .replyLayer, .replyLayer[data-visible], .mark, .primary, .reset { transition: none; }
 }

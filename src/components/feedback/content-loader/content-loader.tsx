@@ -3,7 +3,7 @@ import { animate, motion, useMotionValue } from 'motion/react'
 import { Check, RotateCw } from 'lucide-react'
 import { createContext, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { duration, easing, stagger as staggers } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -12,7 +12,7 @@ import { Button } from '../../actions/button/button'
 import styles from './content-loader.module.css'
 
 interface MorphContext { loading: boolean; stagger: number }
-const Ctx = createContext<MorphContext>({ loading: false, stagger: 0.04 })
+const Ctx = createContext<MorphContext>({ loading: false, stagger: staggers.word })
 
 export interface SkeletonMorphProps {
   /** While true, blocks show their skeletons and the region is aria-busy. */
@@ -32,7 +32,7 @@ export interface SkeletonMorphProps {
 }
 
 /** A loading region whose placeholder blocks turn into the real content. It marks itself busy while loading and eases to the new height when blocks change size. */
-export function SkeletonMorph({ loading = false, children, stagger = 0.04, loadingLabel = 'Loading', as: Tag = 'div', className, style }: SkeletonMorphProps) {
+export function SkeletonMorph({ loading = false, children, stagger = staggers.word, loadingLabel = 'Loading', as: Tag = 'div', className, style }: SkeletonMorphProps) {
   const reduced = useReducedMotion()
   const measure = useRef<HTMLDivElement>(null)
   const height = useMotionValue<number | string>('auto')
@@ -114,7 +114,7 @@ export function MorphBlock({ children, width = '100%', height, radius = 'var(--f
   const [end, setEnd] = useState<{ w: number; h: number } | null>(null)
   const [delay, setDelay] = useState(0)
   const isLines = typeof lines === 'number' && lines > 0
-  const boxHeight = height ?? (isLines ? lines * lineHeight : 12)
+  const boxHeight = height ?? (isLines ? lines * lineHeight : 12) // token-ok: ternary on the lineHeight prop, 12 is a default box height in px and not a line height
   const borderRadius = radius === 'circle' ? '50%' : css(radius)
 
   useLayoutEffect(() => {

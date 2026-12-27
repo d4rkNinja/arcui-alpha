@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Anchor, Archive, Bell, Check, ChevronLeft, ChevronRight, Compass, CreditCard, ExternalLink, Fuel, Landmark, LayoutGrid, Mail, MessageSquare, Radio, Ticket, Users, Waves, Wrench, X, CloudSun } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { duration, easing, loop } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { Button } from '../../actions/button/button'
@@ -80,8 +80,8 @@ interface Placed extends OrbitLogo {
 }
 
 const wrap = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180
-const TOP_PERIOD = 64
-const BOTTOM_PERIOD = 88
+const TOP_PERIOD = loop.drift * 1.6
+const BOTTOM_PERIOD = loop.drift * 2.2
 const LANE_Y = 0.27
 
 function place(logos: OrbitLogo[]): Placed[] {

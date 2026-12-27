@@ -59,7 +59,7 @@
 .none { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
 .bayArt { display: inline-block; width: 4.5rem; height: 2.5rem; color: var(--text-secondary); }
 .bayArt svg { display: block; }
-.spin { animation: spin calc(var(--duration-ambient) * 0.6) linear infinite; color: var(--text-secondary); }
+.spin { animation: spin calc(var(--loop-spin) * 48 / 35) linear infinite; color: var(--text-secondary); }
 .sent { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); color: var(--success); }
 
 /* Status line, then the footer with stepper, figures and action */

@@ -6,6 +6,7 @@ import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { AnimationPlaybackControls } from "motion/react";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./text-shimmer.module.css";
+import { loop } from "../../../design-system/tokens/tokens";
 const subscribeHydration = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
@@ -37,12 +38,12 @@ export interface TextShimmerProps {
   className?: string;
   id?: string;
 }
-export function TextShimmer({ children, active = true, duration = 1.8, as = "span", className, id }: TextShimmerProps) {
+export function TextShimmer({ children, active = true, duration = loop.shimmer, as = "span", className, id }: TextShimmerProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const prefersReduced = useReducedMotion();
   const hydrated = useSyncExternalStore(subscribeHydration, clientSnapshot, serverSnapshot);
   const reduced = Boolean(hydrated && prefersReduced);
-  const inView = useInView(ref, { margin: "64px" });
+  const inView = useInView(ref, { margin: "64px" }); // token-ok: IntersectionObserver rootMargin
   const pageVisible = usePageInView();
   const sweep = useMotionValue(0);
   const settle = useMotionValue(active ? 0 : 1);
@@ -60,7 +61,7 @@ export function TextShimmer({ children, active = true, duration = 1.8, as = "spa
       if (sweep.get() >= 1) sweep.jump(0);
       controls = animate(sweep, 1, { duration: duration * (1 - sweep.get()), delay, ease: "linear", onComplete: () => pass(duration * .32) });
     };
-    pass(sweep.get() > 0 ? 0 : .12);
+    pass(sweep.get() > 0 ? 0 : motionTokens.duration.exit);
     return () => controls?.stop();
   }, [running, reduced, duration, sweep]);
 

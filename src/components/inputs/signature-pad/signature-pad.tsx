@@ -45,9 +45,9 @@ export interface OutlineOptions {
 export const PAD_WIDTH = 600, PAD_HEIGHT = 260;
 
 const INK: Record<InkColor, { label: string; export: string }> = {
-  black: { label: "Black ink", export: "#17171a" },
-  blue: { label: "Blue ink", export: "#1d3fae" },
-  violet: { label: "Violet ink", export: "#5b35c8" },
+  black: { label: "Black ink", export: "#17171a" }, // token-ok: user-selectable ink, baked into exported files
+  blue: { label: "Blue ink", export: "#1d3fae" }, // token-ok: user-selectable ink, baked into exported files
+  violet: { label: "Violet ink", export: "#5b35c8" }, // token-ok: user-selectable ink, baked into exported files
 };
 const WIDTHS: Record<InkWidth, { label: string; size: number }> = {
   fine: { label: "Fine", size: 3.4 },

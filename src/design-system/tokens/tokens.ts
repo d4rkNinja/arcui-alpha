@@ -50,6 +50,11 @@ export const color = {
     'arc-gradient-soft': 'linear-gradient(135deg, oklch(97.5% .016 300), oklch(98% .016 65))',
     'arc-gradient-line': 'linear-gradient(100deg, oklch(83% .06 300), oklch(86% .06 65))',
     'arc-gradient-ink': 'linear-gradient(100deg, oklch(47% .1 300), oklch(50% .09 55))',
+    'syntax-string': 'oklch(46% .13 150)',
+    'syntax-number': 'oklch(50% .14 55)',
+    'syntax-type': 'oklch(46% .13 230)',
+    'syntax-function': 'oklch(43% .12 25)',
+    'syntax-property': 'oklch(44% .12 85)',
     'series-1': '#1a6cb3',
     'series-2': '#7128a5',
     'series-3': '#925900',
@@ -96,6 +101,11 @@ export const color = {
     'arc-gradient-soft': 'linear-gradient(135deg, oklch(23.5% .016 300), oklch(24% .014 65))',
     'arc-gradient-line': 'linear-gradient(100deg, oklch(48% .06 300), oklch(52% .055 65))',
     'arc-gradient-ink': 'linear-gradient(100deg, oklch(82% .07 300), oklch(86% .065 70))',
+    'syntax-string': 'oklch(77% .15 150)',
+    'syntax-number': 'oklch(80% .14 75)',
+    'syntax-type': 'oklch(79% .13 230)',
+    'syntax-function': 'oklch(80% .13 25)',
+    'syntax-property': 'oklch(79% .12 85)',
     'series-1': '#55adff',
     'series-2': '#c46be0',
     'series-3': '#f08020',
@@ -187,6 +197,7 @@ export const fontFamily = {
   display: 'var(--font-geist, "Geist Variable"), sans-serif',
   body: 'var(--font-inter, "Inter Variable"), sans-serif',
   mono: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace',
+  emoji: '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"',
 } as const
 export const fontWeight = { regular: '400', medium: '500' } as const
 export const fontSize = {
@@ -214,6 +225,10 @@ export const easing = {
   standard: [0.22, 1, 0.36, 1],
   exit: [0.7, 0, 0.84, 0],
   inOut: [0.65, 0, 0.35, 1],
+  /** A surface growing into another: slow away and slow to arrive. */
+  morph: [0.4, 0.1, 0.4, 1],
+  /** Fast out, long soft landing, never past the target. */
+  landing: [0.12, 0.8, 0.16, 1],
 } as const
 /**
  * Motion values for items built on the first motion scale (`motionTokens`): slightly longer than the `duration`
@@ -250,6 +265,8 @@ export const spring = {
   roll: { type: 'spring', visualDuration: 0.6, bounce: 0 },
   /** A handle trailing the pointer on a soft tether. */
   tether: { type: 'spring', stiffness: 420, damping: 36, mass: 0.7 },
+  /** Soft bodies that wobble before they settle. */
+  jelly: { type: 'spring', stiffness: 300, damping: 28.4 },
   /** Gestures and celebratory moments only. */
   playful: { type: 'spring', visualDuration: 0.36, bounce: 0.22 },
 } as const
@@ -264,13 +281,13 @@ export const density: Record<Density, Record<string, string>> = {
     'text-sm': '.875rem', 'text-base': '1rem', 'text-lg': '1.0625rem', 'text-xl': '1.25rem', 'text-2xl': '1.5rem', 'text-3xl': '1.875rem', 'text-4xl': '2.5rem', 'text-5xl': '3.25rem',
     'control-height-xs': '2rem', 'control-height-sm': '2.25rem', 'control-height-md': '2.625rem', 'control-height-lg': '3rem',
     'radius-control': '1rem', 'radius-panel': '1.375rem', 'radius-surface': '1.75rem',
-    'space-4': '1.125rem', 'space-5': '1.25rem', 'space-6': '1.5rem', 'space-8': '1.75rem', 'space-10': '2.25rem', 'space-12': '2.75rem',
+    'space-3-5': '1rem', 'space-4': '1.125rem', 'space-5': '1.25rem', 'space-6': '1.5rem', 'space-7': '1.625rem', 'space-8': '1.75rem', 'space-9': '2rem', 'space-10': '2.25rem', 'space-11': '2.5rem', 'space-12': '2.75rem', 'space-14': '2.875rem',
   },
   spacious: {
     'text-sm': '.875rem', 'text-base': '1rem', 'text-lg': '1.125rem', 'text-xl': '1.375rem', 'text-2xl': '1.75rem', 'text-3xl': '2.25rem', 'text-4xl': '3.25rem', 'text-5xl': '4.5rem',
     'control-height-xs': '2.25rem', 'control-height-sm': '2.5rem', 'control-height-md': '3rem', 'control-height-lg': '3.375rem',
     'radius-control': '1.125rem', 'radius-panel': '1.625rem', 'radius-surface': '2.125rem',
-    'space-3': '1rem', 'space-4': '1.25rem', 'space-5': '1.5rem', 'space-6': '1.75rem', 'space-8': '2rem', 'space-10': '2.5rem', 'space-12': '3rem', 'space-16': '4rem',
+    'space-3': '1rem', 'space-3-5': '1.125rem', 'space-4': '1.25rem', 'space-5': '1.5rem', 'space-6': '1.75rem', 'space-7': '1.875rem', 'space-8': '2rem', 'space-9': '2.25rem', 'space-10': '2.5rem', 'space-11': '2.75rem', 'space-12': '3rem', 'space-14': '3.5rem', 'space-16': '4rem', 'space-20': '4.5rem', 'space-24': '5rem',
   },
 }
 

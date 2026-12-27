@@ -45,7 +45,7 @@
   padding: .12em .38em;
   border-radius: var(--radius-sm);
   background: var(--surface-muted);
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: .86em;
 }
 
@@ -69,7 +69,7 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-2xl);
   background: var(--surface-muted);
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
   line-height: var(--leading-relaxed);
   tab-size: 2;
@@ -164,7 +164,7 @@
 .slashOption[aria-selected="true"] { color: var(--foreground); }
 .slashIcon { display: grid; width: 20px; flex: none; place-items: center; }
 .slashLabel { min-width: 0; flex: 1; overflow: hidden; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
-.slashHint { flex: none; color: var(--text-muted); font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: var(--text-xs); }
+.slashHint { flex: none; color: var(--text-muted); font-family: var(--font-mono); font-size: var(--text-xs); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

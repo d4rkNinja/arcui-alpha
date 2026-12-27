@@ -5,6 +5,7 @@ import { fade } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { Button } from '../../actions/button/button'
+import { motionTokens } from '../../../design-system/motion/motion-tokens'
 import styles from './shape-loader.module.css'
 
 export type LoaderState = 'loading' | 'done' | 'error'
@@ -40,8 +41,8 @@ type Stroke = [number, number, number, number, number, number]
 const TAU = Math.PI * 2
 const RAD = Math.PI / 180
 const MIN = 0.001
-const STIFF = 300
-const DAMP_RATIO = 0.82
+const STIFF = motionTokens.spring.jelly.stiffness
+const DAMP_RATIO = motionTokens.spring.jelly.damping / (2 * Math.sqrt(STIFF))
 const wrap = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180
 
 function loadingShape(variant: ShapeLoaderVariant, t: number, sw: number): Stroke[] {

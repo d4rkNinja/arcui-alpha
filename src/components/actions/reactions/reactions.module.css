@@ -16,11 +16,11 @@
 @media (hover: hover) and (pointer: fine) {
   .pill:hover, .add:hover { border-color: var(--border-strong); background: var(--surface-muted); color: var(--foreground); }
   .pill[aria-pressed="true"]:hover { border-color: color-mix(in oklab, var(--accent) 65%, var(--border)); background: color-mix(in oklab, var(--accent) 17%, var(--surface)); color: var(--accent-strong); }
-  .pill:hover .tip, .add:hover .tip { opacity: 1; transform: translate(-50%, 0); transition-delay: .45s; }
+  .pill:hover .tip, .add:hover .tip { opacity: 1; transform: translate(-50%, 0); transition-delay: calc(var(--duration-deliberate) * .9375); }
   .pill:hover, .add:hover { z-index: calc(var(--z-raised) + 1); }
 }
 .pill:focus-visible, .add:focus-visible { z-index: calc(var(--z-raised) + 1); }
-.pill:focus-visible .tip { opacity: 1; transform: translate(-50%, 0); transition-delay: .2s; }
+.pill:focus-visible .tip { opacity: 1; transform: translate(-50%, 0); transition-delay: calc(var(--duration-instant) * 2.5); }
 
 .icon, .addIcon { display: grid; width: 16px; height: 16px; flex: none; place-items: center; }
 .addGlyph { display: grid; grid-area: 1 / 1; place-items: center; }

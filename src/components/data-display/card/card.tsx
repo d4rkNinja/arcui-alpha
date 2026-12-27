@@ -39,8 +39,8 @@ const { duration, ease, spring } = motionTokens;
 /** motion: a large surface crossing the screen needs a little longer than the shared presets, or it reads as a pop.
     The curve leaves gently, moves evenly and stops without a tail: no frame covers more than about a tenth of the way.
     Surface, photo, copy, corners and backdrop all share it, so they start and land together. Closing is quicker. */
-const OPEN_S = .36, CLOSE_S = .32;
-const glide: [number, number, number, number] = [.4, .1, .4, 1];
+const OPEN_S = duration.slow, CLOSE_S = duration.slow - duration.instant / 2;
+const glide = [...motionTokens.ease.morph] as [number, number, number, number];
 const grow: Transition = { duration: OPEN_S, ease: glide };
 const settle: Transition = { duration: CLOSE_S, ease: glide };
 /** The card takes over a few frames after the closing tween has landed, so a late first frame never cuts the travel short. */

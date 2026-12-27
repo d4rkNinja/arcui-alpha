@@ -12,7 +12,7 @@
 .btn:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .btnPrimary { border-color: var(--accent); background: var(--accent); color: var(--accent-foreground); }
 .btnPrimary:hover { background: var(--accent-strong); }
-.spinner { width: var(--icon-sm); height: var(--icon-sm); border-radius: 50%; border: 2px solid color-mix(in oklab, var(--accent-foreground) 40%, transparent); border-top-color: var(--accent-foreground); animation: spin var(--duration-ambient) linear infinite; }
+.spinner { width: var(--icon-sm); height: var(--icon-sm); border-radius: 50%; border: 2px solid color-mix(in oklab, var(--accent-foreground) 40%, transparent); border-top-color: var(--accent-foreground); animation: spin calc(var(--loop-spin) * 16 / 7) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .index { min-width: 0; border-bottom: var(--frame-border); }

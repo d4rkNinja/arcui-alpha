@@ -41,7 +41,7 @@
 .warn .ringValue { stroke: var(--warning); }
 
 .wave { display: inline-flex; height: var(--space-4); align-items: center; gap: var(--space-1); }
-.wave i { width: 2px; height: 100%; border-radius: var(--radius-pill); background: currentColor; transform-origin: center; animation: wave calc(var(--duration-ambient) / 2) var(--ease-in-out) infinite; }
+.wave i { width: 2px; height: 100%; border-radius: var(--radius-pill); background: currentColor; transform-origin: center; animation: wave calc(var(--loop-pulse) * 4 / 7) var(--ease-in-out) infinite; }
 .wave i:nth-child(2) { animation-delay: var(--duration-instant); }
 .wave i:nth-child(3) { animation-delay: var(--duration-fast); }
 .wave i:nth-child(4) { animation-delay: var(--duration-standard); }
@@ -95,7 +95,7 @@
 .reply { margin: 0; line-height: var(--leading-relaxed); text-wrap: pretty; }
 .chunk { animation: chunk var(--duration-fast) var(--ease-enter) both; }
 @keyframes chunk { from { opacity: 0; } }
-.shimmer { background: linear-gradient(90deg, var(--text-muted) 40%, var(--foreground) 50%, var(--text-muted) 60%) 100% 0 / 250% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer calc(var(--duration-ambient) * 1.2) linear infinite; }
+.shimmer { background: linear-gradient(90deg, var(--text-muted) 40%, var(--foreground) 50%, var(--text-muted) 60%) 100% 0 / 250% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer calc(var(--loop-shimmer) * 16 / 15) linear infinite; }
 @keyframes shimmer { to { background-position: 0 0; } }
 .note, .error { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
 .error { color: var(--danger); }

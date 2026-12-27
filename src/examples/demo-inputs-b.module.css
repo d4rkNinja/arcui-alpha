@@ -1,6 +1,6 @@
 /* Fixed widths taken from the reference previews. The doubled selectors win over the stage width classes. */
 .w232.w232 { max-width: 14.5rem; --number-field-width: 100%; }
-.cardEdit.cardEdit { padding: calc(var(--space-5) + 2px); padding-bottom: calc(var(--space-5) + 20px); }
+.cardEdit.cardEdit { padding: calc(var(--space-5) + var(--space-0-5)); padding-bottom: calc(var(--space-5) + var(--space-6)); }
 .w218.w218 { max-width: 13.625rem; }
 .w360.w360 { max-width: 22.5rem; }
 .w380.w380 { max-width: 23.75rem; }
@@ -10,11 +10,11 @@
 .w520.w520 { max-width: 32.5rem; }
 .w540.w540 { max-width: 33.75rem; }
 .w560.w560 { max-width: 34rem; }
-.cardMoney.cardMoney { padding: calc(var(--space-5) + 2px); gap: calc(var(--space-4) + 2px); }
+.cardMoney.cardMoney { padding: calc(var(--space-5) + var(--space-0-5)); gap: calc(var(--space-4) + var(--space-0-5)); }
 
 .w560.w560 { max-width: 35rem; }
 /* Morph select card: fixed row rhythm taken from the reference (title 55px, rows 60px, footer 74px). */
-.morphCard.morphCard { gap: 0; padding: 0 1.25rem; }
+.morphCard.morphCard { gap: 0; padding: 0 var(--space-6); }
 .morphCard .issue { display: flex; align-items: center; box-sizing: border-box; height: 3.4375rem; padding: 0; }
 .morphCard .line { box-sizing: border-box; height: 3.75rem; padding-block: 0; }
 .morphCard .foot { box-sizing: border-box; height: 4.625rem; padding: var(--space-6) 0 0; }

@@ -69,7 +69,7 @@ export function TextMorph({ children, as = "span", className, id }: TextMorphPro
             initial={reduced ? false : { opacity: 0, y: "0.08em", filter: "blur(3px)" }}
             animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
             exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: "-0.06em", filter: "blur(3px)", transition: { duration: motionTokens.duration.exit, ease: exitEase } }}
-            transition={reduced ? { duration: 0 } : { layout: glide, default: { duration: motionTokens.duration.standard, ease: enterEase, delay: .03 + Math.min(order, 8) * .014 } }}>
+            transition={reduced ? { duration: 0 } : { layout: glide, default: { duration: motionTokens.duration.standard, ease: enterEase, delay: motionTokens.stagger.word * .75 + Math.min(order, 8) * motionTokens.stagger.item * .4 } }}>
             {char === " " ? "\u00a0" : char}
           </motion.span>;
         })}

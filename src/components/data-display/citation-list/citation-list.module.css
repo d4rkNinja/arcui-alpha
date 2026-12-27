@@ -11,9 +11,9 @@
 .statusIcon { display: inline-grid; place-items: center; width: var(--space-4); height: var(--space-4); color: var(--text-secondary); }
 .statusText { min-width: 0; font-variant-numeric: tabular-nums; }
 .muted { color: var(--text-muted); font-size: inherit; }
-.searching { background: linear-gradient(90deg, var(--foreground) 0 38%, var(--text-muted) 50%, var(--foreground) 62% 100%); background-size: 260% 100%; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: sweep calc(var(--duration-ambient) * 1.4) linear infinite; }
+.searching { background: linear-gradient(90deg, var(--foreground) 0 38%, var(--text-muted) 50%, var(--foreground) 62% 100%); background-size: 260% 100%; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: sweep calc(var(--loop-shimmer) * 56 / 45) linear infinite; }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-.spin { display: block; width: var(--space-4); height: var(--space-4); box-sizing: border-box; border: var(--border-width) solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: turn var(--duration-ambient) linear infinite; }
+.spin { display: block; width: var(--space-4); height: var(--space-4); box-sizing: border-box; border: var(--border-width) solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: turn calc(var(--loop-spin) * 16 / 7) linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
 .toggle { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; min-height: var(--space-8); padding: 0 var(--space-2); border: 0; border-radius: var(--frame-radius); background: none; color: var(--text-secondary); font: inherit; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .toggle:hover { color: var(--foreground); background: var(--surface); }
@@ -52,7 +52,7 @@
 .faviconMd { width: var(--space-5); height: var(--space-5); }
 .glyph { width: 100%; height: 100%; fill: none; stroke: var(--tone, currentColor); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
-.skeleton { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; min-height: var(--space-16); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-12); animation: pulse calc(var(--duration-ambient) * 1.2) var(--ease-in-out) infinite; }
+.skeleton { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; min-height: var(--space-16); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-12); animation: pulse calc(var(--loop-pulse) * 48 / 35) var(--ease-in-out) infinite; }
 .bone { display: block; height: var(--space-3); border-radius: var(--radius-pill); background: var(--surface-muted); }
 @keyframes pulse { 50% { opacity: 0.55; } }
 

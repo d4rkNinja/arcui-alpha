@@ -7,12 +7,12 @@
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); }
 .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .crumbs li { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; color: var(--text-muted); }
-.step { display: inline-flex; align-items: center; min-width: 0; min-height: var(--control-height-xs); padding: 0; border: 0; background: none; color: var(--foreground); font: var(--weight-regular) var(--text-sm) / 1.3 var(--font-body); text-align: start; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
+.step { display: inline-flex; align-items: center; min-width: 0; min-height: var(--control-height-xs); padding: 0; border: 0; background: none; color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-tight) var(--font-body); text-align: start; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
 button.step { color: var(--link-accent); text-decoration: underline; text-underline-offset: var(--space-1); }
 button.step:hover { color: var(--foreground); }
 .step[aria-current="location"] { font-weight: var(--weight-medium); cursor: default; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.tool { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--control-height-sm); padding: 0 var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: var(--weight-medium) var(--text-sm) / 1 var(--font-body); white-space: nowrap; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
+.tool { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--control-height-sm); padding: 0 var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: var(--weight-medium) var(--text-sm) / var(--leading-none) var(--font-body); white-space: nowrap; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
 .tool:hover:not(:disabled) { background: var(--surface-muted); }
 .tool:active:not(:disabled) { transform: scale(0.97); }
 .tool:disabled { color: var(--text-muted); cursor: not-allowed; }
@@ -70,16 +70,16 @@ button.step:hover { color: var(--foreground); }
 /* Readout panel. */
 .panel { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: var(--space-4); border-top: var(--border-width) solid var(--border-subtle); }
 .level { margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }
-.panelName { margin: 0; font: var(--weight-medium) var(--text-lg) / 1.25 var(--font-display); }
+.panelName { margin: 0; font: var(--weight-medium) var(--text-lg) / var(--leading-tight) var(--font-display); }
 .done { display: flex; flex-direction: column; gap: var(--space-2); }
-.big { font: var(--weight-regular) var(--text-3xl) / 1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+.big { font: var(--weight-regular) var(--text-3xl) / var(--leading-display) var(--font-display); font-variant-numeric: tabular-nums; }
 .track { height: var(--space-1); background: var(--surface-muted); overflow: hidden; }
 .fill { height: 100%; background: var(--link-accent); transform-origin: left; }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-block: var(--border-width) solid var(--border-subtle); }
 .stats > div { min-width: 0; padding: var(--space-2) var(--space-2); }
 .stats > div + div { border-left: var(--border-width) solid var(--border-subtle); }
 .stats dt { color: var(--text-secondary); font-size: var(--text-xs); }
-.stats dd { margin: 0; font: var(--weight-medium) var(--text-base) / 1.3 var(--font-body); font-variant-numeric: tabular-nums; }
+.stats dd { margin: 0; font: var(--weight-medium) var(--text-base) / var(--leading-tight) var(--font-body); font-variant-numeric: tabular-nums; }
 .bad { color: var(--danger); }
 .crew summary { cursor: pointer; color: var(--foreground); }
 .crew summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

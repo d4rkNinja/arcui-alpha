@@ -11,7 +11,7 @@ import { Preview } from './preview'
 import { useRoute } from './router'
 import s from './docs.module.css'
 
-const sections = [['', 'Overview'], ['getting-started', 'Getting started'], ['design-system', 'Design system'], ['themes', 'Themes'], ['animation', 'Animation system'], ['components', 'Components'], ['animated', 'Animated components'], ['charts', 'Charts'], ['blocks', 'Blocks'], ['screens', 'Screens'], ['templates', 'Templates'], ['installation', 'Installation guides'], ['ai', 'AI integration'], ['changelog', 'Changelog']]
+const sections = [['', 'Overview'], ['getting-started', 'Getting started'], ['design-system', 'Design system'], ['themes', 'Themes'], ['animation', 'Animation system'], ['components', 'Components'], ['animated', 'Animated components'], ['charts', 'Charts'], ['blocks', 'Blocks'], ['templates', 'Templates'], ['installation', 'Installation guides'], ['ai', 'AI integration'], ['changelog', 'Changelog']]
 
 function Search() {
   const [query, setQuery] = useState('')
@@ -45,7 +45,6 @@ function Content({ page, name }: { page: string; name: string }) {
     case 'animated': return <Listing key={page} title="Animated components" lead="Items where motion is the main feature." kinds={['component']} animated />
     case 'charts': return <Listing key={page} title="Charts" lead="Interactive charts with smooth data transitions." kinds={['chart']} />
     case 'blocks': return <Listing key={page} title="Blocks" lead="Working feature sections." kinds={['block']} />
-    case 'screens': return <Listing key={page} title="Screens" lead="Complete application views." kinds={['screen']} />
     case 'templates': return <Listing key={page} title="Templates" lead="Starter applications." kinds={['template']} />
     case 'installation': return <Installation />
     case 'ai': return <AiIntegration />

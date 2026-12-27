@@ -51,7 +51,7 @@
 .fill { position: absolute; inset: 0; border-radius: var(--radius-pill); background: var(--accent); transform-origin: left center; }
 .fillError { background: var(--danger); }
 .fillDone { background: var(--success); animation: settle var(--duration-considered) var(--ease-enter); }
-.sweep { position: absolute; inset-block: 0; left: 0; width: 30%; border-radius: var(--radius-pill); background: var(--accent); animation: sweep var(--duration-ambient) var(--ease-standard) infinite; }
+.sweep { position: absolute; inset-block: 0; left: 0; width: 30%; border-radius: var(--radius-pill); background: var(--accent); animation: sweep calc(var(--loop-shimmer) * 8 / 9) var(--ease-standard) infinite; }
 @keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 @keyframes settle { from { opacity: 0.4; } to { opacity: 1; } }
 .trackNote { flex: none; min-width: 4.5rem; color: var(--text-secondary); font-size: var(--text-xs); text-align: right; font-variant-numeric: tabular-nums; }

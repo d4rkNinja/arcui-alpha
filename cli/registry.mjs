@@ -16,8 +16,8 @@ const walk = (dir) =>
 export function owner(file, known) {
   const parts = file.split('/')
   let stem = parts.at(-1).replace(/(\.module)?\.\w+$/, '')
-  // In blocks, screens and templates, `<item>-<part>` beside `<item>.tsx` belongs to that item.
-  if (/^(blocks|screens|templates)\//.test(file)) {
+  // In blocks and templates, `<item>-<part>` beside `<item>.tsx` belongs to that item.
+  if (/^(blocks|templates)\//.test(file)) {
     const dir = parts.slice(0, -1).join('/')
     for (let cut = stem.lastIndexOf('-'); cut > 0; cut = stem.lastIndexOf('-', cut - 1))
       if (known.has(`${dir}/${stem.slice(0, cut)}.tsx`)) {
@@ -35,7 +35,7 @@ export function owner(file, known) {
   if (file.startsWith('components/charts/core/')) return 'chart-core'
   if (file.startsWith('components/')) return parts[2]
   if (file.startsWith('blocks/')) return parts.length > 3 ? parts[2] : stem
-  if (file.startsWith('screens/') || file.startsWith('templates/')) return stem
+  if (file.startsWith('templates/')) return stem
   return null
 }
 
@@ -50,7 +50,7 @@ function resolveImport(from, spec, known) {
 const packageOf = (spec) => spec.split('/').slice(0, spec.startsWith('@') ? 2 : 1).join('/')
 
 export function buildItems() {
-  const files = ['design-system', 'hooks', 'utilities', 'components', 'blocks', 'screens', 'templates'].flatMap(walk).filter((f) => /\.(tsx?|css)$/.test(f))
+  const files = ['design-system', 'hooks', 'utilities', 'components', 'blocks', 'templates'].flatMap(walk).filter((f) => /\.(tsx?|css)$/.test(f))
   const known = new Set(files)
   const free = JSON.parse(readFileSync(path.join(root, 'src/registry/arc-free.json'), 'utf8'))
   const groups = new Map()
@@ -76,8 +76,8 @@ export function buildItems() {
     }
     const meta = free.find((i) => i.name === name)
     const top = own[0].split('/')[0]
-    const shared = ['kit', 'chart-core', 'screen-kit', 'template-shell']
-    const kind = shared.includes(name) ? 'foundation' : top === 'screens' ? 'screen' : top === 'templates' ? 'template' : top === 'blocks' ? 'block' : own[0].startsWith('components/charts/') ? 'chart' : top === 'components' ? 'component' : 'foundation'
+    const shared = ['kit', 'chart-core', 'template-shell']
+    const kind = shared.includes(name) ? 'foundation' : top === 'templates' ? 'template' : top === 'blocks' ? 'block' : own[0].startsWith('components/charts/') ? 'chart' : top === 'components' ? 'component' : 'foundation'
     const main = own.find((f) => f.endsWith(`/${name}.tsx`)) ?? own.find((f) => f.endsWith('.tsx')) ?? own[0]
     const doc = read(main).match(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export (?:default )?(?:function|const)/)?.[1]?.replace(/\n\s*\*?/g, ' ').trim()
     items.set(name, {

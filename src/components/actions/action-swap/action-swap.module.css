@@ -10,7 +10,7 @@ button.button[data-folded] { padding-inline: 0; }
 .icon[data-tone="warning"] { color: var(--warning); }
 .icon[data-tone="danger"] { color: var(--danger); }
 /* A quiet ring: a faint full track with one bright arc turning around it. */
-.spinner { display: block; width: 14px; height: 14px; border: 1.5px solid color-mix(in oklab, currentColor 24%, transparent); border-top-color: currentColor; border-radius: 50%; animation: swap-spin .75s linear infinite; }
+.spinner { display: block; width: 14px; height: 14px; border: 1.5px solid color-mix(in oklab, currentColor 24%, transparent); border-top-color: currentColor; border-radius: 50%; animation: swap-spin calc(var(--loop-spin) * 15 / 14) linear infinite; }
 @keyframes swap-spin { to { transform: rotate(360deg); } }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .button { transition: none; } .spinner { animation: none; } }

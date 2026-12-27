@@ -1,7 +1,7 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* The dim follows the sheet's position in JS; only its color lives here. */
-.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: oklch(16% 0 0 / .34); }
-:global(:root[data-theme="dark"]) .overlay { background: oklch(0% 0 0 / .52); }
+.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: color-mix(in oklab, var(--neutral-11) 34%, transparent); }
+:global(:root[data-theme="dark"]) .overlay { background: color-mix(in oklab, var(--static-black) 52%, transparent); }
 /* While it leaves, nothing underneath is blocked and the sheet cannot be grabbed again.
    Radix sets pointer-events: auto inline on the overlay, so only !important lets a click reach the trigger and reverse the exit. */
 .overlay[data-state="closed"], .sheet[data-state="closed"] { pointer-events: none !important; }

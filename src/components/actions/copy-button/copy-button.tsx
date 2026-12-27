@@ -49,7 +49,7 @@ const tickIn = {
   initial: { opacity: 0, scale: .8 },
   animate: { opacity: 1, scale: 1 },
   exit: { opacity: 0, scale: .8, transition: { duration: motionTokens.duration.instant, ease } },
-  transition: { ...settle, opacity: { duration: .06, ease } },
+  transition: { ...settle, opacity: { duration: motionTokens.duration.instant * .75, ease } },
 };
 
 /**
@@ -64,7 +64,7 @@ export function CopyGlyph({ state, pulse = 0, size = 16, reduced = false }: { st
     <AnimatePresence initial={false}>
       <motion.span key={key} className={styles.glyphLayer} {...motionProps}>
         {state === "copied" ? <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-          <motion.path d="M5.5 12.5l4 4 9-9" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={reduced ? instant : { duration: .15, ease: [...motionTokens.ease.enter] as [number, number, number, number], delay: .03 }} />
+          <motion.path d="M5.5 12.5l4 4 9-9" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={reduced ? instant : { duration: motionTokens.duration.instant * 1.875, ease: [...motionTokens.ease.enter] as [number, number, number, number], delay: motionTokens.duration.instant * .375 }} />
         </svg> : state === "error" ? <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="9" /><path d="M12 7.5v5" /><path d="M12 16.2h.01" />
         </svg> : <CopyIcon size={size} />}

@@ -27,7 +27,7 @@
 }
 /* Offline drains to a ring; degraded turns into a diamond. */
 .root[data-shape="ring"] .dot { background: color-mix(in oklab, var(--sd-c) 0%, transparent); }
-.root[data-shape="diamond"] .dot { border-radius: 1.5px; transform: rotate(45deg) scale(.8); }
+.root[data-shape="diamond"] .dot { border-radius: calc(var(--radius-2xs) * .75); transform: rotate(45deg) scale(.8); }
 
 /* Cutouts take the surface color, so busy reads as a minus and away as a crescent on any tone. */
 .bar, .moon { position: absolute; background: var(--sd-cutout); transition: transform var(--duration-considered) var(--ease-spring), opacity var(--duration-fast) var(--ease-standard); }
@@ -38,7 +38,7 @@
 
 /* A slow breath for live statuses: one soft ring expands and fades, then rests before the next. */
 .halo { position: absolute; inset: 0; border-radius: 50%; background: var(--sd-color, var(--sd-tone)); opacity: 0; pointer-events: none; }
-.root[data-live] .halo { animation: sd-breathe 2800ms var(--ease-enter) infinite; } /* motion: ambient live pulse loop. */
+.root[data-live] .halo { animation: sd-breathe calc(var(--loop-pulse) * 2) var(--ease-enter) infinite; } /* motion: ambient live pulse loop. */
 @keyframes sd-breathe {
   0% { opacity: .42; transform: scale(1); }
   65%, 100% { opacity: 0; transform: scale(2.6); }

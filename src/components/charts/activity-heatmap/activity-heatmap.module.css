@@ -26,7 +26,7 @@
 .row { display: flex; gap: var(--gap); }
 
 /* One square per day. The wave delay rides a custom property so a reveal and a recolor sweep the same diagonal. */
-.cell { --delay: var(--wave); display: block; width: var(--cell); height: var(--cell); flex: none; border-radius: calc(var(--cell) * .28); background: var(--level-0); outline: 1.5px solid transparent; outline-offset: 1px; cursor: default; -webkit-tap-highlight-color: transparent; transition: background-color 320ms var(--ease-standard) var(--delay), transform var(--duration-spring) var(--ease-spring) var(--delay), opacity var(--duration-fast) var(--ease-standard); }
+.cell { --delay: var(--wave); display: block; width: var(--cell); height: var(--cell); flex: none; border-radius: calc(var(--cell) * .28); background: var(--level-0); outline: 1.5px solid transparent; outline-offset: 1px; cursor: default; -webkit-tap-highlight-color: transparent; transition: background-color calc(var(--duration-instant) * 4) var(--ease-standard) var(--delay), transform var(--duration-spring) var(--ease-spring) var(--delay), opacity var(--duration-fast) var(--ease-standard); }
 .grid[data-direction="back"] .cell { --delay: var(--wave-back); }
 .cell[data-level="1"] { background: var(--level-1); }
 .cell[data-level="2"] { background: var(--level-2); }
@@ -37,7 +37,7 @@
 .grid[data-reveal="hidden"] .cell { opacity: 0; transform: scale(.5); transition: none; }
 .grid[data-reveal="hidden"] .cell[data-empty] { transform: scale(0); }
 /* motion: chart draw-in wave on first view; the cells develop slower than interface motion and start from .5 on purpose. */
-.grid[data-reveal="revealing"] .cell { transition: background-color 320ms var(--ease-standard) var(--delay), transform var(--duration-spring) var(--ease-spring) var(--delay), opacity 360ms var(--ease-enter) var(--delay); }
+.grid[data-reveal="revealing"] .cell { transition: background-color calc(var(--duration-instant) * 4) var(--ease-standard) var(--delay), transform var(--duration-spring) var(--ease-spring) var(--delay), opacity var(--duration-slow) var(--ease-enter) var(--delay); }
 .grid[data-highlight] .cell:not([data-empty]) { opacity: .2; }
 .grid[data-highlight="0"] .cell[data-level="0"], .grid[data-highlight="1"] .cell[data-level="1"], .grid[data-highlight="2"] .cell[data-level="2"], .grid[data-highlight="3"] .cell[data-level="3"], .grid[data-highlight="4"] .cell[data-level="4"] { opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .cell:not([data-empty]):hover { outline-color: color-mix(in oklab, var(--foreground) 45%, transparent); } }
@@ -96,6 +96,6 @@
 /* motion: data recolor. After the first reveal, a new range (a year switch) recolors the grid in a short diagonal sweep
    instead of every square flipping in the same frame; each square fades in 220ms and the whole sweep lands near half a second.
    The legend preview still dims at once, because opacity carries no delay. */
-:root .grid[data-reveal="done"] .cell { --delay: calc(var(--wave) * .55); transition: background-color 220ms var(--ease-standard) var(--delay), transform 280ms var(--ease-spring) var(--delay), opacity var(--duration-fast) var(--ease-standard); }
+:root .grid[data-reveal="done"] .cell { --delay: calc(var(--wave) * .55); transition: background-color calc(var(--duration-instant) * 2.75) var(--ease-standard) var(--delay), transform var(--duration-considered) var(--ease-spring) var(--delay), opacity var(--duration-fast) var(--ease-standard); }
 :root .grid[data-reveal="done"][data-direction="back"] .cell { --delay: calc(var(--wave-back) * .55); }
 @media (prefers-reduced-motion: reduce) { :root .grid[data-reveal="done"] .cell { transition: none; } }

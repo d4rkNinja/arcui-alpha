@@ -73,7 +73,7 @@ export function ExpandableText({ children, lines = 3, expanded: expandedProp, de
   // rise through the soft edge instead of being uncovered by a hard line.
   const maskImage = useTransform(progress, value => {
     const fade = Math.pow(1 - Math.min(Math.max(value, 0), 1), 1.35);
-    return fade <= 0.002 ? "none" : `linear-gradient(to bottom, #000 calc(100% - 1.6lh), rgb(0 0 0 / ${(1 - fade * 0.96).toFixed(3)}) 100%)`;
+    return fade <= 0.002 ? "none" : `linear-gradient(to bottom, var(--static-black) calc(100% - 1.6lh), color-mix(in oklab, var(--static-black) ${((1 - fade * 0.96) * 100).toFixed(1)}%, transparent) 100%)`;
   });
 
   useEffect(() => progress.on("change", value => {

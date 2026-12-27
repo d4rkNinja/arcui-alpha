@@ -10,7 +10,7 @@ const sample: Stat[] = [{ label: 'Revenue', value: 48200, prefix: '$', change: 1
 /** A row of animated headline numbers with signed change. */
 export function StatRow({ stats = sample }: { stats?: Stat[] }) {
   return (
-    <motion.dl className={kit.grid} variants={list} initial="hidden" animate="shown" style={{ margin: 0, ['--grid-min' as string]: '10rem' }}>
+    <motion.dl className={kit.grid} variants={list} initial="hidden" animate="shown" style={{ margin: 0, ['--grid-min' as string]: '10rem' /* token-ok: grid column minimum width, not spacing */ }}>
       {stats.map((s) => (
         <motion.div key={s.label} variants={item} className={kit.panel} style={{ gap: 'var(--space-1)', padding: 'var(--space-4)' }}>
           <dt className={kit.muted}>{s.label}</dt>

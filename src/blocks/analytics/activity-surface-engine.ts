@@ -360,7 +360,7 @@ export function resolvePalette(host: HTMLElement): Palette {
   })
   probe.style.fontSize = 'var(--text-xs)'
   const fontSize = parseFloat(getComputedStyle(probe).fontSize) || 12
-  const fontFamily = getComputedStyle(host).fontFamily || 'sans-serif'
+  const fontFamily = getComputedStyle(host).fontFamily || 'sans-serif' // token-ok: canvas cannot resolve var(), used only if no computed family
   const palette: Palette = {
     levels,
     label: color('var(--text-secondary)'),

@@ -69,7 +69,7 @@
 .topic { flex: none; color: var(--text-secondary); }
 .question { flex: 1; }
 :root .stack { padding-block: var(--space-10); }
-:root .title { font: 500 var(--v2-text-title)/1.3 var(--font-body); letter-spacing: var(--tracking-tight); }
+:root .title { font: var(--weight-medium) var(--v2-text-title)/var(--leading-tight) var(--font-body); letter-spacing: var(--tracking-tight); }
 :root .trigger { min-height: 52px; gap: var(--space-3); font-size: var(--v2-text-label); }
 :root .item[data-open] :is(.topic, .icon),
 :root .category[aria-pressed="true"] { color: var(--link-accent); }

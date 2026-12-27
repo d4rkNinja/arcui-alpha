@@ -4,7 +4,7 @@
  */
 import { expect, test } from '@playwright/test'
 
-const items = ['button', 'input', 'record-table', 'kanban', 'pricing-calculator', 'login-split', 'area-chart', 'sankey-chart', 'radar-chart', 'analytics-dashboard', 'saas-app', 'settings-search']
+const items = ['button', 'input', 'record-table', 'kanban', 'pricing-calculator', 'login-split', 'area-chart', 'sankey-chart', 'radar-chart', 'saas-app', 'settings-search']
 
 for (const name of items)
   for (const theme of ['light', 'dark'])

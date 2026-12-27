@@ -28,7 +28,7 @@
 .glyph { grid-area: 1 / 1; display: grid; place-items: center; }
 .glyph svg { display: block; }
 /* The spinner turns only while something is loading; the icon swap is its stop. */
-.spinner { display: block; width: 15px; height: 15px; border: 1.75px solid currentColor; border-right-color: transparent; border-radius: var(--radius-pill); animation: spin .8s linear infinite; }
+.spinner { display: block; width: 15px; height: 15px; border: 1.75px solid currentColor; border-right-color: transparent; border-radius: var(--radius-pill); animation: spin calc(var(--loop-spin) / .875) linear infinite; }
 
 .copy { position: relative; min-width: 0; flex: 1; font-size: var(--text-sm); letter-spacing: var(--tracking-body); line-height: var(--line-sm); }
 .title { position: relative; display: block; font-weight: var(--weight-medium); }

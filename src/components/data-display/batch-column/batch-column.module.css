@@ -48,9 +48,9 @@
 .muted { color: var(--text-secondary); }
 .bad { color: var(--danger); }
 .ok { color: var(--success); }
-.spin { color: var(--link-accent); animation: spin calc(var(--duration-ambient) * 0.6) linear infinite; }
+.spin { color: var(--link-accent); animation: spin calc(var(--loop-spin) * 48 / 35) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.pulse { animation: pulse calc(var(--duration-ambient) * 1.2) var(--ease-in-out) infinite; }
+.pulse { animation: pulse calc(var(--loop-pulse) * 48 / 35) var(--ease-in-out) infinite; }
 @keyframes pulse { 50% { opacity: 0.55; } }
 .rowBtn { height: var(--control-height-xs); padding-inline: var(--space-3); border: 0; border-radius: var(--frame-radius); background: none; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); cursor: pointer; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard); }
 .stop:hover .rowBtn, .stop:focus-within .rowBtn, .rowBtn.show { opacity: 1; }
@@ -73,6 +73,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .pulse { animation: none; }
-  .spin { animation-duration: calc(var(--duration-ambient) * 2); }
+  .spin { animation-duration: calc(var(--loop-spin) * 32 / 7); }
   .stop, .run, .rowBtn { transition: none; }
 }

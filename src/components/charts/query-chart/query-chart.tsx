@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Check, CircleAlert, Copy, Database, LoaderCircle, PanelRight, Square, X } from 'lucide-react'
 import { useId, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
+import { duration, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -188,7 +189,7 @@ function Panels({ result, view, reduced }: { result: AskYourDataResult; view: 'b
               {active !== null && <rect x={PAD_X + band * active} y={PAD_T} width={band} height={innerH} className={styles.hover} />}
               {view === 'bar'
                 ? s.values.map((v, i) => (
-                    <motion.rect key={i} x={cx0(i) - band * 0.3} y={y(v)} width={band * 0.6} height={Math.max(0, y(0) - y(v))} fill={color} opacity={active === null || active === i ? 1 : 0.45} className={styles.bar} initial={reduced ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ ...transitions.chart, delay: reduced ? 0 : Math.min(i * 0.02, 0.24) }} />
+                    <motion.rect key={i} x={cx0(i) - band * 0.3} y={y(v)} width={band * 0.6} height={Math.max(0, y(0) - y(v))} fill={color} opacity={active === null || active === i ? 1 : 0.45} className={styles.bar} initial={reduced ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ ...transitions.chart, delay: reduced ? 0 : Math.min(i * stagger.word / 2, duration.spring) }} />
                   ))
                 : (
                   <>

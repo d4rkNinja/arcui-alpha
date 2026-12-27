@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { Eye, EyeOff } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
+import { staticColor } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx, seeded } from '../../../utilities/cx'
 import { POOL_PHOTO } from './spoiler-art'
@@ -121,7 +122,7 @@ export function SpoilerDust({ children, density = 1, speed = 1, paused = false, 
     e.gr = gr
     e.gj = gj
     e.gb = gb
-    e.color = e.media ? 'white' : getComputedStyle(e.el).color
+    e.color = e.media ? staticColor.white : getComputedStyle(e.el).color
     const cx0 = e.ox
     const cy0 = e.oy
     e.maxR = e.rects.reduce((m, r) => Math.max(m, Math.hypot(Math.max(Math.abs(cx0 - r.x), Math.abs(cx0 - r.x - r.w)), Math.max(Math.abs(cy0 - r.y), Math.abs(cy0 - r.y - r.h)))), 0) + SOFT
@@ -433,7 +434,7 @@ function SpoilerInner({ children, revealed, defaultRevealed = false, onRevealedC
       gr: new Float32Array(0),
       gj: new Float32Array(0),
       gb: new Uint8Array(0),
-      color: 'white',
+      color: staticColor.white,
       maxR: 0,
       mask: '',
     }

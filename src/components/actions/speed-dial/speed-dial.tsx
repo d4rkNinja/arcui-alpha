@@ -4,7 +4,7 @@ import { Camera, Hammer, Package, Plus, Ruler } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, spring } from '../../../design-system/tokens/tokens'
+import { duration, spring, stagger } from '../../../design-system/tokens/tokens'
 import { cx } from '../../../utilities/cx'
 import styles from './speed-dial.module.css'
 
@@ -122,7 +122,7 @@ export function GooeyMenu({
 
   const flow = (i: number): Transition => {
     if (reduced) return STILL
-    return open ? { ...openSpring, delay: i * 0.04 } : { ...closeSpring, delay: (n - 1 - i) * 0.02 }
+    return open ? { ...openSpring, delay: i * stagger.word } : { ...closeSpring, delay: (n - 1 - i) * (stagger.word / 2) }
   }
   const swell = (i: number) => (press === i ? 0.94 : hot === i && open ? 1.12 : 1)
 
@@ -199,7 +199,7 @@ export function GooeyMenu({
                   className={cx(styles.tag, vertical ? (labelEnd ? styles.tagEnd : styles.tagStart) : styles.tagTop)}
                   initial={false}
                   animate={{ opacity: open && (vertical || hot === i) ? 1 : 0 }}
-                  transition={reduced ? STILL : { duration: duration.fast, delay: open && vertical ? 0.12 + i * 0.04 : 0 }}
+                  transition={reduced ? STILL : { duration: duration.fast, delay: open && vertical ? duration.exit + i * stagger.word : 0 }}
                 >
                   {it.label}
                 </motion.span>

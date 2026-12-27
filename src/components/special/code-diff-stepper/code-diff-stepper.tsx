@@ -2,7 +2,7 @@
 import { animate } from 'motion/react'
 import { ChevronLeft, ChevronRight, ScrollText, Pause, Play } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { spring } from '../../../design-system/tokens/tokens'
+import { duration, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp } from '../../../utilities/cx'
 import { caretAt, clamp01, frameAt, lineDiff, linesAt, movingModel, snapshot, staticModel, toPTok, tokenize, type Model } from './code-diff-engine'
@@ -51,7 +51,7 @@ export interface CodeDiffStepperProps {
 }
 
 const LH = 1.7
-const MOVE_SECONDS = 1.1
+const MOVE_SECONDS = duration.deliberate * 2 + duration.fast
 
 const sample: CodeStep[] = [
   { title: 'Fade the house lights', description: 'The first cue only knows how to drop the house to black.', code: 'function fadeHouse() {\n  return lights.set("house", 0)\n}' },

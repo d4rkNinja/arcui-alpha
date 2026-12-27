@@ -35,7 +35,7 @@
 .insert { background: var(--accent); color: var(--accent-foreground); }
 .insert:hover:not(:disabled) { background: var(--accent-strong); color: var(--accent-foreground); }
 .text:disabled { opacity: var(--opacity-disabled); cursor: default; }
-.dot { width: var(--space-2); height: var(--space-2); border-radius: 50%; background: var(--danger); animation: pulse var(--duration-ambient) ease-in-out infinite; }
+.dot { width: var(--space-2); height: var(--space-2); border-radius: 50%; background: var(--danger); animation: pulse calc(var(--loop-pulse) * 8 / 7) var(--ease-in-out) infinite; }
 @keyframes pulse { 50% { opacity: var(--opacity-muted); } }
 .wave { display: flex; align-items: center; justify-content: space-between; height: var(--icon-xl); width: 100%; }
 .wave span { flex: 1 1 0; max-width: var(--space-1); height: 100%; border-radius: 0; background: var(--accent); transform-origin: center; }
@@ -43,7 +43,7 @@
 .blocked { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-4); border-top: var(--border-width) solid var(--border); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: var(--danger); font-size: var(--text-sm); }
 .blockedIcon { display: inline-grid; place-items: center; width: var(--control-height-md); height: var(--control-height-md); color: var(--danger); }
 .retry { flex: none; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--frame-radius); background: transparent; color: var(--foreground); font: var(--weight-medium) var(--text-sm) / 1 var(--font-body); text-decoration: underline; cursor: pointer; }
-.spin, .spinSm { display: inline-block; flex: none; border-radius: 50%; border: calc(var(--border-width) * 2) solid color-mix(in oklab, currentColor 25%, transparent); border-top-color: currentColor; animation: turn var(--duration-ambient) linear infinite; }
+.spin, .spinSm { display: inline-block; flex: none; border-radius: 50%; border: calc(var(--border-width) * 2) solid color-mix(in oklab, currentColor 25%, transparent); border-top-color: currentColor; animation: turn calc(var(--loop-spin) * 16 / 7) linear infinite; }
 .spin { width: var(--icon-md); height: var(--icon-md); color: var(--accent); }
 .spinSm { width: var(--icon-md); height: var(--icon-md); }
 @keyframes turn { to { transform: rotate(360deg); } }
@@ -54,7 +54,7 @@
   .fieldWrap, .ruler, .footer, .blocked, .head { padding-inline: var(--space-3); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spin, .spinSm { animation-duration: calc(var(--duration-ambient) * 3); }
+  .spin, .spinSm { animation-duration: calc(var(--loop-breathe) * 2); }
   .dot { animation: none; }
   .root, .mic, .send, .text { transition: none; }
 }

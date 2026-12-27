@@ -35,8 +35,7 @@ export interface SlotTextProps {
 const DIGITS = "0123456789";
 const LOWER = "abcdefghijklmnopqrstuvwxyz";
 const UPPER = LOWER.toUpperCase();
-/** Fast out, long soft landing, never past the target. */
-const LANDING = [.12, .8, .16, 1] as const;
+const LANDING = motionTokens.ease.landing;
 const subscribe = () => () => {};
 /** Cell pitch in em. Keep in sync with .cell in the stylesheet. */
 const CELL = 1.6;
@@ -175,7 +174,7 @@ function Reel({ char, order, entering, rising, duration, stagger, spins, reduced
   </motion.span>;
 }
 
-export function SlotText({ value, format, duration = .9, stagger = .07, spins = 1, align, announce = false, className, style }: SlotTextProps) {
+export function SlotText({ value, format, duration = motionTokens.duration.slow * 2.5, stagger = motionTokens.stagger.item * 2, spins = 1, align, announce = false, className, style }: SlotTextProps) {
   const reduced = useReducedFlag();
   const text = typeof value === "number" ? (format ? format(value) : value.toLocaleString("en-US")) : value;
   const fromEnd = (align ?? (typeof value === "number" ? "end" : "start")) === "end";

@@ -189,7 +189,7 @@ export function RulerSlider({ label, value, defaultValue, onValueChange, onValue
       return;
     }
     // The target is where the throw lands; Motion skips an animation whose target equals where it starts.
-    flight.current = animate(pos, snap(release + POWER * velocity), { type: "inertia", velocity, power: POWER, timeConstant: TIME_CONSTANT, modifyTarget: target => snap(target), min, max, bounceStiffness: 1156, bounceDamping: 68, restDelta: step / 200, onComplete: done });
+    flight.current = animate(pos, snap(release + POWER * velocity), { type: "inertia", velocity, power: POWER, timeConstant: TIME_CONSTANT, modifyTarget: target => snap(target), min, max, bounceStiffness: spring.resize.stiffness, bounceDamping: spring.resize.damping, restDelta: step / 200, onComplete: done });
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {

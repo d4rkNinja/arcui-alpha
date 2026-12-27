@@ -46,7 +46,7 @@ function TriggerLabel({ text }: { text: string }) {
 }
 
 /* motion: the hover highlight keeps up with the pointer. A short ease-out tween, not a spring, so fast scrubbing never trails behind. */
-const HIGHLIGHT_GLIDE = { type: "tween", duration: .09, ease: [.2, .8, .2, 1] } as const;
+const HIGHLIGHT_GLIDE = { type: "tween", duration: motionTokens.duration.instant * 1.125, ease: [...motionTokens.ease.standard] as [number, number, number, number] } as const;
 
 export function DropdownMenu({ label, items, icon }: DropdownMenuProps) {
   const reduced = useReducedMotion();

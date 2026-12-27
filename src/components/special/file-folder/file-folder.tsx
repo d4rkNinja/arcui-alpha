@@ -4,7 +4,7 @@ import { X } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { transitions } from '../../../design-system/motion/presets'
-import { spring } from '../../../design-system/tokens/tokens'
+import { spring, stagger } from '../../../design-system/tokens/tokens'
 import { folderArt } from './file-folder-art'
 import { cx } from '../../../utilities/cx'
 import styles from './file-folder.module.css'
@@ -129,7 +129,7 @@ export function FolderStack({ items = SAMPLE, label = 'Spring inspections', open
     if (reduced) return { duration: 0 }
     if (hot !== null) return spring.responsive
     const d = Math.abs(i - (shown.length - 1) / 2)
-    return fanned ? { ...spring.playful, delay: d * 0.035 } : { ...spring.smooth, delay: (shown.length - 1 - d) * 0.01 }
+    return fanned ? { ...spring.playful, delay: d * stagger.item } : { ...spring.smooth, delay: (shown.length - 1 - d) * stagger.word / 4 }
   }
 
   return (

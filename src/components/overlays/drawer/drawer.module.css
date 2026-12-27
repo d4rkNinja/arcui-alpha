@@ -3,14 +3,14 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
-  background: oklch(10% 0 0 / .38);
+  background: color-mix(in oklab, var(--static-black) 38%, transparent);
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }
 
 .content {
   --drawer-size: min(30rem, calc(100vw - var(--space-4)));
   /* Critically damped, like a sheet spring: it never overshoots past the edge it is anchored to. */
-  --ease-drawer: cubic-bezier(.32,.72,0,1);
+  --ease-drawer: var(--ease-standard);
   --drawer-from: translateX(100%);
   position: fixed;
   z-index: calc(var(--z-overlay) + 1);
@@ -46,7 +46,7 @@
 .content:focus { outline: none; }
 /* Inside a container the layers anchor to that element instead of the viewport. */
 .overlay[data-contained], .content[data-contained] { position: absolute; }
-.overlay[data-contained] { z-index: var(--z-raised); background: oklch(10% 0 0 / .16); backdrop-filter: none; }
+.overlay[data-contained] { z-index: var(--z-raised); background: color-mix(in oklab, var(--static-black) 16%, transparent); backdrop-filter: none; }
 .content[data-contained] { --drawer-size: min(22rem, calc(100% - var(--space-8))); z-index: calc(var(--z-raised) + 1); max-height: 100%; box-shadow: none; }
 .content[data-contained][data-side="top"], .content[data-contained][data-side="bottom"] { max-height: min(32rem, calc(100% - var(--space-8))); }
 /* The container already draws the outer edges, so only the inner edge keeps a border. */

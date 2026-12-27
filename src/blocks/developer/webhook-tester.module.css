@@ -65,13 +65,13 @@
 .barFill { display: block; width: 100%; height: 100%; transform-origin: left center; background: var(--accent); }
 .banner[data-state='done'] .barFill { background: var(--success); }
 .banner[data-state='failed'] .barFill { background: var(--danger); }
-.banner[data-state='active'] .barFill { animation: pulse calc(var(--duration-ambient) * 0.5) ease-in-out infinite; }
+.banner[data-state='active'] .barFill { animation: pulse calc(var(--loop-pulse) * 4 / 7) var(--ease-in-out) infinite; }
 .node { position: relative; flex: none; display: grid; place-items: center; width: 1rem; height: 1rem; color: var(--text-secondary); }
 .node[data-state='done'] { color: var(--success); }
 .node[data-state='active'] { color: var(--accent-strong); }
 .node[data-state='failed'] { color: var(--danger); }
 .hollow { width: 0.5rem; height: 0.5rem; border: var(--border-width) solid var(--border-strong); border-radius: 50%; }
-.spin { animation: spin calc(var(--duration-ambient) * 0.6) linear infinite; }
+.spin { animation: spin calc(var(--loop-spin) * 48 / 35) linear infinite; }
 
 /* Reply viewer with a side index. */
 .viewer { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-control); overflow: hidden; }

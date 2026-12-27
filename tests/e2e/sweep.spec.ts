@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const index: { name: string; kind: string }[] = JSON.parse(readFileSync('public/r/index.json', 'utf8'))
-const items = index.filter((i) => ['component', 'chart', 'block', 'screen', 'template'].includes(i.kind))
+const items = index.filter((i) => ['component', 'chart', 'block', 'template'].includes(i.kind))
 const widths = [320, 375, 768, 1024, 1440]
 
 // Vendored controls where axe's label-in-name rule misreads stacked or animated text. Scoped to that one rule.

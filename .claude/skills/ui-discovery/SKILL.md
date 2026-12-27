@@ -1,6 +1,6 @@
 ---
 name: ui-discovery
-description: Find the right component, chart, block, screen or template in the @ui-system registry before writing UI. Includes a choose-by-job guide that maps a need to item ids. Loaded by ui-system.
+description: Find the right component, chart, block or template in the @ui-system registry before writing UI. Includes a choose-by-job guide that maps a need to item ids. Loaded by ui-system.
 ---
 
 # Discovery
@@ -11,6 +11,7 @@ description: Find the right component, chart, block, screen or template in the @
 - Choose blocks over hand composition when the flow matches (auth, billing, security, team, onboarding, AI).
 - If two items fit, pick the one with fewer dependencies.
 - Start with the guide below. Then search for anything it does not cover.
+- Before installing, confirm the fit: search `ui-catalog-components` or `ui-catalog-blocks` for the item id. Each entry says when to use the item and what to pick instead. Trust it over the short registry description.
 
 # Choose by job
 
@@ -100,7 +101,7 @@ Rules for the system:
 - Dates: `calendar` (month view), `date-picker`, `date-range-picker` (two months with presets), `wheel-picker` (3D reels for date and time).
 - Time: `time-picker` (keyboard friendly), `timezone-planner` (24 hour dial across cities).
 - Color: `color-picker`.
-- Booking and scheduling: `booking-flow` (floating pill, party size to confirmation). Block `smart-scheduler` (a sentence becomes ranked times). Screens `calendar-app`, `month-calendar`.
+- Booking and scheduling: `booking-flow` (floating pill, party size to confirmation). Block `smart-scheduler` (a sentence becomes ranked times).
 - `calendar` shows dates. `date-picker` is the field that opens it. Do not build a field from `calendar` alone.
 
 ## Feedback, status and saving
@@ -145,7 +146,7 @@ Rules for the system:
 - Code and data: `code-block` (copy access), `json-viewer` (collapsible tree with search), `diff-review` (accept or reject hunks), `image-compare` (drag divider).
 - Plans and flows: `plan-matrix` (interactive plan table), `pipeline-diagram` (sources to destinations), `workflow-steps` (automation on one rail), `request-path` (simulated DNS lookup), `redaction-preview` (find and mask personal data), `chat-thread` (messages, reactions, composer).
 - Blocks: `file-manager` (folders, list or grid, upload), `lead-scoring`, `account-health`, `release-readiness` (launch checklist), `goal-tracker`, `stat-row` (headline numbers), `pivot-builder` (drag and drop pivot table).
-- Screens: `crm-workspace` (people table, record panel), `inbox` (support triage), `helpdesk`, `commerce-admin`, `team-directory`, `project-board`, `project-overview`, `roadmap`.
+- Templates: `crm-app` (contacts, deals, accounts), `productivity-workspace` (tasks, schedule, files, goals).
 - `sortable-data-table` for a few columns. `record-table` when users need select and remove. `virtual-list` when the row count is large. `tree-table` only for hierarchy.
 
 ## Charts
@@ -158,7 +159,7 @@ Rules for the system:
 - Finance: `candlestick-chart` (candles with volume).
 - Time and execution: `timeline-chart` (tasks on a time axis), `trace-waterfall` (distributed trace), `run-timeline` (agent run on a shared axis), `commit-graph` (pull request merge, rebase or squash), `job-monitor` (fine tuning job card), `model-benchmark` (one prompt across models), `query-chart` (plain language question to SQL to chart).
 - Analytics blocks: `metric-explorer`, `kpi-drilldown`, `revenue-explorer`, `mrr-waterfall`, `cohort-retention`, `connected-scatter`, `horizon-overview`, `regional-multiples`, `journey-flow`, `traffic-replay`, `region-map`, `payments-globe`, `account-clusters`, `activity-surface`, `org-zoom`, `ai-insight-card`.
-- Screens: `analytics-dashboard`, `saas-dashboard`, `finance-dashboard`, `market-terminal`.
+- Templates: `analytics-platform`, `saas-app`.
 - Also read `ui-charts`. A `sparkline` goes beside a number. A `line-chart` is for reading values. Use `donut-chart` only for a few parts, and `treemap` or `proportion-bar` for many.
 
 ## AI and agent interfaces
@@ -173,7 +174,7 @@ Rules for the system:
 - Blocks, chat and answers: `chat-workspace` (several conversations, model menu, versions), `prompt-composer` (prompt box with tools, mentions, attachments), `answer-card` (answer with reasoning, sources and related questions), `smart-search` (instant results and a streamed answer), `assistant-panel` (docked, proposes edits), `inline-ai-edit` (select text, Ctrl or Cmd K).
 - Blocks, agents: `agent-session` (follow a coding agent, approve a diff), `agent-approvals` (approve, deny or always allow a tool call), `orchestration` (subtasks with tool calls), `scheduled-agents` (recurring routines), `task-queue` (agent tasks), `mcp-servers` (server connections).
 - Blocks, evaluation and data: `eval-suite` (candidate against baseline), `model-compare` (blind side by side), `model-picker`, `prompt-lab` (prompt templates, cases, versions), `knowledge-base` (sources and indexing), `document-extract` (structured extraction from a document), `call-insights`, `smart-scheduler`.
-- Screen: `agent-workspace`. Template: `ai-app`.
+- Template: `ai-app`.
 - `answer-card` is one answer. `chat-workspace` is the whole conversation app. `prompt-composer` is the input alone. `agent-approvals` is one decision. `agent-session` follows a whole run.
 - `agent-log` is a console of a run. `tool-step` is one call inside a transcript. `run-timeline` is the same run on a time axis.
 
@@ -183,7 +184,7 @@ Rules for the system:
 - Plans and prices: `billing-toggle`, `plan-matrix` (compare plans in a table), `usage-estimator`, `usage-meter`, `limit-upsell`, `trial-countdown`.
 - Blocks, buying: `subscription-checkout` (summary becomes a receipt), `order-summary` (promo chip, tax lines, pay button), `pricing-calculator` (seat slider drives plan prices), `plan-comparison` (ecommerce plan comparison), `seat-map` (venue seating), `delivery-tracker` (order tracker).
 - Blocks, managing: `billing-overview` (plan card morphs into a picker), `usage-billing` (meters, spend, invoices), `usage-forecast` (forecast and budget), `spend-alert` (threshold and channels), `budget-variance` (budget against actual), `seat-manager` (seat changes with proration), `cancel-flow` (reason, offer, hold), `wallet-overview` (balance and activity).
-- Screens: `invoicing`, `commerce-admin`, `finance-dashboard`. Template: `commerce-platform`.
+- Template: `commerce-platform`.
 - `plan-matrix` is a component for a table you place. `plan-comparison` is the block with billing periods. `pricing-calculator` is for seat based pricing.
 - `usage-billing` is the full dashboard. `usage-forecast` adds a forecast. `spend-alert` only sets alerts. Do not stack all three on one page.
 
@@ -195,7 +196,7 @@ Rules for the system:
 - Blocks, control access: `roles-permissions` (matrix), `api-keys` (create, see once, revoke), `env-variables` (per environment values), `domain-verify` (DNS records and certificate).
 - Components for secrets: `secret-manager` (provider keys, masked).
 - Developer tools blocks: `webhook-console` (endpoints and deliveries), `webhook-tester` (send a signed test event), `status-page` (uptime and incidents), `code-review` (pull request review).
-- Screens: `admin-panel`, `developer-dashboard`, `settings-workspace`. Templates: `security-dashboard`, `developer-platform`.
+- Templates: `security-dashboard`, `developer-platform`, `admin-dashboard`.
 - The demo code `123456` in `two-factor-setup` and all key or domain checks are simulated. Verify on your server.
 - Use `magic-link` or `login-centered` for passwordless. Use `login-split` or `split-signup` when a password is part of the flow. `otp-input` is a step inside a flow, not a full page.
 
@@ -205,7 +206,7 @@ Rules for the system:
 - Sharing: `share-panel`, `access-panel`, `invite-rewards`.
 - Talking: `chat-thread`, `reactions`, `mention-input`.
 - Blocks: `invite-people` (names or emails with roles and a seat meter), `team-members` (emails become chips, then pending invites), `team-grid` (image-led team section), `member-profile` (profile page with edit sheet), `support-widget` (help launcher with articles and chat).
-- Screens: `team-directory`, `helpdesk`, `inbox`, `project-board`, `project-overview`. Templates: `productivity-workspace`, `crm-app`.
+- Templates: `productivity-workspace`, `crm-app`.
 - `invite-people` and `team-members` both invite. Pick `invite-people` for a roles table and seat meter, `team-members` for typed or pasted emails. `team-grid` is a marketing section and not a member manager.
 
 ## Marketing sections
@@ -215,19 +216,14 @@ Rules for the system:
 - Blocks, selling: `cta-section`, `faq-section`, `contact-section`, `site-footer`, `request-board` and `voting-board` (feature requests).
 - Blocks, showcase: `gallery-layouts` (grid, masonry, list, fan, carousel, helix), `layered-showcase` (3D layers on scroll), `product-turntable` (drag to turn a product), `scroll-statement` (large type that lights up as you scroll).
 - Components for showcases: `carousel`, `depth-gallery`, `pointer-gallery`, `pan-board`, `story-expander`, `site-menu`, `quickstart` (SDK onboarding card), `integration-ring` (integrations orbiting a product mark), `file-folder`.
-- Screens: `docs-website`, `help-center`. Templates: `marketing-site`, `portfolio-site`, `docs-starter`.
+- Templates: `marketing-site`, `portfolio-site`, `docs-starter`.
 - `request-board` is for posting and voting on ideas. `voting-board` is for ordering requests by Top, New or Trending.
 
-## Full screens and templates
+## Starter templates
 
 Prefer these first. They compose the blocks above.
 
-- Screens, product: `analytics-dashboard`, `saas-dashboard`, `finance-dashboard`, `crm-workspace`, `commerce-admin`, `invoicing`, `market-terminal`.
-- Screens, work: `project-board`, `project-overview`, `roadmap`, `calendar-app`, `month-calendar`, `team-directory`.
-- Screens, support and content: `inbox`, `helpdesk`, `help-center`, `docs-website`.
-- Screens, admin and developer: `admin-panel`, `settings-workspace`, `developer-dashboard`, `agent-workspace`.
 - Templates (starter apps): `saas-app`, `admin-dashboard`, `analytics-platform`, `commerce-platform`, `crm-app`, `ai-app`, `developer-platform`, `security-dashboard`, `productivity-workspace`, `docs-starter`, `marketing-site`, `portfolio-site`.
-- `calendar-app` is a week view. `month-calendar` is a month grid. `inbox` is triage of conversations. `helpdesk` is one conversation with a customer panel. `project-board` moves cards, `roadmap` schedules bars on a timeline.
 
 ## Motion and typography
 

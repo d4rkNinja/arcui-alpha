@@ -13,7 +13,7 @@
 /* The pivot is a frame-sized layer moved by a percentage of itself; its top-left corner is the divider's center. */
 .pivot { position: absolute; z-index: calc(var(--z-raised) + 1); inset: 0; pointer-events: none; }
 .rotor { position: absolute; top: 0; left: 0; width: 0; height: 0; }
-.line { position: absolute; top: calc((100cqw + 100cqh) * -1); left: -1px; width: 2px; height: calc((100cqw + 100cqh) * 2); background: var(--surface-raised); box-shadow: 0 0 0 .5px oklch(0% 0 0 / .14); }
+.line { position: absolute; top: calc((100cqw + 100cqh) * -1); left: -1px; width: 2px; height: calc((100cqw + 100cqh) * 2); background: var(--surface-raised); box-shadow: 0 0 0 .5px color-mix(in oklab, var(--static-black) 14%, transparent); }
 /* The line sits on photography, not on the theme, so it stays light in dark mode too. */
 :global(:root[data-theme="dark"]) .line { background: var(--foreground); }
 .handleSlot { position: absolute; top: 0; left: 0; }
@@ -22,7 +22,7 @@
 .handle::after { content: ""; position: absolute; inset: -8px; border-radius: inherit; }
 @media (hover: hover) and (pointer: fine) { .root:hover .handle { border-color: var(--border-strong); } }
 .chevrons { display: flex; align-items: center; }
-.chevron { display: grid; margin-inline: -2.5px; place-items: center; }
+.chevron { display: grid; margin-inline: calc(var(--space-2-5) / -4); place-items: center; }
 @media (prefers-reduced-motion: reduce) { .handle { transition: none; } }
 
 :root .handle { color: var(--link-accent); }

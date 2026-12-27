@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
+import { duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
@@ -128,7 +129,7 @@ export function ProportionBar({
   }
   useEffect(() => {
     if (!shake) return
-    const id = window.setTimeout(() => setShake(''), 400)
+    const id = window.setTimeout(() => setShake(''), Math.round((duration.considered + duration.exit) * 1000))
     return () => window.clearTimeout(id)
   }, [shake])
 

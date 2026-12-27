@@ -32,7 +32,7 @@ export function CodeEditor({ initial = 'const greet = (name) => {\n  // say hell
     set(`${code.slice(0, at)}  ${code.slice(el.selectionEnd)}`)
     requestAnimationFrame(() => el.setSelectionRange(at + 2, at + 2))
   }
-  const metrics = { margin: 0, padding: 'var(--space-3)', font: 'var(--weight-regular) var(--text-sm) / 1.5rem var(--font-mono)', whiteSpace: 'pre' as const, tabSize: 2 }
+  const metrics = { margin: 0, padding: 'var(--space-3)', font: 'var(--weight-regular) var(--text-sm) / var(--line-md) var(--font-mono)', whiteSpace: 'pre' as const, tabSize: 2 }
   const lines = code.split('\n').length
   return (
     <Stack>

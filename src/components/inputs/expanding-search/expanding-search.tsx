@@ -296,7 +296,7 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
         aria-activedescendant={panelOpen && activeItem ? optionId(activeItem) : undefined}
         autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="search"
         initial={false} animate={{ opacity: expanded ? 1 : 0 }}
-        transition={expanded ? { duration: reduced ? 0 : .2, ease: enter } : { duration: reduced ? 0 : .08, ease: standard }}
+        transition={expanded ? { duration: reduced ? 0 : motionTokens.duration.instant * 2.5, ease: enter } : { duration: reduced ? 0 : motionTokens.duration.instant, ease: standard }}
         onChange={event => { const next = event.target.value; setQuery(next); setActive(next.trim() ? 0 : -1); keyboard.current = false; }}
         onFocus={() => setFocused(true)}
         onBlur={() => {

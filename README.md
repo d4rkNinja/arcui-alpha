@@ -1,6 +1,6 @@
 # UI System
 
-An animation first React component ecosystem: one token source, one motion engine, components, charts, blocks, screens and starter templates, installable one at a time through a shadcn compatible registry.
+An animation first React component ecosystem: one token source, one motion engine, components, charts, blocks and starter templates, installable one at a time through a shadcn compatible registry.
 
 React 19, TypeScript, Motion, Radix primitives, CSS modules and CSS variables. No Tailwind required.
 
@@ -16,7 +16,6 @@ Try every item in the browser: switch viewport, light or dark, density and reduc
 | Animated components | <https://d4rkninja.github.io/arcui-alpha/#/animated> |
 | Charts | <https://d4rkninja.github.io/arcui-alpha/#/charts> |
 | Blocks | <https://d4rkninja.github.io/arcui-alpha/#/blocks> |
-| Screens | <https://d4rkninja.github.io/arcui-alpha/#/screens> |
 | Templates | <https://d4rkninja.github.io/arcui-alpha/#/templates> |
 | Themes | <https://d4rkninja.github.io/arcui-alpha/#/themes> |
 | Installation guides | <https://d4rkninja.github.io/arcui-alpha/#/installation> |
@@ -34,14 +33,14 @@ From the hosted registry, inside your project:
 
 ```bash
 npx github:d4rkNinja/arcui-alpha init
-npx shadcn@latest add @ui-system/button @ui-system/analytics-dashboard
+npx shadcn@latest add @ui-system/button @ui-system/budget-variance
 ```
 
 From a clone, without using the hosted registry:
 
 ```bash
 node /path/to/arcui-alpha/cli/index.mjs init --cwd /path/to/my-app
-node /path/to/arcui-alpha/cli/index.mjs add button line-chart analytics-dashboard --cwd /path/to/my-app
+node /path/to/arcui-alpha/cli/index.mjs add button line-chart budget-variance --cwd /path/to/my-app
 ```
 
 `init` registers `@ui-system` in components.json, copies the tokens, motion engine and `ThemeProvider` once, installs the packages and adds the `/ui-system` agent skills. After editing your installed `tokens.ts`, run `ui-system tokens` to regenerate the CSS. Then:
@@ -63,7 +62,7 @@ Works with Vite and Next.js. In Next.js, use interactive items from `"use client
 
 ## What is inside
 
-`src/registry/inventory.json` lists every item with its source, variants, animation, responsive and accessibility results, tests and dependencies. It covers all 351 entries of the reference catalogue: 139 free Arc items (MIT, vendored) and original alternatives for the 212 Pro use cases, plus extra charts and components. No Arc Pro code is included.
+`src/registry/inventory.json` lists every item with its source, variants, animation, responsive and accessibility results, tests and dependencies. It lists all 350 entries of the reference catalogue: 139 free Arc items (MIT, vendored) and 211 Pro use cases, 196 of which have original alternatives. The other 15 are application views that this repository does not cover. There are also extra charts and components. No Arc Pro code is included.
 
 Simulated behaviour: AI replies, payments, DNS checks, syncs and similar flows run on local sample data. Connect your own services through the component callbacks or by editing your installed copy. Do not ship the sample data or the demo two factor code.
 

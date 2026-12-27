@@ -5,6 +5,7 @@ import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useSyncEx
 import type { CSSProperties, PointerEvent as ReactPointerEvent, Ref } from "react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import styles from "./wave-text.module.css";
+import { stagger as staggers } from "../../../design-system/tokens/tokens";
 
 export type WaveTextVariant = "wave" | "bounce" | "scatter";
 
@@ -57,7 +58,7 @@ const hash = (n: number) => {
   return x - Math.floor(x);
 };
 
-export function WaveText({ text, as: Tag = "span", variant = "wave", trigger = "both", amplitude = .4, stagger = .032, color, ref, className, style }: WaveTextProps) {
+export function WaveText({ text, as: Tag = "span", variant = "wave", trigger = "both", amplitude = .4, stagger = staggers.char * 2, color, ref, className, style }: WaveTextProps) {
   const reduced = useReducedFlag();
   const rootRef = useRef<HTMLElement>(null);
   const letters = useRef<(HTMLSpanElement | null)[]>([]);

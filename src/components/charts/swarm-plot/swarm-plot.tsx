@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { spring } from '../../../design-system/tokens/tokens'
+import { duration, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, compact, cx, seeded } from '../../../utilities/cx'
 import { useWidth } from '../core/chart'
@@ -71,7 +71,7 @@ const PAD = 14
 const AXIS = 30
 const MAX_R = 4.2
 const MIN_R = 1.4
-const WAVE_MS = 520
+const WAVE_MS = Math.round((duration.considered + duration.spring) * 1000)
 const palette = ['var(--series-1)', 'var(--tone-orchid)', 'var(--tone-amber)', 'var(--tone-teal)']
 type Dot = { x: number; y: number; r: number; vx: number; vy: number; vr: number; tx: number; ty: number; tr: number; release: number }
 type Place = { x: number; y: number; r: number; row: number; shown: boolean; cy: number }

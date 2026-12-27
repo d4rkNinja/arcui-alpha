@@ -44,7 +44,7 @@
 .edge::after { content: ""; position: absolute; top: 50%; left: 50%; width: 2px; height: var(--space-4); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--surface) 80%, transparent); transform: translate(-50%, -50%); }
 
 .live { position: absolute; right: var(--space-1); z-index: calc(var(--z-raised) + 1); width: var(--space-2); height: var(--space-2); margin-top: calc(var(--space-1) * -1); border-radius: 50%; background: var(--link-accent); pointer-events: none; }
-.live::after { content: ""; position: absolute; inset: calc(var(--space-2) * -1 / 2 - 1px); border-radius: 50%; background: color-mix(in oklab, var(--link-accent) 30%, transparent); animation: pulse calc(var(--duration-ambient) * 1.2) var(--ease-standard) infinite; }
+.live::after { content: ""; position: absolute; inset: calc(var(--space-2) * -1 / 2 - 1px); border-radius: 50%; background: color-mix(in oklab, var(--link-accent) 30%, transparent); animation: pulse calc(var(--loop-breathe) * .8) var(--ease-standard) infinite; }
 @keyframes pulse { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(2); opacity: 0; } }
 
 .ticks { position: relative; height: calc(var(--text-sm) * 1.6); margin-top: var(--space-2); }

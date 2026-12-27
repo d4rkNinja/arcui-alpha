@@ -13,10 +13,6 @@
 .folder { color: var(--text-secondary); }
 .item[aria-expanded="true"] .folder, .item[aria-selected="true"] .folder { color: var(--foreground); }
 .folderGlyph { position: absolute; inset: 0; display: grid; place-items: center; }
-.typescript { color: color-mix(in oklab, #3178c6 78%, var(--foreground)); }
-.stylesheet { color: color-mix(in oklab, #8b6ace 73%, var(--foreground)); }
-.markdown { color: color-mix(in oklab, #38896b 74%, var(--foreground)); }
-.json { color: color-mix(in oklab, #c48637 78%, var(--foreground)); }
 /* Its own line height: the row sets 1, and the clipped box (needed for the ellipsis) would cut descenders like g. */
 .label { min-width: 0; overflow: hidden; line-height: var(--leading-body); text-overflow: ellipsis; white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .item:hover { background: var(--surface-muted); color: var(--foreground); } }

@@ -71,7 +71,7 @@
 
 .errorBox { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); color: var(--danger); }
 .errorBox p { margin: 0; }
-.spin { display: block; width: var(--space-4); height: var(--space-4); box-sizing: border-box; border: var(--border-width) solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: turn var(--duration-ambient) linear infinite; }
+.spin { display: block; width: var(--space-4); height: var(--space-4); box-sizing: border-box; border: var(--border-width) solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: turn calc(var(--loop-spin) * 16 / 7) linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
 
 @container (min-width: 44rem) {

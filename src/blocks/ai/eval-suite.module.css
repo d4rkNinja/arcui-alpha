@@ -69,7 +69,7 @@
 .catPct { grid-area: pct; display: inline-flex; align-items: baseline; justify-content: flex-end; gap: var(--space-2); min-width: 2.5rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .catDelta { font-size: var(--text-xs); }
 .band { grid-area: band; position: relative; display: block; height: var(--space-4); background: color-mix(in oklab, var(--foreground) 8%, var(--surface)); overflow: hidden; }
-.band[data-live] { animation: breathe var(--duration-ambient) ease-in-out infinite; }
+.band[data-live] { animation: breathe calc(var(--loop-breathe) * 2 / 3) var(--ease-in-out) infinite; }
 .axis { position: absolute; inset-block: 0; inset-inline-start: 50%; width: var(--border-width); background: var(--foreground); }
 .swing { position: absolute; top: var(--space-1); bottom: var(--space-1); width: 50%; }
 .swing[data-kind="lost"] { inset-inline-end: 50%; transform-origin: right; background: var(--danger); }

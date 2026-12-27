@@ -307,7 +307,7 @@ export function EmojiGridDemo() {
             <div className={s.composerActions}>
               <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger className={cx(s.emojiButton, open && s.emojiOpen)} aria-label="Insert emoji"><SmilePlus size={18} aria-hidden="true" /></PopoverTrigger>
-                <PopoverContent data-house="" side="top" align="start" sideOffset={8} style={{ padding: 0, width: 'min(24rem, calc(100vw - var(--space-5)))' }}>
+                <PopoverContent data-house="" side="top" align="start" sideOffset={8} style={{ padding: 0, width: 'min(var(--width-panel), calc(100vw - var(--space-5)))' }}>
                   <EmojiGrid className={s.bare} onPick={(selection, event) => insert(selection.emoji, event.shiftKey)} />
                 </PopoverContent>
               </Popover>

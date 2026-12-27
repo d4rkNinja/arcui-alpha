@@ -80,7 +80,7 @@ const subscribeNothing = () => () => {};
 const statusLabel = (status: UserStatus) => userStatuses.find(option => option.value === status)?.label ?? status;
 const enter = [...motionTokens.ease.enter] as [number, number, number, number];
 const standard = [...motionTokens.ease.standard] as [number, number, number, number];
-const exitEase = [0.4, 0, 1, 1] as [number, number, number, number];
+const exitEase = [...motionTokens.ease.exit] as [number, number, number, number];
 
 /** The panel grows out of the trigger on a critically damped spring; rows follow a beat later. Closing is a short fade. */
 const panelMotion: Variants = {

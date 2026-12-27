@@ -6,12 +6,12 @@
 .title { flex: 1; min-width: 0; margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .chip { display: inline-flex; align-items: center; flex: none; gap: var(--space-2); padding: 0 var(--space-3); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-secondary); font-size: var(--text-xs); white-space: nowrap; }
 .dot { width: var(--space-2); height: var(--space-2); border-radius: 50%; background: var(--text-muted); }
-.chip[data-status='running'] .dot { background: var(--accent); animation: beat var(--duration-ambient) var(--ease-in-out) infinite; }
+.chip[data-status='running'] .dot { background: var(--accent); animation: beat calc(var(--loop-pulse) * 8 / 7) var(--ease-in-out) infinite; }
 .chip[data-status='done'] .dot { background: var(--success); }
 
 .progress { position: relative; height: 2px; overflow: hidden; background: var(--border); pointer-events: none; }
 .runner { position: absolute; inset-block: 0; left: 0; width: 24%; background: var(--accent); opacity: 0; transition: opacity var(--duration-considered) var(--ease-standard); }
-.progress[data-lit] .runner { opacity: 1; animation: pass calc(var(--duration-ambient) * 2) var(--ease-in-out) infinite alternate; }
+.progress[data-lit] .runner { opacity: 1; animation: pass calc(var(--loop-shimmer) * 16 / 9) var(--ease-in-out) infinite alternate; }
 .pulse { position: absolute; inset: 0; background: var(--accent); transform-origin: left; animation: pulse calc(var(--duration-considered) * 2) var(--ease-enter) both; }
 
 .split { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); height: var(--console-height); min-width: 0; }
@@ -53,7 +53,7 @@
 .disclose:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chevron { transition: transform var(--duration-spring) var(--ease-spring); }
 .chevron[data-open] { transform: rotate(90deg); }
-.spin { color: var(--link-accent); animation: spin var(--duration-ambient) linear infinite; }
+.spin { color: var(--link-accent); animation: spin calc(var(--loop-spin) * 16 / 7) linear infinite; }
 .clip { overflow: hidden; }
 .code { max-width: 100%; margin: 0; overflow-x: auto; background: transparent; font: var(--weight-regular) var(--text-xs) / var(--leading-body) var(--font-mono); white-space: pre; }
 .code:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

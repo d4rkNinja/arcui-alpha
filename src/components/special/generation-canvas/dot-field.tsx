@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useRef } from 'react'
+import { staticColor } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import styles from './generation-canvas.module.css'
 
@@ -177,7 +178,7 @@ export function DotField({ src, progress, mode, band, pitch }: DotFieldProps) {
         mctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         mctx.globalCompositeOperation = 'source-over'
         mctx.clearRect(0, 0, w, h)
-        mctx.fillStyle = 'white'
+        mctx.fillStyle = staticColor.white
         for (let j = 0; j < rows; j++) {
           for (let i = 0; i < cols; i++) {
             const nx = ((i + 0.5) * pitchPx) / w

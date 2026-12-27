@@ -83,7 +83,7 @@
 }
 
 .spinner {
-  animation: spin calc(var(--duration-ambient) * 0.5) linear infinite;
+  animation: spin calc(var(--loop-spin) * 8 / 7) linear infinite;
 }
 
 @keyframes spin {
@@ -440,6 +440,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .spinner {
-    animation-duration: calc(var(--duration-ambient) * 2);
+    animation-duration: calc(var(--loop-spin) * 32 / 7);
   }
 }

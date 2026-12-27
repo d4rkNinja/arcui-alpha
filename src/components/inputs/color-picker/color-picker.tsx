@@ -10,6 +10,7 @@ import type { TargetAndTransition, Transition } from "motion/react";
 import { Tick02Icon, DropperIcon, Add01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { zIndex } from "../../../design-system/tokens/tokens";
 import styles from "./color-picker.module.css";
 
 export type ColorFormat = "hex" | "rgb" | "hsl" | "oklch";
@@ -54,7 +55,7 @@ const physical = (visualDuration: number, bounce: number): Transition => {
 const thumbSpring = physical(spring.snappy.visualDuration, 0);
 /** Under a finger or mouse drag the thumb stays glued to the pointer: a stiff spring with no bounce, so it never trails or wobbles. */
 // motion: a drag follower, not a transition; it stays near-instant so the thumb never trails the pointer.
-const dragSpring = physical(.1, 0);
+const dragSpring = physical(duration.instant * 1.25, 0);
 /** The panel grows out of the trigger on the enter curve and folds back faster than it opened, so there is no long spring tail. */
 const openTween: Transition = { duration: spring.smooth.visualDuration, ease: [...ease.enter] };
 const closeTween: Transition = { duration: duration.fast, ease: [...ease.standard] };
@@ -128,10 +129,10 @@ function format(hsva: Hsva, kind: ColorFormat) {
   const rgb = hsvToRgb(hsva);
   const alpha = hsva.a < .999 ? ` / ${Math.round(hsva.a * 100)}%` : "";
   if (kind === "hex") return toHex(hsva);
-  if (kind === "rgb") return `rgb(${byte(rgb.r)} ${byte(rgb.g)} ${byte(rgb.b)}${alpha})`;
-  if (kind === "hsl") { const { h, s, l } = rgbToHsl(rgb, hsva.h); return `hsl(${Math.round(h) % 360} ${Math.round(s * 100)}% ${Math.round(l * 100)}%${alpha})`; }
+  if (kind === "rgb") return `rgb(${byte(rgb.r)} ${byte(rgb.g)} ${byte(rgb.b)}${alpha})`; // token-ok: serialises the picked colour, data
+  if (kind === "hsl") { const { h, s, l } = rgbToHsl(rgb, hsva.h); return `hsl(${Math.round(h) % 360} ${Math.round(s * 100)}% ${Math.round(l * 100)}%${alpha})`; } // token-ok: serialises the picked colour, data
   const { l, c, h } = rgbToOklch(rgb, hsva.h);
-  return `oklch(${round(l * 100, 1)}% ${round(c, 3)} ${round(h, 1) % 360}${alpha})`;
+  return `oklch(${round(l * 100, 1)}% ${round(c, 3)} ${round(h, 1) % 360}${alpha})`; // token-ok: serialises the picked colour, data
 }
 const readAlpha = (text?: string) => text === undefined ? 1 : text.endsWith("%") ? clamp(parseFloat(text) / 100) : clamp(parseFloat(text));
 
@@ -259,7 +260,7 @@ let swatchCount = 0;
 const newId = () => `swatch-${Date.now().toString(36)}-${swatchCount++}`;
 
 export function ColorPicker({
-  value, defaultValue = "#2F6BFF", onValueChange, background = "#FFFFFF", label = "Color", swatches: swatchesProp, defaultSwatches, onSwatchesChange,
+  value, defaultValue = "#2F6BFF", onValueChange, background = "#FFFFFF", label = "Color", swatches: swatchesProp, defaultSwatches, onSwatchesChange, // token-ok: sample picked colour and background, data
   maxSwatches = 7, defaultFormat = "hex", className,
 }: ColorPickerProps) {
   const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
@@ -296,9 +297,9 @@ export function ColorPicker({
 
   const hex = toHex(hsva);
   const rgb = hsvToRgb(hsva);
-  const css = `rgb(${byte(rgb.r)} ${byte(rgb.g)} ${byte(rgb.b)} / ${round(hsva.a, 3)})`;
-  const opaque = `rgb(${byte(rgb.r)} ${byte(rgb.g)} ${byte(rgb.b)})`;
-  const pure = `hsl(${hsva.h} 100% 50%)`;
+  const css = `rgb(${byte(rgb.r)} ${byte(rgb.g)} ${byte(rgb.b)} / ${round(hsva.a, 3)})`; // token-ok: the picked colour, data
+  const opaque = `rgb(${byte(rgb.r)} ${byte(rgb.g)} ${byte(rgb.b)})`; // token-ok: the picked colour, data
+  const pure = `hsl(${hsva.h} 100% 50%)`; // token-ok: the picked hue, data
   const bg = parseColor(background);
   const ratio = contrast(hsva, bg ? hsvToRgb(bg) : { r: 1, g: 1, b: 1, a: 1 });
   const text = format(hsva, kind);
@@ -526,7 +527,7 @@ export function ColorPicker({
                 {swatches.map((entry, index) => <Reorder.Item key={entry.id} value={entry} as="div" className={styles.swatchSlot} dragElastic={0}
                   initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .4 }} animate={{ opacity: 1, scale: 1 }}
                   exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .4, transition: { duration: duration.fast } }}
-                  transition={reduced ? instant : { ...spring.snappy, layout: spring.smooth }} whileDrag={reduced ? undefined : { scale: 1.15, zIndex: 2 }}
+                  transition={reduced ? instant : { ...spring.snappy, layout: spring.smooth }} whileDrag={reduced ? undefined : { scale: 1.15, zIndex: Number(zIndex.raised) + 1 }}
                   onDragStart={() => { dragged.current = true; }} onDragEnd={() => requestAnimationFrame(() => { dragged.current = false; })}>
                   <button ref={node => { if (node) swatchRefs.current.set(entry.id, node); else swatchRefs.current.delete(entry.id); }}
                     type="button" role="option" aria-selected={entry.color.toUpperCase() === hex} className={styles.swatch} data-current={entry.color.toUpperCase() === hex || undefined}

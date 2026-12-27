@@ -13,8 +13,8 @@
 .card::before { position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-floating); content: ""; opacity: 0; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard); }
 .card[data-dragging]::before, .card[data-flying]::before { opacity: 1; }
 .face { position: relative; height: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: inherit; background: var(--surface); color: var(--foreground); }
-.shade { position: absolute; inset: 0; background: oklch(0% 0 0 / .035); pointer-events: none; }
-:global(:root[data-theme="dark"]) .shade { background: oklch(0% 0 0 / .22); }
+.shade { position: absolute; inset: 0; background: color-mix(in oklab, var(--static-black) 3.5%, transparent); pointer-events: none; }
+:global(:root[data-theme="dark"]) .shade { background: color-mix(in oklab, var(--static-black) 22%, transparent); }
 
 .stamp { position: absolute; top: var(--space-4); display: inline-flex; height: 2rem; align-items: center; gap: var(--space-1-5); padding: 0 var(--space-3) 0 var(--space-2-5); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; pointer-events: none; }
 .stamp[data-side="right"] { left: var(--space-4); border-color: color-mix(in oklab, var(--success) 32%, var(--border)); background: color-mix(in oklab, var(--success) 9%, var(--surface-raised)); }

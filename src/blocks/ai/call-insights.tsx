@@ -5,6 +5,7 @@ import { AlertTriangle, Check, CheckCircle2, ChevronDown, Copy, Flag, Loader2, M
 import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { collapse, transitions } from '../../design-system/motion/presets'
+import { stagger } from '../../design-system/tokens/tokens'
 import { Checkbox } from '../../components/inputs/checkbox/checkbox'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
@@ -414,7 +415,7 @@ export function CallInsights({
                           <span className={styles.mName}>{s.name}</span>
                           <span className={styles.mVal}>{minutesOf(s)} min, {pctOf(s)}%</span>
                           <span className={styles.mTrack} aria-hidden="true">
-                            <motion.i className={styles.mBar} data-rank={Math.min(rank, 2)} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: s.talk / topShare }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: rank * 0.05 }} />
+                            <motion.i className={styles.mBar} data-rank={Math.min(rank, 2)} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: s.talk / topShare }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: rank * stagger.word * 1.25 }} />
                           </span>
                         </li>
                       ))}

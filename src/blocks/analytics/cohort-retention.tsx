@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useId, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { TrendingUp } from 'lucide-react'
 import { enter, transitions } from '../../design-system/motion/presets'
+import { stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
 import { InlineCounter } from '../../components/kit/kit'
@@ -203,9 +204,9 @@ export function CohortRetention({ title = 'Skater retention', description = 'Sha
                       ))}
                       {Array.from({ length: MONTHS }, (_, i) => <text key={i} x={px(i)} y={Y1 + 20} textAnchor="middle" className={s.axisText}>{i + 1}</text>)}
                       {rows.map((row, r) => (
-                        <motion.path key={row.label} d={path(row.rates)} className={s.curve} data-active={cursor?.r === r || undefined} initial={reduced ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={still ?? { ...transitions.chart, delay: r * 0.03 }} onPointerEnter={() => setCursor({ r, c: Math.min(cursor?.c ?? 0, row.rates.length - 1) })} />
+                        <motion.path key={row.label} d={path(row.rates)} className={s.curve} data-active={cursor?.r === r || undefined} initial={reduced ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={still ?? { ...transitions.chart, delay: r * stagger.word * .75 }} onPointerEnter={() => setCursor({ r, c: Math.min(cursor?.c ?? 0, row.rates.length - 1) })} />
                       ))}
-                      <motion.path d={path(average)} className={s.avgCurve} initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={still ?? { ...transitions.chart, delay: 0.2 }} />
+                      <motion.path d={path(average)} className={s.avgCurve} initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={still ?? { ...transitions.chart, delay: stagger.word * 5 }} />
                       {cur && <circle cx={px(cur.c)} cy={py(rows[cur.r].rates[cur.c])} r={5} className={s.dot} />}
                     </svg>
                   </div>

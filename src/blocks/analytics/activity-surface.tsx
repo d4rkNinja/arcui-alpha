@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { transitions } from '../../design-system/motion/presets'
+import { stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { Collapse, InlineCounter, Swap } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
@@ -179,8 +180,8 @@ export function ActivitySurface({ title = 'Shop rhythm by hour', subtitle = 'Nov
                   return (
                     <g key={name} className={s.ridge} data-dim={dim || undefined} data-on={isolated === d || undefined}>
                       <line className={s.baseline} x1={ml} x2={width - pr} y1={base(d)} y2={base(d)} />
-                      <motion.path className={s.area} initial={reduced ? false : { d: flat.area }} animate={{ d: paths.area }} transition={reduced ? calm : { ...transitions.chart, delay: d * 0.05 }} />
-                      <motion.path className={s.line} initial={reduced ? false : { d: flat.line }} animate={{ d: paths.line }} transition={reduced ? calm : { ...transitions.chart, delay: d * 0.05 }} />
+                      <motion.path className={s.area} initial={reduced ? false : { d: flat.area }} animate={{ d: paths.area }} transition={reduced ? calm : { ...transitions.chart, delay: d * stagger.word * 1.25 }} />
+                      <motion.path className={s.line} initial={reduced ? false : { d: flat.line }} animate={{ d: paths.line }} transition={reduced ? calm : { ...transitions.chart, delay: d * stagger.word * 1.25 }} />
                       <text className={s.dayText} x={ml - 8} y={base(d) - 2} textAnchor="end">{name}</text>
                     </g>
                   )

@@ -35,7 +35,7 @@
 @container (min-width: 420px) { .figure[data-legend] .legend { grid-template-columns: minmax(0, 1fr); } }
 /* Below the side-by-side layout two columns would clip names like "Wind and solar", so the legend reads as one list. */
 /* Stacked, the legend shares the grid's measure and its row padding hangs outside, so swatches and shares line up with the cell edges. */
-@container (max-width: 419px) { .legend { grid-template-columns: minmax(0, 1fr); margin-inline: max(calc(-1 * var(--space-2-5)), calc((100% - 320px) / 2)); } }
+@container (max-width: 419px) { .legend { grid-template-columns: minmax(0, 1fr); margin-inline: max(calc(-1 * var(--space-2-5)), calc((100% - 320px) / 2)); } } /* token-ok: geometry, centres the legend in its fixed 320px column */
 .item { display: grid; width: 100%; min-height: 36px; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2-5); padding: var(--space-1) var(--space-2-5); border: 0; border-radius: var(--radius-xl); background: transparent; color: var(--text-secondary); cursor: pointer; font: inherit; font-size: var(--text-sm); line-height: var(--leading-body); text-align: left; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
 .item:active { transform: scale(var(--press-scale, .98)); }
 .item[data-on] { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 5%, transparent); }

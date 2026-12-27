@@ -107,7 +107,7 @@ export function ElasticSlider({ label, value, defaultValue, onValueChange, onVal
   const endShift = useTransform(over, px => Math.max(0, px));
   // The tag trails the thumb on a soft spring, so it lags more the faster the thumb moves, and swings on its tail with that speed.
   // motion: the tag's lag and swing are a physical effect driven by the thumb's speed
-  const trailed = useSpring(shown, { stiffness: 420, damping: 36, mass: .7 });
+  const trailed = useSpring(shown, spring.tether);
   const bubbleAt = reduced ? shown : trailed;
   const bubbleX = useTransform(bubbleAt, at => `${at - 100}%`);
   const speed = useVelocity(trailed);

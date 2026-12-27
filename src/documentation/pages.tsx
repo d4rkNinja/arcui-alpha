@@ -25,13 +25,13 @@ const count = (kind: Kind) => items.filter((i) => i.kind === kind).length
 
 export function Overview() {
   return (
-    <Page title="One system for every interface" lead="Components, charts, blocks, screens and templates that share one token file and one motion engine. Install one item or a whole application.">
+    <Page title="One system for every interface" lead="Components, charts, blocks and templates that share one token file and one motion engine. Install one item or a whole application.">
       <motion.ul className={s.cards} {...staggered} variants={list}>
-        {([['components', 'component', 'Components'], ['charts', 'chart', 'Charts'], ['blocks', 'block', 'Blocks'], ['screens', 'screen', 'Screens'], ['templates', 'template', 'Templates']] as const).map(([path, kind, label]) => (
+        {([['components', 'component', 'Components'], ['charts', 'chart', 'Charts'], ['blocks', 'block', 'Blocks'], ['templates', 'template', 'Templates']] as const).map(([path, kind, label]) => (
           <motion.li key={path} variants={rise}><motion.a className={s.card} href={`#/${path}`} {...lift}><span className={s.h1}>{count(kind)}</span><span>{label}</span></motion.a></motion.li>
         ))}
       </motion.ul>
-      <Code>{`${installCommand('button')}\n${installCommand('analytics-dashboard')}`}</Code>
+      <Code>{`${installCommand('button')}\n${installCommand('saas-app')}`}</Code>
     </Page>
   )
 }
@@ -163,7 +163,7 @@ export function AiIntegration() {
   return (
     <Page title="AI integration" lead="Project skills teach coding agents to find, install and compose these items instead of writing new UI.">
       <Code>{'/ui-system Build an animated analytics dashboard.'}</Code>
-      <p>The ui-system skill inspects the project, searches registry/index.json, installs items, applies tokens and motion, composes the feature, then runs the checks. Supporting skills cover discovery, design system rules, animation, charts, responsive layout, accessibility, templates and visual review. They live in <code>.claude/skills</code> and <code>.agents/skills</code>.</p>
+      <p>The ui-system skill inspects the project, searches registry/index.json, installs items, applies tokens and motion, composes the feature, then runs the checks. Supporting skills cover discovery, design system rules, animation, charts, responsive layout, accessibility, templates and visual review. The <code>ui-catalog-components</code> and <code>ui-catalog-blocks</code> skills say when to use each item and what to pick instead. They live in <code>.claude/skills</code> and <code>.agents/skills</code>.</p>
     </Page>
   )
 }

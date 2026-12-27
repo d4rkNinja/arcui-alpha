@@ -5,11 +5,28 @@
   "free": 139,
   "pro": 211,
   "uncovered": [],
-  "extraItems": 50,
-  "distinctItems": 398,
-  "responsivePass": true,
-  "accessibilityPass": true,
-  "withDedicatedAssertions": 51,
+  "notCovered": [
+   "team-directory",
+   "project-board",
+   "invoice-studio",
+   "metrics-dashboard",
+   "support-conversation",
+   "inbox-triage",
+   "week-calendar",
+   "gantt-timeline",
+   "kanban-board",
+   "crm-contacts",
+   "product-listing",
+   "help-center",
+   "month-calendar",
+   "market-terminal",
+   "docs-site"
+  ],
+  "extraItems": 44,
+  "distinctItems": 377,
+  "responsivePass": false,
+  "accessibilityPass": false,
+  "withDedicatedAssertions": 50,
   "withoutAnimation": []
  },
  "catalogue": [
@@ -1718,6 +1735,7 @@
      "registry": [
       "arc-icons",
       "button",
+      "foundation",
       "motion"
      ]
     },
@@ -5523,7 +5541,7 @@
      ],
      "registry": []
     },
-    "registry": "install verified in clean projects"
+    "registry": "generated, resolution checked"
    }
   },
   {
@@ -7829,7 +7847,7 @@
       "motion"
      ]
     },
-    "registry": "generated, resolution checked"
+    "registry": "install verified in clean projects"
    }
   },
   {
@@ -7946,6 +7964,7 @@
       "motion"
      ],
      "registry": [
+      "foundation",
       "motion"
      ]
     },
@@ -9044,6 +9063,7 @@
     "dependencies": {
      "npm": [],
      "registry": [
+      "foundation",
       "motion"
      ]
     },
@@ -9061,6 +9081,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/payment-cards/payment-cards-art.ts",
      "src/components/special/payment-cards/payment-cards.module.css",
      "src/components/special/payment-cards/payment-cards.tsx"
     ],
@@ -9112,6 +9133,7 @@
       "motion"
      ],
      "registry": [
+      "arc-v2-avatars",
       "foundation",
       "motion",
       "utils"
@@ -9244,6 +9266,7 @@
       "motion"
      ],
      "registry": [
+      "foundation",
       "motion",
       "utils"
      ]
@@ -9262,6 +9285,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/quick-settings/quick-settings-art.ts",
      "src/components/special/quick-settings/quick-settings.module.css",
      "src/components/special/quick-settings/quick-settings.tsx"
     ],
@@ -9304,11 +9328,11 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-dialog",
       "lucide-react",
       "motion"
      ],
      "registry": [
+      "arc-v2-avatars",
       "motion",
       "utils"
      ]
@@ -9572,7 +9596,6 @@
       "motion"
      ],
      "registry": [
-      "arc-v2-avatars",
       "foundation",
       "motion",
       "utils"
@@ -9656,6 +9679,7 @@
     "kind": "component",
     "category": "feedback",
     "path": [
+     "src/components/feedback/feedback-widget/feedback-widget-art.ts",
      "src/components/feedback/feedback-widget/feedback-widget.module.css",
      "src/components/feedback/feedback-widget/feedback-widget.tsx"
     ],
@@ -9822,7 +9846,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -9858,6 +9882,7 @@
     "path": [
      "src/components/data-display/record-table/record-table-grid.module.css",
      "src/components/data-display/record-table/record-table-grid.tsx",
+     "src/components/data-display/record-table/record-table.module.css",
      "src/components/data-display/record-table/record-table.tsx"
     ],
     "origin": "original (MIT)",
@@ -9905,7 +9930,6 @@
       "motion"
      ],
      "registry": [
-      "arc-v2-avatars",
       "button",
       "checkbox",
       "foundation",
@@ -9984,9 +10008,7 @@
      ],
      "registry": [
       "button",
-      "foundation",
       "motion",
-      "segmented-control",
       "utils"
      ]
     },
@@ -10004,6 +10026,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/voice-session/voice-session-art.ts",
      "src/components/special/voice-session/voice-session.module.css",
      "src/components/special/voice-session/voice-session.tsx"
     ],
@@ -10122,7 +10145,6 @@
      "registry": [
       "foundation",
       "motion",
-      "segmented-control",
       "utils"
      ]
     },
@@ -10189,7 +10211,6 @@
       "arc-v2-avatars",
       "foundation",
       "motion",
-      "segmented-control",
       "utils"
      ]
     },
@@ -10256,7 +10277,6 @@
       "chart-core",
       "foundation",
       "motion",
-      "segmented-control",
       "utils"
      ]
     },
@@ -10305,7 +10325,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -10735,6 +10755,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/product-viewer/product-viewer-art.ts",
      "src/components/special/product-viewer/product-viewer.module.css",
      "src/components/special/product-viewer/product-viewer.tsx"
     ],
@@ -10938,6 +10959,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/tilt-card/tilt-card-art.ts",
      "src/components/special/tilt-card/tilt-card.module.css",
      "src/components/special/tilt-card/tilt-card.tsx"
     ],
@@ -10983,7 +11005,6 @@
       "motion"
      ],
      "registry": [
-      "arc-v2-avatars",
       "foundation",
       "motion",
       "utils"
@@ -11003,6 +11024,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/file-folder/file-folder-art.ts",
      "src/components/special/file-folder/file-folder.module.css",
      "src/components/special/file-folder/file-folder.tsx"
     ],
@@ -11051,7 +11073,6 @@
      "registry": [
       "foundation",
       "motion",
-      "sample-art",
       "utils"
      ]
     },
@@ -11199,6 +11220,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/pointer-gallery/pointer-gallery-art.ts",
      "src/components/special/pointer-gallery/pointer-gallery.module.css",
      "src/components/special/pointer-gallery/pointer-gallery.tsx"
     ],
@@ -11244,7 +11266,6 @@
      "registry": [
       "foundation",
       "motion",
-      "sample-art",
       "utils"
      ]
     },
@@ -11262,6 +11283,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/story-expander/story-expander-art.ts",
      "src/components/special/story-expander/story-expander.module.css",
      "src/components/special/story-expander/story-expander.tsx"
     ],
@@ -11312,7 +11334,6 @@
       "arc-v2-avatars",
       "foundation",
       "motion",
-      "sample-art",
       "utils"
      ]
     },
@@ -11330,6 +11351,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/zoom-lens/zoom-lens-art.ts",
      "src/components/special/zoom-lens/zoom-lens.module.css",
      "src/components/special/zoom-lens/zoom-lens.tsx"
     ],
@@ -11377,7 +11399,6 @@
      "registry": [
       "foundation",
       "motion",
-      "sample-art",
       "utils"
      ]
     },
@@ -11593,6 +11614,7 @@
     "category": "special",
     "path": [
      "src/components/special/pan-board/moodboard-art.ts",
+     "src/components/special/pan-board/pan-board-art.ts",
      "src/components/special/pan-board/pan-board.module.css",
      "src/components/special/pan-board/pan-board.tsx"
     ],
@@ -11787,6 +11809,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/spin-wheel/spin-wheel-art.ts",
      "src/components/special/spin-wheel/spin-wheel.module.css",
      "src/components/special/spin-wheel/spin-wheel.tsx"
     ],
@@ -11853,6 +11876,7 @@
     "kind": "component",
     "category": "actions",
     "path": [
+     "src/components/actions/drag-confirm/drag-confirm-art.ts",
      "src/components/actions/drag-confirm/drag-confirm.module.css",
      "src/components/actions/drag-confirm/drag-confirm.tsx"
     ],
@@ -11860,7 +11884,11 @@
     "license": "MIT",
     "status": "implemented (original)",
     "variants": {
-     "own": [],
+     "own": [
+      "open",
+      "sold",
+      "mine"
+     ],
      "showcase": false,
      "global": [
       "light",
@@ -11898,7 +11926,6 @@
       "motion"
      ],
      "registry": [
-      "arc-v2-avatars",
       "foundation",
       "motion",
       "utils"
@@ -11988,6 +12015,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/request-path/request-path-art.ts",
      "src/components/data-display/request-path/request-path.module.css",
      "src/components/data-display/request-path/request-path.tsx"
     ],
@@ -12019,7 +12047,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -12052,6 +12080,7 @@
     "kind": "chart",
     "category": "charts",
     "path": [
+     "src/components/charts/trace-waterfall/trace-waterfall-art.ts",
      "src/components/charts/trace-waterfall/trace-waterfall.module.css",
      "src/components/charts/trace-waterfall/trace-waterfall.tsx"
     ],
@@ -12094,7 +12123,6 @@
     ],
     "dependencies": {
      "npm": [
-      "lucide-react",
       "motion"
      ],
      "registry": [
@@ -12116,6 +12144,7 @@
     "kind": "chart",
     "category": "charts",
     "path": [
+     "src/components/charts/run-timeline/run-timeline-art.ts",
      "src/components/charts/run-timeline/run-timeline.module.css",
      "src/components/charts/run-timeline/run-timeline.tsx"
     ],
@@ -12180,6 +12209,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/spoiler/spoiler-art.ts",
      "src/components/special/spoiler/spoiler.module.css",
      "src/components/special/spoiler/spoiler.tsx"
     ],
@@ -12226,9 +12256,8 @@
       "motion"
      ],
      "registry": [
-      "arc-v2-avatars",
+      "foundation",
       "motion",
-      "sample-art",
       "utils"
      ]
     },
@@ -12246,6 +12275,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/terminal/terminal-art.ts",
      "src/components/special/terminal/terminal.module.css",
      "src/components/special/terminal/terminal.tsx"
     ],
@@ -12318,6 +12348,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/token-budget/token-budget-art.ts",
      "src/components/data-display/token-budget/token-budget.module.css",
      "src/components/data-display/token-budget/token-budget.tsx"
     ],
@@ -12385,6 +12416,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/agent-pill/agent-pill-art.ts",
      "src/components/special/agent-pill/agent-pill.module.css",
      "src/components/special/agent-pill/agent-pill.tsx"
     ],
@@ -12433,7 +12465,6 @@
      "registry": [
       "foundation",
       "motion",
-      "segmented-control",
       "utils"
      ]
     },
@@ -12451,6 +12482,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/tool-step/tool-step-art.ts",
      "src/components/data-display/tool-step/tool-step.module.css",
      "src/components/data-display/tool-step/tool-step.tsx"
     ],
@@ -12516,6 +12548,7 @@
     "kind": "chart",
     "category": "charts",
     "path": [
+     "src/components/charts/model-benchmark/model-benchmark-art.ts",
      "src/components/charts/model-benchmark/model-benchmark.module.css",
      "src/components/charts/model-benchmark/model-benchmark.tsx"
     ],
@@ -12580,6 +12613,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/agent-log/agent-log-art.ts",
      "src/components/data-display/agent-log/agent-log.module.css",
      "src/components/data-display/agent-log/agent-log.tsx"
     ],
@@ -12626,7 +12660,6 @@
       "motion"
      ],
      "registry": [
-      "foundation",
       "kit",
       "motion",
       "utils"
@@ -12648,6 +12681,8 @@
     "path": [
      "src/components/data-display/task-plan/agent-plan.module.css",
      "src/components/data-display/task-plan/agent-plan.tsx",
+     "src/components/data-display/task-plan/task-plan-art.ts",
+     "src/components/data-display/task-plan/task-plan.module.css",
      "src/components/data-display/task-plan/task-plan.tsx"
     ],
     "origin": "original (MIT)",
@@ -12701,7 +12736,6 @@
      ],
      "registry": [
       "button",
-      "kit",
       "motion",
       "utils"
      ]
@@ -12720,6 +12754,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/cache-visualizer/cache-visualizer-art.ts",
      "src/components/data-display/cache-visualizer/cache-visualizer.module.css",
      "src/components/data-display/cache-visualizer/cache-visualizer.tsx"
     ],
@@ -12786,6 +12821,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/citation-list/citation-list-art.ts",
      "src/components/data-display/citation-list/citation-list.module.css",
      "src/components/data-display/citation-list/citation-list.tsx"
     ],
@@ -12857,6 +12893,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/model-spec/model-spec-art.ts",
      "src/components/data-display/model-spec/model-spec.module.css",
      "src/components/data-display/model-spec/model-spec.tsx"
     ],
@@ -12924,6 +12961,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/workflow-steps/workflow-steps-art.ts",
      "src/components/data-display/workflow-steps/workflow-steps.module.css",
      "src/components/data-display/workflow-steps/workflow-steps.tsx"
     ],
@@ -12955,7 +12993,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -12966,7 +13004,6 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-popover",
       "lucide-react",
       "motion"
      ],
@@ -12991,6 +13028,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/diff-review/diff-review-art.ts",
      "src/components/data-display/diff-review/diff-review.module.css",
      "src/components/data-display/diff-review/diff-review.tsx"
     ],
@@ -13019,7 +13057,7 @@
       1024,
       1440
      ],
-     "passed": true
+     "passed": false
     },
     "accessibility": {
      "axeLightAndDark": true,
@@ -13059,6 +13097,7 @@
     "category": "special",
     "path": [
      "src/components/special/generation-canvas/dot-field.tsx",
+     "src/components/special/generation-canvas/generation-canvas-art.ts",
      "src/components/special/generation-canvas/generation-canvas.module.css",
      "src/components/special/generation-canvas/generation-canvas.tsx"
     ],
@@ -13111,7 +13150,6 @@
      "registry": [
       "foundation",
       "motion",
-      "sample-art",
       "switch",
       "utils"
      ]
@@ -13130,6 +13168,7 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/voice-input/voice-input-art.ts",
      "src/components/inputs/voice-input/voice-input.module.css",
      "src/components/inputs/voice-input/voice-input.tsx"
     ],
@@ -13196,6 +13235,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/redaction-preview/redaction-preview-art.ts",
      "src/components/data-display/redaction-preview/redaction-preview.module.css",
      "src/components/data-display/redaction-preview/redaction-preview.tsx"
     ],
@@ -13243,7 +13283,6 @@
       "motion"
      ],
      "registry": [
-      "arc-v2-avatars",
       "foundation",
       "motion",
       "switch",
@@ -13264,6 +13303,7 @@
     "kind": "component",
     "category": "feedback",
     "path": [
+     "src/components/feedback/answer-rating/answer-rating-art.ts",
      "src/components/feedback/answer-rating/answer-rating.module.css",
      "src/components/feedback/answer-rating/answer-rating.tsx"
     ],
@@ -13332,6 +13372,7 @@
     "category": "data-display",
     "path": [
      "src/components/data-display/usage-estimator/model-marks.tsx",
+     "src/components/data-display/usage-estimator/usage-estimator-art.ts",
      "src/components/data-display/usage-estimator/usage-estimator.module.css",
      "src/components/data-display/usage-estimator/usage-estimator.tsx"
     ],
@@ -13401,6 +13442,7 @@
     "category": "data-display",
     "path": [
      "src/components/data-display/secret-manager/provider-marks.tsx",
+     "src/components/data-display/secret-manager/secret-manager-art.ts",
      "src/components/data-display/secret-manager/secret-manager.module.css",
      "src/components/data-display/secret-manager/secret-manager.tsx"
     ],
@@ -13449,7 +13491,8 @@
      "registry": [
       "foundation",
       "kit",
-      "motion"
+      "motion",
+      "utils"
      ]
     },
     "registry": "generated, resolution checked"
@@ -13475,7 +13518,9 @@
     "variants": {
      "own": [
       "card",
-      "inline"
+      "inline",
+      "wait",
+      "write"
      ],
      "showcase": false,
      "global": [
@@ -13534,6 +13579,7 @@
     "kind": "component",
     "category": "typography",
     "path": [
+     "src/components/typography/inline-translate/inline-translate-art.ts",
      "src/components/typography/inline-translate/inline-translate.module.css",
      "src/components/typography/inline-translate/inline-translate.tsx"
     ],
@@ -13600,6 +13646,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/integration-connect/integration-connect-art.ts",
      "src/components/special/integration-connect/integration-connect.module.css",
      "src/components/special/integration-connect/integration-connect.tsx"
     ],
@@ -13646,7 +13693,6 @@
       "motion"
      ],
      "registry": [
-      "foundation",
       "motion",
       "utils"
      ]
@@ -13665,6 +13711,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/batch-column/batch-column-art.ts",
      "src/components/data-display/batch-column/batch-column.module.css",
      "src/components/data-display/batch-column/batch-column.tsx"
     ],
@@ -13711,7 +13758,6 @@
       "motion"
      ],
      "registry": [
-      "foundation",
       "motion",
       "utils"
      ]
@@ -13730,6 +13776,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/triage-lanes/triage-lanes-art.ts",
      "src/components/data-display/triage-lanes/triage-lanes.module.css",
      "src/components/data-display/triage-lanes/triage-lanes.tsx"
     ],
@@ -13777,7 +13824,6 @@
      ],
      "registry": [
       "arc-v2-avatars",
-      "foundation",
       "motion",
       "utils"
      ]
@@ -13796,6 +13842,7 @@
     "kind": "chart",
     "category": "charts",
     "path": [
+     "src/components/charts/query-chart/query-chart-art.ts",
      "src/components/charts/query-chart/query-chart.module.css",
      "src/components/charts/query-chart/query-chart.tsx"
     ],
@@ -13803,7 +13850,12 @@
     "license": "MIT",
     "status": "implemented (original)",
     "variants": {
-     "own": [],
+     "own": [
+      "pending",
+      "active",
+      "done",
+      "error"
+     ],
      "showcase": false,
      "global": [
       "light",
@@ -13861,6 +13913,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/collab-cursors/collab-cursors-art.ts",
      "src/components/special/collab-cursors/collab-cursors.module.css",
      "src/components/special/collab-cursors/collab-cursors.tsx"
     ],
@@ -13931,6 +13984,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/service-status/service-status-art.ts",
      "src/components/data-display/service-status/service-status.module.css",
      "src/components/data-display/service-status/service-status.tsx"
     ],
@@ -13996,6 +14050,7 @@
     "kind": "chart",
     "category": "charts",
     "path": [
+     "src/components/charts/job-monitor/job-monitor-art.ts",
      "src/components/charts/job-monitor/job-monitor.module.css",
      "src/components/charts/job-monitor/job-monitor.tsx"
     ],
@@ -14068,6 +14123,7 @@
     "kind": "component",
     "category": "navigation",
     "path": [
+     "src/components/navigation/ask-palette/ask-palette-art.ts",
      "src/components/navigation/ask-palette/ask-palette.module.css",
      "src/components/navigation/ask-palette/ask-palette.tsx"
     ],
@@ -14140,6 +14196,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/assistant-character/assistant-character-art.ts",
      "src/components/special/assistant-character/assistant-character.module.css",
      "src/components/special/assistant-character/assistant-character.tsx"
     ],
@@ -14163,7 +14220,7 @@
       "reduced motion"
      ]
     },
-    "animation": "own motion (CSS)",
+    "animation": "own motion (Motion for React)",
     "responsive": {
      "widths": [
       320,
@@ -14187,12 +14244,12 @@
     ],
     "dependencies": {
      "npm": [
-      "lucide-react"
+      "lucide-react",
+      "motion"
      ],
      "registry": [
       "foundation",
       "motion",
-      "segmented-control",
       "utils"
      ]
     },
@@ -14210,6 +14267,7 @@
     "kind": "component",
     "category": "feedback",
     "path": [
+     "src/components/feedback/limit-upsell/limit-upsell-art.ts",
      "src/components/feedback/limit-upsell/limit-upsell.module.css",
      "src/components/feedback/limit-upsell/limit-upsell.tsx"
     ],
@@ -14276,6 +14334,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/invite-rewards/invite-rewards-art.ts",
      "src/components/data-display/invite-rewards/invite-rewards.module.css",
      "src/components/data-display/invite-rewards/invite-rewards.tsx"
     ],
@@ -14352,9 +14411,7 @@
      "own": [
       "banner",
       "card",
-      "pill",
-      "md",
-      "sm"
+      "pill"
      ],
      "showcase": false,
      "global": [
@@ -14390,8 +14447,6 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-dropdown-menu",
-      "@radix-ui/react-popover",
       "lucide-react",
       "motion"
      ],
@@ -14415,6 +14470,7 @@
     "kind": "component",
     "category": "navigation",
     "path": [
+     "src/components/navigation/workspace-switcher/workspace-switcher-art.ts",
      "src/components/navigation/workspace-switcher/workspace-switcher.module.css",
      "src/components/navigation/workspace-switcher/workspace-switcher.tsx"
     ],
@@ -14479,6 +14535,7 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/live-count/live-count-art.ts",
      "src/components/data-display/live-count/live-count.module.css",
      "src/components/data-display/live-count/live-count.tsx"
     ],
@@ -14525,7 +14582,6 @@
       "motion"
      ],
      "registry": [
-      "foundation",
       "kit",
       "motion",
       "utils"
@@ -14545,6 +14601,7 @@
     "kind": "component",
     "category": "feedback",
     "path": [
+     "src/components/feedback/activity-popups/activity-popups-art.ts",
      "src/components/feedback/activity-popups/activity-popups.module.css",
      "src/components/feedback/activity-popups/activity-popups.tsx"
     ],
@@ -14610,6 +14667,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/quickstart/quickstart-art.ts",
      "src/components/special/quickstart/quickstart.module.css",
      "src/components/special/quickstart/quickstart.tsx"
     ],
@@ -14656,7 +14714,6 @@
       "motion"
      ],
      "registry": [
-      "foundation",
       "motion",
       "utils"
      ]
@@ -14721,11 +14778,9 @@
       "motion"
      ],
      "registry": [
-      "arc-v2-avatars",
       "foundation",
       "kit",
       "motion",
-      "segmented-control",
       "utils"
      ]
     },
@@ -14743,6 +14798,7 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/link-preview/link-preview-art.ts",
      "src/components/inputs/link-preview/link-preview.module.css",
      "src/components/inputs/link-preview/link-preview.tsx"
     ],
@@ -14792,7 +14848,6 @@
       "foundation",
       "kit",
       "motion",
-      "sample-art",
       "utils"
      ]
     },
@@ -14857,7 +14912,6 @@
       "motion"
      ],
      "registry": [
-      "foundation",
       "motion",
       "utils"
      ]
@@ -14925,7 +14979,6 @@
       "foundation",
       "kit",
       "motion",
-      "segmented-control",
       "utils"
      ]
     },
@@ -15086,6 +15139,7 @@
     "kind": "component",
     "category": "actions",
     "path": [
+     "src/components/actions/add-to-cart/add-to-cart-art.ts",
      "src/components/actions/add-to-cart/add-to-cart.module.css",
      "src/components/actions/add-to-cart/add-to-cart.tsx"
     ],
@@ -15138,7 +15192,6 @@
       "animated-counter",
       "foundation",
       "motion",
-      "sample-art",
       "utils"
      ]
     },
@@ -15407,12 +15460,10 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-popover",
       "lucide-react",
       "motion"
      ],
      "registry": [
-      "arc-v2-avatars",
       "kit",
       "motion",
       "utils"
@@ -15460,7 +15511,7 @@
       1024,
       1440
      ],
-     "passed": true
+     "passed": false
     },
     "accessibility": {
      "axeLightAndDark": true,
@@ -15665,7 +15716,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -15681,7 +15732,6 @@
       "motion"
      ],
      "registry": [
-      "arc-v2-avatars",
       "foundation",
       "motion",
       "utils"
@@ -15701,6 +15751,7 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/avatar-uploader/avatar-uploader-art.ts",
      "src/components/inputs/avatar-uploader/avatar-uploader.module.css",
      "src/components/inputs/avatar-uploader/avatar-uploader.tsx"
     ],
@@ -15748,7 +15799,6 @@
      ],
      "registry": [
       "arc-v2-avatars",
-      "foundation",
       "motion",
       "utils"
      ]
@@ -15767,6 +15817,7 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/emoji-grid/emoji-grid-data.ts",
      "src/components/inputs/emoji-grid/emoji-grid.module.css",
      "src/components/inputs/emoji-grid/emoji-grid.tsx"
     ],
@@ -15833,6 +15884,7 @@
     "kind": "block",
     "category": "projects",
     "path": [
+     "src/blocks/projects/release-readiness-art.ts",
      "src/blocks/projects/release-readiness.module.css",
      "src/blocks/projects/release-readiness.tsx"
     ],
@@ -15943,16 +15995,15 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-dropdown-menu",
       "lucide-react",
       "motion"
      ],
      "registry": [
       "animated-counter",
       "button",
+      "foundation",
       "money-input",
       "motion",
-      "popover",
       "segmented-control",
       "utils"
      ]
@@ -15964,438 +16015,43 @@
    "name": "team-directory",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "team-directory",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/team-directory-data.ts",
-     "src/screens/team-directory-shell.module.css",
-     "src/screens/team-directory-shell.tsx",
-     "src/screens/team-directory.module.css",
-     "src/screens/team-directory.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke"
-    ],
-    "dependencies": {
-     "npm": [
-      "@radix-ui/react-dialog",
-      "@radix-ui/react-dropdown-menu",
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "arc-v2-avatars",
-      "button",
-      "dialog",
-      "motion",
-      "segmented-control"
-     ]
-    },
-    "registry": "install verified in clean projects"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "project-board",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "project-overview",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/project-overview-data.ts",
-     "src/screens/project-overview.module.css",
-     "src/screens/project-overview.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke"
-    ],
-    "dependencies": {
-     "npm": [
-      "@radix-ui/react-dropdown-menu",
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "arc-v2-avatars",
-      "button",
-      "kit",
-      "motion",
-      "segmented-control",
-      "team-directory"
-     ]
-    },
-    "registry": "generated, resolution checked"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "invoice-studio",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "invoicing",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/invoicing-data.ts",
-     "src/screens/invoicing.module.css",
-     "src/screens/invoicing.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke",
-     "dedicated behaviour or visual assertions"
-    ],
-    "dependencies": {
-     "npm": [
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "animated-counter",
-      "arc-v2-avatars",
-      "button",
-      "checkbox",
-      "dialog",
-      "kit",
-      "motion",
-      "team-directory",
-      "utils"
-     ]
-    },
-    "registry": "generated, resolution checked"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "metrics-dashboard",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "analytics-dashboard",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/analytics-dashboard-chart.module.css",
-     "src/screens/analytics-dashboard-chart.tsx",
-     "src/screens/analytics-dashboard-data.ts",
-     "src/screens/analytics-dashboard.module.css",
-     "src/screens/analytics-dashboard.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke",
-     "dedicated behaviour or visual assertions"
-    ],
-    "dependencies": {
-     "npm": [
-      "@radix-ui/react-dropdown-menu",
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "arc-v2-avatars",
-      "button",
-      "kit",
-      "motion",
-      "popover",
-      "segmented-control",
-      "switch",
-      "team-directory",
-      "utils"
-     ]
-    },
-    "registry": "install verified in clean projects"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "support-conversation",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "helpdesk",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/helpdesk-data.ts",
-     "src/screens/helpdesk-shell.module.css",
-     "src/screens/helpdesk-shell.tsx",
-     "src/screens/helpdesk.module.css",
-     "src/screens/helpdesk.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke"
-    ],
-    "dependencies": {
-     "npm": [
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "arc-v2-avatars",
-      "button",
-      "copy-button",
-      "dropdown-menu",
-      "motion",
-      "popover",
-      "segmented-control",
-      "utils"
-     ]
-    },
-    "registry": "generated, resolution checked"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "inbox-triage",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "inbox",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/inbox-data.ts",
-     "src/screens/inbox.module.css",
-     "src/screens/inbox.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [
-      "danger",
-      "warning",
-      "accent",
-      "success",
-      "neutral"
-     ],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke"
-    ],
-    "dependencies": {
-     "npm": [
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "arc-v2-avatars",
-      "button",
-      "checkbox",
-      "dropdown-menu",
-      "helpdesk",
-      "motion",
-      "popover",
-      "segmented-control",
-      "switch",
-      "utils"
-     ]
-    },
-    "registry": "generated, resolution checked"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "selection-toolbar",
@@ -16537,6 +16193,7 @@
     "kind": "block",
     "category": "team",
     "path": [
+     "src/blocks/team/team-grid-art.ts",
      "src/blocks/team/team-grid-portraits.ts",
      "src/blocks/team/team-grid.module.css",
      "src/blocks/team/team-grid.tsx"
@@ -16588,6 +16245,7 @@
       "motion"
      ],
      "registry": [
+      "arc-v2-avatars",
       "copy-button",
       "motion",
       "segmented-control",
@@ -16607,6 +16265,7 @@
     "kind": "block",
     "category": "marketing",
     "path": [
+     "src/blocks/marketing/testimonial-stories-art.ts",
      "src/blocks/marketing/testimonial-stories.module.css",
      "src/blocks/marketing/testimonial-stories.tsx"
     ],
@@ -16653,8 +16312,8 @@
       "motion"
      ],
      "registry": [
+      "arc-v2-avatars",
       "motion",
-      "team-grid",
       "utils"
      ]
     },
@@ -16671,6 +16330,7 @@
     "kind": "block",
     "category": "ecommerce",
     "path": [
+     "src/blocks/ecommerce/delivery-tracker-art.ts",
      "src/blocks/ecommerce/delivery-tracker.module.css",
      "src/blocks/ecommerce/delivery-tracker.tsx"
     ],
@@ -16721,7 +16381,6 @@
       "avatar",
       "button",
       "motion",
-      "sample-art",
       "text-morph",
       "utils"
      ]
@@ -16854,7 +16513,6 @@
      "registry": [
       "arc-v2-avatars",
       "avatar",
-      "kit",
       "motion",
       "text-morph",
       "tooltip",
@@ -16923,7 +16581,6 @@
      "registry": [
       "arc-v2-avatars",
       "avatar",
-      "avatar-group",
       "kit",
       "motion",
       "tooltip",
@@ -16943,6 +16600,7 @@
     "kind": "block",
     "category": "onboarding",
     "path": [
+     "src/blocks/onboarding/onboarding-card-art.ts",
      "src/blocks/onboarding/onboarding-card.module.css",
      "src/blocks/onboarding/onboarding-card.tsx"
     ],
@@ -16950,7 +16608,16 @@
     "license": "MIT",
     "status": "implemented (original)",
     "variants": {
-     "own": [],
+     "own": [
+      "leaf",
+      "soil",
+      "pot",
+      "line",
+      "soft",
+      "stem",
+      "dashed",
+      "tick"
+     ],
      "showcase": false,
      "global": [
       "light",
@@ -16974,7 +16641,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -17050,7 +16717,6 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-dropdown-menu",
       "lucide-react",
       "motion"
      ],
@@ -17108,7 +16774,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -17214,6 +16880,7 @@
     "kind": "block",
     "category": "navigation",
     "path": [
+     "src/blocks/navigation/mail-sidebar-art.ts",
      "src/blocks/navigation/mail-sidebar.module.css",
      "src/blocks/navigation/mail-sidebar.tsx"
     ],
@@ -17394,7 +17061,6 @@
       "motion"
      ],
      "registry": [
-      "foundation",
       "kit",
       "motion",
       "segmented-control",
@@ -17467,11 +17133,8 @@
       "motion"
      ],
      "registry": [
-      "animated-counter",
-      "foundation",
       "kit",
       "motion",
-      "segmented-control",
       "utils"
      ]
     },
@@ -17488,6 +17151,7 @@
     "kind": "block",
     "category": "security",
     "path": [
+     "src/blocks/security/security-settings-art.ts",
      "src/blocks/security/security-settings.module.css",
      "src/blocks/security/security-settings.tsx"
     ],
@@ -17553,6 +17217,7 @@
     "kind": "block",
     "category": "billing",
     "path": [
+     "src/blocks/billing/cancel-flow-art.ts",
      "src/blocks/billing/cancel-flow.module.css",
      "src/blocks/billing/cancel-flow.tsx"
     ],
@@ -17619,6 +17284,7 @@
     "kind": "block",
     "category": "authentication",
     "path": [
+     "src/blocks/authentication/login-split-art.ts",
      "src/blocks/authentication/login-split.module.css",
      "src/blocks/authentication/login-split.tsx"
     ],
@@ -17670,7 +17336,6 @@
       "avatar",
       "button",
       "input",
-      "kit",
       "motion",
       "password-field",
       "utils"
@@ -17720,7 +17385,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -17755,6 +17420,7 @@
     "kind": "block",
     "category": "support",
     "path": [
+     "src/blocks/support/support-widget-art.ts",
      "src/blocks/support/support-widget-data.ts",
      "src/blocks/support/support-widget.module.css",
      "src/blocks/support/support-widget.tsx"
@@ -17802,7 +17468,6 @@
       "motion"
      ],
      "registry": [
-      "arc-v2-avatars",
       "motion",
       "utils"
      ]
@@ -17935,7 +17600,6 @@
       "foundation",
       "kit",
       "motion",
-      "segmented-control",
       "utils"
      ]
     },
@@ -17998,7 +17662,6 @@
       "motion"
      ],
      "registry": [
-      "foundation",
       "kit",
       "motion",
       "segmented-control",
@@ -18239,7 +17902,7 @@
       "reduced motion"
      ]
     },
-    "animation": "own motion (CSS)",
+    "animation": "own motion (Motion for React)",
     "responsive": {
      "widths": [
       320,
@@ -18262,10 +17925,12 @@
     ],
     "dependencies": {
      "npm": [
-      "lucide-react"
+      "lucide-react",
+      "motion"
      ],
      "registry": [
       "animated-counter",
+      "foundation",
       "kit",
       "motion",
       "segmented-control",
@@ -18386,7 +18051,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -18401,7 +18066,6 @@
       "motion"
      ],
      "registry": [
-      "foundation",
       "kit",
       "motion",
       "segmented-control",
@@ -18453,7 +18117,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -18468,8 +18132,6 @@
       "motion"
      ],
      "registry": [
-      "arc-v2-avatars",
-      "foundation",
       "kit",
       "motion",
       "utils"
@@ -18488,6 +18150,7 @@
     "kind": "block",
     "category": "marketing",
     "path": [
+     "src/blocks/marketing/gallery-layouts-art.ts",
      "src/blocks/marketing/gallery-layouts-data.ts",
      "src/blocks/marketing/gallery-layouts.module.css",
      "src/blocks/marketing/gallery-layouts.tsx"
@@ -18496,7 +18159,13 @@
     "license": "MIT",
     "status": "implemented (original)",
     "variants": {
-     "own": [],
+     "own": [
+      "grid",
+      "shelf",
+      "list",
+      "stack",
+      "helix"
+     ],
      "showcase": false,
      "global": [
       "light",
@@ -18520,7 +18189,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -18537,9 +18206,7 @@
      "registry": [
       "arc-v2-avatars",
       "foundation",
-      "kit",
       "motion",
-      "sample-art",
       "utils"
      ]
     },
@@ -18556,6 +18223,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/agent-session-art.ts",
      "src/blocks/ai/agent-session-script.ts",
      "src/blocks/ai/agent-session.module.css",
      "src/blocks/ai/agent-session.tsx"
@@ -18621,68 +18289,8 @@
    "name": "week-calendar",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "calendar-app",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/calendar-app-data.ts",
-     "src/screens/calendar-app.module.css",
-     "src/screens/calendar-app.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke"
-    ],
-    "dependencies": {
-     "npm": [
-      "@radix-ui/react-popover",
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "arc-v2-avatars",
-      "motion",
-      "segmented-control",
-      "utils"
-     ]
-    },
-    "registry": "generated, resolution checked"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "invite-people",
@@ -18744,7 +18352,6 @@
      "registry": [
       "arc-v2-avatars",
       "button",
-      "foundation",
       "kit",
       "motion",
       "utils"
@@ -18763,6 +18370,7 @@
     "kind": "block",
     "category": "billing",
     "path": [
+     "src/blocks/billing/pricing-calculator-art.ts",
      "src/blocks/billing/pricing-calculator.module.css",
      "src/blocks/billing/pricing-calculator.tsx"
     ],
@@ -18794,7 +18402,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -18826,69 +18434,8 @@
    "name": "gantt-timeline",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "roadmap",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/roadmap-data.ts",
-     "src/screens/roadmap.module.css",
-     "src/screens/roadmap.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke"
-    ],
-    "dependencies": {
-     "npm": [
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "arc-v2-avatars",
-      "foundation",
-      "motion",
-      "segmented-control",
-      "slider",
-      "utils"
-     ]
-    },
-    "registry": "generated, resolution checked"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "ai-chat",
@@ -18900,6 +18447,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/chat-workspace-art.ts",
      "src/blocks/ai/chat-workspace-data.ts",
      "src/blocks/ai/chat-workspace-markdown.tsx",
      "src/blocks/ai/chat-workspace.module.css",
@@ -18965,6 +18513,7 @@
     "kind": "block",
     "category": "billing",
     "path": [
+     "src/blocks/billing/order-summary-art.ts",
      "src/blocks/billing/order-summary.module.css",
      "src/blocks/billing/order-summary.tsx"
     ],
@@ -19111,6 +18660,7 @@
     "kind": "block",
     "category": "billing",
     "path": [
+     "src/blocks/billing/subscription-checkout-art.ts",
      "src/blocks/billing/subscription-checkout.module.css",
      "src/blocks/billing/subscription-checkout.tsx"
     ],
@@ -19170,73 +18720,8 @@
    "name": "kanban-board",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "project-board",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/project-board.module.css",
-     "src/screens/project-board.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [
-      "teal",
-      "sky",
-      "orchid",
-      "violet",
-      "rose",
-      "amber"
-     ],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke"
-    ],
-    "dependencies": {
-     "npm": [
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "arc-v2-avatars",
-      "button",
-      "kit",
-      "motion"
-     ]
-    },
-    "registry": "generated, resolution checked"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "usage-billing",
@@ -19290,7 +18775,6 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-dialog",
       "lucide-react",
       "motion"
      ],
@@ -19316,6 +18800,7 @@
     "kind": "block",
     "category": "notifications",
     "path": [
+     "src/blocks/notifications/activity-feed-art.ts",
      "src/blocks/notifications/activity-feed.module.css",
      "src/blocks/notifications/activity-feed.tsx"
     ],
@@ -19366,7 +18851,6 @@
       "foundation",
       "kit",
       "motion",
-      "sample-art",
       "utils"
      ]
     },
@@ -19383,6 +18867,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/assistant-panel-art.ts",
      "src/blocks/ai/assistant-panel.module.css",
      "src/blocks/ai/assistant-panel.tsx"
     ],
@@ -19452,6 +18937,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/inline-ai-edit-art.ts",
      "src/blocks/ai/inline-ai-edit.module.css",
      "src/blocks/ai/inline-ai-edit.tsx"
     ],
@@ -19589,6 +19075,7 @@
     "kind": "block",
     "category": "onboarding",
     "path": [
+     "src/blocks/onboarding/onboarding-tour-art.ts",
      "src/blocks/onboarding/onboarding-tour.module.css",
      "src/blocks/onboarding/onboarding-tour.tsx"
     ],
@@ -19794,6 +19281,7 @@
     "kind": "block",
     "category": "marketing",
     "path": [
+     "src/blocks/marketing/offices-map-art.ts",
      "src/blocks/marketing/offices-map.module.css",
      "src/blocks/marketing/offices-map.tsx"
     ],
@@ -19843,7 +19331,6 @@
       "arc-v2-avatars",
       "foundation",
       "motion",
-      "sample-art",
       "stats-band",
       "utils"
      ]
@@ -19918,144 +19405,15 @@
    "name": "crm-contacts",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "crm-workspace",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/crm-workspace-data.ts",
-     "src/screens/crm-workspace-menu.module.css",
-     "src/screens/crm-workspace-menu.tsx",
-     "src/screens/crm-workspace-shell.module.css",
-     "src/screens/crm-workspace-shell.tsx",
-     "src/screens/crm-workspace.module.css",
-     "src/screens/crm-workspace.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke"
-    ],
-    "dependencies": {
-     "npm": [
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "arc-v2-avatars",
-      "button",
-      "foundation",
-      "kit",
-      "motion",
-      "popover",
-      "utils"
-     ]
-    },
-    "registry": "generated, resolution checked"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "product-listing",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "commerce-admin",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/commerce-admin-art.ts",
-     "src/screens/commerce-admin-data.ts",
-     "src/screens/commerce-admin.module.css",
-     "src/screens/commerce-admin.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke"
-    ],
-    "dependencies": {
-     "npm": [
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "button",
-      "crm-workspace",
-      "foundation",
-      "kit",
-      "motion",
-      "sample-art",
-      "utils"
-     ]
-    },
-    "registry": "generated, resolution checked"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "feedback-board",
@@ -20134,6 +19492,7 @@
     "kind": "block",
     "category": "team",
     "path": [
+     "src/blocks/team/member-profile-art.ts",
      "src/blocks/team/member-profile.module.css",
      "src/blocks/team/member-profile.tsx"
     ],
@@ -20186,7 +19545,6 @@
       "foundation",
       "kit",
       "motion",
-      "sample-art",
       "utils"
      ]
     },
@@ -20197,138 +19555,15 @@
    "name": "help-center",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "help-center",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/help-center-data.ts",
-     "src/screens/help-center.module.css",
-     "src/screens/help-center.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke"
-    ],
-    "dependencies": {
-     "npm": [
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "arc-v2-avatars",
-      "button",
-      "crm-workspace",
-      "foundation",
-      "kit",
-      "motion",
-      "utils"
-     ]
-    },
-    "registry": "generated, resolution checked"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "month-calendar",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "month-calendar",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/month-calendar-data.ts",
-     "src/screens/month-calendar.module.css",
-     "src/screens/month-calendar.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke"
-    ],
-    "dependencies": {
-     "npm": [
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "arc-v2-avatars",
-      "button",
-      "crm-workspace",
-      "foundation",
-      "motion",
-      "utils"
-     ]
-    },
-    "registry": "generated, resolution checked"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "logo-field",
@@ -20340,6 +19575,7 @@
     "kind": "block",
     "category": "marketing",
     "path": [
+     "src/blocks/marketing/customer-logos-art.ts",
      "src/blocks/marketing/customer-logos-data.ts",
      "src/blocks/marketing/customer-logos.module.css",
      "src/blocks/marketing/customer-logos.tsx"
@@ -20372,7 +19608,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -20388,7 +19624,6 @@
      ],
      "registry": [
       "arc-v2-avatars",
-      "dialog",
       "foundation",
       "kit",
       "motion"
@@ -20456,6 +19691,7 @@
       "motion"
      ],
      "registry": [
+      "foundation",
       "motion",
       "utils"
      ]
@@ -20505,7 +19741,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -20521,7 +19757,6 @@
      ],
      "registry": [
       "arc-v2-avatars",
-      "dialog",
       "motion",
       "utils"
      ]
@@ -20574,7 +19809,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -20591,7 +19826,6 @@
      ],
      "registry": [
       "motion",
-      "segmented-control",
       "utils"
      ]
     },
@@ -20602,73 +19836,8 @@
    "name": "market-terminal",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "market-terminal",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/market-terminal-data.ts",
-     "src/screens/market-terminal.module.css",
-     "src/screens/market-terminal.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [
-      "ok",
-      "error"
-     ],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke"
-    ],
-    "dependencies": {
-     "npm": [
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "animated-counter",
-      "arc-v2-avatars",
-      "chart-core",
-      "kit",
-      "motion",
-      "segmented-control",
-      "utils"
-     ]
-    },
-    "registry": "generated, resolution checked"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "budget-variance",
@@ -20680,6 +19849,7 @@
     "kind": "block",
     "category": "billing",
     "path": [
+     "src/blocks/billing/budget-variance-art.ts",
      "src/blocks/billing/budget-variance-data.ts",
      "src/blocks/billing/budget-variance.module.css",
      "src/blocks/billing/budget-variance.tsx"
@@ -20688,7 +19858,11 @@
     "license": "MIT",
     "status": "implemented (original)",
     "variants": {
-     "own": [],
+     "own": [
+      "over",
+      "under",
+      "plan"
+     ],
      "showcase": false,
      "global": [
       "light",
@@ -20719,7 +19893,8 @@
     "tests": [
      "render (vitest)",
      "browser sweep",
-     "browser interaction smoke"
+     "browser interaction smoke",
+     "dedicated behaviour or visual assertions"
     ],
     "dependencies": {
      "npm": [
@@ -20727,15 +19902,13 @@
       "motion"
      ],
      "registry": [
-      "arc-v2-avatars",
       "foundation",
       "kit",
       "motion",
-      "segmented-control",
       "text-morph"
      ]
     },
-    "registry": "generated, resolution checked"
+    "registry": "install verified in clean projects"
    }
   },
   {
@@ -20748,6 +19921,7 @@
     "kind": "block",
     "category": "analytics",
     "path": [
+     "src/blocks/analytics/region-map-art.ts",
      "src/blocks/analytics/region-map-data.ts",
      "src/blocks/analytics/region-map-states.ts",
      "src/blocks/analytics/region-map.module.css",
@@ -20781,7 +19955,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -20797,7 +19971,6 @@
      ],
      "registry": [
       "foundation",
-      "kit",
       "motion",
       "segmented-control",
       "utils"
@@ -20863,7 +20036,6 @@
      ],
      "registry": [
       "foundation",
-      "kit",
       "motion",
       "segmented-control",
       "switch",
@@ -20997,7 +20169,6 @@
      ],
      "registry": [
       "foundation",
-      "kit",
       "motion",
       "segmented-control",
       "utils"
@@ -21065,7 +20236,6 @@
      "registry": [
       "button",
       "foundation",
-      "kit",
       "motion",
       "segmented-control",
       "utils"
@@ -21127,14 +20297,11 @@
     ],
     "dependencies": {
      "npm": [
-      "lucide-react",
       "motion"
      ],
      "registry": [
-      "arc-v2-avatars",
       "foundation",
       "motion",
-      "sample-art",
       "utils"
      ]
     },
@@ -21151,6 +20318,7 @@
     "kind": "block",
     "category": "ecommerce",
     "path": [
+     "src/blocks/ecommerce/seat-map-art.ts",
      "src/blocks/ecommerce/seat-map-venue.ts",
      "src/blocks/ecommerce/seat-map.module.css",
      "src/blocks/ecommerce/seat-map.tsx"
@@ -21201,7 +20369,6 @@
       "foundation",
       "kit",
       "motion",
-      "sample-art",
       "utils"
      ]
     },
@@ -21218,6 +20385,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/answer-card-art.tsx",
      "src/blocks/ai/answer-card.module.css",
      "src/blocks/ai/answer-card.tsx"
     ],
@@ -21271,7 +20439,6 @@
      ],
      "registry": [
       "foundation",
-      "model-picker",
       "motion",
       "popover",
       "utils"
@@ -21290,6 +20457,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/model-picker-art.ts",
      "src/blocks/ai/model-picker.module.css",
      "src/blocks/ai/model-picker.tsx"
     ],
@@ -21332,7 +20500,6 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-dropdown-menu",
       "lucide-react",
       "motion"
      ],
@@ -21361,7 +20528,14 @@
     "license": "MIT",
     "status": "implemented (original)",
     "variants": {
-     "own": [],
+     "own": [
+      "waiting",
+      "thinking",
+      "writing",
+      "done",
+      "first",
+      "stopped"
+     ],
      "showcase": false,
      "global": [
       "light",
@@ -21403,7 +20577,6 @@
       "foundation",
       "model-picker",
       "motion",
-      "popover",
       "utils"
      ]
     },
@@ -21451,7 +20624,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -21472,7 +20645,6 @@
       "kit",
       "model-picker",
       "motion",
-      "popover",
       "utils"
      ]
     },
@@ -21489,6 +20661,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/document-extract-art.ts",
      "src/blocks/ai/document-extract.module.css",
      "src/blocks/ai/document-extract.tsx"
     ],
@@ -21520,7 +20693,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -21555,6 +20728,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/task-queue-art.ts",
      "src/blocks/ai/task-queue.module.css",
      "src/blocks/ai/task-queue.tsx"
     ],
@@ -21586,7 +20760,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -21597,7 +20771,6 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-dropdown-menu",
       "lucide-react",
       "motion"
      ],
@@ -21620,6 +20793,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/agent-approvals-art.ts",
      "src/blocks/ai/agent-approvals-marks.module.css",
      "src/blocks/ai/agent-approvals-marks.tsx",
      "src/blocks/ai/agent-approvals.module.css",
@@ -21668,8 +20842,6 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-dropdown-menu",
-      "@radix-ui/react-popover",
       "lucide-react",
       "motion"
      ],
@@ -21691,6 +20863,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/scheduled-agents-art.ts",
      "src/blocks/ai/scheduled-agents.module.css",
      "src/blocks/ai/scheduled-agents.tsx"
     ],
@@ -21722,7 +20895,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -21733,7 +20906,6 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-popover",
       "lucide-react",
       "motion"
      ],
@@ -21757,6 +20929,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/orchestration-art.ts",
      "src/blocks/ai/orchestration.module.css",
      "src/blocks/ai/orchestration.tsx"
     ],
@@ -21821,6 +20994,7 @@
     "kind": "block",
     "category": "developer",
     "path": [
+     "src/blocks/developer/mcp-servers-art.ts",
      "src/blocks/developer/mcp-servers.module.css",
      "src/blocks/developer/mcp-servers.tsx"
     ],
@@ -21852,7 +21026,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -21886,6 +21060,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/knowledge-base-art.ts",
      "src/blocks/ai/knowledge-base.module.css",
      "src/blocks/ai/knowledge-base.tsx"
     ],
@@ -21929,8 +21104,6 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-dropdown-menu",
-      "@radix-ui/react-popover",
       "lucide-react",
       "motion"
      ],
@@ -21954,6 +21127,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/eval-suite-art.ts",
      "src/blocks/ai/eval-suite-data.ts",
      "src/blocks/ai/eval-suite.module.css",
      "src/blocks/ai/eval-suite.tsx"
@@ -22018,6 +21192,7 @@
     "kind": "block",
     "category": "analytics",
     "path": [
+     "src/blocks/analytics/ai-insight-card-art.ts",
      "src/blocks/analytics/ai-insight-card.module.css",
      "src/blocks/analytics/ai-insight-card.tsx"
     ],
@@ -22081,6 +21256,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/feature-launch-art.ts",
      "src/blocks/ai/feature-launch.module.css",
      "src/blocks/ai/feature-launch.tsx"
     ],
@@ -22112,7 +21288,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -22145,6 +21321,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/smart-search-art.ts",
      "src/blocks/ai/smart-search.module.css",
      "src/blocks/ai/smart-search.tsx"
     ],
@@ -22207,6 +21384,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/smart-scheduler-art.ts",
      "src/blocks/ai/smart-scheduler.module.css",
      "src/blocks/ai/smart-scheduler.tsx"
     ],
@@ -22255,6 +21433,7 @@
      ],
      "registry": [
       "arc-v2-avatars",
+      "foundation",
       "motion",
       "utils"
      ]
@@ -22272,6 +21451,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/call-insights-art.ts",
      "src/blocks/ai/call-insights.module.css",
      "src/blocks/ai/call-insights.tsx"
     ],
@@ -22320,6 +21500,7 @@
      "registry": [
       "arc-v2-avatars",
       "checkbox",
+      "foundation",
       "motion",
       "utils"
      ]
@@ -22337,6 +21518,7 @@
     "kind": "block",
     "category": "crm",
     "path": [
+     "src/blocks/crm/lead-scoring-art.ts",
      "src/blocks/crm/lead-scoring.module.css",
      "src/blocks/crm/lead-scoring.tsx"
     ],
@@ -22402,6 +21584,7 @@
     "kind": "block",
     "category": "security",
     "path": [
+     "src/blocks/security/domain-verify-art.ts",
      "src/blocks/security/domain-verify.module.css",
      "src/blocks/security/domain-verify.tsx"
     ],
@@ -22409,7 +21592,11 @@
     "license": "MIT",
     "status": "implemented (original)",
     "variants": {
-     "own": [],
+     "own": [
+      "todo",
+      "active",
+      "done"
+     ],
      "showcase": false,
      "global": [
       "light",
@@ -22468,6 +21655,7 @@
     "kind": "block",
     "category": "authentication",
     "path": [
+     "src/blocks/authentication/two-factor-setup-art.ts",
      "src/blocks/authentication/two-factor-setup-qr.ts",
      "src/blocks/authentication/two-factor-setup-totp.ts",
      "src/blocks/authentication/two-factor-setup.module.css",
@@ -22538,6 +21726,7 @@
     "kind": "block",
     "category": "onboarding",
     "path": [
+     "src/blocks/onboarding/onboarding-survey-art.ts",
      "src/blocks/onboarding/onboarding-survey.module.css",
      "src/blocks/onboarding/onboarding-survey.tsx"
     ],
@@ -22603,6 +21792,7 @@
     "kind": "block",
     "category": "developer",
     "path": [
+     "src/blocks/developer/webhook-tester-art.ts",
      "src/blocks/developer/webhook-tester.module.css",
      "src/blocks/developer/webhook-tester.tsx"
     ],
@@ -22674,6 +21864,7 @@
     "kind": "block",
     "category": "billing",
     "path": [
+     "src/blocks/billing/seat-manager-art.ts",
      "src/blocks/billing/seat-manager.module.css",
      "src/blocks/billing/seat-manager.tsx"
     ],
@@ -22740,6 +21931,7 @@
     "kind": "block",
     "category": "crm",
     "path": [
+     "src/blocks/crm/account-health-art.ts",
      "src/blocks/crm/account-health.module.css",
      "src/blocks/crm/account-health.tsx"
     ],
@@ -22771,7 +21963,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": true,
+     "axeLightAndDark": false,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -22806,6 +21998,7 @@
     "kind": "block",
     "category": "authentication",
     "path": [
+     "src/blocks/authentication/magic-link-art.ts",
      "src/blocks/authentication/magic-link.module.css",
      "src/blocks/authentication/magic-link.tsx"
     ],
@@ -22869,6 +22062,7 @@
     "kind": "block",
     "category": "marketing",
     "path": [
+     "src/blocks/marketing/voting-board-art.ts",
      "src/blocks/marketing/voting-board.module.css",
      "src/blocks/marketing/voting-board.tsx"
     ],
@@ -22919,7 +22113,6 @@
       "button",
       "kit",
       "motion",
-      "segmented-control",
       "utils"
      ]
     },
@@ -22936,6 +22129,7 @@
     "kind": "block",
     "category": "projects",
     "path": [
+     "src/blocks/projects/goal-tracker-art.ts",
      "src/blocks/projects/goal-tracker.module.css",
      "src/blocks/projects/goal-tracker.tsx"
     ],
@@ -23003,6 +22197,7 @@
     "kind": "block",
     "category": "billing",
     "path": [
+     "src/blocks/billing/spend-alert-art.ts",
      "src/blocks/billing/spend-alert.module.css",
      "src/blocks/billing/spend-alert.tsx"
     ],
@@ -23062,76 +22257,8 @@
    "name": "docs-site",
    "catalogueKind": "block",
    "tier": "pro",
-   "note": "independent alternative for the same use case; no Pro source used",
-   "coveredBy": {
-    "localName": "docs-website",
-    "kind": "screen",
-    "category": "screens",
-    "path": [
-     "src/screens/docs-website-data.ts",
-     "src/screens/docs-website.module.css",
-     "src/screens/docs-website.tsx"
-    ],
-    "origin": "original (MIT)",
-    "license": "MIT",
-    "status": "implemented (original)",
-    "variants": {
-     "own": [
-      "note",
-      "warning",
-      "tip",
-      "wide",
-      "mid",
-      "narrow"
-     ],
-     "showcase": false,
-     "global": [
-      "light",
-      "dark",
-      "system",
-      "8 accents",
-      "3 densities",
-      "4 brand shapes",
-      "reduced motion"
-     ]
-    },
-    "animation": "own motion (Motion for React)",
-    "responsive": {
-     "widths": [
-      320,
-      375,
-      768,
-      1024,
-      1440
-     ],
-     "passed": true
-    },
-    "accessibility": {
-     "axeLightAndDark": true,
-     "consoleClean": true
-    },
-    "documentation": "docs page with preview, props, usage, source and guidance",
-    "tests": [
-     "render (vitest)",
-     "browser sweep",
-     "browser interaction smoke"
-    ],
-    "dependencies": {
-     "npm": [
-      "@radix-ui/react-dialog",
-      "lucide-react",
-      "motion"
-     ],
-     "registry": [
-      "arc-use-copy-feedback",
-      "dropdown-menu",
-      "foundation",
-      "motion",
-      "utils"
-     ]
-    },
-    "registry": "generated, resolution checked"
-   }
+   "note": "no alternative in this repository",
+   "coveredBy": null
   },
   {
    "name": "turntable-viewer",
@@ -23143,6 +22270,7 @@
     "kind": "block",
     "category": "marketing",
     "path": [
+     "src/blocks/marketing/product-turntable-art.ts",
      "src/blocks/marketing/product-turntable.module.css",
      "src/blocks/marketing/product-turntable.tsx"
     ],
@@ -23208,6 +22336,7 @@
     "kind": "block",
     "category": "authentication",
     "path": [
+     "src/blocks/authentication/split-signup-art.ts",
      "src/blocks/authentication/split-signup.module.css",
      "src/blocks/authentication/split-signup.tsx"
     ],
@@ -24638,6 +23767,7 @@
    "kind": "component",
    "category": "inputs",
    "path": [
+    "src/components/inputs/promo-code/promo-code-art.ts",
     "src/components/inputs/promo-code/promo-code.module.css",
     "src/components/inputs/promo-code/promo-code.tsx"
    ],
@@ -24687,7 +23817,6 @@
      "foundation",
      "kit",
      "motion",
-     "sample-art",
      "utils"
     ]
    },
@@ -25100,369 +24229,6 @@
     ]
    },
    "registry": "install verified in clean projects"
-  },
-  {
-   "localName": "admin-panel",
-   "kind": "screen",
-   "category": "screens",
-   "path": [
-    "src/screens/admin-panel.tsx"
-   ],
-   "origin": "original (MIT)",
-   "license": "MIT",
-   "status": "implemented (original)",
-   "variants": {
-    "own": [],
-    "showcase": false,
-    "global": [
-     "light",
-     "dark",
-     "system",
-     "8 accents",
-     "3 densities",
-     "4 brand shapes",
-     "reduced motion"
-    ]
-   },
-   "animation": "through api-keys, invite-people, record-table, roles-permissions, screen-kit, settings-search, stat-row",
-   "responsive": {
-    "widths": [
-     320,
-     375,
-     768,
-     1024,
-     1440
-    ],
-    "passed": true
-   },
-   "accessibility": {
-    "axeLightAndDark": true,
-    "consoleClean": true
-   },
-   "documentation": "docs page with preview, props, usage, source and guidance",
-   "tests": [
-    "render (vitest)",
-    "browser sweep",
-    "browser interaction smoke"
-   ],
-   "dependencies": {
-    "npm": [
-     "lucide-react"
-    ],
-    "registry": [
-     "api-keys",
-     "invite-people",
-     "kit",
-     "record-table",
-     "roles-permissions",
-     "screen-kit",
-     "settings-search",
-     "stat-row"
-    ]
-   },
-   "registry": "generated, resolution checked"
-  },
-  {
-   "localName": "agent-workspace",
-   "kind": "screen",
-   "category": "screens",
-   "path": [
-    "src/screens/agent-workspace.tsx"
-   ],
-   "origin": "original (MIT)",
-   "license": "MIT",
-   "status": "implemented (original)",
-   "variants": {
-    "own": [],
-    "showcase": false,
-    "global": [
-     "light",
-     "dark",
-     "system",
-     "8 accents",
-     "3 densities",
-     "4 brand shapes",
-     "reduced motion"
-    ]
-   },
-   "animation": "through agent-approvals, agent-session, chat-workspace, eval-suite, knowledge-base, mcp-servers, screen-kit, task-queue",
-   "responsive": {
-    "widths": [
-     320,
-     375,
-     768,
-     1024,
-     1440
-    ],
-    "passed": true
-   },
-   "accessibility": {
-    "axeLightAndDark": true,
-    "consoleClean": true
-   },
-   "documentation": "docs page with preview, props, usage, source and guidance",
-   "tests": [
-    "render (vitest)",
-    "browser sweep",
-    "browser interaction smoke"
-   ],
-   "dependencies": {
-    "npm": [
-     "lucide-react"
-    ],
-    "registry": [
-     "agent-approvals",
-     "agent-session",
-     "chat-workspace",
-     "eval-suite",
-     "knowledge-base",
-     "mcp-servers",
-     "screen-kit",
-     "task-queue"
-    ]
-   },
-   "registry": "generated, resolution checked"
-  },
-  {
-   "localName": "developer-dashboard",
-   "kind": "screen",
-   "category": "screens",
-   "path": [
-    "src/screens/developer-dashboard.tsx"
-   ],
-   "origin": "original (MIT)",
-   "license": "MIT",
-   "status": "implemented (original)",
-   "variants": {
-    "own": [],
-    "showcase": false,
-    "global": [
-     "light",
-     "dark",
-     "system",
-     "8 accents",
-     "3 densities",
-     "4 brand shapes",
-     "reduced motion"
-    ]
-   },
-   "animation": "through api-keys, code-review, env-variables, file-explorer, screen-kit, status-page, terminal, webhook-console, webhook-tester",
-   "responsive": {
-    "widths": [
-     320,
-     375,
-     768,
-     1024,
-     1440
-    ],
-    "passed": true
-   },
-   "accessibility": {
-    "axeLightAndDark": true,
-    "consoleClean": true
-   },
-   "documentation": "docs page with preview, props, usage, source and guidance",
-   "tests": [
-    "render (vitest)",
-    "browser sweep",
-    "browser interaction smoke"
-   ],
-   "dependencies": {
-    "npm": [
-     "lucide-react"
-    ],
-    "registry": [
-     "api-keys",
-     "code-review",
-     "env-variables",
-     "file-explorer",
-     "screen-kit",
-     "status-page",
-     "terminal",
-     "webhook-console",
-     "webhook-tester"
-    ]
-   },
-   "registry": "generated, resolution checked"
-  },
-  {
-   "localName": "finance-dashboard",
-   "kind": "screen",
-   "category": "screens",
-   "path": [
-    "src/screens/finance-dashboard.tsx"
-   ],
-   "origin": "original (MIT)",
-   "license": "MIT",
-   "status": "implemented (original)",
-   "variants": {
-    "own": [],
-    "showcase": false,
-    "global": [
-     "light",
-     "dark",
-     "system",
-     "8 accents",
-     "3 densities",
-     "4 brand shapes",
-     "reduced motion"
-    ]
-   },
-   "animation": "through budget-variance, connected-scatter, mrr-waterfall, screen-kit, spend-alert, stat-row, usage-forecast",
-   "responsive": {
-    "widths": [
-     320,
-     375,
-     768,
-     1024,
-     1440
-    ],
-    "passed": true
-   },
-   "accessibility": {
-    "axeLightAndDark": true,
-    "consoleClean": true
-   },
-   "documentation": "docs page with preview, props, usage, source and guidance",
-   "tests": [
-    "render (vitest)",
-    "browser sweep",
-    "browser interaction smoke"
-   ],
-   "dependencies": {
-    "npm": [
-     "lucide-react"
-    ],
-    "registry": [
-     "budget-variance",
-     "connected-scatter",
-     "mrr-waterfall",
-     "screen-kit",
-     "spend-alert",
-     "stat-row",
-     "usage-forecast"
-    ]
-   },
-   "registry": "generated, resolution checked"
-  },
-  {
-   "localName": "saas-dashboard",
-   "kind": "screen",
-   "category": "screens",
-   "path": [
-    "src/screens/saas-dashboard.tsx"
-   ],
-   "origin": "original (MIT)",
-   "license": "MIT",
-   "status": "implemented (original)",
-   "variants": {
-    "own": [],
-    "showcase": false,
-    "global": [
-     "light",
-     "dark",
-     "system",
-     "8 accents",
-     "3 densities",
-     "4 brand shapes",
-     "reduced motion"
-    ]
-   },
-   "animation": "through activity-feed, billing-overview, revenue-explorer, screen-kit, stat-row, team-members",
-   "responsive": {
-    "widths": [
-     320,
-     375,
-     768,
-     1024,
-     1440
-    ],
-    "passed": true
-   },
-   "accessibility": {
-    "axeLightAndDark": true,
-    "consoleClean": true
-   },
-   "documentation": "docs page with preview, props, usage, source and guidance",
-   "tests": [
-    "render (vitest)",
-    "browser sweep",
-    "browser interaction smoke"
-   ],
-   "dependencies": {
-    "npm": [
-     "lucide-react"
-    ],
-    "registry": [
-     "activity-feed",
-     "billing-overview",
-     "revenue-explorer",
-     "screen-kit",
-     "stat-row",
-     "team-members"
-    ]
-   },
-   "registry": "generated, resolution checked"
-  },
-  {
-   "localName": "settings-workspace",
-   "kind": "screen",
-   "category": "screens",
-   "path": [
-    "src/screens/settings-workspace.tsx"
-   ],
-   "origin": "original (MIT)",
-   "license": "MIT",
-   "status": "implemented (original)",
-   "variants": {
-    "own": [],
-    "showcase": false,
-    "global": [
-     "light",
-     "dark",
-     "system",
-     "8 accents",
-     "3 densities",
-     "4 brand shapes",
-     "reduced motion"
-    ]
-   },
-   "animation": "through domain-verify, integration-connect, member-profile, notification-preferences, screen-kit, security-settings, settings-search",
-   "responsive": {
-    "widths": [
-     320,
-     375,
-     768,
-     1024,
-     1440
-    ],
-    "passed": true
-   },
-   "accessibility": {
-    "axeLightAndDark": true,
-    "consoleClean": true
-   },
-   "documentation": "docs page with preview, props, usage, source and guidance",
-   "tests": [
-    "render (vitest)",
-    "browser sweep",
-    "browser interaction smoke"
-   ],
-   "dependencies": {
-    "npm": [
-     "lucide-react"
-    ],
-    "registry": [
-     "domain-verify",
-     "integration-connect",
-     "member-profile",
-     "notification-preferences",
-     "screen-kit",
-     "security-settings",
-     "settings-search"
-    ]
-   },
-   "registry": "generated, resolution checked"
   },
   {
    "localName": "admin-dashboard",
@@ -25913,7 +24679,7 @@
     "passed": true
    },
    "accessibility": {
-    "axeLightAndDark": true,
+    "axeLightAndDark": false,
     "consoleClean": true
    },
    "documentation": "docs page with preview, props, usage, source and guidance",

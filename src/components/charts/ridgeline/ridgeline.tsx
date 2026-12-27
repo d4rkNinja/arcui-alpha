@@ -50,7 +50,7 @@ const { spring } = motionTokens;
 const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .0005) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; };
 const morph = physical(spring.morph);
 // motion: chart draw-in on first view; the ridges roll in slower than interface motion on purpose.
-const reveal = physical({ visualDuration: 1, bounce: 0 });
+const reveal = physical({ visualDuration: motionTokens.duration.ambient * .625, bounce: 0 });
 const glide = physical(spring.snappy, .01);
 const follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: .01 };
 const SAMPLES = 96, AXIS = 28, TIP = 14, LIFT = 6;

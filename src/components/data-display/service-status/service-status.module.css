@@ -38,9 +38,9 @@
 .iconBtn:hover:not(:disabled) { background: var(--surface-muted); }
 .iconBtn:focus-visible { outline: var(--border-width) solid var(--link-accent); outline-offset: 0; }
 .iconBtn:disabled { cursor: default; }
-.spin { animation: spin calc(var(--duration-ambient) / 1.6) linear infinite; }
+.spin { animation: spin calc(var(--loop-spin) * 10 / 7) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.reading { animation: blink var(--duration-ambient) ease-in-out infinite; }
+.reading { animation: blink calc(var(--loop-pulse) * 8 / 7) var(--ease-in-out) infinite; }
 @keyframes blink { 50% { opacity: 0.45; } }
 
 /* Body: count rail beside a grid of cards. The drawer lives here too. */
@@ -145,7 +145,7 @@
 
 .foot { margin: 0; padding: var(--space-3) var(--space-4); background: var(--frame-head); border-top: var(--border-width) solid var(--border-strong); font-size: var(--text-sm); color: var(--text-secondary); }
 
-.skeleton { display: block; height: var(--space-3); background: var(--surface-muted); animation: pulse var(--duration-ambient) ease-in-out infinite; }
+.skeleton { display: block; height: var(--space-3); background: var(--surface-muted); animation: pulse calc(var(--loop-pulse) * 8 / 7) var(--ease-in-out) infinite; }
 .skeleton[data-w='wide'] { width: 70%; }
 .skeleton[data-w='track'] { height: var(--space-6); }
 @keyframes pulse { 50% { opacity: 0.5; } }

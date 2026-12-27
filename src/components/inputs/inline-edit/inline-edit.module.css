@@ -6,7 +6,7 @@
 .root[data-variant="body"] { --pad-y: 5px; --size: var(--text-sm); --leading: round(var(--size) * 1.5, 1px); --weight: 400; --ink: var(--text-secondary); }
 /* Room for the actions is reserved in every state, so the text never rewraps when editing starts. */
 /* Inter at every size here: a heading host keeps its semantics but not the display face. */
-.line { display: block; min-width: 0; margin: 0; padding-inline-end: 66px; color: var(--ink); font-family: var(--font-body); font-size: var(--size); font-weight: var(--weight); line-height: var(--leading); letter-spacing: var(--tracking-body); }
+.line { display: block; min-width: 0; margin: 0; padding-inline-end: calc(var(--space-24) + var(--space-0-5)); color: var(--ink); font-family: var(--font-body); font-size: var(--size); font-weight: var(--weight); line-height: var(--leading); letter-spacing: var(--tracking-body); }
 .root[data-multiline] .line { padding-inline-end: calc(var(--space-11) + var(--space-0-5)); }
 .box { position: relative; display: inline-block; max-width: 100%; vertical-align: top; }
 .root[data-multiline] .box { display: block; }
@@ -52,7 +52,7 @@ textarea.control { white-space: pre-wrap; overflow-wrap: break-word; }
 .actions { display: flex; gap: var(--space-1); }
 .root[data-multiline] .actions { flex-direction: column; }
 .actions button, .slot .pencil { width: var(--edit-target, 32px); min-height: var(--edit-target, 32px); padding: 0; }
-.spinner { display: block; width: 14px; height: 14px; margin-left: var(--space-0-5); border: 1.5px solid var(--text-muted); border-right-color: transparent; border-radius: var(--radius-pill); animation: spin .7s linear infinite; } /* motion: continuous spinner loop. */
+.spinner { display: block; width: 14px; height: 14px; margin-left: var(--space-0-5); border: 1.5px solid var(--text-muted); border-right-color: transparent; border-radius: var(--radius-pill); animation: spin var(--loop-spin) linear infinite; } /* motion: continuous spinner loop. */
 .saved { display: grid; margin-left: 1px; place-items: center; color: var(--success); }
 .failedIcon { margin-left: 1px; color: var(--danger); }
 
@@ -66,7 +66,7 @@ textarea.control { white-space: pre-wrap; overflow-wrap: break-word; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-right-color: var(--text-muted); border-top-color: transparent; } .layer, .save, .cancel, .pencil { transition: none; } }
 
-.line { padding-inline-end: 76px; }
+.line { padding-inline-end: calc(var(--space-24) + var(--space-3)); }
 .root[data-multiline] .line { padding-inline-end: calc(var(--space-12) + var(--space-0-5)); min-height: 68px; }
 .slot { margin-top: calc(-1 * var(--space-4)); }
 :root .root[data-variant="title"] { --size: var(--v2-text-heading); }
@@ -75,7 +75,7 @@ textarea.control { white-space: pre-wrap; overflow-wrap: break-word; }
 :root .control { caret-color: var(--accent); }
 @media (pointer: coarse) {
   :root .root { --edit-target: 44px; }
-  :root .line { padding-inline-end: 100px; font-size: max(var(--size), var(--text-field)); }
+  :root .line { padding-inline-end: calc(var(--space-24) + var(--space-11)); font-size: max(var(--size), var(--text-field)); }
   :root .display { min-height: 44px; }
   :root .slot { margin-top: calc(-1 * var(--space-7)); }
   :root .root[data-multiline] .slot { margin-top: 0; }

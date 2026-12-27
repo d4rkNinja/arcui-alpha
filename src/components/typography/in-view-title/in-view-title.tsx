@@ -17,7 +17,7 @@ const subscribeHydration = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 /** Matches the delay of the stylesheet fallback: when scripts arrive later than this, the fallback has already shown the title, so it stays put instead of animating again. */
-const FALLBACK_MS = 2400;
+const FALLBACK_MS = 2400; // token-ok: script load timeout that mirrors the stylesheet fallback delay
 const lateBoot = typeof window !== "undefined" && performance.now() > FALLBACK_MS;
 const enter = [...motionTokens.ease.enter] as [number, number, number, number];
 const standard = [...motionTokens.ease.standard] as [number, number, number, number];

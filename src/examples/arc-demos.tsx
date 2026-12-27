@@ -227,7 +227,7 @@ function ScrollDemo() {
   const viewport = useRef<HTMLDivElement>(null)
   const nudge = (dir: number) => viewport.current?.scrollBy({ left: dir * 224, behavior: 'smooth' })
   return (
-    <Surface width="lg" className={x.roomsCard} style={{ maxWidth: '32.5rem', padding: 'var(--space-3) var(--space-3) calc(var(--space-6) - 3px)', gap: 'var(--space-3)' }}>
+    <Surface width="lg" className={x.roomsCard} style={{ maxWidth: '32.5rem', padding: 'var(--space-3) var(--space-3) calc(var(--space-6) - var(--space-0-5) - var(--space-px))', gap: 'var(--space-3)' }}>
       <div className={x.roomsBar}>
         <SegmentedControl label="Section" value={tab} onValueChange={setTab} options={[{ value: 'rooms', label: 'Rooms' }, { value: 'activity', label: 'Activity' }]} />
         {tab === 'rooms' && (

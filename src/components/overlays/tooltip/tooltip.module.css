@@ -25,5 +25,5 @@
   :root span.trigger[tabindex]:not([role]) { min-width: 44px; min-height: 44px; }
 }
 /* v2: a softer, smoother entrance on an even ease-out (no snap), and a slightly longer exit so leaving never pops. */
-:root .tooltip { transition: opacity 160ms cubic-bezier(.2, .8, .2, 1), transform 160ms cubic-bezier(.2, .8, .2, 1); }
-:root .tooltip[data-state="closed"] { transition: opacity 120ms var(--ease-standard), transform 120ms var(--ease-standard); animation-duration: 120ms; }
+:root .tooltip { transition: opacity calc(var(--duration-instant) * 2) var(--ease-standard), transform calc(var(--duration-instant) * 2) var(--ease-standard); }
+:root .tooltip[data-state="closed"] { transition: opacity var(--duration-exit) var(--ease-standard), transform var(--duration-exit) var(--ease-standard); animation-duration: var(--duration-exit); }

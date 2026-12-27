@@ -39,7 +39,6 @@ import { pivot } from '../src/blocks/analytics/pivot-builder'
 import { fillTemplate, variablesOf } from '../src/blocks/ai/prompt-lab'
 import { rank } from '../src/blocks/ai/knowledge-base'
 import { readRequest } from '../src/blocks/ai/smart-scheduler'
-import { invoiceTotal } from '../src/screens/invoicing'
 import { ThemeProvider, useTheme } from '../src/design-system/themes/theme-provider'
 import { useReducedMotion } from '../src/hooks/use-reduced-motion'
 
@@ -81,7 +80,7 @@ describe('pure logic', () => {
     expect(niceTicks(0, 92)).toEqual([0, 25, 50, 75, 100])
     expect(linear(0, 100, 0, 200)(50)).toBe(100)
   })
-  it('parses env files, invites, templates, retrieval, scheduling and totals', () => {
+  it('parses env files, invites, templates, retrieval and scheduling', () => {
     expect(parseEnv('# c\nA=1\nB="two"\nbad line')).toEqual({ ok: [['A', '1'], ['B', 'two']], bad: ['bad line'] })
     expect(parseInvites('A@x.io, a@x.io nope')).toEqual({ valid: ['a@x.io'], invalid: ['nope'] })
     expect(variablesOf('{{a}} {{b}} {{a}}')).toEqual(['a', 'b'])
@@ -90,7 +89,6 @@ describe('pure logic', () => {
     expect(readRequest('45 min with Maya next week, afternoons')).toMatchObject({ minutes: 45, when: 'Next week', part: 'Afternoons', people: ['Maya'] })
     const table = pivot(0, 1, 'sum')
     expect(table.values.flat().reduce((a, b) => a + b, 0)).toBe(218)
-    expect(invoiceTotal([{ qty: 2, rate: 50 }])).toBeCloseTo(110)
   })
 })
 
@@ -235,7 +233,7 @@ describe('blocks', () => {
   })
   it('offers an alternative before cancelling', async () => {
     const { user } = setup(<CancelFlow />)
-    await user.click(screen.getByRole('button', { name: 'Too expensive' }))
+    await user.click(screen.getByRole('button', { name: 'The monthly fee is a stretch' }))
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     expect(await screen.findByText(/30% off/)).toBeTruthy()
   })
