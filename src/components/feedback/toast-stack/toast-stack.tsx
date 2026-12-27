@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -374,7 +375,7 @@ function ToastItem({ toast, target, expanded, front, hidden, paused, reduce, sto
         {/* A new type morphs its icon in place: the old glyph shrinks into a blur while the new one grows out of it. */}
         <span className={styles.icon} data-type={toast.type} aria-hidden="true">
           <AnimatePresence mode="popLayout" initial={false}>
-            <Swap key={toast.type} className={styles.glyph} {...(reduce ? fadeOnly : iconSwap)}>{Icon ? <Glyph icon={Icon} size={18} /> : <span className={styles.spinner} />}</Swap>
+            <Swap key={toast.type} className={styles.glyph} {...(reduce ? fadeOnly : iconSwap)}>{Icon ? <Glyph icon={Icon} size={iconSize.lg} /> : <span className={styles.spinner} />}</Swap>
           </AnimatePresence>
         </span>
         <div className={styles.copy}>

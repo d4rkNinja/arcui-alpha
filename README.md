@@ -1,6 +1,6 @@
 # UI System
 
-An animation first React component ecosystem: one token source, one motion engine, components, charts, blocks and starter templates, installable one at a time through a shadcn compatible registry.
+An animation first React component ecosystem: one token source, one motion engine, components, charts, blocks and starter templates, installable one at a time through a shadcn compatible registry. The design language is in [DESIGN.md](DESIGN.md).
 
 React 19, TypeScript, Motion, Radix primitives, CSS modules and CSS variables. No Tailwind required.
 
@@ -51,7 +51,7 @@ import { Button } from './components/ui-system/components/actions/button/button'
 
 export default function App() {
   return (
-    <ThemeProvider initial={{ appearance: 'system', accent: 'violet', density: 'comfortable' }}>
+    <ThemeProvider initial={{ appearance: 'system', accent: 'pine', density: 'default' }}>
       <Button>Save</Button>
     </ThemeProvider>
   )
@@ -59,6 +59,10 @@ export default function App() {
 ```
 
 Works with Vite and Next.js. In Next.js, use interactive items from `"use client"` files.
+
+## Agent skills
+
+`init` installs the skills into `.agents/skills` and `.claude/skills`. They are Markdown files and plain Node scripts, so any coding agent or editor can use them. Ask for `/ui-system <what you need>`, or point your agent at `.agents/skills/ui-system/SKILL.md`. The master skill picks the subskills: discovery, the two catalogues with one reference per item, design system, animation, charts, templates, responsive, accessibility, and checks for tokens, reuse, motion and visuals.
 
 ## What is inside
 

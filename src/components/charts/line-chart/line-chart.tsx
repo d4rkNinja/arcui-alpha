@@ -6,6 +6,8 @@ import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionV
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./line-chart.module.css";
+import { ChartState } from "../core/chart";
+import "../core/chart.module.css";
 
 export interface LineChartSeries {
   /** Stable identity. A series keeps its line across data changes, so switching ranges morphs the path instead of redrawing it. */
@@ -70,7 +72,7 @@ type Track = { shape: Point[]; presence: number; fade: { stop: () => void } | nu
 
 const { spring, duration, ease } = motionTokens;
 /** Motion drops inherited velocity on time-defined springs, so values that retarget mid-flight run the same springs written as stiffness and damping. */
-const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .001) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; };
+const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .001) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; }; // motion-ok: a named spring rewritten as stiffness and damping, so retargets keep velocity
 const settle = physical(spring.smooth);
 const glide = physical(spring.snappy, .0001);
 const follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: .01 };
@@ -411,7 +413,7 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
         </motion.div>
         <AnimatePresence initial={false}>
           {(empty || allHidden) && !loading && <motion.p key={empty ? "empty" : "hidden"} className={styles.message} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }}>{empty ? emptyLabel : "Choose a series to show"}</motion.p>}
-          {loading && empty && <motion.span key="skeleton" className={styles.skeleton} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }} aria-hidden="true" />}
+          {loading && empty && <motion.div key="skeleton" className={styles.skeleton} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }}><ChartState state="loading" height={height} shape="line" /></motion.div>}
         </AnimatePresence>
       </div>
       <div className={styles.gutter} aria-hidden="true">

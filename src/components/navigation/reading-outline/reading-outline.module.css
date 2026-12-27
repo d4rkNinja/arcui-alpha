@@ -156,12 +156,12 @@
 /* Demo: one scrolling frame, the strip sticks under the title. */
 .root {
   width: 100%;
-  max-width: 40rem;
+  max-width: calc(var(--unit) * 160);
   margin-inline: auto;
 }
 
 .article {
-  height: 28rem;
+  height: calc(var(--unit) * 112);
   overflow-y: auto;
   border: var(--frame-border);
   border-radius: var(--frame-radius);
@@ -200,7 +200,7 @@
 }
 
 .section {
-  max-width: 34rem;
+  max-width: calc(var(--unit) * 136);
   padding: var(--space-4) 0 var(--space-2);
 }
 

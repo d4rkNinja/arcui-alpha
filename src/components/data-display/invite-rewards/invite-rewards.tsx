@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Check, Copy, Loader2, Mail, RotateCcw, UserCheck, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
@@ -305,7 +306,7 @@ export function InviteRewards({
   const channels: Array<{ id: ReferralChannel; label: string; icon: ReactNode }> = [
     { id: 'x', label: 'Post to the Hive Board', icon: <ChannelMark kind="board" /> },
     { id: 'linkedin', label: 'Share on Beenet', icon: <ChannelMark kind="network" /> },
-    { id: 'email', label: 'Pass it on by mail', icon: <Mail size={16} aria-hidden="true" /> },
+    { id: 'email', label: 'Pass it on by mail', icon: <Mail size={iconSize.md} aria-hidden="true" /> },
   ]
 
   return (
@@ -316,7 +317,7 @@ export function InviteRewards({
           <span className={styles.stack}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.span key={copied ? 'ok' : 'copy'} className={styles.inline} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                {copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}
                 {copied ? 'Copied' : 'Copy link'}
               </motion.span>
             </AnimatePresence>
@@ -341,7 +342,7 @@ export function InviteRewards({
                   <span className={styles.channelState}>
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.span key={shared === c.id ? 'ok' : 'idle'} className={styles.inline} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                        {shared === c.id ? <Check size={14} aria-hidden="true" /> : null}
+                        {shared === c.id ? <Check size={iconSize.sm} aria-hidden="true" /> : null}
                       </motion.span>
                     </AnimatePresence>
                   </span>
@@ -358,7 +359,7 @@ export function InviteRewards({
                   <span key={c} className={styles.chip}>
                     <span className={styles.chipText}>{c}</span>
                     <button type="button" className={styles.chipRemove} aria-label={`Remove ${c}`} onClick={() => setChips(chips.filter((x) => x !== c))}>
-                      <X size={12} aria-hidden="true" />
+                      <X size={iconSize.xs} aria-hidden="true" />
                     </button>
                   </span>
                 ))}
@@ -387,7 +388,7 @@ export function InviteRewards({
               <span className={styles.stack}>
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span key={sending ? 'busy' : 'send'} className={styles.inline} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                    {sending ? <Loader2 size={14} className={styles.spin} aria-hidden="true" /> : null}
+                    {sending ? <Loader2 size={iconSize.sm} className={styles.spin} aria-hidden="true" /> : null}
                     {sending ? 'Sending' : 'Send'}
                   </motion.span>
                 </AnimatePresence>
@@ -395,7 +396,7 @@ export function InviteRewards({
             </button>
           </div>
           <p id={hintId} className={cx(styles.hint, error && styles.hintError)} role="status">
-            {error ? <AlertCircle size={13} aria-hidden="true" /> : null}
+            {error ? <AlertCircle size={iconSize.sm} aria-hidden="true" /> : null}
             <Fade id={hintText}>{hintText}</Fade>
           </p>
         </div>
@@ -425,7 +426,7 @@ export function InviteRewards({
             <div className={styles.milestoneText}>
               <span className={cx(styles.goalLine, unlocked && styles.unlocked)}>
                 <Fade id={unlocked ? 'on' : 'off'}>
-                  {unlocked ? <Check size={14} aria-hidden="true" /> : null}
+                  {unlocked ? <Check size={iconSize.sm} aria-hidden="true" /> : null}
                   {unlocked ? `You earned ${milestone.reward}` : `${remaining} more ${remaining === 1 ? 'member' : 'members'} for ${milestone.reward}`}
                 </Fade>
               </span>
@@ -451,7 +452,7 @@ export function InviteRewards({
                   <span className={styles.date}>{formatDate(r.invitedAt)}</span>
                   <span className={cx(styles.stage, styles[`stage_${r.stage.replace('-', '')}`])}>
                     <Fade id={r.stage}>
-                      {r.stage === 'earned' ? <Check size={12} aria-hidden="true" /> : r.stage === 'signed-up' ? <UserCheck size={12} aria-hidden="true" /> : <Mail size={12} aria-hidden="true" />}
+                      {r.stage === 'earned' ? <Check size={iconSize.xs} aria-hidden="true" /> : r.stage === 'signed-up' ? <UserCheck size={iconSize.xs} aria-hidden="true" /> : <Mail size={iconSize.xs} aria-hidden="true" />}
                       {r.stage === 'earned' ? `${stageLabel.earned} ${money(reward)}` : stageLabel[r.stage]}
                     </Fade>
                   </span>
@@ -473,7 +474,7 @@ export function InviteRewardsDemo(props: InviteRewardsProps) {
     <div className={styles.demo}>
       <InviteRewards key={run} {...props} simulate={run > 0 || props.simulate} />
       <button type="button" className={styles.replay} onClick={() => setRun(run + 1)}>
-        <RotateCcw size={14} aria-hidden="true" />
+        <RotateCcw size={iconSize.sm} aria-hidden="true" />
         Replay
       </button>
     </div>

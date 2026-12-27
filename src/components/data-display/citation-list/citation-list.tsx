@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useId, useRef, useSt
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { fade, transitions } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
 import { InlineCounter } from '../../kit/kit'
@@ -241,7 +241,7 @@ function SourceCards({
   }
   const hide = () => hover(() => setPreview(null), 100)
 
-  const statusIcon = searching ? <span className={styles.spin} aria-hidden="true" /> : status === 'error' ? <AlertCircle size={16} aria-hidden="true" /> : count ? <Globe size={16} aria-hidden="true" /> : <SearchX size={16} aria-hidden="true" />
+  const statusIcon = searching ? <span className={styles.spin} aria-hidden="true" /> : status === 'error' ? <AlertCircle size={iconSize.md} aria-hidden="true" /> : count ? <Globe size={iconSize.md} aria-hidden="true" /> : <SearchX size={iconSize.md} aria-hidden="true" />
   const statusText = searching ? (
     <>
       <span className={styles.searching}>Looking</span>
@@ -283,7 +283,7 @@ function SourceCards({
             {sources.length > max && !searching && (
               <button type="button" className={styles.toggle} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
                 <span>{expanded ? 'Show fewer' : `Show all ${sources.length}`}</span>
-                <ChevronDown size={14} aria-hidden="true" className={styles.chevron} data-open={expanded || undefined} />
+                <ChevronDown size={iconSize.sm} aria-hidden="true" className={styles.chevron} data-open={expanded || undefined} />
               </button>
             )}
           </div>

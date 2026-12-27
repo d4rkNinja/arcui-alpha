@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
@@ -214,7 +215,7 @@ const { blur } = motionTokens;
 /** Duration springs restated as stiffness and damping, so a retarget mid flight keeps the velocity it already has. */
 const physical = (visualDuration: number, bounce: number): Transition => {
   const root = (2 * Math.PI) / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
+  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }; // motion-ok: stiffness form of a named token spring, so velocity carries through
 };
 const { morph, snappy } = motionTokens.spring;
 /** Closing is quicker than opening, so exits never outlast entries. */
@@ -619,21 +620,21 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
             <motion.div className={styles.searchRow} inert={!open || undefined} initial={false}
               animate={open ? { opacity: 1, filter: "blur(0px)" } : { opacity: 0, filter: reduced ? "blur(0px)" : `blur(${blur.subtle}px)` }}
               transition={reduced ? { duration: 0 } : open ? { duration: motionTokens.duration.fast, ease: enterEase } : { duration: motionTokens.duration.instant, ease: standardEase }}>
-              <Icon icon={Search01Icon} className={styles.searchIcon} size={16} />
+              <Icon icon={Search01Icon} className={styles.searchIcon} size={iconSize.md} />
               <input ref={searchRef} className={styles.search} type="text" role="combobox" aria-label="Search countries or calling codes" aria-expanded={open} aria-controls={listId}
                 aria-autocomplete="list" aria-activedescendant={open && activeKey ? optionId(activeKey) : undefined} placeholder="Country or code" value={query}
                 autoComplete="off" spellCheck={false} onChange={event => onQuery(event.target.value)} onKeyDown={onSearchKeyDown} />
               <AnimatePresence initial={false}>
                 {query && <Button variant="ghost" size="sm" key="clear" type="button" className={styles.clear} aria-label="Clear search" onPointerDown={event => event.preventDefault()}
                   onClick={() => { onQuery(""); searchRef.current?.focus(); }}>
-                  <Icon icon={Cancel01Icon} size={14} />
+                  <Icon icon={Cancel01Icon} size={iconSize.sm} />
                 </Button>}
               </AnimatePresence>
               <Button variant="ghost" size="sm" type="button" className={styles.closeHit} aria-label="Close country list" onClick={() => close("trigger")} />
             </motion.div>
 
             <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduced ? { duration: 0 } : GLIDE}>
-              <Icon icon={ArrowDown01Icon} size={16} />
+              <Icon icon={ArrowDown01Icon} size={iconSize.md} />
             </motion.span>
           </div>
 
@@ -653,7 +654,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                       <span className={styles.flag} aria-hidden="true">{flagOf(row.entry.iso)}</span>
                       <span className={styles.name}>{row.entry.name}</span>
                       <span className={styles.meta}>+{row.entry.dial}</span>
-                      <span className={styles.check} data-on={selected || undefined} aria-hidden="true"><Icon icon={Tick02Icon} size={16} /></span>
+                      <span className={styles.check} data-on={selected || undefined} aria-hidden="true"><Icon icon={Tick02Icon} size={iconSize.md} /></span>
                     </div>;
                   });
                   return section.label
@@ -679,7 +680,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
           {showCheck && <motion.span key="ok" className={styles.valid} aria-hidden="true"
             initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .9, filter: `blur(${blur.subtle}px)` }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, scale: reduced ? 1 : .8, transition: { duration: motionTokens.duration.instant } }} transition={reduced ? { duration: motionTokens.duration.instant } : motionTokens.spring.snappy}>
-            <Icon icon={Tick02Icon} size={16} />
+            <Icon icon={Tick02Icon} size={iconSize.md} />
           </motion.span>}
         </AnimatePresence>
       </div>

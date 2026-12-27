@@ -1,4 +1,4 @@
-﻿// Downloads every free (MIT) Arc item from the public registry and stores it locally,
+// Downloads every free (MIT) Arc item from the public registry and stores it locally,
 // rewriting imports onto this repository's layout. Re-runnable: it overwrites vendored files only.
 //   node scripts/vendor-arc.mjs
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -6,6 +6,11 @@ import path from 'node:path'
 import { componentCategory, blockDomain } from './categories.mjs'
 import { tokenize } from './tokenize.mjs'
 
+// The vendored items have since been redesigned here. Running this replaces that work with the upstream files.
+if (!process.argv.includes('--overwrite-local-design')) {
+  console.error('vendor-arc replaces the redesigned vendored items with upstream files. Pass --overwrite-local-design to do it anyway, then review the diff.')
+  process.exit(1)
+}
 const ORIGIN = 'https://uiarc.dev/r'
 const get = async (url) => {
   const res = await fetch(url)

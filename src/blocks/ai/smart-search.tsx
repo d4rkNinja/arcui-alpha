@@ -1,10 +1,12 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { AlertCircle, Check, Clock, Copy, FlaskConical, Loader2, Orbit, RotateCcw, Search, Sparkles, Users, X } from 'lucide-react'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
 import { emptyTray, readerMark } from './smart-search-art'
+import { Button } from '../../components/actions/button/button'
 import styles from './smart-search.module.css'
 
 export interface AiSearchResult {
@@ -62,9 +64,9 @@ export interface AiSearchBarProps {
 }
 
 const sampleGroups: AiSearchGroup[] = [
-  { id: 'finds', label: 'Finds', icon: <Orbit size={16} aria-hidden="true" /> },
-  { id: 'members', label: 'Members', icon: <Users size={16} aria-hidden="true" /> },
-  { id: 'reports', label: 'Lab reports', icon: <FlaskConical size={16} aria-hidden="true" />, source: { name: 'Assay desk' } },
+  { id: 'finds', label: 'Finds', icon: <Orbit size={iconSize.md} aria-hidden="true" /> },
+  { id: 'members', label: 'Members', icon: <Users size={iconSize.md} aria-hidden="true" /> },
+  { id: 'reports', label: 'Lab reports', icon: <FlaskConical size={iconSize.md} aria-hidden="true" />, source: { name: 'Assay desk' } },
 ]
 
 const index: AiSearchResult[] = [
@@ -423,7 +425,7 @@ export function AiSearchBar({
         </header>
 
         <div className={styles.field}>
-          {loading ? <Loader2 size={18} className={styles.spin} aria-hidden="true" /> : <Search size={18} className={styles.sIcon} aria-hidden="true" />}
+          {loading ? <Loader2 size={iconSize.lg} className={styles.spin} aria-hidden="true" /> : <Search size={iconSize.lg} className={styles.sIcon} aria-hidden="true" />}
           <input
             ref={input}
             className={styles.input}
@@ -442,9 +444,9 @@ export function AiSearchBar({
             onKeyDown={key}
           />
           {query && (
-            <button type="button" className={styles.icon} aria-label="Clear search" onClick={() => { reset(''); input.current?.focus() }}>
-              <X size={16} aria-hidden="true" />
-            </button>
+            <Button type="button" variant="ghost" size="xs" iconOnly className={styles.icon} aria-label="Clear search" onClick={() => { reset(''); input.current?.focus() }}>
+              <X size={iconSize.md} aria-hidden="true" />
+            </Button>
           )}
         </div>
 
@@ -458,18 +460,18 @@ export function AiSearchBar({
                     <span className={styles.answerTitle}>Reader answer</span>
                     <span className={cx(styles.status, (phase === 'thinking' || phase === 'writing') && styles.pulse)}>{status}</span>
                     <span className={styles.spacer} />
-                    <button type="button" className={styles.icon} aria-label={copied ? 'Copied' : 'Copy reply'} onClick={copy} disabled={!text}>
-                      {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-                    </button>
-                    <button type="button" className={styles.icon} aria-label="Dismiss answer" onClick={closeAnswer}>
-                      <X size={15} aria-hidden="true" />
-                    </button>
+                    <Button type="button" variant="ghost" size="xs" iconOnly className={styles.icon} aria-label={copied ? 'Copied' : 'Copy reply'} onClick={copy} disabled={!text}>
+                      {copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
+                    </Button>
+                    <Button type="button" variant="ghost" size="xs" iconOnly className={styles.icon} aria-label="Dismiss answer" onClick={closeAnswer}>
+                      <X size={iconSize.md} aria-hidden="true" />
+                    </Button>
                   </div>
                   <div className={styles.answerBody}>
                     {phase === 'error' ? (
                       <p className={styles.error}>
-                        <AlertCircle size={14} aria-hidden="true" /> The reader could not answer.
-                        <button type="button" className={styles.retry} onClick={() => ask(query, flat)}><RotateCcw size={12} aria-hidden="true" /> Try again</button>
+                        <AlertCircle size={iconSize.sm} aria-hidden="true" /> The reader could not answer.
+                        <Button type="button" variant="ghost" size="sm" className={styles.retry} onClick={() => ask(query, flat)}><RotateCcw size={iconSize.xs} aria-hidden="true" /> Try again</Button>
                       </p>
                     ) : (
                       <p className={styles.answer}>{units.map(renderUnit)}</p>
@@ -490,9 +492,9 @@ export function AiSearchBar({
                   <div role="listbox" id={listId} aria-label="Recent searches and suggestions">
                     {nav.map((n, i) =>
                       n.kind === 'recent'
-                        ? option(<><Clock size={16} aria-hidden="true" /><span className={styles.sr}>Recent search: </span><span className={styles.plainTitle}>{n.text}</span></>)
+                        ? option(<><Clock size={iconSize.md} aria-hidden="true" /><span className={styles.sr}>Recent search: </span><span className={styles.plainTitle}>{n.text}</span></>)
                         : n.kind === 'suggest'
-                          ? (i === recent.length ? [<h4 key="sh" className={styles.heading2} role="presentation">Suggested questions</h4>, option(<><Sparkles size={16} aria-hidden="true" /><span className={styles.sr}>Ask the reader: </span><span className={styles.plainTitle}>{n.text}</span></>)] : option(<><Sparkles size={16} aria-hidden="true" /><span className={styles.sr}>Ask the reader: </span><span className={styles.plainTitle}>{n.text}</span></>))
+                          ? (i === recent.length ? [<h4 key="sh" className={styles.heading2} role="presentation">Suggested questions</h4>, option(<><Sparkles size={iconSize.md} aria-hidden="true" /><span className={styles.sr}>Ask the reader: </span><span className={styles.plainTitle}>{n.text}</span></>)] : option(<><Sparkles size={iconSize.md} aria-hidden="true" /><span className={styles.sr}>Ask the reader: </span><span className={styles.plainTitle}>{n.text}</span></>))
                           : null,
                     )}
                   </div>

@@ -3,12 +3,13 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Check, CircleAlert, Copy, Database, LoaderCircle, PanelRight, Square, X } from 'lucide-react'
 import { useId, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, stagger } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
 import { lampArt, trainArt } from './query-chart-art'
 import styles from './query-chart.module.css'
+import { ChartFrame } from '../core/chart'
 
 export type QueryChartView = 'bar' | 'line' | 'table'
 
@@ -83,6 +84,8 @@ export type QueryChartProps = {
   keepSqlOpen?: boolean
   /** Class on the root panel. */
   className?: string
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 const nights = ['Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13', 'Dec 14']
@@ -230,7 +233,7 @@ export function QueryChart({
   onChartChange,
   autoRun = false,
   keepSqlOpen = false,
-  className,
+  className, loading = false,
 }: QueryChartProps) {
   const reduced = useReducedMotion()
   const later = useTimeout()
@@ -425,7 +428,7 @@ export function QueryChart({
     { label: 'Run query', detail: rowText },
     { label: 'Chart the answer', detail: stage === 'done' ? 'Ready' : '' },
   ]
-  const stepIcon = (s: StepState): ReactNode => (s === 'done' ? <Check size={14} className={styles.ok} aria-hidden="true" /> : s === 'error' ? <CircleAlert size={14} className={styles.bad} aria-hidden="true" /> : s === 'active' ? <LoaderCircle size={14} className={styles.spin} aria-hidden="true" /> : <span className={styles.dot} />)
+  const stepIcon = (s: StepState): ReactNode => (s === 'done' ? <Check size={iconSize.sm} className={styles.ok} aria-hidden="true" /> : s === 'error' ? <CircleAlert size={iconSize.sm} className={styles.bad} aria-hidden="true" /> : s === 'active' ? <LoaderCircle size={iconSize.sm} className={styles.spin} aria-hidden="true" /> : <span className={styles.dot} />)
   const swap = reduced ? { initial: false as const } : { initial: { opacity: 0, y: 2 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 }, transition: transitions.instant }
 
   const trainSvg = (
@@ -440,16 +443,16 @@ export function QueryChart({
   const panelOpen = open && stage !== 'idle'
 
   return (
-    <section ref={root} data-house className={cx(styles.root, className)} aria-labelledby={titleId}>
+    <ChartFrame loading={loading} shape="line"><section ref={root} data-house className={cx(styles.root, className)} aria-labelledby={titleId}>
       <header className={styles.head}>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ color: lampArt.tone }} aria-hidden="true">
           {lampArt.paths.map((d) => <path key={d} d={d} />)}
         </svg>
         <h3 id={titleId} className={styles.heading}>Night operations answers</h3>
-        <span className={styles.source}><Database size={14} aria-hidden="true" /><span className={styles.sourceName}>{source.name}</span></span>
+        <span className={styles.source}><Database size={iconSize.sm} aria-hidden="true" /><span className={styles.sourceName}>{source.name}</span></span>
         {stage !== 'idle' && (
           <button type="button" className={cx(styles.panelToggle, panelOpen && styles.panelToggleOn)} aria-expanded={panelOpen} aria-controls={sqlId} aria-label="Query log" onClick={toggle}>
-            <PanelRight size={14} aria-hidden="true" />
+            <PanelRight size={iconSize.sm} aria-hidden="true" />
             <span className={styles.toggleText}>Query log</span>
           </button>
         )}
@@ -518,7 +521,7 @@ export function QueryChart({
                 </motion.div>
               ) : stage === 'error' ? (
                 <motion.div key="error" className={styles.empty} {...swap}>
-                  <p className={styles.errMsg}><CircleAlert size={15} aria-hidden="true" />{error}</p>
+                  <p className={styles.errMsg}><CircleAlert size={iconSize.md} aria-hidden="true" />{error}</p>
                   <div className={styles.chips}>
                     <button type="button" className={styles.chip} onClick={() => ask()}>Try again</button>
                     {suggestions.map((s) => <button key={s} type="button" className={styles.chip} onClick={() => { setQuestion(s); ask(s) }}>{s}</button>)}
@@ -540,7 +543,7 @@ export function QueryChart({
           <form className={styles.ask} onSubmit={(e) => { e.preventDefault(); if (busy) stop(); else ask() }}>
             <input className={styles.input} value={q} placeholder={placeholder} aria-label="Question" onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && busy) stop() }} />
             <button type="submit" className={styles.submit}>
-              {busy ? <Square size={11} fill="currentColor" aria-hidden="true" /> : null}
+              {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : null}
               {busy ? 'Stop' : 'Ask'}
             </button>
           </form>
@@ -552,8 +555,8 @@ export function QueryChart({
               <div className={styles.logHead}>
                 <span className={styles.logTitle}>Query text</span>
                 <span className={styles.logActions}>
-                  <button type="button" className={styles.icon} onClick={copy} aria-label={copied ? 'Copied query' : 'Copy query'} disabled={!sql}>{copied ? <Check size={14} /> : <Copy size={14} />}</button>
-                  <button type="button" className={styles.icon} onClick={toggle} aria-label="Close query log"><X size={14} /></button>
+                  <button type="button" className={styles.icon} onClick={copy} aria-label={copied ? 'Copied query' : 'Copy query'} disabled={!sql}>{copied ? <Check size={iconSize.sm} /> : <Copy size={iconSize.sm} />}</button>
+                  <button type="button" className={styles.icon} onClick={toggle} aria-label="Close query log"><X size={iconSize.sm} /></button>
                 </span>
               </div>
               <pre className={styles.code} tabIndex={0} aria-label="Query text">
@@ -575,6 +578,6 @@ export function QueryChart({
         </AnimatePresence>
       </div>
       <span role="status" className={styles.sr}>{message}</span>
-    </section>
+    </section></ChartFrame>
   )
 }

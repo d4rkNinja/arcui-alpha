@@ -7,6 +7,7 @@ import { AnimatePresence, animate, cancelFrame, frame, motion, useInView, useMot
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./bar-chart.module.css";
+import { ChartFrame } from '../core/chart'
 
 export interface BarChartDatum {
   /** Stable identity, such as an ISO date. A bar whose key survives a data change keeps its place, so switching ranges morphs instead of redrawing. */
@@ -38,11 +39,15 @@ export interface BarChartProps {
   /** Plot height in pixels. */
   height?: number;
   formatValue?: (value: number) => string;
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
+  /** Message when there is nothing to draw. */
+  emptyLabel?: string
 }
 
 const { spring, duration, ease, blur, stagger } = motionTokens;
 /** Motion drops inherited velocity on time-defined springs, so values that retarget mid-flight run the same springs written as stiffness and damping. */
-const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .01) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; };
+const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .01) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; }; // motion-ok: a named spring rewritten as stiffness and damping, so retargets keep velocity
 const settle = physical(spring.smooth);
 const grow = physical(spring.morph);
 const glide = physical(spring.snappy);
@@ -221,7 +226,7 @@ function useReducedMotionSafe() {
   return !!useReducedMotion() && hydrated;
 }
 
-export function BarChart({ data, label, period, unit = "", averageLabel = "Daily average", valueLabel = "Total", categoryLabel = "Day", showAverage = true, height = 176, formatValue = value => grouped.format(value) }: BarChartProps) {
+export function BarChart({ data, label, period, unit = "", averageLabel = "Daily average", valueLabel = "Total", categoryLabel = "Day", showAverage = true, height = 176, formatValue = value => grouped.format(value), loading = false, emptyLabel = 'No data for this period' }: BarChartProps) {
   const reduced = useReducedMotionSafe();
   const figure = useRef<HTMLElement>(null);
   const plot = useRef<HTMLDivElement>(null);
@@ -343,7 +348,7 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
   const shown = inView || reduced;
   const avoid = showAverage ? meanY : null;
 
-  return <figure ref={figure} className={styles.figure} aria-labelledby={titleId}>
+  return <ChartFrame loading={loading} shape="bars" empty={data.length === 0} message={emptyLabel}><figure ref={figure} className={styles.figure} aria-labelledby={titleId}>
     <figcaption id={titleId} className={styles.srOnly}>{label}, {period}</figcaption>
     <div className={styles.header} aria-hidden="true">
       <span className={styles.kind}><Swap text={scrubbing ? valueLabel : averageLabel} direction={1} reduced={reduced} /></span>
@@ -383,7 +388,7 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
       <tbody>{data.map(item => <tr key={item.key}><th scope="row">{item.label}</th><td>{formatValue(item.value)}{suffix}</td></tr>)}</tbody>
     </table></div>
     <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{known.changes ? `${period}. ${averageLabel} ${formatValue(Math.round(average))}${suffix}.` : ""}</p>
-  </figure>;
+  </figure></ChartFrame>;
 }
 
 export default BarChart;

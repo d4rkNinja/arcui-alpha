@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
@@ -74,8 +75,8 @@ export function TestimonialStories({ items = stories, caption = 'Stories from th
         <div className={styles.head}>
           <h2 className={styles.caption}>{caption}</h2>
           <div className={styles.arrows}>
-            <button type="button" className={styles.arrow} aria-label="Previous story" onClick={() => go(index - 1)}><ArrowLeft size={16} aria-hidden /></button>
-            <button type="button" className={styles.arrow} aria-label="Next story" onClick={() => go(index + 1)}><ArrowRight size={16} aria-hidden /></button>
+            <button type="button" className={styles.arrow} aria-label="Previous story" onClick={() => go(index - 1)}><ArrowLeft size={iconSize.md} aria-hidden /></button>
+            <button type="button" className={styles.arrow} aria-label="Next story" onClick={() => go(index + 1)}><ArrowRight size={iconSize.md} aria-hidden /></button>
           </div>
         </div>
         <div className={styles.body}>

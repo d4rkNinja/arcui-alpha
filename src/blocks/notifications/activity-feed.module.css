@@ -17,7 +17,7 @@
 .newBtn:hover { background: color-mix(in oklab, var(--accent) 18%, var(--surface)); }
 .newAvatar { width: var(--space-6); height: var(--space-6); border-radius: 50%; }
 
-.scroll { max-height: 28rem; overflow-y: auto; }
+.scroll { max-height: calc(var(--unit) * 112); overflow-y: auto; }
 .list { position: relative; }
 .sweepLine { position: absolute; inset-inline: 0; height: var(--border-width); background: var(--accent); z-index: calc(var(--z-raised) + 2); pointer-events: none; }
 

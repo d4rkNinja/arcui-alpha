@@ -4,7 +4,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useTransform } from '
 import { ArrowDown, ArrowUp, Check, Copy, CornerUpLeft, CornerUpRight, Download, Eye, FileDown, ListFilter, Search, StretchHorizontal, Trash2, X } from 'lucide-react'
 import { memo, useEffect, useId, useMemo, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { enter, transitions } from '../../../design-system/motion/presets'
-import { spring } from '../../../design-system/tokens/tokens'
+import { iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, seeded } from '../../../utilities/cx'
@@ -246,7 +246,7 @@ function Roll({ value, format }: { value: number; format: (n: number) => string 
 function Box({ checked, mixed, label, onChange, tab }: { checked: boolean; mixed?: boolean; label: string; onChange: () => void; tab?: boolean }) {
   return (
     <button type="button" role="checkbox" aria-checked={mixed ? 'mixed' : checked} aria-label={label} tabIndex={tab ? 0 : -1} className={styles.box} data-on={checked || mixed || undefined} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onChange() }}>
-      {mixed ? <span className={styles.dash} aria-hidden="true" /> : checked ? <Check size={12} strokeWidth={3} aria-hidden="true" /> : null}
+      {mixed ? <span className={styles.dash} aria-hidden="true" /> : checked ? <Check size={iconSize.xs} strokeWidth={3} aria-hidden="true" /> : null}
     </button>
   )
 }
@@ -328,7 +328,7 @@ const emptyFilters: Record<string, string> = {}
 const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
 
 /** A spreadsheet style grid of tide stations: range selection, inline editing, fill handle, clipboard, undo, sort, filters and a totals row over thousands of rows. Search has its own row under the title, the icon tools sit at the right of the title band, and the cell reference, counts and undo controls live in a status bar at the foot. */
-export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultRows, onRowsChange, maxHeight = 440, defaultDensity = 'comfortable', loading = false, emptyMessage = 'No stations listed yet' }: DataGridProps) {
+export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultRows, onRowsChange, maxHeight = 440, defaultDensity, loading = false, emptyMessage = 'No stations listed yet' }: DataGridProps) {
   const gid = useId()
   const reduced = useReducedMotion()
   const later = useTimeout()
@@ -340,7 +340,20 @@ export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultR
   const [search, setSearch] = useState('')
   const [showFilters, setShowFilters] = useState(false)
   const [hidden, setHidden] = useState<string[]>([])
-  const [density, setDensity] = useState<GridDensity>(defaultDensity)
+  const [chosen, setDensity] = useState<GridDensity | undefined>(defaultDensity)
+  const [system, setSystem] = useState<GridDensity>('standard')
+  const root = useRef<HTMLDivElement>(null)
+  // Until someone picks a row height, follow the density of the page or subtree around the grid.
+  useEffect(() => {
+    const host = root.current?.closest('[data-density]')
+    if (!host) return
+    const read = () => { const value = host.getAttribute('data-density'); setSystem(value === 'compact' || value === 'comfortable' ? value : 'standard') }
+    read()
+    const observer = new MutationObserver(read)
+    observer.observe(host, { attributes: true, attributeFilter: ['data-density'] })
+    return () => observer.disconnect()
+  }, [])
+  const density = chosen ?? system
   const [widthOf, setWidthOf] = useState<Record<string, number>>({})
   const [checked, setChecked] = useState<string[]>([])
   const [sel, setSel] = useState({ ar: 0, ac: 0, fr: 0, fc: 0 })
@@ -691,23 +704,23 @@ export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultR
   )
 
   return (
-    <div className={styles.root} data-house="" data-density={density}>
+    <div ref={root} className={styles.root} data-house="" data-row-height={density}>
       <div className={styles.titleBand}>
         <h3 className={styles.title}>{label}</h3>
         <span className={styles.rowCount}><Roll value={order.length} format={fmtRows} /></span>
         {filtered && <button type="button" className={styles.link} onClick={clearFilters}>Show every row</button>}
         <span className={styles.spacer} />
         <span className={styles.tools}>
-          {toolButton('Download CSV', <FileDown size={16} aria-hidden="true" />, () => exportCsv(order.map((i) => rows[i])))}
+          {toolButton('Download CSV', <FileDown size={iconSize.md} aria-hidden="true" />, () => exportCsv(order.map((i) => rows[i])))}
           <Menu.Root>
-            <Menu.Trigger asChild>{toolButton('Row height', <StretchHorizontal size={16} aria-hidden="true" />)}</Menu.Trigger>
+            <Menu.Trigger asChild>{toolButton('Row height', <StretchHorizontal size={iconSize.md} aria-hidden="true" />)}</Menu.Trigger>
             <Menu.Portal>
               <Menu.Content className={styles.menu} data-house="" align="end" sideOffset={6}>
                 <Menu.Label className={styles.menuLabel}>Row height</Menu.Label>
                 <Menu.RadioGroup value={density} onValueChange={(v) => setDensity(v as GridDensity)}>
                   {(['compact', 'standard', 'comfortable'] as const).map((d) => (
                     <Menu.RadioItem key={d} value={d} className={styles.menuItem}>
-                      <span className={styles.menuCheck}><Menu.ItemIndicator><Check size={14} aria-hidden="true" /></Menu.ItemIndicator></span>{d[0].toUpperCase() + d.slice(1)}
+                      <span className={styles.menuCheck}><Menu.ItemIndicator><Check size={iconSize.sm} aria-hidden="true" /></Menu.ItemIndicator></span>{d[0].toUpperCase() + d.slice(1)}
                     </Menu.RadioItem>
                   ))}
                 </Menu.RadioGroup>
@@ -715,19 +728,19 @@ export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultR
             </Menu.Portal>
           </Menu.Root>
           <Menu.Root>
-            <Menu.Trigger asChild>{toolButton('Fields', <Eye size={16} aria-hidden="true" />)}</Menu.Trigger>
+            <Menu.Trigger asChild>{toolButton('Fields', <Eye size={iconSize.md} aria-hidden="true" />)}</Menu.Trigger>
             <Menu.Portal>
               <Menu.Content className={styles.menu} data-house="" align="end" sideOffset={6}>
                 <Menu.Label className={styles.menuLabel}>Show columns</Menu.Label>
                 {ordered.map((c) => (
                   <Menu.CheckboxItem key={c.key} className={styles.menuItem} checked={!hidden.includes(c.key)} onSelect={(e) => e.preventDefault()} onCheckedChange={() => toggleColumn(c.key)}>
-                    <span className={styles.menuCheck}><Menu.ItemIndicator><Check size={14} aria-hidden="true" /></Menu.ItemIndicator></span>{c.label}
+                    <span className={styles.menuCheck}><Menu.ItemIndicator><Check size={iconSize.sm} aria-hidden="true" /></Menu.ItemIndicator></span>{c.label}
                   </Menu.CheckboxItem>
                 ))}
               </Menu.Content>
             </Menu.Portal>
           </Menu.Root>
-          {toolButton('Narrow down', <ListFilter size={16} aria-hidden="true" />, () => setShowFilters((v) => !v), { pressed: showFilters })}
+          {toolButton('Narrow down', <ListFilter size={iconSize.md} aria-hidden="true" />, () => setShowFilters((v) => !v), { pressed: showFilters })}
         </span>
       </div>
       <div className={styles.toolbar}>
@@ -735,15 +748,15 @@ export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultR
           {bulk ? (
             <motion.div key="bulk" className={styles.toolbarRow} role="toolbar" aria-label="Checked rows" {...swap}>
               <span className={styles.count}><Roll value={checked.length} format={(n) => `${Math.round(n)} selected`} /></span>
-              <button type="button" className={styles.pillBtn} onClick={copyChecked}><Copy size={14} aria-hidden="true" /><span>Copy</span></button>
-              <button type="button" className={styles.pillBtn} onClick={() => exportCsv(checkedRows)}><Download size={14} aria-hidden="true" /><span>Export</span></button>
-              <button type="button" className={styles.pillBtn} data-danger="" onClick={deleteChecked}><Trash2 size={14} aria-hidden="true" /><span>Delete</span></button>
-              <button type="button" className={styles.pillBtn} onClick={() => setChecked([])}><X size={14} aria-hidden="true" /><span>Clear</span></button>
+              <button type="button" className={styles.pillBtn} onClick={copyChecked}><Copy size={iconSize.sm} aria-hidden="true" /><span>Copy</span></button>
+              <button type="button" className={styles.pillBtn} onClick={() => exportCsv(checkedRows)}><Download size={iconSize.sm} aria-hidden="true" /><span>Export</span></button>
+              <button type="button" className={styles.pillBtn} data-danger="" onClick={deleteChecked}><Trash2 size={iconSize.sm} aria-hidden="true" /><span>Delete</span></button>
+              <button type="button" className={styles.pillBtn} onClick={() => setChecked([])}><X size={iconSize.sm} aria-hidden="true" /><span>Clear</span></button>
             </motion.div>
           ) : (
             <motion.div key="tools" className={styles.toolbarRow} {...swap}>
               <label className={styles.search}>
-                <Search size={16} aria-hidden="true" />
+                <Search size={iconSize.md} aria-hidden="true" />
                 <input type="search" placeholder={`Find in ${label.toLowerCase()}`} aria-label={`Find in ${label.toLowerCase()}`} value={search}
                   onChange={(e) => { setSearch(e.target.value); view({ search: e.target.value }) }}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); focusGrid() } else if (e.key === 'Escape') { if (search) { setSearch(''); view({ search: '' }) } else focusGrid() } }} />
@@ -772,7 +785,7 @@ export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultR
                     onClick={(e) => onSort(c.key, e.shiftKey)}
                     onKeyDown={(e) => { if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); setWidthOf((w) => ({ ...w, [c.key]: clamp(widths[ci] + (e.key === 'ArrowRight' ? 16 : -16), 72, 560) })) } }}>
                     <span className={styles.text}>{c.label}</span>
-                    {s && <motion.span className={styles.sortIcon} initial={reduced ? false : { opacity: 0, y: s.dir === 'asc' ? 4 : -4 }} animate={{ opacity: 1, y: 0 }} transition={transitions.press}>{s.dir === 'asc' ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />}{s.n > 0 && <span className={styles.prio}>{s.n}</span>}</motion.span>}
+                    {s && <motion.span className={styles.sortIcon} initial={reduced ? false : { opacity: 0, y: s.dir === 'asc' ? 4 : -4 }} animate={{ opacity: 1, y: 0 }} transition={transitions.press}>{s.dir === 'asc' ? <ArrowUp size={iconSize.xs} aria-hidden="true" /> : <ArrowDown size={iconSize.xs} aria-hidden="true" />}{s.n > 0 && <span className={styles.prio}>{s.n}</span>}</motion.span>}
                   </button>
                   <span className={styles.resize} aria-hidden="true"
                     onPointerDown={(e) => { e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); resizing.current = { x: e.clientX, w: widths[ci] } }}
@@ -830,8 +843,8 @@ export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultR
         {stats.nums > 1 && <span className={styles.stat}>Mean <b><Roll value={stats.sum / stats.nums} format={(n) => Math.round(n).toLocaleString('en-US')} /></b></span>}
         <span className={styles.spacer} />
         <span className={styles.history}>
-          <button type="button" className={styles.textBtn} disabled={!history.past.length} onClick={undo}><CornerUpLeft size={14} aria-hidden="true" />Undo</button>
-          <button type="button" className={styles.textBtn} disabled={!history.future.length} onClick={redo}><CornerUpRight size={14} aria-hidden="true" />Redo</button>
+          <button type="button" className={styles.textBtn} disabled={!history.past.length} onClick={undo}><CornerUpLeft size={iconSize.sm} aria-hidden="true" />Undo</button>
+          <button type="button" className={styles.textBtn} disabled={!history.future.length} onClick={redo}><CornerUpRight size={iconSize.sm} aria-hidden="true" />Redo</button>
         </span>
         <span className={styles.msgWrap}>
           <AnimatePresence mode="popLayout" initial={false}>

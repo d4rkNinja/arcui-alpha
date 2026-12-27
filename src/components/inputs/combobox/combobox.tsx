@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { animate, AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
@@ -17,6 +18,7 @@ import {
 } from "react";
 import type { InputHTMLAttributes, KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import styles from "./combobox.module.css";
 
 export interface ComboboxOption {
@@ -37,7 +39,17 @@ export interface ComboboxProps
   description?: string;
   placeholder?: string;
   emptyMessage?: string;
+  /** Shows a quiet progress row while options are being fetched. */
+  loading?: boolean;
   className?: string;
+}
+
+/** The part of a label that matches the query, marked without disturbing the option accessible name. */
+function MatchText({ text, query, className }: { text: string; query: string; className?: string }) {
+  const needle = query.trim();
+  const at = needle ? text.toLocaleLowerCase().indexOf(needle.toLocaleLowerCase()) : -1;
+  if (at < 0) return <>{text}</>;
+  return <>{text.slice(0, at)}<mark className={className}>{text.slice(at, at + needle.length)}</mark>{text.slice(at + needle.length)}</>;
 }
 
 /** Follows the listbox height with a critically damped spring, so filtering never snaps the menu. */
@@ -64,6 +76,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     description,
     placeholder = "Search or select…",
     emptyMessage = "No matches found",
+    loading = false,
     id,
     className,
     disabled,
@@ -198,7 +211,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     <div ref={rootRef} className={styles.field}>
       <label htmlFor={controlId}>{label}</label>
       <div className={[styles.control, open ? styles.open : "", disabled ? styles.disabled : "", className ?? ""].filter(Boolean).join(" ")}>
-        {(!query && selectedOption?.icon) || <Icon icon={Search01Icon} size={16} className={styles.searchIcon} />}
+        {(!query && selectedOption?.icon) || <Icon icon={Search01Icon} size={iconSize.md} className={styles.searchIcon} />}
         <input
           {...inputProps}
           ref={inputRef}
@@ -232,7 +245,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
             <Icon icon={Cancel01Icon} />
           </Button>
         )}
-        <Icon icon={ArrowDown01Icon} size={16} className={styles.chevron} />
+        <Icon icon={ArrowDown01Icon} size={iconSize.md} className={styles.chevron} />
       </div>
       {description && <span id={hintId} className={styles.hint}>{description}</span>}
       <AnimatePresence initial={false}>
@@ -246,7 +259,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           >
             <AutoHeight reduceMotion={reduceMotion}>
             <div id={listboxId} className={styles.listbox} role="listbox" aria-label={`${label} options`}>
-              {filteredOptions.length ? filteredOptions.map((option, index) => (
+              <GlideHighlight className={styles.glide} selector='[data-active="true"]' hover={`.${styles.option}`} />
+              {loading ? <div className={styles.empty} data-loading="" role="status"><span className={styles.spinner} aria-hidden="true" />Loading options</div> : filteredOptions.length ? filteredOptions.map((option, index) => (
                 <div
                   key={option.value}
                   ref={(element) => { optionRefs.current[option.value] = element; }}
@@ -261,11 +275,12 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                   onMouseEnter={() => !option.disabled && setActiveIndex(index)}
                   onClick={() => choose(option)}
                 >
-                  <span className={styles.optionContent}>{option.icon}{option.label}</span>
-                  {option.value === selectedValue && <Icon icon={Tick02Icon} size={16} className={styles.check} />}
+                  <span className={styles.optionContent}>{option.icon}<MatchText text={option.label} query={query} className={styles.match} /></span>
+                  {option.value === selectedValue && <Icon icon={Tick02Icon} size={iconSize.md} className={styles.check} />}
                 </div>
               )) : <motion.div className={styles.empty} role="status" initial={reduceMotion ? false : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{emptyMessage}</motion.div>}
             </div>
+            <span className={styles.srOnly} role="status" aria-live="polite">{query.trim() ? `${filteredOptions.length} ${filteredOptions.length === 1 ? "match" : "matches"}` : ""}</span>
             </AutoHeight>
           </motion.div>
         )}

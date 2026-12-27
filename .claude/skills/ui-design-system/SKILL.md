@@ -1,40 +1,104 @@
 ---
 name: ui-design-system
-description: Enforce the single token source, themes and visual rules of @ui-system. Loaded by ui-system when styling anything, with the token scales and which token to use for which case.
+description: The token system, surfaces, density and visual rules of @ui-system. Use when styling anything, choosing a colour, size, radius, shadow or spacing, theming, changing density, or reviewing whether something looks like part of the system. Loaded by ui-system.
 ---
 
-# Design system rules
+# Design system
 
-- The only source of values is `design-system/tokens/tokens.ts`. `tokens.css` is generated from it (`npm run tokens`). Change a value there, never in a component.
-- Text in the accent colour uses `--link-accent`; fills use `--accent` with `--accent-foreground`.
-- Brand work goes in `brands` in tokens.ts and is selected with `data-brand`. Accent: `data-accent`. Density: `data-density`. Dark: `data-theme="dark"`. Reduced motion: `data-motion="reduced"`. All are set by `ThemeProvider`.
-- Weights 400 and 500 only. Sentence case. No eyebrow labels, no decorative gradients or glows, no icons in tinted tiles for decoration, no nested cards without a reason.
-- Nested corners are concentric: inner radius equals outer radius minus padding.
-- Verify with `npm run check:tokens`.
+The system reads like a well-made instrument: cool neutrals, one accent, surfaces that are raised or sunken on purpose, and marks that travel instead of blinking from place to place.
 
-# Which token
+## One source, three tiers
 
-| Need | Token | Steps (default pixels) |
-| --- | --- | --- |
-| Padding, margin, gap | `--space-*` | `px`(1) `0-5`(2) `1`(4) `1-5`(6) `2`(8) `2-5`(10) `3`(12) `3-5`(14) `4`(16) `5`(18) `6`(20) `7`(22) `8`(24) `9`(28) `10`(32) `11`(36) `12`(40) `14`(44) `16`(48) `20`(56) `24`(64) |
-| Corner of a control, panel, surface or pill | `--radius-control`, `-panel`, `-surface`, `-pill` | brand themes change these |
-| Corner of a detail nested inside them | `--radius-*` | `2xs`(2) `xs`(4) `sm`(6) `md`(8) `lg`(10) `xl`(12) `2xl`(14) `3xl`(16) `4xl`(20), fixed across brands |
-| Font size | `--text-*` | `3xs`(10) `2xs`(11) `xs`(12) `sm`(13) `base`(14) `lg`(15) `xl`(18) `2xl`(20) `3xl`(24) `4xl`(32) `5xl`(40) |
-| Line height that scales with the text | `--leading-*` | `none` `display` `tight` `snug` `body` `relaxed` `loose` |
-| Line height in pixels, for aligned rows | `--line-*` | `xs`(16) `sm`(20) `md`(24) `lg`(28) `xl`(32) |
-| Letter spacing | `--tracking-*` | `display` `tight` `snug` `body` `wide` `wider` |
-| Font family | `--font-display`, `-body`, `-mono`, `-emoji` | |
-| Font weight | `--weight-regular`, `--weight-medium` | |
-| Stacking | `--z-*` | `raised`(1) `sticky`(10) `header`(20) `dropdown`(40) `overlay`(50) `modal`(60) `toast`(70) `tooltip`(80); between two, `calc(var(--z-overlay) + 1)` |
-| Page and text colour | `--background --surface --surface-raised --surface-muted --foreground --text-secondary --text-muted --border --border-subtle --border-strong` | |
-| Meaning | `--accent --success --warning --danger --info`, `--tone-*` | |
-| Black or white in every theme (masks, QR codes, edges over media) | `--static-black`, `--static-white` | mix for opacity: `color-mix(in oklab, var(--static-black) 14%, transparent)` |
-| Charts | `--series-1..4` | |
-| Syntax highlighting | `--syntax-string`, `-number`, `-type`, `-function`, `-property` | |
-| Transition time | `--duration-*` | `instant` `exit` `fast` `standard` `spring` `considered` `slow` `deliberate` `ambient`. All become 0ms under reduced motion |
-| Period of a looping animation | `--loop-*` | `spin` `pulse` `shimmer` `breathe` `drift`. Never loop on a `--duration-*`; add a reduced motion rule |
-| Easing | `--ease-*` | `enter` `standard` `exit` `in-out` `spring` `morph` `landing` |
+`design-system/tokens/tokens.ts` is the only place values live. `tokens.css` is generated from it (`ui-system tokens`, or `npm run tokens` in the library repository). Never edit the CSS.
 
-In TypeScript use `motionTokens` from `design-system/motion/motion-tokens` for durations, easing, springs, stagger and blur.
+| Tier | Purpose | Examples | Use it |
+| --- | --- | --- | --- |
+| Primitive | raw ramps and scales | `neutral`, `--unit` | in the token file; `--unit` also for fixed geometry |
+| Semantic | meaning per theme | `--surface`, `--text-muted`, `--ring`, `--accent`, `--shadow-floating` | everywhere |
+| Component | what a part is made of | `--field-height`, `--menu-item-height`, `--card-pad` | components and blocks |
 
-A literal is allowed only when the value is data or artwork, such as a user-selectable ink colour or a brand mark. Mark that line with `token-ok: <reason>`.
+## Which token
+
+| Need | Token |
+| --- | --- |
+| Page, card, floating layer | `--background`, `--surface`, `--surface-raised` |
+| Sunken track, tinted band | `--surface-muted`, `--surface-sunken`, `--frame-head` |
+| Selected pill inside a track | `--surface-selected` |
+| Text | `--foreground`, `--text-secondary`, `--text-muted` |
+| Edges | `--ring` (see-through, any background), `--ring-strong`, `--border`, `--border-strong`, `--field-border` |
+| Hover and press washes | `--highlight`, `--highlight-strong` |
+| Accent | `--accent`, `--accent-hover`, `--accent-strong`, `--accent-soft`, `--accent-line`, `--accent-foreground`, `--link-accent` |
+| Status | `--success`, `--warning`, `--danger`, `--info`; tinted with `color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface))` |
+| Elevation | `--shadow-control`, `--shadow-control-hover`, `--shadow-pressed`, `--shadow-accent`, `--shadow-resting`, `--shadow-raised`, `--shadow-floating`, `--shadow-modal` |
+| Radius | `--radius-control`, `--radius-panel`, `--radius-surface`, `--radius-pill`, `--indicator-radius`, `--menu-item-radius`; `--radius-xs…4xl` for details |
+| Space | `--space-0-5` (2px) to `--space-24` (64px at default) |
+| Control heights | `--control-height-xs|sm|md|lg`, or the component token |
+| Component sizes | `--button-height`, `--field-height`, `--tab-height`, `--menu-item-height`, `--nav-item-height`, `--row-height`, `--table-row-height`, `--table-head-height`, `--card-pad`, `--dialog-pad`, `--chip-height`, `--avatar-size`, `--check-size`, `--switch-width/height`, `--slider-track/thumb` |
+| Lines | `--border-width`, `--border-width-medium|thick|heavy` |
+| Type | `--text-3xs…5xl`, `--weight-regular|medium`, `--leading-*`, `--tracking-*`, `--font-body|display|mono`, or the `.v2-*` classes |
+| Icons | `--icon-xs…xl` in CSS, `iconSize.xs…xl` in TSX |
+| Layers | `--z-raised, sticky, header, dropdown, overlay, modal, toast, tooltip` |
+| Fixed geometry | `calc(var(--unit) * n)` for artwork, plots and column widths only |
+
+## Surfaces
+
+| Role | Recipe |
+| --- | --- |
+| Raised control | `--surface`, 1px `--ring`, `--shadow-control`; hover `--shadow-control-hover`; pressed `--shadow-pressed` |
+| Accent control | `--accent`, `--shadow-accent`; hover `--accent-hover` |
+| Sunken track | `--surface-muted`, `box-shadow: inset 0 0 0 var(--border-width) var(--ring)` |
+| Card | `--surface`, `--shadow-resting` or `--border`, `--radius-panel`, `--card-pad` |
+| Menu, popover | `--surface-raised`, `--shadow-floating`, `--radius-panel`, `--menu-pad` |
+| Dialog | `--surface-raised`, `--shadow-modal`, `--radius-surface`, footer on `--frame-head` |
+
+Nested radii are concentric: the inner radius is the outer radius minus the padding between them.
+
+### Field recipe
+
+Everything a person types or picks into wears this, so fields are recognisable at a glance. Prefer the components (`input`, `textarea`, `select`, `combobox`) over copying it.
+
+```css
+border: var(--border-width) solid var(--field-border);
+border-radius: var(--radius-control);
+background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg);
+box-shadow: var(--field-shadow);
+transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter);
+/* :hover */  border-color: var(--field-border-hover);
+/* :focus */  border-color: var(--accent-line); background-size: 100% var(--border-width-thick);
+/* invalid */ border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg);
+```
+
+## Density
+
+`compact`, `default` and `comfortable`. Set it on the app (`<ThemeProvider initial={{ density: 'compact' }}>`, or `data-density` on `<html>`) or on any subtree, such as a data panel inside a roomy page.
+
+| | compact | default | comfortable |
+| --- | --- | --- | --- |
+| Controls xs / sm / md / lg | 24 / 28 / 32 / 36 | 28 / 32 / 36 / 40 | 32 / 38 / 44 / 48 |
+| Table row | 32 | 40 | 48 |
+| Card padding | 16 | 24 | 24 |
+
+- Compact shortens controls and rows and tightens large gaps. Type and small gaps stay, so it is dense without being cramped.
+- Never hard-code a height to "fix" compact. Use the component token and it follows.
+- Touch screens get 44px targets in every density automatically.
+
+## Themes and brands
+
+`accent`: `pine` (default), `blue`, `neutral`, `violet`, `green`, `amber`, `orange`, `coral`, `rose`. `brand`: `default`, `sharp`, `soft`, `editorial`. Add a brand by adding token overrides to `brands` in `tokens.ts`; do not override component CSS.
+
+## Composition
+
+- One page container, one `h1`, one primary action per surface. Secondary actions use `soft`, `secondary` or `ghost`.
+- Group with space first, hairlines second, cards last. No card inside a card inside a card.
+- Align numbers right with tabular figures. Keep labels in sentence case.
+
+## Anti-patterns
+
+- Literal values, or a new CSS variable that only renames a literal.
+- `--unit` for the height of something a person clicks.
+- A second accent colour, decorative gradients or glows, coloured shadows.
+- Eyebrow labels above headings, icons in circles as decoration, three identical feature cards.
+- Restyling a component's internals from outside. Change a token or add a variant.
+- Weights other than 400 and 500, or em dashes in product copy.
+
+Check with `ui-verify-tokens`, then look at the result (`ui-visual-review`).

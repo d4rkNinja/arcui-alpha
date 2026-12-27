@@ -2,13 +2,15 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, ChevronDown, GitCompare, Play, RotateCcw, Square, Undo2 } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { InlineCounter } from '../../components/kit/kit'
 import { ModelMark } from './model-picker'
+import { Button } from '../../components/actions/button/button'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './prompt-lab.module.css'
 
 export const fillTemplate = (t: string, vars: Record<string, string>) => t.replace(/\{\{(\w+)\}\}/g, (m, k) => vars[k] || m)
@@ -263,7 +265,7 @@ export function PromptLab({ name = 'Bulletin read', versions = sampleVersions, p
           <h3 className={s.name}>{name}</h3>
           <span className={s.headNote}>
             Editing {version.label}
-            <Swap id={prod === version.id ? 'p' : 'o'}>{prod === version.id ? <span className={s.prodTag}><Check size={14} aria-hidden />On air</span> : <span className={s.muted}>Not on air</span>}</Swap>
+            <Swap id={prod === version.id ? 'p' : 'o'}>{prod === version.id ? <span className={s.prodTag}><Check size={iconSize.sm} aria-hidden />On air</span> : <span className={s.muted}>Not on air</span>}</Swap>
           </span>
         </header>
 
@@ -271,36 +273,37 @@ export function PromptLab({ name = 'Bulletin read', versions = sampleVersions, p
           <aside className={s.index} aria-label="Version index">
             <h4 className={s.blockTitle}>Versions</h4>
             <div role="radiogroup" aria-label="Versions" className={s.vlist}>
+              <GlideHighlight hover="[data-glide-row]" className={s.glide} />
               {versions.map((v) => (
-                <button key={v.id} type="button" role="radio" aria-checked={v.id === open} className={s.vrow} onClick={() => loadVersion(v)}>
+                <button key={v.id} type="button" role="radio" aria-checked={v.id === open} data-glide-row="" className={s.vrow} onClick={() => loadVersion(v)}>
                   <img src={v2Avatar(v.author.name)} alt="" width={24} height={24} className={s.avatar} />
                   <span className={s.vtext}>
                     <span><b>{v.label}</b> {v.message}</span>
                     <span className={s.muted}>{v.author.name} · {v.when}</span>
                   </span>
-                  {prod === v.id && <motion.span layoutId="prod-marker" transition={reduce ? transitions.instant : transitions.spring} className={s.prodTag}><Check size={14} aria-hidden />On air</motion.span>}
+                  {prod === v.id && <motion.span layoutId="prod-marker" transition={reduce ? transitions.instant : transitions.spring} className={s.prodTag}><Check size={iconSize.sm} aria-hidden />On air</motion.span>}
                 </button>
               ))}
             </div>
             <div className={s.vfoot}>
-              <button type="button" className={s.textBtn} disabled={!prevVersion} aria-pressed={compare} onClick={() => setCompare(!compare)}><GitCompare size={14} aria-hidden />Compare with {prevVersion?.label ?? 'earlier'}</button>
-              <button type="button" className={s.textBtn} disabled={prod === open} onClick={promote}>Promote to production</button>
-              {undo && <button type="button" className={s.textBtn} onClick={undoPromote}><Undo2 size={14} aria-hidden />Undo</button>}
+              <Button type="button" variant="ghost" size="sm" className={s.textBtn} disabled={!prevVersion} aria-pressed={compare} onClick={() => setCompare(!compare)}><GitCompare size={iconSize.sm} aria-hidden />Compare with {prevVersion?.label ?? 'earlier'}</Button>
+              <Button type="button" variant="ghost" size="sm" className={s.textBtn} disabled={prod === open} onClick={promote}>Promote to production</Button>
+              {undo && <Button type="button" variant="ghost" size="sm" className={s.textBtn} onClick={undoPromote}><Undo2 size={iconSize.sm} aria-hidden />Undo</Button>}
             </div>
             <button type="button" className={s.engineBtn} aria-expanded={engineOpen} aria-controls="pl-engine" onClick={() => setEngineOpen(!engineOpen)}>
               <ModelMark mark={model.mark} size={14} />
               <span className={s.engineText}>Engine <Swap id={model.id}>{model.short}</Swap> <span className={s.muted}><Swap id={effort}>{effortName[effort]}</Swap></span></span>
-              <ChevronDown size={14} aria-hidden className={s.chev} data-open={engineOpen || undefined} />
+              <ChevronDown size={iconSize.sm} aria-hidden className={s.chev} data-open={engineOpen || undefined} />
             </button>
             <AnimatePresence initial={false}>
               {engineOpen && (
                 <motion.div key="engine" id="pl-engine" className={s.engineWrap} {...grow}>
                   <div role="radiogroup" aria-label="Model" className={s.vlist}>
                     {models.map((m) => (
-                      <button key={m.id} type="button" role="radio" aria-checked={m.id === modelId} className={s.vrow} onClick={() => { setModelId(m.id); setEffort(m.defaultEffort) }}>
+                      <button key={m.id} type="button" role="radio" aria-checked={m.id === modelId} data-glide-row="" className={s.vrow} onClick={() => { setModelId(m.id); setEffort(m.defaultEffort) }}>
                         <ModelMark mark={m.mark} size={16} />
                         <span className={s.vtext}>{m.name}</span>
-                        {m.id === modelId && <Check size={16} aria-hidden />}
+                        {m.id === modelId && <Check size={iconSize.md} aria-hidden />}
                       </button>
                     ))}
                   </div>
@@ -349,8 +352,9 @@ export function PromptLab({ name = 'Bulletin read', versions = sampleVersions, p
             <section className={s.section} aria-label="Test item">
               <div className={s.sectionHead}><h4 className={s.sectionTitle}>Test item</h4></div>
               <div role="radiogroup" aria-label="Saved bulletin items" className={s.cases}>
+                <GlideHighlight hover="[data-glide-row]" className={s.glide} />
                 {testCases.map((c) => (
-                  <button key={c.id} type="button" role="radio" aria-checked={caseId === c.id} className={s.caseBtn} onClick={() => { setCaseId(c.id); setValues(c.values); setRun((r) => ({ ...r, phase: 'idle', count: 0 })) }}>
+                  <button key={c.id} type="button" role="radio" aria-checked={caseId === c.id} data-glide-row="" className={s.caseBtn} onClick={() => { setCaseId(c.id); setValues(c.values); setRun((r) => ({ ...r, phase: 'idle', count: 0 })) }}>
                     {c.label}
                   </button>
                 ))}
@@ -376,11 +380,11 @@ export function PromptLab({ name = 'Bulletin read', versions = sampleVersions, p
             <section className={s.section} aria-label="Reply">
               <div className={s.sectionHead}>
                 <h4 className={s.sectionTitle}>Reply</h4>
-                <button type="button" className={s.run} onClick={() => (running ? stop() : start())} aria-keyshortcuts="Control+Enter Meta+Enter">
+                <Button type="button" variant="primary" size="sm" className={s.run} onClick={() => (running ? stop() : start())} aria-keyshortcuts="Control+Enter Meta+Enter">
                   <Swap id={running ? 'stop' : run.phase === 'error' ? 'retry' : 'run'}>
-                    {running ? <><Square size={13} fill="currentColor" aria-hidden />Stop</> : run.phase === 'error' ? <><RotateCcw size={14} aria-hidden />Retry</> : <><Play size={14} aria-hidden />Run<kbd className={s.runKbd}>Ctrl+Enter</kbd></>}
+                    {running ? <><Square size={iconSize.sm} fill="currentColor" aria-hidden />Stop</> : run.phase === 'error' ? <><RotateCcw size={iconSize.sm} aria-hidden />Retry</> : <><Play size={iconSize.sm} aria-hidden />Run<kbd className={s.runKbd}>Ctrl+Enter</kbd></>}
                   </Swap>
-                </button>
+                </Button>
               </div>
               <motion.div className={s.outWrap} initial={false} animate={panelH === null ? undefined : { height: panelH }} transition={reduce ? transitions.instant : transitions.spring}>
                 <div ref={panelRef} className={s.out} data-state={run.phase}>

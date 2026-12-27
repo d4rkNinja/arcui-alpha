@@ -3,7 +3,7 @@ import { AnimatePresence, animate, motion } from 'motion/react'
 import { AlertCircle, Archive, Check, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { stagger } from '../../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
@@ -218,8 +218,8 @@ export function UndoableList({
             >
               <span className={s.lead} aria-hidden="true">
                 {phase === 'pending' && <Roll value={`${secondsLeft}s`} reduced={reduced} />}
-                {phase === 'restored' && <motion.span initial={reduced ? false : { rotate: -30, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} transition={transitions.press} className={s.icon}><Check size={16} /></motion.span>}
-                {phase === 'failed' && <span className={cx(s.icon, s.iconDanger)}><AlertCircle size={16} /></span>}
+                {phase === 'restored' && <motion.span initial={reduced ? false : { rotate: -30, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} transition={transitions.press} className={s.icon}><Check size={iconSize.md} /></motion.span>}
+                {phase === 'failed' && <span className={cx(s.icon, s.iconDanger)}><AlertCircle size={iconSize.md} /></span>}
               </span>
               <span className={s.message}><Roll value={message} reduced={reduced} /></span>
               {phase === 'pending' && (
@@ -256,8 +256,8 @@ export function UndoableList({
                   <span className={s.preview}>{item.preview}</span>
                 </span>
                 <span className={s.actions}>
-                  <button type="button" className={s.action} aria-label={`Archive ${item.subject}`} onClick={() => remove(item.id, 'archive')}><Archive size={16} aria-hidden="true" /></button>
-                  <button type="button" className={s.action} aria-label={`Delete ${item.subject}`} onClick={() => remove(item.id, 'delete')}><Trash2 size={16} aria-hidden="true" /></button>
+                  <button type="button" className={s.action} aria-label={`Archive ${item.subject}`} onClick={() => remove(item.id, 'archive')}><Archive size={iconSize.md} aria-hidden="true" /></button>
+                  <button type="button" className={s.action} aria-label={`Delete ${item.subject}`} onClick={() => remove(item.id, 'delete')}><Trash2 size={iconSize.md} aria-hidden="true" /></button>
                 </span>
               </motion.div>
             </motion.li>

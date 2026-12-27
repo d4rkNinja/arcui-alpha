@@ -6,7 +6,7 @@ import { Button } from '../../components/actions/button/button'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
 import { Checkbox } from '../../components/inputs/checkbox/checkbox'
 import { draw, fade, transitions } from '../../design-system/motion/presets'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
@@ -316,7 +316,7 @@ export function TwoFactorSetup({ issuer = 'Rillwater', account = 'ines.holloway@
               <span className={s.railMark}>
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span key={railState(i) === 'done' ? 'done' : 'num'} className={s.railMarkInner} {...swapMotion}>
-                    {railState(i) === 'done' ? <Check size={12} aria-hidden="true" /> : i + 1}
+                    {railState(i) === 'done' ? <Check size={iconSize.xs} aria-hidden="true" /> : i + 1}
                   </motion.span>
                 </AnimatePresence>
               </span>
@@ -390,7 +390,7 @@ export function TwoFactorSetup({ issuer = 'Rillwater', account = 'ines.holloway@
             <p className={s.msg} id={`${baseId}-msg`}>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span key={error ?? 'hint'} className={cx(s.msgSwap, error && s.err)} role={error ? 'alert' : undefined} {...swapMotion}>
-                  {error && <CircleAlert size={14} aria-hidden="true" />}
+                  {error && <CircleAlert size={iconSize.sm} aria-hidden="true" />}
                   {error === 'mismatch' ? 'That code is not a match. Read a fresh one from the app and try again.' : error === 'failed' ? 'The code could not be checked. Try once more.' : 'The app swaps in a new code every half minute.'}
                 </motion.span>
               </AnimatePresence>
@@ -417,8 +417,8 @@ export function TwoFactorSetup({ issuer = 'Rillwater', account = 'ines.holloway@
               {backupCodes.map((c, i) => <li key={c}><span className={s.codeNo}>{i + 1}</span>{c}</li>)}
             </ol>
             <div className={s.tools}>
-              <Button size="sm" variant="secondary" onClick={download}><Download size={14} aria-hidden="true" /> Download</Button>
-              <Button size="sm" variant="secondary" onClick={copyCodes}>{copied ? <><Check size={14} aria-hidden="true" /> Copied</> : <><Copy size={14} aria-hidden="true" /> Copy</>}</Button>
+              <Button size="sm" variant="secondary" onClick={download}><Download size={iconSize.sm} aria-hidden="true" /> Download</Button>
+              <Button size="sm" variant="secondary" onClick={copyCodes}>{copied ? <><Check size={iconSize.sm} aria-hidden="true" /> Copied</> : <><Copy size={iconSize.sm} aria-hidden="true" /> Copy</>}</Button>
             </div>
             <Checkbox label="I saved my backup codes" checked={saved} onCheckedChange={(v) => setSaved(v === true)} />
             {enableFailed && <p className={cx(s.msg, s.err)} role="alert">Phone codes could not be turned on. Try again.</p>}
@@ -436,7 +436,7 @@ export function TwoFactorSetup({ issuer = 'Rillwater', account = 'ines.holloway@
                 </h4>
                 <p className={s.p}>After your password, the controller will ask for a code from the paired app.</p>
                 <div className={s.device}>
-                  <Smartphone size={16} aria-hidden="true" />
+                  <Smartphone size={iconSize.md} aria-hidden="true" />
                   <span><strong>Paired app</strong>{addedLabel}</span>
                 </div>
               </div>

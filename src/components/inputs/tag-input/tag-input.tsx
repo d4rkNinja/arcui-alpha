@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { AnimatePresence, motion, useAnimate } from "motion/react";
@@ -147,7 +148,7 @@ export function TagInput({ label, value, defaultValue = [], onValueChange, place
           onMouseDown={event => onTagPointer(event)} onClick={event => onTagPointer(event, tag)}
           initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .9, filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
           exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: .9, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
-          transition={reduced ? { duration: 0 } : { ...motionTokens.spring.morph, layout: move, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }, filter: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } }}><span className={styles.tagLabel}>{tag}</span><button type="button" onClick={() => remove(tag)} aria-label={`Remove ${tag}`}><Icon icon={Cancel01Icon} size={14} /></button></motion.span>)}</AnimatePresence>
+          transition={reduced ? { duration: 0 } : { ...motionTokens.spring.morph, layout: move, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }, filter: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } }}><span className={styles.tagLabel}>{tag}</span><button type="button" onClick={() => remove(tag)} aria-label={`Remove ${tag}`}><Icon icon={Cancel01Icon} size={iconSize.sm} /></button></motion.span>)}</AnimatePresence>
         <motion.input layout={reduced ? false : "position"} transition={{ layout: move }} ref={inputRef} id={inputId} value={draft} onChange={event => { setDuplicate(null); setDraft(event.currentTarget.value); setPicked(null); }} onKeyDown={onKeyDown} onBlur={() => { add(); setPicked(null); setDuplicate(null); }} placeholder={tags.length ? "" : placeholder} aria-describedby={hintId} />
       </div>
     </motion.div>

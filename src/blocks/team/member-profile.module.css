@@ -2,7 +2,7 @@
   container-type: inline-size;
   position: relative;
   width: 100%;
-  height: min(760px, 100dvh);
+  height: min(calc(var(--unit) * 190), 100dvh);
   border: var(--frame-border);
   border-radius: var(--frame-radius);
   background: var(--surface);
@@ -22,7 +22,7 @@
 
 .cols {
   display: grid;
-  grid-template-columns: 17rem minmax(0, 1fr);
+  grid-template-columns: calc(var(--unit) * 68) minmax(0, 1fr);
   min-height: 100%;
 }
 
@@ -37,8 +37,8 @@
 }
 
 .avatar {
-  width: 5rem;
-  height: 5rem;
+  width: calc(var(--unit) * 20);
+  height: calc(var(--unit) * 20);
   border: var(--frame-border);
   border-radius: var(--frame-radius);
   object-fit: cover;
@@ -68,7 +68,7 @@
 }
 
 .share {
-  min-width: 6rem;
+  min-width: calc(var(--unit) * 24);
 }
 
 .bio {
@@ -111,7 +111,7 @@
 .stats {
   display: grid;
   margin: 0;
-  border-top: 1px solid var(--border-strong);
+  border-top: var(--border-width) solid var(--border-strong);
 }
 
 .stat {
@@ -121,7 +121,7 @@
   gap: var(--space-3);
   margin: 0;
   padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--border-strong);
+  border-bottom: var(--border-width) solid var(--border-strong);
   font-size: var(--text-sm);
 }
 
@@ -153,7 +153,7 @@
 .tabs {
   display: grid;
   margin-top: auto;
-  border-top: 1px solid var(--border-strong);
+  border-top: var(--border-width) solid var(--border-strong);
 }
 
 .tab {
@@ -162,10 +162,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  min-height: 2.5rem;
+  min-height: calc(var(--unit) * 10);
   padding: 0 var(--space-3);
   border: 0;
-  border-bottom: 1px solid var(--border-strong);
+  border-bottom: var(--border-width) solid var(--border-strong);
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
@@ -194,21 +194,12 @@
   font-size: var(--text-xs);
 }
 
-.marker {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 0.1875rem;
-  background: var(--accent);
-}
-
 .main {
   min-width: 0;
 }
 
 .cover {
-  height: 9rem;
+  height: calc(var(--unit) * 36);
   border-bottom: var(--frame-border);
   background-color: var(--frame-head);
   background-position: center;
@@ -234,10 +225,10 @@
 
 .item {
   display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  grid-template-columns: calc(var(--unit) * 6) minmax(0, 1fr) auto;
   gap: var(--space-3);
   padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--border-width) solid var(--border);
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
@@ -270,15 +261,15 @@
 
 .project {
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr) auto;
+  grid-template-columns: calc(var(--unit) * 20) minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--border-width) solid var(--border);
 }
 
 .projectCover {
-  height: 3.5rem;
+  height: calc(var(--unit) * 14);
   border: var(--frame-border);
   border-radius: var(--frame-radius);
   background-color: var(--frame-head);
@@ -314,7 +305,7 @@
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border-strong);
+  border: var(--border-width) solid var(--border-strong);
   border-radius: var(--radius-pill);
   background: var(--surface);
   color: var(--text-secondary);
@@ -362,7 +353,7 @@
   box-sizing: border-box;
   width: 100%;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-strong);
+  border: var(--border-width) solid var(--border-strong);
   border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--foreground);
@@ -375,7 +366,7 @@
 }
 
 textarea.input {
-  min-height: 7rem;
+  min-height: calc(var(--unit) * 28);
   resize: vertical;
 }
 
@@ -416,7 +407,7 @@ textarea.input {
 
   .cover {
     order: -1;
-    height: 6rem;
+    height: calc(var(--unit) * 24);
   }
 
   .main {
@@ -431,7 +422,7 @@ textarea.input {
   }
 
   .project {
-    grid-template-columns: 4rem minmax(0, 1fr);
+    grid-template-columns: calc(var(--unit) * 16) minmax(0, 1fr);
   }
 
   .star {
@@ -453,3 +444,5 @@ textarea.input {
     transition: none;
   }
 }
+.tabs { position: relative; }
+.marker { background: var(--accent-subtle); box-shadow: inset var(--space-1) 0 0 var(--accent); border-radius: var(--radius-xs); }

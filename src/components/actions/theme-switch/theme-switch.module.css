@@ -1,34 +1,28 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. */
-/* Each transition uses the same library Button, which owns the press scale; this file only animates the icon in place. */
-.themeSwitch {
-  position: relative;
-  width: auto;
-  padding-inline: var(--space-3);
-}
-.iconOnly { width: 38px; min-width: 38px; height: 38px; min-height: 38px; border-radius: var(--radius-xl); padding: 0; }
-@media (hover: hover) and (pointer: fine) {
-  .themeSwitch:hover:not(:disabled) { border-color: var(--border-strong); }
-  .iconOnly:hover:not(:disabled) { background: var(--surface-muted); box-shadow: none; }
-}
-.iconWrap {
-  position: relative;
-  display: inline-grid;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  place-items: center;
-}
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a travelling thumb between two faces. */
+/* The library Button owns the press; this file only draws the track and animates the faces in place. */
+.themeSwitch { width: fit-content; }
+.themeSwitch:not(.iconOnly) { padding-inline-start: var(--space-0-5); }
+.themeSwitch[aria-pressed="true"]:not(:hover) { background: var(--surface); box-shadow: var(--shadow-control); }
+
+/* A sunken track, concentric inside the button. */
+.track { position: relative; isolation: isolate; display: inline-flex; padding: var(--space-0-5); border-radius: var(--indicator-radius); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
+.thumb { border-radius: max(var(--radius-2xs), calc(var(--indicator-radius) - var(--space-0-5))); background: var(--surface-selected); box-shadow: var(--shadow-control); }
+.stop { position: relative; z-index: var(--z-raised); display: grid; width: var(--icon-lg); height: calc(var(--control-height-sm) - var(--space-2)); place-items: center; color: var(--text-muted); }
+.stop[data-active] { color: var(--foreground); }
+
+.iconWrap { position: relative; display: inline-grid; width: var(--icon-lg); height: var(--icon-lg); place-items: center; }
 /* Keeping both faces mounted lets a second press reverse the transition. */
 .sun, .moon { grid-area: 1 / 1; display: grid; }
-.moon, .themeSwitch[data-theme="dark"] .sun { opacity: 0; transform: var(--hide); }
-.themeSwitch[data-theme="dark"] .moon { opacity: 1; transform: none; }
-.reveal { --hide: rotate(-30deg) scale(.75); }
-.eclipse { --hide: translateX(5px) scale(.8); }
+.iconWrap .moon, .themeSwitch[data-mode="dark"] .iconWrap .sun { opacity: 0; transform: var(--hide); }
+.themeSwitch[data-mode="dark"] .iconWrap .moon { opacity: 1; transform: none; }
+/* In the track both faces stay visible; the one that is off rests in the variant's hidden pose, at half strength. */
+.track .moon, .themeSwitch[data-mode="dark"] .track .sun { transform: var(--hide); }
+.themeSwitch[data-mode="dark"] .track .moon { transform: none; }
+.reveal { --hide: rotate(-30deg) scale(.8); }
+.eclipse { --hide: translateX(var(--distance-nudge)) scale(.8); }
 .split { --hide: scaleX(.75); }
-.rise { --hide: translateY(6px); }
+.rise { --hide: translateY(var(--distance-nudge)); }
 .label { white-space: nowrap; }
-:root .themeSwitch:not(.iconOnly) { width: fit-content; }
-:root .iconWrap { color: var(--link-accent); }
 @media (prefers-reduced-motion: no-preference) {
   .settled .sun, .settled .moon { transition: transform var(--duration-spring) var(--ease-spring), opacity var(--duration-fast) var(--ease-standard); }
 }

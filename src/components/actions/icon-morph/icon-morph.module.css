@@ -1,8 +1,7 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 .icon { display: block; flex: none; overflow: visible; }
 
-/* Liked hearts take the like color; it defaults to the danger role, the conventional red of a like. */
+/* Liked hearts take the like colour, the accent unless --icon-morph-like says otherwise. */
 .heart { transition: color var(--duration-fast) var(--ease-standard); }
-.heart[data-on] { color: var(--icon-morph-like, var(--danger)); }
-
-:root .heart[data-on] { color: var(--icon-morph-like, var(--link-accent)); }
+.heart[data-on] { color: var(--icon-morph-like, var(--link-accent)); }
+@media (prefers-reduced-motion: reduce) { .heart { transition: none; } }

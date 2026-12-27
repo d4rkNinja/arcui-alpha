@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Check, Copy, KeyRound, Loader2, Package, Rocket } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
@@ -223,7 +224,7 @@ function CopyIcon({ value, label, onCopied }: { value: string; label: string; on
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span key={copied ? 'ok' : 'copy'} className={styles.copyGlyph} initial={reduced ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-          {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+          {copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}
         </motion.span>
       </AnimatePresence>
       <span className={styles.srOnly} role="status">{copied ? 'Copied' : ''}</span>
@@ -329,7 +330,7 @@ export function Quickstart({
   const stepIcon = (step: QuickstartStep, icon: ReactNode) => (
     <AnimatePresence mode="wait" initial={false}>
       <motion.span key={done[step] ? 'done' : 'todo'} className={styles.stepIconInner} initial={reduced ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-        {done[step] ? <Check size={14} aria-hidden="true" /> : icon}
+        {done[step] ? <Check size={iconSize.sm} aria-hidden="true" /> : icon}
       </motion.span>
     </AnimatePresence>
   )
@@ -360,7 +361,7 @@ export function Quickstart({
           <ol className={styles.steps}>
             <li className={styles.step}>
               <div className={styles.stepBand}>
-                <span className={styles.stepIcon} aria-hidden="true">{stepIcon('install', <Package size={14} />)}</span>
+                <span className={styles.stepIcon} aria-hidden="true">{stepIcon('install', <Package size={iconSize.sm} />)}</span>
                 <div className={styles.stepText}>
                   <h4 className={styles.stepTitle}>Add the package{done.install ? <span className={styles.srOnly}>, done</span> : null}</h4>
                   <motion.p key={`d1-${fw.id}`} className={styles.stepDesc} {...fade}>{'packages' in fw.install ? 'Pull it into your project' : 'One script tag, no build step'}</motion.p>
@@ -391,12 +392,12 @@ export function Quickstart({
 
             <li className={styles.step}>
               <div className={styles.stepBand}>
-                <span className={styles.stepIcon} aria-hidden="true">{stepIcon('key', <KeyRound size={14} />)}</span>
+                <span className={styles.stepIcon} aria-hidden="true">{stepIcon('key', <KeyRound size={iconSize.sm} />)}</span>
                 <div className={styles.stepText}>
                   <h4 className={styles.stepTitle}>Paste your key{done.key ? <span className={styles.srOnly}>, done</span> : null}</h4>
                   <p className={cx(styles.stepDesc, phase === 'error' && styles.descError)}>
                     <motion.span key={phase === 'error' ? 'err' : hasKey ? 'key' : 'demo'} className={styles.descInner} {...fade}>
-                      {phase === 'error' ? <><AlertCircle size={13} aria-hidden="true" />The key was not created</> : apiKey !== undefined ? 'Your key' : generated ? 'Your new key' : 'Sample key'}
+                      {phase === 'error' ? <><AlertCircle size={iconSize.sm} aria-hidden="true" />The key was not created</> : apiKey !== undefined ? 'Your key' : generated ? 'Your new key' : 'Sample key'}
                     </motion.span>
                   </p>
                 </div>
@@ -404,7 +405,7 @@ export function Quickstart({
                   {apiKey === undefined ? (
                     <button type="button" className={styles.generate} onClick={() => void generate()} aria-busy={phase === 'pending'} disabled={phase === 'pending'}>
                       <motion.span key={phase} className={styles.generateInner} {...fade}>
-                        {phase === 'pending' ? <Loader2 size={14} className={styles.spin} aria-hidden="true" /> : null}
+                        {phase === 'pending' ? <Loader2 size={iconSize.sm} className={styles.spin} aria-hidden="true" /> : null}
                         {phase === 'pending' ? 'Generating' : phase === 'error' ? 'Try again' : 'Create key'}
                       </motion.span>
                     </button>
@@ -424,7 +425,7 @@ export function Quickstart({
 
             <li className={styles.step}>
               <div className={styles.stepBand}>
-                <span className={styles.stepIcon} aria-hidden="true">{stepIcon('code', <Rocket size={14} />)}</span>
+                <span className={styles.stepIcon} aria-hidden="true">{stepIcon('code', <Rocket size={iconSize.sm} />)}</span>
                 <div className={styles.stepText}>
                   <h4 className={styles.stepTitle}>Log a send{done.code ? <span className={styles.srOnly}>, done</span> : null}</h4>
                   <p className={styles.stepDesc}>Record the first climb</p>

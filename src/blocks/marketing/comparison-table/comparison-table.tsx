@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
@@ -60,7 +61,7 @@ function Mark({ value }: { value: ComparisonValue | undefined }) {
   const { value: v, note } = normalize(value);
   if (typeof v === "string" && v !== "partial") return <span className={styles.text}>{v}</span>;
   if (v === true) return <span className={styles.markWrap}>
-    <Icon icon={Tick02Icon} size={18} className={styles.check} />
+    <Icon icon={Tick02Icon} size={iconSize.lg} className={styles.check} />
     <span className={styles.srOnly}>Included</span>
   </span>;
   if (v === "partial") return <span className={styles.markWrap}>
@@ -68,7 +69,7 @@ function Mark({ value }: { value: ComparisonValue | undefined }) {
     <span className={styles.srOnly}>Partial</span>
     {note && <span className={styles.note}>{note}</span>}
   </span>;
-  return <span className={styles.markWrap}><Icon icon={MinusSignIcon} size={18} className={styles.cross} /><span className={styles.srOnly}>Not included</span></span>;
+  return <span className={styles.markWrap}><Icon icon={MinusSignIcon} size={iconSize.lg} className={styles.cross} /><span className={styles.srOnly}>Not included</span></span>;
 }
 
 export function ComparisonTable({
@@ -176,15 +177,15 @@ export function ComparisonTable({
           <div role="rowgroup">
             <div role="row" className={styles.footRow}>
               <div role="cell" className={styles.legend}>
-                <span><Icon icon={Tick02Icon} size={18} className={styles.check} />Included</span>
+                <span><Icon icon={Tick02Icon} size={iconSize.lg} className={styles.check} />Included</span>
                 <span><svg className={styles.partial} width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.25" /><path d="M11 1.75a9.25 9.25 0 0 1 0 18.5z" /></svg>Partial</span>
-                <span><Icon icon={MinusSignIcon} size={14} className={styles.cross} />Not included</span>
+                <span><Icon icon={MinusSignIcon} size={iconSize.sm} className={styles.cross} />Not included</span>
               </div>
               {visible.map(column => <div key={column.id} role="cell" className={styles.footCell} data-own={column === own || undefined}>
                 {column === own && cta && (cta.href && !cta.onClick
                   ? <a className={styles.cta} href={cta.href}>{cta.label}</a>
                   : <Button type="button" size="sm" onClick={() => { cta.onClick?.(); if (cta.doneLabel) setCtaDone(true); }}>
-                      {ctaDone ? <><Icon icon={Tick02Icon} size={14} />{cta.doneLabel}</> : cta.label}
+                      {ctaDone ? <><Icon icon={Tick02Icon} size={iconSize.sm} />{cta.doneLabel}</> : cta.label}
                     </Button>)}
               </div>)}
             </div>

@@ -3,15 +3,26 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Ellipsis } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration } from '../../../design-system/tokens/tokens'
+import { iconSize, duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { seeded } from '../../../utilities/cx'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
-import { DataTable, useWidth } from '../core/chart'
+import { ChartFrame, DataTable, useWidth } from '../core/chart'
 import { seriesColor } from '../core/scale'
 import s from './sankey-chart.module.css'
 
 export type Flow = { from: string; to: string; value: number }
+
+/** Breaks a label on spaces into lines of at most `chars` characters, three at most. */
+function wrapLabel(label: string, chars: number) {
+  const lines: string[] = []
+  for (const word of label.split(' ')) {
+    const last = lines[lines.length - 1]
+    if (last !== undefined && last.length + word.length + 1 <= chars) lines[lines.length - 1] = `${last} ${word}`
+    else lines.push(word)
+  }
+  return lines.slice(0, 3).map((line) => (line.length > chars ? `${line.slice(0, Math.max(1, chars - 1))}…` : line))
+}
 
 export function layoutSankey(flows: Flow[], width: number, height: number) {
   const names = [...new Set(flows.flatMap((f) => [f.from, f.to]))]
@@ -272,6 +283,8 @@ export type SankeyChartProps = {
   emptyLabel?: string
   /** Extra class on the root. */
   className?: string
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 /** Applicants moving through stages as ribbons with drifting particles. Point at or focus any block or ribbon to pour its share through every stage, with a readout panel beside the plot. */
@@ -293,7 +306,7 @@ export function SankeyChart({
   defaultPeriod = datasets[datasets.length - 1]?.id,
   onPeriodChange,
   emptyLabel = 'No applicants recorded',
-  className,
+  className, loading = false,
 }: SankeyChartProps) {
   const reduced = useReducedMotion()
   const hintId = useId()
@@ -498,7 +511,7 @@ export function SankeyChart({
   const subtitle = `${formatValue(firstTotal)} ${totalLabel}`
 
   return (
-    <div className={[s.root, className].filter(Boolean).join(' ')} data-house>
+    <ChartFrame loading={loading} shape="rows"><div className={[s.root, className].filter(Boolean).join(' ')} data-house>
       <figure className={s.card}>
         <figcaption className={s.head}>
           <h3 className={s.title}>{label}</h3>
@@ -517,7 +530,7 @@ export function SankeyChart({
           )}
           {particleToggle && !reduced && !empty && (
             <button type="button" className={s.flow} aria-pressed={particlesOn} onClick={() => setParticles(!particlesOn)}>
-              <Ellipsis size={16} aria-hidden="true" />
+              <Ellipsis size={iconSize.md} aria-hidden="true" />
               Moving dots
             </button>
           )}
@@ -576,14 +589,27 @@ export function SankeyChart({
                     const inline = !vertical && len < 34
                     const [bx, by, bw, bh] = vertical ? [pos, n.main, len, NODE] : [n.main, pos, NODE, len]
                     const lx = n.main + NODE + 8
-                    const anchor = vertical ? clamp(mid, 40, W - 40) : 0
+                    // Upright, each name gets the room up to the midpoint with its neighbours and wraps inside it.
+                    let anchor = 0
+                    let lines: string[] = []
+                    if (vertical) {
+                      const centers = arr.nodes.filter((o) => o.c === n.c && o.value > 0).map((o) => o.pos + o.len / 2).sort((a, b) => a - b)
+                      const own = n.pos + n.len / 2
+                      const before = [...centers].reverse().find((v) => v < own)
+                      const after = centers.find((v) => v > own)
+                      const lo = before === undefined ? 0 : (before + own) / 2
+                      const hi = after === undefined ? W : (after + own) / 2
+                      lines = wrapLabel(n.label, Math.max(4, Math.floor((hi - lo - 2) / 6)))
+                      const half = (Math.max(...lines.map((l) => l.length)) * 6.5) / 2
+                      anchor = clamp(mid, Math.min(lo + half, W / 2), Math.max(hi - half, W / 2))
+                    }
                     return (
                       <g key={n.id} className={s.node} style={{ opacity: hot && !lit.has(i) ? 0.4 : 1 }} onPointerEnter={(e) => e.pointerType === 'mouse' && setHover({ kind: 'node', i })} onClick={() => setPinned((p) => (p?.kind === 'node' && p.i === i ? null : { kind: 'node', i }))}>
                         <rect className={s.nodeBar} x={bx} y={by} width={bw} height={bh} style={{ fill: nodeFill(n) }} />
                         {vertical ? (
                           <>
-                            <text className={`${s.text} ${s.name}`} x={anchor} y={n.main + NODE + 16} textAnchor="middle" style={{ fontSize: 'var(--text-xs)' }}>{n.label}</text>
-                            <text className={`${s.text} ${s.value}`} x={anchor} y={n.main + NODE + 32} textAnchor="middle" style={{ fontSize: 'var(--text-sm)' }}>{formatValue(n.value)}</text>
+                            <text className={`${s.text} ${s.name}`} textAnchor="middle" style={{ fontSize: 'var(--text-xs)' }}>{lines.map((line, at) => <tspan key={at} x={anchor} y={n.main + NODE + 16 + at * 14}>{line}</tspan>)}</text>
+                            <text className={`${s.text} ${s.value}`} x={anchor} y={n.main + NODE + 18 + lines.length * 14} textAnchor="middle" style={{ fontSize: 'var(--text-sm)' }}>{formatValue(n.value)}</text>
                           </>
                         ) : inline ? (
                           <text className={s.text} x={lx} y={mid} dominantBaseline="middle">
@@ -655,6 +681,6 @@ export function SankeyChart({
           rows={arr.links.map((l) => [arr.nodes[l.a].label, arr.nodes[l.b].label, formatValue(l.value), percent(arr.nodes[l.a].value > 0 ? l.value / arr.nodes[l.a].value : 0)])}
         />
       </figure>
-    </div>
+    </div></ChartFrame>
   )
 }

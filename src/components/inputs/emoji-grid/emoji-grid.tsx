@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Search, SmilePlus } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
@@ -9,6 +10,7 @@ import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { cx } from '../../../utilities/cx'
 import { Popover, PopoverContent, PopoverTrigger } from '../../overlays/popover/popover'
 import { categories, everything, popular, toneNames, type Entry } from './emoji-grid-data'
+import { GlideHighlight } from '../../../design-system/motion/indicator'
 import s from './emoji-grid.module.css'
 
 export type SkinTone = 0 | 1 | 2 | 3 | 4 | 5
@@ -187,7 +189,7 @@ export function EmojiGrid({
   const section = (id: string, title: string, entries: Entry[], group?: string, named = false) => (
     <section key={id} data-section={id} className={s.section} role="group" aria-label={group ?? title}>
       <h3 className={s.heading}>{title}</h3>
-      <div className={named ? s.list : s.grid} style={named ? undefined : gridStyle}>{entries.map((e) => cell(e, id, named))}</div>
+      <div className={named ? s.list : s.grid} style={named ? undefined : gridStyle}><GlideHighlight className={s.glide} selector={`.${s.cell}:focus-visible`} hover={`.${s.cell}`} />{entries.map((e) => cell(e, id, named))}</div>
     </section>
   )
 
@@ -208,7 +210,7 @@ export function EmojiGrid({
 
       <div className={s.searchRow}>
         <label className={s.search}>
-          <Search size={16} aria-hidden="true" />
+          <Search size={iconSize.md} aria-hidden="true" />
           <input ref={search} className={s.input} type="search" aria-label="Find an emoji" placeholder={searchPlaceholder} autoComplete="off" spellCheck={false} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onSearchKey} />
         </label>
         <button type="button" className={cx(s.toneButton, toneOpen && s.toneButtonOn)} aria-label={`Skin tone: ${toneNames[tone]}`} aria-expanded={toneOpen} aria-controls={toneOpen ? `${uid}-tones` : undefined} onClick={() => setToneOpen((v) => !v)}>
@@ -306,7 +308,7 @@ export function EmojiGridDemo() {
             <label className={s.composerLabel} htmlFor={entryId}>New entry</label>
             <div className={s.composerActions}>
               <Popover open={open} onOpenChange={setOpen}>
-                <PopoverTrigger className={cx(s.emojiButton, open && s.emojiOpen)} aria-label="Insert emoji"><SmilePlus size={18} aria-hidden="true" /></PopoverTrigger>
+                <PopoverTrigger className={cx(s.emojiButton, open && s.emojiOpen)} aria-label="Insert emoji"><SmilePlus size={iconSize.lg} aria-hidden="true" /></PopoverTrigger>
                 <PopoverContent data-house="" side="top" align="start" sideOffset={8} style={{ padding: 0, width: 'min(var(--width-panel), calc(100vw - var(--space-5)))' }}>
                   <EmojiGrid className={s.bare} onPick={(selection, event) => insert(selection.emoji, event.shiftKey)} />
                 </PopoverContent>

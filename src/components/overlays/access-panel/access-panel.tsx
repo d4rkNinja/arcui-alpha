@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Check, ChevronDown, Coffee, Globe, Link2, Lock, Users, X } from 'lucide-react'
@@ -9,6 +10,8 @@ import { useTimeout } from '../../../hooks/use-timers'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { useCopyFeedback } from '../../../utilities/arc/use-copy-feedback'
 import { cx } from '../../../utilities/cx'
+import { ElasticIndicator, GlideHighlight } from '../../../design-system/motion/indicator'
+import { Button } from '../../actions/button/button'
 import s from './access-panel.module.css'
 
 export type ShareRole = 'editor' | 'commenter' | 'viewer'
@@ -125,14 +128,14 @@ function RoleMenu({ value, options, label, onChange, extra }: { value: string; o
     <Menu.Root>
       <Menu.Trigger className={s.roleTrigger} aria-label={`${label}: ${current}`}>
         <MorphLabel text={current} />
-        <ChevronDown size={14} aria-hidden="true" className={s.chevron} />
+        <ChevronDown size={iconSize.sm} aria-hidden="true" className={s.chevron} />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content data-house="" className={s.menu} align="end" sideOffset={6} collisionPadding={10}>
           <Menu.RadioGroup value={value} onValueChange={onChange}>
             {options.map((o) => (
               <Menu.RadioItem key={o.value} value={o.value} className={s.menuItem}>
-                <span className={s.menuCheck}><Menu.ItemIndicator><Check size={14} aria-hidden="true" /></Menu.ItemIndicator></span>
+                <span className={s.menuCheck}><Menu.ItemIndicator><Check size={iconSize.sm} aria-hidden="true" /></Menu.ItemIndicator></span>
                 {o.label}
               </Menu.RadioItem>
             ))}
@@ -145,8 +148,7 @@ function RoleMenu({ value, options, label, onChange, extra }: { value: string; o
 }
 
 /** Two choices as a segmented control with a sliding marker and arrow key movement. */
-function Segmented<T extends string>({ value, options, label, onChange, id }: { value: T; options: { value: T; label: string; icon: ReactNode }[]; label: string; onChange: (value: T) => void; id: string }) {
-  const reduced = useReducedMotion()
+function Segmented<T extends string>({ value, options, label, onChange }: { value: T; options: { value: T; label: string; icon: ReactNode }[]; label: string; onChange: (value: T) => void }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const move = (e: KeyboardEvent, from: number) => {
     const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
@@ -158,6 +160,7 @@ function Segmented<T extends string>({ value, options, label, onChange, id }: { 
   }
   return (
     <div role="radiogroup" aria-label={label} className={s.segmented}>
+      <ElasticIndicator selector={'[aria-checked="true"]'} className={s.segmentMarker} />
       {options.map((o, i) => {
         const on = o.value === value
         return (
@@ -173,7 +176,6 @@ function Segmented<T extends string>({ value, options, label, onChange, id }: { 
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => move(e, i)}
           >
-            {on && <motion.span layoutId={`${id}-seg`} className={s.segmentMarker} transition={reduced ? transitions.instant : transitions.layout} aria-hidden="true" />}
             <span className={s.segmentFace}>{o.icon}{o.label}</span>
           </button>
         )
@@ -359,7 +361,7 @@ export function AccessPanel({
             <motion.div key={removed.member.id} className={s.clip} {...height} animate={heightAnimate} transition={heightTransition}>
               <div className={s.undoBar}>
                 <span className={s.undoText}>Took {removed.member.name ?? removed.member.email} off the list</span>
-                <button type="button" className={s.secondary} onClick={undo}>Undo</button>
+                <Button size="xs" variant="secondary" onClick={undo}>Undo</Button>
               </div>
             </motion.div>
           )}
@@ -376,9 +378,9 @@ export function AccessPanel({
                 const isMarked = marked && c.id === chips[chips.length - 1].id
                 return (
                   <motion.span key={c.id} layout={!reduced} className={cx(s.chip, invalid && s.chipInvalid, isMarked && s.chipMarked)} initial={reduced ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }} transition={reduced ? transitions.instant : transitions.press}>
-                    {invalid ? <AlertCircle size={14} aria-hidden="true" /> : <img className={s.chipAvatar} src={c.src ?? v2Avatar(c.name ?? c.email)} alt="" />}
+                    {invalid ? <AlertCircle size={iconSize.sm} aria-hidden="true" /> : <img className={s.chipAvatar} src={c.src ?? v2Avatar(c.name ?? c.email)} alt="" />}
                     <span className={s.chipLabel}>{c.name ?? c.email}</span>
-                    <button type="button" className={s.chipRemove} aria-label={`Remove ${c.name ?? c.email}`} onClick={(e) => { e.stopPropagation(); removeChip(c.id) }}><X size={12} aria-hidden="true" /></button>
+                    <button type="button" className={s.chipRemove} aria-label={`Remove ${c.name ?? c.email}`} onClick={(e) => { e.stopPropagation(); removeChip(c.id) }}><X size={iconSize.xs} aria-hidden="true" /></button>
                   </motion.span>
                 )
               })}
@@ -392,9 +394,9 @@ export function AccessPanel({
           <AnimatePresence>
             {open && (
               <motion.ul id={listId} role="listbox" aria-label="Suggestions" className={s.suggestions} initial={reduced ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
+                <GlideHighlight selector={'[role="option"][aria-selected="true"]'} className={s.highlight} />
                 {suggestions.map((p, i) => (
                   <li key={p.email} id={`${uid}-opt-${i}`} role="option" aria-selected={i === active} className={s.option} onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setActive(i)} onClick={() => addChip(p.email, p)}>
-                    {i === active && <motion.span layoutId={`${uid}-hl`} className={s.highlight} transition={reduced ? transitions.instant : transitions.layout} />}
                     <img className={s.avatarSm} src={p.src ?? v2Avatar(p.name ?? p.email)} alt="" />
                     <span className={s.optionText}><span className={s.name}>{p.name ?? p.email}</span>{p.name && <span className={s.email}>{p.email}</span>}</span>
                   </li>
@@ -406,7 +408,7 @@ export function AccessPanel({
         <AnimatePresence initial={false}>
           {(fieldError || inviteError) && (
             <motion.div key="error" className={s.clip} {...height} animate={heightAnimate} transition={heightTransition}>
-              <p id={errorId} role="alert" className={s.error}><AlertCircle size={14} aria-hidden="true" />{fieldError || inviteError}</p>
+              <p id={errorId} role="alert" className={s.error}><AlertCircle size={iconSize.sm} aria-hidden="true" />{fieldError || inviteError}</p>
             </motion.div>
           )}
           {validChips.length > 0 && (
@@ -414,7 +416,7 @@ export function AccessPanel({
               <div className={s.inviteRow}>
                 <span className={s.inviteLabel}>Invite as</span>
                 <RoleMenu value={inviteRole} label="Role for invited guests" options={roleOptions} onChange={(v) => setInviteRole(v as ShareRole)} />
-                <button type="button" className={s.primary} disabled={sending} onClick={() => void send()}>{sending ? 'Sending' : `Invite ${validChips.length}`}</button>
+                <Button size="sm" loading={sending} onClick={() => void send()}>{sending ? 'Sending' : `Invite ${validChips.length}`}</Button>
               </div>
             </motion.div>
           )}
@@ -424,13 +426,12 @@ export function AccessPanel({
       <section className={s.block} aria-labelledby={`${uid}-link`}>
         <h3 id={`${uid}-link`} className={s.blockTitle}>Who can open it</h3>
         <Segmented<ShareGeneralAccess>
-          id={uid}
           label="Link access"
           value={access}
           onChange={changeAccess}
           options={[
-            { value: 'restricted', label: 'Guests only', icon: <Lock size={14} aria-hidden="true" /> },
-            { value: 'link', label: 'Anyone with the link', icon: <Globe size={14} aria-hidden="true" /> },
+            { value: 'restricted', label: 'Guests only', icon: <Lock size={iconSize.sm} aria-hidden="true" /> },
+            { value: 'link', label: 'Anyone with the link', icon: <Globe size={iconSize.sm} aria-hidden="true" /> },
           ]}
         />
         <div className={s.accessLine}>
@@ -446,15 +447,15 @@ export function AccessPanel({
         <div className={s.linkField}>
           <input className={s.linkInput} type="text" readOnly aria-label="Share link" value={link} onFocus={(e) => e.currentTarget.select()} />
           <button type="button" className={s.copy} onClick={() => void copy()}>
-            <span className={cx(s.face, copier.state === 'idle' && s.faceOn)} aria-hidden={copier.state !== 'idle'}><Link2 size={14} aria-hidden="true" />Copy link</span>
-            <span className={cx(s.face, copier.state === 'copied' && s.faceOn)} aria-hidden={copier.state !== 'copied'}><Check size={14} aria-hidden="true" />Link copied</span>
-            <span className={cx(s.face, copier.state === 'error' && s.faceOn)} aria-hidden={copier.state !== 'error'}><AlertCircle size={14} aria-hidden="true" />Copy failed</span>
+            <span className={cx(s.face, copier.state === 'idle' && s.faceOn)} aria-hidden={copier.state !== 'idle'}><Link2 size={iconSize.sm} aria-hidden="true" />Copy link</span>
+            <span className={cx(s.face, copier.state === 'copied' && s.faceOn)} aria-hidden={copier.state !== 'copied'}><Check size={iconSize.sm} aria-hidden="true" />Link copied</span>
+            <span className={cx(s.face, copier.state === 'error' && s.faceOn)} aria-hidden={copier.state !== 'error'}><AlertCircle size={iconSize.sm} aria-hidden="true" />Copy failed</span>
           </button>
         </div>
       </section>
 
       <footer className={s.foot}>
-        <button type="button" className={s.done} onClick={onDone}>Done</button>
+        <Button size="sm" className={s.done} onClick={onDone}>Done</Button>
       </footer>
       <p className={s.visuallyHidden} role="status" aria-live="polite">{live}</p>
     </aside>
@@ -477,10 +478,10 @@ export function AccessPanelDemo() {
       <div className={s.stage}>
         <div className={s.page}>
           <div className={s.bar}>
-            <span className={s.barIcon}><Coffee size={16} aria-hidden="true" /></span>
+            <span className={s.barIcon}><Coffee size={iconSize.md} aria-hidden="true" /></span>
             <span className={s.barTitle}>Thursday Spanish table</span>
-            <span className={s.barCount}><Users size={14} aria-hidden="true" />4</span>
-            <button type="button" className={s.barShare} aria-expanded={open} onClick={() => setOpen((v) => !v)}>Share</button>
+            <span className={s.barCount}><Users size={iconSize.sm} aria-hidden="true" />4</span>
+            <Button size="sm" variant={open ? 'soft' : 'secondary'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>Share</Button>
           </div>
           <ol className={s.agenda} aria-label="Sample notes">
             {agenda.map((line) => <li key={line}>{line}</li>)}

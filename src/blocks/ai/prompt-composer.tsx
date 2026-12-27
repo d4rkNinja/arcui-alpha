@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, motion } from 'motion/react'
 import { Archive, Camera, Check, ChevronDown, ChevronRight, Compass, CornerDownLeft, FileText, FlaskConical, Leaf, Mic, PenLine, Plus, RotateCcw, SlidersHorizontal, Square, Stethoscope, Upload, Wind, X } from 'lucide-react'
@@ -9,6 +10,8 @@ import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
+import { Button } from '../../components/actions/button/button'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import styles from './prompt-composer.module.css'
 
 export type ComposerEffort = 'Low' | 'Medium' | 'High'
@@ -95,7 +98,7 @@ function wait(ms: number, signal: AbortSignal) {
 
 function ModelMark({ mark }: { mark: ComposerModel['mark'] }) {
   const Icon = mark === 'claude' ? Leaf : mark === 'openai' ? Compass : Wind
-  return <Icon className={styles.mark} data-mark={mark} size={16} strokeWidth={2.25} aria-hidden="true" />
+  return <Icon className={styles.mark} data-mark={mark} size={iconSize.md} strokeWidth={2.25} aria-hidden="true" />
 }
 
 const suggestionIcon = { summary: FileText, draft: PenLine, bug: Stethoscope } as const
@@ -319,7 +322,7 @@ export function PromptComposer({
                 {phase === 'stopped' && <p className={styles.note}>You stopped this answer.</p>}
                 {phase === 'error' && <p className={styles.error}>The answer failed.</p>}
                 {(phase === 'done' || phase === 'stopped' || phase === 'error') && sent && (
-                  <button type="button" className={styles.retry} onClick={() => void run(sent)}><RotateCcw size={14} aria-hidden="true" /> Ask again</button>
+                  <Button type="button" variant="ghost" size="sm" className={styles.retry} onClick={() => void run(sent)}><RotateCcw size={iconSize.sm} aria-hidden="true" /> Ask again</Button>
                 )}
               </div>
             </div>
@@ -335,9 +338,9 @@ export function PromptComposer({
                 <AnimatePresence initial={false}>
                   {uploads.map((u) => (
                     <motion.li key={u.id} layout="position" className={styles.attach} initial={reduced ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95, transition: reduced ? transitions.instant : transitions.exit }} transition={still ?? transitions.press}>
-                      <span className={styles.attachIcon}>{u.progress < 1 ? <Ring value={u.progress} className={styles.attachRing} /> : <Check size={14} aria-hidden="true" />}</span>
+                      <span className={styles.attachIcon}>{u.progress < 1 ? <Ring value={u.progress} className={styles.attachRing} /> : <Check size={iconSize.sm} aria-hidden="true" />}</span>
                       <span className={styles.attachName}>{u.name}</span>
-                      <button type="button" className={styles.attachRemove} aria-label={u.progress < 1 ? `Cancel upload of ${u.name}` : `Remove ${u.name}`} onClick={() => setUploads((l) => l.filter((x) => x.id !== u.id))}><X size={12} /></button>
+                      <Button type="button" variant="ghost" size="xs" iconOnly className={styles.attachRemove} aria-label={u.progress < 1 ? `Cancel upload of ${u.name}` : `Remove ${u.name}`} onClick={() => setUploads((l) => l.filter((x) => x.id !== u.id))}><X size={iconSize.xs} /></Button>
                     </motion.li>
                   ))}
                 </AnimatePresence>
@@ -366,10 +369,11 @@ export function PromptComposer({
 
             {listOpen && (
               <ul className={styles.list} role="listbox" id={`${uid}-list`} aria-label={trigger.startsWith('/') ? 'Commands' : 'Records and reference sheets'}>
+                <GlideHighlight hover="[data-glide-row]" className={styles.glide} />
                 {options.map((o, i) => (
                   <li key={o.value} role="presentation">
                     {o.group && options[i - 1]?.group !== o.group && <span className={styles.group}>{o.group}</span>}
-                    <button type="button" tabIndex={-1} role="option" id={`${uid}-o${i}`} aria-selected={i === activeIndex} data-active={i === activeIndex || undefined} className={styles.option} onMouseDown={(e) => e.preventDefault()} onClick={() => insert(o.value)}>
+                    <button type="button" tabIndex={-1} role="option" id={`${uid}-o${i}`} aria-selected={i === activeIndex} data-active={i === activeIndex || undefined} data-glide-row="" className={styles.option} onMouseDown={(e) => e.preventDefault()} onClick={() => insert(o.value)}>
                       <span>{o.value}</span><span className={styles.optionNote}>{o.note}</span>
                     </button>
                   </li>
@@ -380,14 +384,14 @@ export function PromptComposer({
             <div className={styles.toolbar}>
               <Menu.Root>
                 <Tooltip content="Add to message">
-                  <Menu.Trigger asChild><button type="button" className={styles.icon} aria-label="Add to message"><Plus size={18} /></button></Menu.Trigger>
+                  <Menu.Trigger asChild><Button type="button" variant="ghost" size="sm" iconOnly className={styles.icon} aria-label="Add to message"><Plus size={iconSize.lg} /></Button></Menu.Trigger>
                 </Tooltip>
                 <Menu.Portal>
                   <Menu.Content data-house="" className={styles.menu} align="start" sideOffset={8} onCloseAutoFocus={(e) => { e.preventDefault(); area.current?.focus() }}>
-                    <Menu.Item className={styles.menuItem} onSelect={() => files.current?.click()}><Upload size={16} /> Attach files</Menu.Item>
-                    <Menu.Item className={styles.menuItem} onSelect={() => { addUpload('visit-notes.doc', 'drive'); setStatus('The clinic vault is simulated in this preview.') }}><Archive size={16} /> Pull from the clinic vault</Menu.Item>
-                    <Menu.Item className={styles.menuItem} onSelect={() => { addUpload('bloodwork-biscuit.csv', 'github'); setStatus('Lab results are simulated in this preview.') }}><FlaskConical size={16} /> Add lab results</Menu.Item>
-                    <Menu.Item className={styles.menuItem} onSelect={() => { addUpload('Paw photo.png', 'screenshot'); setStatus('Photos are simulated in this preview.') }}><Camera size={16} /> Snap a photo</Menu.Item>
+                    <Menu.Item className={styles.menuItem} onSelect={() => files.current?.click()}><Upload size={iconSize.md} /> Attach files</Menu.Item>
+                    <Menu.Item className={styles.menuItem} onSelect={() => { addUpload('visit-notes.doc', 'drive'); setStatus('The clinic vault is simulated in this preview.') }}><Archive size={iconSize.md} /> Pull from the clinic vault</Menu.Item>
+                    <Menu.Item className={styles.menuItem} onSelect={() => { addUpload('bloodwork-biscuit.csv', 'github'); setStatus('Lab results are simulated in this preview.') }}><FlaskConical size={iconSize.md} /> Add lab results</Menu.Item>
+                    <Menu.Item className={styles.menuItem} onSelect={() => { addUpload('Paw photo.png', 'screenshot'); setStatus('Photos are simulated in this preview.') }}><Camera size={iconSize.md} /> Snap a photo</Menu.Item>
                   </Menu.Content>
                 </Menu.Portal>
               </Menu.Root>
@@ -396,13 +400,13 @@ export function PromptComposer({
               {model && (
                 <Menu.Root>
                   <Menu.Trigger asChild>
-                    <button type="button" className={styles.model}>
-                      <SlidersHorizontal size={16} aria-hidden="true" />
+                    <Button type="button" variant="ghost" size="sm" className={styles.model}>
+                      <SlidersHorizontal size={iconSize.md} aria-hidden="true" />
                       <span className={styles.modelName}>Mode</span>
                       <span className={styles.effort}><TextMorph>{`${model.short}, ${effortText[effort]}`}</TextMorph></span>
                       {web || thinking ? <span className={styles.srOnly}>, extras on</span> : null}
-                      <ChevronDown size={14} className={styles.chevron} aria-hidden="true" />
-                    </button>
+                      <ChevronDown size={iconSize.sm} className={styles.chevron} aria-hidden="true" />
+                    </Button>
                   </Menu.Trigger>
                   <Menu.Portal>
                     <Menu.Content data-house="" className={styles.menu} align="start" sideOffset={8} onCloseAutoFocus={(e) => { e.preventDefault(); area.current?.focus() }}>
@@ -412,7 +416,7 @@ export function PromptComposer({
                           <Menu.RadioItem key={m.id} value={m.id} className={cx(styles.menuItem, styles.modelItem)}>
                             <ModelMark mark={m.mark} />
                             <span className={styles.modelText}><span>{m.name}</span><span className={styles.optionNote}>{m.note}</span></span>
-                            <Menu.ItemIndicator className={styles.indicator}><Check size={14} /></Menu.ItemIndicator>
+                            <Menu.ItemIndicator className={styles.indicator}><Check size={iconSize.sm} /></Menu.ItemIndicator>
                           </Menu.RadioItem>
                         ))}
                       </Menu.RadioGroup>
@@ -432,11 +436,11 @@ export function PromptComposer({
                       <Menu.Label className={styles.menuLabel}>Extras</Menu.Label>
                       <Menu.CheckboxItem className={cx(styles.menuItem, styles.modelItem)} checked={web} onCheckedChange={(v) => { setWeb(v); setStatus(v ? 'Cross-checking is on.' : 'Cross-checking is off.') }} onSelect={(e) => e.preventDefault()}>
                         <span className={styles.modelText}><span>Cross-check records</span><span className={styles.optionNote}>Compare against the chart and formulary</span></span>
-                        <Menu.ItemIndicator className={styles.indicator}><Check size={14} /></Menu.ItemIndicator>
+                        <Menu.ItemIndicator className={styles.indicator}><Check size={iconSize.sm} /></Menu.ItemIndicator>
                       </Menu.CheckboxItem>
                       <Menu.CheckboxItem className={cx(styles.menuItem, styles.modelItem)} checked={thinking} onCheckedChange={(v) => { setThinking(v); setStatus(v ? 'Showing the working is on.' : 'Showing the working is off.') }} onSelect={(e) => e.preventDefault()}>
                         <span className={styles.modelText}><span>Show the working</span><span className={styles.optionNote}>List the steps behind the answer</span></span>
-                        <Menu.ItemIndicator className={styles.indicator}><Check size={14} /></Menu.ItemIndicator>
+                        <Menu.ItemIndicator className={styles.indicator}><Check size={iconSize.sm} /></Menu.ItemIndicator>
                       </Menu.CheckboxItem>
                     </Menu.Content>
                   </Menu.Portal>
@@ -445,22 +449,22 @@ export function PromptComposer({
 
               <span className={styles.spacer} />
 
-              <button type="button" className={cx(styles.tool, listening && styles.listening)} aria-pressed={listening} aria-label="Dictate" onClick={() => { setListening(!listening); setStatus(listening ? 'Dictation stopped.' : 'Dictation is simulated in this preview.') }}>
-                {listening ? <span className={styles.wave} aria-hidden="true"><i /><i /><i /><i /></span> : <Mic size={16} aria-hidden="true" />}
+              <Button type="button" variant="ghost" size="sm" className={cx(styles.tool, listening && styles.listening)} aria-pressed={listening} aria-label="Dictate" onClick={() => { setListening(!listening); setStatus(listening ? 'Dictation stopped.' : 'Dictation is simulated in this preview.') }}>
+                {listening ? <span className={styles.wave} aria-hidden="true"><i /><i /><i /><i /></span> : <Mic size={iconSize.md} aria-hidden="true" />}
                 <span className={styles.toolLabel}>Dictate</span>
-              </button>
+              </Button>
 
               {ratio >= 0.8 && <span className={cx(styles.counter, ratio >= 0.95 && styles.warn)} role="img" aria-label={`${text.length} of ${maxLength} characters`}><Ring value={ratio} className={styles.counterRing} /></span>}
 
-              <button type="button" className={cx(styles.send, busy && styles.busy)} data-ready={ready || undefined} aria-disabled={!busy && !ready} aria-label={busy ? 'Stop generating' : over ? 'Ask with the message over the limit' : uploading ? 'Ask after uploads finish' : 'Ask'} onClick={send}>
+              <Button type="button" variant={ready && !busy ? 'primary' : 'secondary'} size="sm" className={styles.send} data-ready={ready || undefined} aria-disabled={!busy && !ready} aria-label={busy ? 'Stop generating' : over ? 'Ask with the message over the limit' : uploading ? 'Ask after uploads finish' : 'Ask'} onClick={send}>
                 {busy && <span className={styles.sendTrack} aria-hidden="true"><motion.span className={styles.sendFill} initial={false} animate={{ scaleX: progress }} transition={still ?? transitions.spring} /></span>}
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span key={busy ? 'stop' : 'send'} className={styles.glyph} initial={reduced ? false : { opacity: 0, scale: 0.8, y: busy ? 0 : 4 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: transitions.instant } : { opacity: 0, y: busy ? 0 : -4, transition: transitions.exit }} transition={still ?? transitions.morph}>
-                    {busy ? <Square size={12} fill="currentColor" aria-hidden="true" /> : <CornerDownLeft size={16} aria-hidden="true" />}
+                    {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : <CornerDownLeft size={iconSize.md} aria-hidden="true" />}
                     <span>{busy ? 'Stop' : 'Ask'}</span>
                   </motion.span>
                 </AnimatePresence>
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -473,7 +477,7 @@ export function PromptComposer({
                     const Icon = suggestionIcon[s.icon ?? 'summary']
                     return (
                       <li key={s.id}>
-                        <button type="button" className={styles.suggestion} onClick={() => { setText(s.prompt); setCaret(s.prompt.length); area.current?.focus() }}><Icon size={16} aria-hidden="true" /><span className={styles.suggestionText}>{s.label}</span><ChevronRight size={14} className={styles.go} aria-hidden="true" /></button>
+                        <Button type="button" variant="secondary" size="sm" className={styles.suggestion} onClick={() => { setText(s.prompt); setCaret(s.prompt.length); area.current?.focus() }}><Icon size={iconSize.md} aria-hidden="true" /><span className={styles.suggestionText}>{s.label}</span><ChevronRight size={iconSize.sm} className={styles.go} aria-hidden="true" /></Button>
                       </li>
                     )
                   })}

@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, CircleAlert, LoaderCircle, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
@@ -95,7 +96,7 @@ function Tile({ c, s, open, inspectId, onConnect, onCancel, onToggle }: {
   let line: ReactNode = c.description
   if (s.phase === 'authorizing') line = s.t < 4 ? `Handing over to ${c.name}` : `Waiting for ${c.name} to approve`
   else if (s.phase === 'syncing') line = `Reading ${nf.format(s.synced)} of ${nf.format(total)} ${c.sync?.noun ?? 'items'}`
-  else if (s.phase === 'error') line = <span className={styles.errText}><CircleAlert size={13} aria-hidden="true" />{s.error}</span>
+  else if (s.phase === 'error') line = <span className={styles.errText}><CircleAlert size={iconSize.sm} aria-hidden="true" />{s.error}</span>
   else if (connected) line = `${c.account ?? ''}${c.sync ? ` · ${nf.format(total)} ${c.sync.noun}` : ''}`
   const key = `${s.phase}${s.phase === 'authorizing' ? (s.t < 4 ? 'a' : 'b') : ''}`
   const swap = reduced ? { initial: false as const } : { initial: { opacity: 0, y: 2 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 }, transition: transitions.instant }
@@ -129,12 +130,12 @@ function Tile({ c, s, open, inspectId, onConnect, onCancel, onToggle }: {
           <motion.span key={s.phase} className={styles.actionInner} {...swap}>
             {connected ? (
               <button type="button" className={styles.btn} aria-expanded={open} aria-controls={inspectId} aria-label={`Manage ${c.name}`} onClick={onToggle}>
-                <SlidersHorizontal size={14} aria-hidden="true" />
+                <SlidersHorizontal size={iconSize.sm} aria-hidden="true" />
                 Manage
               </button>
             ) : busy ? (
               <button type="button" className={styles.btn} onClick={onCancel} aria-label={`Cancel connecting ${c.name}`}>
-                <LoaderCircle size={14} className={styles.spin} aria-hidden="true" />
+                <LoaderCircle size={iconSize.sm} className={styles.spin} aria-hidden="true" />
                 Cancel
               </button>
             ) : s.phase === 'error' ? (
@@ -269,7 +270,7 @@ export function IntegrationConnect({
         <span className={styles.note}>Simulated links</span>
         {searchable && (
           <label className={styles.search}>
-            <Search size={15} aria-hidden="true" />
+            <Search size={iconSize.md} aria-hidden="true" />
             <input
               type="search"
               value={query}
@@ -294,12 +295,12 @@ export function IntegrationConnect({
               <div className={styles.inspect} role="region" aria-label={`${open.name} permissions`}>
                 <div className={styles.inspectHead}>
                   <span className={styles.inspectTitle}>{assistantName} may use {open.name}</span>
-                  <button type="button" className={styles.close} aria-label={`Close ${open.name} permissions`} onClick={() => { setOpenId(null); setConfirmId(null) }}><X size={14} aria-hidden="true" /></button>
+                  <button type="button" className={styles.close} aria-label={`Close ${open.name} permissions`} onClick={() => { setOpenId(null); setConfirmId(null) }}><X size={iconSize.sm} aria-hidden="true" /></button>
                 </div>
                 <div className={styles.inspectBody}>
                   <ul className={styles.scopes}>
                     {(open.scopes ?? []).map((sc) => (
-                      <li key={sc}><Check size={13} aria-hidden="true" />{sc}</li>
+                      <li key={sc}><Check size={iconSize.sm} aria-hidden="true" />{sc}</li>
                     ))}
                   </ul>
                   {confirmId === open.id ? (

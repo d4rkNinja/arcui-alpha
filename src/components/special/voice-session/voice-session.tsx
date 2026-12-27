@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useMotionValue, type MotionValue } from 'motio
 import { Mic, MicOff, PhoneOff } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { blur, spring, stagger } from '../../../design-system/tokens/tokens'
+import { iconSize, blur, spring, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useStream } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
@@ -70,7 +70,7 @@ export function VoiceOrb({ state = 'idle', inputLevel, outputLevel, muted = fals
     }
     let colours = readColours()
     const p: Params = { ...targets.idle }
-    const v: Record<keyof Params, number> = { amp: 0, wob: 0, swirl: 0, ripple: 0, bright: 0, scale: 0, band: 0, calm: 0 }
+    const v: Record<keyof Params, number> = { amp: 0, wob: 0, swirl: 0, ripple: 0, bright: 0, scale: 0, band: 0, calm: 0 } // motion-ok: starting velocities, not a size
     const keys = Object.keys(p) as (keyof Params)[]
     let t = 0, level = 0
     const targetOf = () => { const l = live.current; return l.muted && l.state === 'listening' ? targets.muted : targets[l.state] }
@@ -246,15 +246,15 @@ export function VoiceControls({ active = false, muted = false, elapsed = 0, onSt
         {active ? (
           <motion.div key="live" className={styles.live} {...face} transition={transitions.press}>
             <button ref={muteRef} type="button" className={styles.action} aria-pressed={muted} aria-label={muted ? 'Unmute microphone' : 'Mute microphone'} onClick={() => onMuteChange?.(!muted)}>
-              {muted ? <MicOff size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
+              {muted ? <MicOff size={iconSize.md} aria-hidden="true" /> : <Mic size={iconSize.md} aria-hidden="true" />}
               <span>{muted ? 'Unmute' : 'Mute'}</span>
             </button>
             <span className={styles.clock} role="timer" aria-label={`${m} minutes ${s} seconds`}>{m}:{String(s).padStart(2, '0')}</span>
-            <button type="button" className={styles.action} data-end="" aria-label="End session" onClick={onEnd}><PhoneOff size={16} aria-hidden="true" /><span>End</span></button>
+            <button type="button" className={styles.action} data-end="" aria-label="End session" onClick={onEnd}><PhoneOff size={iconSize.md} aria-hidden="true" /><span>End</span></button>
           </motion.div>
         ) : (
           <motion.div key="start" className={styles.live} {...face} transition={transitions.press}>
-            <button ref={startRef} type="button" className={styles.start} onClick={onStart}><Mic size={16} aria-hidden="true" /><span>{startLabel}</span></button>
+            <button ref={startRef} type="button" className={styles.start} onClick={onStart}><Mic size={iconSize.md} aria-hidden="true" /><span>{startLabel}</span></button>
           </motion.div>
         )}
       </AnimatePresence>

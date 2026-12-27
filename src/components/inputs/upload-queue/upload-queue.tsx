@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Archive, FileText, File as FileIcon, Film, Image as ImageIcon, Music, Pause, Play, RotateCw, Upload, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent, type CSSProperties, type DragEvent } from 'react'
@@ -67,7 +68,7 @@ const extensionIcons: Array<[RegExp, typeof FileIcon]> = [
 
 function TypeIcon({ name }: { name: string }) {
   const Icon = extensionIcons.find(([pattern]) => pattern.test(name))?.[1] ?? FileIcon
-  return <Icon size={18} aria-hidden="true" />
+  return <Icon size={iconSize.lg} aria-hidden="true" />
 }
 
 const clamp = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0))
@@ -211,7 +212,7 @@ export function UploadQueue({
         <div className={s.head}>
           <h3 className={s.title} id={`${uid}-title`}>{title}</h3>
           <button type="button" className={s.add} onClick={() => input.current?.click()}>
-            <Upload size={16} aria-hidden="true" />
+            <Upload size={iconSize.md} aria-hidden="true" />
             Add files
           </button>
           <input ref={input} className={s.input} type="file" multiple accept={accept} onChange={onInput} tabIndex={-1} aria-label="Choose files to upload" />
@@ -254,16 +255,16 @@ export function UploadQueue({
                   <div className={s.actions}>
                     {(item.status === 'uploading' || item.status === 'paused') && (
                       <button type="button" className={s.icon_btn} onClick={() => toggle(item)} aria-label={`${item.status === 'uploading' ? 'Pause' : 'Resume'} ${item.name}`}>
-                        {item.status === 'uploading' ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                        {item.status === 'uploading' ? <Pause size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}
                       </button>
                     )}
                     {item.status === 'error' && (
                       <button type="button" className={s.icon_btn} onClick={() => retry(item)} aria-label={`Retry ${item.name}`}>
-                        <RotateCw size={16} aria-hidden="true" />
+                        <RotateCw size={iconSize.md} aria-hidden="true" />
                       </button>
                     )}
                     <button type="button" className={s.icon_btn} onClick={() => remove(item)} aria-label={`Remove ${item.name}`}>
-                      <X size={16} aria-hidden="true" />
+                      <X size={iconSize.md} aria-hidden="true" />
                     </button>
                   </div>
                 </div>

@@ -42,14 +42,14 @@
 .railFill { display: block; width: 100%; height: 100%; background: var(--accent); transform-origin: top; }
 
 .content { min-width: 0; }
-.text { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.text { list-style: none; margin: 0; padding: 0; border-top: var(--border-width) solid var(--border); }
 .line {
   display: grid;
   grid-template-columns: var(--space-10) minmax(0, 1fr);
   column-gap: var(--space-3);
   align-items: baseline;
   padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--border-width) solid var(--border);
 }
 .num { font-size: var(--text-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; transition: color var(--duration-considered) var(--ease-standard); }
 .numOn { color: var(--accent); }

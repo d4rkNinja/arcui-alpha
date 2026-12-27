@@ -1,11 +1,13 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, Copy, Plus, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { Check, ChevronDown, Copy, Plus, X } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type SelectHTMLAttributes } from 'react'
 import { collapse, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
 import { writeClipboard } from '../../../utilities/arc/use-copy-feedback'
 import s from './filter-builder.module.css'
 
@@ -116,6 +118,11 @@ export function filterQuery(rows: FilterRow[], fields: FilterField[]) {
   return parts.join(' ')
 }
 
+/** A native select dressed as a system field: the platform picker on touch, our border, focus edge and chevron everywhere. */
+function Picker({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return <span className={cx(s.picker, className)}><select className={s.select} {...props}>{children}</select><ChevronDown size={iconSize.sm} aria-hidden="true" /></span>
+}
+
 /** Rows of field, operator and value joined by and or or, with operators that follow the field type and a readable query below. */
 export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows, onChange, title = 'Filters', className, style }: FilterBuilderProps) {
   const reduced = useReducedMotion()
@@ -163,10 +170,10 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
     <section className={cx(s.root, className)} style={style} aria-labelledby={`${uid}-title`}>
       <div className={s.head}>
         <h3 className={s.title} id={`${uid}-title`}>{title}</h3>
-        <button type="button" className={s.add} onClick={add} disabled={!fields.length}>
-          <Plus size={16} aria-hidden="true" />
-          Add filter
-        </button>
+        <span className={s.headActions}>
+          {rows.length > 1 && <Button type="button" size="sm" variant="ghost" onClick={() => setRows([])}>Clear all</Button>}
+          <Button type="button" size="sm" variant="secondary" onClick={add} disabled={!fields.length}><Plus size={iconSize.md} aria-hidden="true" />Add filter</Button>
+        </span>
       </div>
 
       <ul className={s.list} aria-label="Filter rows">
@@ -189,22 +196,22 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
                     {index === 0 ? (
                       <span className={s.where}>Where</span>
                     ) : (
-                      <select className={s.select} aria-label={`Join for filter ${n}`} value={row.join} onChange={(event) => patch(row.id, { join: event.target.value as FilterJoin })}>
+                      <Picker aria-label={`Join for filter ${n}`} value={row.join} onChange={(event) => patch(row.id, { join: event.target.value as FilterJoin })}>
                         <option value="and">and</option>
                         <option value="or">or</option>
-                      </select>
+                      </Picker>
                     )}
                   </div>
-                  <select className={s.select} aria-label={`Field for filter ${n}`} value={field.id} onChange={(event) => changeField(row, event.target.value)}>
+                  <Picker aria-label={`Field for filter ${n}`} value={field.id} onChange={(event) => changeField(row, event.target.value)}>
                     {fields.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
-                  </select>
-                  <select className={s.select} aria-label={`Operator for filter ${n}`} value={row.operator} onChange={(event) => patch(row.id, { operator: event.target.value })}>
+                  </Picker>
+                  <Picker aria-label={`Operator for filter ${n}`} value={row.operator} onChange={(event) => patch(row.id, { operator: event.target.value })}>
                     {operators[field.type].map((entry) => <option key={entry.key} value={entry.key}>{entry.label}</option>)}
-                  </select>
+                  </Picker>
                   {field.type === 'select' ? (
-                    <select className={cx(s.select, s.value)} aria-label={`Value for filter ${n}`} value={row.value} onChange={(event) => patch(row.id, { value: event.target.value })}>
+                    <Picker className={s.value} aria-label={`Value for filter ${n}`} value={row.value} onChange={(event) => patch(row.id, { value: event.target.value })}>
                       {(field.options ?? []).map((option) => <option key={option} value={option}>{option}</option>)}
-                    </select>
+                    </Picker>
                   ) : (
                     <input
                       className={cx(s.input, s.value)}
@@ -215,9 +222,9 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
                       onChange={(event) => patch(row.id, { value: event.target.value })}
                     />
                   )}
-                  <button type="button" className={s.remove} aria-label={`Remove filter ${n}`} onClick={() => setRows((list) => list.filter((entry) => entry.id !== row.id))}>
-                    <X size={16} aria-hidden="true" />
-                  </button>
+                  <Button type="button" iconOnly size="sm" variant="ghost" className={s.remove} aria-label={`Remove filter ${n}`} onClick={() => setRows((list) => list.filter((entry) => entry.id !== row.id))}>
+                    <X size={iconSize.md} aria-hidden="true" />
+                  </Button>
                 </div>
               </motion.li>
             )
@@ -231,10 +238,10 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
           <span className={s.queryLabel}>Query</span>
           <p className={s.sentence}>{query || 'Everything'}</p>
         </div>
-        <button type="button" className={s.copy} onClick={copy} disabled={!query}>
-          {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+        <Button type="button" size="sm" variant="secondary" className={s.copy} onClick={copy} disabled={!query}>
+          {copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
           <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
-        </button>
+        </Button>
       </div>
     </section>
   )

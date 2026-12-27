@@ -2,7 +2,7 @@
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Check, CircleAlert, PenLine, RotateCcw, Square, Undo2 } from 'lucide-react'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
@@ -473,11 +473,11 @@ export function CollabCursors({
       <header className={s.head}>
         <span className={s.title}>Draft notice</span>
         {busy ? (
-          <button type="button" className={s.ghost} onClick={stop}><Square size={12} aria-hidden="true" />Stop</button>
+          <button type="button" className={s.ghost} onClick={stop}><Square size={iconSize.xs} aria-hidden="true" />Stop</button>
         ) : phase === 'idle' && !autoPlay ? (
-          <button type="button" className={s.ghost} onClick={start}><PenLine size={14} aria-hidden="true" />Ask {agent.name}</button>
+          <button type="button" className={s.ghost} onClick={start}><PenLine size={iconSize.sm} aria-hidden="true" />Ask {agent.name}</button>
         ) : phase !== 'idle' ? (
-          <button type="button" className={s.ghost} onClick={start}><RotateCcw size={14} aria-hidden="true" />{phase === 'error' ? 'Retry' : 'Run again'}</button>
+          <button type="button" className={s.ghost} onClick={start}><RotateCcw size={iconSize.sm} aria-hidden="true" />{phase === 'error' ? 'Retry' : 'Run again'}</button>
         ) : null}
       </header>
 
@@ -540,8 +540,8 @@ export function CollabCursors({
       <footer className={s.foot}>
         <div className={s.status} data-tone={tone} data-busy={busy}>
           {busy && <span className={s.ink} aria-hidden="true" />}
-          {phase === 'error' && <CircleAlert size={14} aria-hidden="true" />}
-          {phase === 'accepted' && <Check size={14} aria-hidden="true" />}
+          {phase === 'error' && <CircleAlert size={iconSize.sm} aria-hidden="true" />}
+          {phase === 'accepted' && <Check size={iconSize.sm} aria-hidden="true" />}
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={statusText} className={s.statusText} initial={{ opacity: 0, y: reduced ? 0 : 2 }} animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0 : duration.standard, ease: [...easing.enter] } }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.exit } }}>{statusText}</motion.span>
           </AnimatePresence>
@@ -550,8 +550,8 @@ export function CollabCursors({
           {showBar && (
             <motion.div className={s.bar} role="group" aria-label="Review edits" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.standard, ease: [...easing.enter] }}>
               <span className={s.count}>{applied} {applied === 1 ? 'edit' : 'edits'}<span className={s.by}> by {agent.name}</span></span>
-              <button type="button" className={s.ghost} onClick={undo}><Undo2 size={14} aria-hidden="true" />Discard</button>
-              <button ref={acceptRef} type="button" className={s.primary} onClick={accept}><Check size={14} aria-hidden="true" />Keep edits</button>
+              <button type="button" className={s.ghost} onClick={undo}><Undo2 size={iconSize.sm} aria-hidden="true" />Discard</button>
+              <button ref={acceptRef} type="button" className={s.primary} onClick={accept}><Check size={iconSize.sm} aria-hidden="true" />Keep edits</button>
             </motion.div>
           )}
         </AnimatePresence>

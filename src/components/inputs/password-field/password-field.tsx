@@ -3,19 +3,21 @@
 
 import { Button } from "../../actions/button/button";
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./password-field.module.css";
 /** The toggle's names. Both have English defaults; pass the ones you translate. */
-export interface PasswordFieldMessages { showPassword: string; hidePassword: string }
-export const defaultPasswordFieldMessages: PasswordFieldMessages = { showPassword: "Show password", hidePassword: "Hide password" };
+export interface PasswordFieldMessages { showPassword: string; hidePassword: string; capsLock?: string }
+export const defaultPasswordFieldMessages: PasswordFieldMessages = { showPassword: "Show password", hidePassword: "Hide password", capsLock: "Caps Lock is on" };
 export interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
   label: string;
   description?: string;
   /** Translated or reworded toggle names. */
   messages?: Partial<PasswordFieldMessages>;
+  /** Warn under the field while Caps Lock is on. Defaults to true. */
+  capsLockWarning?: boolean;
 }
 /** One eye that a slash draws across, cutting the outline beneath it, instead of swapping two icons. */
 function EyeMorph({ slashed }: { slashed: boolean }) {
@@ -60,10 +62,13 @@ function MessageRow({ id, text, className, alert }: { id?: string; text: string;
   </motion.span>;
 }
 
-export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField({ label, description, messages: messagesProp, id, className, ...props }, ref) {
+export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField({ label, description, messages: messagesProp, capsLockWarning = true, id, className, onKeyDown, onKeyUp, onBlur, ...props }, ref) {
   const messages = { ...defaultPasswordFieldMessages, ...messagesProp };
   const generated = useId(); const controlId = id ?? generated; const [visible, setVisible] = useState(false); const [toggled, setToggled] = useState(false);
   const hintId = description ? `${controlId}-description` : undefined;
+  const [capsLock, setCapsLock] = useState(false);
+  const capsId = capsLockWarning && capsLock ? `${controlId}-caps` : undefined;
+  const readCapsLock = (event: KeyboardEvent<HTMLInputElement>) => setCapsLock(event.getModifierState?.("CapsLock") ?? false);
   // data-reveal only appears after the first toggle, so the value resolves on each change but never on mount.
-  return <div className={styles.field}><label htmlFor={controlId}>{label}</label><div className={styles.shell}><input {...props} ref={ref} id={controlId} type={visible ? "text" : "password"} data-reveal={toggled ? (visible ? "shown" : "hidden") : undefined} aria-describedby={[props["aria-describedby"], hintId].filter(Boolean).join(" ") || undefined} className={[styles.input, className].filter(Boolean).join(" ")} /><Button variant="ghost" size="sm" type="button" onClick={() => { setVisible(current => !current); setToggled(true); }} aria-label={visible ? messages.hidePassword : messages.showPassword} aria-pressed={visible}><EyeMorph slashed={visible} /></Button></div><FieldMessage id={hintId} text={description} className={styles.hint} /></div>;
+  return <div className={styles.field}><label htmlFor={controlId}>{label}</label><div className={styles.shell} data-disabled={props.disabled || undefined}><input {...props} onKeyDown={event => { onKeyDown?.(event); readCapsLock(event); }} onKeyUp={event => { onKeyUp?.(event); readCapsLock(event); }} onBlur={event => { onBlur?.(event); setCapsLock(false); }} ref={ref} id={controlId} type={visible ? "text" : "password"} data-reveal={toggled ? (visible ? "shown" : "hidden") : undefined} aria-describedby={[props["aria-describedby"], hintId, capsId].filter(Boolean).join(" ") || undefined} className={[styles.input, className].filter(Boolean).join(" ")} /><Button iconOnly variant="ghost" size="xs" type="button" onClick={() => { setVisible(current => !current); setToggled(true); }} aria-label={visible ? messages.hidePassword : messages.showPassword} aria-pressed={visible}><EyeMorph slashed={visible} /></Button></div><FieldMessage id={hintId} text={description} className={styles.hint} /><FieldMessage id={capsId} text={capsId ? messages.capsLock : undefined} className={styles.caps} alert /></div>;
 });

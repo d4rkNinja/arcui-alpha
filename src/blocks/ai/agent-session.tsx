@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Brain, Check, ChevronDown, ClipboardCheck, FileCode, FileText, GitPullRequest, ListChecks, Package, Pencil, RotateCw, Search, Terminal, type LucideIcon } from 'lucide-react'
 import { memo, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
@@ -9,6 +10,7 @@ import { Collapse, Mark, Step, Swap } from '../../components/kit/kit'
 import { TextShimmer } from '../../components/typography/text-shimmer/text-shimmer'
 import { assistantMark } from './agent-session-art'
 import { SAMPLE_SCRIPT, useSimulatedRun, type AgentRunState, type ProposedChange, type PullRequest, type RunResult, type RunScript, type RunStep, type StepMark } from './agent-session-script'
+import { Button } from '../../components/actions/button/button'
 import s from './agent-session.module.css'
 
 export type { AgentRunState, ProposedChange, PullRequest, RunResult, RunScript, RunStep } from './agent-session-script'
@@ -62,11 +64,11 @@ const StepRow = memo(function StepRow({ step, index, open, onToggle }: RowProps)
     <>
       <button type="button" className={s.row} data-step={step.id} data-status={step.status} aria-expanded={open} aria-controls={panel} onClick={() => onToggle(step.id)}>
         <span className={s.index} aria-hidden="true">{ordinal(index)}</span>
-        <span className={s.mark}><Icon size={16} aria-hidden="true" /></span>
+        <span className={s.mark}><Icon size={iconSize.md} aria-hidden="true" /></span>
         <span className={s.label}><Swap id={step.status}>{stepLabel(step)}</Swap>{step.progress && step.status === 'running' && <span className={s.count}>{step.progress.value} of {step.progress.total}</span>}</span>
         <span className={s.dur}>{step.durationMs !== undefined ? seconds(step.durationMs) : ''}</span>
         <span className={s.slot}>{step.status === 'done' && <Mark size="var(--icon-md)" />}</span>
-        <span className={s.slot}><ChevronDown size={16} className={s.chev} aria-hidden="true" /></span>
+        <span className={s.slot}><ChevronDown size={iconSize.md} className={s.chev} aria-hidden="true" /></span>
       </button>
       <Collapse open={open} id={panel}>
         <dl className={s.io}>
@@ -109,13 +111,13 @@ function ChangeCard({ change, onApprove, onReject }: ChangeProps) {
           <Step id={rejecting ? 'note' : 'decide'}>
             {rejecting ? (
               <div className={s.btnRow}>
-                <button type="button" className={s.btn} onClick={closeNote}>Cancel</button>
-                <button type="button" className={s.btn} data-primary="true" onClick={send}>Return with note</button>
+                <Button type="button" variant="ghost" size="sm" onClick={closeNote}>Cancel</Button>
+                <Button type="button" variant="primary" size="sm" onClick={send}>Return with note</Button>
               </div>
             ) : (
               <div className={s.btnRow}>
-                <button ref={rejectBtn} type="button" className={s.btn} onClick={() => setRejecting(true)}>Send back</button>
-                <button type="button" className={s.btn} data-primary="true" onClick={onApprove}>Approve</button>
+                <Button variant="danger" size="sm" ref={rejectBtn} type="button" onClick={() => setRejecting(true)}>Send back</Button>
+                <Button type="button" variant="primary" size="sm" onClick={onApprove}>Approve</Button>
               </div>
             )}
           </Step>
@@ -200,7 +202,7 @@ function ResultCard({ result, onOpen, reduced }: { result: RunResult; onOpen: ()
             const adds = total ? Math.round((f.additions / total) * 5) : 0
             return (
               <li key={f.path} className={s.file}>
-                <FileCode size={16} aria-hidden="true" />
+                <FileCode size={iconSize.md} aria-hidden="true" />
                 <code title={f.path}>{f.path}</code>
                 <span className={s.stat}><span className={s.plus}>+{f.additions}</span><span className={s.minus}>−{f.deletions}</span><span className={s.blocks} aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i key={i} data-k={i < adds ? 'add' : f.deletions ? 'del' : 'none'} />)}</span></span>
               </li>
@@ -210,15 +212,15 @@ function ResultCard({ result, onOpen, reduced }: { result: RunResult; onOpen: ()
       </div>
       <div className={s.resultSide}>
         <ul className={s.checks} aria-label="Checks">
-          {[result.tests, ...result.checks].map((c) => <li key={c}><Check size={14} aria-hidden="true" />{c}</li>)}
+          {[result.tests, ...result.checks].map((c) => <li key={c}><Check size={iconSize.sm} aria-hidden="true" />{c}</li>)}
         </ul>
-        <button type="button" className={s.btn} data-primary="true" aria-label={labels[pr]} disabled={pr === 'opening' || pr === 'opened'} onClick={open}>
+        <Button type="button" variant="primary" size="sm" className={s.btn} aria-label={labels[pr]} disabled={pr === 'opening' || pr === 'opened'} onClick={open}>
           <span className={s.prBtn}>
             {(Object.keys(labels) as PrState[]).map((k) => (
-              <motion.span key={k} aria-hidden="true" initial={false} animate={{ opacity: k === pr ? 1 : 0 }} transition={reduced ? transitions.instant : transitions.enter}>{k === 'idle' && <GitPullRequest size={16} />}{labels[k]}</motion.span>
+              <motion.span key={k} aria-hidden="true" initial={false} animate={{ opacity: k === pr ? 1 : 0 }} transition={reduced ? transitions.instant : transitions.enter}>{k === 'idle' && <GitPullRequest size={iconSize.md} />}{labels[k]}</motion.span>
             ))}
           </span>
-        </button>
+        </Button>
         <span className={s.srOnly} role="status" aria-live="polite">{pr === 'opened' ? `Review request ${number} sent${simulated ? '. This preview only simulates it.' : ''}` : pr === 'error' ? 'Could not request the review' : ''}</span>
       </div>
     </motion.div>
@@ -281,7 +283,7 @@ export function AgentSession({ task = 'Cap how many puppets one member can borro
     <section ref={root} className={`${s.card} ${className ?? ''}`} data-house="" aria-labelledby={titleId}>
       <header className={s.head}>
         <h3 id={titleId} className={s.title}>{task}</h3>
-        <button type="button" className={s.restart} aria-label="Run again" onClick={restart}><RotateCw size={14} aria-hidden="true" />Run again</button>
+        <Button type="button" variant="ghost" size="sm" className={s.restart} aria-label="Run again" onClick={restart}><RotateCw size={iconSize.sm} aria-hidden="true" />Run again</Button>
       </header>
 
       <div className={s.layout}>
@@ -295,8 +297,8 @@ export function AgentSession({ task = 'Cap how many puppets one member can borro
             <dd>
               <span className={s.badge} data-status={status}>
                 {status === 'working' && <span className={s.track} aria-hidden="true"><i /></span>}
-                {status === 'done' && <Check size={14} aria-hidden="true" />}
-                {status === 'waiting' && <ClipboardCheck size={14} aria-hidden="true" />}
+                {status === 'done' && <Check size={iconSize.sm} aria-hidden="true" />}
+                {status === 'waiting' && <ClipboardCheck size={iconSize.sm} aria-hidden="true" />}
                 <Swap id={status}>{status === 'working' ? <TextShimmer>In progress</TextShimmer> : STATUS_LABEL[status]}</Swap>
               </span>
             </dd>
@@ -315,15 +317,15 @@ export function AgentSession({ task = 'Cap how many puppets one member can borro
           {!started ? (
             <div className={s.start}>
               <p className={s.startText}>The assistant has not begun. Its steps will list here.</p>
-              <button type="button" className={s.btn} data-primary="true" onClick={sim.start}>Start run</button>
+              <Button type="button" variant="primary" size="sm" onClick={sim.start}>Start run</Button>
             </div>
           ) : (
             <div className={s.body}>
               {showFold && (
                 <button type="button" className={s.fold} aria-expanded={foldOpen} aria-controls={listId} onClick={() => (finished ? setFolded(!folded) : setEarlier(!earlier))}>
-                  <ListChecks size={16} aria-hidden="true" />
+                  <ListChecks size={iconSize.md} aria-hidden="true" />
                   <span>{foldLabel}</span>
-                  <ChevronDown size={16} className={s.chev} aria-hidden="true" />
+                  <ChevronDown size={iconSize.md} className={s.chev} aria-hidden="true" />
                 </button>
               )}
               <ol id={listId} className={s.steps} aria-label="Run steps">

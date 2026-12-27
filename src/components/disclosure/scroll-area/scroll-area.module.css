@@ -13,7 +13,8 @@
 }
 .viewport::-webkit-scrollbar { display: none; }
 .root[data-orientation="vertical"] > .viewport { overflow-x: hidden; overflow-y: auto; }
-.root[data-orientation="horizontal"] > .viewport { overflow-x: auto; overflow-y: hidden; }
+/* A horizontal bar gets its own gutter, so it never covers captions at the foot of the content. */
+.root[data-orientation="horizontal"] > .viewport { overflow-x: auto; overflow-y: hidden; padding-bottom: var(--space-3); }
 .root[data-orientation="both"] > .viewport { overflow: auto; }
 
 /* Each fade is exactly as long as the content hidden past that edge, up to the fade size, so it grows in with the first pixels of scroll. */
@@ -41,10 +42,10 @@
   touch-action: none;
   transition: opacity var(--duration-considered) var(--ease-standard);
 }
-.track[data-axis="y"] { top: 3px; right: 1px; bottom: 3px; width: 11px; }
-.track[data-axis="x"] { right: 3px; bottom: 1px; left: 3px; height: 11px; }
-.root[data-orientation="both"] > .track[data-axis="y"] { bottom: 13px; }
-.root[data-orientation="both"] > .track[data-axis="x"] { right: 13px; }
+.track[data-axis="y"] { top: calc(var(--unit) * 0.75); right: 1px; bottom: calc(var(--unit) * 0.75); width: calc(var(--unit) * 2.75); }
+.track[data-axis="x"] { right: calc(var(--unit) * 0.75); bottom: 1px; left: calc(var(--unit) * 0.75); height: calc(var(--unit) * 2.75); }
+.root[data-orientation="both"] > .track[data-axis="y"] { bottom: calc(var(--unit) * 3.25); }
+.root[data-orientation="both"] > .track[data-axis="x"] { right: calc(var(--unit) * 3.25); }
 .track[data-hidden] { display: none; }
 
 .thumb { position: absolute; top: 0; left: 0; will-change: transform; }
@@ -55,10 +56,10 @@
   position: absolute;
   border-radius: var(--radius-pill);
   background: color-mix(in oklab, var(--foreground) 30%, transparent);
-  transition: width var(--duration-fast) var(--ease-standard), height var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+  transition: scale var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.track[data-axis="y"] .thumb::after { top: 0; right: 3px; bottom: 0; width: 5px; }
-.track[data-axis="x"] .thumb::after { right: 0; bottom: 3px; left: 0; height: 5px; }
+.track[data-axis="y"] .thumb::after { top: 0; right: calc(var(--unit) * 0.5); bottom: 0; width: calc(var(--unit) * 1.75); scale: .7 1; transform-origin: right; }
+.track[data-axis="x"] .thumb::after { right: 0; bottom: calc(var(--unit) * 0.5); left: 0; height: calc(var(--unit) * 1.75); scale: 1 .7; transform-origin: bottom; }
 
 /* Visible while scrolling, while the pointer is over the area, and always when asked. Appearing is quick; leaving lingers. */
 .root[data-scrolling] > .track,
@@ -70,13 +71,13 @@
   .track:hover .thumb::after,
   .root[data-dragging] .thumb::after { background: color-mix(in oklab, var(--foreground) 46%, transparent); }
   .track[data-axis="y"]:hover .thumb::after,
-  .root[data-dragging="y"] .track[data-axis="y"] .thumb::after { width: 7px; right: 2px; }
+  .root[data-dragging="y"] .track[data-axis="y"] .thumb::after,
   .track[data-axis="x"]:hover .thumb::after,
-  .root[data-dragging="x"] .track[data-axis="x"] .thumb::after { height: 7px; bottom: 2px; }
+  .root[data-dragging="x"] .track[data-axis="x"] .thumb::after { scale: 1; }
 }
+.root[data-dragging] .thumb::after { background: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   .track, .thumb::after { transition: none; }
 }
 
-:root .root[data-dragging] .thumb::after { background: var(--accent); }

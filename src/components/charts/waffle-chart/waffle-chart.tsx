@@ -6,6 +6,8 @@ import { animate, motion, useInView, useMotionValue, useSpring, useTransform } f
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./waffle-chart.module.css";
+import "../core/chart.module.css";
+import { ChartFrame } from '../core/chart'
 
 export interface WaffleCategory {
   /** Stable identity. Cells keep following their category when the data changes, so a new dataset flows instead of repainting. */
@@ -43,6 +45,8 @@ export interface WaffleChartProps {
   emptyLabel?: string;
   ref?: Ref<HTMLElement>;
   className?: string;
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 type Cell = { id: number; key: string | null; slot: number };
@@ -110,7 +114,7 @@ function Rolling({ value, decimals, reduced }: { value: number; decimals: number
   return <motion.span>{text}</motion.span>;
 }
 
-export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, columns = 10, accentKey, activeKey, defaultActiveKey = null, onActiveChange, legend = true, decimals = 0, emptyLabel = "No data", ref, className }: WaffleChartProps) {
+export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, columns = 10, accentKey, activeKey, defaultActiveKey = null, onActiveChange, legend = true, decimals = 0, emptyLabel = "No data", ref, className, loading = false }: WaffleChartProps) {
   const reduced = useReducedMotionSafe();
   const figure = useRef<HTMLElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -241,7 +245,7 @@ export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, co
   const shownX = reduced ? tipX : glideX, shownY = reduced ? tipY : glideY;
   const settle = reduced ? { duration: 0 } : spring.morph;
 
-  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label} data-legend={legend || undefined}>
+  return <ChartFrame loading={loading} shape="cells"><figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label} data-legend={legend || undefined}>
     <div className={styles.body}>
     <div className={styles.board}>
       <div ref={grid} className={styles.grid} style={{ height: height || undefined, aspectRatio: height ? undefined : `${columns} / ${rows}` }} data-active={active ? true : undefined}
@@ -292,7 +296,7 @@ export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, co
       <thead><tr><th scope="col">Category</th><th scope="col">Value</th><th scope="col">Share</th><th scope="col">Cells</th></tr></thead>
       <tbody>{data.map((item, index) => <tr key={item.key}><th scope="row">{item.label}</th><td>{format(item.value, item)}</td><td>{share(item).toFixed(decimals)}%</td><td>{counts[index]}</td></tr>)}</tbody>
     </table></div>}
-  </figure>;
+  </figure></ChartFrame>;
 }
 
 export default WaffleChart;

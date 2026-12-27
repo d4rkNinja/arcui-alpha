@@ -9,12 +9,12 @@
 /* Press answers on the body with the individual scale property, so it never fights the layout transform on the button. */
 .body { position: relative; isolation: isolate; display: inline-flex; min-width: 0; height: var(--control-height-sm); align-items: center; padding: 0 var(--space-3-5); transition: scale var(--duration-spring) var(--ease-spring); }
 .chip:active .body { scale: var(--press-scale, .97); transition-duration: var(--duration-instant); transition-timing-function: var(--ease-standard); }
-.surface { position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.surface { position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); background: var(--surface); transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
 /* The check grows from its left edge where the label started; the slot hands its width to the label in one layout step, and the label's offset springs it over. */
-.check { position: absolute; top: calc(50% - 7px); left: 12px; display: grid; width: 14px; height: 14px; place-items: center; color: var(--accent-strong); transform-origin: 0 50%; }
+.check { position: absolute; top: calc(50% - calc(var(--unit) * 1.75)); left: calc(var(--unit) * 3); display: grid; width: calc(var(--unit) * 3.5); height: calc(var(--unit) * 3.5); place-items: center; color: var(--accent-strong); transform-origin: 0 50%; }
 .check svg { display: block; overflow: visible; }
 .slot { width: 0; flex: none; }
-.body[data-selected="true"] .slot { width: 18px; }
+.body[data-selected="true"] .slot { width: calc(var(--unit) * 4.5); }
 .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Selected reads as a quiet tint of the accent (neutral by default) plus the check, never color alone. */
@@ -35,7 +35,7 @@
 
 /* Chips sit a step below buttons (32px, 12px sides). The comfortable density keeps the earlier padding. On touch, an invisible band fills the row gap so each chip still answers a 40px tap. */
 :root:not([data-arc-density="comfortable"]) .body { padding: 0 var(--space-3); }
-:root:not([data-arc-density="comfortable"]) .check { left: 10px; }
+:root:not([data-arc-density="comfortable"]) .check { left: calc(var(--unit) * 2.5); }
 @media (pointer: coarse) { .chip::after { position: absolute; inset: calc((var(--space-2) / -2)) 0; content: ""; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -44,4 +44,4 @@
 }
 
 :root .chip[aria-pressed="true"], :root .check { color: var(--link-accent); }
-@media (pointer: coarse) { :root .body { height: 44px; } }
+@media (pointer: coarse) { :root .body { height: var(--touch-target); } }

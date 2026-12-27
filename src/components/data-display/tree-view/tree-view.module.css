@@ -1,26 +1,26 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-.tree { display: block; width: 100%; min-width: 0; box-sizing: border-box; padding: var(--space-1-5) var(--space-2) var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-3xl); background: var(--surface); color: var(--foreground); overflow: hidden; }
+.tree { --tree-inset: var(--space-2); --tree-step: var(--space-5); --tree-row: var(--control-height-md); position: relative; isolation: isolate; display: block; box-sizing: border-box; width: 100%; min-width: 0; overflow: hidden; padding: var(--space-1-5) var(--tree-inset) var(--tree-inset); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); color: var(--foreground); }
 /* Rows clip only while their height animates (Motion sets overflow), so the selection can glide between them unclipped. */
-.row { position: relative; display: flow-root; min-width: 0; height: 38px; }
-.item { position: relative; display: flex; width: 100%; min-width: 0; height: 36px; margin-top: var(--space-0-5); align-items: center; gap: var(--space-2); padding: 0 var(--space-2-5); padding-left: calc(var(--space-2-5) + (var(--tree-depth) - 1) * var(--space-5)); border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); line-height: var(--leading-none); text-align: left; cursor: pointer; outline: none; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
-/* Selection changes color only; a heavier weight would reflow the label. */
-.item[aria-selected="true"] { color: var(--foreground); }
-.selection { position: absolute; inset: 0; z-index: 0; border-radius: var(--radius-lg); background: var(--surface-muted); }
-.branch { position: absolute; top: 4px; bottom: 4px; left: calc(16.5px + (var(--tree-depth) - 2) * 18px); z-index: var(--z-raised); width: 1px; background: var(--border); transform-origin: top; pointer-events: none; }
-.disclosure, .icon, .label { position: relative; z-index: var(--z-raised); }
-.disclosure { display: grid; width: 14px; height: 16px; flex: 0 0 14px; place-items: center; color: var(--text-muted); }
-.icon { display: grid; width: 16px; height: 16px; flex: 0 0 16px; place-items: center; color: var(--text-muted); transition: color var(--duration-fast) var(--ease-standard); }
+.row { position: relative; display: flow-root; min-width: 0; height: calc(var(--tree-row) + var(--space-0-5)); }
+.item { position: relative; display: flex; box-sizing: border-box; width: 100%; min-width: 0; height: var(--tree-row); margin-top: var(--space-0-5); align-items: center; gap: var(--space-2); padding: 0 var(--space-2-5); padding-inline-start: calc(var(--space-2-5) + (var(--tree-depth) - 1) * var(--tree-step)); border: 0; border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--tree-inset))); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); line-height: var(--leading-none); text-align: start; cursor: pointer; outline: none; transition: color var(--duration-fast) var(--ease-standard); }
+.item:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
+/* Selection changes colour only; a heavier weight would reflow the label. */
+.item[aria-selected="true"] { color: var(--link-accent); }
+.selection { position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: var(--accent-soft); }
+.glide { z-index: -1; border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--tree-inset))); background: var(--highlight); }
+/* One guide per ancestor, centred under that ancestor's chevron. */
+.branch { position: absolute; top: calc(-1 * var(--space-0-5)); bottom: 0; inset-inline-start: calc(var(--space-2-5) + var(--icon-sm) / 2 + var(--guide) * var(--tree-step)); z-index: var(--z-raised); width: var(--border-width); background: var(--border); pointer-events: none; }
+.disclosure, .icon, .label, .count { position: relative; z-index: var(--z-raised); }
+.disclosure { display: grid; width: var(--icon-sm); height: var(--icon-md); flex: none; place-items: center; color: var(--text-muted); }
+.icon { display: grid; width: var(--icon-md); height: var(--icon-md); flex: none; place-items: center; color: var(--text-muted); transition: color var(--duration-fast) var(--ease-standard); }
 .folder { color: var(--text-secondary); }
-.item[aria-expanded="true"] .folder, .item[aria-selected="true"] .folder { color: var(--foreground); }
+.item[aria-expanded="true"] .folder, .item[aria-selected="true"] .folder, .typescript { color: var(--link-accent); }
+.stylesheet, .json, .markdown { color: var(--text-secondary); }
+.file { color: var(--text-muted); }
 .folderGlyph { position: absolute; inset: 0; display: grid; place-items: center; }
 /* Its own line height: the row sets 1, and the clipped box (needed for the ellipsis) would cut descenders like g. */
 .label { min-width: 0; overflow: hidden; line-height: var(--leading-body); text-overflow: ellipsis; white-space: nowrap; }
-@media (hover: hover) and (pointer: fine) { .item:hover { background: var(--surface-muted); color: var(--foreground); } }
+.count { display: inline-grid; flex: none; place-items: center; box-sizing: border-box; min-width: var(--chip-height); height: var(--chip-height); margin-inline-start: auto; padding: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); color: var(--text-muted); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) { .item:hover { color: var(--foreground); } .item[aria-selected="true"]:hover { color: var(--link-accent); } }
+@media (pointer: coarse) { .tree { --tree-row: var(--touch-target); } }
 @media (prefers-reduced-motion: reduce) { .item, .icon { transition: none; } }
-
-:root .tree { --tree-inset: var(--space-2); padding: var(--space-1-5) var(--tree-inset) var(--tree-inset); border-radius: var(--radius-panel); }
-:root .item, :root .selection { border-radius: max(var(--radius-md), calc(var(--radius-panel) - var(--tree-inset))); }
-:root .selection { background: var(--accent-soft); }
-:root .item[aria-selected="true"], :root .item[aria-expanded="true"] .folder, :root .typescript { color: var(--link-accent); }
-:root .stylesheet, :root .json, :root .markdown { color: var(--text-secondary); }
-@media (pointer: coarse) { .item { height: 44px; } }

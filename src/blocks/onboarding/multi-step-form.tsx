@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
@@ -132,7 +133,7 @@ function Wizard({ steps, onComplete, nextLabel, completeLabel, initialStep, clas
               <AnimatePresence mode="wait" initial={false}>
                 {done ? (
                   <motion.div key="done" className={styles.success} role="status" {...slide}>
-                    <span className={styles.successMark} aria-hidden><Check size={20} /></span>
+                    <span className={styles.successMark} aria-hidden><Check size={iconSize.lg} /></span>
                     <h2 className={styles.successTitle} tabIndex={-1} ref={heading}>You are on the roster</h2>
                     <p className={styles.description}>Your place is held. Answers stay in this preview only, so nothing is sent anywhere.</p>
                     <div className={styles.successActions}>
@@ -148,11 +149,11 @@ function Wizard({ steps, onComplete, nextLabel, completeLabel, initialStep, clas
                     </fieldset>
                     <div className={styles.footer}>
                       {at > 0 && (
-                        <Button type="button" variant="ghost" onClick={back}><ArrowLeft size={16} aria-hidden /> Back</Button>
+                        <Button type="button" variant="ghost" onClick={back}><ArrowLeft size={iconSize.md} aria-hidden /> Back</Button>
                       )}
                       <span className={styles.spacer} />
                       <Button type="submit">
-                        {at === last ? completeLabel : <>{nextLabel} <ArrowRight size={16} aria-hidden /></>}
+                        {at === last ? completeLabel : <>{nextLabel} <ArrowRight size={iconSize.md} aria-hidden /></>}
                       </Button>
                     </div>
                   </motion.form>

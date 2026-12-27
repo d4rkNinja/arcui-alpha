@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { BookOpen, MessageSquare, Package, ScanLine, ShieldAlert, Truck } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -57,14 +58,14 @@ export interface PipelineDiagramProps {
 }
 
 const defaultSources: FlowNode[] = [
-  { label: 'Dock scans', meta: 'Handheld readers', detail: 'Parcels scanned as they come off the boats', icon: <ScanLine size={18} /> },
-  { label: 'Courier drop-offs', meta: 'Counter intake', detail: 'Parcels handed in at the depot counter', icon: <Package size={18} />, color: 'var(--tone-sky)' },
+  { label: 'Dock scans', meta: 'Handheld readers', detail: 'Parcels scanned as they come off the boats', icon: <ScanLine size={iconSize.lg} /> },
+  { label: 'Courier drop-offs', meta: 'Counter intake', detail: 'Parcels handed in at the depot counter', icon: <Package size={iconSize.lg} />, color: 'var(--tone-sky)' },
 ]
 const defaultDestinations: FlowNode[] = [
-  { label: 'Van loading', meta: 'Morning round', detail: 'Parcels added to the next delivery van', icon: <Truck size={18} /> },
-  { label: 'Customer texts', meta: 'Arrival notes', detail: 'Each parcel triggers a text to its recipient', icon: <MessageSquare size={18} />, color: 'var(--tone-teal)' },
-  { label: 'Customs hold', meta: 'Needs paperwork', detail: 'About one parcel in four waits for forms', icon: <ShieldAlert size={18} />, color: 'var(--tone-rose)', share: 0.25 },
-  { label: 'Weekly ledger', meta: 'Totals only', detail: 'Counts kept for the weekly depot report', icon: <BookOpen size={18} />, share: 0.5 },
+  { label: 'Van loading', meta: 'Morning round', detail: 'Parcels added to the next delivery van', icon: <Truck size={iconSize.lg} /> },
+  { label: 'Customer texts', meta: 'Arrival notes', detail: 'Each parcel triggers a text to its recipient', icon: <MessageSquare size={iconSize.lg} />, color: 'var(--tone-teal)' },
+  { label: 'Customs hold', meta: 'Needs paperwork', detail: 'About one parcel in four waits for forms', icon: <ShieldAlert size={iconSize.lg} />, color: 'var(--tone-rose)', share: 0.25 },
+  { label: 'Weekly ledger', meta: 'Totals only', detail: 'Counts kept for the weekly depot report', icon: <BookOpen size={iconSize.lg} />, share: 0.5 },
 ]
 
 interface Pt {

@@ -23,6 +23,6 @@ writeFileSync(path.join(out, 'ui-system-skill.json'), JSON.stringify({
   name: 'ui-system-skill',
   type: 'registry:file',
   description: 'The /ui-system agent skill and its supporting skills.',
-  files: skills().map(([name, content]) => ({ path: `skills/${name}/SKILL.md`, target: `~/.claude/skills/${name}/SKILL.md`, type: 'registry:file', content })),
+  files: skills().map(([file, content]) => ({ path: `skills/${file}`, target: `~/.claude/skills/${file}`, type: 'registry:file', content })),
 }, null, 1))
 console.log(`registry: ${items.size} items and the skill file item`)

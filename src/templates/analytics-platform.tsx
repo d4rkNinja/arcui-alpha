@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../design-system/tokens/tokens'
 import { ChartLine, Filter, Table2 } from 'lucide-react'
 import { TemplateShell, type TemplateProps } from './template-shell'
 import { MetricExplorer } from '../blocks/analytics/metric-explorer'
@@ -9,8 +10,8 @@ import { PivotBuilder } from '../blocks/analytics/pivot-builder'
 
 export function AnalyticsPlatform({ brand }: TemplateProps) {
   return <TemplateShell brand={{ name: 'Signal', accent: 'orange', ...brand }} pages={[
-    { id: 'overview', label: 'Overview', icon: <ChartLine size={16} />, content: <><MetricExplorer /><TrafficReplay /></> },
-    { id: 'behaviour', label: 'Behaviour', icon: <Filter size={16} />, content: <><JourneyFlow /><CohortRetention /></> },
-    { id: 'explore', label: 'Explore', icon: <Table2 size={16} />, content: <PivotBuilder /> },
+    { id: 'overview', label: 'Overview', description: 'Headline measures and how traffic moved.', icon: <ChartLine size={iconSize.md} />, content: <><MetricExplorer /><TrafficReplay /></> },
+    { id: 'behaviour', label: 'Behaviour', description: 'Where people go and whether they come back.', icon: <Filter size={iconSize.md} />, content: <><JourneyFlow /><CohortRetention /></> },
+    { id: 'explore', label: 'Explore', description: 'Group and total the raw rows yourself.', icon: <Table2 size={iconSize.md} />, content: <PivotBuilder /> },
   ]} />
 }

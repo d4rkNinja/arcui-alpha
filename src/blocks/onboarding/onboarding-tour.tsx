@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, Check, Minus, Plus, UserPlus } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { transitions } from '../../design-system/motion/presets'
-import { duration } from '../../design-system/tokens/tokens'
+import { iconSize, duration } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { clamp, cx } from '../../utilities/cx'
@@ -261,7 +261,7 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
           <div className={s.headRow}>
             <h2 className={s.heading}>Saw rota <span className={s.muted}>week of Jun 9, {bookings.length} slots booked</span></h2>
             <button type="button" className={s.create} data-tour="book" aria-label="Book slot" onClick={book}>
-              <Plus size={16} aria-hidden />
+              <Plus size={iconSize.md} aria-hidden />
               <span className={s.createLabel}>Book slot</span>
             </button>
           </div>
@@ -303,7 +303,7 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
               <span className={s.faces} role="img" aria-label={`Masons on the rota: ${masons.join(', ')}`}>{masons.map((n) => <Face key={n} name={n} />)}</span>
               <span className={s.muted}>{masons.length} masons</span>
               <button type="button" className={s.add} data-tour="masons" aria-label="Add mason" onClick={() => { setMasons((t) => (t.length < startMasons.length + newcomers.length ? [...t, newcomers[t.length - startMasons.length]] : t)); act('mason') }}>
-                <UserPlus size={16} aria-hidden />
+                <UserPlus size={iconSize.md} aria-hidden />
                 <span>Add mason</span>
               </button>
             </div>
@@ -350,7 +350,7 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
               <span className={s.tipCount}>Step {(active ?? 0) + 1} of {total}</span>
               <button type="button" className={s.skip} onClick={skip}>Skip</button>
               <Button ref={primary} size="sm" onClick={() => complete(step.id)}>
-                {justDone ? <><Check size={14} aria-hidden /> Done</> : single || (active ?? 0) === total - 1 ? 'Finish' : 'Next'}
+                {justDone ? <><Check size={iconSize.sm} aria-hidden /> Done</> : single || (active ?? 0) === total - 1 ? 'Finish' : 'Next'}
               </Button>
             </div>
           </motion.div>
@@ -363,7 +363,7 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
           <motion.div key="card" className={s.card} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
             <div className={s.cardHead}>
               <h3 className={s.cardTitle} id={`${uid}-t`}>Shop setup</h3>
-              <button type="button" className={s.minimize} aria-label="Tuck away the setup list" onClick={() => setMinimized(true)}><Minus size={16} aria-hidden /></button>
+              <button type="button" className={s.minimize} aria-label="Tuck away the setup list" onClick={() => setMinimized(true)}><Minus size={iconSize.md} aria-hidden /></button>
             </div>
             <Segments value={doneCount} max={total} />
             <p className={s.next}>{nextText}<span className={s.sr}>. {doneCount} of {total} steps done.</span></p>
@@ -377,7 +377,7 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
                       <span className={cx(s.itemTitle, done && s.itemDone)}>{x.title}<span className={s.sr}>{done ? ', done' : ''}</span></span>
                       {!done && (
                         <button type="button" className={s.show} aria-label={`Point out: ${x.title}`} onClick={() => start(steps.indexOf(x), true)}>
-                          Point out <ArrowRight size={14} aria-hidden />
+                          Point out <ArrowRight size={iconSize.sm} aria-hidden />
                         </button>
                       )}
                     </span>

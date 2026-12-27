@@ -8,15 +8,15 @@
 .big { margin: 0; font-size: var(--text-2xl); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; line-height: var(--leading-tight); display: inline-flex; }
 
 .planStrip { display: flex; align-items: center; gap: var(--space-3) var(--space-6); flex-wrap: wrap; padding: var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); }
-.planMain { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; flex: 1 1 14rem; }
+.planMain { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; flex: 1 1 calc(var(--unit) * 56); }
 .planName { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; outline: none; }
-.perks { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; flex: 2 1 16rem; }
+.perks { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; flex: 2 1 calc(var(--unit) * 64); }
 .perks li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .perks svg { color: var(--accent); flex: none; }
 .upgradeBtn { flex: none; }
 
 .upgrade { overflow: hidden; border-bottom: var(--border-width) solid var(--border-subtle); background: var(--surface-muted); }
-.upInner { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); max-width: 40rem; }
+.upInner { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); max-width: calc(var(--unit) * 160); }
 .upTitle { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); outline: none; }
 .limits { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .limits li { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-2) 0; border-bottom: var(--border-width) solid var(--border-subtle); font-size: var(--text-xs); }
@@ -29,7 +29,7 @@
 .secMargin { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; min-width: 0; }
 .secBody { min-width: 0; }
 @container (min-width: 44rem) {
-  .sec { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: var(--space-6); }
+  .sec { display: grid; grid-template-columns: calc(var(--unit) * 44) minmax(0, 1fr); gap: var(--space-6); }
   .secMargin { flex-direction: column; align-items: flex-start; justify-content: flex-start; }
 }
 
@@ -59,7 +59,7 @@
 .svg { display: block; overflow: visible; max-width: 100%; }
 .grid { stroke: var(--border-subtle); stroke-width: 1; }
 .budget { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; }
-.alertLine { stroke: var(--warning); stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.8; }
+.alertLine { stroke: var(--warning); stroke-width: 1; stroke-dasharray: 4 3; opacity: var(--opacity-strong); }
 .axis, .axisSmall { fill: var(--text-secondary); font-size: var(--text-xs); }
 .axisSmall { fill: var(--warning); }
 .area { fill: color-mix(in oklab, var(--accent) 12%, transparent); }

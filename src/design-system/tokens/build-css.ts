@@ -1,48 +1,61 @@
 // Turns tokens.ts into CSS. Written to tokens.css by scripts/build-tokens.mjs (npm run tokens).
 import type * as Tokens from './tokens'
 
-const vars = (record: Record<string, string | number>, prefix = '') =>
-  Object.entries(record).map(([k, v]) => `  --${prefix}${k}: ${v};`).join('\n')
+const vars = (record: Record<string, string | number>, prefix = '', indent = '  ') =>
+  Object.entries(record).map(([k, v]) => `${indent}--${prefix}${k}: ${v};`).join('\n')
 
 /** `t` is tokens.ts, `type` is the text styles string from design-system/typography. */
 export function buildCss(t: typeof Tokens, type: string): string {
   const accentVars = (s: (typeof Tokens.accent)['blue']['light']) =>
     vars({
       accent: s.accent, 'accent-strong': s.strong, 'accent-subtle': s.subtle, 'accent-foreground': s.foreground,
-      'control-on': s.control, 'control-fill': s.control, 'control-on-subtle': t.aliases['control-on-subtle'], 'control-thumb-on': s.thumbOn, 'control-glyph': s.glyph,
+      'control-on': s.control, 'control-fill': s.control, 'control-thumb-on': s.thumbOn, 'control-glyph': s.glyph,
+      'link-accent': s.link ?? s.accent,
     })
 
   const seriesVars = (colors: string[]) => vars(Object.fromEntries(colors.map((c, i) => [`series-${i + 1}`, c])))
-  const durations = Object.fromEntries(Object.entries(t.duration).map(([k, v]) => [k, `${Math.round(v * 1000)}ms`]))
+  const ms = (record: Record<string, number>) => Object.fromEntries(Object.entries(record).map(([k, v]) => [k, `${Math.round(v * 1000)}ms`]))
+  const durations = ms(t.duration)
+  const delays = ms(t.delay)
   const curve = (c: readonly number[]) => `cubic-bezier(${c.join(', ')})`
-  const zeroed = Object.fromEntries(Object.keys(durations).map((k) => [k, '0ms']))
-  const motionOff = `  --press-scale: 1;\n  --press-scale-icon: 1;\n  --hover-lift: 0px;\n${vars(zeroed, 'duration-')}`
+  const zero = (record: Record<string, string>) => Object.fromEntries(Object.keys(record).map((k) => [k, '0ms']))
+  const motionOff = [
+    '  --press-scale: 1;', '  --press-scale-icon: 1;', '  --hover-lift: 0px;',
+    vars(zero(durations), 'duration-'), vars(zero(delays), 'delay-'),
+  ].join('\n')
 
+  /* Density: every block declares every key any density overrides, so a nested scope can return to `default`. */
+  const base: Record<string, string> = {
+    ...Object.fromEntries(Object.entries(t.space).map(([k, v]) => [`space-${k}`, v])),
+    ...Object.fromEntries(Object.entries(t.radius).map(([k, v]) => [`radius-${k}`, v])),
+    ...Object.fromEntries(Object.entries(t.controlHeight).map(([k, v]) => [`control-height-${k}`, v])),
+    ...Object.fromEntries(Object.entries(t.fontSize).map(([k, v]) => [`text-${k}`, v])),
+    ...t.component,
+  }
+  const densityKeys = [...new Set(Object.values(t.density).flatMap((o) => Object.keys(o)))]
+  const densityBlocks = Object.entries(t.density).map(([name, over]) =>
+    `:root[data-density="${name}"], [data-density="${name}"] {\n${vars(Object.fromEntries(densityKeys.map((k) => [k, over[k] ?? base[k]])))}\n}`)
+  /* Component tokens that are pure references re-resolve at every scope; the ones density sets live in the density blocks. */
+  const scoped = Object.fromEntries(Object.entries(t.component).filter(([k]) => !densityKeys.includes(k)))
+  const sized = Object.fromEntries(Object.entries(t.component).filter(([k]) => densityKeys.includes(k)))
+
+  const transitions = {
+    'transition-colors': ['color', 'background-color', 'border-color', 'opacity', 'fill', 'stroke'].map((p) => `${p} var(--duration-fast) var(--ease-standard)`).join(', '),
+    'transition-control': [...['color', 'background-color', 'border-color', 'opacity'].map((p) => `${p} var(--duration-fast) var(--ease-standard)`), 'box-shadow var(--duration-standard) var(--ease-standard)'].join(', '),
+    'transition-surface': ['border-color', 'background-color', 'box-shadow', 'translate'].map((p) => `${p} var(--duration-standard) var(--ease-enter)`).join(', '),
+    'transition-transform': 'transform var(--duration-standard) var(--ease-enter), scale var(--duration-fast) var(--ease-standard), translate var(--duration-standard) var(--ease-enter), rotate var(--duration-standard) var(--ease-enter)',
+  }
 
   const textFields = 'input:not([type="button"], [type="checkbox"], [type="color"], [type="file"], [type="image"], [type="radio"], [type="range"], [type="reset"], [type="submit"]), textarea, [contenteditable]:not([contenteditable="false"]), [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [tabindex="-1"]'
+  const scopes = ':where(:root, [data-theme], [data-accent], [data-density], [data-brand])'
 
   const accentBlocks = Object.entries(t.accent).map(([name, set]) => {
-    const light = name === 'blue' ? ':root:where(:not([data-accent]), [data-accent="blue"]), [data-accent="blue"]' : `:root[data-accent="${name}"], [data-accent="${name}"]`
+    const isDefault = name === t.defaultAccent
+    const light = isDefault ? `:root:where(:not([data-accent]), [data-accent="${name}"]), [data-accent="${name}"]` : `:root[data-accent="${name}"], [data-accent="${name}"]`
     const nested = `[data-theme="dark"][data-accent="${name}"], [data-theme="dark"] [data-accent="${name}"]`
-    const dark = name === 'blue' ? `:root[data-theme="dark"]:where(:not([data-accent]), [data-accent="blue"]), ${nested}` : `:root[data-theme="dark"][data-accent="${name}"], ${nested}`
+    const dark = isDefault ? `:root[data-theme="dark"]:where(:not([data-accent]), [data-accent="${name}"]), ${nested}` : `:root[data-theme="dark"][data-accent="${name}"], ${nested}`
     return `${light} {\n${accentVars(set.light)}\n}\n${dark} {\n${accentVars(set.dark)}\n}`
   })
-  // Values computed at the root keep the root's accent, so the house scope declares the derived ones again.
-  const houseVars = (mode: 'light' | 'dark') =>
-    [
-      accentVars(t.house.accent[mode]),
-      vars({ 'link-accent': t.house.accent[mode].accent, 'v2-blue': 'var(--link-accent)', info: 'var(--v2-blue)', 'accent-soft': t.color[mode]['accent-soft'], 'accent-soft-hover': t.color[mode]['accent-soft-hover'], 'accent-soft-lit': t.color[mode]['accent-soft-lit'], 'accent-soft-ring': t.color[mode]['accent-soft-ring'] }),
-      seriesVars(t.seriesFromAccent[mode]),
-    ].join('\n')
-  const houseBlocks = `:root:where(:not([data-accent]), [data-accent="blue"]) [data-house] {
-${houseVars('light')}
-}
-:root[data-theme="dark"]:where(:not([data-accent]), [data-accent="blue"]) [data-house] {
-${houseVars('dark')}
-}`
-  const densityBlocks = Object.entries(t.density)
-    .filter(([, v]) => Object.keys(v).length)
-    .map(([name, v]) => `:root[data-density="${name}"], [data-density="${name}"] {\n${vars(v)}\n}`)
   const brandBlocks = Object.entries(t.brands)
     .filter(([, v]) => Object.keys(v).length)
     .map(([name, v]) => `:root[data-brand="${name}"], [data-brand="${name}"] {\n${vars(v)}\n}`)
@@ -50,15 +63,16 @@ ${houseVars('dark')}
   return `/* GENERATED by build-css.ts from tokens.ts. Do not edit. */
 :root {
   color-scheme: light;
+/* primitives */
 ${vars(t.neutral, 'neutral-')}
 ${vars(t.staticColor, 'static-')}
-${vars(t.color.light)}
-${vars(t.aliases)}
+/* scales */
+  --unit: ${t.unit};
 ${vars(t.space, 'space-')}
 ${vars(t.radius, 'radius-')}
-${vars(t.house.frame)}
 ${vars(t.controlHeight, 'control-height-')}
 ${vars(t.size)}
+${vars(t.borderWidth)}
 ${vars(t.fontFamily, 'font-')}
 ${vars(t.fontWeight, 'weight-')}
 ${vars(t.fontSize, 'text-')}
@@ -67,14 +81,22 @@ ${vars(t.fontSize, 'text-')}
 ${vars(t.tracking, 'tracking-')}
 ${vars(t.leading, 'leading-')}
 ${vars(t.lineBox, 'line-')}
-${vars(Object.fromEntries(Object.entries(t.loop).map(([k, v]) => [k, `${Math.round(v * 1000)}ms`])), 'loop-')}
+${vars(ms(t.loop), 'loop-')}
 ${vars(t.opacity, 'opacity-')}
 ${vars(t.zIndex, 'z-')}
 ${vars(t.interaction)}
 ${vars(t.accessibility)}
+/* motion */
 ${vars(Object.fromEntries(Object.entries(t.easing).map(([k, v]) => [k === 'inOut' ? 'in-out' : k, curve(v)])), 'ease-')}
   --ease-spring: ${t.easeSpringCss};
+  --ease-bounce: ${t.easeBounceCss};
 ${vars(durations, 'duration-')}
+${vars(delays, 'delay-')}
+${vars(Object.fromEntries(Object.entries(t.distance).map(([k, v]) => [k, `${v}px`])), 'distance-')}
+${vars(Object.fromEntries(Object.entries(t.blur).map(([k, v]) => [k, `${v}px`])), 'blur-')}
+${vars(t.scale, 'scale-')}
+/* component sizes that density changes */
+${vars(sized)}
   --v2-text-display: var(--text-4xl);
   --v2-text-title: var(--text-2xl);
   --v2-text-heading: var(--text-lg);
@@ -83,20 +105,25 @@ ${vars(durations, 'duration-')}
   --v2-text-caption: var(--text-xs);
   --v2-text-numeric: var(--text-base);
 }
-@media (max-width: 640px) {
-  :root { --text-field: 1rem; --text-field-floor: 1rem; }
-}
-[data-theme="light"] {
+/* semantic: light */
+:root, [data-theme="light"] {
   color-scheme: light;
 ${vars(t.color.light)}
-${vars(t.aliases)}
 }
+/* semantic: dark */
 :root[data-theme="dark"], [data-theme="dark"] {
   color-scheme: dark;
 ${vars(t.color.dark)}
-${vars(t.aliases)}
 }
 ${accentBlocks.join('\n')}
+/* semantic aliases, component tokens and motion shorthands, resolved at every scope */
+${scopes} {
+${vars(t.aliases)}
+${vars(t.accentDerived)}
+${vars(t.frame)}
+${vars(scoped)}
+${vars(transitions)}
+}
 @supports (color: oklch(from red l c h)) {
   :root, [data-theme="light"], [data-accent] {
 ${seriesVars(t.seriesFromAccent.light)}
@@ -105,9 +132,20 @@ ${seriesVars(t.seriesFromAccent.light)}
 ${seriesVars(t.seriesFromAccent.dark)}
   }
 }
-${houseBlocks}
 ${densityBlocks.join('\n')}
 ${brandBlocks.join('\n')}
+@media (max-width: 640px) {
+  :root { --text-field: 1rem; --text-field-floor: 1rem; }
+}
+/* Touch screens: anything a finger operates is at least 44px, in every density. */
+@media (pointer: coarse) {
+  :root, [data-density] {
+    --control-height-md: var(--touch-target);
+    --control-height-lg: max(var(--touch-target), 3rem);
+    --menu-item-height: var(--touch-target);
+  }
+}
+:where(::selection) { background: color-mix(in oklab, var(--accent) 24%, transparent); }
 :focus:not(:focus-visible),
 :is(${textFields}):focus { outline: none !important; }
 :focus-visible:not(${textFields}) {
@@ -131,4 +169,3 @@ ${motionOff}
 ${type}
 `
 }
-

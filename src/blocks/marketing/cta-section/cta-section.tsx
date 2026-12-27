@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValue } from "motion/react";
@@ -91,7 +92,7 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
       {ctaSetup.steps.map((label, index) => {
         const done = index < shown;
         return <li key={label} className={styles.step} data-done={done ? "" : undefined} data-active={index === shown ? "" : undefined}>
-          <span className={styles.stepMark}><Icon icon={Tick02Icon} size={14} /></span>
+          <span className={styles.stepMark}><Icon icon={Tick02Icon} size={iconSize.sm} /></span>
           <span className={styles.stepLabel}>{label}</span>
           {index === total - 1 && <span className={styles.stepFaces}>
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
@@ -192,7 +193,7 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
 
   return <motion.div className={styles.palette} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? { duration: 0 } : { default: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } }}>
     <div className={styles.searchRow}>
-      <span className={styles.searchIcon}><Icon icon={Search01Icon} size={18} /></span>
+      <span className={styles.searchIcon}><Icon icon={Search01Icon} size={iconSize.lg} /></span>
       <label className={styles.visuallyHidden} htmlFor={inputId}>{label}</label>
       <input ref={inputRef} id={inputId} role="combobox" aria-autocomplete="list" title={placeholder} aria-expanded="true" aria-controls={`${inputId}-results`} aria-activedescendant={activeId ? `${inputId}-${activeId}` : undefined} value={query} onChange={event => { keyboardMove.current = true; setQuery(event.target.value); setActiveIndex(null); }} onKeyDown={handleKeyDown} placeholder={placeholder} autoComplete="off"/>
       <Button iconOnly variant="ghost" size="sm" className={styles.clearButton} type="button" aria-label="Clear search" hidden={!query} onClick={() => { setQuery(""); setActiveIndex(null); inputRef.current?.focus(); }}><Icon icon={Eraser01Icon} /></Button>
@@ -215,7 +216,7 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
                 if (index !== safeActiveIndex) setActiveIndex(index);
               }}><span className={styles.itemIcon} aria-hidden="true">{item.icon ?? <Icon icon={CommandIcon} />}</span><span className={styles.resultCopy}><span className={styles.resultLabel}><Highlighted text={item.label} ranges={rangesById.get(item.id) ?? []}/></span>{item.description && <span className={styles.resultDescription}>{item.description}</span>}</span>{item.shortcut && <span className={styles.shortcut}>{keysOf(item.shortcut).map((key, i) => <kbd key={i}>{key}</kbd>)}</span>}</button>)}
             </div>)}
-          </motion.div> : <motion.div key="empty" className={styles.empty} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: leave }} transition={reduced ? { duration: 0 } : enter}><span><Icon icon={Search01Icon} size={20} /></span><strong>No results for “{query.trim()}”</strong><small>Try a different word or clear the search.</small></motion.div>}
+          </motion.div> : <motion.div key="empty" className={styles.empty} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: leave }} transition={reduced ? { duration: 0 } : enter}><span><Icon icon={Search01Icon} size={iconSize.lg} /></span><strong>No results for “{query.trim()}”</strong><small>Try a different word or clear the search.</small></motion.div>}
         </AnimatePresence>
       </div>
     </motion.div>

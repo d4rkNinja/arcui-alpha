@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from
 import { Check } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type RefObject } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { spring } from '../../../design-system/tokens/tokens'
+import { iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import { InlineCounter } from '../../kit/kit'
@@ -188,7 +188,7 @@ export function TocProgress({
             <AnimatePresence initial={false} mode="popLayout">
               {finished ? (
                 <motion.span key="done" className={s.finished} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.press}>
-                  <Check size={14} aria-hidden="true" />
+                  <Check size={iconSize.sm} aria-hidden="true" />
                   Packed away
                 </motion.span>
               ) : (

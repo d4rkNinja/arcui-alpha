@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Ban, Check, ChevronDown, CircleAlert, Copy, Loader, RotateCcw, ShieldAlert } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { collapse, item, list } from '../../../design-system/motion/presets'
-import { duration } from '../../../design-system/tokens/tokens'
+import { iconSize, duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -73,11 +73,11 @@ function CheckDraw({ reduced }: { reduced: boolean }) {
   )
 }
 function StatusIcon({ status, reduced }: { status: ToolCallStatus; reduced: boolean }) {
-  const icon = status === 'running' ? <Loader className={s.spin} size={16} aria-hidden="true" />
+  const icon = status === 'running' ? <Loader className={s.spin} size={iconSize.md} aria-hidden="true" />
     : status === 'success' ? <CheckDraw reduced={reduced} />
-    : status === 'error' ? <CircleAlert className={s.errIcon} size={16} aria-hidden="true" />
-    : status === 'approval' ? <ShieldAlert className={s.askIcon} size={16} aria-hidden="true" />
-    : <Ban className={s.mutedIcon} size={16} aria-hidden="true" />
+    : status === 'error' ? <CircleAlert className={s.errIcon} size={iconSize.md} aria-hidden="true" />
+    : status === 'approval' ? <ShieldAlert className={s.askIcon} size={iconSize.md} aria-hidden="true" />
+    : <Ban className={s.mutedIcon} size={iconSize.md} aria-hidden="true" />
   return (
     <span className={s.statusIcon}>
       <AnimatePresence mode="popLayout" initial={false}>
@@ -92,7 +92,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   const later = useTimeout()
   return (
     <button type="button" className={s.copy} aria-label={done ? `${label} copied` : `Copy ${label.toLowerCase()}`} onClick={() => { void navigator.clipboard?.writeText(text)?.catch(() => undefined); setDone(true); later(() => setDone(false), 1500) }}>
-      {done ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+      {done ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}
     </button>
   )
 }
@@ -218,7 +218,7 @@ export function ToolCall(props: ToolCallProps) {
               </span>
             )}
             {status === 'error' && (
-              <button type="button" className={cx(s.btn, s.allow)} onClick={retry} aria-label={`Retry: ${title}`}><RotateCcw size={14} aria-hidden="true" />Retry</button>
+              <button type="button" className={cx(s.btn, s.allow)} onClick={retry} aria-label={`Retry: ${title}`}><RotateCcw size={iconSize.sm} aria-hidden="true" />Retry</button>
             )}
             {status !== 'approval' && status !== 'error' && (
               <span className={s.state} aria-hidden="true">
@@ -227,7 +227,7 @@ export function ToolCall(props: ToolCallProps) {
               </span>
             )}
           </span>
-          <ChevronDown className={s.chevron} data-open={open || undefined} size={16} aria-hidden="true" />
+          <ChevronDown className={s.chevron} data-open={open || undefined} size={iconSize.md} aria-hidden="true" />
         </div>
       </div>
       <AnimatePresence initial={false}>
@@ -331,7 +331,7 @@ export function ToolCallGroup({ calls = sampleCalls, active, defaultOpen, open, 
         <span className={s.dots} aria-hidden="true">{statuses.map((st, i) => <span key={calls[i].id} className={s.dot} data-status={st} />)}</span>
         <span className={cx(s.headLabel, working && s.shimmer)}>{label}</span>
         <span className={s.grow} />
-        <ChevronDown className={s.chevron} data-open={isOpen || undefined} size={16} aria-hidden="true" />
+        <ChevronDown className={s.chevron} data-open={isOpen || undefined} size={iconSize.md} aria-hidden="true" />
       </button>
       <AnimatePresence initial={false}>
         {isOpen && (

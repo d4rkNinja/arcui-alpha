@@ -1,9 +1,11 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { isValidElement, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent, ReactNode, RefObject } from "react";
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
@@ -11,7 +13,7 @@ import { Icon } from "../../../utilities/arc/icons";
 import { morphFade, motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./button-group.module.css";
 
-export type ButtonGroupVariant = "outline" | "solid";
+export type ButtonGroupVariant = "outline" | "solid" | "soft";
 export type ButtonGroupSize = "sm" | "md";
 export type ButtonGroupOrientation = "horizontal" | "vertical";
 
@@ -40,6 +42,10 @@ export interface ButtonGroupMenuItem {
   onSelect?: () => void;
   href?: string;
   disabled?: boolean;
+  /** A second, quieter line saying what the choice does. */
+  description?: string;
+  /** Key hint shown at the end of the row. Binding the key is the caller's job. */
+  shortcut?: string;
   /** Colors the item as a destructive action. */
   destructive?: boolean;
 }
@@ -134,14 +140,6 @@ const inside = (node: HTMLElement, x: number, y: number) => {
 };
 /** Segments are found by their data-key, so the group needs no ref per segment. */
 const segmentsIn = (root: HTMLElement | null) => Array.from(root?.querySelectorAll<HTMLElement>(":scope > [data-key]") ?? []);
-const segmentIn = (root: HTMLElement | null, key: string | null) => key === null ? undefined : segmentsIn(root).find(node => node.dataset.key === key);
-/** The segment's box inside the group at sub-pixel precision, undoing any scale an ancestor applies. */
-function boxOf(group: HTMLElement, node: HTMLElement) {
-  const outer = group.getBoundingClientRect(), inner = node.getBoundingClientRect();
-  // offsetWidth is rounded to whole pixels, so only a real transform (more than a pixel apart) counts as scale.
-  const scale = group.offsetWidth && Math.abs(outer.width - group.offsetWidth) > 1 ? outer.width / group.offsetWidth : 1;
-  return [(inner.left - outer.left) / scale - group.clientLeft + group.scrollLeft, (inner.top - outer.top) / scale - group.clientTop + group.scrollTop, inner.width / scale, inner.height / scale];
-}
 const inert = (node: HTMLElement) => (node as HTMLButtonElement).disabled || node.getAttribute("aria-disabled") === "true";
 
 /**
@@ -162,54 +160,8 @@ export function ButtonGroup({ items, menu, label, variant = "outline", size = "m
   const active = hover ?? pressed ?? (menuOpen ? MENU : null) ?? focused;
   const keys = [...items.map(item => item.id), ...(menu ? [MENU] : [])];
   const activeIndex = active ? keys.indexOf(active) : -1;
-  const inertKey = `${disabled}${items.map(item => item.disabled ? 1 : 0).join("")}`;
 
-  const x = useMotionValue(0), y = useMotionValue(0), width = useMotionValue(0), height = useMotionValue(0), opacity = useMotionValue(0);
-  const shown = useRef<string | null>(null);
-  // Keyboard moves land on the new segment instantly; only pointer moves glide.
-  const keyboardMove = useRef(false);
-
-  useLayoutEffect(() => {
-    const node = segmentIn(root.current, active);
-    // Hovering a disabled segment shows nothing; focus on one still shows where the keyboard is.
-    if (!node || (inert(node) && active !== focused)) {
-      if (shown.current) animate(opacity, 0, { duration: reduced ? 0 : motionTokens.duration.instant, ease: [...motionTokens.ease.standard] });
-      shown.current = null;
-      return;
-    }
-    const target = boxOf(root.current!, node);
-    const values = [x, y, width, height];
-    if (!shown.current || reduced || keyboardMove.current) {
-      // Arriving from nowhere, or moved by the keyboard, it appears in place; only pointer moves between segments travel.
-      values.forEach((value, index) => value.jump(target[index]!));
-      animate(opacity, 1, { duration: reduced ? 0 : motionTokens.duration.fast, ease: [...motionTokens.ease.standard] });
-    } else {
-      values.forEach((value, index) => animate(value, target[index]!, motionTokens.spring.resize));
-      animate(opacity, 1, { duration: motionTokens.duration.fast });
-    }
-    shown.current = active;
-    // inertKey re-checks a segment that turns disabled under a still pointer.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, inertKey, reduced, x, y, width, height, opacity]);
-
-  // Segments resize when a label morphs or labels collapse; the highlight stays locked to its segment.
   const keyList = keys.join("\u0000");
-  useEffect(() => {
-    const group = root.current;
-    if (!group || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
-      const node = segmentIn(group, shown.current);
-      if (!node) return;
-      const target = boxOf(group, node);
-      [x, y, width, height].forEach((value, index) => {
-        if (Math.abs(value.get() - target[index]!) < .01) return;
-        if (value.isAnimating() && !reduced) animate(value, target[index]!, motionTokens.spring.resize); else value.jump(target[index]!);
-      });
-    });
-    observer.observe(group);
-    segmentsIn(group).forEach(node => observer.observe(node));
-    return () => observer.disconnect();
-  }, [keyList, reduced, x, y, width, height]);
 
   // Labels collapse to icons when the row overflows, and come back once the container is wide enough for the full row again.
   const [overflowing, setCompact] = useState(false);
@@ -245,9 +197,9 @@ export function ButtonGroup({ items, menu, label, variant = "outline", size = "m
     for (const node of segmentsIn(root.current)) if (inside(node, event.clientX, event.clientY)) return inert(node) ? null : node.dataset.key ?? null;
     return null;
   };
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => { keyboardMove.current = false; if (event.pointerType !== "touch") setHover(hit(event)); };
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => { if (event.pointerType !== "touch") setHover(hit(event)); };
   const onPointerLeave = () => setHover(null);
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => { keyboardMove.current = false; if (event.button === 0) setPressed(hit(event)); };
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => { if (event.button === 0) setPressed(hit(event)); };
 
   // Keyboard focus shows the highlight; a mouse click focuses without it, so nothing stays lit after the pointer leaves.
   const onFocus = (event: FocusEvent<HTMLDivElement>) => {
@@ -262,7 +214,6 @@ export function ButtonGroup({ items, menu, label, variant = "outline", size = "m
 
   // Tab visits every segment in order; arrow keys along the orientation, Home and End also move between them.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    keyboardMove.current = true;
     if (event.defaultPrevented) return;
     // Disabled segments stay focusable (aria-disabled), so the keyboard can find them and hear why nothing happens.
     const list = segmentsIn(root.current).filter(node => !(node as HTMLButtonElement).disabled);
@@ -304,6 +255,7 @@ export function ButtonGroup({ items, menu, label, variant = "outline", size = "m
       className: [styles.segment, item.iconOnly ? styles.iconOnly : ""].filter(Boolean).join(" "),
       "data-key": item.id,
       "data-quiet": quiet(index),
+      "data-highlighted": active === item.id && !(off && focused !== item.id) ? true : undefined,
       "data-collapsible": item.icon && !item.iconOnly && item.content === undefined ? "" : undefined,
       "aria-label": named ? item.label : undefined,
       title: item.iconOnly || (compact && item.icon) ? item.label : undefined,
@@ -315,10 +267,10 @@ export function ButtonGroup({ items, menu, label, variant = "outline", size = "m
 
   const classes = [styles.group, styles[variant], styles[size], vertical ? styles.vertical : "", compact ? styles.compact : "", className].filter(Boolean).join(" ");
   const group = <div ref={root} className={classes} style={style} role="group" aria-label={label} aria-disabled={disabled || undefined} data-orientation={orientation} data-compact={compact ? "" : undefined} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave} onPointerDown={onPointerDown} onFocus={onFocus} onBlur={onBlur} onKeyDown={onKeyDown}>
-    <motion.span className={styles.highlight} style={{ x, y, width, height, opacity }} data-pressed={pressed && pressed === active ? "" : undefined} aria-hidden="true" />
+    <GlideHighlight className={[styles.highlight, pressed && pressed === active ? styles.highlightPressed : ""].filter(Boolean).join(" ")} />
     {segments}
-    {menu ? <DropdownPrimitive.Trigger className={[styles.segment, styles.trigger].join(" ")} data-key={MENU} data-quiet={quiet(items.length)} aria-label={menu.label} title={menu.label} disabled={disabled}>
-      <span className={styles.content}><Icon icon={ArrowDown01Icon} size={16} className={styles.chevron} /></span>
+    {menu ? <DropdownPrimitive.Trigger className={[styles.segment, styles.trigger].join(" ")} data-key={MENU} data-quiet={quiet(items.length)} data-highlighted={active === MENU || undefined} aria-label={menu.label} title={menu.label} disabled={disabled}>
+      <span className={styles.content}><Icon icon={ArrowDown01Icon} size={iconSize.md} className={styles.chevron} /></span>
     </DropdownPrimitive.Trigger> : null}
     <span className={styles.srOnly} aria-live="polite">{announcement}</span>
   </div>;
@@ -329,12 +281,18 @@ export function ButtonGroup({ items, menu, label, variant = "outline", size = "m
     {group}
     <DropdownPrimitive.Portal>
       <DropdownPrimitive.Content className={styles.menu} side="bottom" align={vertical ? "start" : "end"} alignOffset={-1} sideOffset={6} collisionPadding={12} loop>
+        <GlideHighlight className={styles.menuHighlight} />
         {menu.items.map(action => {
           const classes = [styles.item, action.destructive ? styles.destructive : ""].filter(Boolean).join(" ");
-          const body = <>{action.icon ? <span className={styles.itemIcon} aria-hidden="true">{action.icon}</span> : null}<span className={styles.itemLabel}>{action.label}</span></>;
+          const body = <>
+            {action.icon ? <span className={styles.itemIcon} aria-hidden="true">{action.icon}</span> : null}
+            <span className={styles.itemText}><span className={styles.itemLabel}>{action.label}</span>{action.description && <span className={styles.itemDescription}>{action.description}</span>}</span>
+            {action.shortcut && <kbd className={styles.itemShortcut} aria-hidden="true">{action.shortcut}</kbd>}
+          </>;
+          const shared = { className: classes, "data-tone": action.destructive ? "danger" : undefined, disabled: action.disabled, onSelect: action.onSelect, textValue: action.label };
           return action.href
-            ? <DropdownPrimitive.Item key={action.id} className={classes} disabled={action.disabled} onSelect={action.onSelect} asChild><a href={action.href}>{body}</a></DropdownPrimitive.Item>
-            : <DropdownPrimitive.Item key={action.id} className={classes} disabled={action.disabled} onSelect={action.onSelect}>{body}</DropdownPrimitive.Item>;
+            ? <DropdownPrimitive.Item key={action.id} {...shared} asChild><a href={action.href}>{body}</a></DropdownPrimitive.Item>
+            : <DropdownPrimitive.Item key={action.id} {...shared}>{body}</DropdownPrimitive.Item>;
         })}
       </DropdownPrimitive.Content>
     </DropdownPrimitive.Portal>

@@ -1,61 +1,49 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. */
-.trigger { display: inline-flex; max-width: 100%; min-height: var(--control-height-sm); align-items: center; gap: var(--space-2); padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); cursor: pointer; transition: background-color var(--duration-instant) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
-@media (hover: hover) and (pointer: fine) { .trigger:hover { border-color: var(--border-strong); background: var(--surface-muted); box-shadow: var(--shadow-resting); } }
-/* The trigger anchors the menu, so press feedback stays in color. A scaled rect would be measured on pointerdown and shift the menu. */
-.trigger[data-state="open"] { border-color: var(--border-strong); background: var(--surface-muted); box-shadow: none; }
-.trigger:active { border-color: var(--border-strong); background: color-mix(in oklab, var(--surface-muted), var(--border) 55%); box-shadow: none; }
-.item:focus-visible { outline: none; }
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a floating sheet with one highlight that glides between rows. */
+.trigger { max-width: 100%; }
+/* Button's slot may shrink on narrow toolbars, but the content it measures keeps its natural width. */
+.trigger > span { min-width: 0; max-width: 100%; }
 .triggerIcon { display: inline-flex; flex: none; color: var(--text-secondary); }
 .label { position: relative; display: inline-flex; min-width: 0; flex: 0 1 auto; overflow-x: clip; }
 .labelMeasure { position: absolute; top: 0; left: 0; visibility: hidden; white-space: nowrap; pointer-events: none; }
 .labelText { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chevron { flex: none; color: var(--text-muted); transition: transform var(--duration-fast) var(--ease-enter), color var(--duration-fast) var(--ease-standard); }
-.trigger[data-state="open"] .chevron { transform: rotate(180deg); }
+.chevron { flex: none; width: var(--icon-md); height: var(--icon-md); color: var(--text-muted); transition: rotate var(--duration-standard) var(--ease-enter), color var(--duration-fast) var(--ease-standard); }
+.trigger[data-state="open"] .chevron { rotate: 180deg; color: var(--link-accent); }
+
 /* The menu grows from the trigger edge: offset toward the trigger, scale from the Radix origin, fade quickly.
    Transitions instead of keyframes, so a close that interrupts the open (or a reopen during the close) reverses from where it is. */
-.menu { --menu-x: 0px; --menu-y: -5px; position: relative; z-index: var(--z-modal); min-width: min(12rem, var(--radix-dropdown-menu-content-available-width)); max-width: var(--radix-dropdown-menu-content-available-width); padding: calc(var(--space-1) + var(--space-px)); border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-fast) var(--ease-enter); }
-.menu[data-side="top"] { --menu-y: 5px; }
-.menu[data-side="left"] { --menu-x: 5px; --menu-y: 0px; }
-.menu[data-side="right"] { --menu-x: -5px; --menu-y: 0px; }
+.menu { --menu-x: 0px; --menu-y: calc(-1 * var(--distance-sm)); position: relative; z-index: var(--z-modal); min-width: min(calc(var(--unit) * 48), var(--radix-dropdown-menu-content-available-width)); max-width: var(--radix-dropdown-menu-content-available-width); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; overscroll-behavior: contain; padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-standard) var(--ease-enter); }
+.menu[data-side="top"] { --menu-y: var(--distance-sm); }
+.menu[data-side="left"] { --menu-x: var(--distance-sm); --menu-y: 0px; }
+.menu[data-side="right"] { --menu-x: calc(-1 * var(--distance-sm)); --menu-y: 0px; }
 @starting-style {
-  .menu[data-state="open"] { opacity: 0; transform: translate(var(--menu-x), var(--menu-y)) scale(.97); }
+  .menu[data-state="open"] { opacity: 0; transform: translate(var(--menu-x), var(--menu-y)) scale(var(--scale-enter)); }
 }
 /* Radix unmounts when the exit animation ends, so a no-op keyframe times the exit while the transition does the visual work. */
-.menu[data-state="closed"] { opacity: 0; transform: translate(calc(var(--menu-x) * .5), calc(var(--menu-y) * .5)) scale(.985); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); animation: menu-exit var(--duration-instant) linear both; pointer-events: none; }
-.highlight { position: absolute; top: 0; right: 5px; left: 5px; border-radius: calc(var(--radius-panel) - var(--radius-sm)); background: var(--surface-muted); opacity: 0; pointer-events: none; transition: background-color var(--duration-fast) var(--ease-standard); }
-.highlight[data-tone="danger"] { background: color-mix(in oklab, var(--danger) 8%, var(--surface)); }
-.item { position: relative; display: flex; min-height: 36px; align-items: center; gap: var(--space-2-5); padding: 0 calc(var(--space-2-5) + var(--space-px)); border-radius: calc(var(--radius-panel) - var(--radius-sm)); color: var(--foreground); font-size: var(--text-sm); cursor: pointer; outline: none; transition: color var(--duration-fast) var(--ease-standard); }
-.icon { display: inline-flex; width: 17px; color: var(--text-secondary); }
-.separator { height: 1px; margin: var(--space-1) calc(var(--space-1) * -1); background: var(--border-subtle); }
-.destructive { color: var(--danger); }
-.destructive .icon { color: var(--danger); }
-.item[data-disabled] { opacity: .45; cursor: default; }
+.menu[data-state="closed"] { opacity: 0; transform: translate(var(--menu-x), var(--menu-y)) scale(var(--scale-press-wide)); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); animation: menu-exit var(--duration-instant) linear both; pointer-events: none; }
+
+.highlight { z-index: 0; border-radius: var(--menu-item-radius); background: var(--highlight); }
+.menu:has([data-tone="danger"][data-highlighted]) .highlight { background: color-mix(in oklab, var(--danger) var(--v2-tint), transparent); }
+.title { display: block; padding: var(--space-1-5) var(--menu-item-pad-x) var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }
+.item { position: relative; z-index: var(--z-raised); display: flex; min-height: var(--menu-item-height); align-items: center; gap: var(--space-2); padding: var(--space-1) var(--menu-item-pad-x); border-radius: var(--menu-item-radius); color: var(--foreground); font-size: var(--text-sm); line-height: var(--leading-snug); overflow-wrap: anywhere; cursor: pointer; outline: none; -webkit-user-select: none; user-select: none; animation: item-in var(--duration-standard) var(--ease-enter) calc(var(--delay-follow) * var(--order, 0) * .6) backwards; }
+.item:focus-visible { outline: none; }
+.icon { display: inline-flex; flex: none; width: var(--icon-md); justify-content: center; color: var(--text-muted); transition: color var(--duration-fast), scale var(--duration-standard) var(--ease-bounce); }
+.icon svg { width: var(--icon-md); height: var(--icon-md); }
+.item[data-highlighted] .icon { color: var(--foreground); scale: var(--scale-drag); }
+.text { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.description { color: var(--text-muted); font-size: var(--text-xs); }
+.shortcut { flex: none; margin-inline-start: var(--space-3); color: var(--text-muted); font-family: var(--font-body); font-size: var(--text-xs); letter-spacing: var(--tracking-wide); }
+.check { flex: none; width: var(--icon-md); height: var(--icon-md); margin-inline-start: var(--space-2); fill: none; stroke: var(--link-accent); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.separator { height: var(--border-width); margin: var(--menu-pad) var(--space-1); background: var(--ring); }
+.destructive, .destructive .icon, .item.destructive[data-highlighted] .icon { color: var(--danger); }
+.item[data-disabled] { opacity: var(--opacity-disabled); cursor: default; }
 @keyframes menu-exit { to { --menu-exit: 1; } }
-@media (prefers-reduced-transparency: reduce) { .menu { background: var(--surface-raised); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@keyframes item-in { from { opacity: 0; translate: 0 calc(-1 * var(--distance-sm)); } }
 @media (prefers-reduced-motion: reduce) {
-  .trigger, .chevron, .item, .highlight { transition: none; }
+  .chevron, .icon { transition: none; }
+  .item { animation: none; }
   .menu, .menu[data-state="closed"] { transform: none; transition: none; animation: none; }
 }
-
-/* v2: 30px rows on a 4px inset, 16px icons, no hover shadow on the trigger. */
-:root .trigger { gap: var(--space-1-5); padding: 0 var(--space-2-5); }
-@media (hover: hover) and (pointer: fine) { :root .trigger:hover { box-shadow: none; } }
-:root .menu { min-width: min(11rem, var(--radix-dropdown-menu-content-available-width)); padding: var(--space-1); }
-:root .highlight { right: 4px; left: 4px; border-radius: calc(var(--radius-panel) - var(--radius-xs)); }
-:root .item { min-height: 30px; gap: var(--space-2); padding: 0 var(--space-2); border-radius: calc(var(--radius-panel) - var(--radius-xs)); }
-:root .icon { width: 16px; }
-:root .icon svg { width: 15px; height: 15px; }
-:root .separator { margin-block: var(--space-1); }
-
-:root .menu { max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; overscroll-behavior: contain; box-shadow: var(--shadow-raised); }
-:root .separator { margin-inline: var(--space-1); }
-:root .item { overflow-wrap: anywhere; }
-:root .icon svg { width: 16px; height: 16px; }
-:root .trigger[data-state="open"] .chevron { color: var(--link-accent); }
 @media (pointer: coarse), (max-width: 640px) {
-  :root :is(.trigger, .item) { min-height: 44px; }
+  .trigger, .item { min-height: var(--touch-target); }
 }
-
-/* Button's slot may shrink on narrow toolbars, but the content it measures keeps its natural width:
-   capping that too would freeze the slot at its first width, so a longer label (an assignee name) stayed cut to one letter. */
-.trigger > span { min-width: 0; max-width: 100%; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

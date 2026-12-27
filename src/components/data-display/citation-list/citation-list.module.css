@@ -1,5 +1,5 @@
 .demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); width: 100%; min-width: 0; }
-.panel { container-type: inline-size; width: 100%; max-width: 44rem; min-width: 0; display: flex; flex-direction: column; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); overflow: hidden; }
+.panel { container-type: inline-size; width: 100%; max-width: calc(var(--unit) * 176); min-width: 0; display: flex; flex-direction: column; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); overflow: hidden; }
 .question { margin: 0; padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); background: var(--frame-head); font-weight: var(--weight-medium); }
 .caption { margin: 0; padding: var(--space-2) var(--space-4); border-top: var(--border-width) solid var(--border-subtle); color: var(--text-muted); font-size: var(--text-xs); }
 
@@ -54,7 +54,7 @@
 
 .skeleton { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; min-height: var(--space-16); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-12); animation: pulse calc(var(--loop-pulse) * 48 / 35) var(--ease-in-out) infinite; }
 .bone { display: block; height: var(--space-3); border-radius: var(--radius-pill); background: var(--surface-muted); }
-@keyframes pulse { 50% { opacity: 0.55; } }
+@keyframes pulse { 50% { opacity: var(--opacity-disabled); } }
 
 .note { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-12); border-top: var(--border-width) solid var(--border-subtle); background: var(--frame-head); font-size: var(--text-xs); }
 .noteHead { display: flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); }

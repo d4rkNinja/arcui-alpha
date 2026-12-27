@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { forwardRef, useId, useState } from "react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
@@ -9,6 +10,7 @@ import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { Icon } from "../../../utilities/arc/icons";
 import { Tick02Icon, ArrowDown01Icon, ArrowUp01Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import styles from "./select.module.css";
 
 export interface SelectProps extends Omit<ComponentPropsWithoutRef<typeof SelectPrimitive.Root>, "children"> {
@@ -65,21 +67,22 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         <SelectPrimitive.Portal>
           <SelectPrimitive.Content className={styles.content} data-variant={variant} position="popper" align={inline ? "end" : undefined} sideOffset={4} collisionPadding={12}>
             <SelectPrimitive.ScrollUpButton className={styles.scrollButton}>
-              <Icon icon={ArrowUp01Icon} size={16} />
+              <Icon icon={ArrowUp01Icon} size={iconSize.md} />
             </SelectPrimitive.ScrollUpButton>
             <SelectPrimitive.Viewport className={styles.viewport}>
+              <GlideHighlight className={styles.highlight} />
               {options.map((option) => (
                 <SelectPrimitive.Item key={option.value} value={option.value} disabled={option.disabled} className={styles.item}>
                   {option.icon && <span className={styles.optionIcon} aria-hidden="true">{option.icon}</span>}
                   <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
                   <SelectPrimitive.ItemIndicator className={styles.indicator}>
-                    <Icon icon={Tick02Icon} size={16} />
+                    <Icon icon={Tick02Icon} size={iconSize.md} />
                   </SelectPrimitive.ItemIndicator>
                 </SelectPrimitive.Item>
               ))}
             </SelectPrimitive.Viewport>
             <SelectPrimitive.ScrollDownButton className={styles.scrollButton}>
-              <Icon icon={ArrowDown01Icon} size={16} />
+              <Icon icon={ArrowDown01Icon} size={iconSize.md} />
             </SelectPrimitive.ScrollDownButton>
           </SelectPrimitive.Content>
         </SelectPrimitive.Portal>

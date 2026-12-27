@@ -15,7 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
@@ -59,9 +59,9 @@ export interface ImageGenerationContext {
 }
 
 export const imageGenerationModels: ImageGenerationModel[] = [
-  { id: 'contour-press', name: 'Contour Press', mark: <Layers size={16} aria-hidden="true" /> },
-  { id: 'hatchline', name: 'Hatchline', mark: <PenTool size={16} aria-hidden="true" /> },
-  { id: 'survey-ink', name: 'Survey Ink', mark: <Compass size={16} aria-hidden="true" /> },
+  { id: 'contour-press', name: 'Contour Press', mark: <Layers size={iconSize.md} aria-hidden="true" /> },
+  { id: 'hatchline', name: 'Hatchline', mark: <PenTool size={iconSize.md} aria-hidden="true" /> },
+  { id: 'survey-ink', name: 'Survey Ink', mark: <Compass size={iconSize.md} aria-hidden="true" /> },
 ]
 export const imageGenerationAspects: ImageGenerationAspect[] = [
   { id: '1:1', label: 'Square', width: 1024, height: 1024 },
@@ -442,12 +442,12 @@ export function GenerationCanvas({
               onChange={setAspectId}
               items={aspectRatios.map((a) => {
                 const Icon = aspectIcons[a.id] ?? Square
-                return { id: a.id, label: a.label, icon: <Icon size={14} aria-hidden="true" /> }
+                return { id: a.id, label: a.label, icon: <Icon size={iconSize.sm} aria-hidden="true" /> }
               })}
             />
           </div>
           <motion.button type="submit" className={styles.generate} whileTap={reduced ? undefined : { scale: 0.97 }} transition={transitions.press} disabled={!running && !prompt.trim()}>
-            {running ? <Square size={14} aria-hidden="true" /> : <Printer size={16} aria-hidden="true" />}
+            {running ? <Square size={iconSize.sm} aria-hidden="true" /> : <Printer size={iconSize.md} aria-hidden="true" />}
             <Stacked labels={['Pull proofs', 'Stop']} active={running ? 1 : 0} />
           </motion.button>
         </form>
@@ -468,8 +468,8 @@ export function GenerationCanvas({
             >
               <span className={styles.thumbArt}>
                 <DotField src={srcOf(s)} progress={s.progress} mode={modeOf(s)} band={null} pitch={4} />
-                {s.status === 'failed' && <AlertCircle size={14} className={styles.thumbIcon} aria-hidden="true" />}
-                {s.status === 'stopped' && <Square size={10} className={styles.thumbIcon} aria-hidden="true" />}
+                {s.status === 'failed' && <AlertCircle size={iconSize.sm} className={styles.thumbIcon} aria-hidden="true" />}
+                {s.status === 'stopped' && <Square size={iconSize.xs} className={styles.thumbIcon} aria-hidden="true" />}
               </span>
               <span className={styles.thumbName} aria-hidden="true">
                 Proof {i + 1}
@@ -487,17 +487,17 @@ export function GenerationCanvas({
           <span className={styles.bandTitle}>Proof sheet</span>
           <div role="group" aria-label="Sheet actions" className={styles.actions}>
             <button type="button" className={styles.action} aria-label={slot.upscaled ? 'Enlarged' : upscaling ? 'Enlarging' : 'Enlarge'} disabled={!image || running || slot.upscaled || upscaling} onClick={upscale}>
-              <Maximize2 size={16} aria-hidden="true" />
+              <Maximize2 size={iconSize.md} aria-hidden="true" />
               <span className={styles.actionLabel}>
                 <Stacked labels={['Enlarge', 'Enlarging', 'Enlarged']} active={slot.upscaled ? 2 : upscaling ? 1 : 0} />
               </span>
             </button>
             <button type="button" className={styles.action} aria-label="Alter" disabled={!image || running} onClick={vary}>
-              <Shuffle size={16} aria-hidden="true" />
+              <Shuffle size={iconSize.md} aria-hidden="true" />
               <span className={styles.actionLabel}>Alter</span>
             </button>
             <button type="button" className={styles.action} aria-label={saved ? 'Saved' : 'Save'} disabled={!image} onClick={download}>
-              <Download size={16} aria-hidden="true" />
+              <Download size={iconSize.md} aria-hidden="true" />
               <span className={styles.actionLabel}>
                 <Stacked labels={['Save', 'Saved']} active={saved ? 1 : 0} />
               </span>
@@ -543,14 +543,14 @@ export function GenerationCanvas({
                 )}
                 {slot.status === 'failed' && (
                   <>
-                    <AlertCircle size={12} className={styles.danger} aria-hidden="true" />
+                    <AlertCircle size={iconSize.xs} className={styles.danger} aria-hidden="true" />
                     <span>Failed</span>
                     <span className={styles.errorText}>{slot.error}</span>
                   </>
                 )}
                 {slot.status === 'stopped' && (
                   <>
-                    <Square size={10} aria-hidden="true" />
+                    <Square size={iconSize.xs} aria-hidden="true" />
                     <span>Stopped</span>
                   </>
                 )}

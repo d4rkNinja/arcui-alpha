@@ -30,7 +30,7 @@
 .trim { position: relative; z-index: var(--z-raised); margin: 0 var(--space-4) var(--space-3) var(--space-16); min-height: var(--control-height-md); padding: 0; border: 0; background: none; color: var(--link-accent); font: inherit; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: var(--space-1); cursor: pointer; }
 .covers { padding: var(--space-4); }
 .coversHead { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-secondary); }
-.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-2) var(--space-6); margin: 0; padding: 0; list-style: none; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--unit) * 56), 1fr)); gap: var(--space-2) var(--space-6); margin: 0; padding: 0; list-style: none; }
 .features li { display: flex; align-items: flex-start; gap: var(--space-3); }
 .features svg { flex: none; margin-top: var(--space-1); color: var(--success); }
 .margin { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; padding: var(--space-4); border-top: var(--border-width) solid var(--border-subtle); background: var(--frame-head); }
@@ -41,7 +41,7 @@
 .saved { display: flex; align-items: center; gap: var(--space-1); margin: 0; color: var(--success); font-weight: var(--weight-medium); }
 .cta { width: 100%; }
 @container (min-width: 720px) {
-  .body { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); align-items: stretch; }
+  .body { display: grid; grid-template-columns: minmax(0, calc(var(--unit) * 72)) minmax(0, 1fr); align-items: stretch; }
   .main { order: 2; border-inline-start: var(--border-width) solid var(--border-subtle); }
   .margin { order: 1; border-top: 0; }
 }

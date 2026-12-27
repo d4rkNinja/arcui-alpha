@@ -5,10 +5,12 @@ import { AlertTriangle, ArrowRight, CalendarClock, CalendarDays, Check, ChevronL
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { collapse, transitions } from '../../design-system/motion/presets'
-import { stagger } from '../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
 import { quietSky, slabMark } from './smart-scheduler-art'
+import { Button } from '../../components/actions/button/button'
+import { ElasticIndicator } from '../../design-system/motion/indicator'
 import styles from './smart-scheduler.module.css'
 
 const notNames = new Set(['Find', 'Fit', 'Book', 'Schedule', 'Set', 'Plan', 'Arrange', 'Next', 'This', 'Week', 'Morning', 'Mornings', 'Afternoon', 'Afternoons', 'Any', 'Time', 'And', 'Min'])
@@ -230,7 +232,7 @@ function wait(ms: number, signal: AbortSignal) {
 }
 
 const Avatar = ({ name, size = 22 }: { name: string; size?: number }) => <img className={styles.avatar} src={v2Avatar(name)} alt="" width={size} height={size} />
-const CalMark = ({ kind }: { kind?: 'google' | 'outlook' }) => (kind === 'outlook' ? <CalendarClock size={12} className={styles.calB} aria-hidden="true" /> : <CalendarDays size={12} className={styles.calA} aria-hidden="true" />)
+const CalMark = ({ kind }: { kind?: 'google' | 'outlook' }) => (kind === 'outlook' ? <CalendarClock size={iconSize.xs} className={styles.calB} aria-hidden="true" /> : <CalendarDays size={iconSize.xs} className={styles.calA} aria-hidden="true" />)
 
 type Phase = 'idle' | 'reading' | 'checking' | 'ready' | 'none' | 'error'
 
@@ -395,10 +397,10 @@ export function SmartScheduler({
               <div className={styles.field}>
                 <input id={askId} className={styles.input} placeholder={placeholder} value={query} onChange={(e) => setQuery(e.target.value)} />
               </div>
-              <button type="submit" className={styles.find} aria-label="Suggest times" disabled={busyIn}>
-                {busyIn ? <Loader2 size={15} className={styles.spin} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
+              <Button variant="primary" size="sm" type="submit" className={styles.find} aria-label="Suggest times" disabled={busyIn}>
+                {busyIn ? <Loader2 size={iconSize.md} className={styles.spin} aria-hidden="true" /> : <ArrowRight size={iconSize.md} aria-hidden="true" />}
                 <span className={styles.findText}>Suggest times</span>
-              </button>
+              </Button>
             </form>
 
             <div className={styles.readback} aria-label="What was understood">
@@ -420,7 +422,7 @@ export function SmartScheduler({
           <div className={styles.stage} data-phase={phase}>
             {busyIn && <p className={styles.state}><span className={styles.shimmer}>{phase === 'reading' ? 'Reading the request' : 'Lining up calendars'}</span></p>}
             {phase === 'idle' && <p className={styles.state}>Describe the huddle, then press Suggest times.</p>}
-            {phase === 'error' && <p className={cx(styles.state, styles.err)} role="alert"><AlertTriangle size={14} aria-hidden="true" /> {error}</p>}
+            {phase === 'error' && <p className={cx(styles.state, styles.err)} role="alert"><AlertTriangle size={iconSize.sm} aria-hidden="true" /> {error}</p>}
             {phase === 'none' && (
               <div className={styles.none}>
                 <span className={styles.sky} aria-hidden="true" dangerouslySetInnerHTML={{ __html: quietSky }} />
@@ -434,6 +436,7 @@ export function SmartScheduler({
                   <span className={styles.thNote}>{hourRange(win.start, win.end)} {timeZone}, in calendar order</span>
                 </div>
                 <ol className={styles.slots} aria-label="Times that fit" onMouseLeave={() => !picked && setPreview('')}>
+                  <ElasticIndicator selector='[data-active]' className={styles.hl} />
                   {ordered.map(({ slot: s, rank }, i) => {
                     const [dn, dd] = s.day.label.split(', ')
                     const on = s.id === shown.id
@@ -444,6 +447,7 @@ export function SmartScheduler({
                           ref={(el) => { rows.current[i] = el }}
                           className={styles.slot}
                           data-on={on || undefined}
+                          data-active={on || undefined}
                           aria-pressed={picked?.id === s.id}
                           aria-expanded={picked?.id === s.id}
                           onMouseEnter={() => !picked && setPreview(s.id)}
@@ -451,7 +455,6 @@ export function SmartScheduler({
                           onKeyDown={(e) => slotKey(e, i)}
                           onClick={() => pick(s)}
                         >
-                          {on && <motion.span layoutId={`${uid}-hl`} className={styles.hl} transition={reduced ? transitions.instant : transitions.layout} />}
                           <span className={styles.day} aria-hidden="true"><b>{dn}</b><span>{dd}</span></span>
                           <span className={styles.slotMain}>
                             <span className={styles.slotTime}>
@@ -460,7 +463,7 @@ export function SmartScheduler({
                               <span className={styles.pick} data-first={rank === 0 || undefined}>Pick {rank + 1}</span>
                             </span>
                             <span className={styles.reason} data-warn={s.conflicts.length > 0 || undefined}>
-                              {s.conflicts.length ? <AlertTriangle size={13} aria-hidden="true" /> : <Check size={13} aria-hidden="true" />}
+                              {s.conflicts.length ? <AlertTriangle size={iconSize.sm} aria-hidden="true" /> : <Check size={iconSize.sm} aria-hidden="true" />}
                               <span>{s.reason}</span>
                             </span>
                             <span className={styles.strip} aria-hidden="true">
@@ -480,25 +483,25 @@ export function SmartScheduler({
                                   <span className={styles.fieldLabel}>Title</span>
                                   <input className={styles.titleInput} value={title} onChange={(e) => setTitle(e.target.value)} />
                                 </label>
-                                <p className={styles.dTime}><CalendarDays size={14} aria-hidden="true" /> {picked.day.label}, {formatRange(picked.start, picked.end)} {timeZone}</p>
+                                <p className={styles.dTime}><CalendarDays size={iconSize.sm} aria-hidden="true" /> {picked.day.label}, {formatRange(picked.start, picked.end)} {timeZone}</p>
                                 <div className={styles.dLink}>
-                                  <Video size={14} aria-hidden="true" />
+                                  <Video size={iconSize.sm} aria-hidden="true" />
                                   <span className={styles.linkText}>{meetLink}</span>
-                                  <button type="button" className={styles.copy} aria-label={copied ? 'Link copied' : 'Copy video link'} onClick={copy}>{copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}</button>
+                                  <Button type="button" variant="ghost" size="sm" iconOnly className={styles.copy} aria-label={copied ? 'Link copied' : 'Copy video link'} onClick={copy}>{copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}</Button>
                                 </div>
                                 <p className={styles.guests}>
                                   <span className={styles.stack}>{[organizer, ...req.people].map((p) => <Avatar key={p.id} name={p.name} size={20} />)}</span>
                                   <span className={styles.guestText}>You, {guests}</span>
                                 </p>
                                 <div className={styles.dActions}>
-                                  <button type="button" className={styles.back} onClick={back}><ChevronLeft size={14} aria-hidden="true" /> Change time</button>
-                                  <button type="button" className={styles.send} onClick={() => void send()} disabled={sent === 'sending' || sent === 'sent'} data-sent={sent === 'sent' || undefined}>
+                                  <Button type="button" variant="ghost" size="sm" className={styles.back} onClick={back}><ChevronLeft size={iconSize.sm} aria-hidden="true" /> Change time</Button>
+                                  <Button type="button" variant={sent === 'sent' ? 'soft' : 'primary'} size="sm" className={styles.send} onClick={() => void send()} disabled={sent === 'sending' || sent === 'sent'} data-sent={sent === 'sent' || undefined}>
                                     <AnimatePresence mode="wait" initial={false}>
                                       <motion.span key={sent} className={styles.sendLabel} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                                        {sent === 'sending' ? <><Loader2 size={14} className={styles.spin} aria-hidden="true" /> Sending</> : sent === 'sent' ? <><Check size={14} aria-hidden="true" /> Sent</> : sent === 'error' ? 'Couldn\u2019t send. Retry' : 'Send invite'}
+                                        {sent === 'sending' ? <><Loader2 size={iconSize.sm} className={styles.spin} aria-hidden="true" /> Sending</> : sent === 'sent' ? <><Check size={iconSize.sm} aria-hidden="true" /> Sent</> : sent === 'error' ? 'Couldn\u2019t send. Retry' : 'Send invite'}
                                       </motion.span>
                                     </AnimatePresence>
-                                  </button>
+                                  </Button>
                                 </div>
                                 {sent === 'sent' && !onSend && <p className={styles.note}>Simulated, nothing was sent.</p>}
                               </div>

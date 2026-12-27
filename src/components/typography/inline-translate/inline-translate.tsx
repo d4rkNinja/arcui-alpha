@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
@@ -210,7 +210,7 @@ export function InlineTranslate({
   else if (failed) statusText = "Couldn't translate"
   else if (showingOriginal) statusText = 'Showing the text as written'
   else if (shown !== sourceLanguage) statusText = `Translated from ${names[sourceLanguage]} by ${model.name}`
-  if (failed) statusIcon = <CircleAlert size={16} className={styles.err} aria-hidden="true" />
+  if (failed) statusIcon = <CircleAlert size={iconSize.md} className={styles.err} aria-hidden="true" />
   const order = [sourceLanguage, ...ALL.filter((l) => l !== sourceLanguage)]
 
   return (
@@ -253,7 +253,7 @@ export function InlineTranslate({
         </AnimatePresence>
         {failed && (
           <button type="button" className={styles.retry} onClick={() => go(pick)}>
-            <LoaderCircle size={14} aria-hidden="true" className={styles.dots} />
+            <LoaderCircle size={iconSize.sm} aria-hidden="true" className={styles.dots} />
             Retry
           </button>
         )}

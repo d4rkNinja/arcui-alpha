@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
@@ -214,7 +215,7 @@ export function PlanMatrix({ plans, groups, label = "Compare plans", stickyTop =
               <div role="row" className={styles.groupRow}>
                 <div role="rowheader" className={styles.groupCell}>
                   <button type="button" className={styles.groupButton} aria-expanded={expanded} aria-controls={panelId} onClick={() => setOpen(state => ({ ...state, [group.id]: !expanded }))}>
-                    <motion.span className={styles.chevron} animate={{ rotate: expanded ? 0 : -90 }} transition={reduced ? { duration: 0 } : spring.snappy}><ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" /></motion.span>
+                    <motion.span className={styles.chevron} animate={{ rotate: expanded ? 0 : -90 }} transition={reduced ? { duration: 0 } : spring.snappy}><ChevronDown size={iconSize.md} strokeWidth={1.75} aria-hidden="true" /></motion.span>
                     <span>{group.label}</span>
                     <span className={styles.groupCount}>{rows.length}</span>
                   </button>

@@ -5,9 +5,11 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown, GitCompare, X } 
 import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { transitions } from '../../design-system/motion/presets'
-import { stagger } from '../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx, seeded } from '../../utilities/cx'
+import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
+import { Button } from '../../components/actions/button/button'
 import s from './kpi-drilldown.module.css'
 
 export type KpiFormat = 'currency' | 'count' | 'percent'
@@ -146,7 +148,7 @@ function Badge({ d }: { d: Delta }) {
   const Icon = d.dir === 'up' ? ArrowUpRight : d.dir === 'down' ? ArrowDownRight : ArrowRight
   return (
     <span className={cx(s.badge, d.tone === 'good' && s.good, d.tone === 'bad' && s.bad)}>
-      <Icon size={12} aria-hidden />
+      <Icon size={iconSize.xs} aria-hidden />
       {d.text}
     </span>
   )
@@ -196,7 +198,6 @@ function Detail({
   onClose: () => void
 }) {
   const reduced = useReducedMotion()
-  const uid = useId()
   const [dim, setDim] = useState(dimensions[0]?.value ?? '')
   const [cursor, setCursor] = useState<number | null>(null)
   const plot = useRef<HTMLDivElement>(null)
@@ -240,9 +241,9 @@ function Detail({
           <motion.p {...reveal(0.04)} className={s.desc}>
             {kpi.description} Compared with {vs.text} in the {n} days before.
           </motion.p>
-          <button type="button" className={s.close} aria-label={`Fold ${kpi.label}`} onClick={onClose}>
-            <X size={16} aria-hidden />
-          </button>
+          <Button type="button" variant="ghost" size="sm" iconOnly className={s.close} aria-label={`Fold ${kpi.label}`} onClick={onClose}>
+            <X size={iconSize.md} aria-hidden />
+          </Button>
         </div>
         <motion.div {...reveal(0.08)}>
           <div className={s.chart}>
@@ -297,11 +298,11 @@ function Detail({
       <motion.div {...reveal(0.12)} className={s.breakdown}>
         <h3 className={s.bTitle}>Split by</h3>
         <div className={s.dims} role="group" aria-label="Split by">
+          <ElasticIndicator selector='[aria-pressed="true"]' className={s.dimBar} />
           {dimensions.map((x) => {
             const on = x.value === dim
             return (
               <button key={x.value} type="button" className={cx(s.dim, on && s.dimOn)} aria-pressed={on} onClick={() => setDim(x.value)}>
-                {on && <motion.span layoutId={`${uid}-dim`} className={s.dimBar} transition={reduced ? transitions.instant : transitions.spring} aria-hidden />}
                 {x.label}
               </button>
             )
@@ -392,15 +393,16 @@ export function KpiDrilldown({
       <header className={s.head}>
         <h2 className={s.title}>{title}</h2>
         <div className={s.controls}>
-          <button type="button" className={cx(s.compare, compare && s.compareOn)} aria-pressed={compare} aria-label="Versus prior period" onClick={() => setCompare(!compare)}>
-            <GitCompare size={16} aria-hidden />
+          <Button type="button" variant="secondary" size="sm" className={cx(s.compare, compare && s.compareOn)} aria-pressed={compare} aria-label="Versus prior period" onClick={() => setCompare(!compare)}>
+            <GitCompare size={iconSize.md} aria-hidden />
             <span className={s.compareLabel}>Versus prior</span>
-          </button>
+          </Button>
           <SegmentedControl label="Range" value={range} onValueChange={setRange} options={[{ value: '7', label: 'Past week' }, { value: '30', label: 'Past month' }, { value: '90', label: 'Past quarter' }]} />
         </div>
       </header>
 
       <ul className={s.list}>
+        <GlideHighlight hover="[data-glide-row]" className={s.glide} />
         {views.map((v) => {
           const id = v.kpi.id
           const isOpen = open === id
@@ -413,7 +415,7 @@ export function KpiDrilldown({
                   else heads.current.delete(id)
                 }}
                 type="button"
-                className={s.rowHead}
+                data-glide-row="" className={s.rowHead}
                 aria-expanded={isOpen}
                 aria-controls={`${uid}-${id}`}
                 onClick={() => (isOpen ? fold(id) : setOpen(id))}
@@ -423,7 +425,7 @@ export function KpiDrilldown({
                 <span className={s.value}><Value v={text} /></span>
                 <Badge d={v.d} />
                 <motion.span className={s.chev} initial={false} animate={{ rotate: isOpen ? 180 : 0 }} transition={reduced ? transitions.instant : transitions.spring} aria-hidden>
-                  <ChevronDown size={16} />
+                  <ChevronDown size={iconSize.md} />
                 </motion.span>
                 <span className={s.srOnly}> against the {n} days before. {isOpen ? 'Fold' : 'Unfold'} details</span>
               </button>

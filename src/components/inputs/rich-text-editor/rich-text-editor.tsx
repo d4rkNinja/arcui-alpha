@@ -611,7 +611,7 @@ const enter = [...ease.enter] as [number, number, number, number];
 const standard = [...ease.standard] as [number, number, number, number];
 const physical = (visualDuration: number, bounce: number): Transition => {
   const root = 2 * Math.PI / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
+  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }; // motion-ok: stiffness form of a named token spring, so velocity carries through
 };
 const MORPH = physical(spring.morph.visualDuration, 0), GLIDE = physical(spring.morph.visualDuration, 0), GROW = physical(spring.smooth.visualDuration, 0);
 const faceVariants: Variants = {

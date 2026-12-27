@@ -3,7 +3,7 @@ import { animate, AnimatePresence, motion, useMotionValue, useSpring, useTransfo
 import { ChevronLeft, Coins, Package, Printer, Sprout, Store } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { item, list, transitions } from '../../../design-system/motion/presets'
-import { duration, spring } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
@@ -51,16 +51,16 @@ const sampleCards: WalletCard[] = [
     balance: 412.6, balanceLabel: 'Left to spend',
     transactions: [
       { id: 'f1', merchant: 'Tamsin Okafor', detail: 'Repaid for jar labels, 4 Oct', amount: 18.5, avatar: v2Avatar('Tamsin Okafor') },
-      { id: 'f2', merchant: 'Penhallow Paper', detail: 'Packet stock, 2 Oct', amount: -64.2, icon: <Package size={14} /> },
-      { id: 'f3', merchant: 'Front desk tin', detail: 'Packet donations, 28 Sep', amount: 96, icon: <Coins size={14} /> },
+      { id: 'f2', merchant: 'Penhallow Paper', detail: 'Packet stock, 2 Oct', amount: -64.2, icon: <Package size={iconSize.sm} /> },
+      { id: 'f3', merchant: 'Front desk tin', detail: 'Packet donations, 28 Sep', amount: 96, icon: <Coins size={iconSize.sm} /> },
     ],
   },
   {
     id: 'reserve', issuer: 'Marrow Mutual', product: 'Winter reserve', lastFour: '0193', holder: 'Orchard Lane Seed Library', expires: '02/30', variant: 'black',
     balance: 2150, balanceLabel: 'Left to spend',
     transactions: [
-      { id: 'r1', merchant: 'Cold store hire', detail: 'Seed fridge room, 1 Oct', amount: -120, icon: <Store size={14} /> },
-      { id: 'r2', merchant: 'Hollin Parish Fund', detail: 'Annual grant, 15 Sep', amount: 800, icon: <Coins size={14} /> },
+      { id: 'r1', merchant: 'Cold store hire', detail: 'Seed fridge room, 1 Oct', amount: -120, icon: <Store size={iconSize.sm} /> },
+      { id: 'r2', merchant: 'Hollin Parish Fund', detail: 'Annual grant, 15 Sep', amount: 800, icon: <Coins size={iconSize.sm} /> },
       { id: 'r3', merchant: 'Bram Halloran', detail: 'Paid back for desiccant, 9 Sep', amount: 24.8, avatar: v2Avatar('Bram Halloran') },
     ],
   },
@@ -68,8 +68,8 @@ const sampleCards: WalletCard[] = [
     id: 'print', issuer: 'Marrow Mutual', product: 'Print and post', lastFour: '7714', holder: 'Orchard Lane Seed Library', expires: '11/28', variant: 'glass',
     balance: 138.25, balanceLabel: 'Left to spend',
     transactions: [
-      { id: 'p1', merchant: 'Pine Row Print', detail: 'Growing guides, 3 Oct', amount: -42.5, icon: <Printer size={14} /> },
-      { id: 'p2', merchant: 'Stamp and parcel', detail: 'Mail-out seeds, 30 Sep', amount: -17.75, icon: <Package size={14} /> },
+      { id: 'p1', merchant: 'Pine Row Print', detail: 'Growing guides, 3 Oct', amount: -42.5, icon: <Printer size={iconSize.sm} /> },
+      { id: 'p2', merchant: 'Stamp and parcel', detail: 'Mail-out seeds, 30 Sep', amount: -17.75, icon: <Package size={iconSize.sm} /> },
       { id: 'p3', merchant: 'Iolo Vance', detail: 'Paid for envelopes, 26 Sep', amount: 12, avatar: v2Avatar('Iolo Vance') },
     ],
   },
@@ -77,9 +77,9 @@ const sampleCards: WalletCard[] = [
     id: 'fair', issuer: 'Marrow Mutual', product: 'Spring swap fair', lastFour: '0917', holder: 'Orchard Lane Seed Library', expires: '03/28', variant: 'color', tint: 'var(--tone-teal)',
     balance: 286.4, balanceLabel: 'Spent so far',
     transactions: [
-      { id: 'w1', merchant: 'Fairfield Hall', detail: 'Table hire, 19 Sep', amount: -180, icon: <Store size={14} /> },
-      { id: 'w2', merchant: 'Bean Row Nursery', detail: 'Plug trays, 16 Sep', amount: -106.4, icon: <Sprout size={14} /> },
-      { id: 'w3', merchant: 'Stall deposit', detail: 'Returned, 12 Sep', amount: 40, icon: <Coins size={14} /> },
+      { id: 'w1', merchant: 'Fairfield Hall', detail: 'Table hire, 19 Sep', amount: -180, icon: <Store size={iconSize.sm} /> },
+      { id: 'w2', merchant: 'Bean Row Nursery', detail: 'Plug trays, 16 Sep', amount: -106.4, icon: <Sprout size={iconSize.sm} /> },
+      { id: 'w3', merchant: 'Stall deposit', detail: 'Returned, 12 Sep', amount: 40, icon: <Coins size={iconSize.sm} /> },
     ],
   },
 ]
@@ -324,7 +324,7 @@ export function PaymentCards({
         <AnimatePresence mode="wait" initial={false}>
           {open ? (
             <motion.button key="back" type="button" className={css.back} onClick={() => { const i = openIndex; select(-1); focusCard(i) }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-              <ChevronLeft size={14} aria-hidden="true" />All cards
+              <ChevronLeft size={iconSize.sm} aria-hidden="true" />All cards
             </motion.button>
           ) : (
             <motion.span key="count" className={css.count} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>{front + 1} of {n}</motion.span>

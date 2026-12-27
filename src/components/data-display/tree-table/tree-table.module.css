@@ -1,12 +1,13 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* One bordered surface. The header pins while the body scrolls; every row shares one grid template so columns line up through the tree. */
 .root {
+  box-shadow: var(--shadow-resting);
   position: relative;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: var(--border-width) solid var(--border);
   border-radius: var(--radius-panel);
   background: var(--surface);
   color: var(--foreground);
@@ -24,11 +25,11 @@
   z-index: calc(var(--z-raised) + 1);
   top: 0;
   display: grid;
-  height: 40px;
+  height: var(--table-head-height);
   grid-template-columns: var(--tt-columns);
   align-items: center;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  border-bottom: var(--border-width) solid var(--border);
+  background: var(--frame-head);
   color: var(--text-muted);
   font-size: var(--text-xs);
 }
@@ -39,7 +40,7 @@
 .headerCell[data-align="end"] { justify-content: flex-end; }
 .headerLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sort {
-  display: inline-flex; min-width: 0; height: 28px; align-items: center; gap: var(--space-1); margin: 0 calc(-1 * var(--space-2)); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-lg);
+  display: inline-flex; min-width: 0; height: calc(var(--unit) * 7); align-items: center; gap: var(--space-1); margin: 0 calc(-1 * var(--space-2)); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-lg);
   background: transparent; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
@@ -47,7 +48,7 @@
 .sort[data-sorted] { color: var(--foreground); }
 .sortIcon { display: grid; flex: none; place-items: center; }
 .expandAll {
-  display: grid; flex: none; width: 28px; height: 28px; place-items: center; margin: 0; padding: 0; border: 0; border-radius: var(--radius-lg);
+  display: grid; flex: none; width: calc(var(--unit) * 7); height: calc(var(--unit) * 7); place-items: center; margin: 0; padding: 0; border: 0; border-radius: var(--radius-lg);
   background: transparent; color: var(--text-muted); cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
@@ -61,15 +62,19 @@
   grid-template-columns: var(--tt-columns);
   align-items: start;
   overflow: hidden;
-  scroll-margin-top: 40px;
-  box-shadow: inset 0 -1px 0 var(--border-subtle);
+  scroll-margin-top: var(--table-head-height);
+  
   cursor: default;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 .row[data-expandable] { cursor: pointer; }
 .row:focus-visible { background: var(--surface-muted); }
-.row[data-selected] { background: var(--accent-subtle); }
-.row[data-selected]:focus-visible { background: color-mix(in oklab, var(--accent-subtle), var(--foreground) 5%); }
+.row[data-selected] { background: var(--accent-soft); box-shadow: inset var(--border-width-thick) 0 0 var(--accent); }
+.row[data-selected] .treeContent, .sort[data-sorted] { color: var(--link-accent); }
+.row:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
+.probe { position: absolute; visibility: hidden; width: 0; height: var(--table-row-height); pointer-events: none; }
+@media (pointer: coarse) { .probe { height: var(--touch-target); } }
+
 
 .checkCell { display: flex; height: var(--tt-row); align-items: center; justify-content: center; padding-left: var(--space-1-5); }
 .cell { display: flex; min-width: 0; height: var(--tt-row); align-items: center; padding: 0 var(--space-3); color: var(--text-secondary); white-space: nowrap; }
@@ -99,8 +104,8 @@
 .srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 @media (hover: hover) and (pointer: fine) {
-  .row:not([data-pending]):hover { background: var(--surface-muted); }
-  .row[data-selected]:hover { background: color-mix(in oklab, var(--accent-subtle), var(--foreground) 4%); }
+  .row:not([data-pending]):hover { background: var(--highlight); }
+  .row[data-selected]:not([data-pending]):hover { background: var(--accent-soft-hover); }
   .sort:hover, .expandAll:hover { background: var(--surface-muted); color: var(--foreground); }
   .chevron:hover { background: color-mix(in oklab, var(--surface-muted), var(--foreground) 6%); color: var(--foreground); }
 }
@@ -111,19 +116,19 @@
   .spin { animation-duration: calc(var(--loop-spin) * 16 / 7); }
 }
 
-:root .row { box-shadow: none; }
-:root .row[data-selected] .treeContent, :root .sort[data-sorted] { color: var(--link-accent); }
+
+
 @media (pointer: coarse) {
-  .header, .sort { height: 44px; }
+  .header, .sort { height: var(--touch-target); }
   .expandAll, .chevron { position: relative; }
-  .expandAll::before, .chevron::before { position: absolute; inset: 50% auto auto 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); content: ""; }
+  .expandAll::before, .chevron::before { position: absolute; inset: 50% auto auto 50%; width: var(--touch-target); height: var(--touch-target); transform: translate(-50%, -50%); content: ""; }
   .checkCell { padding-left: 0; }
-  .checkCell [role="checkbox"] { min-width: 44px; min-height: 44px; }
+  .checkCell [role="checkbox"] { min-width: var(--touch-target); min-height: var(--touch-target); }
   .headerCell { gap: var(--space-2); }
 }
 
 @media (max-width: 390px) {
-  :root .treeCell { margin-left: var(--space-1); padding-right: var(--space-0-5); gap: var(--space-0-5); }
-  :root .cell, :root .headerCell { padding-inline: var(--space-1-5); }
-  :root .pending { padding-left: var(--space-1); }
+  .treeCell { margin-left: var(--space-1); padding-right: var(--space-0-5); gap: var(--space-0-5); }
+  .cell, .headerCell { padding-inline: var(--space-1-5); }
+  .pending { padding-left: var(--space-1); }
 }

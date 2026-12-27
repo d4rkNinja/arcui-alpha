@@ -13,7 +13,7 @@ This repository is a UI ecosystem: one token source, one motion engine, a compon
 
 `design-taste-frontend` carries about 110 MB of examples, so it is not committed. Restore it with `npx skills add https://github.com/Leonxlnx/taste-skill --skill design-taste-frontend -a claude-code -a codex -y`.
 
-Project skills: `ui-system` (orchestrator), the generated catalogues `ui-catalog-components` and `ui-catalog-blocks`, and `ui-discovery`, `ui-design-system`, `ui-animation`, `ui-charts`, `ui-responsive`, `ui-accessibility`, `ui-templates`, `ui-visual-review` in `.agents/skills` and `.claude/skills`.
+Project skills: `ui-system` (orchestrator), the generated catalogues `ui-catalog-components` and `ui-catalog-blocks`, and `ui-discovery`, `ui-design-system`, `ui-animation`, `ui-charts`, `ui-responsive`, `ui-accessibility`, `ui-templates`, `ui-visual-review`, `ui-verify-tokens`, `ui-verify-reuse`, `ui-verify-motion`. Edit them in `.agents/skills`; `npm run skills` mirrors them to `.claude/skills` and writes the per-item references. The visual language is described in [DESIGN.md](DESIGN.md).
 
 ## Rules taken from those skills
 
@@ -38,6 +38,7 @@ Architecture and accessibility (Arc)
 ## Working rules
 
 - Values come from `src/design-system/tokens/tokens.ts`. Run `npm run tokens` after editing it. `npm run check:tokens` rejects literals.
+- Moving selection uses `ElasticIndicator`; row hover and keyboard highlight use `GlideHighlight` (`design-system/motion/indicator`).
 - Imports inside `src/` are relative, so installed copies keep working in any project.
 - New item: add `src/<layer>/<category>/<name>` with an export named in PascalCase after the file, give every prop a sample default and a doc comment. It is then picked up by the docs, registry, tests and inventory. Say when to use it in `src/registry/use-cases.json`, then run `npm run skills`.
 - Never add Arc Pro source. Pro use cases are covered by original work.

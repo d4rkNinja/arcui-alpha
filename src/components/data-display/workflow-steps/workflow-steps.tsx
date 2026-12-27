@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Check, GitBranch, Play, Plus, Search, Square, X } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
@@ -108,7 +109,7 @@ function AppMark({ app }: { app: WorkflowApp }) {
   if (typeof app === 'object') {
     return app.mark ? <span className={styles.mark}>{app.mark}</span> : <span className={cx(styles.mark, styles.letter)} aria-hidden="true">{app.name.charAt(0)}</span>
   }
-  if (app === 'branch') return <GitBranch className={styles.mark} size={16} aria-hidden="true" />
+  if (app === 'branch') return <GitBranch className={styles.mark} size={iconSize.md} aria-hidden="true" />
   const glyph = stepGlyphs[app as StepGlyphName]
   return (
     <svg className={cx(styles.mark, styles.glyph)} viewBox="0 0 16 16" aria-hidden="true" style={{ '--tone': glyph.tone } as CSSProperties}>
@@ -373,11 +374,11 @@ export function WorkflowSteps({
   const options = (steps.length === 0 ? triggers : catalog.filter((c) => c.kind !== 'trigger')).filter((c) => `${c.title} ${c.detail ?? ''}`.toLowerCase().includes(query.toLowerCase()))
 
   const runState = (() => {
-    if (running) return { icon: <Play size={14} aria-hidden="true" className={styles.accentIcon} />, text: 'Running test' }
-    if (phase === 'passed') return { icon: <Check size={14} aria-hidden="true" className={styles.okIcon} />, text: `Test passed in ${ms(total)}` }
-    if (phase === 'failed') return { icon: <AlertCircle size={14} aria-hidden="true" className={styles.badIcon} />, text: `Failed at ${flat.find((s) => s.id === failedId)?.title ?? 'a step'}` }
-    if (phase === 'stopped') return { icon: <Square size={12} aria-hidden="true" />, text: 'Stopped, nothing was sent' }
-    return { icon: <Play size={14} aria-hidden="true" />, text: 'Not run yet' }
+    if (running) return { icon: <Play size={iconSize.sm} aria-hidden="true" className={styles.accentIcon} />, text: 'Running test' }
+    if (phase === 'passed') return { icon: <Check size={iconSize.sm} aria-hidden="true" className={styles.okIcon} />, text: `Test passed in ${ms(total)}` }
+    if (phase === 'failed') return { icon: <AlertCircle size={iconSize.sm} aria-hidden="true" className={styles.badIcon} />, text: `Failed at ${flat.find((s) => s.id === failedId)?.title ?? 'a step'}` }
+    if (phase === 'stopped') return { icon: <Square size={iconSize.xs} aria-hidden="true" />, text: 'Stopped, nothing was sent' }
+    return { icon: <Play size={iconSize.sm} aria-hidden="true" />, text: 'Not run yet' }
   })()
 
   // Numbers: the chain counts on, each lane restarts after the fork.
@@ -437,15 +438,15 @@ export function WorkflowSteps({
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span key={st} className={styles.statusInner} {...(reduced ? {} : fade)}>
                 {st === 'running' && <span className={styles.spin} aria-hidden="true" />}
-                {st === 'done' && <Check size={14} aria-hidden="true" className={styles.okIcon} />}
-                {st === 'failed' && <AlertCircle size={14} aria-hidden="true" className={styles.badIcon} />}
+                {st === 'done' && <Check size={iconSize.sm} aria-hidden="true" className={styles.okIcon} />}
+                {st === 'failed' && <AlertCircle size={iconSize.sm} aria-hidden="true" className={styles.badIcon} />}
                 {statusText(s.id)}
               </motion.span>
             </AnimatePresence>
           </span>
         </button>
         {editable && s.kind !== 'trigger' && !running && (
-          <button type="button" className={styles.remove} aria-label={`Remove ${s.title}`} onClick={() => remove(s.id)}><X size={14} aria-hidden="true" /></button>
+          <button type="button" className={styles.remove} aria-label={`Remove ${s.title}`} onClick={() => remove(s.id)}><X size={iconSize.sm} aria-hidden="true" /></button>
         )}
       </div>
     )
@@ -498,9 +499,9 @@ export function WorkflowSteps({
             </AnimatePresence>
           </span>
           {running ? (
-            <Button variant="secondary" onClick={stop}><Square size={12} aria-hidden="true" />Stop</Button>
+            <Button variant="secondary" onClick={stop}><Square size={iconSize.xs} aria-hidden="true" />Stop</Button>
           ) : (
-            <Button disabled={loading || flat.length === 0} onClick={() => { setTouched(true); start() }}><Play size={14} aria-hidden="true" />Test run</Button>
+            <Button disabled={loading || flat.length === 0} onClick={() => { setTouched(true); start() }}><Play size={iconSize.sm} aria-hidden="true" />Test run</Button>
           )}
         </div>
       </header>
@@ -606,7 +607,7 @@ export function WorkflowSteps({
         <p className={styles.footNote}>Sample run. Nothing is sent.</p>
         {editable && !loading && steps.length > 0 && catalog.length > 0 && (
           <button ref={addRef} type="button" className={styles.add} disabled={running} aria-expanded={menu} aria-controls={`${uid}-drawer`} onClick={() => (menu ? closeMenu(false) : setMenu(true))}>
-            <Plus size={16} aria-hidden="true" className={styles.addIcon} />
+            <Plus size={iconSize.md} aria-hidden="true" className={styles.addIcon} />
             {addTarget ? `Add to ${addTarget}` : 'Add step'}
           </button>
         )}
@@ -616,7 +617,7 @@ export function WorkflowSteps({
           <motion.div key="drawer" id={`${uid}-drawer`} className={styles.drawer} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={transitions.collapse}>
             <div className={styles.menu} onKeyDown={menuKeys}>
               <label className={styles.search}>
-                <Search size={14} aria-hidden="true" />
+                <Search size={iconSize.sm} aria-hidden="true" />
                 <input ref={searchRef} aria-label="Search steps" placeholder="Find a step" value={query} onChange={(e) => setQuery(e.target.value)} />
               </label>
               <ul className={styles.options} aria-label="Steps">

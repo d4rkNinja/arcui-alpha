@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, ChevronDown, Minimize2, Paperclip, Send } from 'lucide-react'
@@ -224,7 +225,7 @@ export function TokenBudget({ models = sampleModels, defaultModelId, onModelChan
               <span className={s.mark}>{model.mark}</span>
               <span className={s.modelName}>{model.name}</span>
               <span className={s.modelWin}>{tok(model.window)}</span>
-              <ChevronDown size={14} aria-hidden="true" />
+              <ChevronDown size={iconSize.sm} aria-hidden="true" />
             </Menu.Trigger>
             <Menu.Portal>
               <Menu.Content data-house="" className={s.menu} align="center" sideOffset={6} collisionPadding={12} loop>
@@ -234,7 +235,7 @@ export function TokenBudget({ models = sampleModels, defaultModelId, onModelChan
                       <span className={s.mark}>{m.mark}</span>
                       <span className={s.grow}>{m.name}</span>
                       <span className={s.modelWin}>{tok(m.window)}</span>
-                      <Menu.ItemIndicator className={s.check}><Check size={14} aria-hidden="true" /></Menu.ItemIndicator>
+                      <Menu.ItemIndicator className={s.check}><Check size={iconSize.sm} aria-hidden="true" /></Menu.ItemIndicator>
                     </Menu.RadioItem>
                   ))}
                 </Menu.RadioGroup>
@@ -258,13 +259,13 @@ export function TokenBudget({ models = sampleModels, defaultModelId, onModelChan
       <footer className={s.foot}>
         <div className={s.status} role="status" aria-live="polite" id={`${uid}-status`}>
           <AnimatePresence mode="wait" initial={false}>
-            {status && <motion.span key={status.text} className={s.statusText} {...fade}><Check size={14} aria-hidden="true" /><span>{status.text}</span></motion.span>}
+            {status && <motion.span key={status.text} className={s.statusText} {...fade}><Check size={iconSize.sm} aria-hidden="true" /><span>{status.text}</span></motion.span>}
           </AnimatePresence>
         </div>
         <div className={s.actions}>
-          <button type="button" className={cx(s.btn, s.primary)} onClick={send}><Send size={14} aria-hidden="true" />Send<span className={s.sr}> message</span></button>
-          <button type="button" className={s.btn} onClick={attach}><Paperclip size={14} aria-hidden="true" />Add file<span className={s.sr}> to memory</span></button>
-          <button type="button" className={s.btn} onClick={compact} disabled={!canCompact}><Minimize2 size={14} aria-hidden="true" />Fold now<span className={s.sr}> earlier messages</span></button>
+          <button type="button" className={cx(s.btn, s.primary)} onClick={send}><Send size={iconSize.sm} aria-hidden="true" />Send<span className={s.sr}> message</span></button>
+          <button type="button" className={s.btn} onClick={attach}><Paperclip size={iconSize.sm} aria-hidden="true" />Add file<span className={s.sr}> to memory</span></button>
+          <button type="button" className={s.btn} onClick={compact} disabled={!canCompact}><Minimize2 size={iconSize.sm} aria-hidden="true" />Fold now<span className={s.sr}> earlier messages</span></button>
         </div>
       </footer>
     </section>

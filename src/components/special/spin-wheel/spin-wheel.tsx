@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, Copy } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { duration, easing, spring } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp } from '../../../utilities/cx'
@@ -615,7 +615,7 @@ export function SpinWheel({
                   <div className={s.code}>
                     <span>{prize.code}</span>
                     <Button size="sm" variant="secondary" onClick={copyCode}>
-                      {copy === 'copied' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                      {copy === 'copied' ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}
                       {copy === 'copied' ? words.copied : copy === 'failed' ? words.copyFailed : words.copy}
                     </Button>
                   </div>

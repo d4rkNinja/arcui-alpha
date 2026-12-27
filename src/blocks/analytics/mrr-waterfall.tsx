@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight, ChevronDown } from 'lucide-react'
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
@@ -217,7 +218,7 @@ export function MrrWaterfall({ defaultPeriod = 'q3', defaultUnit = 'usd', defaul
           <p className={s.endLabel}><Swap id={info.end}>Closing value on {info.end}</Swap></p>
           <div className={s.endValue}><InlineCounter value={d.end} prefix="£" label="closing value in pounds" /></div>
           <div className={s.delta} data-neg={d.net < 0 || undefined}>
-            {d.net >= 0 ? <ArrowUpRight size={14} aria-hidden="true" /> : <ArrowDownRight size={14} aria-hidden="true" />}
+            {d.net >= 0 ? <ArrowUpRight size={iconSize.sm} aria-hidden="true" /> : <ArrowDownRight size={iconSize.sm} aria-hidden="true" />}
             <span><InlineCounter value={Math.abs(d.net)} prefix={d.net >= 0 ? '+£' : `${MINUS}£`} label="net change in pounds" /></span>
             <span><InlineCounter value={Math.abs(pct)} decimals={1} prefix={pct >= 0 ? '+' : MINUS} suffix="%" label="net change in percent" /></span>
           </div>
@@ -259,7 +260,7 @@ export function MrrWaterfall({ defaultPeriod = 'q3', defaultUnit = 'usd', defaul
                     onClick={() => choose(i)}
                     onKeyDown={(e) => onKey(e, i)}
                   >
-                    <span className={s.rowName}><ChevronDown size={14} className={s.chev} aria-hidden="true" />{FULL[i]}</span>
+                    <span className={s.rowName}><ChevronDown size={iconSize.sm} className={s.chev} aria-hidden="true" />{FULL[i]}</span>
                     <span className={s.track} style={{ '--n': Math.round((axisHi - axisLo) / step) } as CSSProperties} aria-hidden="true">
                       {i > 0 && <motion.span className={s.link} data-half="in" initial={false} animate={{ left: `${pos(running[i - 1])}%` }} transition={motionFor} />}
                       {i < order.length - 1 && <motion.span className={s.link} data-half="out" initial={false} animate={{ left: `${pos(running[i])}%` }} transition={motionFor} />}

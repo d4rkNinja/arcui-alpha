@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useSpring, useTransform, type MotionStyle, type Transition, type Variants } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
@@ -91,7 +92,7 @@ function PasskeyPulse({ reduce }: { reduce: boolean }) {
   return <span className={styles.pulse}>
     {/* motion: pulse rings are ambient, so they keep their own slower timing. */}
     {!reduce && [0, 1].map(index => <motion.span key={index} className={styles.pulseRing} initial={{ scale: .7, opacity: 0 }} animate={{ scale: [.7, 2.1], opacity: [.6, 0] }} transition={{ duration: motionTokens.duration.ambient * .75, ease: [...motionTokens.ease.standard], delay: index * motionTokens.duration.ambient * .375 }} />)}
-    <Glyph icon={FingerprintPattern} size={16} />
+    <Glyph icon={FingerprintPattern} size={iconSize.md} />
   </span>;
 }
 
@@ -355,7 +356,7 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
     };
   }
 
-  const passkeyLabel = passkey === "waiting" ? <><PasskeyPulse reduce={reduce} />Waiting for your device</> : passkey === "verified" ? <><Glyph icon={Check} size={16} />Passkey verified</> : <><Glyph icon={FingerprintPattern} size={16} />Sign in with passkey</>;
+  const passkeyLabel = passkey === "waiting" ? <><PasskeyPulse reduce={reduce} />Waiting for your device</> : passkey === "verified" ? <><Glyph icon={Check} size={iconSize.md} />Passkey verified</> : <><Glyph icon={FingerprintPattern} size={iconSize.md} />Sign in with passkey</>;
 
   return (
     <section className={[styles.screen, fullScreen ? styles.fullScreen : "", className].filter(Boolean).join(" ")} aria-label={signingUp ? "Create an account" : "Sign in"} onPointerMove={drift.onPointerMove} onPointerLeave={drift.onPointerLeave}>
@@ -386,7 +387,7 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
                   <div className={styles.heading}><h2>Sign in to Arc</h2><p>Use a passkey or choose another method.</p></div>
                   <div className={styles.actions}>
                     <Button ref={passkeyRef} type="button" className={styles.wide} aria-busy={passkey === "waiting" || undefined} aria-disabled={passkey !== "idle" || !!busy || undefined} onClick={startPasskey}>{passkeyLabel}</Button>
-                    <Button type="button" variant="secondary" className={styles.wide} aria-disabled={passkey === "verified" || !!busy || undefined} onClick={passkey === "waiting" ? cancelPasskey : switchToEmail}>{passkey === "waiting" ? "Cancel" : <><Glyph icon={Mail} size={16} />Use email instead</>}</Button>
+                    <Button type="button" variant="secondary" className={styles.wide} aria-disabled={passkey === "verified" || !!busy || undefined} onClick={passkey === "waiting" ? cancelPasskey : switchToEmail}>{passkey === "waiting" ? "Cancel" : <><Glyph icon={Mail} size={iconSize.md} />Use email instead</>}</Button>
                   </div>
                   <div className={styles.divider}>or</div>
                   <div className={styles.sso} role="group" aria-label="Single sign-on">
@@ -400,14 +401,14 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
                     <Input ref={emailRef} label={signingUp ? "Work email" : "Email"} type="email" name="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="name@example.com" value={email} readOnly={busy === "email"} error={emailError} onChange={event => setEmail(event.target.value)} onBlur={() => { if (email.trim()) setTouched(true); }} />
                     <Button type="submit" className={styles.wide} loading={busy === "email"}>{signingUp ? "Create account" : "Send code"}</Button>
                   </form>
-                  {!signingUp && <Button variant="ghost" size="sm" type="button" className={styles.textButton} onClick={switchToPasskey}><Glyph icon={FingerprintPattern} size={14} />Use a passkey instead</Button>}
+                  {!signingUp && <Button variant="ghost" size="sm" type="button" className={styles.textButton} onClick={switchToPasskey}><Glyph icon={FingerprintPattern} size={iconSize.sm} />Use a passkey instead</Button>}
                 </motion.div>}
 
                 {step === "code" && <motion.div key="code" className={styles.step} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
                   <div className={styles.heading}><h2>Check your email</h2><p>Code sent to <span className={styles.address}>{account}</span>. <Button variant="ghost" size="sm" type="button" onClick={changeEmail}>Change</Button></p></div>
                   <form className={styles.form} onSubmit={event => { event.preventDefault(); verify(code); }} noValidate>
                     <div ref={codeRef}><OtpInput className={styles.codeField} label="Verification code" description={`Demo code: ${demoCode}`} value={code} onChange={changeCode} error={codeError} autoFocus /></div>
-                    <Button type="submit" className={styles.wide} loading={busy === "code"} aria-disabled={verified || undefined}>{verified ? <><Glyph icon={Check} size={16} />Verified</> : signingUp ? "Verify and create account" : "Verify"}</Button>
+                    <Button type="submit" className={styles.wide} loading={busy === "code"} aria-disabled={verified || undefined}>{verified ? <><Glyph icon={Check} size={iconSize.md} />Verified</> : signingUp ? "Verify and create account" : "Verify"}</Button>
                   </form>
                   <Button variant="ghost" size="sm" type="button" className={styles.textButton} aria-disabled={resendIn > 0 || verified || undefined} aria-label={resendIn > 0 ? `Resend code, available in ${resendIn} seconds` : "Resend code"} onClick={resend}>
                     <AnimatePresence mode="popLayout" initial={false}>

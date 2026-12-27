@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
 import { CircleAlert, Loader2, Ticket, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import { InlineCounter } from '../../kit/kit'
@@ -209,7 +209,7 @@ export function PromoCode({
               transition={swap}
             >
               <span className={cx(s.applyText, checking && s.hidden)}>{applyLabel}</span>
-              {checking && <Loader2 className={s.spinner} size={16} aria-hidden="true" />}
+              {checking && <Loader2 className={s.spinner} size={iconSize.md} aria-hidden="true" />}
               {checking && <span className={s.srOnly}>Looking up the code</span>}
             </motion.button>
           ) : (
@@ -226,7 +226,7 @@ export function PromoCode({
               exit={{ opacity: 0 }}
               transition={swap}
             >
-              <X size={14} aria-hidden="true" />
+              <X size={iconSize.sm} aria-hidden="true" />
               <span>Remove</span>
             </motion.button>
           )}
@@ -248,7 +248,7 @@ export function PromoCode({
                 exit={{ opacity: 0 }}
                 transition={swap}
               >
-                <Ticket className={s.icon} size={16} aria-hidden="true" />
+                <Ticket className={s.icon} size={iconSize.md} aria-hidden="true" />
                 <input
                   ref={input}
                   id={`${uid}-input`}
@@ -296,7 +296,7 @@ export function PromoCode({
           {error && (
             <motion.p key="error" id={errorId} className={s.error} initial={grow} animate={grown} exit={grow} transition={collapse}>
               <span className={s.errorInner}>
-                <CircleAlert size={14} aria-hidden="true" />
+                <CircleAlert size={iconSize.sm} aria-hidden="true" />
                 {error}
               </span>
             </motion.p>

@@ -1,16 +1,35 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. */
-.switch { display: inline-flex; min-height: var(--control-height-md); align-items: center; gap: var(--space-3); padding: 0; border: 0; color: var(--foreground); background: transparent; font: inherit; font-size: var(--text-sm); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.switch:disabled { cursor: not-allowed; opacity: .5; }
-/* Fixed box: the thumb moves inside it with transforms, so nothing around the switch shifts. The track crossfades between the two fills. */
-.track { position: relative; box-sizing: border-box; display: flex; flex: 0 0 auto; width: 42px; height: 24px; align-items: center; padding: calc(var(--space-0-5) + var(--space-px)); border-radius: var(--radius-pill); background: var(--control-track); isolation: isolate; transition: background-color var(--duration-fast) var(--ease-standard); }
-.track::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--control-on); opacity: 0; transition: opacity var(--duration-standard) var(--ease-standard); }
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a sunken track and a lit thumb that stretches under the finger. */
+.switch { display: inline-flex; min-height: var(--control-height-md); align-items: center; gap: var(--space-3); padding: 0; border: 0; color: var(--foreground); background: transparent; font: inherit; font-size: var(--text-sm); text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.switch[data-copy] { align-items: flex-start; }
+/* The settings-row layout: words first, control at the far edge, the whole row clickable. */
+.switch[data-label="start"] { width: 100%; flex-direction: row-reverse; justify-content: space-between; }
+.switch:disabled { cursor: not-allowed; opacity: var(--opacity-disabled); }
+.switch[aria-busy="true"] { cursor: progress; opacity: 1; }
+/* A fixed box: the thumb moves inside it with transforms, so nothing around the switch shifts. */
+.track { position: relative; box-sizing: border-box; display: flex; flex: 0 0 auto; width: var(--switch-width); height: var(--switch-height); align-items: center; padding: var(--space-0-5); border-radius: var(--radius-pill); background: var(--control-track); box-shadow: var(--field-shadow), 0 0 0 0 var(--highlight); isolation: isolate; transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard); }
+.switch[data-copy] .track { margin-top: calc((var(--control-height-md) - var(--switch-height)) / 2); }
+.track::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--control-on); box-shadow: var(--shadow-accent); opacity: 0; transition: opacity var(--duration-standard) var(--ease-standard); }
 .switch[data-state="checked"] .track::before { opacity: 1; }
-.thumb { flex: 0 0 auto; width: 18px; height: 18px; border-radius: var(--radius-pill); background: var(--control-thumb); box-shadow: var(--control-thumb-shadow); will-change: transform; transition: background-color var(--duration-standard) var(--ease-standard); }
-.switch[data-state="checked"] .thumb { background: var(--control-thumb-on); }
-@media (hover: hover) and (pointer: fine) { .switch[data-state="unchecked"]:hover:not(:disabled) .track { background: var(--control-track-hover); } }
-@media (pointer: coarse) {
-  :root .switch { min-height: 44px; min-width: 44px; }
-  :root .track:only-child { margin-inline: auto; }
+.switch[aria-invalid="true"] .track { box-shadow: 0 0 0 var(--border-width) var(--danger); }
+.switch[aria-invalid="true"][data-state="checked"] .track::before { background: var(--danger); }
+.thumb { position: relative; flex: 0 0 auto; width: calc(var(--switch-height) - var(--space-0-5) * 2); height: calc(var(--switch-height) - var(--space-0-5) * 2); border-radius: var(--radius-pill); background: var(--control-thumb); box-shadow: var(--control-thumb-shadow); transform-origin: left center; transition: translate var(--duration-spring) var(--ease-spring), scale var(--duration-fast) var(--ease-standard), transform-origin var(--duration-fast) var(--ease-standard), background-color var(--duration-standard) var(--ease-standard); }
+.switch[data-state="checked"] .thumb { translate: calc(var(--switch-width) - var(--switch-height)) 0; transform-origin: right center; background: var(--control-thumb-on); }
+@media (hover: hover) and (pointer: fine) {
+  .switch[data-state="unchecked"]:hover:not(:disabled) .track { background: var(--control-track-hover); }
+  .switch:hover:not(:disabled) .track { box-shadow: var(--field-shadow), 0 0 0 var(--space-1) var(--highlight); }
 }
-.label { line-height: var(--leading-body); }
-@media (prefers-reduced-motion: reduce) { .track, .track::before, .thumb { transition: none; } }
+/* A held switch leans toward where it is about to go. */
+.switch:active:not(:disabled, [aria-busy="true"]) .thumb { scale: 1.25 1; }
+/* While a change is being saved the thumb carries the spinner, so no extra space is needed. */
+.thumb[data-loading]::after { content: ""; position: absolute; inset: var(--space-0-5); border: var(--border-width-medium) solid var(--accent); border-inline-start-color: transparent; border-radius: inherit; animation: turn var(--duration-ambient) linear infinite; }
+.copy { display: grid; gap: var(--space-0-5); min-width: 0; padding-block: calc((var(--control-height-md) - var(--text-sm) * 1.4) / 2); }
+.label { line-height: var(--leading-body); font-weight: var(--weight-medium); }
+.description { color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+@keyframes turn { to { rotate: 1turn; } }
+@media (pointer: coarse) {
+  .switch { min-height: var(--touch-target); min-width: var(--touch-target); }
+  .track:only-child { margin-inline: auto; }
+  .switch[data-copy] .track { margin-top: calc((var(--touch-target) - var(--switch-height)) / 2); }
+  .copy { padding-block: calc((var(--touch-target) - var(--text-sm) * 1.4) / 2); }
+}
+@media (prefers-reduced-motion: reduce) { .track, .track::before, .thumb { transition: none; } .switch:active .thumb { scale: none; } .thumb[data-loading]::after { animation: none; } }

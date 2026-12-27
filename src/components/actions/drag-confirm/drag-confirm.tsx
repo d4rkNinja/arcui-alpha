@@ -2,18 +2,15 @@
 import { animate, motion, useMotionValue, useMotionValueEvent, useSpring, useTransform, useVelocity, type AnimationPlaybackControls } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing, spring } from '../../../design-system/tokens/tokens'
+import { duration, easing, iconSize, scale, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
 import { HOUSE_ROWS, PERFORATION_PATH, TICKET_PATH } from './drag-confirm-art'
 import styles from './drag-confirm.module.css'
 
-const THUMB = 64
-const PAD = 0
-const TRACK = THUMB + PAD * 2
-const CHEVRON = 'M9 6 L15 12 L9 18'
-const CHECK = 'M5 12.5 L10 17.5 L19 7'
+const CHEVRON = 'M6 6 L12 12 L6 18 M12 6 L18 12 L12 18'
+const CHECK = 'M5 12.5 L7.5 15 L10 17.5 M10 17.5 L14.5 12.25 L19 7'
 
 type Phase = 'idle' | 'pending' | 'done'
 
@@ -22,6 +19,8 @@ export interface DragConfirmProps {
   label?: string
   /** Text beside the check once the action succeeds. It is also announced. */
   confirmedLabel?: string
+  /** Replaces the instruction once the stub is past the tear line, so people know that letting go now confirms. */
+  releaseLabel?: string
   /** Older name for `confirmedLabel`, kept so existing callers still work. */
   doneLabel?: string
   /** Text beside the spinner while the promise from onConfirm is pending. It is also announced. */
@@ -44,10 +43,11 @@ export interface DragConfirmProps {
   style?: CSSProperties
 }
 
-/** A ticket stub you drag along a track to confirm. Arrow keys move it, End confirms, and holding Space or Enter glides it to the end. */
+/** A key you drag along a track to confirm. Arrow keys move it, End confirms, and holding Space or Enter glides it to the end. */
 export function DragConfirm({
   label = 'Slide to hold 2 seats',
   confirmedLabel,
+  releaseLabel = 'Release to confirm',
   doneLabel,
   pendingLabel = 'Holding your seats',
   errorLabel = 'Seats not held, slide to retry',
@@ -70,14 +70,18 @@ export function DragConfirm({
   const [phase, setPhaseState] = useState<Phase>('idle')
   const [failed, setFailed] = useState(false)
   const [touched, setTouched] = useState(false)
+  const thumbRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
+  /** The key's width plus the inset on both sides, measured so density and touch sizes work. */
+  const [track, setTrack] = useState(0)
   const [percent, setPercent] = useState(0)
-  const max = Math.max(0, width - TRACK)
+  const [armed, setArmed] = useState(false)
+  const max = Math.max(0, width - track)
   const instant = transitions.instant
 
   const x = useMotionValue(0)
   const fillX = useSpring(x, { stiffness: spring.gentle.stiffness, damping: spring.gentle.damping })
-  const fillShift = useTransform(fillX, (v) => v - width + TRACK)
+  const fillShift = useTransform(fillX, (v) => v - width + track)
   const speed = useSpring(useVelocity(x), { stiffness: spring.responsive.stiffness, damping: spring.responsive.damping })
   const stretch = useTransform(speed, (v) => (reduced ? 1 : 1 + Math.min(Math.abs(v) / 5000, 0.16)))
   const labelOpacity = useTransform(x, (v) => 1 - Math.min(v / Math.max(max, 1), 1) * 0.75)
@@ -90,7 +94,11 @@ export function DragConfirm({
   useLayoutEffect(() => {
     const node = rootRef.current
     if (!node) return
-    const measure = () => setWidth(node.offsetWidth)
+    const measure = () => {
+      setWidth(node.offsetWidth)
+      const thumb = thumbRef.current
+      if (thumb) setTrack(thumb.offsetWidth + thumb.offsetLeft * 2)
+    }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(node)
@@ -107,6 +115,7 @@ export function DragConfirm({
   useMotionValueEvent(x, 'change', (v) => {
     const next = max > 0 ? Math.round(Math.min(Math.max(v / max, 0), 1) * 10) * 10 : 0
     setPercent((prev) => (prev === next ? prev : next))
+    setArmed(max > 0 && v / max >= threshold)
   })
 
   const settle = useCallback(
@@ -223,10 +232,10 @@ export function DragConfirm({
   }
 
   const status = phase === 'pending' ? pendingLabel : phase === 'done' ? doneText : failed ? errorLabel : ''
-  const closed = `inset(0px 0px 0px ${Math.max(width - TRACK, 0)}px round 0px)`
-  const open = 'inset(0px 0px 0px 0px round 0px)'
+  const closed = `inset(0px 0px 0px ${Math.max(width - track, 0)}px round var(--radius-control))`
+  const open = 'inset(0px 0px 0px 0px round var(--radius-control))'
   const move = reduced ? instant : transitions.morph
-  const tear = PAD + THUMB / 2 + Math.min(Math.max(threshold, 0), 1) * max
+  const tear = track / 2 + Math.min(Math.max(threshold, 0), 1) * max
 
   return (
     <div
@@ -236,13 +245,14 @@ export function DragConfirm({
       style={style}
       data-phase={phase}
       data-disabled={disabled || undefined}
+      data-armed={(armed && phase === 'idle') || undefined}
     >
       <motion.div className={styles.surface} initial={false} animate={{ clipPath: phase === 'done' ? closed : open }} transition={move}>
         <motion.div className={styles.fill} aria-hidden="true" style={{ x: fillShift }} />
         {max > 0 && <span className={styles.tear} aria-hidden="true" style={{ left: tear }} />}
       </motion.div>
-      <motion.span className={styles.instruction} aria-hidden="true" data-error={failed || undefined} style={{ opacity: phase === 'idle' ? labelOpacity : 0 }}>
-        {failed ? errorLabel : label}
+      <motion.span className={styles.instruction} aria-hidden="true" data-error={failed || undefined} style={{ opacity: phase !== 'idle' ? 0 : armed ? 1 : labelOpacity }}>
+        {armed ? releaseLabel : failed ? errorLabel : label}
       </motion.span>
       <motion.span
         className={styles.status}
@@ -260,6 +270,7 @@ export function DragConfirm({
         Drag the stub right to confirm. Arrow keys move it, End confirms, and holding Space or Enter slides it to the end.
       </span>
       <motion.div
+        ref={thumbRef}
         role="slider"
         tabIndex={disabled ? -1 : 0}
         aria-label={label}
@@ -274,21 +285,21 @@ export function DragConfirm({
         data-phase={phase}
         drag={idle ? 'x' : false}
         dragConstraints={{ left: 0, right: max }}
-        dragElastic={0.12}
+        dragElastic={0}
         dragMomentum={false}
         onPointerDown={() => setTouched(true)}
         onDragEnd={onDragEnd}
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}
         onBlur={cancelHold}
-        whileTap={idle && !reduced ? { scale: 1.07 } : undefined}
+        whileTap={idle && !reduced ? { scale: scale.drag } : undefined}
         transition={transitions.press}
         style={{ x, scaleX: stretch }}
       >
         {phase === 'pending' ? (
           <span className={styles.spinner} aria-hidden="true" />
         ) : (
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width={iconSize.lg} height={iconSize.lg} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <motion.path initial={false} animate={{ d: phase === 'done' ? CHECK : CHEVRON }} transition={reduced ? instant : transitions.morph} />
           </svg>
         )}

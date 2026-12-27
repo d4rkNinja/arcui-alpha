@@ -1,8 +1,9 @@
 'use client'
 /** Every variant, size and tone of the items that have them, shown together in the docs "Variants" view. */
+import { iconSize } from '../design-system/tokens/tokens'
 import type { ComponentType, ReactNode } from 'react'
 import { useState } from 'react'
-import { Star } from 'lucide-react'
+import { Folder, Home, Star } from 'lucide-react'
 import { kit, Stack } from '../components/kit/kit'
 import { Button } from '../components/actions/button/button'
 import { ActionSwap } from '../components/actions/action-swap/action-swap'
@@ -16,6 +17,13 @@ import { Accordion } from '../components/disclosure/accordion/accordion'
 import { Alert } from '../components/feedback/alert/alert'
 import { AnnouncementBar } from '../components/feedback/announcement-bar/announcement-bar'
 import { Countdown } from '../components/feedback/countdown/countdown'
+import { EmptyState } from '../components/feedback/empty-state/empty-state'
+import { Progress } from '../components/feedback/progress/progress'
+import { Skeleton } from '../components/feedback/skeleton/skeleton'
+import { Stepper } from '../components/feedback/stepper/stepper'
+import Toast from '../components/feedback/toast/toast'
+import { ExpandableCard } from '../components/disclosure/expandable-card/expandable-card'
+import { Breadcrumb } from '../components/navigation/breadcrumb/breadcrumb'
 import { Badge } from '../components/data-display/badge/badge'
 import { Kbd } from '../components/data-display/kbd/kbd'
 import { StatusDot } from '../components/data-display/status-dot/status-dot'
@@ -62,7 +70,24 @@ const each = <T extends string>(values: readonly T[], render: (value: T) => Reac
 const page = (children: ReactNode) => <Stack>{children}</Stack>
 
 export const variantDemos: Record<string, ComponentType> = {
-  accordion: () => page(each(['md', 'lg'] as const, (size) => <Accordion size={size} items={[{ title: `Size ${size}`, content: 'Content' }]} />, true)),
+  accordion: () => page(<>
+    {each(['md', 'lg'] as const, (size) => <Accordion size={size} items={[{ title: `Size ${size}`, content: 'Content' }]} />, true)}
+    <Column name="multiple, with icons and notes"><Accordion multiple items={[{ title: 'Files', content: 'Sample answer.', icon: <Folder />, meta: '12 items' }, { title: 'Favourites', content: 'Sample answer.', icon: <Star />, meta: '3 items' }]} /></Column>
+  </>),
+  breadcrumb: () => page(<>
+    <Column name="with an icon"><Breadcrumb items={[{ label: 'Home', href: '#/preview/breadcrumb', icon: <Home /> }, { label: 'Projects', href: '#/preview/breadcrumb' }, { label: 'Sample project' }]} /></Column>
+    <Column name="folded"><Breadcrumb maxItems={3} items={['Home', 'Projects', 'Launch', 'Design', 'Final copy'].map((label) => ({ label, href: '#/preview/breadcrumb' }))} /></Column>
+  </>),
+  'empty-state': () => page(each(['default', 'compact'] as const, (size) => <EmptyState size={size} title="No saved views" description="Save your filters for later." action={<Button size="sm">Create view</Button>} />, true)),
+  'expandable-card': () => page(<Column name="with progress"><ExpandableCard icon={<Folder />} title="Release notes" description="Sample data" progress={1}>Everything on the list is done.</ExpandableCard></Column>),
+  progress: () => page(<>
+    <Column name="milestones"><Progress value={62} label="Sample import" showValue detail="62 of 100 rows" milestones={[{ at: 0, label: 'Upload' }, { at: 50, label: 'Check' }, { at: 100, label: 'Done' }]} /></Column>
+    <Column name="indeterminate"><Progress indeterminate label="Preparing" /></Column>
+    <Column name="sm"><Progress size="sm" value={40} label="Small" showValue /></Column>
+  </>),
+  skeleton: () => page(each(['text', 'rows', 'card', 'stats'] as const, (variant) => <Skeleton variant={variant} avatar={variant === 'text'} />, true)),
+  stepper: () => page(<Column name="icons and optional steps"><Stepper current={1} progress={0.5} steps={[{ id: 'a', label: 'Files', icon: <Folder /> }, { id: 'b', label: 'Favourites', icon: <Star />, optional: true }, { id: 'c', label: 'Finish' }]} /></Column>),
+  toast: () => page(each(['success', 'info', 'warning', 'danger'] as const, (tone) => <Toast tone={tone} title={`Sample ${tone} message`} description="This is sample data." />, true)),
   'action-swap': () => page(each(sizes, (size) => <ActionSwap size={size} states={[{ id: 'a', label: 'Follow' }, { id: 'b', label: 'Following' }]} />)),
   alert: () => page(each(['info', 'success', 'warning', 'danger'] as const, (tone) => <Alert tone={tone} title={`${tone} message`}>Details about this state.</Alert>, true)),
   'announcement-bar': () => page(each(['neutral', 'inverted'] as const, (tone) => <AnnouncementBar tone={tone} messages={[{ id: tone, message: 'Version 1.0 is out.' }]} />, true)),
@@ -75,12 +100,12 @@ export const variantDemos: Record<string, ComponentType> = {
     return page(each(['md', 'lg'] as const, (size) => <BillingToggle size={size} value={value} onValueChange={set} />))
   },
   button: () => page(<>
-    {each(['primary', 'secondary', 'ghost', 'danger'] as const, (variant) => (
+    {each(['primary', 'secondary', 'soft', 'ghost', 'danger'] as const, (variant) => (
       <>
         {sizes.map((size) => <Button key={size} variant={variant} size={size}>Size {size}</Button>)}
         <Button variant={variant} loading>Loading</Button>
         <Button variant={variant} disabled>Disabled</Button>
-        <Button variant={variant} iconOnly aria-label={`Favourite, ${variant}`}><Star size={16} /></Button>
+        <Button variant={variant} iconOnly aria-label={`Favourite, ${variant}`}><Star size={iconSize.md} /></Button>
       </>
     ))}
   </>),

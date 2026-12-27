@@ -1,6 +1,6 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* Same card, spacing, and control heights as the sign in variants, so the family reads as one flow. */
-.block { container: signup / inline-size; width: min(100%, 432px); min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
+.block { container: signup / inline-size; width: min(100%, calc(var(--unit) * 108)); min-width: 0; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 .viewport { overflow: hidden; }
 .track { position: relative; }
 .step { display: grid; min-width: 0; padding: var(--space-8); }
@@ -20,12 +20,12 @@
 .wide { width: 100%; }
 .passwordGroup { display: grid; min-width: 0; }
 /* One stable row under the password: the words change in place and the meter fills beside them. */
-.feedback { display: flex; min-height: 18px; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); font-size: var(--text-xs); line-height: var(--leading-body); }
+.feedback { display: flex; min-height: calc(var(--unit) * 4.5); align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); font-size: var(--text-xs); line-height: var(--leading-body); }
 .feedbackText { position: relative; min-width: 0; flex: 1; color: var(--text-muted); }
 .feedbackText > span { display: block; }
 .feedbackText[data-error] { color: var(--danger); }
 .meter { display: flex; flex: none; gap: calc(var(--space-0-5) + var(--space-px)); }
-.meter span { width: 20px; height: 3px; border-radius: var(--radius-pill); background: var(--border); transition: background-color var(--duration-fast) var(--ease-standard); }
+.meter span { width: calc(var(--unit) * 5); height: calc(var(--unit) * 0.75); border-radius: var(--radius-pill); background: var(--border); transition: background-color var(--duration-fast) var(--ease-standard); }
 .meter span[data-on] { background: var(--accent); }
 .meter[data-level="1"] span[data-on] { background: var(--danger); }
 .meter[data-level="2"] span[data-on] { background: var(--warning); }
@@ -38,14 +38,14 @@
 .legal { margin: var(--space-4) 0 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); text-wrap: pretty; }
 .textButton { border: 0; padding: 0; background: none; color: var(--text-secondary); font: inherit; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard), text-decoration-color var(--duration-fast) var(--ease-standard); }
 
-.success { display: block; width: 48px; height: 48px; margin-bottom: var(--space-6); overflow: visible; color: var(--success); }
-.details { display: grid; margin: 0 0 var(--space-6); border-top: 1px solid var(--border); padding: 0; }
-.details div { display: flex; justify-content: space-between; gap: var(--space-4); border-bottom: 1px solid var(--border); padding: var(--space-3) 0; font-size: var(--text-sm); line-height: var(--leading-body); }
+.success { display: block; width: calc(var(--unit) * 12); height: calc(var(--unit) * 12); margin-bottom: var(--space-6); overflow: visible; color: var(--success); }
+.details { display: grid; margin: 0 0 var(--space-6); border-top: var(--border-width) solid var(--border); padding: 0; }
+.details div { display: flex; justify-content: space-between; gap: var(--space-4); border-bottom: var(--border-width) solid var(--border); padding: var(--space-3) 0; font-size: var(--text-sm); line-height: var(--leading-body); }
 .details dt { color: var(--text-secondary); }
 .details dd { margin: 0; text-align: right; }
 
-.footer { display: flex; min-height: 48px; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); border-top: 1px solid var(--border); padding: var(--space-3) var(--space-8); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
-.status { position: relative; display: block; min-width: 0; flex: 1 1 12rem; }
+.footer { display: flex; min-height: calc(var(--unit) * 12); flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); border-top: var(--border-width) solid var(--border); padding: var(--space-3) var(--space-8); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+.status { position: relative; display: block; min-width: 0; flex: 1 1 calc(var(--unit) * 48); }
 .status > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .switch { color: var(--text-secondary); white-space: nowrap; }
 .switch .textButton { color: var(--foreground); font-weight: var(--weight-medium); text-decoration-color: transparent; }
@@ -59,12 +59,12 @@
   .heading h2 { font-size: var(--text-2xl); }
   .sso .ssoButton { gap: var(--space-1-5); font-size: var(--text-xs); }
   .footer { padding-inline: var(--space-5); }
-  .meter span { width: 14px; }
+  .meter span { width: calc(var(--unit) * 3.5); }
 }
 @media (max-width: 480px) { .block { border-radius: var(--radius-panel); } }
 @media (prefers-reduced-motion: reduce) { .meter span, .textButton { transition: none; } }
 
-:root .block { max-width: 432px; margin-inline: auto; }
+:root .block { max-width: calc(var(--unit) * 108); margin-inline: auto; }
 :root .heading h2 { font: var(--weight-medium) var(--v2-text-title)/var(--leading-tight) var(--font-body); letter-spacing: var(--tracking-tight); overflow-wrap: anywhere; }
 :root .heading p { font-size: var(--v2-text-body); }
 :root .block .textButton { display: inline; height: auto; min-height: 0; padding: 0; vertical-align: baseline; font-size: inherit; line-height: inherit; color: var(--link-accent); border-radius: var(--radius-xs); }

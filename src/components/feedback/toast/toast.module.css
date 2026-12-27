@@ -1,75 +1,25 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. */
-.toast {
-  display: flex;
-  width: min(100%, 26rem);
-  min-width: 0;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3-5) var(--space-3-5) var(--space-3-5) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
-  background: color-mix(in oklab, var(--surface) 94%, var(--background));
-  color: var(--foreground);
-  letter-spacing: var(--tracking-body);
-  box-shadow: var(--shadow-floating);
-}
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a floating sheet with a tinted tile, one follow-up action and a clock you can stop. */
+.toast { --tile: var(--success); position: relative; display: flex; width: min(100%, calc(var(--unit) * 96)); min-width: 0; align-items: center; gap: var(--space-3); overflow: hidden; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-2); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); color: var(--foreground); letter-spacing: var(--tracking-body); }
+.toast[data-tone="info"] { --tile: var(--info, var(--accent)); }
+.toast[data-tone="warning"] { --tile: var(--warning); }
+.toast[data-tone="danger"] { --tile: var(--danger); }
+.icon { display: grid; flex: none; width: var(--control-height-md); height: var(--control-height-md); place-items: center; border-radius: max(var(--radius-xs), calc(var(--radius-panel) - var(--space-2))); background: color-mix(in oklab, var(--tile) var(--v2-tint), var(--surface-raised)); box-shadow: inset 0 0 0 var(--border-width) color-mix(in oklab, var(--tile) var(--v2-edge), transparent); color: var(--tile); }
+.icon svg { width: var(--icon-lg); height: var(--icon-lg); animation: glyph-draw var(--duration-deliberate) var(--ease-enter) var(--delay-follow) backwards; }
+.frame { display: block; min-width: 0; flex: 1; }
+.copy { position: relative; display: grid; min-width: 0; overflow-wrap: anywhere; }
+.title { position: relative; display: block; min-width: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
+.line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.description { display: block; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+.action { flex: none; }
+.close.close { flex: none; color: var(--text-muted); }
+/* The time left, draining along the bottom edge. It stops with the timer. */
+.drain { position: absolute; right: var(--space-3); bottom: 0; left: var(--space-3); height: var(--border-width-thick); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--tile) 70%, transparent); transform-origin: left; animation: drain var(--toast-duration) linear forwards; }
+.toast[data-paused] .drain { animation-play-state: paused; }
 
-.icon {
-  display: grid;
-  width: 1.875rem;
-  height: 1.875rem;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid color-mix(in oklab, var(--success) 24%, var(--border));
-  border-radius: var(--radius-pill);
-  background: color-mix(in oklab, var(--success) 10%, var(--surface));
-  color: var(--success);
-}
-
-.frame {
-  display: block;
-  min-width: 0;
-  flex: 1;
-}
-
-.copy {
-  position: relative;
-  display: grid;
-  min-width: 0;
-  gap: var(--space-0-5);
-  /* Centers the title's first line on the 30px status icon. */
-  padding-top: calc(var(--space-1) + var(--space-px));
-}
-
-.title {
-  position: relative;
-  display: block;
-  min-width: 0;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-body);
-}
-
-.line {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.description {
-  display: block;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  line-height: var(--leading-body);
-}
-
-:root .toast { width: min(100%, 22.5rem); gap: var(--space-2-5); padding: var(--space-3) var(--space-2-5) var(--space-3) var(--space-3-5); background: var(--surface-raised); }
-:root .icon { width: 1.25rem; height: 1.25rem; margin-top: 0; border: 0; background: transparent; }
-:root .copy { padding-top: 0; gap: 0; }
-
-.close.close { margin: calc(-1 * var(--space-1-5)) calc(-1 * var(--space-1)) calc(-1 * var(--space-1-5)) 0; }
-.copy { overflow-wrap: anywhere; }
+@keyframes glyph-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes drain { to { transform: scaleX(0); } }
 @media (pointer: coarse) {
-  .close.close { width: 44px; min-height: 44px; margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0; }
+  .close.close { width: var(--touch-target); height: var(--touch-target); }
+  .action { min-height: var(--touch-target); }
 }
+@media (prefers-reduced-motion: reduce) { .icon svg { animation: none; } .drain { display: none; } }

@@ -1,12 +1,26 @@
 ---
 name: ui-responsive
-description: Verify layouts of @ui-system compositions at 320, 375, 768, 1024 and 1440 pixels. Loaded by ui-system before finishing.
+description: Responsive and density rules for @ui-system, with an automated check at 320 to 1440 pixels. Use for any layout before finishing. Loaded by ui-system.
 ---
 
-# Responsive checks
+# Responsive
 
-- No horizontal page scroll at 320, 375, 768, 1024, 1440. Wide tables scroll inside their own focusable region (`kit.scroll`).
-- Use `kit.grid` (auto-fit) and `kit.split`; give flex children `min-width: 0`.
-- Touch targets at least 44px on coarse pointers.
-- `AppShell` collapses its sidebar by container width; do not add a second navigation.
-- Check long words, long names and zero items.
+## Rules
+
+- Start at 320px. Add columns at 768, 1024 and 1440.
+- Fluid tracks: `repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 60)), 1fr))`, or the `Grid` and `Row wrap` primitives in the `kit` item.
+- Flex and grid children that hold text need `min-width: 0`. Long values truncate with an ellipsis or wrap; never clip.
+- Wide content (tables, code, timelines) scrolls inside its own container with a visible edge, never the page.
+- Use container queries for components; media queries only for page frames.
+- Phones: sidebars become sheets (`app-shell`, `template-shell`), dialogs become bottom sheets (built into `dialog`), primary actions sit within thumb reach.
+- Hover styles only under `@media (hover: hover) and (pointer: fine)`. Everything hover reveals must also be reachable by focus or tap.
+- Targets are at least 44px on touch; fields use 16px text on small screens so iOS does not zoom (both are built into the tokens).
+- Check every density. A layout that fits at default can wrap badly at comfortable.
+
+## Check
+
+```bash
+node scripts/responsive.mjs --base http://localhost:5173 --paths /,/settings
+```
+
+Reports horizontal overflow at 320, 375, 768, 1024 and 1440 in all three densities, targets under 24px and text under 10px on phones. Then look at the screenshots from `ui-visual-review` at 375 and 1440: a page can pass and still be badly ordered.

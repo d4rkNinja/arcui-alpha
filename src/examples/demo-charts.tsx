@@ -1,4 +1,5 @@
 /** Demos for the vendored charts: a card with a period switch, so changing data shows the transition. */
+import { iconSize } from '../design-system/tokens/tokens'
 import { useMemo, useState, type ComponentType, type ReactNode } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { Button } from '../components/actions/button/button'
@@ -146,8 +147,8 @@ function GaugeDemo() {
     <Center>
       <Gauge value={passing * 5} label="Workspace health" detail={`${passing} of 20 checks passing`} thresholds={[{ from: 0, tone: 'danger', label: 'At risk' }, { from: 50, tone: 'warning', label: 'Watch' }, { from: 70, tone: 'success', label: 'Healthy' }]} />
       <Row>
-        <Button iconOnly size="sm" variant="secondary" aria-label="One check fails" disabled={passing <= 0} onClick={() => set(passing - 3 < 0 ? 0 : passing - 3)}><Minus size={16} /></Button>
-        <Button iconOnly size="sm" variant="secondary" aria-label="One check passes" disabled={passing >= 20} onClick={() => set(passing + 3 > 20 ? 20 : passing + 3)}><Plus size={16} /></Button>
+        <Button iconOnly size="sm" variant="secondary" aria-label="One check fails" disabled={passing <= 0} onClick={() => set(passing - 3 < 0 ? 0 : passing - 3)}><Minus size={iconSize.md} /></Button>
+        <Button iconOnly size="sm" variant="secondary" aria-label="One check passes" disabled={passing >= 20} onClick={() => set(passing + 3 > 20 ? 20 : passing + 3)}><Plus size={iconSize.md} /></Button>
       </Row>
     </Center>
   )

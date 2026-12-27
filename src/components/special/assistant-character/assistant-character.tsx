@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration } from '../../../design-system/tokens/tokens'
+import { iconSize, duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { cx, seeded } from '../../../utilities/cx'
@@ -380,7 +380,7 @@ export function AssistantCharacter({
           {[0, 1].map((i) => <path key={i} ref={(el) => { wingEls.current[i] = el }} d={owlArt.wing} fill="var(--mascot-shade)" />)}
         </g>
         <path ref={frontEl} d={owlArt.quill} fill="var(--mascot-dot)" stroke="var(--mascot-dot)" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" transform={`translate(${initial.dx} ${initial.dy}) rotate(-24)`} style={{ opacity: companion ? 1 : 0 }} />
-        <path ref={sparkEl} d={owlArt.star} fill="var(--mascot-dot)" style={{ opacity: 0 }} transform="translate(100 36) scale(0)" />
+        <path ref={sparkEl} d={owlArt.star} fill="var(--mascot-dot)" style={{ opacity: 0 }} transform="translate(100 36) scale(0)" /* motion-ok: invisible until the frame loop sizes it */ />
       </svg>
       {announce && <span className={s.sr} role="status" aria-live="polite">{`${name} is ${status}`}</span>}
     </span>
@@ -427,7 +427,7 @@ export function AssistantCharacterDemo(props: AssistantCharacterProps) {
       <header className={s.head}>
         <h3 id={`${uid}-title`} className={s.heading}>Library owl</h3>
         <button type="button" className={s.playBtn} onClick={() => setPlaying((p) => !p)}>
-          {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+          {playing ? <Pause size={iconSize.sm} aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}
           {playing ? 'Pause loop' : 'Play loop'}
         </button>
       </header>

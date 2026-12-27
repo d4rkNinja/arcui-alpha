@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { Check, CircleAlert, LoaderCircle, Minus, Plus, RotateCw, X } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { fade, transitions } from '../../design-system/motion/presets'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
@@ -488,7 +488,7 @@ export function SeatManager({ workspace = 'Marlow Street Pantry', plan = sampleP
         <div className={s.notice} data-tone={notice.tone}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={notice.text} className={s.noticeIn} {...fade} transition={swap}>
-              {notice.tone === 'warning' ? <CircleAlert size={14} aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
+              {notice.tone === 'warning' ? <CircleAlert size={iconSize.sm} aria-hidden="true" /> : <Check size={iconSize.sm} aria-hidden="true" />}
               <span className={s.noticeText}>{notice.text}</span>
             </motion.span>
           </AnimatePresence>
@@ -524,13 +524,13 @@ export function SeatManager({ workspace = 'Marlow Street Pantry', plan = sampleP
                             <span className={s.slot}>
                               <AnimatePresence mode="popLayout" initial={false}>
                                 <motion.span key={status} style={{ display: 'inline-grid' }} {...fade} transition={swap}>
-                                  {status === 'resending' ? <LoaderCircle size={16} className={reduced ? undefined : s.spin} aria-label="Sending" role="status" />
-                                    : status === 'sent' ? <span className={s.sent}><Check size={14} aria-hidden="true" />Sent</span>
-                                    : <button type="button" className={s.iconBtn} title="Send again" aria-label={`Send again to ${invite.email}`} onClick={() => { stopAuto(); void resend(invite) }}><RotateCw size={15} aria-hidden="true" /></button>}
+                                  {status === 'resending' ? <LoaderCircle size={iconSize.md} className={reduced ? undefined : s.spin} aria-label="Sending" role="status" />
+                                    : status === 'sent' ? <span className={s.sent}><Check size={iconSize.sm} aria-hidden="true" />Sent</span>
+                                    : <button type="button" className={s.iconBtn} title="Send again" aria-label={`Send again to ${invite.email}`} onClick={() => { stopAuto(); void resend(invite) }}><RotateCw size={iconSize.md} aria-hidden="true" /></button>}
                                 </motion.span>
                               </AnimatePresence>
                             </span>
-                            <button type="button" className={s.iconBtn} title="Withdraw" aria-label={`Withdraw the invite for ${invite.email}`} onClick={() => revoke(invite)}><X size={15} aria-hidden="true" /></button>
+                            <button type="button" className={s.iconBtn} title="Withdraw" aria-label={`Withdraw the invite for ${invite.email}`} onClick={() => revoke(invite)}><X size={iconSize.md} aria-hidden="true" /></button>
                           </span>
                         </motion.div>
                       )}
@@ -546,8 +546,8 @@ export function SeatManager({ workspace = 'Marlow Street Pantry', plan = sampleP
       <div className={s.statusLine} data-phase={phase}>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span key={statusKey} className={s.stripText} {...fade} transition={swap}>
-            {phase === 'done' && <Check size={14} className={s.ok} aria-hidden="true" />}
-            {phase === 'error' && <CircleAlert size={14} className={s.bad} aria-hidden="true" />}
+            {phase === 'done' && <Check size={iconSize.sm} className={s.ok} aria-hidden="true" />}
+            {phase === 'error' && <CircleAlert size={iconSize.sm} className={s.bad} aria-hidden="true" />}
             <span>{statusText}</span>
           </motion.span>
         </AnimatePresence>
@@ -558,13 +558,13 @@ export function SeatManager({ workspace = 'Marlow Street Pantry', plan = sampleP
           <span className={s.stepLabel} id={`${baseId}-seats`}>Seats to pay for</span>
           <span className={s.stepRow}>
             <button type="button" className={s.stepBtn} aria-label="Remove one seat" aria-disabled={target <= minSeats} onPointerDown={(e) => startHold(e, -1)} onPointerUp={endHold} onPointerLeave={endHold} onPointerCancel={endHold} onClick={(e) => e.detail === 0 && bump(-1)}>
-              <Minus size={16} aria-hidden="true" />
+              <Minus size={iconSize.md} aria-hidden="true" />
             </button>
             <span className={s.count} role="spinbutton" tabIndex={0} aria-labelledby={`${baseId}-seats`} aria-valuemin={minSeats} aria-valuemax={maxSeats} aria-valuenow={target} aria-valuetext={`${target} seats`} onKeyDown={onCountKey}>
               <Roll text={String(target)} />
             </span>
             <button type="button" className={s.stepBtn} aria-label="Add one seat" aria-disabled={target >= maxSeats} onPointerDown={(e) => startHold(e, 1)} onPointerUp={endHold} onPointerLeave={endHold} onPointerCancel={endHold} onClick={(e) => e.detail === 0 && bump(1)}>
-              <Plus size={16} aria-hidden="true" />
+              <Plus size={iconSize.md} aria-hidden="true" />
             </button>
           </span>
           <span className={s.stepSub}>{purchased} paid for today</span>

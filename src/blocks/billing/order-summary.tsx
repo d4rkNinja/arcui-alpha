@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useAnimate } from 'motion/react'
 import { Lock, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { collapse, fade, pop } from '../../design-system/motion/presets'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { money } from '../../utilities/cx'
@@ -168,7 +168,7 @@ export function OrderSummary({
                 <motion.div key="chip" className={s.chipRow} {...(reduced ? fade : pop)}>
                   <span className={s.chip}>
                     {coupon.code}
-                    <button type="button" className={s.chipRemove} aria-label={`Remove code ${coupon.code}`} onClick={remove}><X size={12} aria-hidden="true" /></button>
+                    <button type="button" className={s.chipRemove} aria-label={`Remove code ${coupon.code}`} onClick={remove}><X size={iconSize.xs} aria-hidden="true" /></button>
                   </span>
                   <span className={s.success}>{coupon.percent}% off</span>
                 </motion.div>
@@ -221,11 +221,11 @@ export function OrderSummary({
           </span>
         </div>
         <Button className={s.pay} aria-live="polite" loading={pay === 'pending'} disabled={pay === 'done'} onClick={run}>
-          {pay === 'idle' && <Lock size={14} aria-hidden="true" />}
+          {pay === 'idle' && <Lock size={iconSize.sm} aria-hidden="true" />}
           {label}
         </Button>
         {pay === 'error' && <p role="alert" className={s.footError}>Payment failed. Your card was not charged.</p>}
-        <p className={s.secure}><Lock size={12} aria-hidden="true" />{secureNote}</p>
+        <p className={s.secure}><Lock size={iconSize.xs} aria-hidden="true" />{secureNote}</p>
       </footer>
     </section>
   )

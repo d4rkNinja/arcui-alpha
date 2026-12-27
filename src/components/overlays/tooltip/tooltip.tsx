@@ -13,6 +13,8 @@ export interface TooltipProps {
   content: ReactNode;
   children: ReactElement;
   side?: "top" | "bottom" | "left" | "right";
+  /** Key hint shown after the label, such as "Ctrl K". Binding the key is the caller's job. */
+  shortcut?: string;
 }
 
 const DELAY = 180;
@@ -59,7 +61,7 @@ function TooltipText({ text }: { text: string }) {
   </motion.span>;
 }
 
-export function Tooltip({ content, children, side = "top" }: TooltipProps) {
+export function Tooltip({ content, children, side = "top", shortcut }: TooltipProps) {
   const isWarm = useSyncExternalStore(warmth.subscribe, warmth.get, () => false);
   // Controlled so the instant flag lands in the same render that mounts the content (Radix reports uncontrolled changes a frame late).
   const [open, setOpen] = useState(false);
@@ -90,6 +92,7 @@ export function Tooltip({ content, children, side = "top" }: TooltipProps) {
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content className={styles.tooltip} data-instant={instant || undefined} side={side} sideOffset={8} collisionPadding={12}>
           {typeof content === "string" || typeof content === "number" ? <TooltipText text={String(content)}/> : content}
+          {shortcut && <kbd className={styles.shortcut}>{shortcut}</kbd>}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>

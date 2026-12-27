@@ -5,7 +5,7 @@ import { transitions } from '../../../design-system/motion/presets'
 import { duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
-import { DataTable, useWidth } from '../core/chart'
+import { ChartFrame, DataTable, useWidth } from '../core/chart'
 import { polar, seriesColor } from '../core/scale'
 import s from './radar-chart.module.css'
 
@@ -108,6 +108,8 @@ export type RadarChartProps = {
   emptyLabel?: string
   /** Extra class on the root. */
   className?: string
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 /** Section profiles on one web: shapes morph when you swap the comparison, and a side ledger lists the same scores axis by axis. */
@@ -128,7 +130,7 @@ export function RadarChart({
   onActiveAxisChange,
   legend = true,
   emptyLabel = 'No scores yet',
-  className,
+  className, loading = false,
 }: RadarChartProps) {
   const reduced = useReducedMotion()
   const hintId = useId()
@@ -202,11 +204,11 @@ export function RadarChart({
     const cos = Math.cos(t * 2 * Math.PI)
     const r = R + 14 + Math.abs(sin) * (labelRoom + 70) + Math.abs(cos) * 64
     const [x, y] = polar(cx, cy, r, t)
-    tipPos = { x: clamp(x, 76, W - 76), y }
+    tipPos = { x: clamp(x, 76, W - 76), y: Math.max(y, 44) }
   }
 
   return (
-    <div className={[s.root, className].filter(Boolean).join(' ')} data-house>
+    <ChartFrame loading={loading} shape="ring"><div className={[s.root, className].filter(Boolean).join(' ')} data-house>
       <figure className={s.card}>
         <figcaption className={s.head}>
           <h3 className={s.title}>{title}</h3>
@@ -363,6 +365,6 @@ export function RadarChart({
         </div>
         <DataTable caption={label} head={['Axis', ...profiles.map((p) => p.label)]} rows={axes.map((a, i) => [a.label, ...profiles.map((p) => formatValue(p.values[i] ?? 0, a))])} />
       </figure>
-    </div>
+    </div></ChartFrame>
   )
 }

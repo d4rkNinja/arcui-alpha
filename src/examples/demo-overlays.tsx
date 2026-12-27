@@ -1,4 +1,5 @@
 /** Demos for the vendored overlay and feedback components. */
+import { iconSize } from '../design-system/tokens/tokens'
 import { useState, type ComponentType, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Archive, CircleDashed, Copy, CreditCard, Folder, HardDrive, HelpCircle, Link2, MoreHorizontal, PanelRight, Pencil, Plus, Rocket, Settings, SkipForward, Trash2, Upload, User, UserPlus, X } from 'lucide-react'
@@ -10,10 +11,10 @@ import { Input } from '../components/inputs/input/input'
 import { BottomSheet } from '../components/overlays/bottom-sheet/bottom-sheet'
 import { ContextMenu } from '../components/overlays/context-menu/context-menu'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '../components/overlays/dialog/dialog'
-import { Drawer, DrawerContent, DrawerTrigger } from '../components/overlays/drawer/drawer'
+import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from '../components/overlays/drawer/drawer'
 import { DropdownMenu } from '../components/overlays/dropdown-menu/dropdown-menu'
 import { HoverCard, HoverCardProfile } from '../components/overlays/hover-card/hover-card'
-import { Popover, PopoverContent, PopoverTrigger } from '../components/overlays/popover/popover'
+import { Popover, PopoverClose, PopoverContent, PopoverFooter, PopoverHeader, PopoverTrigger } from '../components/overlays/popover/popover'
 import { Tooltip } from '../components/overlays/tooltip/tooltip'
 import { UserMenu } from '../components/overlays/user-menu/user-menu'
 import { Alert } from '../components/feedback/alert/alert'
@@ -74,13 +75,13 @@ function BottomSheetDemo() {
 
 function ContextDemo() {
   const [last, setLast] = useState('')
-  const item = (id: string, label: string, icon: React.ReactNode, destructive = false) => ({ id, label, icon, destructive, onSelect: () => setLast(`${label} chosen`) })
+  const item = (id: string, label: string, icon: React.ReactNode, extra: { destructive?: boolean; shortcut?: string; separatorBefore?: boolean; description?: string } = {}) => ({ id, label, icon, ...extra, onSelect: () => setLast(`${label} chosen`) })
   return (
     <Center>
-      <ContextMenu items={[item('rename', 'Rename', <Pencil size={14} />), item('copy', 'Copy link', <Link2 size={14} />), item('dup', 'Duplicate', <Copy size={14} />), item('archive', 'Archive', <Archive size={14} />), item('delete', 'Delete', <Trash2 size={14} />, true)]}>
+      <ContextMenu title="Quarterly launch" items={[item('rename', 'Rename', <Pencil size={iconSize.sm} />, { shortcut: 'R' }), item('copy', 'Copy link', <Link2 size={iconSize.sm} />), item('dup', 'Duplicate', <Copy size={iconSize.sm} />, { shortcut: 'D' }), item('archive', 'Archive', <Archive size={iconSize.sm} />, { description: 'Hide it from the sidebar' }), item('delete', 'Delete', <Trash2 size={iconSize.sm} />, { destructive: true, separatorBefore: true })]}>
         <div className={d.ctx} tabIndex={0}>
           <span>Quarterly launch</span>
-          <span className={d.ctxAction}><MoreHorizontal size={14} aria-hidden="true" /> Open actions</span>
+          <span className={d.ctxAction}><MoreHorizontal size={iconSize.sm} aria-hidden="true" /> Open actions</span>
         </div>
       </ContextMenu>
       <p className={d.hidden} role="status" aria-live="polite">{last}</p>
@@ -94,14 +95,17 @@ function DialogDemo() {
     <Center>
       <Dialog>
         <DialogTrigger asChild><Button aria-label="Review changes, open dialog">Review changes</Button></DialogTrigger>
-        <DialogContent title="Rename project" description="Choose a short name your team will recognise.">
-          <Column>
-            <Input label="Project name" value={name} onChange={(e) => set(e.target.value)} />
-            <Row>
-              <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>
-              <DialogClose asChild><Button disabled={!name.trim()}>Save name</Button></DialogClose>
-            </Row>
-          </Column>
+        <DialogContent
+          title="Rename project"
+          description="Choose a short name your team will recognise."
+          icon={<Pencil />}
+          footer={<>
+            <span data-start="">Sample project</span>
+            <DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose>
+            <DialogClose asChild><Button disabled={!name.trim()}>Save name</Button></DialogClose>
+          </>}
+        >
+          <Input label="Project name" value={name} onChange={(e) => set(e.target.value)} maxLength={40} showCount />
         </DialogContent>
       </Dialog>
     </Center>
@@ -112,8 +116,17 @@ function DrawerDemo() {
   return (
     <div className={d.drawerStage}>
       <Drawer>
-        <DrawerTrigger asChild><Button variant="secondary" aria-label="Open details (open drawer)"><PanelRight size={16} /> Open details</Button></DrawerTrigger>
-        <DrawerContent title="Project details">
+        <DrawerTrigger asChild><Button variant="secondary" aria-label="Open details (open drawer)"><PanelRight size={iconSize.md} /> Open details</Button></DrawerTrigger>
+        <DrawerContent
+          title="Project details"
+          description="Sample record. Nothing here is saved."
+          icon={<PanelRight />}
+          footer={<>
+            <span data-start="">Sample data</span>
+            <DrawerClose asChild><Button variant="ghost">Close</Button></DrawerClose>
+            <DrawerClose asChild><Button>Done</Button></DrawerClose>
+          </>}
+        >
           <ul className={s.list}>
             {[['Owner', 'Emma Collins'], ['Status', 'In review'], ['Due', 'October 14'], ['Issues', '9 open'], ['Files', '8']].map(([k, v]) => (
               <li key={k} className={s.item}><span>{k}</span><span>{v}</span></li>
@@ -136,11 +149,11 @@ function CookieDemo() {
 function CountdownDemo() {
   const [target, setTarget] = useState(() => Date.now() + 3 * 86_400_000 + 3 * 3_600_000 + 23 * 60_000 + 40_000)
   return (
-    <Surface width="lg" style={{ maxWidth: '27.5rem' }}>
+    <Surface width="lg" style={{ maxWidth: 'calc(var(--unit) * 110)' }}>
       <Center>
         <div className={d.centered}><Title detail="Tue, Dec 29 · 10:00 AM PT">Fieldwork 2.0 keynote</Title></div>
         <div style={{ width: '100%' }}><Countdown key={target} target={target} /></div>
-        <Button size="sm" onClick={() => setTarget(Date.now() + 10_000)}><SkipForward size={14} /> Skip to last 10s</Button>
+        <Button size="sm" onClick={() => setTarget(Date.now() + 10_000)}><SkipForward size={iconSize.sm} /> Skip to last 10s</Button>
       </Center>
     </Surface>
   )
@@ -150,9 +163,13 @@ function PopoverDemo() {
   return (
     <Center>
       <Popover>
-        <PopoverTrigger asChild><Button variant="secondary" aria-label="Why in review? Open popover"><HelpCircle size={14} /> Why in review?</Button></PopoverTrigger>
+        <PopoverTrigger asChild><Button variant="secondary" aria-label="Why in review? Open popover"><HelpCircle size={iconSize.sm} /> Why in review?</Button></PopoverTrigger>
         <PopoverContent aria-label="Why in review">
-          <Title detail="Two reviewers need to approve before it can ship. One has approved so far.">Why is this in review?</Title>
+          <PopoverHeader icon={<HelpCircle />} title="Why is this in review?" description="Two reviewers need to approve before it can ship. One has approved so far." />
+          <PopoverFooter>
+            <span data-start="">Sample data</span>
+            <PopoverClose asChild><Button size="sm" variant="secondary">Got it</Button></PopoverClose>
+          </PopoverFooter>
         </PopoverContent>
       </Popover>
     </Center>
@@ -165,20 +182,18 @@ function AlertDemo() {
     setState('busy')
     void later(1200).then(() => setState('done'))
   }
+  const done = state === 'done'
   return (
-    <Column width="lg" style={{ maxWidth: '32.5rem' }}>
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.div key={state === 'done' ? 'done' : 'paused'} {...enter}>
-          {state === 'done'
-            ? <Alert tone="success" title="Back online">All 3 changes are synced in this demo.</Alert>
-            : <Alert tone="warning" title="Sync paused">3 changes saved locally.</Alert>}
-        </motion.div>
-      </AnimatePresence>
-      <Row>
-        {state === 'done'
+    <Column width="lg" style={{ maxWidth: 'calc(var(--unit) * 130)' }}>
+      <Alert
+        tone={done ? 'success' : 'warning'}
+        title={done ? 'Back online' : 'Sync paused'}
+        action={done
           ? <Button size="sm" variant="secondary" onClick={() => setState('paused')}>Simulate drop</Button>
           : <Button size="sm" loading={state === 'busy'} onClick={reconnect}>Reconnect</Button>}
-      </Row>
+      >
+        {done ? 'All 3 changes are synced in this demo.' : '3 changes saved locally.'}
+      </Alert>
     </Column>
   )
 }
@@ -204,7 +219,7 @@ function EmptyDemo() {
         <motion.div key={views ? 'list' : 'empty'} {...enter}>
           {views
             ? <Surface width="lg"><Title detail="Filters are stored for later">Saved views</Title><ul className={s.list}>{Array.from({ length: views }, (_, i) => <li key={i} className={s.item}><span>View {i + 1}</span><span>Just now</span></li>)}</ul><Row><Button size="sm" variant="secondary" onClick={() => setViews(views + 1)}>Add view</Button><Button size="sm" variant="ghost" onClick={() => setViews(0)}>Clear</Button></Row></Surface>
-            : <EmptyState icon={<Folder size={20} />} title="No saved views" description="Save your filters for later." action={<Button size="sm" onClick={() => setViews(1)}><Plus size={14} /> Create view</Button>} />}
+            : <EmptyState icon={<Folder size={iconSize.lg} />} title="No saved views" description="Save your filters for later." action={<Button size="sm" onClick={() => setViews(1)}><Plus size={iconSize.sm} /> Create view</Button>} secondaryAction={<Button size="sm" variant="ghost" onClick={() => setViews(3)}>Load samples</Button>} />}
         </motion.div>
       </AnimatePresence>
     </Column>
@@ -214,7 +229,7 @@ function EmptyDemo() {
 function ChecklistDemo() {
   const [round, setRound] = useState(0)
   return (
-    <Column width="lg" style={{ maxWidth: '27.5rem' }}>
+    <Column width="lg" style={{ maxWidth: 'calc(var(--unit) * 110)' }}>
       <OnboardingChecklist
         key={round}
         title="Set up Northwind"
@@ -226,7 +241,7 @@ function ChecklistDemo() {
           { id: 'mfa', title: 'Enable two-factor sign-in', description: 'Protects the whole workspace.', actionLabel: 'Enable', onAction: () => later(1100) },
         ]}
       />
-      <Row><Button size="sm" variant="ghost" onClick={() => setRound(round + 1)}><CircleDashed size={14} /> Reset</Button></Row>
+      <Row><Button size="sm" variant="ghost" onClick={() => setRound(round + 1)}><CircleDashed size={iconSize.sm} /> Reset</Button></Row>
     </Column>
   )
 }
@@ -234,7 +249,7 @@ function ChecklistDemo() {
 function ProgressDemo() {
   const [v, set] = useState(68)
   return (
-    <Column style={{ maxWidth: '24rem' }}>
+    <Column style={{ maxWidth: 'calc(var(--unit) * 96)' }}>
       <Progress value={v} label="Preparing your workspace" showValue />
       <Row><Button size="lg" variant="secondary" onClick={() => set(v >= 100 ? 0 : Math.min(100, v + 16))}>{v >= 100 ? 'Start over' : 'Advance'}</Button></Row>
     </Column>
@@ -248,7 +263,7 @@ function SkeletonDemo() {
     void later(1600).then(() => setLoading(false))
   }
   return (
-    <Surface width="md" style={{ maxWidth: '23.5rem' }}>
+    <Surface width="md" style={{ maxWidth: 'calc(var(--unit) * 94)' }}>
       <Skeleton loading={loading} lines={2} avatar>
         <Row><Avatar name="Emma Collins" src={v2Avatar('Emma Collins')} /><Title detail="Emma shared three files for review.">Quarterly launch</Title></Row>
       </Skeleton>
@@ -272,10 +287,10 @@ function StepperDemo() {
   const [invite, setInvite] = useState('')
   const last = current >= setupSteps.length
   return (
-    <Surface width="xl" style={{ maxWidth: '40.75rem' }}>
+    <Surface width="xl" style={{ maxWidth: 'calc(var(--unit) * 163)' }}>
       <Row between><Title>Workspace setup</Title><SegmentedControl label="Orientation" value={orientation} onValueChange={(v) => setOrientation(v as 'vertical')} options={[{ value: 'horizontal', label: 'Horizontal' }, { value: 'vertical', label: 'Vertical' }]} /></Row>
-      <Stepper orientation={orientation} details="all" current={current} steps={setupSteps} onStepSelect={setCurrent} />
-      <Column width="xl" style={{ maxWidth: 'none', minHeight: '8.5rem' }}>
+      <Stepper orientation={orientation} details="all" current={current} steps={setupSteps} onStepSelect={setCurrent} progress={Math.min([person, name, invite, ''][current]?.length ?? 0, 8) / 8} />
+      <Column width="xl" style={{ maxWidth: 'none', minHeight: 'calc(var(--unit) * 34)' }}>
         {current === 0 && <Input label="Full name" placeholder="Emma Collins" value={person} onChange={(e) => setPerson(e.target.value)} />}
         {current === 1 && <><Input label="Workspace name" placeholder="Northwind Studio" value={name} onChange={(e) => setName(e.target.value)} /><p className={d.hint}>meridian.example/<strong>{slugOf(name)}</strong></p></>}
         {current === 2 && <Input label="Invite by email" type="email" placeholder="priya@example.com" value={invite} onChange={(e) => setInvite(e.target.value)} />}
@@ -297,7 +312,7 @@ function ToastDemo() {
   return (
     <Center>
       <Button size="sm" onClick={() => set(true)}>Save a draft</Button>
-      <Toast title="Draft saved" description="Stored in this demo only." open={open} onOpenChange={set} />
+      <Toast title="Draft saved" description="Stored in this demo only." open={open} onOpenChange={set} action={{ label: 'Undo', onClick: () => set(false) }} />
     </Center>
   )
 }
@@ -312,12 +327,12 @@ function Publisher() {
     <div className={d.pub}>
       <Title>Release notifications</Title>
       <Row>
-        <Button size="sm" onClick={() => toasts.toast({ type: 'success', title: 'Published', description: 'Your changes are live in this demo.', action: { label: 'Undo', onClick: (id) => toasts.dismiss(id) } })}><Rocket size={14} /> Publish</Button>
-        <Button size="sm" variant="secondary" onClick={upload}><Upload size={14} /> Upload</Button>
-        <Button size="sm" variant="secondary" onClick={() => toasts.toast({ type: 'info', title: 'Invite sent', description: 'Ava can join now.' })}><UserPlus size={14} /> Invite</Button>
-        <Button size="sm" variant="secondary" onClick={() => toasts.toast({ type: 'warning', title: 'Storage almost full', description: '14.2 of 15 GB used.' })}><HardDrive size={14} /> Storage</Button>
-        <Button size="sm" variant="secondary" onClick={() => toasts.toast({ type: 'error', title: 'Payment failed', description: 'Update the card and try again.' })}><CreditCard size={14} /> Payment</Button>
-        <Button size="sm" variant="ghost" onClick={() => toasts.dismiss()}><X size={14} /> Dismiss all</Button>
+        <Button size="sm" onClick={() => toasts.toast({ type: 'success', title: 'Published', description: 'Your changes are live in this demo.', action: { label: 'Undo', onClick: (id) => toasts.dismiss(id) } })}><Rocket size={iconSize.sm} /> Publish</Button>
+        <Button size="sm" variant="secondary" onClick={upload}><Upload size={iconSize.sm} /> Upload</Button>
+        <Button size="sm" variant="secondary" onClick={() => toasts.toast({ type: 'info', title: 'Invite sent', description: 'Ava can join now.' })}><UserPlus size={iconSize.sm} /> Invite</Button>
+        <Button size="sm" variant="secondary" onClick={() => toasts.toast({ type: 'warning', title: 'Storage almost full', description: '14.2 of 15 GB used.' })}><HardDrive size={iconSize.sm} /> Storage</Button>
+        <Button size="sm" variant="secondary" onClick={() => toasts.toast({ type: 'error', title: 'Payment failed', description: 'Update the card and try again.' })}><CreditCard size={iconSize.sm} /> Payment</Button>
+        <Button size="sm" variant="ghost" onClick={() => toasts.dismiss()}><X size={iconSize.sm} /> Dismiss all</Button>
       </Row>
     </div>
   )
@@ -327,13 +342,13 @@ function UsageDemo() {
   const [extra, setExtra] = useState(0)
   const [limit, setLimit] = useState('15')
   return (
-    <Surface width="xl" style={{ maxWidth: '35rem' }}>
+    <Surface width="xl" style={{ maxWidth: 'calc(var(--unit) * 140)' }}>
       <UsageMeter label="Storage" unit="GB" limit={Number(limit)} segments={[{ id: 'docs', label: 'Documents', value: 4.2 }, { id: 'photos', label: 'Photos', value: 5.1 + extra }, { id: 'backups', label: 'Backups', value: 3.1 }]} />
       <div className={d.foot}>
         <Row between>
           <Row>
-            <Button size="sm" onClick={() => setExtra(extra + 1.4)}><Upload size={14} /> Add files</Button>
-            <Button size="sm" variant="secondary" onClick={() => setExtra(0)}><CircleDashed size={14} /> Reset</Button>
+            <Button size="sm" onClick={() => setExtra(extra + 1.4)}><Upload size={iconSize.sm} /> Add files</Button>
+            <Button size="sm" variant="secondary" onClick={() => setExtra(0)}><CircleDashed size={iconSize.sm} /> Reset</Button>
           </Row>
           <SegmentedControl label="Plan size" value={limit} onValueChange={setLimit} options={[{ value: '15', label: '15 GB' }, { value: '50', label: '50 GB' }]} />
         </Row>
@@ -347,10 +362,10 @@ export const overlayDemos: Record<string, ComponentType> = {
   'context-menu': ContextDemo,
   dialog: DialogDemo,
   drawer: DrawerDemo,
-  'dropdown-menu': () => <Center><DropdownMenu label="Project actions" icon={<MoreHorizontal size={14} />} items={[{ label: 'Rename', icon: <Pencil size={14} /> }, { label: 'Duplicate', icon: <Copy size={14} /> }, { label: 'Archive', icon: <Archive size={14} /> }, { label: 'Delete', icon: <Trash2 size={14} />, destructive: true, separatorBefore: true }]} /></Center>,
+  'dropdown-menu': () => <Center><DropdownMenu label="Project actions" icon={<MoreHorizontal size={iconSize.sm} />} title="Atlas web app" items={[{ label: 'Rename', icon: <Pencil size={iconSize.sm} />, shortcut: 'R' }, { label: 'Duplicate', icon: <Copy size={iconSize.sm} />, shortcut: 'D' }, { label: 'Archive', icon: <Archive size={iconSize.sm} />, description: 'Hide it from the sidebar' }, { label: 'Delete', icon: <Trash2 size={iconSize.sm} />, destructive: true, separatorBefore: true }]} /></Center>,
   'hover-card': () => (
     <Center>
-      <HoverCard content={<HoverCardProfile name="Jasmine Brooks" role="Design lead" avatar={v2Avatar('Jasmine Brooks', 192)} bio="Works on the design system and motion." stats={[{ label: 'Projects', value: 12 }, { label: 'Reviews', value: 48 }]} />}>
+      <HoverCard content={<HoverCardProfile name="Jasmine Brooks" role="Design lead" avatar={v2Avatar('Jasmine Brooks', 192)} bio="Works on the design system and motion." stats={[{ label: 'Projects', value: 12 }, { label: 'Reviews', value: 48 }]} meta="Sample profile. Lisbon, 14:20" />}>
         <a className={d.plain} href="#jasmine"><Avatar name="Jasmine Brooks" src={v2Avatar('Jasmine Brooks')} size="sm" />Jasmine Brooks</a>
       </HoverCard>
     </Center>
@@ -358,11 +373,11 @@ export const overlayDemos: Record<string, ComponentType> = {
   popover: PopoverDemo,
   tooltip: () => (
     <Center>
-      <Tooltip content="Project visibility"><Button iconOnly size="sm" variant="secondary" aria-label="Project visibility"><HelpCircle size={16} /></Button></Tooltip>
+      <Tooltip content="Project visibility" shortcut="V"><Button iconOnly size="sm" variant="secondary" aria-label="Project visibility"><HelpCircle size={iconSize.md} /></Button></Tooltip>
       <Muted>Project visibility</Muted>
     </Center>
   ),
-  'user-menu': () => <Center className={d.account}><UserMenu showName align="center" defaultOpen user={{ name: 'Emma Collins', email: 'emma@example.com', plan: 'Pro', avatarSrc: v2Avatar('Emma Collins') }} items={[{ label: 'Profile', icon: <User size={14} />, keys: ['⌘', 'P'] }, { label: 'Settings', icon: <Settings size={14} />, keys: ['⌘', ','] }, { label: 'Billing', icon: <CreditCard size={14} /> }]} signOutKeys={['⇧', '⌘', 'Q']} onSignOut={() => later(800)} /></Center>,
+  'user-menu': () => <Center className={d.account}><UserMenu showName align="center" defaultOpen user={{ name: 'Emma Collins', email: 'emma@example.com', plan: 'Pro', avatarSrc: v2Avatar('Emma Collins') }} items={[{ label: 'Profile', icon: <User size={iconSize.sm} />, keys: ['⌘', 'P'] }, { label: 'Settings', icon: <Settings size={iconSize.sm} />, keys: ['⌘', ','] }, { label: 'Billing', icon: <CreditCard size={iconSize.sm} /> }]} signOutKeys={['⇧', '⌘', 'Q']} onSignOut={() => later(800)} /></Center>,
   alert: AlertDemo,
   'announcement-bar': AnnouncementDemo,
   'cookie-consent': CookieDemo,

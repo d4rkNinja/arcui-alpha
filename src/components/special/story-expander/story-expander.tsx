@@ -4,7 +4,7 @@ import { AnimatePresence, animate, motion, useDragControls, useMotionValue, useT
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type UIEvent, type WheelEvent } from 'react'
 import { scrim, transitions } from '../../../design-system/motion/presets'
-import { duration } from '../../../design-system/tokens/tokens'
+import { iconSize, duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { cx } from '../../../utilities/cx'
@@ -224,7 +224,7 @@ export function StoryExpander({
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ ...transitions.enter, delay: reduced ? 0 : duration.considered }}
                       >
-                        <X size={16} aria-hidden="true" />
+                        <X size={iconSize.md} aria-hidden="true" />
                       </motion.button>
                     </Dialog.Close>
                     <motion.div className={styles.progress} style={{ scaleX: progress }} aria-hidden="true" />

@@ -3,7 +3,7 @@ import { animate, AnimatePresence, motion, useMotionValue, useMotionValueEvent, 
 import { Check } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { spring, stagger } from '../../../design-system/tokens/tokens'
+import { iconSize, spring, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
@@ -468,7 +468,7 @@ export function DateReel({
                 transition={transitions.instant}
               >
                 {send === 'pending' ? <span className={styles.spinner} aria-hidden="true" /> : null}
-                {send === 'done' ? <Check size={16} aria-hidden="true" /> : null}
+                {send === 'done' ? <Check size={iconSize.md} aria-hidden="true" /> : null}
                 {sendText}
               </motion.span>
             </AnimatePresence>

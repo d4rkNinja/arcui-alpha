@@ -2,11 +2,13 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { ArrowUp, Check, CircleAlert, CornerDownRight, RotateCcw, Square, Undo2, X } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { duration } from '../../design-system/tokens/tokens'
+import { iconSize, duration } from '../../design-system/tokens/tokens'
 import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { flameMark, kilnSketch } from './assistant-panel-art'
+import { Button } from '../../components/actions/button/button'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './assistant-panel.module.css'
 
 export type PanelBlock =
@@ -344,9 +346,10 @@ export function AssistantPanel({
 
   const suggestList = showSuggest && (
     <ul className={s.prompts} aria-label="Suggested prompts">
+      <GlideHighlight hover="[data-glide-row]" className={s.glide} />
       {offered.map((x) => (
         <li key={x}>
-          <button type="button" className={s.promptBtn} onClick={() => void send(x)}><CornerDownRight size={14} aria-hidden="true" />{x}</button>
+          <button type="button" data-glide-row="" className={s.promptBtn} onClick={() => void send(x)}><CornerDownRight size={iconSize.sm} aria-hidden="true" />{x}</button>
         </li>
       ))}
     </ul>
@@ -364,7 +367,7 @@ export function AssistantPanel({
             <AnimatePresence initial={false}>
               {undo && (
                 <motion.div key="undo" className={s.undoWrap} {...collapse}>
-                  <button ref={undoBtn} type="button" className={s.textBtn} onClick={doUndo}><Undo2 size={12} aria-hidden="true" />Undo edit to {labelOf(undo.applied.after)}</button>
+                  <Button variant="ghost" size="sm" ref={undoBtn} type="button" className={s.textBtn} onClick={doUndo}><Undo2 size={iconSize.xs} aria-hidden="true" />Undo edit to {labelOf(undo.applied.after)}</Button>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -398,7 +401,7 @@ export function AssistantPanel({
               ))}
             </div>
             {pickedSel && (
-              <button type="button" className={s.askSel} style={{ top: pickedSel.top, left: pickedSel.left }} onMouseDown={(e) => e.preventDefault()} onClick={askSelection}><span className={s.artSm} aria-hidden="true" dangerouslySetInnerHTML={{ __html: flameMark }} />Ask about this passage</button>
+              <Button type="button" variant="secondary" size="sm" className={s.askSel} style={{ top: pickedSel.top, left: pickedSel.left }} onMouseDown={(e) => e.preventDefault()} onClick={askSelection}><span className={s.artSm} aria-hidden="true" dangerouslySetInnerHTML={{ __html: flameMark }} />Ask about this passage</Button>
             )}
           </div>
         </div>
@@ -419,7 +422,7 @@ export function AssistantPanel({
               <header className={s.panelHead}>
                 <span className={s.mark} aria-hidden="true">{mark}</span>
                 <span className={s.who}><span className={s.name}>{name}</span><span className={s.model}>{model}</span></span>
-                <button type="button" className={s.iconBtn} aria-label="Close assistant" aria-expanded={open} aria-controls={panelId} onClick={close}><X size={16} aria-hidden="true" /></button>
+                <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-label="Close assistant" aria-expanded={open} aria-controls={panelId} onClick={close}><X size={iconSize.md} aria-hidden="true" /></Button>
               </header>
               <div ref={thread} className={s.thread} data-empty={!messages.length || undefined}>
                 {!messages.length && (
@@ -443,11 +446,11 @@ export function AssistantPanel({
                               {m.status === 'streaming' && !m.text && <span className={s.muted}>Looking through the quote<span className={s.dots} aria-hidden="true" /></span>}
                             </p>
                           )}
-                          {m.status === 'stopped' && <p className={s.status}><Square size={12} aria-hidden="true" />Stopped</p>}
+                          {m.status === 'stopped' && <p className={s.status}><Square size={iconSize.xs} aria-hidden="true" />Stopped</p>}
                           {m.status === 'error' && (
                             <div className={s.errorRow} role="group" aria-label="Problem">
-                              <span className={s.status} data-tone="danger"><CircleAlert size={14} aria-hidden="true" />{name} could not answer</span>
-                              <button type="button" className={s.textBtn} onClick={() => void send(m.prompt ?? '', m.id)}><RotateCcw size={12} aria-hidden="true" />Retry</button>
+                              <span className={s.status} data-tone="danger"><CircleAlert size={iconSize.sm} aria-hidden="true" />{name} could not answer</span>
+                              <Button type="button" variant="ghost" size="sm" className={s.textBtn} onClick={() => void send(m.prompt ?? '', m.id)}><RotateCcw size={iconSize.xs} aria-hidden="true" />Retry</Button>
                             </div>
                           )}
                           {m.card && <ChangeCard m={m} onApply={() => apply(m)} onDiscard={() => discard(m)} />}
@@ -462,16 +465,16 @@ export function AssistantPanel({
                 {context && (
                   <span className={s.ctx} title={context.text}>
                     <span className={s.ctxText}>{context.label}: {context.text}</span>
-                    <button type="button" className={s.ctxX} aria-label="Remove picked passage" onClick={() => setContext(null)}><X size={12} aria-hidden="true" /></button>
+                    <Button type="button" variant="ghost" size="xs" iconOnly className={s.ctxX} aria-label="Remove picked passage" onClick={() => setContext(null)}><X size={iconSize.xs} aria-hidden="true" /></Button>
                   </span>
                 )}
                 <textarea ref={composer} rows={2} className={s.input} aria-label={askLabel} placeholder={askLabel} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onComposerKey} />
                 <div className={s.composerFoot}>
                   <span className={s.hint}>Enter sends. Shift and Enter starts a new line.</span>
                   {busy ? (
-                    <button type="button" className={s.send} aria-label="Stop" onClick={stop}><Square size={12} aria-hidden="true" /></button>
+                    <Button type="button" variant="primary" size="sm" iconOnly className={s.send} aria-label="Stop" onClick={stop}><Square size={iconSize.xs} aria-hidden="true" /></Button>
                   ) : (
-                    <button type="submit" className={s.send} aria-label="Send" disabled={!draft.trim()}><ArrowUp size={16} aria-hidden="true" /></button>
+                    <Button variant="primary" size="sm" iconOnly type="submit" className={s.send} aria-label="Send" disabled={!draft.trim()}><ArrowUp size={iconSize.md} aria-hidden="true" /></Button>
                   )}
                 </div>
               </form>
@@ -500,14 +503,14 @@ function ChangeCard({ m, onApply, onDiscard }: { m: Message; onApply: () => void
       <div className={s.changeFoot}>
         {state === 'pending' ? (
           <>
-            <button type="button" className={s.applyBtn} data-apply={m.id} onClick={onApply}>Apply</button>
-            <button type="button" className={s.textBtn} onClick={onDiscard}>Discard</button>
+            <Button type="button" variant="primary" size="sm" className={s.applyBtn} data-apply={m.id} onClick={onApply}>Apply</Button>
+            <Button type="button" variant="ghost" size="sm" className={s.textBtn} onClick={onDiscard}>Discard</Button>
           </>
         ) : (
           <span className={s.status}>
-            {state === 'applied' ? <Check size={14} aria-hidden="true" /> : state === 'undone' ? <Undo2 size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
+            {state === 'applied' ? <Check size={iconSize.sm} aria-hidden="true" /> : state === 'undone' ? <Undo2 size={iconSize.sm} aria-hidden="true" /> : <X size={iconSize.sm} aria-hidden="true" />}
             {state === 'applied' ? 'Applied to the page' : state === 'undone' ? 'Undone' : 'Discarded'}
-            {state === 'undone' && <button type="button" className={s.textBtn} data-apply={m.id} onClick={onApply}>Apply</button>}
+            {state === 'undone' && <Button type="button" variant="ghost" size="sm" className={s.textBtn} data-apply={m.id} onClick={onApply}>Apply</Button>}
           </span>
         )}
       </div>

@@ -7,6 +7,7 @@ import type { Variants } from "motion/react";
 import { Tick02Icon, ArrowDown01Icon as ChevronDown, Clock01Icon as Clock3 } from "@hugeicons/core-free-icons";
 import { Icon as Glyph } from "../../../utilities/arc/icons";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./time-picker.module.css";
 
@@ -41,6 +42,8 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const pointerMove = useRef(false);
   const centerOnOpen = useRef(false);
+  /** Digits typed within a second of each other jump to the matching time: "14" or "230". */
+  const typed = useRef({ text: "", at: 0 });
   const [internal, setInternal] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -79,6 +82,15 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
     }
     if (event.key === "Tab") { setOpen(false); return; }
     if (event.key === "Escape") { event.preventDefault(); setOpen(false); return; }
+    if (/^[0-9]$/.test(event.key)) {
+      event.preventDefault();
+      const now = event.timeStamp;
+      const text = now - typed.current.at < 1000 ? typed.current.text + event.key : event.key;
+      typed.current = { text, at: now };
+      const match = options.findIndex(option => { const shown = display(option).replace(/\D/g, ""); return shown.startsWith(text); });
+      if (match >= 0) { if (!open) openMenu(); pointerMove.current = false; setActiveIndex(match); }
+      return;
+    }
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       if (open && activeIndex >= 0) choose(options[activeIndex]!);
@@ -104,7 +116,8 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: .97 }}
         animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? { duration: 0 } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } }}
         exit={{ opacity: 0, ...(reduce ? {} : { y: -4, scale: .98 }), transition: { duration: reduce ? 0 : motionTokens.duration.instant, ease: standard } }}>
-        {options.map((option, index) => <button ref={node => { optionRefs.current[index] = node; }} id={`${id}-option-${index}`} type="button" role="option" tabIndex={-1} onMouseDown={event => event.preventDefault()} aria-selected={option === selected} data-active={activeIndex === index || undefined} className={styles.option} key={option} onPointerMove={event => { if (event.pointerType !== "touch" && activeIndex !== index) { pointerMove.current = true; setActiveIndex(index); } }} onClick={() => choose(option)}>{display(option)}{option === selected && <Glyph icon={Tick02Icon} />}</button>)}
+        <GlideHighlight selector='[data-active="true"]' className={styles.glide} />
+        {options.map((option, index) => <button ref={node => { optionRefs.current[index] = node; }} id={`${id}-option-${index}`} type="button" role="option" tabIndex={-1} onMouseDown={event => event.preventDefault()} aria-selected={option === selected} data-active={activeIndex === index || undefined} data-hour={option.endsWith(":00") || undefined} className={styles.option} key={option} onPointerMove={event => { if (event.pointerType !== "touch" && activeIndex !== index) { pointerMove.current = true; setActiveIndex(index); } }} onClick={() => choose(option)}>{display(option)}{option === selected && <Glyph icon={Tick02Icon} />}</button>)}
       </motion.div>}</AnimatePresence>
     </div>
     {description && <span className={styles.description}>{description}</span>}

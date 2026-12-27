@@ -1,12 +1,16 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
+import { Search as SearchIcon } from 'lucide-react'
+import { ElasticIndicator, GlideHighlight } from '../design-system/motion/indicator'
 import { enter, item as rise, list, press, lift, pop, collapse, shake, success, draw, staggered, transitions } from '../design-system/motion/presets'
 import * as tokens from '../design-system/tokens/tokens'
+import { iconSize } from '../design-system/tokens/tokens'
 import { useTheme } from '../design-system/themes/theme-provider'
 import { Button } from '../components/actions/button/button'
 import { CopyButton } from '../components/actions/copy-button/copy-button'
 import { Switch } from '../components/inputs/switch/switch'
 import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
+import { Input } from '../components/inputs/input/input'
 import { items, type Item, type Kind } from '../examples/catalog'
 import changelog from '../../CHANGELOG.md?raw'
 import { installCommand, REGISTRY_URL } from './item-page'
@@ -43,7 +47,7 @@ export function GettingStarted() {
       <Code>{'npx github:d4rkNinja/arcui-alpha init'}</Code>
       <p>This writes the registry entry to components.json, installs the tokens and motion engine once, adds the agent skills and prints the root setup. After editing the installed tokens.ts, run <code>ui-system tokens</code>.</p>
       <h2 className={s.h2}>2. Wrap your app</h2>
-      <Code>{"import { ThemeProvider } from '@/components/ui-system/design-system/themes/theme-provider'\n\n<ThemeProvider initial={{ appearance: 'system', accent: 'blue' }}>\n  <App />\n</ThemeProvider>"}</Code>
+      <Code>{"import { ThemeProvider } from '@/components/ui-system/design-system/themes/theme-provider'\n\n<ThemeProvider initial={{ appearance: 'system', accent: 'pine', density: 'default' }}>\n  <App />\n</ThemeProvider>"}</Code>
       <h2 className={s.h2}>3. Add what you need</h2>
       <Code>{`${installCommand('dialog')}\n${installCommand('line-chart')}\n${installCommand('saas-app')}`}</Code>
     </Page>
@@ -51,24 +55,40 @@ export function GettingStarted() {
 }
 
 export function DesignSystem() {
-  const groups: [string, Record<string, string | number>][] = [['Spacing', tokens.space], ['Radius', tokens.radius], ['Control heights', tokens.controlHeight], ['Sizes', tokens.size], ['Font sizes', tokens.fontSize], ['Opacity', tokens.opacity], ['Z index', tokens.zIndex], ['Breakpoints (px)', tokens.breakpoint], ['Durations (s)', tokens.duration], ['Interaction', tokens.interaction], ['Accessibility', tokens.accessibility]]
+  const scales: [string, Record<string, string | number>][] = [['Spacing', tokens.space], ['Radius', tokens.radius], ['Control heights', tokens.controlHeight], ['Sizes', tokens.size], ['Font sizes', tokens.fontSize], ['Opacity', tokens.opacity], ['Z index', tokens.zIndex], ['Breakpoints (px)', tokens.breakpoint], ['Accessibility', tokens.accessibility]]
+  const densities = Object.keys(tokens.density) as tokens.Density[]
+  const densityKeys = [...new Set(densities.flatMap((d) => Object.keys(tokens.density[d])))].filter((k) => !k.startsWith('text-'))
+  const base: Record<string, string> = { ...tokens.component, ...Object.fromEntries(Object.entries(tokens.space).map(([k, v]) => [`space-${k}`, v])), ...Object.fromEntries(Object.entries(tokens.controlHeight).map(([k, v]) => [`control-height-${k}`, v])), ...Object.fromEntries(Object.entries(tokens.radius).map(([k, v]) => [`radius-${k}`, v])) }
+  const semantic = (Object.keys(tokens.color.light) as (keyof typeof tokens.color.light)[]).filter((k) => !/shadow|gradient|syntax|series|v2|mix/.test(k))
+  const shadows = (Object.keys(tokens.color.light) as string[]).filter((k) => k.startsWith('shadow-'))
   return (
-    <Page title="Design system" lead="Every value comes from src/design-system/tokens/tokens.ts. CSS variables are generated from it and motion presets import it.">
-      <h2 className={s.h2}>Colour</h2>
+    <Page title="Design system" lead="Three tiers in src/design-system/tokens/tokens.ts: primitive ramps, semantic meaning per theme, and component tokens that density changes. CSS is generated from them and motion imports them.">
+      <h2 className={s.h2}>1. Primitives</h2>
+      <p className={s.muted}>The neutral ramp. Components never reference it directly.</p>
+      <div className={s.ramp} role="img" aria-label={`Neutral ramp of ${Object.keys(tokens.neutral).length} steps`}>{Object.entries(tokens.neutral).map(([k, v]) => <span key={k} style={{ background: v }} title={`neutral-${k}`} />)}</div>
+      <h2 className={s.h2}>2. Semantic colour</h2>
       <div className={s.tableWrap} tabIndex={0} role="region" aria-label="Colour tokens">
         <table className={s.table}><thead><tr><th>Token</th><th>Current</th><th>Light</th><th>Dark</th></tr></thead>
-          <tbody>{(Object.keys(tokens.color.light) as (keyof typeof tokens.color.light)[]).filter((k) => !/shadow|gradient|soft|v2/.test(k)).map((k) => <tr key={k}><td><code>--{k}</code></td><td><span className={s.swatch} style={{ background: `var(--${k})` }} /></td><td><code>{tokens.color.light[k]}</code></td><td><code>{tokens.color.dark[k]}</code></td></tr>)}</tbody>
+          <tbody>{semantic.map((k) => <tr key={k}><td><code>--{k}</code></td><td><span className={s.swatch} style={{ background: `var(--${k})` }} /></td><td><code>{tokens.color.light[k]}</code></td><td><code>{tokens.color.dark[k]}</code></td></tr>)}</tbody>
         </table>
       </div>
+      <h2 className={s.h2}>Elevation</h2>
+      <div className={s.levels}>{shadows.map((k) => <div key={k} className={s.level} style={{ boxShadow: `var(--${k})` }}><code>--{k}</code></div>)}</div>
+      <h2 className={s.h2}>3. Component tokens and density</h2>
+      <div className={s.tableWrap} tabIndex={0} role="region" aria-label="Density tokens">
+        <table className={s.table}><thead><tr><th>Token</th>{densities.map((d) => <th key={d}>{d}</th>)}</tr></thead>
+          <tbody>{densityKeys.map((k) => <tr key={k}><td><code>--{k}</code></td>{densities.map((d) => <td key={d}><code>{tokens.density[d][k] ?? base[k]}</code></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <h2 className={s.h2}>Scales</h2>
       <div className={s.cols}>
-        {groups.map(([title, values]) => (
-          <section key={title}><h2 className={s.h2}>{title}</h2><div className={s.tableWrap}><table className={s.table}><tbody>{Object.entries(values).map(([k, v]) => <tr key={k}><td><code>{k}</code></td><td><code>{v}</code></td></tr>)}</tbody></table></div></section>
+        {scales.map(([title, values]) => (
+          <section key={title}><h3>{title}</h3><div className={s.tableWrap}><table className={s.table}><tbody>{Object.entries(values).map(([k, v]) => <tr key={k}><td><code>{k}</code></td><td><code>{v}</code></td></tr>)}</tbody></table></div></section>
         ))}
       </div>
     </Page>
   )
 }
-
 export function Themes() {
   const theme = useTheme()
   const [custom, setCustom] = useState<Record<string, string>>({})
@@ -100,6 +120,7 @@ export function Themes() {
 export function Animation() {
   const [run, setRun] = useState(0)
   const [open, setOpen] = useState(true)
+  const [tab, setTab] = useState('Day')
   const demos: [string, string, React.ReactNode][] = [
     ['press', 'Instant feedback and button press', <motion.button key="p" type="button" className={s.chip} {...press}>Press me</motion.button>],
     ['lift', 'Hover lift for cards', <motion.div key="l" className={s.card} {...lift}>Hover me</motion.div>],
@@ -111,11 +132,15 @@ export function Animation() {
     ['shake', 'Error feedback', <motion.div key="no" className={s.card} {...shake}>Check this field</motion.div>],
     ['draw', 'Drawn confirmation and chart lines', <svg key="d" viewBox="0 0 24 24" width="48" aria-hidden="true"><motion.path d="M5 13l4 4L19 7" fill="none" stroke="var(--success)" strokeWidth="2" {...draw} /></svg>],
     ['layout', 'Shared layout and morphing', <motion.div key="m" layout transition={transitions.layout} className={s.card} style={{ width: run % 2 ? '100%' : '50%' }}>Morph</motion.div>],
+    ['elastic indicator', 'The selected item: the leading edge arrives first', <div key="ei" className={s.tabsDemo}><ElasticIndicator selector='[aria-pressed="true"]' className={s.tabsPill} />{['Day', 'Week', 'Quarter'].map((x) => <button key={x} type="button" aria-pressed={tab === x} onClick={() => setTab(x)}>{x}</button>)}</div>],
+    ['glide highlight', 'The row under the pointer or keyboard', <ul key="gh" className={s.rows}><GlideHighlight hover="li" className={s.navHighlight} />{['Overview', 'Invoices', 'Settings'].map((x) => <li key={x}>{x}</li>)}</ul>],
   ]
   return (
     <Page title="Animation system" lead="One engine in src/design-system/motion. Every item spreads these presets, so timing and direction match everywhere.">
-      <Button onClick={() => setRun(run + 1)}>Replay all</Button>
+      <div><Button onClick={() => setRun(run + 1)}>Replay all</Button></div>
       <div className={s.cols}>{demos.map(([name, label, demo]) => <section key={name}><h2 className={s.h2}>{name}</h2><p className={s.muted}>{label}</p><div key={run}>{demo}</div></section>)}</div>
+      <h2 className={s.h2}>Durations, delays, distances and scales</h2>
+      <div className={s.cols}>{([['Duration (s)', tokens.duration], ['Delay (s)', tokens.delay], ['Distance (px)', tokens.distance], ['Scale', tokens.scale]] as const).map(([title, values]) => <div key={title} className={s.tableWrap}><table className={s.table}><thead><tr><th>{title}</th><th>Value</th></tr></thead><tbody>{Object.entries(values).map(([k, v]) => <tr key={k}><td><code>{k}</code></td><td><code>{v}</code></td></tr>)}</tbody></table></div>)}</div>
       <h2 className={s.h2}>Springs</h2>
       <div className={s.tableWrap} tabIndex={0} role="region" aria-label="Spring presets"><table className={s.table}><tbody>{Object.entries(tokens.spring).map(([k, v]) => <tr key={k}><td><code>{k}</code></td><td><code>{JSON.stringify(v)}</code></td></tr>)}</tbody></table></div>
     </Page>
@@ -131,9 +156,9 @@ export function Listing({ title, lead, kinds, animated }: { title: string; lead:
   const shown = pool.filter((i: Item) => (category === 'all' || i.category === category) && (origin === 'all' || i.origin === origin) && `${i.title} ${i.name}`.toLowerCase().includes(query.toLowerCase()))
   return (
     <Page title={title} lead={lead}>
-      <input className={s.input} type="search" aria-label={`Filter ${title.toLowerCase()}`} placeholder={`Filter ${pool.length} items`} value={query} onChange={(e) => setQuery(e.target.value)} />
+      <Input label={`Filter ${title.toLowerCase()}`} type="search" leading={<SearchIcon size={iconSize.sm} aria-hidden="true" />} clearable placeholder={`Filter ${pool.length} items`} value={query} onChange={(e) => setQuery(e.target.value)} />
       <div className={s.chips} role="group" aria-label="Category">{categories.map((c) => <button key={c} type="button" className={s.chip} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>)}</div>
-      <div className={s.chips} role="group" aria-label="Origin">{['all', 'arc', 'original'].map((c) => <button key={c} type="button" className={s.chip} aria-pressed={origin === c} onClick={() => setOrigin(c)}>{c === 'arc' ? 'Arc (MIT)' : c}</button>)}</div>
+      <div><SegmentedControl label="Origin" value={origin} onValueChange={setOrigin} options={[{ value: 'all', label: 'All sources' }, { value: 'arc', label: 'Arc (MIT)' }, { value: 'original', label: 'Original' }]} /></div>
       <p className={s.muted} role="status">{shown.length} shown</p>
       <ul className={s.cards}>
         {shown.map((i) => <li key={i.name}><motion.a className={s.card} href={`#/item/${i.name}`} {...lift}><strong>{i.title}</strong><span className={s.muted}>{i.category}</span>{i.description && <span className={s.muted}>{i.description}</span>}</motion.a></li>)}
@@ -163,7 +188,10 @@ export function AiIntegration() {
   return (
     <Page title="AI integration" lead="Project skills teach coding agents to find, install and compose these items instead of writing new UI.">
       <Code>{'/ui-system Build an animated analytics dashboard.'}</Code>
-      <p>The ui-system skill inspects the project, searches registry/index.json, installs items, applies tokens and motion, composes the feature, then runs the checks. Supporting skills cover discovery, design system rules, animation, charts, responsive layout, accessibility, templates and visual review. The <code>ui-catalog-components</code> and <code>ui-catalog-blocks</code> skills say when to use each item and what to pick instead. They live in <code>.claude/skills</code> and <code>.agents/skills</code>.</p>
+      <p>The ui-system skill inspects the project, searches registry/index.json, installs items, applies tokens and motion, composes the feature, then runs the checks. Supporting skills cover discovery, design system rules, animation, charts, responsive layout, accessibility and templates. The <code>ui-catalog-components</code> and <code>ui-catalog-blocks</code> skills say when to use each item, and hold one reference file per item with its props, tokens, density, motion and anti-patterns. They are plain Markdown and Node, so any agent or editor can use them; they live in <code>.agents/skills</code> and <code>.claude/skills</code>.</p>
+      <h2 className={s.h2}>Verification skills</h2>
+      <Code>{'node .agents/skills/ui-verify-tokens/scripts/check-tokens.mjs src\nnode .agents/skills/ui-verify-reuse/scripts/check-reuse.mjs src\nnode .agents/skills/ui-verify-motion/scripts/check-motion.mjs src\nnode .agents/skills/ui-visual-review/scripts/visual.mjs --base http://localhost:5173\nnode .agents/skills/ui-responsive/scripts/responsive.mjs --base http://localhost:5173\nnode .agents/skills/ui-accessibility/scripts/accessibility.mjs --base http://localhost:5173'}</Code>
+      <p>The browser checks need Playwright in the project.</p>
     </Page>
   )
 }

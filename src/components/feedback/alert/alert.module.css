@@ -1,19 +1,31 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. */
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a framed message with a tinted icon tile that moves the way its tone means. */
 .presence { min-width: 0; }
-.alert { display: flex; align-items: start; gap: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control); padding: var(--space-4); background: var(--surface); box-shadow: var(--shadow-resting); }
-.icon, .glyph { position: relative; display: grid; flex: 0 0 auto; place-items: center; }
-.icon { width: 18px; height: 18px; margin-top: 1px; }
-.icon svg { display: block; }
-.copy { flex: 1; min-width: 0; }
-.content { position: relative; }
-.title { position: relative; display: block; font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.alert { --tile: var(--info, var(--accent)); position: relative; display: flex; align-items: start; gap: var(--space-3); overflow: hidden; border-radius: var(--radius-panel); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3); background: var(--surface); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-resting); }
+/* The overflow clip must not eat the outer ring. */
+.alert { margin: var(--border-width); }
+.alert::before { position: absolute; top: 0; bottom: 0; left: 0; width: var(--border-width-thick); background: var(--tile); content: ""; transition: background-color var(--duration-standard) var(--ease-standard); }
+.info { --tile: var(--info, var(--accent)); } .success { --tile: var(--success); } .warning { --tile: var(--warning); } .danger { --tile: var(--danger); }
+.icon { position: relative; display: grid; flex: none; width: var(--control-height-md); height: var(--control-height-md); place-items: center; border-radius: max(var(--radius-xs), calc(var(--radius-panel) - var(--space-1))); background: color-mix(in oklab, var(--tile) var(--v2-tint), var(--surface)); box-shadow: inset 0 0 0 var(--border-width) color-mix(in oklab, var(--tile) var(--v2-edge), transparent); color: var(--tile); transition: background-color var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard); }
+.glyph { display: grid; grid-area: 1 / 1; place-items: center; }
+.icon svg { display: block; width: var(--icon-lg); height: var(--icon-lg); }
+/* Each tone arrives with its own gesture, once: a tick is drawn, a warning tips, an error shakes its head, a note drops in. */
+.success .glyph svg { animation: tick-draw var(--duration-deliberate) var(--ease-enter) var(--delay-follow) backwards; }
+.warning .glyph svg { transform-origin: 50% 90%; animation: warning-tip var(--duration-deliberate) var(--ease-standard) var(--delay-follow) backwards; }
+.danger .glyph svg { animation: danger-shake var(--duration-deliberate) var(--ease-standard) var(--delay-follow) backwards; }
+.info .glyph svg { animation: info-drop var(--duration-considered) var(--ease-bounce) var(--delay-follow) backwards; }
+.copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.content { position: relative; display: flow-root; }
+.title { position: relative; display: block; padding-top: var(--space-0-5); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
 .line { display: block; }
-.description { position: relative; margin: var(--space-1) 0 0; color: var(--text-secondary); font-size: var(--text-xs); }
-.info .icon { color: var(--info, var(--accent)); } .success .icon { color: var(--success); } .warning .icon { color: var(--warning); } .danger .icon { color: var(--danger); }
-.alert .dismiss { width: 32px; flex: none; margin: calc(-1 * calc(var(--space-1-5) + var(--space-px))) calc(-1 * calc(var(--space-1-5) + var(--space-px))) calc(-1 * calc(var(--space-1-5) + var(--space-px))) 0; }
-.copy { overflow-wrap: anywhere; }
-
+.description { position: relative; margin: var(--space-0-5) 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
 /* AnimatePresence pops the outgoing .description out of flow at its measured offset; its margin would then move it as it leaves. */
 .description[data-motion-pop-id] { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2-5); padding: var(--border-width-thick); }
+.alert .dismiss { flex: none; width: var(--control-height-sm); min-width: 0; height: var(--control-height-sm); padding: 0; margin: 0 calc(-1 * var(--space-1-5)) 0 0; color: var(--text-muted); }
 
-:root button.dismiss { padding-inline: 0; min-width: 32px; }
+@keyframes tick-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes warning-tip { 25% { rotate: -12deg; } 50% { rotate: 9deg; } 75% { rotate: -4deg; } }
+@keyframes danger-shake { 20% { translate: calc(-1 * var(--distance-sm)) 0; } 40% { translate: var(--distance-sm) 0; } 60% { translate: calc(-1 * var(--distance-nudge)) 0; } 80% { translate: var(--distance-nudge) 0; } }
+@keyframes info-drop { from { opacity: 0; translate: 0 calc(-1 * var(--distance-md)); } }
+@media (pointer: coarse) { .alert .dismiss { width: var(--touch-target); height: var(--touch-target); margin-top: calc(-1 * var(--space-1-5)); } .actions button { min-height: var(--touch-target); } }
+@media (prefers-reduced-motion: reduce) { .alert .glyph svg { animation: none; } .alert::before, .icon { transition: none; } }

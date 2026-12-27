@@ -7,6 +7,8 @@ import { AnimatePresence, animate, motion, useInView, useMotionValue, useSpring 
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./treemap.module.css";
+import "../core/chart.module.css";
+import { ChartFrame } from '../core/chart'
 
 export interface TreemapNode {
   /** Stable identity, unique in the tree. A tile that survives a data change morphs to its new size. */
@@ -40,6 +42,8 @@ export interface TreemapProps {
   emptyLabel?: string;
   ref?: Ref<HTMLElement>;
   className?: string;
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 type Rect = { x: number; y: number; w: number; h: number };
@@ -47,7 +51,7 @@ type Flat = { id: string; label: string; value: number; color: number | null; de
 type Drawn = Rect & { o: number };
 
 const { spring, ease, blur, duration } = motionTokens;
-const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .0005) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; };
+const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .0005) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; }; // motion-ok: a named spring rewritten as stiffness and damping, so retargets keep velocity
 const zoom = physical(motionTokens.spring.morph);
 const reveal = physical(motionTokens.spring.smooth);
 const glide = physical(spring.snappy, .01);
@@ -118,7 +122,7 @@ function useReducedMotionSafe() {
   return !!useReducedMotion() && hydrated;
 }
 
-export function Treemap({ data, label, formatValue = value => grouped.format(value), colorLabel, formatColor = value => grouped.format(value), colorDomain, focus, defaultFocus, onFocusChange, height = 420, emptyLabel = "No data yet", ref, className }: TreemapProps) {
+export function Treemap({ data, label, formatValue = value => grouped.format(value), colorLabel, formatColor = value => grouped.format(value), colorDomain, focus, defaultFocus, onFocusChange, height = 420, emptyLabel = "No data yet", ref, className, loading = false }: TreemapProps) {
   const reduced = useReducedMotionSafe();
   const figure = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -280,7 +284,7 @@ export function Treemap({ data, label, formatValue = value => grouped.format(val
   const describe = (node: Flat) => `${node.path.join(", ")}, ${formatValue(node.value)}, ${percent.format(share(node, parentOf(node)))} of ${parentOf(node).label}${colored && node.color !== null ? `, ${colorLabel} ${formatColor(node.color)}` : ""}`;
   const focusTop = topOf(activeNode);
 
-  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
+  return <ChartFrame loading={loading} shape="cells"><figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
     <div className={styles.bar}>
       <nav className={styles.crumbs} aria-label={`${label} path`}>
         <ol className={styles.crumbList}>
@@ -328,7 +332,7 @@ export function Treemap({ data, label, formatValue = value => grouped.format(val
       <thead><tr><th scope="col">Path</th><th scope="col">Value</th><th scope="col">Share of parent</th>{colored && <th scope="col">{colorLabel}</th>}</tr></thead>
       <tbody>{nodes.map(node => <tr key={node.id}><th scope="row">{node.path.join(" / ")}</th><td>{formatValue(node.value)}</td><td>{percent.format(share(node, parentOf(node)))}</td>{colored && <td>{node.color === null ? "" : formatColor(node.color)}</td>}</tr>)}</tbody>
     </table></div>}
-  </figure>;
+  </figure></ChartFrame>;
 }
 
 export default Treemap;

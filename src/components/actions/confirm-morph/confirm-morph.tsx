@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../button/button";
 import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode, Ref } from "react";
@@ -258,7 +259,7 @@ export function ConfirmMorph({
   /* Hold: the confirm button fills with the danger colour from the left while pressed, and drains back if let go early. */
   const hold = useMotionValue(0);
   const holding = useRef<AnimationPlaybackControls | null>(null);
-  const fillClip = useTransform(hold, value => `inset(0 ${(1 - value) * 100}% 0 0 round 999px)`);
+  const fillClip = useTransform(hold, value => `inset(0 ${(1 - value) * 100}% 0 0)`);
   const startHold = () => {
     if (holding.current) return;
     const control = animate(hold, 1, { duration: holdDuration / 1000 * (1 - hold.get()), ease: "linear" });
@@ -365,7 +366,7 @@ export function ConfirmMorph({
         <span className={styles.part}><Button variant="ghost" size="sm" type="button" className={styles.secondary} onClick={cancel}>{cancelLabel}</Button></span>
       </>;
       case "pending": return <span className={`${styles.part} ${styles.status}`}>
-        <Icon icon={Loading03Icon} size={16} className={styles.spinner} />
+        <Icon icon={Loading03Icon} size={iconSize.md} className={styles.spinner} />
         <span className={styles.statusText}>{working === "undo" ? undoingLabel : pendingLabel}</span>
       </span>;
       case "done": return <>
@@ -373,7 +374,7 @@ export function ConfirmMorph({
         {onUndo && <span className={styles.part}><Button variant="ghost" size="sm" type="button" className={styles.secondary} data-autofocus onClick={() => void perform("undo")}>{undoLabel}</Button></span>}
       </>;
       case "error": return <>
-        <span className={`${styles.part} ${styles.status}`}><Icon icon={AlertCircleIcon} size={16} className={styles.alert} /><span className={styles.statusText}>{errorLabel}</span></span>
+        <span className={`${styles.part} ${styles.status}`}><Icon icon={AlertCircleIcon} size={iconSize.md} className={styles.alert} /><span className={styles.statusText}>{errorLabel}</span></span>
         <span className={styles.part}><Button variant="ghost" size="sm" type="button" className={styles.secondary} data-autofocus onClick={() => void perform(working)}>{retryLabel}</Button></span>
       </>;
       default: return <span className={styles.part}><Button variant="ghost" size="sm" type="button" className={styles.trigger} data-autofocus disabled={disabled}
@@ -392,6 +393,8 @@ export function ConfirmMorph({
       <AnimatePresence initial={false}>
         <Face key={faceKey} id={faceKey} reduced={reduced} onSize={onFaceSize} labelledBy={faceKey === "confirming" ? promptId : undefined}>{face}</Face>
       </AnimatePresence>
+      {/* Time left before the question, or the chance to undo, goes away. */}
+      {timeout > 0 && !reduced && <motion.span key={state} className={styles.drain} style={{ scaleX: drain }} aria-hidden="true" />}
     </motion.div>
     <span className={styles.srOnly} role="status" aria-live="polite">{announcement}</span>
   </div>;

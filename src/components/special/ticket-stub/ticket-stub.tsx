@@ -3,7 +3,7 @@ import { animate, motion, useMotionValue, useTransform } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
@@ -205,7 +205,7 @@ export function TicketStubDemo(props: TicketStubProps) {
   const [torn, setTorn] = useState(props.torn ?? props.defaultTorn ?? false)
   const action = (
     <Button size="sm" variant="ghost" onClick={() => setTorn(false)}>
-      <RotateCcw size={14} aria-hidden="true" /> New ticket
+      <RotateCcw size={iconSize.sm} aria-hidden="true" /> New ticket
     </Button>
   )
   return (

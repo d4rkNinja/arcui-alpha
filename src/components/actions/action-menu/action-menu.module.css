@@ -1,36 +1,38 @@
-.trigger { display: inline-flex; width: fit-content; align-self: center; align-items: center; gap: var(--space-2); height: var(--control-height-md); padding-inline: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
-.trigger:hover { background: var(--surface-muted); }
-.chevron { transition: transform var(--duration-spring) var(--ease-spring); }
-.trigger[data-state='open'] .chevron { transform: rotate(180deg); }
+.trigger { width: fit-content; align-self: center; justify-self: center; }
+.chevron { color: var(--text-muted); transition: rotate var(--duration-standard) var(--ease-enter); }
+.trigger[data-state='open'] .chevron { rotate: 180deg; }
 
 /* The menu grows from the trigger edge. Transitions rather than keyframes, so a close that interrupts the open reverses from where the menu is. */
-.menu { --menu-y: -5px; z-index: calc(var(--z-raised) + 8); box-sizing: border-box; min-width: min(18rem, var(--radix-dropdown-menu-content-available-width)); max-width: var(--radix-dropdown-menu-content-available-width); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-raised); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-spring) var(--ease-spring); }
-.menu[data-side='top'] { --menu-y: 5px; }
+.menu { --menu-y: calc(-1 * var(--distance-sm)); position: relative; z-index: var(--z-modal); box-sizing: border-box; min-width: min(calc(var(--unit) * 64), var(--radix-dropdown-menu-content-available-width)); max-width: var(--radix-dropdown-menu-content-available-width); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; overscroll-behavior: contain; padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-standard) var(--ease-enter); }
+.menu[data-side='top'] { --menu-y: var(--distance-sm); }
 @starting-style {
-  .menu[data-state='open'] { opacity: 0; transform: translateY(var(--menu-y)) scale(0.97); }
+  .menu[data-state='open'] { opacity: 0; transform: translateY(var(--menu-y)) scale(var(--scale-enter)); }
 }
-.menu[data-state='closed'] { opacity: 0; transform: translateY(calc(var(--menu-y) * 0.5)) scale(0.985); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); animation: action-menu-exit var(--duration-instant) linear both; pointer-events: none; }
+/* Radix unmounts when the exit animation ends, so a no-op keyframe times the exit while the transition does the visual work. */
+.menu[data-state='closed'] { opacity: 0; transform: translateY(var(--menu-y)) scale(var(--scale-press-wide)); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); animation: action-menu-exit var(--duration-instant) linear both; pointer-events: none; }
 @keyframes action-menu-exit { to { --menu-exit: 1; } }
 
-.groupLabel { padding: var(--space-2) var(--space-3) var(--space-1); color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-medium); }
-.separator { height: 1px; margin: var(--space-1) calc(var(--space-1) * -1); background: var(--border-subtle); }
-.item, .choice { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-height-md); padding: var(--space-1) var(--space-3); border-radius: calc(var(--radius-panel) - var(--radius-sm)); font-size: var(--text-sm); cursor: pointer; outline: none; }
-.item[data-highlighted], .choice[data-highlighted] { background: var(--surface-muted); }
+.highlight { z-index: 0; border-radius: var(--menu-item-radius); background: var(--highlight); }
+.menu:has([data-tone='danger'][data-highlighted]) .highlight { background: color-mix(in oklab, var(--danger) var(--v2-tint), transparent); }
+.groupLabel { display: block; padding: var(--space-1-5) var(--menu-item-pad-x) var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }
+.separator { height: var(--border-width); margin: var(--menu-pad) var(--space-1); background: var(--ring); }
+.item, .choice { position: relative; z-index: var(--z-raised); display: flex; align-items: center; gap: var(--space-2-5); min-height: var(--menu-item-height); padding: var(--space-1) var(--menu-item-pad-x); border-radius: var(--menu-item-radius); font-size: var(--text-sm); line-height: var(--leading-snug); cursor: pointer; outline: none; -webkit-user-select: none; user-select: none; }
 .item[data-disabled] { cursor: default; opacity: var(--opacity-disabled); }
 .item[aria-busy='true'] { cursor: progress; }
+.item > span:first-child { color: var(--text-muted); }
+.item[data-highlighted] > span:first-child { color: var(--foreground); }
 .text { display: grid; flex: 1; min-width: 0; }
-.name { font-weight: var(--weight-medium); }
-.description { color: var(--text-secondary); font-size: var(--text-xs); overflow-wrap: anywhere; }
-.danger { color: var(--danger); }
-.danger[data-highlighted] { background: color-mix(in oklab, var(--danger) 8%, var(--surface)); }
-.question { padding: var(--space-2) var(--space-3); color: var(--foreground); font-size: var(--text-sm); }
+.description { color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
+.danger, .danger > span:first-child, .item.danger[data-highlighted] > span:first-child { color: var(--danger); }
+/* The inline question takes the row's place, tinted so it reads as a different kind of thing. */
+.question { display: block; max-width: calc(var(--unit) * 64); margin-bottom: var(--space-1); padding: var(--space-2) var(--menu-item-pad-x); border-radius: var(--menu-item-radius); background: var(--surface-muted); color: var(--foreground); font-size: var(--text-sm); }
 .choice { justify-content: center; font-weight: var(--weight-medium); }
 
 .hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 @media (pointer: coarse) {
-  .item, .choice { min-height: 2.75rem; }
+  .item, .choice { min-height: var(--touch-target); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .chevron, .trigger, .menu, .menu[data-state='closed'] { transition: none; animation: none; transform: none; }
+  .chevron, .menu, .menu[data-state='closed'] { transition: none; animation: none; transform: none; }
 }

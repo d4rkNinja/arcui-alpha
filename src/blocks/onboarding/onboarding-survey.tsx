@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { ChevronRight, Check, CircleAlert, Compass, Droplets, Gauge, Hammer, Leaf, Ruler, RotateCw, Sprout, UserPlus, Wrench } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { transitions } from '../../design-system/motion/presets'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
@@ -391,7 +391,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
           )}
           {phase === 'asking' && <Button variant="ghost" onClick={skip}>Skip</Button>}
           {phase === 'done' && (
-            <Button variant="ghost" onClick={() => { interacted.current = true; startOver() }}><RotateCw size={14} aria-hidden="true" /> Start over</Button>
+            <Button variant="ghost" onClick={() => { interacted.current = true; startOver() }}><RotateCw size={iconSize.sm} aria-hidden="true" /> Start over</Button>
           )}
           <Button className={cx(pressedEnter && s.pressed)} disabled={primary.disabled} loading={primary.loading} onClick={primary.onClick}>{primary.label}</Button>
         </div>
@@ -404,7 +404,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
         <ol className={s.index} aria-hidden="true">
           {[...questions.map((item) => item.label ?? item.id), 'Dashboard'].map((label, i) => (
             <li key={`${label}-${i}`} className={s.indexItem} data-state={indexState(i)}>
-              <span className={s.indexMark}>{indexState(i) === 'done' ? <Check size={12} /> : i + 1}</span>
+              <span className={s.indexMark}>{indexState(i) === 'done' ? <Check size={iconSize.xs} /> : i + 1}</span>
               <span className={s.indexLabel}>{label}</span>
             </li>
           ))}
@@ -461,7 +461,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
                           <span className={s.checkIcon}>
                             <AnimatePresence mode="popLayout" initial={false}>
                               <motion.span key={state} className={s.checkSwap} initial={{ opacity: 0, scale: reduced ? 1 : 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.press}>
-                                {state === 'done' ? <Check size={16} aria-hidden="true" /> : state === 'failed' ? <CircleAlert size={16} aria-hidden="true" /> : state === 'active' ? <span className={s.dots} aria-hidden="true">{Array.from({ length: 9 }, (_, k) => <i key={k} />)}</span> : <span className={cx(s.dots, s.dotsIdle)} aria-hidden="true"><i /></span>}
+                                {state === 'done' ? <Check size={iconSize.md} aria-hidden="true" /> : state === 'failed' ? <CircleAlert size={iconSize.md} aria-hidden="true" /> : state === 'active' ? <span className={s.dots} aria-hidden="true">{Array.from({ length: 9 }, (_, k) => <i key={k} />)}</span> : <span className={cx(s.dots, s.dotsIdle)} aria-hidden="true"><i /></span>}
                               </motion.span>
                             </AnimatePresence>
                           </span>
@@ -494,7 +494,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
                             <span className={s.sumValue} data-skipped={!opt}>
                               {opt?.icon}
                               <span>{opt?.label ?? 'Skipped'}</span>
-                              <ChevronRight className={s.chev} size={16} aria-hidden="true" />
+                              <ChevronRight className={s.chev} size={iconSize.md} aria-hidden="true" />
                             </span>
                             <span className={s.srOnly}>. Change answer</span>
                           </button>

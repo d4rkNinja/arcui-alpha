@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Anchor, Archive, Bell, Check, ChevronLeft, ChevronRight, Compass, CreditCard, ExternalLink, Fuel, Landmark, LayoutGrid, Mail, MessageSquare, Radio, Ticket, Users, Waves, Wrench, X, CloudSun } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { duration, easing, loop } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing, loop } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { Button } from '../../actions/button/button'
@@ -28,20 +28,20 @@ export interface OrbitLogo {
 }
 
 const sample: OrbitLogo[] = [
-  { name: 'Gangway', icon: <Ticket size={22} />, color: 'var(--tone-sky)', category: 'Ticketing', description: 'Sells foot passenger tickets at the quay kiosks' },
-  { name: 'Fareloop', icon: <CreditCard size={22} />, color: 'var(--tone-violet)', category: 'Ticketing', description: 'Charges and refunds fares by card' },
-  { name: 'Seatmap', icon: <LayoutGrid size={22} />, color: 'var(--tone-teal)', category: 'Ticketing', description: 'Lets riders pick a deck seat before boarding' },
-  { name: 'Tidewatch', icon: <Waves size={22} />, color: 'var(--tone-sky)', category: 'Weather', description: 'Brings tide heights into the timetable', connected: true },
-  { name: 'Gullcast', icon: <CloudSun size={22} />, color: 'var(--tone-amber)', category: 'Weather', description: 'Warns of squalls on each route' },
-  { name: 'Fogbell', icon: <Bell size={22} />, color: 'var(--tone-rose)', category: 'Weather', description: 'Posts a delay notice when fog closes a harbour' },
-  { name: 'Keelbook', icon: <Wrench size={22} />, color: 'var(--tone-teal)', category: 'Fleet', description: 'Logs hull checks and engine service', connected: true },
-  { name: 'Bunkerly', icon: <Fuel size={22} />, color: 'var(--tone-amber)', category: 'Fleet', description: 'Orders fuel for each vessel before sailing' },
-  { name: 'Crewrota', icon: <Users size={22} />, color: 'var(--tone-violet)', category: 'Fleet', description: 'Builds shift rosters for deck crews', connected: true },
-  { name: 'Quaycall', icon: <Radio size={22} />, color: 'var(--tone-orchid)', category: 'Messages', description: 'Sends announcements to the waiting hall' },
-  { name: 'Pierpost', icon: <Mail size={22} />, color: 'var(--tone-sky)', category: 'Messages', description: 'Emails sailing changes to ticket holders' },
-  { name: 'Signalpad', icon: <MessageSquare size={22} />, color: 'var(--tone-rose)', category: 'Messages', description: 'Texts boarding calls to riders', connected: true },
-  { name: 'Ledgerwake', icon: <Landmark size={22} />, color: 'var(--tone-teal)', category: 'Finance', description: 'Posts the day takings to the accounts' },
-  { name: 'Dockvault', icon: <Archive size={22} />, category: 'Finance', description: 'Stores signed passenger lists for seven years' },
+  { name: 'Gangway', icon: <Ticket size={iconSize.xl} />, color: 'var(--tone-sky)', category: 'Ticketing', description: 'Sells foot passenger tickets at the quay kiosks' },
+  { name: 'Fareloop', icon: <CreditCard size={iconSize.xl} />, color: 'var(--tone-violet)', category: 'Ticketing', description: 'Charges and refunds fares by card' },
+  { name: 'Seatmap', icon: <LayoutGrid size={iconSize.xl} />, color: 'var(--tone-teal)', category: 'Ticketing', description: 'Lets riders pick a deck seat before boarding' },
+  { name: 'Tidewatch', icon: <Waves size={iconSize.xl} />, color: 'var(--tone-sky)', category: 'Weather', description: 'Brings tide heights into the timetable', connected: true },
+  { name: 'Gullcast', icon: <CloudSun size={iconSize.xl} />, color: 'var(--tone-amber)', category: 'Weather', description: 'Warns of squalls on each route' },
+  { name: 'Fogbell', icon: <Bell size={iconSize.xl} />, color: 'var(--tone-rose)', category: 'Weather', description: 'Posts a delay notice when fog closes a harbour' },
+  { name: 'Keelbook', icon: <Wrench size={iconSize.xl} />, color: 'var(--tone-teal)', category: 'Fleet', description: 'Logs hull checks and engine service', connected: true },
+  { name: 'Bunkerly', icon: <Fuel size={iconSize.xl} />, color: 'var(--tone-amber)', category: 'Fleet', description: 'Orders fuel for each vessel before sailing' },
+  { name: 'Crewrota', icon: <Users size={iconSize.xl} />, color: 'var(--tone-violet)', category: 'Fleet', description: 'Builds shift rosters for deck crews', connected: true },
+  { name: 'Quaycall', icon: <Radio size={iconSize.xl} />, color: 'var(--tone-orchid)', category: 'Messages', description: 'Sends announcements to the waiting hall' },
+  { name: 'Pierpost', icon: <Mail size={iconSize.xl} />, color: 'var(--tone-sky)', category: 'Messages', description: 'Emails sailing changes to ticket holders' },
+  { name: 'Signalpad', icon: <MessageSquare size={iconSize.xl} />, color: 'var(--tone-rose)', category: 'Messages', description: 'Texts boarding calls to riders', connected: true },
+  { name: 'Ledgerwake', icon: <Landmark size={iconSize.xl} />, color: 'var(--tone-teal)', category: 'Finance', description: 'Posts the day takings to the accounts' },
+  { name: 'Dockvault', icon: <Archive size={iconSize.xl} />, category: 'Finance', description: 'Stores signed passenger lists for seven years' },
 ]
 
 export interface IntegrationRingProps {
@@ -420,7 +420,7 @@ export function IntegrationRing({
               <line className={s.gate} x1="0" x2="0" y1={-geo.h * LANE_Y} y2={geo.h * LANE_Y} />
               <line ref={lineRef} className={s.connector} data-on={selectedItem !== null} x1="0" y1="0" x2="0" y2="0" />
             </svg>
-            <div className={s.center}>{center ?? <Compass className={s.mark} size={22} aria-hidden="true" />}</div>
+            <div className={s.center}>{center ?? <Compass className={s.mark} size={iconSize.xl} aria-hidden="true" />}</div>
             <ul className={s.list} aria-label={label}>
               {items.map((it) => {
                 const dim = category !== null && it.category !== category
@@ -442,7 +442,7 @@ export function IntegrationRing({
                       onBlur={() => { setFocused((f) => (f === it.key ? null : f)); setKeyboardFocus(false) }}
                     >
                       <Glyph icon={it.icon} color={it.color} />
-                      {on && <span className={s.badge} aria-hidden="true"><Check size={10} strokeWidth={3} /></span>}
+                      {on && <span className={s.badge} aria-hidden="true"><Check size={iconSize.xs} strokeWidth={3} /></span>}
                       <span className={s.tag} aria-hidden="true">{it.name}</span>
                     </button>
                   </li>
@@ -472,7 +472,7 @@ export function IntegrationRing({
                         </div>
                         <span className={s.spacer} />
                         <span className={s.status} data-connected={!!connected[selectedItem.key]}>
-                          {connected[selectedItem.key] && <Check size={14} aria-hidden="true" />}
+                          {connected[selectedItem.key] && <Check size={iconSize.sm} aria-hidden="true" />}
                           {connected[selectedItem.key] ? 'Connected' : 'Not connected'}
                         </span>
                       </div>
@@ -486,17 +486,17 @@ export function IntegrationRing({
                       </Button>
                     )}
                     {selectedItem.href && (
-                      <a className={s.docs} href={selectedItem.href} target="_blank" rel="noreferrer">Service page <ExternalLink size={14} aria-hidden="true" /></a>
+                      <a className={s.docs} href={selectedItem.href} target="_blank" rel="noreferrer">Service page <ExternalLink size={iconSize.sm} aria-hidden="true" /></a>
                     )}
                     <span className={s.spacer} />
-                    <Button size="sm" variant="ghost" iconOnly aria-label="Previous service" onClick={() => { step(selectedItem, -1) }}><ChevronLeft size={16} /></Button>
-                    <Button size="sm" variant="ghost" iconOnly aria-label="Next service" onClick={() => { step(selectedItem, 1) }}><ChevronRight size={16} /></Button>
-                    <Button size="sm" variant="ghost" iconOnly aria-label="Close details" onClick={() => { open(null); focusChip(selectedItem.key) }}><X size={16} /></Button>
+                    <Button size="sm" variant="ghost" iconOnly aria-label="Previous service" onClick={() => { step(selectedItem, -1) }}><ChevronLeft size={iconSize.md} /></Button>
+                    <Button size="sm" variant="ghost" iconOnly aria-label="Next service" onClick={() => { step(selectedItem, 1) }}><ChevronRight size={iconSize.md} /></Button>
+                    <Button size="sm" variant="ghost" iconOnly aria-label="Close details" onClick={() => { open(null); focusChip(selectedItem.key) }}><X size={iconSize.md} /></Button>
                   </div>
                 </motion.section>
               ) : (
                 <motion.div key="idle" className={s.idle} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: transitions.exit }} transition={fade}>
-                  <p className={s.idleLine}><Anchor size={16} aria-hidden="true" />{category ? `${visible.length} ${category} services on the lanes` : `${total} services on the lanes`}</p>
+                  <p className={s.idleLine}><Anchor size={iconSize.md} aria-hidden="true" />{category ? `${visible.length} ${category} services on the lanes` : `${total} services on the lanes`}</p>
                   <p className={s.hint}>Choose a service to bring it to the berth.</p>
                 </motion.div>
               )}

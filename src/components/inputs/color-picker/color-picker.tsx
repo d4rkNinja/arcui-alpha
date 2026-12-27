@@ -10,7 +10,7 @@ import type { TargetAndTransition, Transition } from "motion/react";
 import { Tick02Icon, DropperIcon, Add01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
-import { zIndex } from "../../../design-system/tokens/tokens";
+import { iconSize, zIndex } from "../../../design-system/tokens/tokens";
 import styles from "./color-picker.module.css";
 
 export type ColorFormat = "hex" | "rgb" | "hsl" | "oklch";
@@ -49,7 +49,7 @@ const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, v
 const round = (value: number, digits = 0) => { const f = 10 ** digits; return Math.round(value * f) / f; };
 const physical = (visualDuration: number, bounce: number): Transition => {
   const root = 2 * Math.PI / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1, restDelta: .0005, restSpeed: .005 };
+  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1, restDelta: .0005, restSpeed: .005 }; // motion-ok: stiffness form of a named token spring, so velocity carries through
 };
 /** Thumbs chase the pointer on a quick spring with a little life, so a click lands with a soft settle and a drag trails by a hair. */
 const thumbSpring = physical(spring.snappy.visualDuration, 0);
@@ -465,8 +465,8 @@ export function ColorPicker({
           <Chip color={css} />
           <span className={styles.triggerText}><span className={styles.name}>{label}</span><span className={styles.hex}>{hex}</span></span>
           <motion.span className={styles.headActions} style={{ opacity: contentOpacity }}>
-            {canPick && <Button iconOnly variant="ghost" size="sm" type="button" className={styles.iconButton} aria-label="Pick a color from the screen" onClick={pickFromScreen}><Icon icon={DropperIcon} size={18} /></Button>}
-            <Button iconOnly variant="ghost" size="sm" type="button" className={styles.iconButton} aria-label="Done" onClick={() => hide()}><Icon icon={Tick02Icon} size={18} /></Button>
+            {canPick && <Button iconOnly variant="ghost" size="sm" type="button" className={styles.iconButton} aria-label="Pick a color from the screen" onClick={pickFromScreen}><Icon icon={DropperIcon} size={iconSize.lg} /></Button>}
+            <Button iconOnly variant="ghost" size="sm" type="button" className={styles.iconButton} aria-label="Done" onClick={() => hide()}><Icon icon={Tick02Icon} size={iconSize.lg} /></Button>
           </motion.span>
         </div>
 
@@ -521,7 +521,7 @@ export function ColorPicker({
           </div>
 
           <div className={styles.swatches}>
-            <Button variant="ghost" type="button" className={styles.add} onClick={saveSwatch} aria-label={`Save ${hex}`}><Icon icon={Add01Icon} size={16} /></Button>
+            <Button variant="ghost" type="button" className={styles.add} onClick={saveSwatch} aria-label={`Save ${hex}`}><Icon icon={Add01Icon} size={iconSize.md} /></Button>
             <Reorder.Group as="div" axis="x" values={swatches} onReorder={setSwatches} className={styles.swatchList} role="listbox" aria-label="Saved colors" aria-orientation="horizontal">
               <AnimatePresence initial={false}>
                 {swatches.map((entry, index) => <Reorder.Item key={entry.id} value={entry} as="div" className={styles.swatchSlot} dragElastic={0}

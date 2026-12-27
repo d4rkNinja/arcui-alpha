@@ -1,4 +1,5 @@
 /** Demos for the first group of vendored input components, matched to the reference previews. */
+import { iconSize } from '../design-system/tokens/tokens'
 import { useMemo, useState, type ComponentType } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { User, Volume1, Volume2 } from 'lucide-react'
@@ -32,7 +33,7 @@ function BillingDemo() {
   const [period, setPeriod] = useState('yearly')
   const yearly = period === 'yearly'
   return (
-    <Surface width="lg" style={{ maxWidth: '36rem' }}>
+    <Surface width="lg" style={{ maxWidth: 'calc(var(--unit) * 144)' }}>
       <div className={d.controls}><Title>Plans</Title><BillingToggle value={period} onValueChange={setPeriod} /></div>
       <ul className={d.plans}>
         {([['Solo', 'Personal', 10], ['Team', 'Up to 20 seats', 20], ['Company', 'SSO and audit logs', 40]] as const).map(([name, note, price]) => (
@@ -55,7 +56,7 @@ function CalendarDemo() {
   const day = picked ?? (today ? addDays(today, 3) : undefined)
   return (
     <Center>
-      <Surface width="sm" style={{ maxWidth: '23.5rem' }}>
+      <Surface width="sm" style={{ maxWidth: 'calc(var(--unit) * 94)' }}>
         <Calendar value={day} onChange={setPicked} minDate={today} showToday />
       </Surface>
     </Center>
@@ -87,9 +88,9 @@ function ChipDemo() {
     if (next === 'one') setValue((v) => v.slice(0, 1))
   }
   return (
-    <Column width="lg" style={{ maxWidth: '36rem' }}>
+    <Column width="lg" style={{ maxWidth: 'calc(var(--unit) * 144)' }}>
       <ChipGroup label="Topics" multiple={multiple} options={topics.map((t) => ({ value: t, label: t }))} value={value} onValueChange={setValue} maxVisible={6} />
-      <Surface width="lg" style={{ maxWidth: '36rem', padding: 'var(--space-2) var(--space-3)' }}>
+      <Surface width="lg" style={{ maxWidth: 'calc(var(--unit) * 144)', padding: 'var(--space-2) var(--space-3)' }}>
         <ul className={d.reads}>
           <AnimatePresence initial={false} mode="popLayout">
             {shown.map((r, i) => (
@@ -113,11 +114,26 @@ function ChipDemo() {
 
 const owners = ['Emma Collins', 'Marcus Johnson', 'Ava Mitchell', 'Sofia Ramirez', 'Daniel Kim'].map((n) => ({ value: n, label: n, icon: person(n) }))
 
+const archiveScopes = ['Projects', 'Files', 'Comments']
+
+function ArchiveDemo() {
+  const [picked, setPicked] = useState(['Projects'])
+  const all = picked.length === archiveScopes.length
+  return (
+    <Center>
+      <Column width="sm">
+        <Checkbox label="Include everything archived" description="Archived work stays read only." checked={all ? true : picked.length ? 'indeterminate' : false} onCheckedChange={() => setPicked(all ? [] : archiveScopes)} />
+        {archiveScopes.map((scope) => <Checkbox key={scope} label={`Include archived ${scope.toLowerCase()}`} checked={picked.includes(scope)} onCheckedChange={(on) => setPicked(on === true ? [...picked, scope] : picked.filter((entry) => entry !== scope))} />)}
+      </Column>
+    </Center>
+  )
+}
+
 function LaunchDateDemo() {
   const today = useToday()
   const [picked, setPicked] = useState<Date | undefined>(undefined)
   const date = picked ?? (today ? addDays(today, 3) : undefined)
-  return <Column width="md" className={d.top} style={{ maxWidth: '21.25rem' }}><DatePicker label="Launch date" value={date} onChange={setPicked} showToday /></Column>
+  return <Column width="md" className={d.top} style={{ maxWidth: 'calc(var(--unit) * 85)' }}><DatePicker label="Launch date" value={date} onChange={setPicked} showToday presets={today ? [{ label: 'Tomorrow', date: addDays(today, 1) }, { label: 'In a week', date: addDays(today, 7) }, { label: 'In 30 days', date: addDays(today, 30) }] : undefined} /></Column>
 }
 
 function RangeDemo() {
@@ -137,8 +153,8 @@ function RangeDemo() {
 function ElasticDemo() {
   const [v, set] = useState(64)
   return (
-    <Column width="md" style={{ maxWidth: '23.75rem' }}>
-      <ElasticSlider label="Volume" value={v} onValueChange={set} format={(n) => `${n}%`} startIcon={<Volume1 size={18} />} endIcon={<Volume2 size={18} />} />
+    <Column width="md" style={{ maxWidth: 'calc(var(--unit) * 95)' }}>
+      <ElasticSlider label="Volume" value={v} onValueChange={set} format={(n) => `${n}%`} startIcon={<Volume1 size={iconSize.lg} />} endIcon={<Volume2 size={iconSize.lg} />} />
     </Column>
   )
 }
@@ -153,7 +169,7 @@ const projects = [
 
 function DropzoneDemo() {
   return (
-    <Column width="lg" style={{ maxWidth: '34rem' }}>
+    <Column width="lg" style={{ maxWidth: 'calc(var(--unit) * 136)' }}>
       <FileDropzone
         description="Drop, paste or browse"
         note="PDF, images or video up to 10 MB"
@@ -187,7 +203,7 @@ function FormFieldDemo() {
       <FormField label="Username" required hint="Letters, numbers and underscores" error={state === 'error' ? 'Use at least 3 letters, numbers or underscores' : undefined} success={state === 'saved' ? 'Saved in this demo' : undefined}>
         <input value={name} placeholder="chloe_n" onChange={(e) => { setName(e.target.value); setState('idle') }} />
       </FormField>
-      <Button onClick={submit}><User size={16} /> Save username</Button>
+      <Button onClick={submit}><User size={iconSize.md} /> Save username</Button>
     </Surface>
   )
 }
@@ -195,10 +211,10 @@ function FormFieldDemo() {
 export const inputDemosA: Record<string, ComponentType> = {
   'billing-toggle': BillingDemo,
   calendar: CalendarDemo,
-  checkbox: () => <Center><Checkbox label="Include archived projects" defaultChecked /></Center>,
+  checkbox: ArchiveDemo,
   'chip-group': ChipDemo,
-  'color-picker': () => <Column width="md" style={{ maxWidth: '18.75rem' }}><div className={d.top}><ColorPicker label="Accent" /></div></Column>,
-  combobox: () => <Column width="lg" style={{ maxWidth: '33.75rem' }}><Combobox label="Owner" options={owners} defaultValue="Emma Collins" /></Column>,
+  'color-picker': () => <Column width="md" style={{ maxWidth: 'calc(var(--unit) * 75)' }}><div className={d.top}><ColorPicker label="Accent" /></div></Column>,
+  combobox: () => <Column width="lg" style={{ maxWidth: 'calc(var(--unit) * 135)' }}><Combobox label="Owner" options={owners} defaultValue="Emma Collins" /></Column>,
   'date-picker': LaunchDateDemo,
   'date-range-picker': RangeDemo,
   'elastic-slider': ElasticDemo,

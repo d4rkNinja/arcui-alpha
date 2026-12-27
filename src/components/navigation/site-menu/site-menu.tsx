@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, BookOpen, ChevronDown, ChevronUp, Compass, Map as MapIcon, Menu, Ruler, Scissors, Wind, X } from 'lucide-react'
 import {
@@ -50,9 +51,9 @@ export const megaMenuSampleItems: MegaMenuItem[] = [
       {
         title: 'Where we fly',
         links: [
-          { label: 'Training meadow', description: 'Flat grass for first lines and power kites', icon: <Wind size={16} />, href: '#training-meadow' },
-          { label: 'Cliff launch', description: 'Steady sea wind, members only', icon: <Compass size={16} />, href: '#cliff-launch', badge: 'Windy' },
-          { label: 'Beach lanes', description: 'Marked lanes for buggies and long tails', icon: <MapIcon size={16} />, href: '#beach-lanes' },
+          { label: 'Training meadow', description: 'Flat grass for first lines and power kites', icon: <Wind size={iconSize.md} />, href: '#training-meadow' },
+          { label: 'Cliff launch', description: 'Steady sea wind, members only', icon: <Compass size={iconSize.md} />, href: '#cliff-launch', badge: 'Windy' },
+          { label: 'Beach lanes', description: 'Marked lanes for buggies and long tails', icon: <MapIcon size={iconSize.md} />, href: '#beach-lanes' },
         ],
       },
     ],
@@ -65,9 +66,9 @@ export const megaMenuSampleItems: MegaMenuItem[] = [
       {
         title: 'In the workshop',
         links: [
-          { label: 'Cutting table', description: 'Sail cloth, spars and a hot knife', icon: <Scissors size={16} />, href: '#cutting-table' },
-          { label: 'Pattern library', description: 'Delta, box and rokkaku plans to copy', icon: <Ruler size={16} />, href: '#patterns' },
-          { label: 'Repair guides', description: 'Mend a torn sail or a snapped spar', icon: <BookOpen size={16} />, href: '#repairs' },
+          { label: 'Cutting table', description: 'Sail cloth, spars and a hot knife', icon: <Scissors size={iconSize.md} />, href: '#cutting-table' },
+          { label: 'Pattern library', description: 'Delta, box and rokkaku plans to copy', icon: <Ruler size={iconSize.md} />, href: '#patterns' },
+          { label: 'Repair guides', description: 'Mend a torn sail or a snapped spar', icon: <BookOpen size={iconSize.md} />, href: '#repairs' },
         ],
       },
     ],
@@ -156,7 +157,7 @@ function MenuBody({ item, onPick }: { item: MegaMenuItem; onPick: (d: MegaMenuDe
           {item.feature.cta && (
             <span className={s.featureCta}>
               {item.feature.cta}
-              <ArrowRight size={14} aria-hidden="true" />
+              <ArrowRight size={iconSize.sm} aria-hidden="true" />
             </span>
           )}
         </a>
@@ -496,7 +497,7 @@ export function SiteMenu({
                       }}
                     >
                       {item.label}
-                      <ChevronUp className={s.chevron} data-open={isOpen || undefined} size={14} aria-hidden="true" />
+                      <ChevronUp className={s.chevron} data-open={isOpen || undefined} size={iconSize.sm} aria-hidden="true" />
                     </button>
                   ) : (
                     <a {...props} href={item.href ?? '#'} aria-current={current === item.value ? 'page' : undefined} onClick={(e) => navigate({ label: item.label, href: item.href, section: item.value }, e)}>
@@ -514,7 +515,7 @@ export function SiteMenu({
             <button ref={menuButton} type="button" className={s.burger} aria-expanded={sheet} aria-controls={`${uid}-sheet`} onClick={() => setSheet((v) => !v)}>
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span key={sheet ? 'x' : 'menu'} className={s.burgerIcon} initial={reduced ? { opacity: 0 } : { opacity: 0, rotate: -45 }} animate={{ opacity: 1, rotate: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, rotate: 45 }} transition={transitions.instant}>
-                  {sheet ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
+                  {sheet ? <X size={iconSize.md} aria-hidden="true" /> : <Menu size={iconSize.md} aria-hidden="true" />}
                 </motion.span>
               </AnimatePresence>
               Menu
@@ -597,7 +598,7 @@ export function SiteMenu({
                       <>
                         <button type="button" className={s.sheetTrigger} aria-expanded={isOpen} aria-controls={`${uid}-acc-${item.value}`} onClick={() => setAccordion(isOpen ? null : item.value)}>
                           {item.label}
-                          <ChevronDown className={s.chevron} data-open={isOpen || undefined} size={16} aria-hidden="true" />
+                          <ChevronDown className={s.chevron} data-open={isOpen || undefined} size={iconSize.md} aria-hidden="true" />
                         </button>
                         <AnimatePresence initial={false}>
                           {isOpen && (

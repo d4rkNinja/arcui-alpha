@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { ArrowLeftRight, Check, Copy, Eye, EyeOff, Plus, Rocket, Search, Trash2, TriangleAlert, Upload } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
@@ -6,6 +7,8 @@ import { collapse, draw, enter, fade, transitions } from '../../design-system/mo
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { envNames, fingerprint, isEnvKey, parseEnvLines, SAMPLE_DOTENV, VARIABLES, type EnvName, type EnvVariable } from './env-variables-data'
+import { Select } from '../../components/inputs/select/select'
+import { Button } from '../../components/actions/button/button'
 import s from './env-variables.module.css'
 
 export { parseEnv, envNames, VARIABLES, SAMPLE_DOTENV } from './env-variables-data'
@@ -148,20 +151,20 @@ function Row({ row, glow, toggle, reassign, save, remove, say }: RowProps) {
               <span className={s.writeOnly}>Write only</span>
             ) : (
               <>
-                {revealed && <button type="button" className={s.icon} aria-label={`Copy ${row.key}`} onClick={copy}>{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}</button>}
-                <button type="button" className={s.icon} aria-pressed={revealed} aria-label={`${revealed ? 'Conceal' : 'Show'} ${row.key}`} onClick={() => setRevealed(!revealed)}>{revealed ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}</button>
+                {revealed && <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label={`Copy ${row.key}`} onClick={copy}>{copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}</Button>}
+                <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-pressed={revealed} aria-label={`${revealed ? 'Conceal' : 'Show'} ${row.key}`} onClick={() => setRevealed(!revealed)}>{revealed ? <EyeOff size={iconSize.md} aria-hidden="true" /> : <Eye size={iconSize.md} aria-hidden="true" />}</Button>
               </>
             )}
           </span>
         </div>
         <div role="cell" className={s.envCell}><EnvScopes grid value={row.environments} onToggle={flip} label={(e) => `${row.key} in ${e}`} /></div>
-        <div role="cell" className={s.editCell}><button ref={editButton} type="button" className={s.textButton} aria-label={`${editing ? 'Close' : 'Change'} ${row.key}`} aria-expanded={editing} aria-controls={`${uid}-edit`} onClick={() => (editing ? close() : open())}>{editing ? 'Close' : 'Change'}</button></div>
+        <div role="cell" className={s.editCell}><Button variant="ghost" size="xs" ref={editButton} type="button" className={s.textButton} aria-label={`${editing ? 'Close' : 'Change'} ${row.key}`} aria-expanded={editing} aria-controls={`${uid}-edit`} onClick={() => (editing ? close() : open())}>{editing ? 'Close' : 'Change'}</Button></div>
       </div>
       <Note show={!!conflict} tone="danger">
         <span>{row.key} already has another value in {conflict}.</span>
         <span className={s.noteActions}>
-          <button type="button" className={s.link} onClick={() => { if (conflict) reassign(row, conflict); setConflict(null) }}>Use this value in {conflict}</button>
-          <button type="button" className={s.link} onClick={() => setConflict(null)}>Keep the other</button>
+          <Button type="button" variant="ghost" size="xs" className={s.link} onClick={() => { if (conflict) reassign(row, conflict); setConflict(null) }}>Use this value in {conflict}</Button>
+          <Button type="button" variant="ghost" size="xs" className={s.link} onClick={() => setConflict(null)}>Keep the other</Button>
         </span>
       </Note>
       <Note show={!!error && !editing} tone="danger">{error}</Note>
@@ -176,9 +179,9 @@ function Row({ row, glow, toggle, reassign, save, remove, say }: RowProps) {
               </label>
               {error && <p id={`${uid}-err`} className={s.error}>{error}</p>}
               <div className={s.formActions}>
-                <button type="button" className={s.primary} onClick={commit}>Save</button>
-                <button type="button" className={s.outline} onClick={close}>Cancel</button>
-                <button type="button" className={s.danger} onClick={() => remove(row)}><Trash2 size={14} aria-hidden="true" />Remove variable</button>
+                <Button type="button" variant="primary" size="sm" className={s.primary} onClick={commit}>Save</Button>
+                <Button type="button" variant="secondary" size="sm" className={s.outline} onClick={close}>Cancel</Button>
+                <Button type="button" variant="danger" size="sm" className={s.danger} onClick={() => remove(row)}><Trash2 size={iconSize.sm} aria-hidden="true" />Remove variable</Button>
               </div>
             </div>
           </motion.div>
@@ -323,7 +326,7 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
           <h2 id={`${uid}-t`} className={s.title}>{title}</h2>
           <p className={s.sub}><code className={s.project}>{project}</code><span className={s.dot} aria-hidden="true" /><span>{keys} keys across {envNames.length} environments</span></p>
         </div>
-        <button ref={addButton} type="button" className={s.primary} aria-expanded={panel === 'add'} onClick={() => setPanel(panel === 'add' ? null : 'add')}><Plus size={16} aria-hidden="true" />New key</button>
+        <Button variant="primary" size="sm" ref={addButton} type="button" className={s.primary} aria-expanded={panel === 'add'} onClick={() => setPanel(panel === 'add' ? null : 'add')}><Plus size={iconSize.md} aria-hidden="true" />New key</Button>
       </header>
 
       <div className={s.tabs}>
@@ -334,11 +337,11 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
         </div>
         <span className={s.tabSpace} />
         <label className={s.search}>
-          <Search size={16} aria-hidden="true" />
+          <Search size={iconSize.md} aria-hidden="true" />
           <span className={s.srOnly}>Find a key</span>
           <input className={s.searchInput} type="search" value={query} placeholder="Find a key" autoComplete="off" onChange={(e) => setQuery(e.target.value)} />
         </label>
-        <button ref={importButton} type="button" className={s.outline} aria-expanded={panel === 'import'} onClick={() => setPanel(panel === 'import' ? null : 'import')}><Upload size={16} aria-hidden="true" />Paste .env</button>
+        <Button variant="secondary" size="sm" ref={importButton} type="button" className={s.outline} aria-expanded={panel === 'import'} onClick={() => setPanel(panel === 'import' ? null : 'import')}><Upload size={iconSize.md} aria-hidden="true" />Paste .env</Button>
       </div>
 
       <AnimatePresence initial={false} mode="wait">
@@ -354,7 +357,7 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
               <div className={s.fieldLabel} id={`${uid}-ae`}>Applies to</div>
               <div role="group" aria-labelledby={`${uid}-ae`}><EnvScopes value={addEnvs} onToggle={(e) => setAddEnvs(addEnvs.includes(e) ? addEnvs.filter((x) => x !== e) : [...addEnvs, e])} label={(e) => `${e} for the new variable`} /></div>
               <p className={s.error} role={tried && envError ? 'alert' : undefined}>{tried || taken.length ? envError : ''}</p>
-              <div className={s.formActions}><button type="submit" className={s.primary}>Save variable</button><button type="button" className={s.outline} onClick={() => { setPanel(null); addButton.current?.focus() }}>Cancel</button></div>
+              <div className={s.formActions}><Button variant="primary" size="sm" type="submit" className={s.primary}>Save variable</Button><Button type="button" variant="secondary" size="sm" className={s.outline} onClick={() => { setPanel(null); addButton.current?.focus() }}>Cancel</Button></div>
             </div>
           </motion.form>
         )}
@@ -379,8 +382,8 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
                 </ul>
               )}
               <div className={s.formActions}>
-                <button type="button" className={s.primary} disabled={!parsed.ok.length || !importEnvs.length} onClick={submitImport}>Import {parsed.ok.length} {parsed.ok.length === 1 ? 'variable' : 'variables'}</button>
-                <button type="button" className={s.outline} onClick={() => { setPanel(null); importButton.current?.focus() }}>Cancel</button>
+                <Button type="button" variant="primary" size="sm" className={s.primary} disabled={!parsed.ok.length || !importEnvs.length} onClick={submitImport}>Import {parsed.ok.length} {parsed.ok.length === 1 ? 'variable' : 'variables'}</Button>
+                <Button type="button" variant="secondary" size="sm" className={s.outline} onClick={() => { setPanel(null); importButton.current?.focus() }}>Cancel</Button>
               </div>
             </div>
           </motion.div>
@@ -408,9 +411,9 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
         ) : (
           <motion.div key="compare" id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-compare`} className={s.body} {...(reduced ? fade : enter)}>
             <div className={s.compareBar}>
-              <label className={s.selectField}><span className={s.fieldLabel}>From</span><select className={s.select} value={a} onChange={(e) => setA(e.target.value as EnvName)}>{envNames.map((e) => <option key={e}>{e}</option>)}</select></label>
-              <button type="button" className={s.icon} aria-label="Swap environments" onClick={() => { setA(b); setB(a) }}><ArrowLeftRight size={16} aria-hidden="true" /></button>
-              <label className={s.selectField}><span className={s.fieldLabel}>To</span><select className={s.select} value={b} onChange={(e) => setB(e.target.value as EnvName)}>{envNames.map((e) => <option key={e}>{e}</option>)}</select></label>
+              <div className={s.selectField}><Select label="From" value={a} onValueChange={(next) => setA(next as EnvName)} options={envNames.map((e) => ({ value: e, label: e }))} /></div>
+              <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label="Swap environments" onClick={() => { setA(b); setB(a) }}><ArrowLeftRight size={iconSize.md} aria-hidden="true" /></Button>
+              <div className={s.selectField}><Select label="To" value={b} onValueChange={(next) => setB(next as EnvName)} options={envNames.map((e) => ({ value: e, label: e }))} /></div>
             </div>
             <p className={s.hint}>A short code stands in for each value, so two codes match when the values match.</p>
             {a === b ? <p className={s.empty}>Pick two different environments to compare.</p> : (
@@ -429,7 +432,7 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
                           <td className={s.mono}>{vb ? fingerprint(vb.value) : <span className={s.hint}>Not set</span>}</td>
                           <td className={s.compareStatus}>
                             <span className={s.status} data-same={!!same || undefined}>{status}</span>
-                            {va && !same && <button type="button" className={s.link} aria-label={`Copy to ${b}: ${k} from ${a}`} onClick={() => copyAcross(k)}>Copy to {b}</button>}
+                            {va && !same && <Button type="button" variant="ghost" size="xs" className={s.link} aria-label={`Copy to ${b}: ${k} from ${a}`} onClick={() => copyAcross(k)}>Copy to {b}</Button>}
                           </td>
                         </tr>
                       )
@@ -447,9 +450,9 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
           {waiting ? (
             <motion.div key="waiting" className={s.banner} role="status" data-state={deploy} {...(reduced ? fade : enter)}>
               <span className={s.bannerText}>
-                {deploy === 'done' ? <><Check size={16} aria-hidden="true" />Redeployed {pending.join(' and ')}</> : deploy === 'error' ? <><TriangleAlert size={16} aria-hidden="true" />Redeploy failed. Your changes are still waiting.</> : <><Rocket size={16} aria-hidden="true" />Changes to {pending.join(' and ')} are not live yet.</>}
+                {deploy === 'done' ? <><Check size={iconSize.md} aria-hidden="true" />Redeployed {pending.join(' and ')}</> : deploy === 'error' ? <><TriangleAlert size={iconSize.md} aria-hidden="true" />Redeploy failed. Your changes are still waiting.</> : <><Rocket size={iconSize.md} aria-hidden="true" />Changes to {pending.join(' and ')} are not live yet.</>}
               </span>
-              {deploy !== 'done' && <button type="button" className={s.primary} disabled={deploy === 'pending'} onClick={redeploy}>{deploy === 'pending' ? 'Redeploying' : deploy === 'error' ? 'Try again' : 'Redeploy'}</button>}
+              {deploy !== 'done' && <Button type="button" variant="primary" size="sm" className={s.primary} disabled={deploy === 'pending'} onClick={redeploy}>{deploy === 'pending' ? 'Redeploying' : deploy === 'error' ? 'Try again' : 'Redeploy'}</Button>}
             </motion.div>
           ) : (
             <motion.p key="idle" className={s.railEmpty} {...(reduced ? fade : enter)}>Nothing is waiting. Edited environments appear here until you redeploy.</motion.p>

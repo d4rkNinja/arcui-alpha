@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import * as Select from '@radix-ui/react-select'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
@@ -36,7 +37,7 @@ function RoleSelect({ value, onChange, label, plain }: { value: Role; onChange: 
     <Select.Root value={value} onValueChange={(v) => onChange(v as Role)}>
       <Select.Trigger className={s.role} data-plain={plain || undefined} aria-label={label}>
         <Select.Value />
-        <Select.Icon><ChevronDown size={14} aria-hidden="true" /></Select.Icon>
+        <Select.Icon><ChevronDown size={iconSize.sm} aria-hidden="true" /></Select.Icon>
       </Select.Trigger>
       <Select.Portal>
         <Select.Content className={s.menu} data-house position="popper" sideOffset={4} align="end">
@@ -44,7 +45,7 @@ function RoleSelect({ value, onChange, label, plain }: { value: Role; onChange: 
             {roles.map((r) => (
               <Select.Item key={r} value={r} className={s.opt}>
                 <Select.ItemText>{r}</Select.ItemText>
-                <Select.ItemIndicator><Check size={14} aria-hidden="true" /></Select.ItemIndicator>
+                <Select.ItemIndicator><Check size={iconSize.sm} aria-hidden="true" /></Select.ItemIndicator>
               </Select.Item>
             ))}
           </Select.Viewport>
@@ -156,7 +157,7 @@ export function TeamMembers({ seats = 12 }: {
           <div className={s.band}>
             <h4 className={s.sub}>Singers <span className={s.subCount}><InlineCounter value={members.length} /></span></h4>
             <div className={s.search}>
-              <Search size={16} aria-hidden="true" />
+              <Search size={iconSize.md} aria-hidden="true" />
               <input className={s.searchInput} type="search" aria-label="Search singers" placeholder="Find by name or email" value={query} onChange={(e) => setQuery(e.target.value)} />
             </div>
           </div>
@@ -180,8 +181,8 @@ export function TeamMembers({ seats = 12 }: {
                   ) : (
                     <>
                       <span className={s.active}>{m.active}</span>
-                      {m.role === 'Director' ? <span className={s.owner}><Crown size={14} aria-hidden="true" />Director</span> : <RoleSelect plain value={m.role} label={`Role for ${m.name}`} onChange={(r) => { setMembers((list) => list.map((x) => (x.email === m.email ? { ...x, role: r } : x))); setStatus(`${m.name} is now ${r}.`) }} />}
-                      {m.role === 'Director' ? <span /> : <button type="button" className={s.iconBtn} aria-label={`Remove ${m.name}`} onClick={() => setRemoving(m.email)}><UserX size={16} aria-hidden="true" /></button>}
+                      {m.role === 'Director' ? <span className={s.owner}><Crown size={iconSize.sm} aria-hidden="true" />Director</span> : <RoleSelect plain value={m.role} label={`Role for ${m.name}`} onChange={(r) => { setMembers((list) => list.map((x) => (x.email === m.email ? { ...x, role: r } : x))); setStatus(`${m.name} is now ${r}.`) }} />}
+                      {m.role === 'Director' ? <span /> : <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-label={`Remove ${m.name}`} onClick={() => setRemoving(m.email)}><UserX size={iconSize.md} aria-hidden="true" /></Button>}
                     </>
                   )}
                 </motion.li>
@@ -201,7 +202,7 @@ export function TeamMembers({ seats = 12 }: {
                     {chips.map((c) => (
                       <motion.span key={c} layoutId={reduced ? undefined : `chip-${c}`} className={s.chip} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={quick}>
                         <span>{c}</span>
-                        <button type="button" className={s.chipX} aria-label={`Remove ${c}`} onClick={() => setChips((list) => list.filter((x) => x !== c))}><X size={12} aria-hidden="true" /></button>
+                        <Button type="button" variant="ghost" size="xs" iconOnly className={s.chipX} aria-label={`Remove ${c}`} onClick={() => setChips((list) => list.filter((x) => x !== c))}><X size={iconSize.xs} aria-hidden="true" /></Button>
                       </motion.span>
                     ))}
                   </AnimatePresence>

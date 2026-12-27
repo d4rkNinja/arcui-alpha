@@ -70,7 +70,7 @@ const { spring, duration, ease } = motionTokens;
 const SLOP = 3, STRAIN = 12, OVERSHOOT_CAP = 90;
 const physical = (visualDuration: number, bounce: number): Transition => {
   const root = 2 * Math.PI / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1, restDelta: .01, restSpeed: .5 };
+  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1, restDelta: .01, restSpeed: .5 }; // motion-ok: stiffness form of a named token spring, so velocity carries through
 };
 const settle = physical(spring.smooth.visualDuration, 0);
 

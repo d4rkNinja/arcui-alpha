@@ -4,7 +4,7 @@ import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { Button } from '../../components/actions/button/button'
 import { transitions } from '../../design-system/motion/presets'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
 import { finishTones, SHADE_TONES } from './product-turntable-art'
@@ -238,7 +238,7 @@ export function ProductTurntable({
             >
               {isAdded ? (
                 <>
-                  <Check size={14} aria-hidden="true" /> Added to order
+                  <Check size={iconSize.sm} aria-hidden="true" /> Added to order
                 </>
               ) : (
                 'Add to order'
@@ -285,8 +285,8 @@ export function ProductTurntable({
             </div>
             <div className={styles.hintCell} aria-hidden="true">
               <motion.span className={styles.hint} animate={{ opacity: touched ? 0 : 1 }} transition={reduced ? { duration: 0 } : transitions.enter}>
-                <ChevronLeft size={12} />
-                <ChevronRight size={12} />
+                <ChevronLeft size={iconSize.xs} />
+                <ChevronRight size={iconSize.xs} />
                 Drag to walk around
               </motion.span>
               <motion.span className={styles.hint} initial={false} animate={{ opacity: touched ? 1 : 0 }} transition={reduced ? { duration: 0 } : transitions.enter}>
@@ -331,7 +331,7 @@ export function ProductTurntable({
                     <span className={styles.swatch} style={finishTones(m.id) as CSSProperties} aria-hidden="true" />
                     <span className={styles.optionName}>{m.name}</span>
                     <span className={styles.mark} aria-hidden="true">
-                      {on && <Check size={14} />}
+                      {on && <Check size={iconSize.sm} />}
                     </span>
                   </label>
                 )

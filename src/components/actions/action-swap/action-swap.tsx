@@ -16,6 +16,8 @@ export interface ActionSwapState {
   tone?: ActionSwapTone;
   /** Shown while `onAction` runs on the way into this state, such as "Sending" before "Sent". Without it the pill folds into a round spinner. */
   pendingLabel?: string;
+  /** What pressing would do, shown in place of the label while the pointer or keyboard rests on this state, such as "Unfollow" over "Following". */
+  hoverLabel?: string;
   /** Milliseconds to hold this state before moving on by itself, for brief confirmations such as "Sent". */
   holdFor?: number;
 }
@@ -36,11 +38,14 @@ const IDLE: Phase = { kind: "idle" };
 const FAILURE_HOLD = 1800;
 /** A fast response still shows the working shape long enough to read as a step, never as a flash. */
 const MIN_WORKING = 450;
+/** One button that moves through named states, showing the work in between and what the next press will undo. */
 export function ActionSwap({ states, value, defaultValue, onValueChange, onAction, failureLabel = "Try again", size = "md", className, disabled, style, ...props }: ActionSwapProps) {
   const firstId = states[0]?.id ?? "";
   const [internalValue, setInternalValue] = useState(defaultValue ?? firstId);
   const [phase, setPhase] = useState<Phase>(IDLE);
   const [spoken, setSpoken] = useState("");
+  /** Armed by arriving on the button, so the press that reached a state never shows its way out at once. */
+  const [peek, setPeek] = useState(false);
   const run = useRef(0);
   const activeValue = value ?? internalValue;
   const activeIndex = Math.max(0, states.findIndex(state => state.id === activeValue));
@@ -62,6 +67,7 @@ export function ActionSwap({ states, value, defaultValue, onValueChange, onActio
   function advance() {
     if (!activeState || !nextState || inactive || working) return;
     const next = nextState, id = ++run.current;
+    setPeek(false);
     let result: void | PromiseLike<unknown>;
     try { result = onAction?.(next, activeState); } catch { fail(); return; }
     if (!result || typeof result.then !== "function") { commit(next); return; }
@@ -92,13 +98,18 @@ export function ActionSwap({ states, value, defaultValue, onValueChange, onActio
 
   const view = phase.kind === "working" ? { label: phase.target.pendingLabel ?? "", icon: <span className={styles.spinner} />, tone: activeState.tone ?? "neutral" }
     : phase.kind === "failed" ? { label: failureLabel, icon: <Icon icon={AlertCircleIcon} />, tone: "danger" }
+    : peek && activeState.hoverLabel && !inactive ? { label: activeState.hoverLabel, icon: undefined, tone: "danger" }
     : { label: activeState.label, icon: activeState.icon, tone: activeState.tone ?? "neutral" };
-  const variant = view.tone === "accent" || view.tone === "neutral" ? "primary" : "secondary";
+  // Success reads as a state that is on: tinted, beside solid calls to action.
+  const variant = view.tone === "accent" || view.tone === "neutral" ? "primary" : view.tone === "success" ? "soft" : view.tone === "danger" ? "danger" : "secondary";
   return <>
     <Button {...props} type={props.type ?? "button"} size={size} variant={variant}
       className={[styles.button, className].filter(Boolean).join(" ")} style={style} disabled={inactive}
       aria-disabled={working || undefined} aria-busy={working || undefined} aria-label={view.label || activeState.label}
-      data-phase={phase.kind} data-size={size} data-folded={working && !view.label || undefined} onClick={advance}>
+      data-phase={phase.kind} data-size={size} data-folded={working && !view.label || undefined} onClick={advance}
+      onPointerEnter={event => { if (event.pointerType === "mouse") setPeek(true); }} onPointerLeave={() => setPeek(false)}
+      onFocus={event => { let visible = false; try { visible = event.currentTarget.matches(":focus-visible"); } catch { visible = false; } if (visible) setPeek(true); }}
+      onBlur={() => setPeek(false)}>
       {view.icon && <span className={styles.icon} data-tone={view.tone} aria-hidden="true">{view.icon}</span>}
       {view.label}
     </Button>

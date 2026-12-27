@@ -2,12 +2,13 @@
 import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react'
 import { Award, DoorOpen, Pause, Play, RotateCcw, TriangleAlert, Truck, Users, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { spring } from '../../design-system/tokens/tokens'
+import { iconSize, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { Button } from '../../components/actions/button/button'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { cx } from '../../utilities/cx'
 import { formatClock, formatHour, formatRate, replayMoments, replayPoints, type ReplayKind, type ReplayMoment, type ReplayPoint } from './traffic-replay-data'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './traffic-replay.module.css'
 
 export type { ReplayKind, ReplayMoment, ReplayPoint }
@@ -324,7 +325,7 @@ export function TrafficReplay({
 
           <div className={s.transport}>
             <Button onClick={toggle} aria-label={label} className={s.play}>
-              {playing ? <Pause size={16} aria-hidden="true" /> : atEnd ? <RotateCcw size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+              {playing ? <Pause size={iconSize.md} aria-hidden="true" /> : atEnd ? <RotateCcw size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}
               {caption}
             </Button>
             <div
@@ -355,16 +356,17 @@ export function TrafficReplay({
         <section className={s.timeline} aria-label="Moments of the evening">
           <h4 className={s.timelineTitle}>Moments of the evening</h4>
           <ol className={s.list}>
+            <GlideHighlight hover="[data-glide-row]" className={s.glide} />
             {moments.map((m, i) => {
               const Icon = icons[m.kind]
               const revealed = i < prog.v
               return (
                 <li key={m.id} className={s.entry} data-reached={i < prog.r ? '' : undefined}>
-                  <button type="button" className={s.item} aria-current={i === active ? 'true' : undefined} data-incident={m.kind === 'incident' ? '' : undefined} onClick={() => jump(m.time)}>
+                  <button type="button" data-glide-row="" className={s.item} aria-current={i === active ? 'true' : undefined} data-incident={m.kind === 'incident' ? '' : undefined} onClick={() => jump(m.time)}>
                     <span className={s.node} aria-hidden="true">{i + 1}</span>
                     <span className={s.itemBody}>
                       <span className={s.itemTime}>{formatTime(m.time)}</span>
-                      <span className={s.itemTitle}><Icon size={14} aria-hidden="true" className={s.icon} />{m.title}</span>
+                      <span className={s.itemTitle}><Icon size={iconSize.sm} aria-hidden="true" className={s.icon} />{m.title}</span>
                       {m.detail && <span className={s.itemDetail}>{m.detail}</span>}
                       {m.effect && <span className={s.effect} data-on={revealed ? '' : undefined} aria-hidden={revealed ? undefined : true}>{m.effect}</span>}
                     </span>

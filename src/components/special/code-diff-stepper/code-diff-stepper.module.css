@@ -1,7 +1,7 @@
 .root {
   container-type: inline-size;
   width: 100%;
-  max-width: 52rem;
+  max-width: calc(var(--unit) * 208);
   margin-inline: auto;
 }
 
@@ -17,9 +17,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 3rem;
+  min-height: calc(var(--unit) * 12);
   padding: 0 var(--space-3) 0 var(--space-4);
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--border-width) solid var(--border);
   background: var(--frame-head);
 }
 
@@ -73,8 +73,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 2rem;
-  height: 2rem;
+  width: calc(var(--unit) * 8);
+  height: calc(var(--unit) * 8);
   padding: 0;
   border: 0;
   border-radius: var(--radius-control);
@@ -92,8 +92,8 @@
 .icon:focus-visible,
 .entry:focus-visible,
 .area:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  outline: var(--border-width-thick) solid var(--accent);
+  outline-offset: calc(-1 * calc(var(--unit) * 0.5));
 }
 
 .icon:disabled {
@@ -102,7 +102,7 @@
 }
 
 .body {
-  --index-w: 14rem;
+  --index-w: calc(var(--unit) * 56);
   display: grid;
   grid-template-columns: var(--index-w) minmax(0, 1fr);
 }
@@ -112,12 +112,12 @@
   align-content: start;
   margin: 0;
   padding: 0;
-  border-right: 1px solid var(--border);
+  border-right: var(--border-width) solid var(--border);
   list-style: none;
 }
 
 .index li + li {
-  border-top: 1px solid var(--border-subtle);
+  border-top: var(--border-width) solid var(--border-subtle);
 }
 
 .entry {
@@ -127,7 +127,7 @@
   gap: var(--space-2);
   align-items: baseline;
   width: 100%;
-  min-height: 3.25rem;
+  min-height: calc(var(--unit) * 13);
   padding: var(--space-3) var(--space-4);
   border: 0;
   background: transparent;
@@ -167,7 +167,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  height: 2px;
+  height: calc(var(--unit) * 0.5);
   background: var(--accent);
   transform-origin: 0 50%;
   transform: scaleX(1);
@@ -191,7 +191,7 @@
   display: grid;
   gap: var(--space-1);
   padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: var(--border-width) solid var(--border-subtle);
 }
 
 .title {
@@ -270,7 +270,7 @@
   position: absolute;
   left: 0;
   top: 0.2em;
-  width: 2px;
+  width: calc(var(--unit) * 0.5);
   height: calc(var(--lh) * 1em - 0.4em);
   background: var(--accent);
   opacity: 0;
@@ -336,16 +336,16 @@
 
   .index {
     border-right: 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: var(--border-width) solid var(--border);
   }
 
   .entry {
-    min-height: 2.75rem;
+    min-height: var(--touch-target);
   }
 
   .icon {
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--touch-target);
+    height: var(--touch-target);
   }
 }
 

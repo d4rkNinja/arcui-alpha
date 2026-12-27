@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { DragEvent, KeyboardEvent } from "react";
@@ -61,11 +62,11 @@ export function formatFileSize(bytes: number) {
 
 function TypeIcon({ name }: { name: string }) {
   const extension = name.toLowerCase().split(".").pop() ?? "";
-  if (["png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "heic"].includes(extension)) return <Icon icon={FileImageIcon} size={20} />;
-  if (["mov", "mp4", "webm", "m4v", "avi"].includes(extension)) return <Icon icon={FileVideoIcon} size={20} />;
-  if (["zip", "gz", "tar", "rar", "7z"].includes(extension)) return <Icon icon={FileZipIcon} size={20} />;
-  if (["pdf", "md", "txt", "doc", "docx", "rtf"].includes(extension)) return <Icon icon={FileTextIcon} size={20} />;
-  return <Icon icon={File01Icon} size={20} />;
+  if (["png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "heic"].includes(extension)) return <Icon icon={FileImageIcon} size={iconSize.lg} />;
+  if (["mov", "mp4", "webm", "m4v", "avi"].includes(extension)) return <Icon icon={FileVideoIcon} size={iconSize.lg} />;
+  if (["zip", "gz", "tar", "rar", "7z"].includes(extension)) return <Icon icon={FileZipIcon} size={iconSize.lg} />;
+  if (["pdf", "md", "txt", "doc", "docx", "rtf"].includes(extension)) return <Icon icon={FileTextIcon} size={iconSize.lg} />;
+  return <Icon icon={File01Icon} size={iconSize.lg} />;
 }
 
 /** Outgoing copies are hidden from assistive tech while they leave, so only the current text is read. */
@@ -102,7 +103,7 @@ function ErrorRow({ text }: { text: string }) {
     return () => observer.disconnect();
   }, []);
   return <motion.div className={styles.messageSlot} initial={{ height: 0, opacity: 0 }} animate={{ height, opacity: 1 }} exit={{ height: 0, opacity: 0, transition: reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.instant } } }} transition={reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }}>
-    <motion.div ref={copyRef} className={styles.error} role="alert" initial={reduced ? false : { y: "0.35em", filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ y: 0, filter: "blur(0px)" }} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}><Icon icon={AlertCircleIcon} className={styles.errorIcon} size={14} /><span className={styles.errorCopy}><MotionText text={text} /></span></motion.div>
+    <motion.div ref={copyRef} className={styles.error} role="alert" initial={reduced ? false : { y: "0.35em", filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ y: 0, filter: "blur(0px)" }} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}><Icon icon={AlertCircleIcon} className={styles.errorIcon} size={iconSize.sm} /><span className={styles.errorCopy}><MotionText text={text} /></span></motion.div>
   </motion.div>;
 }
 
@@ -153,8 +154,8 @@ function FileRow({ item, reduce, canRetry, onRemove, onRetry, removeRef }: RowPr
           {phase && <><span className={styles.dot} aria-hidden="true">·</span><span className={styles.phase}><AnimatePresence mode="popLayout" initial={false}>
             <Swap key={phase} className={`${styles.state} ${phase === "uploaded" ? styles.uploaded : phase === "failed" ? styles.failed : ""}`} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? { opacity: 0, transition: instant } : textOut} transition={reduce ? instant : enter}>
               {phase === "uploading" ? <span>Uploading <motion.span className={styles.percent}>{percent}</motion.span></span>
-                : phase === "uploaded" ? <><Icon icon={Tick02Icon} className={styles.stateIcon} size={14} /><span>Uploaded</span></>
-                : <><Icon icon={AlertCircleIcon} className={styles.stateIcon} size={14} /><span className={styles.reason} title={item.error}><span className={styles.srOnly}>Failed: </span>{item.error || "Upload failed"}</span></>}
+                : phase === "uploaded" ? <><Icon icon={Tick02Icon} className={styles.stateIcon} size={iconSize.sm} /><span>Uploaded</span></>
+                : <><Icon icon={AlertCircleIcon} className={styles.stateIcon} size={iconSize.sm} /><span className={styles.reason} title={item.error}><span className={styles.srOnly}>Failed: </span>{item.error || "Upload failed"}</span></>}
             </Swap>
           </AnimatePresence></span></>}
         </span>
@@ -171,7 +172,7 @@ function FileRow({ item, reduce, canRetry, onRemove, onRetry, removeRef }: RowPr
           exit={reduce ? { opacity: 0, transition: instant } : { width: 0, opacity: 0, transition: { width: collapse, opacity: { duration: motionTokens.duration.instant } } }}
           transition={reduce ? instant : { width: motionTokens.spring.smooth, opacity: enter }}>
           <motion.span className={styles.retryInner} initial={reduce ? false : { scale: .8, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ scale: 1, filter: "blur(0px)" }} transition={reduce ? instant : motionTokens.spring.snappy}>
-            <Button size="sm" variant="ghost" type="button" className={styles.retry} onClick={onRetry} aria-label={`Retry ${item.name}`} title="Retry"><Icon icon={RotateCwIcon} size={14} /><span className={styles.retryLabel}>Retry</span></Button>
+            <Button size="sm" variant="ghost" type="button" className={styles.retry} onClick={onRetry} aria-label={`Retry ${item.name}`} title="Retry"><Icon icon={RotateCwIcon} size={iconSize.sm} /><span className={styles.retryLabel}>Retry</span></Button>
           </motion.span>
         </motion.span>}</AnimatePresence>
         <Button size="sm" variant="ghost" ref={removeRef} type="button" className={styles.remove} onClick={onRemove} aria-label={`Remove ${item.name}`} title="Remove"><Icon icon={Cancel01Icon} /></Button>
@@ -378,7 +379,7 @@ export function FileDropzone({ accept, multiple = true, maxFiles = 5, onFilesCha
           <span className={styles.sheets} aria-hidden="true">
             <span className={styles.sheet} data-sheet="back" />
             <span className={styles.sheet} data-sheet="side" />
-            <span className={styles.sheet} data-sheet="front"><Icon icon={ArrowUp02Icon} size={14} /></span>
+            <span className={styles.sheet} data-sheet="front"><Icon icon={ArrowUp02Icon} size={iconSize.sm} /></span>
           </span>
         </motion.span>}</AnimatePresence>
         <strong className={styles.label}><TextSwap text={dragging ? dropCopy : label} className={styles.labelText} reduce={reduce} /></strong>

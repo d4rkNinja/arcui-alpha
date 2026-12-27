@@ -1,7 +1,7 @@
 .card {
   container-type: inline-size;
   width: 100%;
-  max-width: 760px;
+  max-width: calc(var(--unit) * 190);
   margin-inline: auto;
   overflow: hidden;
   background: var(--surface);
@@ -35,8 +35,8 @@
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: calc(var(--unit) * 9);
+  height: calc(var(--unit) * 9);
   padding: 0;
   border: 0;
   border-radius: var(--frame-radius);
@@ -62,16 +62,16 @@
 .action:focus-visible,
 .viewAll:focus-visible,
 .topUp:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  outline: var(--border-width-thick) solid var(--accent);
+  outline-offset: calc(-1 * calc(var(--unit) * 0.5));
 }
 
 .dot {
   position: absolute;
   top: var(--space-2);
   right: var(--space-2);
-  width: 6px;
-  height: 6px;
+  width: calc(var(--unit) * 1.5);
+  height: calc(var(--unit) * 1.5);
   border-radius: 50%;
   background: var(--accent);
 }
@@ -104,7 +104,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 40px;
+  min-height: calc(var(--unit) * 10);
   padding: 0 var(--space-4);
   border: 0;
   border-right: var(--border-width) solid var(--border-subtle);
@@ -138,7 +138,7 @@
 .panel {
   display: grid;
   gap: var(--space-3);
-  max-width: 360px;
+  max-width: calc(var(--unit) * 90);
   padding: var(--space-4);
 }
 
@@ -157,7 +157,7 @@
 /* Ledger left, margin column right */
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 15rem;
+  grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 60);
 }
 
 .ledger {
@@ -346,8 +346,8 @@
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: calc(var(--unit) * 7);
+  height: calc(var(--unit) * 7);
   padding: 0;
   border: 0;
   border-radius: var(--frame-radius);
@@ -378,7 +378,7 @@
 /* Bar history */
 .chart {
   position: relative;
-  height: 96px;
+  height: calc(var(--unit) * 24);
   border-bottom: var(--border-width) solid var(--border-strong);
 }
 
@@ -399,7 +399,7 @@
 .bar {
   display: block;
   width: 100%;
-  min-height: 2px;
+  min-height: calc(var(--unit) * 0.5);
   border-radius: var(--frame-radius) var(--frame-radius) 0 0;
   background: color-mix(in oklab, var(--accent) 30%, var(--surface-muted));
   transform-origin: bottom;
@@ -424,8 +424,8 @@
 .scrubber:focus-visible {
   opacity: 1;
   background: transparent;
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--border-width-thick) solid var(--accent);
+  outline-offset: calc(var(--unit) * 0.5);
   -webkit-appearance: none;
   appearance: none;
 }

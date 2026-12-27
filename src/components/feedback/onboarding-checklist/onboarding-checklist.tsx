@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { RollingDigit } from "../../data-display/animated-counter/animated-counter";
 import { useEffect, useId, useReducer, useRef, useState, useSyncExternalStore } from "react";
@@ -168,7 +169,7 @@ function CheckButton({ checked, labelledBy, onToggle, reduced }: { checked: bool
 function ActionIcon({ state, reduced }: { state: "idle" | "pending" | "done"; reduced: boolean }) {
   const icon: ReactNode = state === "pending" ? <span className={styles.spinner} /> : state === "done"
     ? <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: motionTokens.duration.standard, ease: enter }} /></svg>
-    : <Icon icon={ArrowRight} size={16} />;
+    : <Icon icon={ArrowRight} size={iconSize.md} />;
   return <span className={styles.actionIcon} aria-hidden="true">
     <AnimatePresence initial={false}><motion.span key={state} className={styles.actionGlyph} {...iconSwap(reduced)}>{icon}</motion.span></AnimatePresence>
   </span>;
@@ -309,7 +310,7 @@ export function OnboardingChecklist({ title, doneTitle = "You’re all set", ste
       <Button variant="ghost" size="sm" type="button" className={styles.hide} aria-expanded={!state.hidden} aria-controls={bodyId} onClick={toggleHidden}>
         <span className={styles.hideLabel}><SwapText text={state.hidden ? "Show" : "Hide"} options={["Hide", "Show"]} reduced={reduced} /></span>
         <span className={styles.srOnly}>{state.hidden ? "Show" : "Hide"} checklist</span>
-        <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: state.hidden ? 180 : 0 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><Icon icon={ChevronUp} size={16} /></motion.span>
+        <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: state.hidden ? 180 : 0 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><Icon icon={ChevronUp} size={iconSize.md} /></motion.span>
       </Button>
     </div>
     <motion.div id={bodyId} className={styles.body} initial={false} animate={state.hidden ? { height: 0, opacity: 0 } : { height: "auto", opacity: 1 }} transition={bodyTransition} inert={state.hidden}>
@@ -325,7 +326,7 @@ export function OnboardingChecklist({ title, doneTitle = "You’re all set", ste
             <button type="button" className={styles.groupToggle} data-group-toggle="" aria-expanded={state.groupOpen} aria-controls={groupId} onClick={() => dispatch({ type: "group" })}>
               <span className={styles.srOnly}>{completed.length} completed</span>
               <span className={styles.groupLabel} aria-hidden="true"><RollingNumber value={completed.length} reduced={reduced} />&nbsp;completed</span>
-              <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: state.groupOpen ? 0 : 180 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><Icon icon={ChevronUp} size={16} /></motion.span>
+              <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: state.groupOpen ? 0 : 180 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><Icon icon={ChevronUp} size={iconSize.md} /></motion.span>
             </button>
             <AnimatePresence initial={false}>
               {state.groupOpen ? <motion.div key="list" id={groupId} className={styles.groupPanel} {...collapse(reduced)}>

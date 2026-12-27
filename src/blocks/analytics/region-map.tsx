@@ -1,11 +1,13 @@
 'use client'
 import { animate, motion, useMotionValue, useTransform } from 'motion/react'
-import { Building2, ChevronDown } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { enter, transitions } from '../../design-system/motion/presets'
 import { spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
+import { Button } from '../../components/actions/button/button'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { Select } from '../../components/inputs/select/select'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import { cx } from '../../utilities/cx'
 import { regionAreas, regionMetrics, type RegionMetricId, type RegionTile } from './region-map-data'
 import { floorDecor, floorRooms, floorViewBox } from './region-map-art'
@@ -166,13 +168,13 @@ export function RegionMap({ defaultArea = 'main', defaultMetric = 'revenue', tit
         </div>
         <div className={s.tools}>
           <SegmentedControl label="Measure" value={metric.id} onValueChange={changeMetric} options={regionMetrics.map((m) => ({ value: m.id, label: m.label }))} />
-          <label className={s.select}>
-            <Building2 size={16} aria-hidden="true" />
-            <select aria-label="Building" value={area.id} onChange={(e) => changeArea(e.target.value)}>
-              {regionAreas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-            </select>
-            <ChevronDown size={14} aria-hidden="true" />
-          </label>
+          <Select
+            label="Building"
+            variant="inline"
+            value={area.id}
+            onValueChange={changeArea}
+            options={regionAreas.map((a) => ({ value: a.id, label: a.name }))}
+          />
         </div>
       </header>
 
@@ -180,7 +182,7 @@ export function RegionMap({ defaultArea = 'main', defaultMetric = 'revenue', tit
         <div className={s.figure}>
           <div className={s.figureTop}>
             <span>{focus ? focus.name : area.name}</span>
-            {selected && <button type="button" className={s.back} onClick={() => open(null)}>Back to all {area.noun}</button>}
+            {selected && <Button variant="ghost" size="sm" onClick={() => open(null)}>Back to all {area.noun}</Button>}
           </div>
           <p className={s.total}>
             <span className={s.big}><Count value={shownValue} format={metric.format} /></span>
@@ -297,7 +299,9 @@ export function RegionMap({ defaultArea = 'main', defaultMetric = 'revenue', tit
             <span>{area.tiles.length} {area.noun}</span>
             <span className={s.sub}>Ranked by {metric.label.toLowerCase()}</span>
           </div>
-          <ol className={s.list} onKeyDown={onListKeys}>
+          <div className={s.listWrap}>
+            <GlideHighlight selector={`.${s.item}[data-active] .${s.rowBtn}`} hover={`.${s.rowBtn}`} className={s.glide} />
+            <ol className={s.list} onKeyDown={onListKeys}>
             {visible.map((t, i) => {
               const v = values[t.id]
               return (
@@ -324,11 +328,12 @@ export function RegionMap({ defaultArea = 'main', defaultMetric = 'revenue', tit
                 </motion.li>
               )
             })}
-          </ol>
+            </ol>
+          </div>
           {sorted.length > VISIBLE && (
-            <button type="button" className={s.more} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            <Button variant="ghost" size="sm" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
               {expanded ? 'Show the top 5' : `Show all ${sorted.length}`}
-            </button>
+            </Button>
           )}
         </div>
       </div>

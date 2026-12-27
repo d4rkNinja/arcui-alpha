@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { BookOpen, Bug, ChevronDown, ChevronRight, Droplets, FileCode, Flower2, Folder, List, PanelLeft, Search, Sprout, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
@@ -193,7 +194,7 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
   const treePanel = (
     <div className={styles.treePanel}>
       <label className={styles.filter}>
-        <Search size={16} aria-hidden="true" />
+        <Search size={iconSize.md} aria-hidden="true" />
         <input ref={filter} type="search" className={styles.filterInput} aria-label="Filter pages" placeholder="Filter pages" value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -208,7 +209,7 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
           return (
             <div key={g.title} className={styles.treeGroup}>
               <button type="button" data-nav="" data-group={g.title} className={styles.groupButton} aria-expanded={isOpen} onClick={() => setClosed(isOpen ? [...closed, g.title] : closed.filter((x) => x !== g.title))}>
-                <ChevronRight size={14} className={cx(styles.chev, isOpen && styles.chevOpen)} aria-hidden="true" />{g.title}
+                <ChevronRight size={iconSize.sm} className={cx(styles.chev, isOpen && styles.chevOpen)} aria-hidden="true" />{g.title}
               </button>
               <AnimatePresence initial={false}>
                 {isOpen && (
@@ -241,13 +242,13 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
   return (
     <div ref={root} className={cx(styles.root, className)} data-house="">
       <header className={styles.top}>
-        <button type="button" className={styles.fold} aria-label={narrow ? (treeOpen ? 'Hide navigation' : 'Show navigation') : rail ? 'Expand navigation' : 'Collapse navigation'} aria-expanded={narrow ? treeOpen : !rail} aria-keyshortcuts="[" onClick={fold}><PanelLeft size={18} /></button>
+        <button type="button" className={styles.fold} aria-label={narrow ? (treeOpen ? 'Hide navigation' : 'Show navigation') : rail ? 'Expand navigation' : 'Collapse navigation'} aria-expanded={narrow ? treeOpen : !rail} aria-keyshortcuts="[" onClick={fold}><PanelLeft size={iconSize.lg} /></button>
         <span className={styles.brand}>Fernhollow growing handbook</span>
         <CopyButton value={`https://handbook.fernhollow.example/${meta.id}`} label="Copy link" iconOnly />
         <button ref={editionToggle} type="button" className={styles.edition} aria-expanded={editionOpen} aria-controls={`${uid}-editions`} onClick={() => setEditionOpen((o) => !o)}>
           <span className={styles.editionLabel}>Edition</span>
           <span className={styles.editionValue}>{version}</span>
-          <ChevronDown size={14} className={cx(styles.chev, editionOpen && styles.flip)} aria-hidden="true" />
+          <ChevronDown size={iconSize.sm} className={cx(styles.chev, editionOpen && styles.flip)} aria-hidden="true" />
         </button>
       </header>
       <AnimatePresence initial={false}>
@@ -273,13 +274,13 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
             {rail ? (
               <nav className={styles.rail} aria-label="Handbook parts">
                 <Tooltip content="Search" side="right">
-                  <button type="button" className={styles.railButton} aria-label="Search pages" onClick={() => { setCollapsed(false); window.requestAnimationFrame(() => filter.current?.focus()) }}><Search size={18} /></button>
+                  <button type="button" className={styles.railButton} aria-label="Search pages" onClick={() => { setCollapsed(false); window.requestAnimationFrame(() => filter.current?.focus()) }}><Search size={iconSize.lg} /></button>
                 </Tooltip>
                 {groups.map((g, i) => {
                   const Icon = railIcons[i] ?? Folder
                   return (
                     <Tooltip key={g.title} content={g.title} side="right">
-                      <button type="button" className={styles.railButton} data-active={i === activeGroup || undefined} aria-label={g.title} aria-current={i === activeGroup ? 'true' : undefined} onClick={() => open(g.pages[0].id)}><Icon size={18} /></button>
+                      <button type="button" className={styles.railButton} data-active={i === activeGroup || undefined} aria-label={g.title} aria-current={i === activeGroup ? 'true' : undefined} onClick={() => open(g.pages[0].id)}><Icon size={iconSize.lg} /></button>
                     </Tooltip>
                   )
                 })}
@@ -292,10 +293,10 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
           {!wide && (
             <div className={styles.bar}>
               <button type="button" className={styles.outlineToggle} aria-expanded={outlineOpen} aria-controls={`${uid}-outline`} onClick={() => setOutlineOpen(!outlineOpen)}>
-                <List size={16} aria-hidden="true" />
+                <List size={iconSize.md} aria-hidden="true" />
                 <span className={styles.outlineLabel}>Jump to</span>
                 <span className={styles.outlineCurrent}><TextMorph>{current}</TextMorph></span>
-                <ChevronDown size={14} className={cx(styles.chev, outlineOpen && styles.flip)} aria-hidden="true" />
+                <ChevronDown size={iconSize.sm} className={cx(styles.chev, outlineOpen && styles.flip)} aria-hidden="true" />
               </button>
             </div>
           )}
@@ -323,7 +324,7 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
                       <figure key={i} className={styles.code}>
                         <pre className={styles.pre} tabIndex={0} aria-label={`${b.title} code`}><code>{highlight(b.code, b.lang)}</code></pre>
                         <figcaption className={styles.codeFoot}>
-                          <FileCode size={16} aria-hidden="true" /><span className={styles.codeTitle}>{b.title}</span><span className={styles.codeLang}>{b.lang}</span>
+                          <FileCode size={iconSize.md} aria-hidden="true" /><span className={styles.codeTitle}>{b.title}</span><span className={styles.codeLang}>{b.lang}</span>
                           <span className={styles.codeCopy}><CopyButton value={b.code} label={`Copy ${b.title}`} iconOnly /></span>
                         </figcaption>
                       </figure>

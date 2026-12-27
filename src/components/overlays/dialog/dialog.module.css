@@ -1,42 +1,55 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. */
-.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: color-mix(in oklab, var(--static-black) 46%, transparent); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
-/* Centered with auto margins (like a native modal dialog) so transform stays free for the entrance spring. */
-.content { position: fixed; z-index: calc(var(--z-overlay) + 1); inset: 0; width: min(calc(100vw - var(--space-8)), 440px); height: fit-content; max-height: calc(100vh - var(--space-8)); max-height: calc(100dvh - var(--space-8)); margin: auto; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); }
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a framed sheet with an optional icon tile and a tinted action bar. */
+.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: var(--scrim); -webkit-backdrop-filter: blur(var(--blur-backdrop)) saturate(.9); backdrop-filter: blur(var(--blur-backdrop)) saturate(.9); }
+/* Centred with auto margins (like a native modal dialog) so transform stays free for the entrance spring. */
+.content { --dialog-width: calc(var(--unit) * 104); position: fixed; z-index: calc(var(--z-overlay) + 1); inset: 0; display: flex; flex-direction: column; width: min(calc(100vw - var(--space-8)), var(--dialog-width)); height: fit-content; max-height: calc(100vh - var(--space-8)); max-height: calc(100dvh - var(--space-8)); margin: auto; overflow: hidden; border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-modal); }
+.content[data-size="sm"] { --dialog-width: calc(var(--unit) * 88); }
+.content[data-size="lg"] { --dialog-width: calc(var(--unit) * 160); }
 /* Motion animates both layers. Keyframes only run when DialogContent sits under a bare Radix root. */
 .keyframes.overlay[data-state="open"] { animation: overlay-in var(--duration-standard) var(--ease-enter) both; }
 .keyframes.overlay[data-state="closed"] { animation: overlay-out var(--duration-fast) var(--ease-standard) both; }
-.keyframes.content[data-state="open"] { animation: content-fade-in var(--duration-fast) var(--ease-enter) both, content-rise-in var(--duration-spring) var(--ease-spring) both; }
+.keyframes.content[data-state="open"] { animation: overlay-in var(--duration-fast) var(--ease-enter) both, content-rise-in var(--duration-spring) var(--ease-spring) both; }
 .keyframes.content[data-state="closed"] { animation: content-out var(--duration-fast) var(--ease-standard) both; }
 .content:focus { outline: none; }
 /* While the layers leave, clicks pass through, so the trigger can reopen the dialog mid-exit. Radix sets pointer-events inline on the overlay. */
 .overlay[data-state="closed"], .content[data-state="closed"] { pointer-events: none !important; }
-.header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-5); padding: var(--space-6); border-bottom: 1px solid var(--border); }
-.title { margin: 0; font-family: var(--font-body); font-size: var(--text-lg); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
-.description { margin: var(--space-2) 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
-.title, .description { position: relative; overflow-wrap: anywhere; }
+
+.header { display: flex; flex: none; align-items: flex-start; gap: var(--space-3); padding: var(--dialog-pad) var(--space-3) 0 var(--dialog-pad); }
+.tile { --tile: var(--accent); display: grid; flex: none; width: var(--control-height-md); height: var(--control-height-md); place-items: center; border-radius: var(--radius-control); background: color-mix(in oklab, var(--tile) var(--v2-tint), var(--surface-raised)); box-shadow: inset 0 0 0 var(--border-width) color-mix(in oklab, var(--tile) var(--v2-edge), transparent); color: var(--tile); animation: tile-in var(--duration-considered) var(--ease-bounce) var(--delay-follow) backwards; }
+.tile[data-tone="danger"] { --tile: var(--danger); }
+.tile[data-tone="warning"] { --tile: var(--warning); }
+.tile[data-tone="success"] { --tile: var(--success); }
+.tile svg { width: var(--icon-lg); height: var(--icon-lg); }
+.heading { flex: 1; min-width: 0; padding-top: var(--space-0-5); }
+.title { position: relative; margin: 0; font: var(--weight-medium) var(--text-lg) / var(--leading-snug) var(--font-body); letter-spacing: var(--tracking-snug); overflow-wrap: anywhere; }
+.description { position: relative; margin: var(--space-1) 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .swap { display: block; }
 /* Line height sits on the text itself, so a page-level heading reset cannot shrink the title and pull the close button off its line. */
-.title .swap { line-height: var(--leading-body); }
-.header .close { margin-top: calc(-1 * var(--space-1)); }
-.body { padding: var(--space-6); font-size: var(--text-sm); line-height: var(--leading-body); }
+.title .swap { line-height: var(--leading-snug); }
+.header .close { flex: none; margin-top: calc(-1 * var(--space-1-5)); }
+
+.body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--space-4) var(--dialog-pad) var(--dialog-pad); font-size: var(--text-sm); line-height: var(--leading-body); animation: content-settle var(--duration-considered) var(--ease-enter) var(--delay-follow) backwards; }
+.body:empty { padding-block: 0 var(--space-2); }
+.footer { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: var(--border-width) solid var(--ring); background: var(--frame-head); }
+/* Something pushed to the start of the bar, such as "Don't ask again". */
+.footer > [data-start] { margin-inline-end: auto; color: var(--text-muted); font-size: var(--text-xs); }
+
 @keyframes overlay-in { from { opacity: 0; } }
 @keyframes overlay-out { to { opacity: 0; } }
-@keyframes content-fade-in { from { opacity: 0; } }
-@keyframes content-rise-in { from { transform: translateY(8px) scale(.96); } }
-@keyframes content-out { to { opacity: 0; transform: translateY(4px) scale(.98); } }
+@keyframes content-rise-in { from { transform: translateY(var(--distance-lg)) scale(var(--scale-enter)); } }
+@keyframes content-out { to { opacity: 0; transform: translateY(var(--distance-sm)) scale(var(--scale-press-wide)); } }
 @keyframes content-fade-out { to { opacity: 0; } }
-@media (pointer: coarse) { .header .close { width: 44px; height: 44px; margin: calc(-1 * var(--space-2-5)) calc(-1 * var(--space-1-5)) 0 0; } }
+@keyframes content-settle { from { opacity: 0; translate: 0 var(--distance-sm); } }
+@keyframes tile-in { from { opacity: 0; scale: var(--scale-enter); rotate: -8deg; } }
+@media (pointer: coarse) { .header .close { width: var(--touch-target); height: var(--touch-target); margin: calc(-1 * var(--space-2-5)) calc(-1 * var(--space-1-5)) 0 0; } }
+@media (max-width: 480px) {
+  /* A phone gets a sheet from the bottom edge, with the primary action under the thumb. */
+  .content { inset: auto 0 0 0; width: 100%; max-height: 92dvh; margin: 0; border-radius: var(--radius-surface) var(--radius-surface) 0 0; }
+  .footer { flex-direction: column-reverse; align-items: stretch; padding-bottom: max(var(--space-3), env(safe-area-inset-bottom)); }
+  .footer > [data-start] { margin-inline-end: 0; text-align: center; }
+}
 @media (prefers-reduced-motion: reduce) {
+  .tile, .body { animation: none; }
   .keyframes.overlay[data-state="open"], .keyframes.content[data-state="open"] { animation: overlay-in var(--duration-instant) var(--ease-standard) both; }
   .keyframes.overlay[data-state="closed"] { animation: overlay-out var(--duration-instant) var(--ease-standard) both; }
   .keyframes.content[data-state="closed"] { animation: content-fade-out var(--duration-instant) var(--ease-standard) both; }
-  .close, .close:active { transition: none; }
-  .close:active { transform: none; }
 }
-
-/* v2: a lighter scrim without blur, no header rule, 400px default width. */
-:root .overlay { background: var(--scrim); -webkit-backdrop-filter: none; backdrop-filter: none; }
-:root .content { width: min(calc(100vw - var(--space-8)), 400px); }
-:root .header { gap: var(--space-3); padding: var(--space-4) var(--space-4) 0 var(--space-6); border-bottom: 0; }
-:root .description { margin-top: var(--space-1); }
-:root .body { padding: var(--space-3) var(--space-6) var(--space-6); }

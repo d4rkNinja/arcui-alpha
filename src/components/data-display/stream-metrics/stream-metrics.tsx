@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, ChevronDown, Copy, LoaderCircle, OctagonAlert, Square, Stethoscope } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
@@ -132,7 +132,7 @@ function StatusChip({ status, usage }: { status: StreamStatus; usage: StreamUsag
   const icon =
     status === 'done' ? (
       <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><motion.path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: duration.considered, ease: easing.enter }} /></svg>
-    ) : status === 'stopped' ? <Square size={11} aria-hidden="true" /> : status === 'error' ? <OctagonAlert size={13} aria-hidden="true" /> : status === 'idle' ? null : <LoaderCircle size={13} className={styles.spin} aria-hidden="true" />
+    ) : status === 'stopped' ? <Square size={iconSize.xs} aria-hidden="true" /> : status === 'error' ? <OctagonAlert size={iconSize.sm} aria-hidden="true" /> : status === 'idle' ? null : <LoaderCircle size={iconSize.sm} className={styles.spin} aria-hidden="true" />
   return (
     <span className={cx(styles.chip, styles[status])}>
       <AnimatePresence mode="wait" initial={false}>
@@ -262,7 +262,7 @@ export function StreamMetrics({
             <div className={styles.foot}>
               <span className={styles.muted}>{note}</span>
               <button type="button" className={styles.icon} onClick={copy} aria-label={copied ? 'Copied stats' : 'Copy stats as JSON'}>
-                {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+                {copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
               </button>
             </div>
           </div>
@@ -290,7 +290,7 @@ export function StreamMetrics({
   return (
     <section className={cx(styles.root, className)} role="group" aria-label={`${model.name} stats`} data-house="">
       <header className={styles.head}>
-        <Stethoscope size={16} aria-hidden="true" className={styles.mark} />
+        <Stethoscope size={iconSize.md} aria-hidden="true" className={styles.mark} />
         <span className={styles.name}>{model.name}</span>
         <StatusChip status={status} usage={usage} />
       </header>
@@ -325,7 +325,7 @@ export function StreamMetrics({
       {details}
       <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={panelId} onClick={toggle}>
         <span>{toggleLabel}</span>
-        <ChevronDown size={15} aria-hidden="true" className={cx(styles.chev, open && styles.chevOpen)} />
+        <ChevronDown size={iconSize.md} aria-hidden="true" className={cx(styles.chev, open && styles.chevOpen)} />
       </button>
     </section>
   )

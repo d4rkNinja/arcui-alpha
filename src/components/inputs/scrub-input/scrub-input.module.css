@@ -3,7 +3,7 @@
    without stretching the text. Set --scrub-input-width to size the field; it defaults to filling its column. */
 .root {
   --scrub-height: var(--control-height-sm);
-  --scrub-radius: calc(var(--radius-control) - 6px);
+  --scrub-radius: calc(var(--radius-control) - calc(var(--unit) * 1.5));
   --scrub-fill: color-mix(in oklab, var(--foreground) 6%, transparent);
   position: relative;
   display: grid;
@@ -18,17 +18,18 @@
   letter-spacing: var(--tracking-body);
   isolation: isolate;
 }
-.root[data-size="sm"] { --scrub-height: 30px; --scrub-radius: 9px; font-size: var(--text-xs); }
+.root[data-size="sm"] { --scrub-height: calc(var(--unit) * 7.5); --scrub-radius: calc(var(--unit) * 2.25); font-size: var(--text-xs); }
 
 .shell {
   position: absolute;
   z-index: -1;
   inset: 0;
   overflow: hidden;
-  border: 1px solid transparent;
+  border: var(--border-width) solid var(--field-border);
   border-radius: var(--scrub-radius);
-  background: var(--surface-muted);
-  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+  background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg);
+  box-shadow: var(--field-shadow);
+  transition: background-size var(--duration-considered) var(--ease-enter), border-color var(--duration-fast) var(--ease-standard);
   will-change: transform;
 }
 /* How far the value sits between its limits, as a quiet wash from the left. */
@@ -37,7 +38,7 @@
 /* The label is the grab area. It reads as a label until the pointer finds it, then the cursor says it can be dragged. */
 .handle {
   display: flex;
-  min-width: 30px;
+  min-width: calc(var(--unit) * 7.5);
   align-items: center;
   justify-content: center;
   padding: 0 var(--space-1) 0 var(--space-2-5);
@@ -50,7 +51,7 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 .handle[data-text] { font-weight: var(--weight-medium); }
-.handle svg { width: 14px; height: 14px; flex: none; }
+.handle svg { width: calc(var(--unit) * 3.5); height: calc(var(--unit) * 3.5); flex: none; }
 
 .body { display: flex; min-width: 0; align-items: center; gap: var(--space-0-5); padding-right: var(--space-2-5); }
 .input {
@@ -73,15 +74,15 @@
 .input::selection { background: color-mix(in oklab, var(--foreground) 16%, transparent); }
 .input:disabled { cursor: not-allowed; }
 
-.body .unit[data-cycle] { width: 32px; padding: 0; }
+.body .unit[data-cycle] { width: calc(var(--unit) * 8); padding: 0; }
 span.unit {
   position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
-  height: 22px;
+  min-width: calc(var(--unit) * 4.5);
+  height: calc(var(--unit) * 5.5);
   padding: 0 var(--space-1);
   border: 0;
   border-radius: var(--radius-md);
@@ -95,8 +96,8 @@ span.unit {
 .tag {
   position: absolute;
   z-index: calc(var(--z-raised) + 1);
-  bottom: calc(100% + 6px);
-  left: 6px;
+  bottom: calc(100% + calc(var(--unit) * 1.5));
+  left: calc(var(--unit) * 1.5);
   padding: var(--space-0-5) calc(var(--space-1-5) + var(--space-px));
   border-radius: var(--radius-pill);
   background: var(--foreground);
@@ -108,16 +109,14 @@ span.unit {
 }
 
 /* States. Hover and focus speak through the shell's edge; a scrub darkens the label so the grab reads as held. */
-.root:focus-within .shell { border-color: var(--border-strong); background: var(--surface); }
-.root[data-scrubbing] .shell { border-color: var(--border-strong); }
+.root:focus-within .shell, .root[data-scrubbing] .shell { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
 .root[data-scrubbing] .handle { color: var(--foreground); }
 .root[data-scrubbing] { --scrub-fill: color-mix(in oklab, var(--foreground) 10%, transparent); }
-.root[data-invalid] .shell { border-color: var(--danger); }
-.root[data-disabled] { opacity: .5; }
+.root[data-invalid] .shell { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); }
+.root[data-disabled] { opacity: var(--opacity-disabled); }
 .root[data-disabled] .handle { cursor: not-allowed; }
 @media (hover: hover) and (pointer: fine) {
-  .root:not([data-disabled]):hover .shell { border-color: var(--border); }
-  .root:not([data-disabled]):focus-within:hover .shell { border-color: var(--border-strong); }
+  .root:not([data-disabled], [data-invalid]):hover:not(:focus-within, [data-scrubbing]) .shell { border-color: var(--field-border-hover); }
   .handle:hover { color: var(--foreground); }
 }
 
@@ -132,12 +131,11 @@ span.unit {
 }
 
 :root .root { --scrub-fill: var(--accent-soft); --scrub-radius: var(--radius-control); }
-:root .root:not([data-invalid]):is(:focus-within, [data-scrubbing]) .shell { border-color: var(--link-accent); }
 :root .root[data-scrubbing] .handle { color: var(--link-accent); }
 @media (pointer: coarse) {
-  .root { min-height: 44px; }
-  .handle { min-width: 44px; padding: 0; }
+  .root { min-height: var(--touch-target); }
+  .handle { min-width: var(--touch-target); padding: 0; }
   .input { font-size: var(--text-field); padding: 0; }
   .body { padding-right: var(--space-1); }
-  .body .unit[data-cycle] { min-width: 44px; height: 44px; }
+  .body .unit[data-cycle] { min-width: var(--touch-target); height: var(--touch-target); }
 }

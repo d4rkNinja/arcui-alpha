@@ -11,6 +11,21 @@
 .label { display: inline-grid; min-width: 0; align-items: center; justify-items: start; white-space: nowrap; }
 .word { grid-area: 1 / 1; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
 .word[data-visible="true"] { opacity: 1; }
-@media (pointer: coarse) { .button { min-width: 44px; min-height: 44px; } }
+
+/* The preview is a field: the value in a shallow well, the button concentric inside its end. */
+.field { display: flex; box-sizing: border-box; width: 100%; min-width: 0; height: var(--field-height); align-items: center; gap: var(--space-2); padding: 0 var(--space-0-5) 0 var(--field-pad-x); border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); background: var(--field-bg); box-shadow: var(--field-shadow); transition: border-color var(--duration-fast) var(--ease-standard); }
+.field:hover { border-color: var(--field-border-hover); }
+.field[data-copy-state="error"] { border-color: var(--danger); }
+.field .button { flex: none; height: calc(var(--field-height) - var(--space-1) - var(--border-width) * 2); min-height: 0; border-radius: var(--indicator-radius); }
+.field .button[data-copy-state] { min-width: calc(var(--field-height) - var(--space-1) - var(--border-width) * 2); }
+/* The sweep runs across the text that went to the clipboard, then fades with the confirmation. */
+.value { min-width: 0; flex: 1; overflow: hidden; color: var(--foreground); background: linear-gradient(var(--accent-soft), var(--accent-soft)) no-repeat left center / 0% 100%; font: var(--weight-regular) var(--text-xs) / var(--line-md) var(--font-mono); text-overflow: ellipsis; white-space: nowrap; -webkit-user-select: all; user-select: all; transition: background-size var(--duration-considered) var(--ease-enter); }
+.field[data-copy-state="copied"] .value { background-size: 100% 100%; }
+
+@media (pointer: coarse) {
+  .button { min-width: var(--touch-target); min-height: var(--touch-target); }
+  .field { height: calc(var(--touch-target) + var(--space-1)); }
+  .field .button { height: var(--touch-target); }
+}
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .word, .glyph { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .word, .glyph, .value, .field { transition: none; } }

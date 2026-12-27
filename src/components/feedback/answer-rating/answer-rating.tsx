@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Check, Copy, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
@@ -199,7 +199,7 @@ function useFeedback({
         onClick={() => choose(key)}
       >
         <motion.span className={styles.icon} initial={false} animate={{ scale: on && !reduced ? 1.12 : 1 }} transition={reduced ? transitions.instant : transitions.gesture}>
-          <Icon size={16} aria-hidden="true" fill={on ? 'currentColor' : 'none'} />
+          <Icon size={iconSize.md} aria-hidden="true" fill={on ? 'currentColor' : 'none'} />
         </motion.span>
       </motion.button>
     )
@@ -241,7 +241,7 @@ function useFeedback({
                         return (
                           <button key={reason} type="button" className={styles.reason} aria-pressed={on} disabled={panel === 'sending'} onClick={() => toggle(reason)}>
                             <span className={styles.box} aria-hidden="true">
-                              {on && <Check size={12} />}
+                              {on && <Check size={iconSize.xs} />}
                             </span>
                             <span>{reason}</span>
                           </button>
@@ -255,7 +255,7 @@ function useFeedback({
                 )}
                 {panel === 'error' && (
                   <p className={styles.error} role="alert">
-                    <AlertCircle size={14} aria-hidden="true" />
+                    <AlertCircle size={iconSize.sm} aria-hidden="true" />
                     {error || 'Could not send your note'}
                   </p>
                 )}
@@ -347,7 +347,7 @@ export function AnswerRating({ model = { name: 'Plate Desk Assistant' }, prompt 
             <button type="button" className={styles.tool} aria-label={copied ? 'Copied' : 'Copy reply'} onClick={copy}>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span key={copied ? 'done' : 'copy'} className={styles.icon} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: duration.fast, ease: easing.standard }}>
-                  {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                  {copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
                 </motion.span>
               </AnimatePresence>
             </button>

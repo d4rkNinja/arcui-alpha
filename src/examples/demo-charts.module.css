@@ -1,11 +1,11 @@
 .foot { margin: 0; padding-top: var(--space-4); border-top: var(--border-width) solid var(--border-subtle); color: var(--text-secondary); font-size: var(--text-sm); }
 .toggles { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
-.narrow { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); width: 100%; max-width: 22.5rem; }
+.narrow { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); width: 100%; max-width: calc(var(--unit) * 90); }
 .narrow > figure { width: 100%; }
-.wide.wide { max-width: 35rem; }
-.slope.slope { max-width: 37.5rem; }
-.donut.donut { max-width: 38.75rem; }
+.wide.wide { max-width: calc(var(--unit) * 140); }
+.slope.slope { max-width: calc(var(--unit) * 150); }
+.donut.donut { max-width: calc(var(--unit) * 155); }
 
-.heat.heat { max-width: 40.75rem; }
+.heat.heat { max-width: calc(var(--unit) * 163); }
 
-.waffle.waffle { max-width: 40rem; }
+.waffle.waffle { max-width: calc(var(--unit) * 160); }

@@ -1,5 +1,6 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
+import { iconSize } from "../../../design-system/tokens/tokens";
 import Button from "../../actions/button/button";
 
 import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -387,11 +388,11 @@ export function ShortcutRecorder({
           {canReset && <Button iconOnly variant="ghost" size="sm" key="reset" type="button" className={styles.action} aria-label={`Reset to ${restoreTo ? formatShortcut(restoreTo, platform).spoken : "none"}`}
             onClick={() => { commit(restoreTo ?? null); buttonRef.current?.focus(); }}
 >
-            <Icon icon={RotateCcwIcon} size={16} />
+            <Icon icon={RotateCcwIcon} size={iconSize.md} />
           </Button>}
           {canClear && <Button iconOnly variant="ghost" size="sm" key="clear" type="button" className={styles.action} aria-label="Clear shortcut" onClick={() => { commit(null); buttonRef.current?.focus(); }}
 >
-            <Icon icon={Cancel01Icon} size={16} />
+            <Icon icon={Cancel01Icon} size={iconSize.md} />
           </Button>}
         </AnimatePresence>
       </span>
@@ -469,14 +470,14 @@ export function ShortcutList({ groups, label = "Keyboard shortcuts", searchable 
 
   return <section className={[styles.list, className].filter(Boolean).join(" ")} aria-label={label}>
     {searchable && <div className={styles.searchRow}>
-      <Icon icon={Search01Icon} className={styles.searchIcon} size={16} />
+      <Icon icon={Search01Icon} className={styles.searchIcon} size={iconSize.md} />
       <input ref={searchRef} className={styles.search} type="search" placeholder={searchPlaceholder} value={query} aria-label={searchPlaceholder} onChange={event => setQuery(event.target.value)}
         onKeyDown={event => { if (event.key === "Escape" && query) { event.preventDefault(); setQuery(""); } }} autoComplete="off" spellCheck={false} />
       <span className={styles.count} aria-live="polite">{query ? `${total} ${total === 1 ? "match" : "matches"}` : ""}</span>
       <AnimatePresence initial={false}>
         {query && <Button iconOnly variant="ghost" size="sm" key="clear" type="button" className={styles.clear} aria-label="Clear search" onClick={() => { setQuery(""); searchRef.current?.focus(); }}
 >
-          <Icon icon={Cancel01Icon} size={14} />
+          <Icon icon={Cancel01Icon} size={iconSize.sm} />
         </Button>}
       </AnimatePresence>
     </div>}

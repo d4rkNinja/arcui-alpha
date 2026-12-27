@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowDown01Icon, FileCodeIcon } from "@hugeicons/core-free-icons";
@@ -20,6 +21,10 @@ export interface CodeBlockProps {
   language?: string;
   /** Collapse longer sources to this many lines, with a toggle that expands the rest in place. */
   maxLines?: number;
+  /** Numbers each line in a gutter that stays put while long lines scroll. */
+  lineNumbers?: boolean;
+  /** Lines to draw attention to, counted from 1. */
+  highlightLines?: number[];
 }
 
 type TokenKind = "comment" | "string" | "number" | "keyword" | "type" | "function" | "property" | "tag" | "punctuation";
@@ -107,7 +112,7 @@ function FileName({ name, reduced }: { name: string; reduced: boolean }) {
   </motion.span>;
 }
 
-export function CodeBlock({ code, filename, language = "tsx", maxLines }: CodeBlockProps) {
+export function CodeBlock({ code, filename, language = "tsx", maxLines, lineNumbers = false, highlightLines }: CodeBlockProps) {
   const displayLanguage = normaliseLanguage(language);
   const reduced = useReducedMotion() ?? false;
   const preId = useId();
@@ -152,14 +157,16 @@ export function CodeBlock({ code, filename, language = "tsx", maxLines }: CodeBl
     <section className={styles.block} aria-label={filename ? `${filename} source code` : `${displayLanguage} source code`} style={maxLines ? { "--code-lines": maxLines } as CSSProperties : undefined}>
       <header className={styles.header}>
         <div className={styles.file}>
-          <Icon icon={FileCodeIcon} size={16} />
+          <Icon icon={FileCodeIcon} size={iconSize.md} />
           <FileName name={filename ?? "Source code"} reduced={reduced} />
           <span className={styles.language}>{displayLanguage}</span>
         </div>
         <CopyButton value={code} label="Copy code" iconOnly />
       </header>
       <motion.div className={styles.viewport} style={{ height }}>
-        <pre ref={preRef} id={preId} className={styles.pre} tabIndex={0} aria-label="Selectable source code">
+        <pre ref={preRef} id={preId} className={styles.pre} data-numbered={lineNumbers || undefined} tabIndex={0} aria-label="Selectable source code">
+          {highlightLines?.filter(line => line >= 1 && line <= lineCount).map(line => <span key={line} className={styles.mark} style={{ "--line": line - 1 } as CSSProperties} aria-hidden="true" />)}
+          {lineNumbers && <span className={styles.gutter} aria-hidden="true">{Array.from({ length: lineCount }, (_, line) => line + 1).join("\n")}</span>}
           <AnimatePresence initial={false} mode="popLayout">
             <motion.code key={code} className={styles.code} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: textExit }} transition={reduced ? { duration: 0 } : textEnter}>{highlight(code, displayLanguage)}</motion.code>
           </AnimatePresence>
@@ -169,7 +176,7 @@ export function CodeBlock({ code, filename, language = "tsx", maxLines }: CodeBl
         {/* Both labels reserve the cell, so the chevron never moves when the words change. */}
         <span className={styles.swap} aria-hidden="true">{expandLabels.map(text => <span key={text} className={styles.reserve}>{text}</span>)}<span className={styles.swapStack}><SwapText value={expandLabels[expanded ? 1 : 0]} reduced={reduced} /></span></span>
         <span className={styles.srOnly}>{expandLabels[expanded ? 1 : 0]}</span>
-        <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: expanded ? 180 : 0 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><Icon icon={ArrowDown01Icon} size={16} /></motion.span>
+        <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: expanded ? 180 : 0 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><Icon icon={ArrowDown01Icon} size={iconSize.md} /></motion.span>
       </Button>}
     </section>
   );

@@ -1,8 +1,11 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { ChevronDown, Table2 } from 'lucide-react'
 import { InlineCounter } from '../../components/kit/kit'
+import { Button } from '../../components/actions/button/button'
+import { ElasticIndicator } from '../../design-system/motion/indicator'
 import { collapse, enter, fade, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { clamp, compact } from '../../utilities/cx'
@@ -168,6 +171,7 @@ export function JourneyFlow({ className }: {
         <nav className={s.rail} aria-label="Route in">
           <div className={s.railHead}><h4 className={s.railTitle} id={`${uid}-r`}>Route in</h4></div>
           <div className={s.routes} role="radiogroup" aria-labelledby={`${uid}-r`} onKeyDown={routeKey}>
+            <ElasticIndicator selector={`.${s.route}[aria-checked='true']`} className={s.routeMark} />
             {channels.map((c, i) => (
               <button key={c.id} ref={(n) => { routeButtons.current[i] = n }} type="button" role="radio" aria-checked={c.id === channel} tabIndex={c.id === channel ? 0 : -1} className={s.route} onClick={() => setChannel(c.id)}>
                 <span className={s.routeName}>{c.label}</span>
@@ -193,8 +197,8 @@ export function JourneyFlow({ className }: {
                   const v = value(n.id)
                   return (
                     <Label key={n.id} geo={geo} i={i} end={n.stage === stages.length - 1} dim={dimNode(n.id)}>
-                      <span className={s.labelName}>{n.name}</span>
-                      <span className={s.labelVal}>{compactLabels ? compact(v) : <><InlineCounter value={v} /><span>· {pct(v, visits)}%</span></>}</span>
+                      {(!compactLabels || n.tone === 'drop' || n.tone === 'free') && <span className={s.labelName}>{n.name}</span>}
+                      {!(compactLabels && (n.tone === 'drop' || n.tone === 'free')) && <span className={s.labelVal}>{compactLabels ? compact(v) : <><InlineCounter value={v} /><span>· {pct(v, visits)}%</span></>}</span>}
                     </Label>
                   )
                 })}
@@ -257,9 +261,9 @@ export function JourneyFlow({ className }: {
           </div>
 
           <div className={s.foot}>
-            <button type="button" className={s.toggle} aria-expanded={tableOpen} aria-controls={`${uid}-table`} onClick={() => setShowTable((o) => !o)}>
-              <Table2 size={16} aria-hidden="true" />Show as a table<ChevronDown className={s.chev} size={14} aria-hidden="true" />
-            </button>
+            <Button variant="secondary" size="sm" aria-expanded={tableOpen} aria-controls={`${uid}-table`} onClick={() => setShowTable((o) => !o)}>
+              <Table2 size={iconSize.md} aria-hidden="true" />Show as a table<ChevronDown className={s.chev} data-open={tableOpen || undefined} size={iconSize.sm} aria-hidden="true" />
+            </Button>
             <AnimatePresence initial={false}>
               {tableOpen && (
                 <motion.div id={`${uid}-table`} style={{ overflow: 'hidden' }} {...expand}>

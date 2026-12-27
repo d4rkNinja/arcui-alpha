@@ -1,16 +1,38 @@
 ---
 name: ui-visual-review
-description: Visual and functional verification of @ui-system work with evidence. Loaded by ui-system as the last step.
+description: Visual verification of @ui-system work with screenshots across themes, densities and widths, plus automated consistency findings. Use as the last step of any visible change. Loaded by ui-system.
 ---
 
 # Visual review
 
-Follows the Taste skill (`design-taste-frontend`): critique the biggest problem first, fix, then look again.
+Code that type-checks can still look wrong. Look at it.
 
-1. Type check and build the project.
-2. Exercise the main action with the mouse and the keyboard.
-3. Screenshot 375 and 1440, light and dark. Look at them.
-4. Score layout, hierarchy, spacing, contrast, motion and states. Fix what is weakest.
-5. In this repository run `npm run verify`.
+## Run
 
-Report commands run and what you saw. Do not claim a check you did not run.
+With the dev server running:
+
+```bash
+node scripts/visual.mjs --base http://localhost:5173 --paths /,/settings --densities compact,default,comfortable
+```
+
+It writes screenshots and `sheet-*.png` contact sheets to `ui-review/`, and reports console errors, controls of different heights sharing a row, and text clipped without an ellipsis. In the library repository pass `--items button,input` to review preview pages.
+
+## Look
+
+Open every sheet. For states behind interaction (open menu or dialog, hover, focus, selected, loading, empty, error) drive the page with Playwright and screenshot those too.
+
+Judge, worst first:
+
+1. **Hierarchy.** Is the one primary action obvious? Does the eye have an order?
+2. **Alignment.** Do edges line up? Do controls in a row share a height and a baseline?
+3. **Density.** Compact dense but not cramped, comfortable airy but not empty, nothing overlapping or wrapping badly.
+4. **Consistency.** Same radius family, elevation and field style as the library. Anything that looks borrowed from elsewhere?
+5. **Dark mode.** Are raised things lighter than what they sit on? Are hairlines still visible?
+6. **Waste.** Unused whitespace, repeated cards, decoration that says nothing.
+7. **Motion.** Trigger it. Smooth, quick, interruptible, no jump at the start or end?
+
+Fix the weakest, shoot again. Stop when a second look finds nothing you would be embarrassed to show.
+
+## Report
+
+The command you ran, what you saw, what you changed, what remains.

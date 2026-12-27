@@ -1,11 +1,10 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { createContext, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode } from "react";
-import { LayoutGroup, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
-import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { ElasticIndicator } from "../../../design-system/motion/indicator";
 import styles from "./toggle-group.module.css";
 
 export type ToggleGroupSize = "sm" | "md";
@@ -46,13 +45,11 @@ export interface ToggleGroupItemProps extends Omit<ButtonHTMLAttributes<HTMLButt
 
 interface GroupContext {
   type: "single" | "multiple";
-  id: string;
   pressed: readonly string[];
   toggle: (value: string) => void;
   tabStop: string | null;
   setFocused: (value: string) => void;
   disabled: boolean;
-  reduced: boolean;
 }
 
 const Context = createContext<GroupContext | null>(null);
@@ -60,13 +57,12 @@ const Context = createContext<GroupContext | null>(null);
 const items = (root: HTMLElement | null) => Array.from(root?.querySelectorAll<HTMLButtonElement>("[data-toggle-item]:not(:disabled)") ?? []);
 
 /**
- * A row of toggle buttons. In single mode one pressed fill glides from option to option; in multiple mode each fill fades in
+ * A row of toggle buttons. In single mode one elastic pressed fill glides from option to option; in multiple mode each fill fades in
  * on its own and neighbours that are both on join into one shape. Arrow keys move focus, Space and Enter toggle.
  */
 export function ToggleGroup(props: ToggleGroupProps) {
   const { children, label, size = "md", disabled = false, className } = props;
   const type = props.type ?? "single";
-  const id = useId();
   const reduced = useReducedMotion() ?? false;
   const [keyboard, setKeyboard] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -118,11 +114,11 @@ export function ToggleGroup(props: ToggleGroupProps) {
   };
 
   const classes = [styles.group, styles[size], className].filter(Boolean).join(" ");
-  const context = useMemo(() => ({ type, id, pressed, toggle, tabStop, setFocused, disabled, reduced: reduced || keyboard }),
-    [type, id, pressed, toggle, tabStop, disabled, reduced, keyboard]);
+  const context = useMemo(() => ({ type, pressed, toggle, tabStop, setFocused, disabled }), [type, pressed, toggle, tabStop, disabled]);
   return <Context.Provider value={context}>
     <div ref={root} className={classes} role={type === "single" ? "radiogroup" : "group"} aria-label={label} aria-disabled={disabled || undefined} data-type={type} onPointerDownCapture={() => setKeyboard(false)} onKeyDown={event => { setKeyboard(true); onKeyDown(event); }}>
-      <LayoutGroup id={id}>{children}</LayoutGroup>
+      {type === "single" ? <ElasticIndicator selector='[data-state="on"]' instant={reduced || keyboard} className={styles.fill} /> : null}
+      {children}
     </div>
   </Context.Provider>;
 }
@@ -130,7 +126,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
 export function ToggleGroupItem({ value, label, children, disabled: itemDisabled, className, title, onClick, onFocus, ...rest }: ToggleGroupItemProps) {
   const group = useContext(Context);
   if (!group) throw new Error("ToggleGroupItem must be used inside a ToggleGroup.");
-  const { type, pressed, toggle, tabStop, setFocused, disabled: groupDisabled, reduced } = group;
+  const { type, pressed, toggle, tabStop, setFocused, disabled: groupDisabled } = group;
   const on = pressed.includes(value);
   const disabled = groupDisabled || itemDisabled;
   const single = type === "single";
@@ -151,9 +147,7 @@ export function ToggleGroupItem({ value, label, children, disabled: itemDisabled
     onFocus={event => { setFocused(value); onFocus?.(event); }}
     onClick={event => { onClick?.(event); if (!event.defaultPrevented) toggle(value); }}
   >
-    {single
-      ? on && <motion.span className={styles.fill} layoutId="fill" initial={false} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true" />
-      : <span className={styles.fill} aria-hidden="true" />}
+    {single ? null : <span className={styles.fill} aria-hidden="true" />}
     <span className={styles.content}>{children}</span>
   </button>;
 }

@@ -5,11 +5,13 @@ import { Check, CircleAlert, Eye, EyeOff, LoaderCircle, RotateCw, X } from 'luci
 import { Button } from '../../components/actions/button/button'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
 import { fade, transitions } from '../../design-system/motion/presets'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import { idleDock, tallyMark } from './webhook-tester-art'
+import { ElasticIndicator } from '../../design-system/motion/indicator'
+import { Select } from '../../components/inputs/select/select'
 import s from './webhook-tester.module.css'
 
 export interface WebhookTestRequest {
@@ -138,7 +140,7 @@ function Node({ state }: { state: NodeState }) {
     <span className={s.node} data-state={state}>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={state} style={{ display: 'grid', placeItems: 'center' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : { duration: duration.fast, ease: easing.standard }}>
-          {state === 'done' ? <Check size={16} aria-hidden="true" /> : state === 'failed' ? <X size={16} aria-hidden="true" /> : state === 'active' ? <LoaderCircle size={16} className={reduced ? undefined : s.spin} aria-hidden="true" /> : <span className={s.hollow} />}
+          {state === 'done' ? <Check size={iconSize.md} aria-hidden="true" /> : state === 'failed' ? <X size={iconSize.md} aria-hidden="true" /> : state === 'active' ? <LoaderCircle size={iconSize.md} className={reduced ? undefined : s.spin} aria-hidden="true" /> : <span className={s.hollow} />}
         </motion.span>
       </AnimatePresence>
     </span>
@@ -432,9 +434,9 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
                 <span className={cx(s.secret, s.mono)} aria-labelledby={`${baseId}-secret-label`}>
                   {revealed ? secret : <><span aria-hidden="true">{masked}</span><span className={s.srOnly}>Signing key hidden</span></>}
                 </span>
-                <button type="button" className={s.iconBtn} aria-pressed={revealed} aria-label={revealed ? 'Hide signing key' : 'Show signing key'} onClick={() => setRevealed((v) => !v)}>
-                  {revealed ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-                </button>
+                <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-pressed={revealed} aria-label={revealed ? 'Hide signing key' : 'Show signing key'} onClick={() => setRevealed((v) => !v)}>
+                  {revealed ? <EyeOff size={iconSize.md} aria-hidden="true" /> : <Eye size={iconSize.md} aria-hidden="true" />}
+                </Button>
                 <CopyButton value={secret} iconOnly variant="plain" label="Copy signing key" onCopied={() => { setSecretCopied(true); copyT(() => setSecretCopied(false), 1600) }} />
                 <span className={s.srOnly} role="status">{secretCopied ? 'Signing key copied' : ''}</span>
               </dd>
@@ -442,10 +444,7 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
           </dl>
 
           <div className={s.events}>
-            <label className={s.legend} htmlFor={`${baseId}-event`}>Stock event</label>
-            <select id={`${baseId}-event`} className={cx(s.select, s.mono)} value={eventType} onChange={(e) => pickEvent(e.target.value)}>
-              {events.map((e) => <option key={e.type} value={e.type}>{e.type}</option>)}
-            </select>
+            <Select id={`${baseId}-event`} label="Stock event" className={s.mono} value={eventType} onValueChange={(next) => pickEvent(next as typeof eventType)} options={events.map((e) => ({ value: e.type, label: e.type }))} />
           </div>
 
           <div className={s.editor}>
@@ -479,14 +478,14 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
               <span className={cx(s.valid, error ? s.invalid : false)} id={`${baseId}-json`}>
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span key={error ? 'bad' : 'ok'} className={s.validIn} {...fade} transition={reduced ? transitions.instant : fade.transition}>
-                    {error ? <><CircleAlert size={14} aria-hidden="true" />Line {error} does not parse</> : <><Check size={14} aria-hidden="true" />Payload parses cleanly ({bytes(body)} bytes)</>}
+                    {error ? <><CircleAlert size={iconSize.sm} aria-hidden="true" />Line {error} does not parse</> : <><Check size={iconSize.sm} aria-hidden="true" />Payload parses cleanly ({bytes(body)} bytes)</>}
                   </motion.span>
                 </AnimatePresence>
               </span>
               <span className={s.hintKeys}>
                 Fire with <kbd className={s.kbd}>{mod}</kbd><kbd className={s.kbd}>Return</kbd>
               </span>
-              <button type="button" className={s.format} disabled={Boolean(error)} onClick={format}>Reformat</button>
+              <Button type="button" variant="ghost" size="xs" className={s.format} disabled={Boolean(error)} onClick={format}>Reformat</Button>
             </div>
           </div>
           <p className={s.srOnly} id={`${baseId}-status`} role="status" aria-live="polite">{!urlOk ? 'The endpoint must be https, or http on localhost.' : note}</p>
@@ -509,10 +508,10 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
 
           <div className={s.viewer}>
             <div role="tablist" aria-label="Reply details" aria-orientation="vertical" className={s.index}>
+              <ElasticIndicator selector='[aria-selected="true"]' className={s.ink} />
               {TABS.map((t) => (
                 <button key={t.id} id={`${baseId}-tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls={`${baseId}-panel`} tabIndex={tab === t.id ? 0 : -1} className={s.tab} onClick={() => setTab(t.id)} onKeyDown={onTabKey}>
                   {t.label}
-                  {tab === t.id && <motion.span layoutId={`${baseId}-ink`} className={s.ink} transition={reduced ? transitions.instant : transitions.layout} />}
                 </button>
               ))}
             </div>
@@ -558,7 +557,7 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
                   <motion.tr key={d.id} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.layout} className={s.del} data-selected={d.id === selectedId} data-failed={!good}>
                     <td>
                       <span className={s.chip} data-ok={good}>
-                        {good ? <Check size={12} aria-hidden="true" /> : <X size={12} aria-hidden="true" />}
+                        {good ? <Check size={iconSize.xs} aria-hidden="true" /> : <X size={iconSize.xs} aria-hidden="true" />}
                         {label}
                       </span>
                     </td>
@@ -569,10 +568,10 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
                     <td className={cx(s.num, s.colMs)}>{good ? `${d.response.durationMs} ms` : ''}</td>
                     <td className={s.colAct}>
                       {!good && (
-                        <button type="button" className={s.retry} disabled={retrying === d.id || busy} aria-label={`Retry ${d.event} from ${d.time}`} onClick={() => { interacted.current = true; void run({ event: d.event, body: d.request.body, url: d.request.url }, { retry: d }) }}>
-                          {retrying === d.id ? <LoaderCircle size={14} className={reduced ? undefined : s.spin} aria-hidden="true" /> : <RotateCw size={14} aria-hidden="true" />}
+                        <Button type="button" variant="secondary" size="xs" className={s.retry} disabled={retrying === d.id || busy} aria-label={`Retry ${d.event} from ${d.time}`} onClick={() => { interacted.current = true; void run({ event: d.event, body: d.request.body, url: d.request.url }, { retry: d }) }}>
+                          {retrying === d.id ? <LoaderCircle size={iconSize.sm} className={reduced ? undefined : s.spin} aria-hidden="true" /> : <RotateCw size={iconSize.sm} aria-hidden="true" />}
                           Retry
-                        </button>
+                        </Button>
                       )}
                     </td>
                   </motion.tr>

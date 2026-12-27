@@ -1,17 +1,31 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 .avatar {
+  --face: var(--control-height-md);
+  --dot: calc(var(--unit) * 2.5);
   position: relative;
   display: inline-grid;
   flex: 0 0 auto;
   place-items: center;
+  box-sizing: border-box;
+  width: var(--face);
+  height: var(--face);
   overflow: visible;
-  border: 1px solid var(--border);
+  border: var(--border-width) solid var(--ring);
   border-radius: var(--radius-pill);
   background: var(--surface-muted);
   color: var(--foreground);
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-body);
 }
+
+/* Initials take a quiet tint from the shared tone family. */
+.avatar[data-tone] { --tint: var(--tone-teal); background: color-mix(in oklab, var(--tint) 16%, var(--surface)); color: color-mix(in oklab, var(--tint) 60%, var(--foreground)); }
+.avatar[data-tone="sky"] { --tint: var(--tone-sky); }
+.avatar[data-tone="violet"] { --tint: var(--tone-violet); }
+.avatar[data-tone="orchid"] { --tint: var(--tone-orchid); }
+.avatar[data-tone="rose"] { --tint: var(--tone-rose); }
+.avatar[data-tone="amber"] { --tint: var(--tone-amber); }
 
 .avatar img {
   pointer-events: none;
@@ -29,28 +43,30 @@
 
 .fallback { animation: avatar-fallback-in var(--duration-standard) var(--ease-enter) both; }
 
-.sm { width: 28px; height: 28px; font-size: var(--text-3xs); }
-.md { width: 36px; height: 36px; }
-.lg { width: 48px; height: 48px; font-size: var(--text-sm); }
-.xl { width: 88px; height: 88px; font-size: var(--text-xl); }
+.sm { --face: var(--control-height-xs); --dot: calc(var(--unit) * 2); font-size: var(--text-3xs); }
+.md { --face: var(--control-height-md); }
+.lg { --face: calc(var(--control-height-md) + var(--unit) * 3); --dot: calc(var(--unit) * 3); font-size: var(--text-sm); }
+.xl { --face: calc(var(--unit) * 22); --dot: calc(var(--unit) * 3.5); font-size: var(--text-xl); }
+.square { border-radius: var(--radius-control); }
+.sm.square { border-radius: var(--radius-md); }
 
 .status {
   position: absolute;
   right: 0;
   bottom: 0;
   z-index: calc(var(--z-raised) + 1);
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--surface);
+  box-sizing: border-box;
+  width: var(--dot);
+  height: var(--dot);
   border-radius: var(--radius-pill);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--border) 70%, transparent);
+  box-shadow: 0 0 0 var(--border-width-thick) var(--surface);
 }
-
-.sm .status { width: 8px; height: 8px; border-width: 1.5px; }
-.lg .status { width: 12px; height: 12px; }
-.xl .status { width: 14px; height: 14px; right: 4px; bottom: 4px; }
+.xl .status { right: var(--unit); bottom: var(--unit); }
+/* Each state has its own shape as well as colour: full, half moon, bar and ring. */
 .online { background: var(--success); }
-.offline { background: var(--text-muted); }
+.offline { background: var(--surface); border: var(--border-width-medium) solid var(--text-muted); }
+.away { background: linear-gradient(135deg, var(--surface) 42%, var(--warning) 42%); border: var(--border-width-medium) solid var(--warning); }
+.busy { background: linear-gradient(var(--surface), var(--surface)) center / 56% var(--border-width-medium) no-repeat, var(--danger); }
 
 @keyframes avatar-fallback-in { from { opacity: 0; } to { opacity: 1; } }
 

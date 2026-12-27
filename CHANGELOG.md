@@ -4,6 +4,19 @@ This project follows [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+Design system overhaul.
+
+- Tokens are now three tiers: primitive ramps, semantic meaning per theme, and component tokens. New cool neutral ramp, layered elevation (`--shadow-control`, `--shadow-pressed`, `--shadow-accent`, `--shadow-modal`), `--ring`, `--highlight`, `--surface-selected` and motion tokens for delay, distance and scale. See `DESIGN.md`.
+- Density modes are `compact`, `default` and `comfortable`. `default` is the new default and `spacious` is renamed to `comfortable` (a saved preference is migrated). Each density block can be nested.
+- The default accent is now `pine`, shared by vendored and original items.
+- Motion: `ElasticIndicator` and `GlideHighlight`, and new presets `reveal`, `swap`, `dialog`, `popover` and `cascade`.
+- Components and blocks are redesigned: a shared field recipe, lit and pressed control surfaces, richer menus and dialogs, one chart family, and new micro-features. Existing props still work; new ones are optional.
+- Behaviour changes: `ActionButton` shows "Try again" after a failure, `GooeyMenu` unmounts its menu when closed, clicking a point on a core chart pins it, `DataGrid` row height follows page density, and new controls show by default on `Kanban`, `VirtualList` and `TreeView`.
+- Agent skills: the `ui-system` master picks subskills, every item has a generated reference, and new skills verify tokens, reuse and motion. Visual, responsive and accessibility skills ship runnable scripts. The CLI and registry install all skill files.
+- `scripts/vendor-arc.mjs` now needs `--overwrite-local-design`.
+
+Earlier unreleased changes:
+
 - Removed the screens layer: every application screen, `screen-kit` and the Screens docs section. Use a template or compose blocks. 15 Arc Pro use cases that only a screen covered now have no alternative here.
 - Every component and block, vendored Arc files included, now takes spacing, radius, type, line height, layering, colour and timing from the tokens. `check:tokens` rejects literals in all of `src`; a value that is data or artwork is marked `token-ok: <reason>`. Line heights snap to a scale, so some cards are a few pixels taller or shorter. Spacing and type now follow the density setting.
 - New tokens: more space, radius and type steps, line heights, `--line-*`, `--loop-*`, `--static-black`, `--static-white`, `--syntax-*`, `--font-emoji`, and the `morph`, `landing`, `tether` and `jelly` motion values.

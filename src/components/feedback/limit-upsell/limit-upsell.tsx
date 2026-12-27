@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useInView } from 'motion/react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Check, CircleAlert } from 'lucide-react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration } from '../../../design-system/tokens/tokens'
+import { iconSize, duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
@@ -231,7 +231,7 @@ export function LimitUpsell({
                 <span className={s.big}>{used}</span>
                 <span className={s.small}>of {limit}</span>
                 <span className={s.badge} data-tone={atLimit ? 'warning' : 'neutral'}>
-                  {atLimit && <CircleAlert size={13} aria-hidden="true" />}
+                  {atLimit && <CircleAlert size={iconSize.sm} aria-hidden="true" />}
                   {atLimit ? 'Allowance spent' : `${fmt(left)} left`}
                 </span>
               </div>
@@ -253,9 +253,9 @@ export function LimitUpsell({
                 ))}
               </div>
               <ul className={s.features}>
-                {plan.features.map((f) => <li key={f.id}><span className={s.tick}><Check size={15} aria-hidden="true" /></span>{f.label}</li>)}
+                {plan.features.map((f) => <li key={f.id}><span className={s.tick}><Check size={iconSize.md} aria-hidden="true" /></span>{f.label}</li>)}
               </ul>
-              {error && <p className={s.errorLine} role="alert"><CircleAlert size={14} aria-hidden="true" />{error}</p>}
+              {error && <p className={s.errorLine} role="alert"><CircleAlert size={iconSize.sm} aria-hidden="true" />{error}</p>}
               <div className={s.summary}>
                 <div>
                   <div className={s.price}>

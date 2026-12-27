@@ -1,39 +1,37 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. */
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: one accent frame travels to the chosen row, attention glides separately. */
 .group { display: grid; min-width: 0; margin: 0; border: 0; padding: 0; }
-.group legend { margin-bottom: var(--space-2); padding: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
-/* One highlight travels between the rows: above their borders and fills, below their text, so it never crosses a label. */
-.options { position: relative; display: grid; gap: var(--space-2); }
-.highlight { position: absolute; top: 0; right: 0; left: 0; z-index: var(--z-raised); box-sizing: border-box; border: 1px solid var(--control-on); border-radius: var(--radius-control); background: color-mix(in oklab, var(--control-on) 5%, transparent); opacity: 0; pointer-events: none; }
-/* Rows answer a press with color only; the mark is what moves. */
-/* The mark sits centered on the left edge of the row, whether or not the option has a description. */
-.option { position: relative; display: flex; align-items: center; gap: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control); padding: var(--space-3); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
-@media (hover: hover) and (pointer: fine) { .option:hover { background: var(--surface-muted); } }
-.option:active { background: var(--surface-muted); }
-/* Until the highlight is placed (server paint or no script), the checked row carries the same look itself. */
-.options:not([data-ready]) .option:has(input:checked) { border-color: var(--control-on); background: color-mix(in oklab, var(--control-on) 5%, transparent); }
-.option input { position: absolute; opacity: 0; }
-/* Rows are not stacking contexts, so their mark and copy rise above the highlight while their border and fill stay below it. */
-.option > span { position: relative; z-index: calc(var(--z-raised) + 1); }
-.mark { display: grid; width: 17px; height: 17px; flex: 0 0 auto; place-items: center; border: 1px solid var(--border-strong); border-radius: 50%; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
-/* 7px keeps the dot on whole pixels inside the 15px interior of the mark. */
-.mark::after, .dot { grid-area: 1 / 1; width: 7px; height: 7px; border-radius: 50%; background: var(--foreground); }
+.group legend { margin-bottom: var(--field-gap); padding: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.description { display: block; margin-bottom: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+.group:disabled { opacity: var(--opacity-disabled); }
+.options { position: relative; isolation: isolate; display: grid; gap: var(--space-2); }
+.highlight { z-index: var(--z-raised); border-radius: var(--radius-control); background: var(--highlight); }
+.option { position: relative; display: flex; min-height: var(--row-height); align-items: center; gap: var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); padding: var(--space-2-5) var(--space-3); background: var(--surface); box-shadow: var(--shadow-resting); cursor: pointer; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; transition: border-color var(--duration-fast) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) { .option:not([data-disabled]):hover { border-color: var(--border-strong); } }
+.option[data-disabled] { cursor: not-allowed; }
+.group:not(:disabled) .option[data-disabled] { opacity: var(--opacity-disabled); }
+.option input { position: absolute; inset: 0; z-index: calc(var(--z-raised) + 2); width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.option input:disabled { cursor: not-allowed; }
+/* The frame is the value: it sits over the row's own border and travels when the choice changes. */
+.frame { position: absolute; inset: calc(-1 * var(--border-width)); z-index: var(--z-raised); border: var(--border-width) solid var(--accent-line); border-radius: var(--radius-control); background: var(--accent-soft); box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); pointer-events: none; }
+.option:has(input:focus-visible) { outline: var(--focus-outline-width, var(--border-width-thick)) solid var(--focus-outline, var(--accent)); outline-offset: var(--focus-outline-offset, calc(var(--unit) * 0.5)); }
+.group[data-invalid] .option { border-color: color-mix(in oklab, var(--danger) 55%, var(--border)); }
+.group[data-invalid] .frame { border-color: var(--danger); box-shadow: inset 0 0 0 var(--border-width) var(--danger); }
+.mark, .copy, .meta { position: relative; z-index: calc(var(--z-raised) + 1); }
+/* The same size as the checkbox square, so the two controls read as one family. */
+.mark { display: grid; width: var(--check-size); height: var(--check-size); flex: 0 0 auto; place-items: center; border: var(--border-width) solid var(--field-border-hover); border-radius: var(--radius-pill); background: var(--field-bg); box-shadow: var(--field-shadow); transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), scale var(--duration-spring) var(--ease-spring); }
+.mark::after, .dot { grid-area: 1 / 1; width: calc(var(--check-size) * .375); height: calc(var(--check-size) * .375); border-radius: var(--radius-pill); }
 /* A faint dot previews the choice while the pointer is down, then the real dot springs in on release. */
-.mark::after { content: ""; opacity: 0; transition: opacity var(--duration-instant) var(--ease-standard); }
-.option:active:not(:has(input:checked)) .mark::after { opacity: .22; }
-/* The mark alone answers a press: a quick dip, then a spring back. */
-.option:active .mark { transform: scale(.88); transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
-.option:has(input:checked) .mark { border-color: var(--control-on); background: var(--control-on); }
-.option:has(input:checked) .dot { background: var(--control-glyph); }
-.option strong, .option small { display: block; }
-.option strong { color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); transition: color var(--duration-standard) var(--ease-standard); }
+.mark::after { content: ""; background: var(--foreground); opacity: 0; transition: opacity var(--duration-instant) var(--ease-standard); }
+.option:active:not([data-disabled]):not(:has(input:checked)) .mark::after { opacity: var(--opacity-faint); }
+.option:active:not([data-disabled]) .mark { scale: var(--press-scale-icon); transition-duration: var(--duration-instant); }
+.option:has(input:checked) .mark { border-color: var(--control-on); background: var(--control-on); box-shadow: var(--shadow-accent); }
+.group[data-invalid] .option:has(input:checked) .mark { border-color: var(--danger); background: var(--danger); }
+.dot { background: var(--control-glyph); }
+.copy { display: grid; flex: 1; min-width: 0; gap: var(--space-0-5); }
+.copy strong { color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); transition: color var(--duration-standard) var(--ease-standard); }
 .option:has(input:checked) strong { color: var(--foreground); }
-.option small { margin-top: var(--space-0-5); color: var(--text-muted); font-size: var(--text-xs); }
-@media (prefers-reduced-motion: reduce) { .option, .mark, .mark::after, .option strong { transition: none; } .option:active .mark { transform: none; } }
-
-:root .option { min-height: 44px; overflow-wrap: anywhere; }
-:root .option input { inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-:root .option:has(input:focus-visible) { outline: var(--focus-outline-width, 2px) solid var(--focus-outline, var(--accent)); outline-offset: var(--focus-outline-offset, 2px); }
-@media (prefers-reduced-motion: no-preference) { :root .option:active .mark { transform: scale(.97); } }
-/* v2: no travelling highlight. The chosen row takes the accent border and fill itself, a quick colour change in place. */
-:root .highlight { display: none; }
-:root .option:has(input:checked) { border-color: var(--control-on); background: color-mix(in oklab, var(--control-on) 5%, transparent); }
+.copy small { color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+.meta { flex: none; color: var(--text-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.option:has(input:checked) .meta { color: var(--foreground); font-weight: var(--weight-medium); }
+@media (pointer: coarse) { .option { min-height: var(--touch-target); } }
+@media (prefers-reduced-motion: reduce) { .option, .mark, .mark::after, .copy strong { transition: none; } .option:active:not([data-disabled]) .mark { scale: none; } }

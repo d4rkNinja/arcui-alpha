@@ -35,17 +35,17 @@
 .frame { position: absolute; top: calc(var(--border-width) * -2); bottom: calc(var(--border-width) * -2); min-width: var(--frame-min); border-block: calc(var(--border-width) * 2) solid var(--link-accent); border-radius: var(--frame-radius); will-change: left, width; }
 .frame[data-dragging] .grip { cursor: grabbing; }
 .grip { position: absolute; inset: 0 var(--space-3); cursor: grab; outline-offset: calc(var(--space-1) * -1); }
-.edge { position: absolute; top: calc(var(--border-width) * -2); bottom: calc(var(--border-width) * -2); width: var(--space-3); background: var(--link-accent); cursor: ew-resize; outline-offset: 2px; }
+.edge { position: absolute; top: calc(var(--border-width) * -2); bottom: calc(var(--border-width) * -2); width: var(--space-3); background: var(--link-accent); cursor: ew-resize; outline-offset: calc(var(--unit) * 0.5); }
 .edge::before { content: ""; position: absolute; top: 0; bottom: 0; width: var(--space-3); }
 .edgeStart { left: 0; border-radius: var(--frame-radius) 0 0 var(--frame-radius); }
 .edgeStart::before { right: 100%; }
 .edgeStop { right: 0; border-radius: 0 var(--frame-radius) var(--frame-radius) 0; }
 .edgeStop::before { left: 100%; }
-.edge::after { content: ""; position: absolute; top: 50%; left: 50%; width: 2px; height: var(--space-4); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--surface) 80%, transparent); transform: translate(-50%, -50%); }
+.edge::after { content: ""; position: absolute; top: 50%; left: 50%; width: calc(var(--unit) * 0.5); height: var(--space-4); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--surface) 80%, transparent); transform: translate(-50%, -50%); }
 
 .live { position: absolute; right: var(--space-1); z-index: calc(var(--z-raised) + 1); width: var(--space-2); height: var(--space-2); margin-top: calc(var(--space-1) * -1); border-radius: 50%; background: var(--link-accent); pointer-events: none; }
 .live::after { content: ""; position: absolute; inset: calc(var(--space-2) * -1 / 2 - 1px); border-radius: 50%; background: color-mix(in oklab, var(--link-accent) 30%, transparent); animation: pulse calc(var(--loop-breathe) * .8) var(--ease-standard) infinite; }
-@keyframes pulse { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(2); opacity: 0; } }
+@keyframes pulse { from { transform: scale(0.6); opacity: var(--opacity-near); } to { transform: scale(2); opacity: 0; } }
 
 .ticks { position: relative; height: calc(var(--text-sm) * 1.6); margin-top: var(--space-2); }
 .tick { position: absolute; top: 0; transform: translateX(-50%); color: var(--text-muted); font-size: var(--text-sm); white-space: nowrap; }
@@ -61,4 +61,4 @@
 .mark { position: absolute; left: var(--space-3); right: var(--space-3); bottom: 0; height: var(--space-1); background: var(--link-accent); }
 
 @container (max-width: 360px) { .deltaText { display: none; } .tick:nth-child(even) { display: none; } .cell { padding-inline: var(--space-3); } }
-@media (prefers-reduced-motion: reduce) { .live::after { animation: none; opacity: 0.5; } .preset { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .live::after { animation: none; opacity: var(--opacity-disabled); } .preset { transition: none; } }

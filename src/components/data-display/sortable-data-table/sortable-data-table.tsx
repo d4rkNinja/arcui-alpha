@@ -42,6 +42,12 @@ export type SortableDataTableProps<T extends Record<string, unknown>> = {
   onSelectionChange?: (keys: string[]) => void;
   /** Noun for the count line, as in "6 projects". */
   itemName?: { one: string; other: string };
+  /** Actions for the selected rows, shown in the footer bar while anything is selected. */
+  bulkActions?: (keys: string[]) => ReactNode;
+  /** Caps the height of the table. The header stays put while rows scroll under it. */
+  maxHeight?: number | string;
+  /** Shows placeholder rows while the data is on its way. */
+  loading?: boolean;
 };
 
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
@@ -128,7 +134,7 @@ function SelectBox({ checked, mixed = false, label, nav, reduced, onToggle, inpu
   </label>;
 }
 
-export function SortableDataTable<T extends Record<string, unknown>>({ rows, columns, rowKey, caption = "Data table", emptyMessage = "No rows to show", defaultSort, onSortChange, selectable = false, selectedKeys, defaultSelectedKeys, onSelectionChange, itemName = { one: "row", other: "rows" } }: SortableDataTableProps<T>) {
+export function SortableDataTable<T extends Record<string, unknown>>({ rows, columns, rowKey, caption = "Data table", emptyMessage = "No rows to show", defaultSort, onSortChange, selectable = false, selectedKeys, defaultSelectedKeys, onSelectionChange, itemName = { one: "row", other: "rows" }, bulkActions, maxHeight, loading = false }: SortableDataTableProps<T>) {
   const reduced = useReducedMotion() ?? false;
   const tableRef = useRef<HTMLTableElement>(null);
   const selectAllRef = useRef<HTMLInputElement>(null);
@@ -163,7 +169,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
   const widths = locked?.signature === signature ? locked.widths : null;
   useLayoutEffect(() => {
     const table = tableRef.current;
-    if (!table || widths) return;
+    if (!table || widths || loading) return;
     const measure = () => {
       const total = table.getBoundingClientRect().width;
       if (!total || getComputedStyle(table).display !== "table") return false;
@@ -176,7 +182,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
     const observer = new ResizeObserver(() => { if (measure()) observer.disconnect(); });
     observer.observe(table);
     return () => observer.disconnect();
-  }, [signature, widths]);
+  }, [loading, signature, widths]);
 
   // A still tint under the sorted column fills the gaps that open while rows pass each other.
   const [band, setBand] = useState<{ left: number; width: number } | null>(null);
@@ -271,8 +277,8 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
     next.focus();
   }
 
-  return <div className={styles.wrapper} onKeyDown={onKeyDown}>
-    <div className={styles.scroller}>
+  return <div className={styles.wrapper} onKeyDown={onKeyDown} aria-busy={loading || undefined}>
+    <div className={styles.scroller} style={maxHeight === undefined ? undefined : { maxHeight }} data-capped={maxHeight === undefined ? undefined : ""}>
       {band ? <span className={styles.band} style={{ left: band.left, width: band.width }} aria-hidden="true" /> : null}
       <table ref={tableRef} role="table" className={styles.table} data-fixed={widths ? "" : undefined} data-selectable={selectable || undefined}>
         <caption>{caption}</caption>
@@ -292,7 +298,10 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
             </th>;
           })}
         </tr></thead>
-        <tbody role="rowgroup">{sortedRows.length ? sortedRows.map((row, index) => {
+        <tbody role="rowgroup">{loading ? Array.from({ length: 5 }, (_, row) => <tr key={row} role="row" data-skeleton="" aria-hidden="true">
+          {selectable ? <td role="cell" className={styles.selectCell}><span className={styles.skeleton} data-box="" /></td> : null}
+          {columns.map((column, index) => <td key={column.key} role="cell" data-primary={index === 0 || undefined} data-numeric={numeric.has(column.key) || undefined}><span className={styles.skeleton} style={{ width: `${46 + ((row * 3 + index * 7) % 5) * 9}%` }} /></td>)}
+        </tr>) : sortedRows.length ? sortedRows.map((row, index) => {
           const key = keys[index]!;
           const selected = selectable && selection.has(key);
           return <motion.tr key={key} role="row" layout={reduced ? false : "position"} layoutDependency={order} transition={motionTokens.spring.smooth} data-selected={selected || undefined} onClick={event => onRowClick(event, key)} onMouseDown={event => { if (selectable && event.shiftKey) event.preventDefault(); }}>
@@ -302,13 +311,18 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
         }) : <tr role="row"><td role="cell" className={styles.empty} colSpan={columns.length + (selectable ? 1 : 0)}>{emptyMessage}</td></tr>}</tbody>
       </table>
     </div>
-    {selectable ? <div className={styles.footer}>
+    {selectable ? <div className={styles.footer} data-active={selectedCount > 0 || undefined}>
       <span className={styles.srOnly}>{shownCount} {noun}</span>
       <span className={styles.count} data-active={selectedCount > 0 || undefined} aria-hidden="true">
         <Swap className={styles.number} value={String(shownCount)} direction={countDirection} reduced={reduced} />
         <Swap value={noun} direction={selectedCount ? 1 : -1} reduced={reduced} />
       </span>
-      {selectedCount ? <Button type="button" size="sm" variant="ghost" data-clear="" onClick={clearSelection}>Clear selection</Button> : null}
+      <AnimatePresence initial={false}>
+        {selectedCount ? <motion.div key="actions" className={styles.actions} initial={reduced ? false : { opacity: 0, y: motionTokens.distance.sm }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: reduced ? instant : leave }} transition={reduced ? instant : motionTokens.spring.snappy}>
+          {bulkActions?.(keys.filter(key => selection.has(key)))}
+          <Button type="button" size="sm" variant="ghost" data-clear="" onClick={clearSelection}>Clear selection</Button>
+        </motion.div> : null}
+      </AnimatePresence>
     </div> : null}
     <p className={styles.srOnly} role="status">{announcement}</p>
   </div>;

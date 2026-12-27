@@ -1,22 +1,22 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 .root { container-type: inline-size; width: 100%; color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 
-.card { display: flex; flex-direction: column; align-items: center; gap: clamp(var(--space-6), 4cqi, var(--space-10)); padding: clamp(var(--space-4), 5cqi, var(--space-16)) clamp(var(--space-4), 4cqi, var(--space-12)); border: 1px solid var(--border); border-radius: var(--radius-4xl); background: var(--surface); }
+.card { display: flex; flex-direction: column; align-items: center; gap: clamp(var(--space-6), 4cqi, var(--space-10)); padding: clamp(var(--space-4), 5cqi, var(--space-16)) clamp(var(--space-4), 4cqi, var(--space-12)); border: var(--border-width) solid var(--border); border-radius: var(--radius-4xl); background: var(--surface); }
 
 /* Tabs: equal columns while there is room, never narrower than a label. The highlight glides under the labels. */
-.tabs { isolation: isolate; display: grid; grid-template-columns: repeat(4, minmax(max-content, 1fr)); gap: var(--space-0-5); width: min(100%, 460px); overflow-x: auto; padding: calc(var(--space-0-5) + var(--space-px)); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface-muted); scrollbar-width: none; }
+.tabs { isolation: isolate; display: grid; grid-template-columns: repeat(4, minmax(max-content, 1fr)); gap: var(--space-0-5); width: min(100%, calc(var(--unit) * 115)); overflow-x: auto; padding: calc(var(--space-0-5) + var(--space-px)); border: var(--border-width) solid var(--border); border-radius: var(--radius-xl); background: var(--surface-muted); scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
-.tab { position: relative; min-height: 30px; padding: 0 clamp(var(--space-2), 2.6cqi, var(--space-3-5)); border: 0; border-radius: calc(var(--radius-md) + var(--space-px)); background: transparent; color: var(--text-muted); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
+.tab { position: relative; min-height: calc(var(--unit) * 7.5); padding: 0 clamp(var(--space-2), 2.6cqi, var(--space-3-5)); border: 0; border-radius: calc(var(--radius-md) + var(--space-px)); background: transparent; color: var(--text-muted); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
 .tab[aria-selected="true"] { color: var(--foreground); }
 @media (hover: hover) and (pointer: fine) { .tab:hover { color: var(--foreground); } }
-.highlight { position: absolute; inset: 0; z-index: -1; border: 1px solid var(--border); border-radius: inherit; background: var(--surface); box-shadow: var(--shadow-resting); }
+.highlight { position: absolute; inset: 0; z-index: -1; border: var(--border-width) solid var(--border); border-radius: inherit; background: var(--surface); box-shadow: var(--shadow-resting); }
 .tabLabel { position: relative; }
 @container (max-width: 420px) { .tab { padding: 0 var(--space-1-5); font-size: var(--text-xs); } }
 
-.panel { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); width: 100%; max-width: 480px; }
+.panel { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); width: 100%; max-width: calc(var(--unit) * 120); }
 
 /* The drawing keeps one aspect ratio, so switching scenes never changes the layout. */
-.stage { width: min(100%, 360px); aspect-ratio: 320 / 216; }
+.stage { width: min(100%, calc(var(--unit) * 90)); aspect-ratio: 320 / 216; }
 .art { display: block; width: 100%; height: 100%; overflow: visible; }
 
 /* Strokes stay 1.5px on screen at any size. Colors come from tones and cross over on CSS transitions while the geometry springs. */
@@ -56,6 +56,6 @@
 :root .highlight { background: var(--surface); box-shadow: none; }
 :root .shape:is([data-tone="accent"], [data-tone="ink"], [data-tone="shade"]) { stroke: var(--link-accent); }
 :root .shape[data-tone="shade"] { fill: var(--accent-soft); }
-:root .stage { width: min(100%, 288px); }
+:root .stage { width: min(100%, calc(var(--unit) * 72)); }
 :root .title { font-size: var(--v2-text-heading); }
 @container (max-width: 340px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

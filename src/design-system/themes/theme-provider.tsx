@@ -1,7 +1,7 @@
 'use client'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { MotionConfig } from 'motion/react'
-import { brands, type AccentName, type Density } from '../tokens/tokens'
+import { brands, defaultAccent, defaultDensity, type AccentName, type Density } from '../tokens/tokens'
 import { transitions } from '../motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import '../tokens/tokens.css'
@@ -16,14 +16,17 @@ export type ThemeState = {
 }
 type ThemeApi = ThemeState & { resolved: 'light' | 'dark'; set: (patch: Partial<ThemeState>) => void }
 
-const defaults: ThemeState = { appearance: 'system', accent: 'blue', density: 'compact', brand: 'default', reducedMotion: false }
+const defaults: ThemeState = { appearance: 'system', accent: defaultAccent, density: defaultDensity, brand: 'default', reducedMotion: false }
 const ThemeContext = createContext<ThemeApi | null>(null)
 // The server has no DOM; layout effects only matter in the browser.
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 function load(key: string, fallback: ThemeState): ThemeState {
   try {
-    return { ...fallback, ...JSON.parse(localStorage.getItem(key) ?? '{}') }
+    const saved = JSON.parse(localStorage.getItem(key) ?? '{}')
+    // spacious was renamed; a preference saved by an older version still applies.
+    if (saved.density === 'spacious') saved.density = 'comfortable'
+    return { ...fallback, ...saved }
   } catch {
     return fallback
   }

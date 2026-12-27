@@ -16,6 +16,13 @@ description: Choose and configure accurate, accessible animated charts from @ui-
 | Many series | `horizon-chart`, `small-multiples-chart`, `streamgraph` |
 | Finance, time, profile | `candlestick-chart`, `timeline-chart`, `radar-chart`, `radial-chart`, `gauge`, `goal-rings` |
 
-- `CartesianChart` (chart-core) gives crosshair, legend filtering, zoom, selection, keyboard and a screen reader table. Wrap related charts in `ChartSync` to share the crosshair.
-- Never truncate a bar axis. Use `--series-1..4`. Label series; do not rely on colour.
-- Pass real data through props; the defaults are sample data and must not ship.
+Exact props and data shapes: `ui-catalog-components/references/<id>.md`.
+
+## Rules
+
+- `CartesianChart` (chart-core) gives crosshair, legend filtering, zoom, selection, keyboard access and a screen reader table. Wrap related charts in `ChartSync` to share the crosshair.
+- Lead with the number that answers the question, then the chart.
+- Never truncate a bar axis. Use `--series-1` to `--series-4`; they follow the accent. Label series; do not rely on colour.
+- Give the chart a loading and an empty state. Reserve its height so nothing shifts when data arrives.
+- Tooltips and legends use the library's styles; do not draw your own.
+- Pass real data through props. The defaults are sample data and must not ship.

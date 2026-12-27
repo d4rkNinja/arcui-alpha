@@ -1,4 +1,4 @@
-.root { container-type: inline-size; position: relative; display: flex; flex-direction: column; width: 100%; max-width: 52rem; min-width: 0; margin-inline: auto; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-base) / var(--leading-body) var(--font-body); }
+.root { container-type: inline-size; position: relative; display: flex; flex-direction: column; width: 100%; max-width: calc(var(--unit) * 208); min-width: 0; margin-inline: auto; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-base) / var(--leading-body) var(--font-body); }
 .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -37,7 +37,7 @@
 .chevron { transition: transform var(--duration-standard) var(--ease-standard); }
 .disclose[aria-expanded='false'] .chevron { transform: rotate(-90deg); }
 
-.ring { position: relative; display: inline-grid; flex: none; place-items: center; width: 56px; height: 56px; }
+.ring { position: relative; display: inline-grid; flex: none; place-items: center; width: calc(var(--unit) * 14); height: calc(var(--unit) * 14); }
 .ring svg { transform: rotate(-90deg); }
 .ringTrack { stroke: var(--surface-muted); stroke-width: 4; }
 .ringFill { stroke: var(--accent); stroke-width: 4; }
@@ -65,7 +65,7 @@
 .resultItem[data-picked] { background: var(--accent-subtle); }
 .result { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--space-3); row-gap: var(--space-2); width: 100%; padding: var(--space-3) var(--space-4); border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
 .result:disabled { cursor: default; }
-.result:hover:not(:disabled) { background: var(--surface-muted); }
+
 .result > .steps, .krMeta { grid-column: 1 / -1; }
 .krTitle { font-size: var(--text-sm); line-height: var(--leading-snug); }
 .krMeta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; color: var(--text-secondary); font-size: var(--text-xs); }
@@ -76,6 +76,7 @@
 .formGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
 .fieldLabel { color: var(--text-secondary); font-size: var(--text-sm); }
 .input { box-sizing: border-box; width: 100%; min-width: 0; height: var(--control-height-sm); margin-bottom: var(--space-2); padding: 0 var(--space-3); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-field) var(--font-body); font-variant-numeric: tabular-nums; transition: border-color var(--duration-fast) var(--ease-standard); }
+.pickResult { margin-bottom: var(--space-2); min-width: 0; }
 .input:focus { border-color: var(--accent); }
 .input[aria-invalid='true'] { border-color: var(--danger); }
 .radios { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-2); }
@@ -87,7 +88,7 @@
 .formError { margin-inline-end: auto; color: var(--danger); font-size: var(--text-sm); }
 
 @container (min-width: 641px) {
-  .layout { grid-template-columns: 11rem minmax(0, 1fr); }
+  .layout { grid-template-columns: calc(var(--unit) * 44) minmax(0, 1fr); }
   .timeline { grid-auto-flow: row; grid-auto-columns: auto; align-content: start; border-bottom: 0; border-inline-end: var(--border-width) solid var(--border-subtle); }
   .timeline::before { inset-inline: auto; inset-inline-start: calc(var(--space-4) + var(--space-3) / 2); top: var(--space-4); bottom: var(--space-4); width: var(--border-width); height: auto; }
   .season { padding-block: var(--space-3); }
@@ -105,3 +106,6 @@
 @media (prefers-reduced-motion: reduce) {
   .chevron, .disclose, .result, .radio, .season, .dot { transition: none; }
 }
+.results { position: relative; }
+.result { position: relative; }
+.glide { background: var(--highlight); border-radius: var(--radius-xs); }

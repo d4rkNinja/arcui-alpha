@@ -8,7 +8,7 @@ import { Progress } from '../../components/feedback/progress/progress'
 import { Select } from '../../components/inputs/select/select'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { transitions } from '../../design-system/motion/presets'
-import { duration } from '../../design-system/tokens/tokens'
+import { iconSize, duration } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
@@ -434,7 +434,7 @@ export function ImportWizard({
 
   const forward = step < 3 && (
     <Button size="sm" disabled={!canNext} onClick={() => go(step + 1)}>
-      {nextLabel} <ArrowRight size={16} aria-hidden />
+      {nextLabel} <ArrowRight size={iconSize.md} aria-hidden />
     </Button>
   )
 
@@ -447,7 +447,7 @@ export function ImportWizard({
         <div className={s.actions}>
           {(step === 1 || step === 2) && (
             <Button size="sm" variant="secondary" onClick={() => go(step - 1)}>
-              <ArrowLeft size={16} aria-hidden /> Back
+              <ArrowLeft size={iconSize.md} aria-hidden /> Back
             </Button>
           )}
           {forward}
@@ -486,7 +486,7 @@ export function ImportWizard({
                 return (
                   <li key={label} className={s.stepItem} aria-current={state === 'current' ? 'step' : undefined}>
                     <span className={s.rail} aria-hidden>
-                      <span className={cx(s.node, state !== 'todo' && s.nodeOn)}>{state === 'done' ? <Check size={12} /> : i + 1}</span>
+                      <span className={cx(s.node, state !== 'todo' && s.nodeOn)}>{state === 'done' ? <Check size={iconSize.xs} /> : i + 1}</span>
                       {i < stepNames.length - 1 && (
                         <span className={s.line}>
                           <motion.span className={s.lineFill} initial={false} animate={{ scaleY: i < step ? 1 : 0 }} transition={reduced ? transitions.instant : transitions.spring} />
@@ -540,7 +540,7 @@ export function ImportWizard({
                       {file ? (
                         <motion.div key="file" className={s.file} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
                           <div className={s.fileHead}>
-                            <Table size={18} className={s.fileIcon} aria-hidden />
+                            <Table size={iconSize.lg} className={s.fileIcon} aria-hidden />
                             <div className={s.fileMeta}>
                               <span className={s.fileName}>{file.name}</span>
                               <span className={s.muted}>{file.rows.length} rows, {file.headers.length} columns, {size(file.bytes)}</span>
@@ -554,7 +554,7 @@ export function ImportWizard({
                                 setData([])
                               }}
                             >
-                              <X size={16} aria-hidden />
+                              <X size={iconSize.md} aria-hidden />
                             </button>
                           </div>
                           <div className={s.scroll} tabIndex={0} role="region" aria-label="First rows of the sheet">
@@ -590,7 +590,7 @@ export function ImportWizard({
                               e.target.value = ''
                             }}
                           />
-                          <Upload size={20} className={s.dropIcon} aria-hidden />
+                          <Upload size={iconSize.lg} className={s.dropIcon} aria-hidden />
                           <span className={s.dropText}>
                             <span className={s.dropTitle}>Drop the sign-up sheet here</span>
                             <span className={s.muted} id={`${uid}-hint`}>or <span className={s.choose}>browse for a CSV file</span></span>
@@ -602,7 +602,7 @@ export function ImportWizard({
                     {!file && (
                       <div className={s.sampleRow}>
                         <Button variant="secondary" size="sm" onClick={() => load(sampleFile())}>
-                          <Table size={16} aria-hidden /> Use the sample sheet
+                          <Table size={iconSize.md} aria-hidden /> Use the sample sheet
                         </Button>
                         <span className={s.muted}>Sample members are made up.</span>
                       </div>
@@ -696,7 +696,7 @@ export function ImportWizard({
                           </AnimatePresence>
                         </tbody>
                       </table>
-                      {shown.length === 0 && <p className={s.clear}><Check size={16} aria-hidden /> Nothing is flagged. Every row can go in.</p>}
+                      {shown.length === 0 && <p className={s.clear}><Check size={iconSize.md} aria-hidden /> Nothing is flagged. Every row can go in.</p>}
                     </div>
                     <p className={s.hint}>Flagged rows stay out of the import. {updated > 0 && `${updated} ${nounFor(updated)} already on the register will be updated.`}</p>
                   </>

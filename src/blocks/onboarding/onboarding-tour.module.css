@@ -4,7 +4,7 @@
   container-name: tour;
   position: relative;
   overflow: hidden;
-  min-height: 37.5rem;
+  min-height: calc(var(--unit) * 150);
   background: var(--surface);
   color: var(--foreground);
   border: var(--frame-border);

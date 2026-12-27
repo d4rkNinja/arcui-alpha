@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { motion, useAnimationFrame } from 'motion/react'
 import { Pause, Play } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
@@ -430,7 +431,7 @@ export function RequestPath({
           <h3 className={styles.title}>Where {domain} lives</h3>
           {controls ? (
             <button type="button" className={styles.pause} aria-pressed={paused} aria-label={paused ? 'Play' : 'Pause'} onClick={() => setPaused((v) => !v)}>
-              {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+              {paused ? <Play size={iconSize.md} aria-hidden="true" /> : <Pause size={iconSize.md} aria-hidden="true" />}
             </button>
           ) : null}
         </div>

@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { v2Avatar } from "../../../utilities/arc/v2-avatars";
 
 import { Fragment, useEffect, useId, useRef, useState } from "react";
@@ -150,7 +151,7 @@ function OverviewPanel({ done, open }: { done: number; open: number }) {
       <h3 className={styles.sectionTitle}>Milestones</h3>
       <ol className={styles.milestones}>{milestones.map(item => {
         const glyph = milestoneIcons[item.state];
-        return <li key={item.name} data-state={item.state}><Icon icon={glyph} size={16} /><span className={styles.milestoneName}>{item.name}</span><span className={styles.note}>{item.note}</span></li>;
+        return <li key={item.name} data-state={item.state}><Icon icon={glyph} size={iconSize.md} /><span className={styles.milestoneName}>{item.name}</span><span className={styles.note}>{item.note}</span></li>;
       })}</ol>
     </div>
     <div>
@@ -173,7 +174,7 @@ function IssuesPanel({ issues, closing, reduce, onComplete, onReset, register }:
               <Button variant="ghost" size="sm" ref={node => register(issue.id, node)} type="button" className={styles.check} aria-label={`Mark ${issue.id} done`} aria-disabled={isClosing || undefined} onClick={() => onComplete(issue)}>
                 <AnimatePresence initial={false} mode="popLayout">
                   <motion.span key={isClosing ? "done" : "open"} className={styles.checkGlyph} initial={reduce ? { opacity: 0 } : { opacity: 0, scale: .5 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduce ? 1 : .5, transition: quick }} transition={reduce ? still : motionTokens.spring.snappy}>
-                    {isClosing ? <Icon icon={Tick02Icon} size={18} /> : <Icon icon={CircleIcon} size={18} />}
+                    {isClosing ? <Icon icon={Tick02Icon} size={iconSize.lg} /> : <Icon icon={CircleIcon} size={iconSize.lg} />}
                   </motion.span>
                 </AnimatePresence>
               </Button>
@@ -186,7 +187,7 @@ function IssuesPanel({ issues, closing, reduce, onComplete, onReset, register }:
       </AnimatePresence>
     </ul>
     {issues.length === 0 && <motion.div className={styles.empty} initial={{ opacity: 0, y: reduce ? 0 : 6 }} animate={{ opacity: 1, y: 0 }} transition={reduce ? { duration: motionTokens.duration.instant } : motionTokens.spring.smooth}>
-      <Icon icon={Tick02Icon} size={20} />
+      <Icon icon={Tick02Icon} size={iconSize.lg} />
       <p>No open issues</p>
       <span>Everything in this project is done.</span>
       <Button variant="secondary" size="sm" onClick={onReset}>Restore sample issues</Button>
@@ -405,8 +406,8 @@ export function PageHeader() {
             <div className={styles.lead}>
               <motion.nav className={styles.crumbs} aria-label="Breadcrumb" inert={condensed} initial={false} animate={condensed ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown} transition={swap(!condensed)}>
                 <ol>
-                  <li className={styles.rootCrumb}><Button variant="ghost" size="sm" type="button" className={styles.crumb} onClick={() => openCrumb("Northline")}>Northline</Button><Icon icon={ArrowRight01Icon} size={14} /></li>
-                  <li><Button variant="ghost" size="sm" type="button" className={styles.crumb} onClick={() => openCrumb("Projects")}>Projects</Button><Icon icon={ArrowRight01Icon} size={14} /></li>
+                  <li className={styles.rootCrumb}><Button variant="ghost" size="sm" type="button" className={styles.crumb} onClick={() => openCrumb("Northline")}>Northline</Button><Icon icon={ArrowRight01Icon} size={iconSize.sm} /></li>
+                  <li><Button variant="ghost" size="sm" type="button" className={styles.crumb} onClick={() => openCrumb("Projects")}>Projects</Button><Icon icon={ArrowRight01Icon} size={iconSize.sm} /></li>
                   <li><span className={styles.current} aria-current="page">Checkout redesign</span></li>
                 </ol>
               </motion.nav>
@@ -442,7 +443,7 @@ export function PageHeader() {
                 <div className={styles.meta}>
                   <AvatarGroup members={members} max={4} size="sm" label="Project members" />
                   <span>Led by <strong>Emma Collins</strong></span>
-                  <span className={styles.metaIcon}><Icon icon={Calendar03Icon} size={14} />Target Oct 14</span>
+                  <span className={styles.metaIcon}><Icon icon={Calendar03Icon} size={iconSize.sm} />Target Oct 14</span>
                 </div>
               </motion.div>
             </div>

@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../../components/actions/button/button";
 
 import { useId, useMemo, useRef, useState } from "react";
@@ -74,7 +75,7 @@ function RollingCount({ value, display = String(value), reduce }: { value: numbe
 function NotificationVisual({ item }: { item: NotificationItem }) {
   if (item.actor) return <Avatar name={item.actor.name} src={item.actor.photo || v2Avatar(item.actor.name)} size="md" />;
   return <span className={[styles.eventIcon, styles[item.tone ?? "info"]].join(" ")} aria-hidden="true">
-    {item.tone === "warning" ? <Icon icon={Alert02Icon} size={18} /> : item.tone === "success" ? <Icon icon={Tick02Icon} size={18} /> : <Icon icon={BubbleChatIcon} size={18} />}
+    {item.tone === "warning" ? <Icon icon={Alert02Icon} size={iconSize.lg} /> : item.tone === "success" ? <Icon icon={Tick02Icon} size={iconSize.lg} /> : <Icon icon={BubbleChatIcon} size={iconSize.lg} />}
   </span>;
 }
 
@@ -139,7 +140,7 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
     <PopoverPrimitive.Trigger asChild>
       {/* The trigger anchors the panel, so it gives press feedback with color only; scaling it would shift the panel. */}
       <Button iconOnly variant="ghost" size="sm" className={styles.trigger} type="button" aria-label={`${label}${unreadCount ? `, ${unreadCount} unread` : ""}`}>
-        <motion.span animate={{ rotate: isOpen && !reduce ? -12 : 0 }} transition={reduce ? instant : motionTokens.spring.snappy}><Icon icon={Notification02Icon} size={20} /></motion.span>
+        <motion.span animate={{ rotate: isOpen && !reduce ? -12 : 0 }} transition={reduce ? instant : motionTokens.spring.snappy}><Icon icon={Notification02Icon} size={iconSize.lg} /></motion.span>
         <AnimatePresence initial={false}>{unreadCount > 0 && <motion.span key="badge" className={styles.badge} aria-hidden="true" initial={reduce ? { opacity: 0 } : { opacity: 0, scale: .85 }} animate={{ opacity: 1, scale: 1 }} exit={reduce ? fadeOut : { opacity: 0, scale: .85, transition: exitFast }} transition={reduce ? instant : motionTokens.spring.snappy}><RollingCount value={unreadCount} display={unreadCount > 9 ? "9+" : String(unreadCount)} reduce={reduce} /></motion.span>}</AnimatePresence>
       </Button>
     </PopoverPrimitive.Trigger>
@@ -147,14 +148,14 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
       <PopoverPrimitive.Content className={styles.panel} align="center" side="bottom" sideOffset={12} collisionPadding={12} avoidCollisions={avoidCollisions} aria-label={label}>
         <div className={styles.header}>
           <div><div className={styles.heading}><h2>{label}</h2><span className="v2-badge" data-tone="blue"><RollingCount value={unreadCount} reduce={reduce} /></span></div><p aria-live="polite"><SwapText reduce={reduce}>{summary}</SwapText></p></div>
-          <PopoverPrimitive.Close asChild><Button iconOnly variant="ghost" size="sm" className={styles.close} aria-label="Close notifications"><Icon icon={Cancel01Icon} size={18} /></Button></PopoverPrimitive.Close>
+          <PopoverPrimitive.Close asChild><Button iconOnly variant="ghost" size="sm" className={styles.close} aria-label="Close notifications"><Icon icon={Cancel01Icon} size={iconSize.lg} /></Button></PopoverPrimitive.Close>
         </div>
 
         <div className={styles.toolbar}>
           <div className={styles.viewSwitch} role="group" aria-label="Show notifications">
             {(["all", "unread"] as const).map((next) => <button key={next} ref={next === "unread" ? unreadTabRef : allTabRef} type="button" className={view === next ? styles.viewActive : undefined} aria-pressed={view === next} onClick={() => { setView(next); setExpandedId(null); }}>{view === next && <motion.span className={styles.viewHighlight} layoutId={`${layoutId}-view`} transition={reduce ? instant : motionTokens.spring.morph} />}<span>{next === "all" ? "All" : "Unread"}</span></button>)}
           </div>
-          <AnimatePresence initial={false}>{unreadCount > 0 && <Button variant="ghost" size="sm" key="mark-all" type="button" className={styles.markAll} onClick={markAllRead}><Icon icon={TickDouble02Icon} size={16} /><span>Mark all read</span></Button>}</AnimatePresence>
+          <AnimatePresence initial={false}>{unreadCount > 0 && <Button variant="ghost" size="sm" key="mark-all" type="button" className={styles.markAll} onClick={markAllRead}><Icon icon={TickDouble02Icon} size={iconSize.md} /><span>Mark all read</span></Button>}</AnimatePresence>
         </div>
 
         {/* Rows collapse their own height on the way out, so the list and the panel close the gap together. */}
@@ -181,10 +182,10 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
                     <p>{item.description ?? (item.actor ? `${item.actor.name} shared an update with you.` : "This update is ready to review.")}</p>
                     <div className={styles.itemActions}>
                       <Button variant="secondary" size="sm" type="button" onClick={() => toggleRead(item)}>
-                        <Icon icon={item.read ? Mail01Icon : Tick02Icon} size={14} />
+                        <Icon icon={item.read ? Mail01Icon : Tick02Icon} size={iconSize.sm} />
                         {item.read ? "Mark unread" : "Mark read"}
                       </Button>
-                      <Button variant="ghost" size="sm" type="button" onClick={() => dismiss(item)}><Icon icon={Cancel01Icon} size={14} />Dismiss</Button>
+                      <Button variant="ghost" size="sm" type="button" onClick={() => dismiss(item)}><Icon icon={Cancel01Icon} size={iconSize.sm} />Dismiss</Button>
                     </div>
                   </motion.div>}
                 </AnimatePresence>
@@ -192,7 +193,7 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
             </motion.div>)}
             {/* The empty state opens its height on the same spring the rows close on, so the panel morphs between them instead of stacking both. */}
             {visible.length === 0 && <motion.div key="empty" className={styles.emptyFrame} initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? fadeOut : { height: 0, opacity: 0, transition: { height: motionTokens.spring.smooth, opacity: exitFast } }} transition={reduce ? instant : { height: { ...motionTokens.spring.smooth }, opacity: { ...enter } }}>
-              <motion.div className={styles.empty} initial={reduce ? false : { y: 6 }} animate={{ y: 0 }} transition={reduce ? instant : { ...enter }}><Icon icon={Tick02Icon} size={20} /><strong><SwapText reduce={reduce}>{view === "unread" ? "Nothing unread" : "All clear"}</SwapText></strong><p><SwapText reduce={reduce}>{view === "unread" ? "You’ve seen every update." : "New updates will appear here."}</SwapText></p>{view === "unread" && items.length > 0 && <Button variant="ghost" size="sm" type="button" onClick={() => { setView("all"); }}>View all updates</Button>}</motion.div>
+              <motion.div className={styles.empty} initial={reduce ? false : { y: 6 }} animate={{ y: 0 }} transition={reduce ? instant : { ...enter }}><Icon icon={Tick02Icon} size={iconSize.lg} /><strong><SwapText reduce={reduce}>{view === "unread" ? "Nothing unread" : "All clear"}</SwapText></strong><p><SwapText reduce={reduce}>{view === "unread" ? "You’ve seen every update." : "New updates will appear here."}</SwapText></p>{view === "unread" && items.length > 0 && <Button variant="ghost" size="sm" type="button" onClick={() => { setView("all"); }}>View all updates</Button>}</motion.div>
             </motion.div>}
           </AnimatePresence>
         </div>

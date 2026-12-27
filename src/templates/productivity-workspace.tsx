@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../design-system/tokens/tokens'
 import { ListTodo, CalendarDays, Target, Folder } from 'lucide-react'
 import { TemplateShell, type TemplateProps } from './template-shell'
 import { Kanban } from '../components/data-display/kanban/kanban'
@@ -12,9 +13,9 @@ import { FileManager } from '../blocks/files/file-manager'
 
 export function ProductivityWorkspace({ brand }: TemplateProps) {
   return <TemplateShell brand={{ name: 'Daybook', accent: 'violet', theme: 'soft', ...brand }} pages={[
-    { id: 'tasks', label: 'Tasks', icon: <ListTodo size={16} />, content: <><TaskPlan /><Kanban /></> },
-    { id: 'plan', label: 'Schedule', icon: <CalendarDays size={16} />, content: <><SmartScheduler /><TimezonePlanner /></> },
-    { id: 'files', label: 'Files', icon: <Folder size={16} />, content: <FileManager /> },
-    { id: 'goals', label: 'Goals', icon: <Target size={16} />, content: <><Panel title="Today"><GoalRings /></Panel><GoalTracker /></> },
+    { id: 'tasks', label: 'Tasks', description: 'Plan the run and move cards as work gets done.', icon: <ListTodo size={iconSize.md} />, content: <><TaskPlan /><Kanban /></> },
+    { id: 'plan', label: 'Schedule', description: 'Find a time that works across time zones.', icon: <CalendarDays size={iconSize.md} />, content: <><SmartScheduler /><TimezonePlanner /></> },
+    { id: 'files', label: 'Files', description: 'Documents for the current work.', icon: <Folder size={iconSize.md} />, content: <FileManager /> },
+    { id: 'goals', label: 'Goals', description: 'Progress towards today and this term.', icon: <Target size={iconSize.md} />, content: <><Panel title="Today"><GoalRings /></Panel><GoalTracker /></> },
   ]} />
 }

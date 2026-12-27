@@ -9,6 +9,8 @@ import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { Variants } from "motion/react";
 import { motionTokens, motionTokensV2 } from "../../../design-system/motion/motion-tokens";
 import styles from "./activity-heatmap.module.css";
+import "../core/chart.module.css";
+import { ChartFrame } from '../core/chart'
 
 export interface ActivityDay {
   /** Calendar day as YYYY-MM-DD. */
@@ -41,6 +43,10 @@ export interface ActivityHeatmapProps {
   /** Formatting locale. Fixed by default so server and client render the same labels. */
   locale?: string;
   className?: string;
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
+  /** Message when there is nothing to draw. */
+  emptyLabel?: string
 }
 
 type Model = {
@@ -144,7 +150,7 @@ function RiseText({ text, reduced, children }: { text: string; reduced: boolean;
   </span>;
 }
 
-export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBUTIONS, thresholds, weekStartsOn = 0, selectedDate = null, onSelectDate, actions, locale = "en-US", className }: ActivityHeatmapProps) {
+export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBUTIONS, thresholds, weekStartsOn = 0, selectedDate = null, onSelectDate, actions, locale = "en-US", className, loading = false, emptyLabel = 'No activity recorded' }: ActivityHeatmapProps) {
   const reduced = useReducedMotionSafe();
   const id = useId();
   // Keyed by its words, so an inline unit object does not rebuild every cell on each render.
@@ -356,7 +362,7 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   const selectedRow = hasSelection ? (selectedIndex + model.lead) % 7 : 0;
   const summary = `${formats.number.format(model.total)} ${noun(model.total, unit)} in ${period}`;
 
-  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")}>
+  return <ChartFrame loading={loading} shape="cells" empty={days.length === 0} message={emptyLabel}><div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")}>
     <div className={styles.header}>
       <p className={styles.summary}>
         <span className={styles.total}><RollingNumber value={model.total} locale={locale} reduced={reduced} /> {noun(model.total, unit)}</span>{" "}
@@ -416,7 +422,7 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
         </motion.span>
       </motion.div>
     </motion.div>
-  </div>;
+  </div></ChartFrame>;
 }
 
 export default ActivityHeatmap;

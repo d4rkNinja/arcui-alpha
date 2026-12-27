@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 44rem;
+  max-width: calc(var(--unit) * 176);
   margin-inline: auto;
   box-sizing: border-box;
   background: var(--surface);
@@ -20,12 +20,12 @@
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   background: var(--frame-head);
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: var(--border-width) solid var(--border-subtle);
 }
 .heading { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .title { font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .sub { font-size: var(--text-xs); color: var(--text-muted); }
-.body { display: grid; grid-template-columns: 10rem minmax(0, 1fr); align-items: start; }
+.body { display: grid; grid-template-columns: calc(var(--unit) * 40) minmax(0, 1fr); align-items: start; }
 .margin {
   display: flex;
   flex-direction: column;
@@ -33,7 +33,7 @@
   box-sizing: border-box;
   padding: var(--space-4);
   height: 100%;
-  border-right: 1px solid var(--border-subtle);
+  border-right: var(--border-width) solid var(--border-subtle);
 }
 .readout { display: flex; flex-direction: column; gap: var(--space-1); }
 .caption { font-size: var(--text-xs); color: var(--text-muted); }
@@ -46,7 +46,7 @@
   flex-direction: column;
   gap: var(--space-1);
   padding: var(--space-2) 0;
-  border-top: 1px solid var(--border-subtle);
+  border-top: var(--border-width) solid var(--border-subtle);
   font-size: var(--text-xs);
 }
 .fact dt { color: var(--text-muted); }
@@ -61,15 +61,15 @@
   font-weight: var(--weight-medium);
   color: var(--foreground);
   background: var(--surface);
-  border: 1px solid var(--border-strong);
+  border: var(--border-width) solid var(--border-strong);
   border-radius: var(--radius-pill);
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 .status:hover { background: var(--surface-muted); }
-.status:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.status:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(var(--unit) * 0.5); }
 .plot { position: relative; min-width: 0; margin: var(--space-4) var(--space-4) var(--space-2) 0; outline-offset: var(--space-1); touch-action: pan-y; }
-.plot:focus-visible { outline: 2px solid var(--accent); }
+.plot:focus-visible { outline: var(--border-width-thick) solid var(--accent); }
 .svg { display: block; overflow: visible; max-width: 100%; }
 .grid { stroke: var(--border-subtle); stroke-width: 1; }
 .tick { font-size: var(--text-xs); fill: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -86,21 +86,7 @@
   60% { opacity: 1; transform: scale(1.2); }
   to { opacity: 1; transform: scale(1); }
 }
-.tip {
-  position: absolute;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: var(--space-1) var(--space-3);
-  background: var(--surface-raised);
-  border: var(--frame-border);
-  border-radius: var(--frame-radius);
-  box-shadow: var(--shadow-floating);
-  pointer-events: none;
-  white-space: nowrap;
-  z-index: calc(var(--z-raised) + 1);
-}
+.tip { composes: tooltipSurface from '../core/chart.module.css'; position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; padding: var(--space-1) var(--space-3); pointer-events: none; white-space: nowrap; z-index: calc(var(--z-raised) + 1); }
 .tipValue { font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .tipTime { font-size: var(--text-xs); color: var(--text-muted); }
 .empty { display: grid; place-items: center; height: 100%; font-size: var(--text-sm); color: var(--text-muted); }
@@ -117,7 +103,7 @@
 }
 @container (max-width: 34rem) {
   .body { grid-template-columns: minmax(0, 1fr); }
-  .margin { height: auto; flex-direction: row; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border-subtle); }
+  .margin { height: auto; flex-direction: row; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; border-right: 0; border-bottom: var(--border-width) solid var(--border-subtle); }
   .facts { flex-direction: row; flex-wrap: wrap; gap: var(--space-4); }
   .fact { border-top: 0; padding: 0; }
   .plot { margin: var(--space-4) var(--space-3) var(--space-2) var(--space-3); }

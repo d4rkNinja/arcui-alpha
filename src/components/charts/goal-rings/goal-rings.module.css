@@ -1,7 +1,7 @@
 .root {
   container-type: inline-size;
   width: 100%;
-  max-width: 38rem;
+  max-width: calc(var(--unit) * 152);
   margin-inline: auto;
   overflow: hidden;
   border: var(--frame-border);
@@ -190,7 +190,7 @@
 }
 
 .rowDim {
-  opacity: 0.6;
+  opacity: var(--opacity-muted);
 }
 
 .name {

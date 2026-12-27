@@ -1,4 +1,5 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
+.button[data-state="pending"] { cursor: progress; }
 .spinner { animation: spin var(--loop-spin) linear infinite; } /* Continuous while the promise is pending. */
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }

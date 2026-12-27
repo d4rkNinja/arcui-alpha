@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight, ChevronUp, RotateCcw, Sparkles, Square } from 'lucide-react'
@@ -7,6 +8,7 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { transitions } from '../../design-system/motion/presets'
 import { cx } from '../../utilities/cx'
 import { logbookMark, skeinMark } from './ai-insight-card-art'
+import { Button } from '../../components/actions/button/button'
 import styles from './ai-insight-card.module.css'
 
 export interface InsightMetric {
@@ -266,7 +268,7 @@ export function AiInsightCard({
         <button type="button" className={styles.main} aria-expanded={open} aria-controls={panelId} onClick={onMain}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={label} className={styles.mainLabel} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-              {busy ? <Square size={11} fill="currentColor" aria-hidden="true" /> : open ? <ChevronUp size={14} aria-hidden="true" /> : <Sparkles size={14} aria-hidden="true" />}
+              {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : open ? <ChevronUp size={iconSize.sm} aria-hidden="true" /> : <Sparkles size={iconSize.sm} aria-hidden="true" />}
               {label}
             </motion.span>
           </AnimatePresence>
@@ -322,9 +324,9 @@ export function AiInsightCard({
                 {phase === 'error' ? (
                   <p className={styles.error} role="alert">
                     {error}{' '}
-                    <button type="button" className={styles.retry} onClick={() => void ask(followUps.find((f) => f.id === follow))}>
-                      <RotateCcw size={12} aria-hidden="true" /> Retry
-                    </button>
+                    <Button type="button" variant="ghost" size="sm" className={styles.retry} onClick={() => void ask(followUps.find((f) => f.id === follow))}>
+                      <RotateCcw size={iconSize.xs} aria-hidden="true" /> Retry
+                    </Button>
                   </p>
                 ) : (
                   <div className={styles.answerBox}>
@@ -354,7 +356,7 @@ export function AiInsightCard({
                     <li key={`${d.id}-${i}`} className={styles.driver} data-show={shown || undefined} data-lit={lit === i || undefined} aria-hidden={!shown}>
                       <span className={styles.dNum}>{i + 1}</span>
                       <span className={styles.dLabel}>{d.label}</span>
-                      <span className={styles.dDelta} data-tone={bad ? 'bad' : 'good'}>{d.delta >= 0 ? <ArrowUpRight size={13} aria-hidden="true" /> : <ArrowDownRight size={13} aria-hidden="true" />}{signed(d.delta, format)}</span>
+                      <span className={styles.dDelta} data-tone={bad ? 'bad' : 'good'}>{d.delta >= 0 ? <ArrowUpRight size={iconSize.sm} aria-hidden="true" /> : <ArrowDownRight size={iconSize.sm} aria-hidden="true" />}{signed(d.delta, format)}</span>
                       <span className={styles.dTrack} aria-hidden="true">
                         <span className={styles.dFill} data-tone={bad ? 'bad' : 'good'} style={{ transform: `scaleX(${shown ? Math.abs(d.delta) / maxAbs : 0})` }} />
                       </span>

@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, animate, motion } from 'motion/react'
 import { AlertCircle } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
@@ -121,7 +122,7 @@ export function UnsavedBar({
           >
             <div ref={bar} className={cx(s.bar, phase === 'error' && s.barError)} role="group" aria-label="Unsaved changes">
               <p className={s.message} role={phase === 'error' ? 'alert' : 'status'}>
-                {phase === 'error' && <AlertCircle className={s.alertIcon} size={16} aria-hidden />}
+                {phase === 'error' && <AlertCircle className={s.alertIcon} size={iconSize.md} aria-hidden />}
                 <span>{text}</span>
               </p>
               <div className={s.actions}>

@@ -1,8 +1,8 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-.root { --card-height: 19rem; --stack-peek: 24px; display: grid; width: 100%; justify-items: center; gap: var(--space-5); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
+.root { --card-height: calc(var(--unit) * 76); --stack-peek: calc(var(--unit) * 6); display: grid; width: 100%; justify-items: center; gap: var(--space-5); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 
 /* The stage reserves the top card plus the edges peeking out below it, so nothing reflows as cards come and go. */
-.stage { position: relative; isolation: isolate; width: min(100%, 20rem); height: calc(var(--card-height) + var(--stack-peek)); outline: none; }
+.stage { position: relative; isolation: isolate; width: min(100%, calc(var(--unit) * 80)); height: calc(var(--card-height) + var(--stack-peek)); outline: none; }
 /* Each slot scales from its bottom edge, so the cards behind show a thin, even edge below the one in front. */
 .slot { position: absolute; top: 0; right: 0; left: 0; height: var(--card-height); pointer-events: none; transform-origin: 50% 100%; }
 .card { position: absolute; inset: 0; border-radius: var(--radius-surface); pointer-events: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -12,11 +12,11 @@
 /* Resting cards sit flat on their borders; a card in the hand or in flight floats and casts a shadow. */
 .card::before { position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-floating); content: ""; opacity: 0; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard); }
 .card[data-dragging]::before, .card[data-flying]::before { opacity: 1; }
-.face { position: relative; height: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: inherit; background: var(--surface); color: var(--foreground); }
+.face { position: relative; height: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: inherit; background: var(--surface); color: var(--foreground); }
 .shade { position: absolute; inset: 0; background: color-mix(in oklab, var(--static-black) 3.5%, transparent); pointer-events: none; }
 :global(:root[data-theme="dark"]) .shade { background: color-mix(in oklab, var(--static-black) 22%, transparent); }
 
-.stamp { position: absolute; top: var(--space-4); display: inline-flex; height: 2rem; align-items: center; gap: var(--space-1-5); padding: 0 var(--space-3) 0 var(--space-2-5); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; pointer-events: none; }
+.stamp { position: absolute; top: var(--space-4); display: inline-flex; height: calc(var(--unit) * 8); align-items: center; gap: var(--space-1-5); padding: 0 var(--space-3) 0 var(--space-2-5); border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; pointer-events: none; }
 .stamp[data-side="right"] { left: var(--space-4); border-color: color-mix(in oklab, var(--success) 32%, var(--border)); background: color-mix(in oklab, var(--success) 9%, var(--surface-raised)); }
 .stamp[data-side="right"] svg { color: var(--success); }
 .stamp[data-side="left"] { right: var(--space-4); }
@@ -26,18 +26,18 @@
 
 /* Keyboard focus on the stage outlines the top card instead of the whole stage. */
 .stage:focus-visible { --focus-outline-width: 0px; }
-.stage:focus-visible .card[data-top], .stage:focus-visible .empty { outline: 2px solid var(--focus-outline, color-mix(in oklab, var(--accent-strong) 72%, transparent)); outline-offset: 3px; }
+.stage:focus-visible .card[data-top], .stage:focus-visible .empty { outline: var(--border-width-thick) solid var(--focus-outline, color-mix(in oklab, var(--accent-strong) 72%, transparent)); outline-offset: calc(var(--unit) * 0.75); }
 
-.empty { position: absolute; top: 0; right: 0; left: 0; display: grid; height: var(--card-height); place-content: center; justify-items: center; gap: var(--space-3); padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface); text-align: center; }
+.empty { position: absolute; top: 0; right: 0; left: 0; display: grid; height: var(--card-height); place-content: center; justify-items: center; gap: var(--space-3); padding: var(--space-6); border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); text-align: center; }
 .emptyTitle { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
 
 .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
-.control[aria-disabled] { cursor: default; opacity: .42; }
+.control[aria-disabled] { cursor: default; opacity: var(--opacity-disabled); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 26rem) {
-  .root { --card-height: 17.5rem; gap: var(--space-4); }
+  .root { --card-height: calc(var(--unit) * 70); gap: var(--space-4); }
   .controls { flex-wrap: nowrap; }
   .control { padding-inline: var(--space-3); }
 }
@@ -51,7 +51,7 @@
   .card::before, .control { transition: none; }
 }
 
-:root .root { --card-height: 15.5rem; }
+:root .root { --card-height: calc(var(--unit) * 62); }
 :root .controls .control { padding-inline: var(--space-3); }
 @media (max-width: 390px) {
   :root .controls .control { padding-inline: calc(var(--space-2) + var(--space-px)); }

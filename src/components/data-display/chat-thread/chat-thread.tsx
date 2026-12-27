@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ClipboardEvent as ReactClipboardEvent, DragEvent as ReactDragEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
@@ -182,7 +183,7 @@ const standard = [...ease.standard] as [number, number, number, number];
 /** Spring tokens restated as stiffness and damping, so a retarget keeps its velocity. */
 const physical = (visualDuration: number, bounce: number): Transition => {
   const root = 2 * Math.PI / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
+  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }; // motion-ok: derived from the named springs
 };
 const SETTLE = physical(spring.morph.visualDuration, 0), GROW = physical(spring.smooth.visualDuration, 0), POP = physical(spring.morph.visualDuration, 0), ARRIVE = physical(spring.smooth.visualDuration, 0);
 const DEFAULT_REACTIONS = ["👍", "❤️", "😂", "🎉", "👀", "🙏"];
@@ -361,8 +362,8 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
               {entry.url
                 // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
                 ? <img className={styles.pendingImage} src={entry.url} alt="" />
-                : <span className={styles.pendingFile}><Icon icon={File02Icon} size={16} /><span className={styles.pendingName}>{entry.file.name}</span><span className={styles.pendingSize}>{formatBytes(entry.file.size)}</span></span>}
-              <Button variant="ghost" size="sm" type="button" className={styles.remove} aria-label={t.removeFile(entry.file.name)} onClick={() => remove(entry.id)}><Icon icon={Cancel01Icon} size={14} /></Button>
+                : <span className={styles.pendingFile}><Icon icon={File02Icon} size={iconSize.md} /><span className={styles.pendingName}>{entry.file.name}</span><span className={styles.pendingSize}>{formatBytes(entry.file.size)}</span></span>}
+              <Button variant="ghost" size="sm" type="button" className={styles.remove} aria-label={t.removeFile(entry.file.name)} onClick={() => remove(entry.id)}><Icon icon={Cancel01Icon} size={iconSize.sm} /></Button>
             </motion.li>)}
           </AnimatePresence>
         </ul>
@@ -370,7 +371,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
     </AnimatePresence>
     <div className={styles.inputRow}>
       {allowAttachments && <>
-        <Button variant="ghost" size="sm" type="button" className={styles.attach} aria-label={t.attach} disabled={disabled} onClick={() => pickerRef.current?.click()}><Icon icon={Attachment01Icon} size={18} /></Button>
+        <Button variant="ghost" size="sm" type="button" className={styles.attach} aria-label={t.attach} disabled={disabled} onClick={() => pickerRef.current?.click()}><Icon icon={Attachment01Icon} size={iconSize.lg} /></Button>
         <input ref={pickerRef} type="file" multiple accept={accept} hidden onChange={event => { add(event.target.files); event.target.value = ""; }} />
       </>}
       <div className={styles.box}>
@@ -384,7 +385,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
           <motion.span key={sent} className={styles.sendIcon}
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -18, transition: { duration: duration.fast, ease: standard } }}
             transition={reduced ? { duration: duration.fast } : spring.snappy}>
-            <Icon icon={ArrowUp02Icon} size={16} />
+            <Icon icon={ArrowUp02Icon} size={iconSize.md} />
           </motion.span>
         </AnimatePresence>
       </Button>
@@ -587,7 +588,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                             </a>)}
                           </div>}
                           {files.map(file => <a key={file.id} className={styles.file} href={file.url} download={file.name} target="_blank" rel="noreferrer">
-                            <Icon icon={File02Icon} size={18} />
+                            <Icon icon={File02Icon} size={iconSize.lg} />
                             <span className={styles.fileText}><span className={styles.fileName}>{file.name}</span>{file.size !== undefined && <span className={styles.fileSize}>{formatBytes(file.size)}</span>}</span>
                           </a>)}
                           {message.text && <div className={styles.bubble} title={hydrated ? date.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : undefined}>{message.text}</div>}
@@ -612,7 +613,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                       </AnimatePresence>
                       {(showStatus || seenBy.length > 0) && <div className={styles.receipts}>
                         {showStatus && <span className={styles.status} data-status={status}>
-                          {status === "failed" ? <>{t.failed}{onRetry && <Button variant="ghost" size="sm" type="button" className={styles.retry} onClick={() => onRetry(message.id)}><Icon icon={RotateCwIcon} size={14} />{t.retry}</Button>}</>
+                          {status === "failed" ? <>{t.failed}{onRetry && <Button variant="ghost" size="sm" type="button" className={styles.retry} onClick={() => onRetry(message.id)}><Icon icon={RotateCwIcon} size={iconSize.sm} />{t.retry}</Button>}</>
                             : t[status]}
                         </span>}
                         {seenBy.length > 0 && <span className={styles.readers} role="img" aria-label={t.readBy(seenBy.map(entry => entry.name))}>
@@ -641,7 +642,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
           initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.fast }}>
           <Button type="button" variant="secondary" size="sm" onClick={() => scrollToBottom()}>
-            <Icon icon={ArrowDown02Icon} size={14} />
+            <Icon icon={ArrowDown02Icon} size={iconSize.sm} />
             {unread > 0 ? withCount(t.newMessages(unread), unread, <Count value={unread} reduced={reduced} />) : t.jumpToLatest}
           </Button>
         </motion.div>}
@@ -685,7 +686,7 @@ function ReactionPicker({ open, mine, reactions, reduced, labels, id, onToggle, 
 
   return <div ref={wrapRef} className={styles.pickerWrap} data-open={open || undefined} data-below={below || undefined}>
     <Button variant="ghost" size="sm" ref={triggerRef} type="button" className={styles.reactButton} aria-label={labels.addReaction} aria-expanded={open} aria-controls={open ? id : undefined} onClick={toggle}>
-      <Icon icon={SmilePlusIcon} size={16} />
+      <Icon icon={SmilePlusIcon} size={iconSize.md} />
     </Button>
     <AnimatePresence>
       {open && <motion.div id={id} role="group" aria-label={labels.reactions} className={styles.picker} data-mine={mine || undefined} onKeyDown={onKeyDown}

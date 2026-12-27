@@ -1,6 +1,6 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* The screen fills its container like a viewport. Bars share one height, so the stage center and the ring center stay the same point. */
-.screen { --bar: 64px; container: login-centered / inline-size; position: relative; isolation: isolate; display: grid; grid-template-rows: var(--bar) minmax(0, 1fr) var(--bar); width: 100%; min-width: 0; min-height: 640px; justify-self: stretch; align-self: stretch; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--background); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
+.screen { --bar: calc(var(--unit) * 16); container: login-centered / inline-size; position: relative; isolation: isolate; display: grid; grid-template-rows: var(--bar) minmax(0, 1fr) var(--bar); width: 100%; min-width: 0; min-height: calc(var(--unit) * 160); justify-self: stretch; align-self: stretch; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--background); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 .fullScreen { min-height: 100dvh; border: 0; border-radius: 0; }
 
 /* Quiet line backdrop. The mask only fades the outer rings into the canvas; nothing here is filled. */
@@ -18,7 +18,7 @@
 .switchPrompt > span, .switchButton > span { grid-area: 1 / 1; }
 
 .stage { display: grid; min-width: 0; place-items: center; padding: var(--space-6) var(--space-4); }
-.card { width: min(100%, 420px); min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
+.card { width: min(100%, calc(var(--unit) * 105)); min-width: 0; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
 /* Clips the leaving step while the height glides; steps carry their own padding. */
 .viewport { overflow: hidden; }
 .track { position: relative; }
@@ -34,7 +34,7 @@
 .wide { width: 100%; }
 /* Rings leave the fingerprint while the device is asked. They sit in the label, so they take the button's text color. */
 .pulse { position: relative; display: inline-grid; place-items: center; }
-.pulseRing { position: absolute; inset: -2px; border: 1.5px solid currentColor; border-radius: var(--radius-pill); pointer-events: none; }
+.pulseRing { position: absolute; inset: calc(-1 * calc(var(--unit) * 0.5)); border: var(--border-width-medium) solid currentColor; border-radius: var(--radius-pill); pointer-events: none; }
 
 .divider { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-5) 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-none); }
 .divider::before, .divider::after { flex: 1; height: 1px; background: var(--border); content: ""; }
@@ -46,9 +46,9 @@
 .timeColumn { position: relative; display: inline-flex; justify-content: center; }
 .timeColumn > span { display: inline-block; }
 
-.success { display: block; width: 48px; height: 48px; margin-bottom: var(--space-6); overflow: visible; color: var(--success); }
-.details { display: grid; margin: calc(var(--space-2) * -1) 0 var(--space-6); border-top: 1px solid var(--border); padding: 0; }
-.details div { display: flex; justify-content: space-between; gap: var(--space-4); border-bottom: 1px solid var(--border); padding: var(--space-3) 0; font-size: var(--text-sm); line-height: var(--leading-body); }
+.success { display: block; width: calc(var(--unit) * 12); height: calc(var(--unit) * 12); margin-bottom: var(--space-6); overflow: visible; color: var(--success); }
+.details { display: grid; margin: calc(var(--space-2) * -1) 0 var(--space-6); border-top: var(--border-width) solid var(--border); padding: 0; }
+.details div { display: flex; justify-content: space-between; gap: var(--space-4); border-bottom: var(--border-width) solid var(--border); padding: var(--space-3) 0; font-size: var(--text-sm); line-height: var(--leading-body); }
 .details dt { color: var(--text-secondary); }
 .details dd { margin: 0; text-align: right; }
 
@@ -56,7 +56,7 @@
 .status { position: relative; display: block; min-width: 0; flex: 1; }
 .status > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .legal { display: flex; flex: none; gap: var(--space-1); }
-.legal a { display: inline-flex; min-height: 32px; align-items: center; border-radius: var(--radius-pill); padding: 0 var(--space-2); color: var(--text-secondary); text-decoration: none; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.legal a { display: inline-flex; min-height: calc(var(--unit) * 8); align-items: center; border-radius: var(--radius-pill); padding: 0 var(--space-2); color: var(--text-secondary); text-decoration: none; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .legal a:active { color: var(--foreground); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -97,5 +97,5 @@
 .codeField { grid-template-columns: minmax(0, 1fr); }
 
 @media (pointer: coarse) {
-  :root :is(.wide, .ssoButton) { min-height: 44px; }
+  :root :is(.wide, .ssoButton) { min-height: var(--touch-target); }
 }

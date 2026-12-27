@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { AlertCircle, Check, FileText, Gauge, History, Layers, ListChecks, Loader2, Lock, MapPin, Quote, Ruler, Search, Sparkles, Tag } from 'lucide-react'
@@ -87,7 +88,7 @@ function TidyDemo({ t }: { t: number }) {
   return (
     <div className={styles.doc}>
       <div className={styles.docHead}>
-        <span className={styles.docName}><FileText size={14} aria-hidden="true" /> Field note 0417</span>
+        <span className={styles.docName}><FileText size={iconSize.sm} aria-hidden="true" /> Field note 0417</span>
         <span className={styles.docMeta}>Saved 4 min ago</span>
       </div>
       <div className={styles.noteRow}>
@@ -96,7 +97,7 @@ function TidyDemo({ t }: { t: number }) {
           {writing ? streamed(rewritten, t, 3200, 160) : thinking ? <span className={styles.working}>Tidying the note</span> : selecting ? <mark className={styles.sel}>{original}</mark> : original}
         </p>
       </div>
-      <span className={styles.tool} data-show={(t >= 1900 && t < 2400) || undefined}><Sparkles size={12} aria-hidden="true" /> Tidy</span>
+      <span className={styles.tool} data-show={(t >= 1900 && t < 2400) || undefined}><Sparkles size={iconSize.xs} aria-hidden="true" /> Tidy</span>
     </div>
   )
 }
@@ -112,7 +113,7 @@ function DigestDemo({ t }: { t: number }) {
   return (
     <div className={styles.doc}>
       <div className={styles.docHead}>
-        <span className={styles.docName}><Quote size={14} aria-hidden="true" /> Typing committee thread</span>
+        <span className={styles.docName}><Quote size={iconSize.sm} aria-hidden="true" /> Typing committee thread</span>
         <span className={styles.chipBtn} data-on={t >= 2000 || undefined}>Digest</span>
       </div>
       <ul className={styles.thread}>
@@ -134,7 +135,7 @@ function AskDemo({ t }: { t: number }) {
   return (
     <div className={styles.doc}>
       <div className={styles.docHead}>
-        <span className={styles.docName}><Search size={14} aria-hidden="true" /> {typed(question, t, 300, 55) || 'Ask the register'}</span>
+        <span className={styles.docName}><Search size={iconSize.sm} aria-hidden="true" /> {typed(question, t, 300, 55) || 'Ask the register'}</span>
       </div>
       <p className={styles.docBody}>{t >= 2300 && t < 3000 ? <span className={styles.working}>Reading the register</span> : streamed(answer, t, 3000, 160)}</p>
       <span className={styles.source} data-show={t >= 4600 || undefined}>
@@ -353,7 +354,7 @@ export function AiFeatureLaunch({
           <h3 className={styles.heading}>New in the register</h3>
           <span className={styles.actions}>
             <button type="button" className={styles.primary} onClick={() => void tryIt()} aria-busy={trying}>
-              {trying && <Loader2 size={14} className={styles.spin} aria-hidden="true" />}
+              {trying && <Loader2 size={iconSize.sm} className={styles.spin} aria-hidden="true" />}
               {tryLabel}
             </button>
           </span>
@@ -376,8 +377,8 @@ export function AiFeatureLaunch({
             <span id={labelId} className={styles.settingLabel}>{enableLabel}</span>
             <Switch checked={shown} disabled={!canManage} aria-labelledby={labelId} aria-describedby={noteId} onCheckedChange={(v) => void toggle(v)} />
             <p id={noteId} className={styles.note} data-state={pending !== null ? 'saving' : noteState} data-busy={pending !== null || undefined}>
-              {noteState === 'saved' && pending === null && <Check size={13} aria-hidden="true" />}
-              {noteState === 'error' && pending === null && <AlertCircle size={13} aria-hidden="true" />}
+              {noteState === 'saved' && pending === null && <Check size={iconSize.sm} aria-hidden="true" />}
+              {noteState === 'error' && pending === null && <AlertCircle size={iconSize.sm} aria-hidden="true" />}
               {note}
             </p>
           </div>
@@ -397,7 +398,7 @@ export function AiFeatureLaunch({
                   <ul className={styles.benefits}>
                     {s.benefits.map((b) => (
                       <li key={b.label}>
-                        <b.icon size={16} aria-hidden={true} />
+                        <b.icon size={iconSize.md} aria-hidden={true} />
                         {b.label}
                       </li>
                     ))}

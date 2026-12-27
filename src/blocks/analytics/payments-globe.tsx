@@ -3,12 +3,13 @@ import { animate, motion, useMotionValue, useSpring } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { Maximize2, Minus, Pause, Play, Plus, Radio, RotateCw } from 'lucide-react'
 import { transitions } from '../../design-system/motion/presets'
-import { spring } from '../../design-system/tokens/tokens'
+import { iconSize, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { clamp, seeded } from '../../utilities/cx'
 import { InlineCounter } from '../../components/kit/kit'
 import { DAY_MINUTES, GLOBE_CITIES, GLOBE_TX, HQ, LAND, LIVE_MINUTE } from './payments-globe-data'
+import { Button } from '../../components/actions/button/button'
 import s from './payments-globe.module.css'
 
 export interface PaymentsGlobeProps {
@@ -323,7 +324,7 @@ export function PaymentsGlobe({ title = 'Cone deliveries today', autoRotate = tr
         {selected === null ? (
           <p className={s.scope}>Showing all districts</p>
         ) : (
-          <button type="button" className={s.scopeBtn} onClick={() => select(null)}>Show all districts</button>
+          <Button type="button" variant="ghost" size="sm" className={s.scopeBtn} onClick={() => select(null)}>Show all districts</Button>
         )}
       </header>
       <div className={s.layout}>
@@ -381,9 +382,9 @@ export function PaymentsGlobe({ title = 'Cone deliveries today', autoRotate = tr
             )
           })}
           <div className={s.rail} data-ui role="group" aria-label="Map zoom">
-            <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.5)}><Plus size={16} aria-hidden="true" /></button>
-            <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.5)}><Minus size={16} aria-hidden="true" /></button>
-            <button type="button" aria-label="Whole map" onClick={fit}><Maximize2 size={16} aria-hidden="true" /></button>
+            <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Zoom in" onClick={() => zoomBy(1.5)}><Plus size={iconSize.md} aria-hidden="true" /></Button>
+            <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Zoom out" onClick={() => zoomBy(1 / 1.5)}><Minus size={iconSize.md} aria-hidden="true" /></Button>
+            <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Whole map" onClick={fit}><Maximize2 size={iconSize.md} aria-hidden="true" /></Button>
           </div>
           {tipCity && hover !== null && (
             <motion.div className={s.tip} style={{ x: sx, y: sy }} aria-hidden="true">
@@ -399,11 +400,11 @@ export function PaymentsGlobe({ title = 'Cone deliveries today', autoRotate = tr
             <p className={s.stamp}><span className={s.clock}>{clock(seconds)}</span> depot time</p>
           </div>
           <div className={s.controls} role="group" aria-label="Day playback">
-            <button type="button" className={s.btn} aria-pressed={live} onClick={goLive}><Radio size={14} aria-hidden="true" />{reduced ? 'Latest' : 'Follow latest'}</button>
+            <Button type="button" variant="secondary" size="sm" className={s.btn} aria-pressed={live} onClick={goLive}><Radio size={iconSize.sm} aria-hidden="true" />{reduced ? 'Latest' : 'Follow latest'}</Button>
             {!reduced && (
               <>
-                <button type="button" className={s.btn} onClick={startRun}><RotateCw size={14} className={mode === 'replay' && !paused ? s.spin : undefined} aria-hidden="true" />Run from midnight</button>
-                <button type="button" className={s.btn} onClick={() => setPaused((x) => !x)}>{paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}{paused ? 'Continue' : 'Hold'}</button>
+                <Button type="button" variant="secondary" size="sm" className={s.btn} onClick={startRun}><RotateCw size={iconSize.sm} className={mode === 'replay' && !paused ? s.spin : undefined} aria-hidden="true" />Run from midnight</Button>
+                <Button type="button" variant="secondary" size="sm" className={s.btn} onClick={() => setPaused((x) => !x)}>{paused ? <Play size={iconSize.sm} aria-hidden="true" /> : <Pause size={iconSize.sm} aria-hidden="true" />}{paused ? 'Continue' : 'Hold'}</Button>
               </>
             )}
           </div>

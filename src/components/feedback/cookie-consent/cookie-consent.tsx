@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue } from "motion/react";
@@ -137,7 +138,7 @@ const standard = [...motionTokens.ease.standard] as Bezier;
 /** Duration springs restated as stiffness and damping, so a retarget mid-flight keeps its velocity. */
 const physical = (visualDuration: number, bounce: number): Transition => {
   const root = 2 * Math.PI / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
+  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }; // motion-ok: derived from the named spring tokens
 };
 const { spring } = motionTokens;
 const GROW = physical(spring.morph.visualDuration, 0), SHRINK = physical(spring.snappy.visualDuration, 0), SETTLE = physical(spring.smooth.visualDuration, 0);
@@ -328,7 +329,7 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
             className={styles.panel} role="dialog" aria-modal={false} aria-labelledby={titleId} aria-describedby={descriptionId} onKeyDown={onPanelKeyDown}>
             <div className={styles.panelHead}>
               <h2 id={titleId} className={styles.title} tabIndex={-1} data-autofocus>{labels.preferencesTitle}</h2>
-              <Button size="sm" variant="ghost" type="button" className={styles.iconButton} aria-label={labels.close} onClick={() => closePanel(true)}><Icon icon={Cancel01Icon} size={16} /></Button>
+              <Button size="sm" variant="ghost" type="button" className={styles.iconButton} aria-label={labels.close} onClick={() => closePanel(true)}><Icon icon={Cancel01Icon} size={iconSize.md} /></Button>
             </div>
             <p id={descriptionId} className={styles.description}>{labels.preferencesDescription}{policyLink ? <> {policyLink}</> : null}</p>
             <ul className={styles.list}>
@@ -357,7 +358,7 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
 
           {mode === "chip" ? <Face key="chip" id="chip" width={CHIP} side={chipSide} reduced={reduced} onSize={onSize} focusOnMount={focusTarget === "chip"} className={styles.chipFace}>
             <Button size="sm" variant="ghost" type="button" className={styles.chip} aria-label={labels.reopen} aria-haspopup="dialog" data-autofocus onClick={() => openPanel(true)}>
-              <Icon icon={CookieIcon} size={20} />
+              <Icon icon={CookieIcon} size={iconSize.lg} />
             </Button>
           </Face> : null}
         </AnimatePresence>

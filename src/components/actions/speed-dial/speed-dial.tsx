@@ -1,22 +1,26 @@
 'use client'
-import { AnimatePresence, motion, type Transition } from 'motion/react'
-import { Camera, Hammer, Package, Plus, Ruler } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Camera, Hammer, Package, Plus, Ruler, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { GlideHighlight } from '../../../design-system/motion/indicator'
+import { cascade, popover, transitions } from '../../../design-system/motion/presets'
+import { distance, iconSize, opacity, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { transitions } from '../../../design-system/motion/presets'
-import { duration, spring, stagger } from '../../../design-system/tokens/tokens'
 import { cx } from '../../../utilities/cx'
+import { Button } from '../button/button'
 import styles from './speed-dial.module.css'
 
 export interface GooeyMenuItem {
   /** Visible label, also the accessible name. */
   label: string
-  /** Icon inside the bubble. */
+  /** Icon at the start of the row. */
   icon: ReactNode
   /** Called when the action is chosen. */
   onSelect?: () => void
   /** Disables the action. */
   disabled?: boolean
+  /** One letter that chooses this action while the dial is open. */
+  shortcut?: string
 }
 
 export interface GooeyMenuProps {
@@ -28,17 +32,17 @@ export interface GooeyMenuProps {
   defaultOpen?: boolean
   /** Called when the menu opens or closes. */
   onOpenChange?: (open: boolean) => void
-  /** Direction the bubbles travel. */
+  /** Direction the actions unfold: a stacked sheet up or down, an icon rail left or right. */
   direction?: 'up' | 'down' | 'left' | 'right'
-  /** Side of the labels when bubbles travel up or down. */
+  /** Which way the sheet extends when it unfolds up or down. 'start' lines its end edge up with the trigger. */
   labelSide?: 'start' | 'end'
   /** Accessible name of the trigger and the menu. */
   label?: string
   /** Trigger icon. It turns 45 degrees when open. Defaults to a plus. */
   icon?: ReactNode
-  /** Trigger diameter in px. Action bubbles are 80% of it. */
+  /** Trigger diameter in px. Defaults to the large control height of the current density. */
   size?: number
-  /** Space between bubbles in px. */
+  /** Space between the trigger and what unfolds from it, in px. */
   gap?: number
   /** Class on the root, which is exactly the trigger. Place it with this. */
   className?: string
@@ -46,11 +50,7 @@ export interface GooeyMenuProps {
   style?: CSSProperties
 }
 
-const STILL: Transition = { type: false }
-const openSpring: Transition = { ...spring.playful, bounce: 0.32 }
-const closeSpring: Transition = spring.smooth
-
-/** A round trigger whose actions bud off it like drops of resin and merge back in when it closes. */
+/** A round primary key whose actions unfold from it: rows with key hints going up or down, an icon rail going sideways. */
 export function GooeyMenu({
   items,
   open: openProp,
@@ -60,35 +60,28 @@ export function GooeyMenu({
   labelSide = 'start',
   label = 'Add entry',
   icon,
-  size = 56,
-  gap = 14,
+  size,
+  gap,
   className,
   style,
 }: GooeyMenuProps) {
   const reduced = useReducedMotion()
   const uid = useId()
-  const fid = `goo${uid.replace(/[^a-zA-Z0-9]/g, '')}`
   const [state, setState] = useState(defaultOpen)
   const open = openProp ?? state
   const [hot, setHot] = useState<number | null>(null)
-  const [press, setPress] = useState<number | null>(null)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const refs = useRef<Array<HTMLButtonElement | null>>([])
   const wantFocus = useRef(false)
-  const item = Math.round(size * 0.8)
   const vertical = direction === 'up' || direction === 'down'
-  const sign = direction === 'up' || direction === 'left' ? -1 : 1
   const n = items.length
-  const reach = n * (item + gap) + size
 
   const setOpen = useCallback((next: boolean) => {
     if (openProp === undefined) setState(next)
     onOpenChange?.(next)
+    if (!next) setHot(null)
   }, [openProp, onOpenChange])
-
-  const offset = (i: number) => sign * ((size + item) / 2 + gap + i * (item + gap))
-  const pos = (i: number) => (vertical ? { x: 0, y: offset(i) } : { x: offset(i), y: 0 })
 
   useEffect(() => {
     if (!open) return
@@ -103,156 +96,138 @@ export function GooeyMenu({
 
   const focusAt = (i: number) => refs.current[(i + n) % n]?.focus()
   const current = () => refs.current.findIndex((el) => el === document.activeElement)
+  const choose = (it: GooeyMenuItem) => { it.onSelect?.(); setOpen(false); trigger.current?.focus() }
+
+  /** The arrow pointing away from the trigger moves to the next action. */
+  const away = direction === 'up' ? 'ArrowUp' : direction === 'down' ? 'ArrowDown' : direction === 'left' ? 'ArrowLeft' : 'ArrowRight'
+  const back = direction === 'up' ? 'ArrowDown' : direction === 'down' ? 'ArrowUp' : direction === 'left' ? 'ArrowRight' : 'ArrowLeft'
 
   const onTriggerKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || (e.key === 'ArrowLeft' && !vertical) || (e.key === 'ArrowRight' && !vertical)) {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || (!vertical && (e.key === 'ArrowLeft' || e.key === 'ArrowRight'))) {
       e.preventDefault()
       if (open) focusAt(0)
       else { wantFocus.current = true; setOpen(true) }
     }
   }
-  const onMenuKey = (e: KeyboardEvent<HTMLDivElement>) => {
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!open || e.ctrlKey || e.metaKey || e.altKey) return
     const i = current()
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); trigger.current?.focus() }
-    else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); focusAt(i + 1) }
-    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); focusAt(i - 1) }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); trigger.current?.focus(); return }
+    const hit = e.key.length === 1 ? items.find((it) => !it.disabled && it.shortcut?.toLowerCase() === e.key.toLowerCase()) : undefined
+    if (hit) { e.preventDefault(); choose(hit); return }
+    if (i < 0) return
+    if (e.key === away) { e.preventDefault(); focusAt(i + 1) }
+    else if (e.key === back) { e.preventDefault(); focusAt(i - 1) }
     else if (e.key === 'Home') { e.preventDefault(); focusAt(0) }
     else if (e.key === 'End') { e.preventDefault(); focusAt(n - 1) }
   }
 
-  const flow = (i: number): Transition => {
-    if (reduced) return STILL
-    return open ? { ...openSpring, delay: i * stagger.word } : { ...closeSpring, delay: (n - 1 - i) * (stagger.word / 2) }
-  }
-  const swell = (i: number) => (press === i ? 0.94 : hot === i && open ? 1.12 : 1)
-
-  const rootStyle = { width: size, height: size, ['--goo-size' as string]: `${size}px`, ['--goo-item' as string]: `${item}px`, ...style } as CSSProperties
-  const filterOn = !reduced
+  const side = direction === 'up' ? 'top' : direction === 'down' ? 'bottom' : direction
+  const sheet = popover(side)
+  const rootStyle = {
+    ...(size ? { ['--dial-size']: `${size}px` } : null),
+    ...(gap !== undefined ? { ['--dial-gap']: `${gap}px` } : null),
+    ...style,
+  } as CSSProperties
 
   return (
     <div
       ref={root}
       className={cx(styles.root, className)}
       data-house
+      data-direction={direction}
+      data-align={labelSide}
       style={rootStyle}
+      onKeyDown={onKey}
       onBlur={(e) => { if (open && !root.current?.contains(e.relatedTarget as Node | null)) setOpen(false) }}
     >
-      <svg className={styles.defs} width="0" height="0" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id={fid} filterUnits="userSpaceOnUse" x={-reach} y={-reach} width={reach * 2 + size} height={reach * 2 + size} colorInterpolationFilters="sRGB">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur" />
-            <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" />
-          </filter>
-        </defs>
-      </svg>
-
-      <div className={styles.goo} aria-hidden="true" style={filterOn ? { filter: `url(#${fid})` } : undefined}>
-        <span className={styles.blob} style={{ width: size, height: size, left: 0, top: 0 }} />
-        {items.map((it, i) => (
-          <motion.span
-            key={it.label}
-            className={styles.blob}
-            style={{ width: item, height: item, left: (size - item) / 2, top: (size - item) / 2 }}
-            initial={false}
-            animate={reduced ? { ...pos(i), opacity: open ? 1 : 0, scale: swell(i) } : open ? { ...pos(i), scale: swell(i) } : { x: 0, y: 0, scale: 1 }}
-            transition={reduced ? STILL : press !== null || hot !== null ? transitions.press : flow(i)}
-          />
-        ))}
-      </div>
-
-      <div
-        id={`${uid}-menu`}
-        role="menu"
-        aria-label={label}
-        className={styles.menu}
-        inert={!open}
-        onKeyDown={onMenuKey}
-      >
-        {items.map((it, i) => {
-          const p = pos(i)
-          const labelEnd = vertical && labelSide === 'end'
-          return (
-            <motion.div
-              key={it.label}
-              className={styles.slot}
-              style={{ width: item, height: item, left: (size - item) / 2, top: (size - item) / 2 }}
-              initial={false}
-              animate={open ? { ...p, opacity: 1 } : { x: 0, y: 0, opacity: 0 }}
-              transition={flow(i)}
-            >
-              <button
-                ref={(el) => { refs.current[i] = el }}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="menu"
+            id={`${uid}-menu`}
+            role="menu"
+            aria-label={label}
+            aria-orientation={vertical ? 'vertical' : 'horizontal'}
+            className={styles.menu}
+            initial={reduced ? { opacity: 0 } : sheet.initial}
+            animate={reduced ? { opacity: 1 } : sheet.animate}
+            exit={reduced ? { opacity: 0, transition: { duration: 0 } } : sheet.exit}
+            transition={reduced ? { duration: 0 } : sheet.transition}
+          >
+            <GlideHighlight hover='[role="menuitem"]:not(:disabled)' className={styles.highlight} />
+            {items.map((it, i) => (
+              <motion.button
+                key={it.label}
+                ref={(el: HTMLButtonElement | null) => { refs.current[i] = el }}
                 type="button"
                 role="menuitem"
                 disabled={it.disabled}
+                aria-keyshortcuts={it.shortcut}
+                data-highlighted={hot === i || undefined}
                 className={styles.item}
-                onPointerEnter={() => setHot(i)}
-                onPointerLeave={() => { setHot((h) => (h === i ? null : h)); setPress(null) }}
-                onFocus={() => setHot(i)}
-                onBlur={() => setHot((h) => (h === i ? null : h))}
-                onPointerDown={() => setPress(i)}
-                onPointerUp={() => setPress(null)}
-                onClick={() => { it.onSelect?.(); setHot(null); setPress(null); setOpen(false); trigger.current?.focus() }}
+                initial={reduced ? false : { opacity: 0, [vertical ? 'y' : 'x']: (direction === 'up' || direction === 'left' ? 1 : -1) * distance.md }}
+                animate={{ opacity: it.disabled ? Number(opacity.disabled) : 1, x: 0, y: 0 }}
+                transition={reduced ? { duration: 0 } : cascade(i)}
+                onPointerEnter={() => setHot(null)}
+                onFocus={(e) => { let visible = false; try { visible = e.currentTarget.matches(':focus-visible') } catch { visible = false } setHot(visible ? i : null) }}
+                onClick={() => choose(it)}
               >
-                <motion.span className={styles.icon} aria-hidden="true" animate={{ scale: swell(i) }} transition={reduced ? STILL : transitions.press}>{it.icon}</motion.span>
-                <motion.span
-                  className={cx(styles.tag, vertical ? (labelEnd ? styles.tagEnd : styles.tagStart) : styles.tagTop)}
-                  initial={false}
-                  animate={{ opacity: open && (vertical || hot === i) ? 1 : 0 }}
-                  transition={reduced ? STILL : { duration: duration.fast, delay: open && vertical ? duration.exit + i * stagger.word : 0 }}
-                >
-                  {it.label}
-                </motion.span>
-              </button>
-            </motion.div>
-          )
-        })}
-      </div>
+                <span className={styles.icon} aria-hidden="true">{it.icon}</span>
+                <span className={styles.label}>{it.label}</span>
+                {it.shortcut && vertical && <kbd className={styles.kbd} aria-hidden="true">{it.shortcut.toUpperCase()}</kbd>}
+              </motion.button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <button
+      <Button
         ref={trigger}
         type="button"
+        iconOnly
+        size="lg"
         className={styles.trigger}
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-controls={`${uid}-menu`}
+        aria-controls={open ? `${uid}-menu` : undefined}
         onClick={(e) => { if (!open && e.detail === 0) wantFocus.current = true; setOpen(!open) }}
         onKeyDown={onTriggerKey}
       >
-        <motion.span className={styles.icon} animate={{ rotate: open ? 45 : 0 }} transition={reduced ? STILL : spring.responsive} aria-hidden="true">
-          {icon ?? <Plus size={22} />}
+        <motion.span className={styles.turn} animate={{ rotate: open ? 45 : 0 }} transition={reduced ? { duration: 0 } : spring.responsive} aria-hidden="true">
+          {icon ?? <Plus size={iconSize.lg} />}
         </motion.span>
-      </button>
+      </Button>
     </div>
   )
 }
 
 const sample: [string, ReactNode][] = [
-  ['Measurement', <Ruler size={18} />],
-  ['Repair note', <Hammer size={18} />],
-  ['Photo', <Camera size={18} />],
-  ['Part order', <Package size={18} />],
+  ['Measurement', <Ruler size={iconSize.md} />],
+  ['Repair note', <Hammer size={iconSize.md} />],
+  ['Photo', <Camera size={iconSize.md} />],
+  ['Part order', <Package size={iconSize.md} />],
 ]
 
-/** A compact set of bench actions that bud off a round trigger and open to the right. */
+/** Bench actions that unfold from a round trigger into a rail that opens to the right. */
 export function SpeedDial({ actions = sample, onSelect }: { /** Name and icon of each action. */ actions?: [string, ReactNode][]; /** Called with the action name. */ onSelect?: (a: string) => void }) {
   const [last, setLast] = useState('')
   return (
     <section className={styles.dial} data-house aria-label="Bench actions">
       <div className={styles.dialHead}>Add to the bench log</div>
       <div className={styles.dialBody}>
-        <span role="status" className={styles.srOnly}>{last && `${last} added`}</span>
-        <GooeyMenu direction="right" size={48} gap={10} label="Bench actions" items={actions.map(([name, icon]) => ({ label: name, icon, onSelect: () => { setLast(name); onSelect?.(name) } }))} />
+        <span role="status" className={styles.status}>{last ? `${last} added` : ''}</span>
+        <GooeyMenu direction="right" label="Bench actions" items={actions.map(([name, icon]) => ({ label: name, icon, onSelect: () => { setLast(name); onSelect?.(name) } }))} />
       </div>
     </section>
   )
 }
 
 interface Row { id: number; name: string; time: string; kind: 'measure' | 'note' | 'photo' | 'part' }
-const rowIcon = (kind: Row['kind']) => (kind === 'measure' ? <Ruler size={16} /> : kind === 'note' ? <Hammer size={16} /> : kind === 'photo' ? <Camera size={16} /> : <Package size={16} />)
+const rowIcon = (kind: Row['kind']) => (kind === 'measure' ? <Ruler size={iconSize.md} /> : kind === 'note' ? <Hammer size={iconSize.md} /> : kind === 'photo' ? <Camera size={iconSize.md} /> : <Package size={iconSize.md} />)
 
-/** A bench log whose entries are added from the round trigger in its header band. */
+/** A bench log whose entries are added from the round trigger in its header band, with the last addition easy to take back. */
 export function SpeedDialDemo() {
   const [rows, setRows] = useState<Row[]>([
     { id: 1, name: 'Seat frame measured, 41 cm deep', time: '10:20', kind: 'measure' },
@@ -261,18 +236,19 @@ export function SpeedDialDemo() {
   const [open, setOpen] = useState(false)
   const next = useRef(3)
   const reduced = useReducedMotion()
+  const added = rows.find((r) => r.id > 2)
   const add = (name: string, kind: Row['kind']) => setRows((all) => [{ id: next.current++, name, time: 'Now', kind }, ...all].slice(0, 4))
   const items: GooeyMenuItem[] = [
-    { label: 'Measurement', icon: <Ruler size={16} />, onSelect: () => add('New measurement', 'measure') },
-    { label: 'Repair note', icon: <Hammer size={16} />, onSelect: () => add('New repair note', 'note') },
-    { label: 'Photo', icon: <Camera size={16} />, onSelect: () => add('New photo of the repair', 'photo') },
-    { label: 'Part order', icon: <Package size={16} />, onSelect: () => add('New part order', 'part') },
+    { label: 'Measurement', shortcut: 'm', icon: <Ruler size={iconSize.md} />, onSelect: () => add('New measurement', 'measure') },
+    { label: 'Repair note', shortcut: 'r', icon: <Hammer size={iconSize.md} />, onSelect: () => add('New repair note', 'note') },
+    { label: 'Photo', shortcut: 'p', icon: <Camera size={iconSize.md} />, onSelect: () => add('New photo of the repair', 'photo') },
+    { label: 'Part order', shortcut: 'o', icon: <Package size={iconSize.md} />, onSelect: () => add('New part order', 'part') },
   ]
   return (
     <section className={styles.card} data-house aria-label="Bench log">
       <header className={styles.cardHead}>
         <h3 className={styles.heading}>Bench log</h3>
-        <GooeyMenu direction="down" size={40} gap={10} items={items} label="Add entry" open={open} onOpenChange={setOpen} />
+        <GooeyMenu direction="down" items={items} label="Add entry" open={open} onOpenChange={setOpen} />
       </header>
       <ul className={cx(styles.rows, open && styles.dim)}>
         <AnimatePresence initial={false}>
@@ -281,10 +257,10 @@ export function SpeedDialDemo() {
               key={r.id}
               layout={reduced ? false : 'position'}
               className={styles.row}
-              initial={reduced ? false : { opacity: 0, y: -8 }}
+              initial={reduced ? false : { opacity: 0, y: -distance.md }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              transition={reduced ? STILL : transitions.spring}
+              transition={reduced ? { duration: 0 } : transitions.spring}
             >
               <span className={styles.rowTime}>{r.time}</span>
               <span className={styles.rowName}>{r.name}</span>
@@ -293,7 +269,10 @@ export function SpeedDialDemo() {
           ))}
         </AnimatePresence>
       </ul>
-      <p className={styles.sample}>Sample entries. Nothing is saved.</p>
+      <footer className={styles.foot}>
+        <p className={styles.sample}>Sample entries. Nothing is saved.</p>
+        {added && <Button type="button" size="xs" variant="soft" onClick={() => setRows((all) => all.filter((r) => r.id !== added.id))}><Undo2 size={iconSize.xs} aria-hidden="true" />Undo last</Button>}
+      </footer>
     </section>
   )
 }

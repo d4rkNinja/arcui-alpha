@@ -1,47 +1,50 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-/* One surface, several actions: a shared border and radius, hairline dividers, no gaps. A single soft highlight travels under the
+/* One surface, several actions: a shared edge and radius, hairline dividers, no gaps. A single highlight glides between
    segments instead of each one lighting up; the dividers beside it step aside so it reads as one shape. */
-.group { --bg-h: var(--control-height-md); --bg-pad-x: 14px; --bg-inset: 3px; --bg-radius: var(--radius-control); --bg-divider: var(--border); --bg-divider-inset: 11px; --bg-highlight: var(--surface-muted); --bg-highlight-pressed: color-mix(in oklab, var(--surface-muted), var(--border-strong) 30%); --bg-muted-ink: var(--text-secondary);
-  position: relative; isolation: isolate; display: inline-flex; max-width: 100%; align-items: stretch; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border: 1px solid var(--border); border-radius: var(--bg-radius); background: var(--surface); color: var(--foreground); vertical-align: middle; }
+.group { --bg-h: var(--button-height); --bg-inset: var(--space-0-5); --bg-divider: var(--border); --bg-divider-inset: 24%; --bg-highlight: var(--highlight); --bg-highlight-pressed: var(--highlight-strong); --bg-muted-ink: var(--text-muted);
+  position: relative; isolation: isolate; display: inline-flex; box-sizing: border-box; max-width: 100%; height: var(--bg-h); align-items: stretch; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border: var(--border-width) solid var(--ring); border-radius: var(--radius-control); background: var(--surface); box-shadow: var(--shadow-control); color: var(--foreground); vertical-align: middle; }
 .group::-webkit-scrollbar { display: none; }
-.sm { --bg-h: var(--control-height-sm); --bg-pad-x: 12px; --bg-divider-inset: 9px; }
-.md { --bg-h: var(--control-height-md); }
-/* Solid is the primary group: the foreground fill of a primary button, with the highlight and dividers mixed from the page color. */
-.solid { --bg-divider: color-mix(in oklab, var(--background) 20%, var(--foreground)); --bg-highlight: color-mix(in oklab, var(--background) 13%, var(--foreground)); --bg-highlight-pressed: color-mix(in oklab, var(--background) 22%, var(--foreground)); --bg-muted-ink: color-mix(in oklab, var(--background) 72%, var(--foreground)); border-color: var(--foreground); background: var(--foreground); color: var(--background); }
-.vertical { flex-direction: column; overflow: visible; --bg-divider-inset: 10px; }
-.group[aria-disabled="true"] { opacity: .52; }
+.sm { --bg-h: var(--control-height-sm); }
+.md { --bg-h: var(--button-height); }
+/* Solid and soft share the primary and soft Button: same fill, same lit edge. */
+.solid { --bg-divider: color-mix(in oklab, var(--accent-foreground) 24%, transparent); --bg-highlight: var(--accent-strong); --bg-highlight-pressed: var(--accent-strong); --bg-muted-ink: var(--accent-foreground); border-color: transparent; background: var(--accent); box-shadow: var(--shadow-accent); color: var(--accent-foreground); }
+.soft { --bg-divider: var(--accent-line); --bg-highlight: var(--accent-soft-hover); --bg-highlight-pressed: var(--accent-soft-hover); --bg-muted-ink: var(--accent-strong); border-color: transparent; background: var(--accent-soft); box-shadow: var(--accent-soft-ring); color: var(--accent-strong); }
+.vertical { flex-direction: column; height: auto; overflow: visible; }
+.group[aria-disabled="true"] { opacity: var(--opacity-disabled); box-shadow: none; }
 
-/* The travelling highlight. Motion sets its box to the active segment; the visible shape sits inset so the border stays crisp. */
-.highlight { position: absolute; z-index: 0; top: 0; left: 0; pointer-events: none; }
-.highlight::before { position: absolute; inset: var(--bg-inset); border-radius: calc(var(--bg-radius) - var(--bg-inset) - 1px); background: var(--bg-highlight); content: ""; transition: background-color var(--duration-fast) var(--ease-standard); }
-.highlight[data-pressed]::before { background: var(--bg-highlight-pressed); transition-duration: var(--duration-instant); }
+/* GlideHighlight boxes the whole segment; the visible shape sits inset so the edge stays crisp. */
+.highlight { z-index: 0; }
+.highlight::before { position: absolute; inset: var(--bg-inset); border-radius: max(var(--radius-2xs), calc(var(--radius-control) - var(--bg-inset) - var(--border-width))); background: var(--bg-highlight); content: ""; transition: background-color var(--duration-fast) var(--ease-standard); }
+.highlightPressed::before { background: var(--bg-highlight-pressed); box-shadow: var(--shadow-pressed); transition-duration: var(--duration-instant); }
 
-.segment { --focus-outline-offset: -3px; position: relative; z-index: var(--z-raised); display: inline-flex; flex: none; min-width: calc(var(--bg-h) - 2px); height: calc(var(--bg-h) - 2px); align-items: center; justify-content: center; margin: 0; padding: 0 var(--bg-pad-x); border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-none); white-space: nowrap; text-decoration: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
-.vertical .segment { width: 100%; justify-content: flex-start; }
+.segment { --focus-outline-offset: calc(-1 * var(--space-0-5)); position: relative; z-index: var(--z-raised); display: inline-flex; flex: none; min-width: calc(var(--bg-h) - var(--border-width) * 2); align-items: center; justify-content: center; margin: 0; padding: 0 var(--button-pad-x); border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-none); white-space: nowrap; text-decoration: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.sm .segment { padding-inline: var(--space-2-5); }
+.vertical .segment { width: 100%; min-height: calc(var(--bg-h) - var(--border-width) * 2); justify-content: flex-start; }
 .vertical .iconOnly, .vertical .trigger { justify-content: center; padding: 0; }
-.iconOnly { width: calc(var(--bg-h) - 2px); padding: 0; }
-.trigger { width: calc(var(--bg-h) - 6px); min-width: 0; padding: 0; color: var(--bg-muted-ink); transition: color var(--duration-fast) var(--ease-standard); }
-.trigger[data-state="open"] { color: inherit; }
+.group .iconOnly { width: calc(var(--bg-h) - var(--border-width) * 2); padding: 0; }
+.group .trigger { width: calc(var(--bg-h) - var(--space-1)); min-width: 0; padding: 0; color: var(--bg-muted-ink); }
+.vertical .iconOnly, .vertical .trigger { width: 100%; }
+.group .trigger[data-state="open"] { color: inherit; }
 .segment[aria-disabled="true"] { cursor: not-allowed; }
-.segment[aria-disabled="true"] .content { opacity: .4; }
+.segment[aria-disabled="true"] .content { opacity: var(--opacity-disabled); }
 .group[aria-disabled="true"] .segment { cursor: not-allowed; }
 /* Collapsed rows keep the icon and drop the label; the label moves to aria-label and the tooltip. */
-.compact .segment[data-collapsible] { width: calc(var(--bg-h) - 2px); padding: 0; }
+.compact .segment[data-collapsible] { width: calc(var(--bg-h) - var(--border-width) * 2); padding: 0; }
 .compact .label[data-collapsible] { display: none; }
 
 /* Hairline dividers sit between segments and fade where the highlight arrives, so it never sits beside a line. */
-.segment + .segment::before { position: absolute; top: var(--bg-divider-inset); bottom: var(--bg-divider-inset); left: -.5px; width: 1px; background: var(--bg-divider); content: ""; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard); }
-.vertical .segment + .segment::before { top: -.5px; right: var(--bg-divider-inset); bottom: auto; left: var(--bg-divider-inset); width: auto; height: 1px; }
+.segment + .segment::before { position: absolute; top: var(--bg-divider-inset); bottom: var(--bg-divider-inset); left: 0; width: var(--border-width); background: var(--bg-divider); content: ""; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard); }
+.vertical .segment + .segment::before { top: 0; right: var(--space-2); bottom: auto; left: var(--space-2); width: auto; height: var(--border-width); }
 .segment[data-quiet]::before { opacity: 0; }
 
 /* The press answers inside the segment: content dips and springs back, the group and its neighbours stay still. */
 .content { position: relative; display: inline-flex; align-items: center; transition: transform var(--duration-spring) var(--ease-spring), opacity var(--duration-fast) var(--ease-standard); }
-.segment:active:not([aria-disabled="true"]) .content { transform: scale(var(--press-scale, .97)); transition-duration: var(--duration-instant); transition-timing-function: var(--ease-standard); }
-.iconOnly:active:not([aria-disabled="true"]) .content { transform: scale(var(--press-scale-icon, .96)); }
+.segment:active:not([aria-disabled="true"]) .content { transform: scale(var(--press-scale)); transition-duration: var(--duration-instant); transition-timing-function: var(--ease-standard); }
+.iconOnly:active:not([aria-disabled="true"]) .content { transform: scale(var(--press-scale-icon)); }
 /* The chevron anchors the menu, so it answers with the deeper highlight only. */
 .trigger:active .content { transform: none; }
-.chevron { width: 16px; height: 16px; stroke-width: 1.75; transition: transform var(--duration-spring) var(--ease-spring); }
-.trigger[data-state="open"] .chevron { transform: rotate(180deg); }
+.chevron { width: var(--icon-md); height: var(--icon-md); transition: rotate var(--duration-standard) var(--ease-enter); }
+.trigger[data-state="open"] .chevron { rotate: 180deg; }
 
 /* Reserved labels and the visible one share one grid cell, so the widest state sets the width and a change crossfades in place.
    A label nobody reserved springs the slot to its width instead; content is clipped only while that happens. */
@@ -49,53 +52,45 @@
 .slot[data-morphing] { clip-path: inset(-50% calc(var(--space-3) * -1)); }
 .slotContent { position: relative; display: inline-grid; flex: none; align-items: center; justify-items: center; }
 .slotContent > * { grid-area: 1 / 1; }
-.phase { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.phase { display: inline-flex; align-items: center; gap: var(--button-gap); white-space: nowrap; }
 .sizer { visibility: hidden; pointer-events: none; }
-.iconBox { display: inline-block; width: 16px; height: 16px; flex: none; }
+.iconBox { display: inline-block; width: var(--icon-md); height: var(--icon-md); flex: none; }
 .sm .phase { gap: var(--space-1-5); }
 .icon { display: inline-flex; flex: none; }
-.icon svg { width: 16px; height: 16px; stroke-width: 1.75; }
-.value { display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; }
+.icon svg { width: var(--icon-md); height: var(--icon-md); }
+.value { display: inline-flex; min-width: 4ch; justify-content: center; align-items: center; font-variant-numeric: tabular-nums; }
 .label { display: inline-block; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* The menu grows from the group's edge: offset toward it, scale from the Radix origin, and leave faster than it arrives.
    Transitions instead of keyframes, so a close that interrupts the open reverses from where the menu is. */
-.menu { --menu-x: 0px; --menu-y: -5px; z-index: var(--z-modal); min-width: min(13rem, var(--radix-dropdown-menu-content-available-width)); max-width: var(--radix-dropdown-menu-content-available-width); padding: calc(var(--space-1) + var(--space-px)); border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-spring) var(--ease-spring); }
-.menu[data-side="top"] { --menu-y: 5px; }
-.menu[data-side="left"] { --menu-x: 5px; --menu-y: 0px; }
-.menu[data-side="right"] { --menu-x: -5px; --menu-y: 0px; }
+.menu { --menu-y: calc(-1 * var(--distance-sm)); position: relative; z-index: var(--z-modal); min-width: min(calc(var(--unit) * 52), var(--radix-dropdown-menu-content-available-width)); max-width: var(--radix-dropdown-menu-content-available-width); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-standard) var(--ease-enter); }
+.menu[data-side="top"] { --menu-y: var(--distance-sm); }
 @starting-style {
-  .menu[data-state="open"] { opacity: 0; transform: translate(var(--menu-x), var(--menu-y)) scale(.97); }
+  .menu[data-state="open"] { opacity: 0; transform: translateY(var(--menu-y)) scale(var(--scale-enter)); }
 }
 /* Radix unmounts when the exit animation ends, so a no-op keyframe times the exit while the transition does the visual work. */
-.menu[data-state="closed"] { opacity: 0; transform: translate(calc(var(--menu-x) * .5), calc(var(--menu-y) * .5)) scale(.985); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); animation: menu-exit var(--duration-instant) linear both; pointer-events: none; }
-.item { display: flex; min-height: 36px; align-items: center; gap: var(--space-2-5); padding: 0 calc(var(--space-2-5) + var(--space-px)); border-radius: calc(var(--radius-panel) - var(--radius-sm)); color: inherit; font-size: var(--text-sm); text-decoration: none; cursor: pointer; outline: none; }
-.item[data-highlighted] { background: var(--surface-muted); }
-.item[data-disabled] { cursor: default; opacity: .45; }
-.itemIcon { display: inline-flex; flex: none; color: var(--text-secondary); }
-.itemIcon svg { width: 16px; height: 16px; stroke-width: 1.75; }
-.itemLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.destructive, .destructive .itemIcon { color: var(--danger); }
-.destructive[data-highlighted] { background: color-mix(in oklab, var(--danger) 8%, var(--surface)); }
+.menu[data-state="closed"] { opacity: 0; transform: translateY(var(--menu-y)) scale(var(--scale-press-wide)); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); animation: menu-exit var(--duration-instant) linear both; pointer-events: none; }
+.menuHighlight { z-index: 0; border-radius: var(--menu-item-radius); background: var(--highlight); }
+.menu:has([data-tone="danger"][data-highlighted]) .menuHighlight { background: color-mix(in oklab, var(--danger) var(--v2-tint), transparent); }
+.item { position: relative; z-index: var(--z-raised); display: flex; min-height: var(--menu-item-height); align-items: center; gap: var(--space-2-5); padding: var(--space-1) var(--menu-item-pad-x); border-radius: var(--menu-item-radius); color: inherit; font-size: var(--text-sm); line-height: var(--leading-snug); text-decoration: none; cursor: pointer; outline: none; }
+.item[data-disabled] { cursor: default; opacity: var(--opacity-disabled); }
+.itemIcon { display: inline-flex; flex: none; width: var(--icon-md); justify-content: center; color: var(--text-muted); }
+.item[data-highlighted] .itemIcon { color: var(--foreground); }
+.itemText { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.itemLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.itemDescription { color: var(--text-muted); font-size: var(--text-xs); }
+.itemShortcut { flex: none; margin-inline-start: var(--space-3); color: var(--text-muted); font-family: var(--font-body); font-size: var(--text-xs); }
+.destructive, .destructive .itemIcon, .item.destructive[data-highlighted] .itemIcon { color: var(--danger); }
 @keyframes menu-exit { to { --menu-exit: 1; } }
 
+@media (pointer: coarse) {
+  .group { --bg-h: var(--touch-target); }
+  .group .trigger { min-width: var(--touch-target); }
+  .item { min-height: var(--touch-target); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .content, .chevron, .segment::before, .highlight::before, .item { transition: none; }
+  .content, .chevron, .segment::before, .highlight::before { transition: none; }
   .segment:active .content, .iconOnly:active .content { transform: none; }
   .menu, .menu[data-state="closed"] { transform: none; transition: opacity var(--duration-instant) linear; }
 }
-
-:root .solid {
-  --bg-divider: color-mix(in oklab, white 22%, var(--accent));
-  --bg-highlight: var(--accent-strong);
-  --bg-highlight-pressed: var(--accent-strong);
-  --bg-muted-ink: var(--accent-foreground);
-  color: var(--accent-foreground); background: var(--accent); border-color: var(--accent);
-}
-@media (pointer: coarse) {
-  :root .group { --bg-h: 46px; }
-  :root .item { min-height: 44px; }
-}
-
-@media (pointer: coarse) { :root .trigger { min-width: 44px; } }

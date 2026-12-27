@@ -6,11 +6,14 @@ import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionV
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./gauge.module.css";
+import { ChartFrame } from '../core/chart'
 
 type GaugeTone = "accent" | "success" | "warning" | "danger";
 /** A band that starts at `from`: the highest band the value reaches sets the tone and names the state, so it never rests on color alone. */
 export interface GaugeThreshold { from: number; tone: GaugeTone; label: string; }
-export interface GaugeProps { value: number; min?: number; max?: number; label: string; detail?: string; tone?: GaugeTone; thresholds?: GaugeThreshold[]; }
+export interface GaugeProps { value: number; min?: number; max?: number; label: string; detail?: string; tone?: GaugeTone; thresholds?: GaugeThreshold[];
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean }
 
 const reveal = motionTokens.spring.smooth;
 
@@ -33,7 +36,7 @@ function arcFor(sweep: number) {
 }
 const track = arcFor(1);
 
-export function Gauge({ value, min = 0, max = 100, label, detail, tone = "accent", thresholds }: GaugeProps) {
+export function Gauge({ value, min = 0, max = 100, label, detail, tone = "accent", thresholds, loading = false }: GaugeProps) {
   const safeMax = max > min ? max : min + 1;
   const percentage = Math.min(1, Math.max(0, (value - min) / (safeMax - min)));
   const displayValue = Math.round(percentage * 100);
@@ -90,7 +93,7 @@ export function Gauge({ value, min = 0, max = 100, label, detail, tone = "accent
     return () => observer.disconnect();
   }, [digitsWidth, reduceMotion]);
 
-  return <figure ref={ref} className={[styles.figure, styles[activeTone]].join(" ")} aria-label={`${label}: ${value} of ${safeMax}${band ? `, ${band.label}` : ""}`}>
+  return <ChartFrame loading={loading} shape="ring"><figure ref={ref} className={[styles.figure, styles[activeTone]].join(" ")} aria-label={`${label}: ${value} of ${safeMax}${band ? `, ${band.label}` : ""}`}>
     <div className={styles.visual} role="meter" aria-label={label} aria-valuemin={min} aria-valuemax={safeMax} aria-valuenow={Math.min(safeMax, Math.max(min, value))} aria-valuetext={`${displayValue}%${band ? `, ${band.label}` : ""}`}>
       <svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><path className={styles.track} d={track} /><motion.path className={styles.arc} d={path} style={{ opacity: arcOpacity }} /></svg>
       <div className={styles.readout} aria-hidden="true">
@@ -99,7 +102,7 @@ export function Gauge({ value, min = 0, max = 100, label, detail, tone = "accent
       </div>
     </div>
     <figcaption><strong><Swap text={label} /></strong>{detail && <span className={styles.detail}><Swap text={detail} /></span>}</figcaption>
-  </figure>;
+  </figure></ChartFrame>;
 }
 
 export default Gauge;

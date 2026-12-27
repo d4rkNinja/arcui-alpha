@@ -1,7 +1,7 @@
-.root { position: relative; width: min(290px, 100%); aspect-ratio: 5 / 7; margin-inline: auto; }
+.root { position: relative; width: min(calc(var(--unit) * 72.5), 100%); aspect-ratio: 5 / 7; margin-inline: auto; }
 .perspective { position: absolute; inset: 0; perspective: 900px; }
 .shadow { position: absolute; inset: var(--space-4) var(--space-4) calc(var(--space-4) * -1); border-radius: var(--frame-radius); background: color-mix(in oklab, var(--foreground) 24%, transparent); filter: blur(22px); opacity: 0; pointer-events: none; transition: opacity var(--duration-standard) var(--ease-standard); }
-.root:hover .shadow, .root:focus-within .shadow { opacity: 0.5; }
+.root:hover .shadow, .root:focus-within .shadow { opacity: var(--opacity-disabled); }
 .card { position: absolute; inset: 0; transform-style: preserve-3d; border-radius: var(--frame-radius); outline-offset: var(--space-1); }
 .button { cursor: pointer; }
 .flip { position: absolute; inset: 0; transform-style: preserve-3d; }

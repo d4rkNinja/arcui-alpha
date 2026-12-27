@@ -3,7 +3,7 @@ import { animate, motion, useMotionValue } from 'motion/react'
 import { Check, RotateCw } from 'lucide-react'
 import { createContext, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing, stagger as staggers } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing, stagger as staggers } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -225,7 +225,7 @@ export function ContentLoader({ loading = false }: ContentLoaderProps) {
         <MorphBlock width={96} height={32} radius="var(--frame-radius)">
           <Button size="sm" variant={joined ? 'secondary' : 'primary'} aria-pressed={joined} onClick={() => setJoined((f) => !f)} style={{ borderRadius: 'var(--frame-radius)', minWidth: 96, height: 32 }}>
             {joined ? 'Joined' : 'Join'}
-            {joined && <Check size={14} aria-hidden="true" />}
+            {joined && <Check size={iconSize.sm} aria-hidden="true" />}
           </Button>
         </MorphBlock>
       </div>
@@ -242,7 +242,7 @@ export function ContentLoaderDemo({ loading = false, delay = 1400 }: ContentLoad
     <div className={styles.demo} data-house="">
       <div className={styles.toolbar}>
         <Button size="sm" variant="secondary" onClick={reload} disabled={busy}>
-          <RotateCw size={14} aria-hidden="true" /> Reload
+          <RotateCw size={iconSize.sm} aria-hidden="true" /> Reload
         </Button>
         <span className={styles.note}>Sample session data</span>
       </div>

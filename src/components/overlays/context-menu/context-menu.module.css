@@ -1,21 +1,26 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. */
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled to match the dropdown menu: a floating sheet with one gliding highlight. */
 .target { display: block; outline: none; }
+.target:focus-visible { --focus-outline-offset: var(--border-width-thick); border-radius: var(--radius-panel); outline: var(--border-width-thick) solid var(--accent); outline-offset: var(--focus-outline-offset); }
+
 /* Motion scales the menu from the pointer (transform-origin is set inline) and fades it out faster than it arrives. */
-.menu { position: fixed; z-index: calc(var(--z-tooltip) + 20); min-width: min(13rem, calc(100vw - 16px)); max-width: calc(100vw - 16px); max-height: min(300px, calc(100vh - 16px)); overflow-y: auto; padding: calc(var(--space-1) + var(--space-px)); border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); outline: none; }
-.highlight { position: absolute; top: 0; right: 5px; left: 5px; border-radius: calc(var(--radius-panel) - var(--radius-sm)); background: var(--surface-muted); opacity: 0; pointer-events: none; transition: background-color var(--duration-fast) var(--ease-standard); }
-.highlight[data-tone="danger"] { background: color-mix(in oklab, var(--danger) 8%, var(--surface)); }
-.item { position: relative; display: flex; width: 100%; min-height: 34px; align-items: center; gap: calc(var(--space-2) + var(--space-px)); padding: 0 calc(var(--space-2-5) + var(--space-px)); border: 0; border-radius: calc(var(--radius-panel) - var(--radius-sm)); background: transparent; color: inherit; font: inherit; font-size: var(--text-sm); letter-spacing: var(--tracking-body); line-height: var(--leading-body); text-align: left; cursor: pointer; outline: none; transition: background-color var(--duration-instant) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.menu { position: fixed; z-index: calc(var(--z-tooltip) + 20); box-sizing: border-box; width: max-content; min-width: min(calc(var(--unit) * 52), calc(100vw - var(--space-4))); max-width: calc(100vw - var(--space-4)); max-height: min(calc(var(--unit) * 90), calc(100vh - var(--space-4))); overflow-y: auto; overscroll-behavior: contain; padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); outline: none; }
+.highlight { z-index: 0; border-radius: var(--menu-item-radius); background: var(--highlight); }
+.menu:has([data-tone="danger"][data-highlighted]) .highlight { background: color-mix(in oklab, var(--danger) var(--v2-tint), transparent); }
+.title { display: block; overflow: hidden; padding: var(--space-1-5) var(--menu-item-pad-x) var(--space-1); color: var(--text-muted); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.item { position: relative; z-index: var(--z-raised); display: flex; width: 100%; min-height: var(--menu-item-height); align-items: center; gap: var(--space-2); padding: var(--space-1) var(--menu-item-pad-x); border: 0; border-radius: var(--menu-item-radius); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); line-height: var(--leading-snug); text-align: left; cursor: pointer; outline: none; -webkit-user-select: none; user-select: none; animation: item-in var(--duration-standard) var(--ease-enter) calc(var(--delay-follow) * var(--order, 0) * .6) backwards; }
 /* The gliding highlight is the focus indicator, as in the dropdown menu. */
 .item:focus-visible { outline: none; }
-/* Rows press with a tint, not a scale. */
-.item:active:not(:disabled) { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
-.item:disabled { opacity: .45; cursor: default; }
-.item.destructive { color: var(--danger); }
-.icon { display: inline-flex; flex: none; width: 16px; align-items: center; justify-content: center; color: var(--text-secondary); }
-.label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.destructive .icon { color: currentColor; }
-@media (prefers-reduced-motion: reduce) { .item, .highlight { animation: none; transition: none; } }
-
-.check { display: inline-flex; flex: none; width: 16px; margin-left: auto; color: var(--link-accent); }
-:root .menu { box-shadow: var(--shadow-raised); width: max-content; }
-@media (pointer: coarse) { .item { min-height: 44px; } }
+.item:disabled { opacity: var(--opacity-disabled); cursor: default; }
+.icon { display: inline-flex; flex: none; width: var(--icon-md); justify-content: center; color: var(--text-muted); transition: color var(--duration-fast), scale var(--duration-standard) var(--ease-bounce); }
+.icon svg { width: var(--icon-md); height: var(--icon-md); }
+.item[data-highlighted] .icon { color: var(--foreground); scale: var(--scale-drag); }
+.text { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.description { color: var(--text-muted); font-size: var(--text-xs); }
+.shortcut { flex: none; margin-inline-start: var(--space-3); color: var(--text-muted); font-family: var(--font-body); font-size: var(--text-xs); letter-spacing: var(--tracking-wide); }
+.check { display: inline-flex; flex: none; width: var(--icon-md); margin-inline-start: var(--space-2); color: var(--link-accent); }
+.separator { height: var(--border-width); margin: var(--menu-pad) var(--space-1); background: var(--ring); }
+.destructive, .destructive .icon, .item.destructive[data-highlighted] .icon { color: var(--danger); }
+@keyframes item-in { from { opacity: 0; translate: 0 calc(-1 * var(--distance-sm)); } }
+@media (pointer: coarse) { .item { min-height: var(--touch-target); } .shortcut { display: none; } }
+@media (prefers-reduced-motion: reduce) { .item { animation: none; } .icon { transition: none; } }

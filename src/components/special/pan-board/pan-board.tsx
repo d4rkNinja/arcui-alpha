@@ -2,7 +2,7 @@
 import { motion } from 'motion/react'
 import { Maximize2 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { duration, easing, spring } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, seeded } from '../../../utilities/cx'
 import { moodboardPhotos, type MoodboardPhoto } from './pan-board-art'
@@ -460,7 +460,7 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
     </div>
       <footer className={s.foot}>
         <button type="button" className={s.recenter} onClick={() => glide(-cam.current.x, -cam.current.y)}>
-          <Maximize2 size={16} aria-hidden="true" />
+          <Maximize2 size={iconSize.md} aria-hidden="true" />
           Recenter
         </button>
         <span className={s.hint}>Drag, scroll or use the arrow keys to drift along the board.</span>

@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Pause, Play } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -157,7 +158,7 @@ function Icon({ paths, size = 14 }: { paths: Glyph; size?: number }) {
 
 function Channel({ channel }: { channel: TicketChannel }) {
   const c = channelArt[channel]
-  return <span className={styles.channel} style={{ color: c.tone }} role="img" aria-label={channelLabels[channel]}><Icon paths={c.paths} size={15} /></span>
+  return <span className={styles.channel} style={{ color: c.tone }} role="img" aria-label={channelLabels[channel]}><Icon paths={c.paths} size={iconSize.md} /></span>
 }
 
 type Phase = 'arriving' | 'classifying' | 'labels' | 'routing' | 'landed' | 'error' | 'done'
@@ -301,11 +302,11 @@ export function TriageLanes({
   return (
     <section ref={root} data-house className={cx(styles.root, className)} aria-labelledby={titleId}>
       <header className={styles.head}>
-        <span className={styles.mark} style={{ color: locoArt.tone }}><Icon paths={locoArt.paths} size={18} /></span>
+        <span className={styles.mark} style={{ color: locoArt.tone }}><Icon paths={locoArt.paths} size={iconSize.lg} /></span>
         <h3 id={titleId} className={styles.title}>{title}</h3>
         <span className={styles.routed}><span className={styles.num}>{total}</span> sorted tonight</span>
         <button type="button" className={styles.pause} onClick={togglePause}>
-          {isPaused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+          {isPaused ? <Play size={iconSize.sm} aria-hidden="true" /> : <Pause size={iconSize.sm} aria-hidden="true" />}
           {isPaused ? 'Resume' : 'Pause'}
         </button>
       </header>

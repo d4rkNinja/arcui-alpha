@@ -7,7 +7,7 @@ import { CopyButton } from '../../components/actions/copy-button/copy-button'
 import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { collapse, fade, transitions } from '../../design-system/motion/presets'
-import { duration } from '../../design-system/tokens/tokens'
+import { iconSize, duration } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { seeded } from '../../utilities/cx'
 import s from './api-keys.module.css'
@@ -131,16 +131,16 @@ export function ApiKeys() {
                     <motion.li key={k.id} className={s.cell} layout="position" initial={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.layout}>
                       <div className={s.cellTop}>
                         <span className={s.name}>{k.name}</span>
-                        <button type="button" className={s.manage} aria-expanded={expanded} aria-controls={`${uid}-${k.id}`} aria-label={`Manage ${k.name}`} onClick={() => setOpen(expanded ? null : k.id)}>
-                          <span>Manage</span><ChevronDown className={s.chev} size={14} aria-hidden="true" />
-                        </button>
+                        <Button type="button" variant="ghost" size="sm" className={s.manage} aria-expanded={expanded} aria-controls={`${uid}-${k.id}`} aria-label={`Manage ${k.name}`} onClick={() => setOpen(expanded ? null : k.id)}>
+                          <span>Manage</span><ChevronDown className={s.chev} size={iconSize.sm} aria-hidden="true" />
+                        </Button>
                       </div>
                       <code className={s.prefix}>gk_{k.env}_••••{k.tail}</code>
                       <ul className={s.scopeList} aria-label="Scopes">
                         {k.scopes.map((sc) => <li key={sc}>{sc}</li>)}
                       </ul>
                       <p className={s.when}>Last call {k.lastCall}. Issued {k.issued}.</p>
-                      {k.stale && <p className={s.stale}><AlertTriangle size={13} aria-hidden="true" />{k.stale}</p>}
+                      {k.stale && <p className={s.stale}><AlertTriangle size={iconSize.sm} aria-hidden="true" />{k.stale}</p>}
                       <AnimatePresence initial={false}>
                         {expanded && (
                           <motion.div id={`${uid}-${k.id}`} role="region" aria-label={`${k.name} details`} className={s.clip} {...fold}>
@@ -205,7 +205,7 @@ export function ApiKeys() {
       <footer className={s.foot}>
         <p className={s.note}>Store keys on the shed server only. Never paste one into a page or a shared sheet.</p>
         <Button ref={createRef} size="sm" aria-expanded={creating} aria-controls={`${uid}-form`} onClick={() => { setCreating(!creating); setSecret('') }}>
-          <Plus size={16} aria-hidden="true" />Create key
+          <Plus size={iconSize.md} aria-hidden="true" />Create key
         </Button>
       </footer>
       <p className={s.sr} role="status" aria-live="polite">{status}</p>

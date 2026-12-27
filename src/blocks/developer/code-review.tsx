@@ -5,11 +5,12 @@ import { Check, ChevronRight, FileCode2, MessageSquare, Plus } from 'lucide-reac
 import { Button } from '../../components/actions/button/button'
 import { InlineCounter } from '../../components/kit/kit'
 import { transitions } from '../../design-system/motion/presets'
-import { duration } from '../../design-system/tokens/tokens'
+import { iconSize, duration } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
+import { ElasticIndicator } from '../../design-system/motion/indicator'
 import s from './code-review.module.css'
 
 export interface Person {
@@ -328,7 +329,7 @@ function CommentBox({ num, original, canSuggest, onPost, onClose }: BoxProps) {
           </button>
         )}
         <span className={s.grow} />
-        <button type="button" className={s.textButton} onClick={onClose}>Cancel</button>
+        <Button type="button" variant="ghost" size="xs" className={s.textButton} onClick={onClose}>Cancel</Button>
         <Button size="sm" disabled={!body.trim()} onClick={post}>Comment</Button>
       </div>
     </div>
@@ -366,21 +367,21 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
     <AnimatePresence mode="popLayout" initial={false}>
       {fold ? (
         <motion.button key="fold" type="button" className={s.folded} aria-expanded={false} onClick={onToggle} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.instant }} transition={swap}>
-          <Check size={14} aria-hidden className={s.okIcon} />
+          <Check size={iconSize.sm} aria-hidden className={s.okIcon} />
           <span>Settled, {thread.label}</span>
           <span className={s.faces}>
             {people.map((p) => <Avatar key={p} name={p} small />)}
           </span>
-          <ChevronRight size={14} aria-hidden className={s.chev} />
+          <ChevronRight size={iconSize.sm} aria-hidden className={s.chev} />
         </motion.button>
       ) : (
         <motion.div key="open" className={s.thread} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.instant }} transition={swap}>
           <div className={s.threadHead}>
             <span className={s.muted}>{thread.label}</span>
             {thread.resolved && (
-              <button type="button" className={s.textButton} aria-expanded onClick={onToggle}>
+              <Button type="button" variant="ghost" size="xs" className={s.textButton} aria-expanded onClick={onToggle}>
                 Fold
-              </button>
+              </Button>
             )}
           </div>
           {thread.comments.map((c) => (
@@ -409,16 +410,16 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
           <div className={s.actions}>
             {thread.suggestion && !thread.resolved && (
               <Button size="sm" disabled={thread.suggestion.applied} onClick={onApply}>
-                {thread.suggestion.applied ? <><Check size={14} aria-hidden /> Applied</> : 'Take this edit'}
+                {thread.suggestion.applied ? <><Check size={iconSize.sm} aria-hidden /> Applied</> : 'Take this edit'}
               </Button>
             )}
-            {thread.suggestion && thread.resolved && thread.suggestion.applied && <span className={s.appliedNote}><Check size={14} aria-hidden /> Applied</span>}
-            <button ref={replyButton} type="button" className={s.textButton} aria-expanded={replying} onClick={() => setReplying(!replying)}>
+            {thread.suggestion && thread.resolved && thread.suggestion.applied && <span className={s.appliedNote}><Check size={iconSize.sm} aria-hidden /> Applied</span>}
+            <Button variant="ghost" size="xs" ref={replyButton} type="button" className={s.textButton} aria-expanded={replying} onClick={() => setReplying(!replying)}>
               Answer
-            </button>
-            <button type="button" className={s.textButton} onClick={onResolve}>
+            </Button>
+            <Button type="button" variant="ghost" size="xs" className={s.textButton} onClick={onResolve}>
               {thread.resolved ? 'Reopen' : 'Settle'}
-            </button>
+            </Button>
           </div>
           {replying && (
             <div
@@ -437,7 +438,7 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
               <textarea ref={replyRef} className={s.field} rows={2} aria-label="Answer" placeholder="Write an answer" value={draft} onChange={(e) => setDraft(e.target.value)} />
               <div className={s.actions}>
                 <span className={s.grow} />
-                <button type="button" className={s.textButton} onClick={() => setReplying(false)}>Cancel</button>
+                <Button type="button" variant="ghost" size="xs" className={s.textButton} onClick={() => setReplying(false)}>Cancel</Button>
                 <Button size="sm" disabled={!draft.trim()} onClick={sendReply}>Post answer</Button>
               </div>
             </div>
@@ -671,7 +672,7 @@ export function CodeReview({
             onKeyDown={(e) => gutterKeys(e, line.id)}
             onClick={() => setBox(open ? null : line.id)}
           >
-            <span className={s.mark} aria-hidden><Plus size={12} /></span>
+            <span className={s.mark} aria-hidden><Plus size={iconSize.xs} /></span>
             <span className={s.num}>{num}</span>
           </button>
           <code className={s.code}>
@@ -724,14 +725,14 @@ export function CodeReview({
             {phase === 'done' && (
               <Band key="approved" track>
                 <p className={s.approved}>
-                  <Check size={14} aria-hidden /> Approved by {viewer.name}, {sent} {sent === 1 ? 'note' : 'notes'} sent.
+                  <Check size={iconSize.sm} aria-hidden /> Approved by {viewer.name}, {sent} {sent === 1 ? 'note' : 'notes'} sent.
                 </p>
               </Band>
             )}
           </AnimatePresence>
           <p className={s.decisionHint}>{phase === 'error' ? 'The review did not go through.' : phase === 'done' ? 'Nothing more to send.' : 'Your notes are sent with the approval.'}</p>
           <Button className={s.approve} disabled={phase === 'done'} loading={phase === 'pending'} onClick={approve}>
-            {phase === 'done' ? <><Check size={16} aria-hidden /> Approved</> : phase === 'error' ? 'Try again' : 'Approve'}
+            {phase === 'done' ? <><Check size={iconSize.md} aria-hidden /> Approved</> : phase === 'error' ? 'Try again' : 'Approve'}
           </Button>
         </div>
       </header>
@@ -739,6 +740,7 @@ export function CodeReview({
       <div className={s.strip}>
         <LayoutGroup id={uid}>
           <div className={s.tabs} role="tablist" aria-orientation="horizontal" aria-label="Changed files">
+            <ElasticIndicator selector='[aria-selected="true"]' className={s.edge} />
             {files.map((f, i) => {
               const active = f.id === file.id
               const open = openCount(f)
@@ -762,13 +764,12 @@ export function CodeReview({
                   onClick={() => select(f.id)}
                   onKeyDown={(e) => tabKeys(e, i)}
                 >
-                  {active && <motion.span layoutId="tab-edge" className={s.edge} transition={reduced ? transitions.instant : transitions.morph} />}
                   <span className={s.tabInner} aria-hidden>
-                    {done ? <Check size={14} /> : <FileCode2 size={14} />}
+                    {done ? <Check size={iconSize.sm} /> : <FileCode2 size={iconSize.sm} />}
                     <span className={s.tabName}>{f.path.slice(cut)}</span>
                     {open > 0 && (
                       <span className={s.count}>
-                        <MessageSquare size={12} /> {open}
+                        <MessageSquare size={iconSize.xs} /> {open}
                       </span>
                     )}
                   </span>
@@ -799,7 +800,7 @@ export function CodeReview({
             <span className={s.statAdd}>+{stat.a}</span>
             <span className={s.statDel}>−{stat.d}</span>
             <button type="button" role="checkbox" aria-checked={isViewed} className={s.viewed} onClick={toggleViewed}>
-              <span className={cx(s.box2, isViewed && s.box2On)} aria-hidden>{isViewed && <Check size={12} />}</span>
+              <span className={cx(s.box2, isViewed && s.box2On)} aria-hidden>{isViewed && <Check size={iconSize.xs} />}</span>
               Reviewed
             </button>
           </div>

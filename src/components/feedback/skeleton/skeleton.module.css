@@ -1,15 +1,26 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. */
-.root { display: flex; width: 100%; min-width: 0; align-items: flex-start; gap: var(--space-4); }
-/* A calm, finite pulse: each block dims a beat after the one above it, then rests after about 20 seconds.
-   motion: a loading pulse is a loop, so it keeps its own duration. */
-.avatar, .line { display: block; flex: 0 0 auto; border-radius: var(--radius-control); background: color-mix(in oklab, var(--border-strong) 38%, var(--surface)); animation: skeleton-pulse var(--loop-shimmer) var(--ease-in-out) calc(var(--index, 0) * var(--duration-instant) * 1.125) 11 both; }
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: placeholders shaped like what is coming, pulsing as one wave. */
+.root { display: flex; width: 100%; min-width: 0; align-items: flex-start; gap: var(--space-3); }
+/* A calm, finite pulse that rests after about 20 seconds. Each block starts a beat after the one before it. */
+.block { display: block; flex: none; border-radius: max(var(--radius-xs), calc(var(--radius-control) - var(--space-1))); background: var(--highlight-strong); animation: skeleton-pulse var(--loop-shimmer) var(--ease-in-out) calc(var(--index, 0) * var(--duration-fast)) 11 both; }
+.lead { display: block; flex: none; }
 .avatar { width: var(--control-height-md); height: var(--control-height-md); border-radius: var(--radius-pill); }
-.lines { display: grid; flex: 1; gap: var(--space-3); padding-top: var(--space-1); }
-.line { width: 100%; height: var(--space-3); }
-.line:first-child { width: 48%; height: var(--space-4); }
-.line:last-child { width: 72%; }
+.lines { display: grid; flex: 1; min-width: 0; gap: var(--space-2-5); padding-top: var(--space-1); }
+.line { width: 100%; height: var(--space-2-5); }
+.line:first-child { width: 48%; height: var(--space-3); }
+.line:last-child:not(:first-child) { width: 72%; }
+.rows { display: grid; width: 100%; }
+.row { display: flex; min-height: var(--row-height); align-items: center; gap: var(--space-3); padding-block: var(--space-2); }
+.row + .row { border-top: var(--border-width) solid var(--ring); }
+.row .lines { gap: var(--space-1-5); padding-top: 0; }
+.row .line:first-child { width: 40%; height: var(--space-2-5); }
+.row .line:last-child { width: 64%; height: var(--space-2); }
+.chip { width: var(--space-12); height: var(--space-4); border-radius: var(--radius-pill); }
+.card { display: grid; width: 100%; gap: var(--space-3); }
+.media { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-control); }
+.stats { display: grid; width: 100%; grid-template-columns: repeat(auto-fit, minmax(calc(var(--unit) * 28), 1fr)); gap: var(--space-3); }
+.stat { display: grid; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-control); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
+.stat .line:first-child { width: 56%; height: var(--space-2-5); }
+.figure { width: 72%; height: var(--space-6); }
 .frame { position: relative; display: flow-root; }
-@keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .52; } }
-@media (prefers-reduced-motion: reduce) { .avatar, .line { animation: none; } }
-
-:root :is(.avatar, .line) { animation-delay: 0s; }
+@keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: var(--opacity-disabled); } }
+@media (prefers-reduced-motion: reduce) { .block { animation: none; } }

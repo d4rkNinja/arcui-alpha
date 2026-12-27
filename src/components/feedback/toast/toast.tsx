@@ -2,14 +2,26 @@
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
 import { Button } from "../../actions/button/button";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, type AnimationPlaybackControls, type HTMLMotionProps, type MotionProps, type PanInfo, type TargetAndTransition, type Transition, type Variants } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
-import { Tick02Icon, Cancel01Icon as X } from "@hugeicons/core-free-icons";
+import { Alert02Icon, CancelCircleIcon, InformationCircleIcon, Tick02Icon, Cancel01Icon as X } from "@hugeicons/core-free-icons";
 import { Icon as Glyph } from "../../../utilities/arc/icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./toast.module.css";
-export interface ToastProps { title: string; description?: string; open?: boolean; onOpenChange?: (open: boolean) => void; duration?: number; }
+export interface ToastProps {
+  title: string;
+  description?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Milliseconds before it closes itself. Zero keeps it until dismissed. The count pauses while pointed at or focused. */
+  duration?: number;
+  tone?: "success" | "info" | "warning" | "danger";
+  /** One follow-up, such as "Undo". Choosing it runs the handler and closes the toast. */
+  action?: { label: string; onClick: () => void };
+}
+
+const toneIcons = { success: Tick02Icon, info: InformationCircleIcon, warning: Alert02Icon, danger: CancelCircleIcon };
 
 const subscribeHydration = () => () => {};
 const exitFast: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
@@ -60,7 +72,7 @@ function HeightFrame({ reduce, morphKey, children }: { reduce: boolean | null; m
   </motion.div>;
 }
 
-export default function Toast({ title, description, open = true, onOpenChange, duration = 4500 }: ToastProps) {
+export default function Toast({ title, description, open = true, onOpenChange, duration = 4500, tone = "success", action }: ToastProps) {
   const reduce = useReducedMotion();
   // Toasts that mount after hydration rise in from their edge; server-rendered ones start settled.
   const hydrated = useSyncExternalStore(subscribeHydration, () => true, () => false);
@@ -82,11 +94,26 @@ export default function Toast({ title, description, open = true, onOpenChange, d
     onOpenChange?.(false);
   }
 
+  // A person reading or reaching for the action stops the clock; it resumes with whatever time was left.
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hovered || focused;
+  const timed = Boolean(onOpenChange) && duration > 0;
+  const remaining = useRef(duration);
+  // A new message, or a reopened toast, gets the full time again. The run counter restarts the drain bar with it.
+  const message = `${visible}\n${title}\n${description ?? ""}\n${duration}`;
+  const [run, setRun] = useState({ message, count: 0 });
+  if (run.message !== message) setRun({ message, count: run.count + 1 });
+  useEffect(() => { remaining.current = duration; }, [run.count, duration]);
+  const close = useRef(onOpenChange);
+  close.current = onOpenChange;
   useEffect(() => {
-    if (!visible || !onOpenChange || duration <= 0) return;
-    const timer = window.setTimeout(() => { setThrowX(0); setDismissed(true); onOpenChange(false); }, duration);
-    return () => window.clearTimeout(timer);
-  }, [visible, onOpenChange, duration]);
+    if (!visible || !timed || paused) return;
+    const started = performance.now();
+    const timer = window.setTimeout(() => { setThrowX(0); setDismissed(true); close.current?.(false); }, remaining.current);
+    return () => { window.clearTimeout(timer); remaining.current = Math.max(0, remaining.current - (performance.now() - started)); };
+  }, [visible, timed, paused, run.count]);
+  useEffect(() => { if (!visible) { setHovered(false); setFocused(false); } }, [visible]);
 
   function handleDragEnd(_: PointerEvent | MouseEvent | TouchEvent, info: PanInfo) {
     const direction = Math.sign(info.offset.x || info.velocity.x);
@@ -122,6 +149,12 @@ export default function Toast({ title, description, open = true, onOpenChange, d
         key="toast"
         ref={surface}
         className={styles.toast}
+        data-tone={tone}
+        data-paused={paused ? "" : undefined}
+        onPointerEnter={event => { if (event.pointerType !== "touch") setHovered(true); }}
+        onPointerLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
         role="status"
         aria-live="polite"
         aria-atomic="true"
@@ -137,13 +170,14 @@ export default function Toast({ title, description, open = true, onOpenChange, d
         onDragEnd={handleDragEnd}
       >
         <span className={styles.icon} aria-hidden="true">
-          <Glyph icon={Tick02Icon} />
+          <Glyph key={tone} icon={toneIcons[tone]} />
         </span>
         {/* The copy column follows its content height, so a longer message grows the toast instead of snapping it. */}
         <HeightFrame reduce={reduce} morphKey={`${title}\n${description ?? ""}`}>
           <strong className={styles.title}><AnimatePresence mode="popLayout" initial={false}><Swap key={title} className={styles.line} {...swap}>{title}</Swap></AnimatePresence></strong>
           <AnimatePresence mode="popLayout" initial={false}>{description ? <Swap key={description} className={styles.description} {...swap}>{description}</Swap> : null}</AnimatePresence>
         </HeightFrame>
+        {action && <Button variant="secondary" size="sm" type="button" className={styles.action} onClick={() => { action.onClick(); dismiss(0); }}>{action.label}</Button>}
         <Button iconOnly variant="ghost" size="sm"
           className={styles.close}
           type="button"
@@ -152,6 +186,7 @@ export default function Toast({ title, description, open = true, onOpenChange, d
         >
           <Glyph icon={X} />
         </Button>
+        {timed && <span key={run.count} className={styles.drain} aria-hidden="true" style={{ "--toast-duration": `${duration}ms` } as CSSProperties} />}
       </motion.div>}
     </AnimatePresence>
   );

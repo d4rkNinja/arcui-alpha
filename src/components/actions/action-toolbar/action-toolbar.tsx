@@ -1,9 +1,13 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { AnimatePresence } from 'motion/react'
 import { Ellipsis } from 'lucide-react'
-import { useId, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
+import { GlideHighlight } from '../../../design-system/motion/indicator'
 import { cx } from '../../../utilities/cx'
+import { Button } from '../button/button'
+import { Slider } from '../../inputs/slider/slider'
 import { ActionConfirm, ActionStateIcon, ActionStatusLine, sampleActions, ShortcutKeys, useActions, useIsMac, type Action, type ActionsController } from '../action-system/action-system'
 import { ActionMenu } from '../action-menu/action-menu'
 import s from './action-toolbar.module.css'
@@ -36,6 +40,8 @@ export function ActionToolbar({ actions = sampleActions, controller, shortcuts =
   const ruler = useRef<HTMLDivElement>(null)
   const [count, setCount] = useState(actions.length)
   const [active, setActive] = useState<string | null>(null)
+  /** The keyboard focused item, which holds the highlight over wherever the pointer rests. */
+  const [lit, setLit] = useState<string | null>(null)
   const signature = actions.map((a) => `${a.id}:${a.label}`).join('|')
 
   // Every action is also drawn once, invisibly, at its natural width. The fit is arithmetic on those widths.
@@ -44,7 +50,7 @@ export function ActionToolbar({ actions = sampleActions, controller, shortcuts =
     const rulerEl = ruler.current
     if (!barEl || !rulerEl) return
     const fit = () => {
-      const widths = Array.from(rulerEl.children).map((c) => c.getBoundingClientRect().width)
+      const widths = Array.from(rulerEl.children).map((c) => c.getBoundingClientRect().width + (parseFloat(getComputedStyle(c).marginInlineStart) || 0))
       const moreWidth = widths.pop() ?? 0
       const style = getComputedStyle(barEl)
       const room = barEl.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
@@ -76,13 +82,22 @@ export function ActionToolbar({ actions = sampleActions, controller, shortcuts =
   const tabbable = active && ids.includes(active) ? active : ids[0]
   const asking = ctl.confirming ? visible.find((a) => a.id === ctl.confirming) : undefined
 
+  const startsGroup = (index: number) => index > 0 && (actions[index]?.group ?? '') !== (actions[index - 1]?.group ?? '')
+
   const itemOf = (target: EventTarget | null) => {
     const el = target instanceof HTMLElement ? target.closest<HTMLElement>('[data-tb-item]') : null
     return el && bar.current?.contains(el) ? el : null
   }
   const onFocus = (e: FocusEvent<HTMLDivElement>) => {
     const el = itemOf(e.target)
-    if (el) setActive(el.dataset.tbItem ?? null)
+    if (!el) return
+    setActive(el.dataset.tbItem ?? null)
+    let visible = false
+    try { visible = el.matches(':focus-visible') } catch { visible = false }
+    setLit(visible ? el.dataset.tbItem ?? null : null)
+  }
+  const onBlur = (e: FocusEvent<HTMLDivElement>) => {
+    if (!bar.current?.contains(e.relatedTarget as Node | null)) setLit(null)
   }
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const el = itemOf(e.target)
@@ -102,20 +117,21 @@ export function ActionToolbar({ actions = sampleActions, controller, shortcuts =
   return (
     <Tooltip.Provider delayDuration={400} skipDelayDuration={200}>
       <div className={cx(s.root, className)}>
-        <div ref={bar} role="toolbar" aria-label={label} aria-orientation="horizontal" className={s.bar} onFocus={onFocus} onKeyDown={onKeyDown}>
-          {visible.map((a) => {
+        <div ref={bar} role="toolbar" aria-label={label} aria-orientation="horizontal" className={s.bar} onFocus={onFocus} onBlur={onBlur} onKeyDown={onKeyDown}>
+          <GlideHighlight hover="[data-tb-item]" className={s.highlight} />
+          {visible.map((a, index) => {
             const state = ctl.stateOf(a.id)
             return (
               <Tooltip.Root key={a.id}>
                 <Tooltip.Trigger asChild>
-                  <button
-                    type="button" className={cx(s.item, a.tone === 'danger' && s.danger)} data-tb-item={a.id} tabIndex={tabbable === a.id ? 0 : -1} aria-disabled={a.disabled || undefined}
+                  <Button
+                    type="button" variant="ghost" size="sm" className={cx(s.item, a.tone === 'danger' && s.danger)} data-tb-item={a.id} data-group-start={startsGroup(index) || undefined} data-highlighted={lit === a.id || undefined} tabIndex={tabbable === a.id ? 0 : -1} aria-disabled={a.disabled || undefined}
                     aria-busy={state === 'pending' || undefined} aria-keyshortcuts={a.shortcut ? ariaKeys(a.shortcut, mac) : undefined}
                     onClick={() => { if (!a.disabled) void ctl.run(a.id) }}
                   >
                     <ActionStateIcon state={state} icon={a.icon} />
                     <span>{a.label}</span>
-                  </button>
+                  </Button>
                 </Tooltip.Trigger>
                 <Tooltip.Portal>
                   <Tooltip.Content className={s.tip} side="bottom" sideOffset={8} collisionPadding={12}>
@@ -133,24 +149,26 @@ export function ActionToolbar({ actions = sampleActions, controller, shortcuts =
             <ActionMenu
               actions={overflow} controller={ctl} announce={false} align="end"
               trigger={(
-                <button type="button" className={s.item} data-tb-item={MORE} tabIndex={tabbable === MORE ? 0 : -1}>
-                  <Ellipsis size={16} aria-hidden="true" />
+                <Button type="button" variant="ghost" size="sm" className={s.item} data-tb-item={MORE} data-highlighted={lit === MORE || undefined} tabIndex={tabbable === MORE ? 0 : -1}>
+                  <Ellipsis size={iconSize.md} aria-hidden="true" />
                   <span>More</span>
-                </button>
+                  <span className={s.count}>{overflow.length}</span>
+                </Button>
               )}
             />
           )}
         </div>
         <div ref={ruler} className={s.ruler} aria-hidden="true" inert>
-          {actions.map((a) => (
-            <span key={a.id} className={s.item}>
+          {actions.map((a, index) => (
+            <span key={a.id} className={cx(s.item, s.ghost)} data-group-start={startsGroup(index) || undefined}>
               <span className={s.rulerIcon}>{a.icon}</span>
               <span>{a.label}</span>
             </span>
           ))}
-          <span className={s.item}>
+          <span className={cx(s.item, s.ghost)}>
             <span className={s.rulerIcon} />
             <span>More</span>
+            <span className={s.count}>{actions.length}</span>
           </span>
         </div>
         <AnimatePresence initial={false}>
@@ -164,15 +182,10 @@ export function ActionToolbar({ actions = sampleActions, controller, shortcuts =
 
 /** The toolbar with a width slider, so the move into the More menu can be seen. */
 export function ActionToolbarDemo() {
-  const uid = useId()
   const [width, setWidth] = useState(520)
   return (
     <div className={s.demo}>
-      <div className={s.slider}>
-        <label htmlFor={uid}>Preview width</label>
-        <input id={uid} type="range" min={200} max={640} step={10} value={width} onChange={(e) => setWidth(Number(e.target.value))} />
-        <output htmlFor={uid}>{width}px</output>
-      </div>
+      <Slider label="Preview width" min={200} max={640} step={10} value={width} onValueChange={setWidth} format={(value) => `${value}px`} />
       <div className={s.frame} style={{ width: `min(100%, ${width}px)` }}>
         <ActionToolbar />
       </div>

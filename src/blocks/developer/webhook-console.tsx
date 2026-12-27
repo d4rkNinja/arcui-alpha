@@ -2,13 +2,15 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, Copy, Plus, RotateCw, TriangleAlert, X } from 'lucide-react'
 import { useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
-import { duration, easing, stagger } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing, stagger } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { Collapse, InlineCounter, Swap } from '../../components/kit/kit'
 import { ENDPOINTS, STATUS_TEXT, fakeId, formatMs, headersFor, payloadFor, responseBody, type Delivery, type Endpoint } from './webhook-console-data'
+import { ElasticIndicator } from '../../design-system/motion/indicator'
+import { Button } from '../../components/actions/button/button'
 import s from './webhook-console.module.css'
 
 const RETRY_MS = Math.round(duration.considered * 1000 * 3)
@@ -31,8 +33,7 @@ function RetryButton({ label, onDone }: { label: string; onDone: () => void }) {
   const [pending, setPending] = useState(false)
   const later = useTimeout()
   return (
-    <button
-      type="button"
+    <Button type="button" variant="secondary" size="sm"
       className={s.btn}
       aria-label={label}
       aria-busy={pending}
@@ -42,9 +43,9 @@ function RetryButton({ label, onDone }: { label: string; onDone: () => void }) {
         later(() => { setPending(false); onDone() }, RETRY_MS)
       }}
     >
-      <RotateCw size={14} className={pending ? s.spin : undefined} aria-hidden="true" />
+      <RotateCw size={iconSize.sm} className={pending ? s.spin : undefined} aria-hidden="true" />
       Retry
-    </button>
+    </Button>
   )
 }
 
@@ -154,7 +155,6 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
   const payload = sel ? JSON.stringify(payloadFor(sel, selIndex), null, 2).split('\n') : []
   const headers = sel ? headersFor(sel).map(([k, v]) => `${k}: ${v}`) : []
   const lines = tab === 'payload' ? payload : headers
-  const spring = reduced ? transitions.instant : transitions.layout
   const copy = () => {
     void navigator.clipboard?.writeText(lines.join('\n'))?.catch(() => undefined)
     setCopied(true)
@@ -188,7 +188,7 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
         </div>
         <p className={s.headNote}>
           <Swap id={totalFailing > 0 ? `f${totalFailing}` : 'ok'}>
-            {totalFailing > 0 ? <span className={s.status} data-tone="warning"><TriangleAlert size={12} aria-hidden="true" />{totalFailing} attempts need a look</span> : <span className={s.status} data-tone="success"><Check size={12} aria-hidden="true" />Every attempt got through</span>}
+            {totalFailing > 0 ? <span className={s.status} data-tone="warning"><TriangleAlert size={iconSize.xs} aria-hidden="true" />{totalFailing} attempts need a look</span> : <span className={s.status} data-tone="success"><Check size={iconSize.xs} aria-hidden="true" />Every attempt got through</span>}
           </Swap>
         </p>
       </header>
@@ -197,7 +197,7 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
         <motion.div key={ep.id} id={detailId} className={s.pane} role="region" aria-label={`${ep.name} attempts`} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduced ? transitions.instant : { duration: duration.standard, ease: easing.enter }}>
           <div className={s.paneHead}>
             <h4 className={s.detailName}>{ep.name}</h4>
-            <button type="button" className={s.btn} onClick={sendTest}>Send test event</button>
+            <Button type="button" variant="secondary" size="sm" className={s.btn} onClick={sendTest}>Send test event</Button>
           </div>
 
           <div className={s.pulse}>
@@ -252,7 +252,7 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
                             </button>
                             <span className={s.retryWrap}>
                               {d.code >= 400 ? <RetryButton label={`Retry ${d.type} delivery`} onDone={() => retry(ep.id, d)} />
-                                : d.resolved ? <span className={s.status} data-tone="success"><Check size={12} aria-hidden="true" />Cleared</span> : null}
+                                : d.resolved ? <span className={s.status} data-tone="success"><Check size={iconSize.xs} aria-hidden="true" />Cleared</span> : null}
                             </span>
                           </div>
                           {isSel && sel && (
@@ -263,9 +263,9 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
                                     <p className={s.inspType}>{sel.type}</p>
                                     <p className={s.inspId}>{sel.id}, try {sel.attempt}</p>
                                   </div>
-                                  <button type="button" className={s.btn} onClick={copy}>
-                                    <Swap id={copied ? 'copied' : 'copy'}>{copied ? <><Check size={14} aria-hidden="true" /> Copied</> : <><Copy size={14} aria-hidden="true" /> Copy</>}</Swap>
-                                  </button>
+                                  <Button type="button" variant="secondary" size="sm" className={s.btn} onClick={copy}>
+                                    <Swap id={copied ? 'copied' : 'copy'}>{copied ? <><Check size={iconSize.sm} aria-hidden="true" /> Copied</> : <><Copy size={iconSize.sm} aria-hidden="true" /> Copy</>}</Swap>
+                                  </Button>
                                 </div>
                                 <p className={s.response}>
                                   <span>Reply</span>
@@ -274,9 +274,9 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
                                 </p>
                                 <p className={s.replyBody}>{responseBody(sel.code)}</p>
                                 <div className={s.tabs} role="tablist" aria-label="Attempt details">
+                                  <ElasticIndicator selector='[aria-selected="true"]' className={s.tabLine} />
                                   {(['payload', 'headers'] as const).map((t, ti) => (
                                     <button key={t} ref={(node) => { tabRefs.current[ti] = node }} id={`${uid}-tab-${t}`} type="button" role="tab" className={s.tab} aria-selected={tab === t} aria-controls={`${uid}-panel`} tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)} onKeyDown={(e) => tabKey(e, ti)}>
-                                      {tab === t && <motion.span layoutId={`${uid}-tab`} className={s.tabLine} transition={spring} aria-hidden="true" />}
                                       <span className={s.tabLabel}>{t === 'payload' ? 'Body' : 'Header lines'}</span>
                                     </button>
                                   ))}
@@ -302,6 +302,7 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
         <aside className={s.side} aria-label="Destinations and details">
           <h4 className={s.sideTitle}>Destinations</h4>
           <ul className={s.list} aria-label="Destinations">
+            <ElasticIndicator selector='[aria-current="true"]' className={s.sel} />
             {eps.map((e, i) => {
               const f = failingOf(e)
               const r = rateOf(e)
@@ -318,15 +319,14 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
                     onClick={() => setEpId(e.id)}
                     onKeyDown={(ev) => moveFocus(epRefs.current, i, eps.length, ev, (t) => setEpId(eps[t].id))}
                   >
-                    {active && <motion.span layoutId={`${uid}-ep`} className={s.sel} transition={spring} aria-hidden="true" />}
                     <span className={s.epName}>{e.name}</span>
                     <span className={s.url}>{e.url}</span>
                     <span className={s.epMeta}>
                       <span className={s.rate}>{r === null ? 'No events yet' : <><InlineCounter value={r} decimals={1} suffix="%" />&nbsp;got through</>}</span>
                       <Swap id={f > 0 ? `f${f}` : r === null ? 'new' : 'ok'}>
-                        {f > 0 ? <span className={s.status} data-tone="warning"><TriangleAlert size={12} aria-hidden="true" />{f} failed</span>
+                        {f > 0 ? <span className={s.status} data-tone="warning"><TriangleAlert size={iconSize.xs} aria-hidden="true" />{f} failed</span>
                           : r === null ? <span className={s.status}>Quiet</span>
-                            : <span className={s.status} data-tone="success"><Check size={12} aria-hidden="true" />Healthy</span>}
+                            : <span className={s.status} data-tone="success"><Check size={iconSize.xs} aria-hidden="true" />Healthy</span>}
                       </Swap>
                     </span>
                   </button>
@@ -344,16 +344,16 @@ export function WebhookConsole({ title = 'Tallowfield event hooks', description 
           </dl>
 
           <div className={s.railFoot}>
-            <button ref={addRef} type="button" className={`${s.btn} ${s.btnWide}`} aria-expanded={formOpen} aria-controls={`${uid}-form`} onClick={() => (formOpen ? closeForm() : setFormOpen(true))}>
-              {formOpen ? <X size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
+            <Button variant="secondary" size="sm" ref={addRef} type="button" className={s.btnWide} aria-expanded={formOpen} aria-controls={`${uid}-form`} onClick={() => (formOpen ? closeForm() : setFormOpen(true))}>
+              {formOpen ? <X size={iconSize.sm} aria-hidden="true" /> : <Plus size={iconSize.sm} aria-hidden="true" />}
               {formOpen ? 'Cancel' : 'Register endpoint'}
-            </button>
+            </Button>
             <Collapse open={formOpen} id={`${uid}-form`}>
               <form className={s.form} onSubmit={submit} noValidate onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closeForm() } }}>
                 <label className={s.field}>Name<input className={s.input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Cabinet alarms" autoFocus aria-invalid={!!error && !name.trim()} /></label>
                 <label className={s.field}>Endpoint URL<input className={s.input} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://hooks.example.com/tallow" inputMode="url" aria-invalid={!!error && !!name.trim()} /></label>
                 {error && <p className={s.error} role="alert">{error}</p>}
-                <button type="submit" className={`${s.btn} ${s.btnSolid}`}>Register endpoint</button>
+                <Button size="sm" type="submit">Register endpoint</Button>
               </form>
             </Collapse>
           </div>

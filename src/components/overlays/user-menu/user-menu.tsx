@@ -1,17 +1,19 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { v2Avatar } from "../../../utilities/arc/v2-avatars";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { CSSProperties, FocusEvent, KeyboardEvent, MouseEvent, PointerEvent, ReactNode, Ref } from "react";
+import type { FocusEvent, KeyboardEvent, MouseEvent, PointerEvent, ReactNode, Ref } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
-import type { PanInfo, Transition, Variants } from "motion/react";
+import type { PanInfo, Variants } from "motion/react";
 import { ArrowDown01Icon, Loading03Icon, Logout01Icon, ComputerIcon, Moon02Icon, Sun03Icon, SunCloud02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { ElasticIndicator, GlideHighlight } from "../../../design-system/motion/indicator";
 import styles from "./user-menu.module.css";
 
 export type UserStatus = "available" | "busy" | "away";
@@ -25,9 +27,9 @@ export const userStatuses: { value: UserStatus; label: string }[] = [
 ];
 
 const themes: { value: ThemePreference; label: string; icon: ReactNode }[] = [
-  { value: "light", label: "Light", icon: <Icon icon={Sun03Icon} size={14} /> },
-  { value: "dark", label: "Dark", icon: <Icon icon={Moon02Icon} size={14} /> },
-  { value: "system", label: "System", icon: <Icon icon={ComputerIcon} size={14} /> },
+  { value: "light", label: "Light", icon: <Icon icon={Sun03Icon} size={iconSize.sm} /> },
+  { value: "dark", label: "Dark", icon: <Icon icon={Moon02Icon} size={iconSize.sm} /> },
+  { value: "system", label: "System", icon: <Icon icon={ComputerIcon} size={iconSize.sm} /> },
 ];
 
 export interface UserMenuUser { name: string; email: string; plan?: string; avatarSrc?: string; avatarSrcSet?: string }
@@ -69,7 +71,6 @@ export interface UserMenuProps {
   className?: string;
 }
 
-type Highlight = { top: number; height: number; tone?: string; glide: boolean };
 type OpenReason = "first" | "last" | "pointer" | null;
 
 const compactQuery = "(max-width: 639px)";
@@ -126,13 +127,12 @@ function Keys({ keys }: { keys: string[] }) {
 }
 
 /** A compact inline switch. It is one stop in the menu: up and down pass over it, left and right choose within it. */
-function Segmented<T extends string>({ label, icon, value, options, onChange, variants }: { label: string; icon: ReactNode; value: T; options: { value: T; label: string; icon: ReactNode }[]; onChange: (value: T) => void; variants?: Variants }) {
-  const index = Math.max(0, options.findIndex(option => option.value === value));
-  return <motion.div className={styles.row} data-stop="group" data-label={label} variants={variants}>
+function Segmented<T extends string>({ label, icon, value, options, onChange, variants, highlighted }: { label: string; icon: ReactNode; value: T; options: { value: T; label: string; icon: ReactNode }[]; onChange: (value: T) => void; variants?: Variants; highlighted?: boolean }) {
+  return <motion.div className={styles.row} data-stop="group" data-label={label} data-highlighted={highlighted ? "" : undefined} variants={variants}>
     <span className={styles.icon} aria-hidden="true">{icon}</span>
     <span className={styles.rowLabel} aria-hidden="true">{label}</span>
-    <div className={styles.segments} role="group" aria-label={label} style={{ "--index": index, "--count": options.length } as CSSProperties}>
-      <span className={styles.thumb} aria-hidden="true" />
+    <div className={styles.segments} role="group" aria-label={label}>
+      <ElasticIndicator selector={'[aria-checked="true"]'} className={styles.thumb} />
       {options.map(option => <button key={option.value} type="button" role="menuitemradio" tabIndex={-1} aria-checked={option.value === value} aria-label={option.label} title={option.label}
         className={styles.segment} onClick={() => onChange(option.value)}>{option.icon}</button>)}
     </div>
@@ -157,9 +157,8 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
   const [innerStatus, setInnerStatus] = useState(defaultStatus);
   const [innerTheme, setInnerTheme] = useState(defaultTheme);
   const [signingOut, setSigningOut] = useState(false);
-  const [highlight, setHighlight] = useState<Highlight | null>(null);
-  /** Only pointer moves glide the highlight; keyboard moves land instantly. */
-  const pointerMove = useRef(false);
+  /** The row the shared highlight travels to: whichever one the pointer or the arrow keys last landed on. */
+  const [highlight, setHighlight] = useState<string | null>(null);
   const open = openProp ?? innerOpen;
   const showStatus = statusProp !== undefined || onStatusChange !== undefined;
   const status = statusProp ?? innerStatus;
@@ -283,14 +282,12 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
 
   function onListFocus(event: FocusEvent<HTMLDivElement>) {
     const stop = event.target instanceof HTMLElement ? event.target.closest<HTMLElement>("[data-stop]") : null;
-    if (!stop) { setHighlight(null); return; }
-    setHighlight(current => ({ top: stop.offsetTop, height: stop.offsetHeight, tone: stop.dataset.tone, glide: current !== null && pointerMove.current }));
+    setHighlight(stop?.dataset.label ?? null);
   }
 
   // Focus follows a mouse or pen, so the keyboard carries on from wherever the pointer left the highlight.
   function onItemPointerMove(event: PointerEvent<HTMLElement>) {
     if (event.pointerType === "touch") return;
-    pointerMove.current = true;
     if (document.activeElement !== event.currentTarget) event.currentTarget.focus({ preventScroll: true });
   }
   // The inline switches are not rows, so the pointer over them releases the highlight instead of dragging it along.
@@ -308,7 +305,6 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    pointerMove.current = false;
     const stops = getStops(listRef.current);
     const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const current = active?.closest<HTMLElement>("[data-stop]") ?? null;
@@ -357,7 +353,6 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
     if (info.offset.y > 80 || info.velocity.y > 500) close(true);
   }
 
-  const glide: Transition = highlight?.glide && !reduced ? motionTokens.spring.snappy : { duration: 0 };
   const row = reduced ? undefined : rowMotion;
   const menuProps = { id: menuId, role: "menu", "aria-labelledby": triggerId, tabIndex: -1, onKeyDown };
 
@@ -365,17 +360,15 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
     <motion.div className={styles.header} variants={row}>
       <Face user={user} status={showStatus ? status : undefined} size="md" />
       <div className={styles.identity}>
-        <div className={styles.nameRow}><span className={styles.name}>{user.name}</span>{user.plan && <span className={`v2-badge ${styles.plan}`} data-tone="blue">{user.plan}</span>}</div>
+        <div className={styles.nameRow}><span className={styles.name}>{user.name}</span>{user.plan && <span className={styles.plan}>{user.plan}</span>}</div>
         <span className={styles.email} title={user.email}>{user.email}</span>
       </div>
     </motion.div>
     <div ref={listRef} className={styles.list} onFocus={onListFocus} onPointerMove={onListPointerMove} onPointerLeave={onListPointerLeave}>
-      <motion.span className={styles.highlight} data-tone={highlight?.tone} aria-hidden="true" initial={false}
-        animate={highlight ? { y: highlight.top, height: highlight.height, opacity: 1 } : { opacity: 0 }}
-        transition={{ default: glide, opacity: { duration: reduced ? 0 : motionTokens.duration.instant } }} />
+      <GlideHighlight className={styles.highlight} />
       {items.length > 0 && <>
         <div className={styles.separator} role="separator" />
-        {items.map(item => <motion.button key={item.label} type="button" role="menuitem" tabIndex={-1} className={styles.item} data-stop="item" data-label={item.label} variants={row}
+        {items.map(item => <motion.button key={item.label} type="button" role="menuitem" tabIndex={-1} className={styles.item} data-stop="item" data-label={item.label} data-highlighted={highlight === item.label ? "" : undefined} variants={row}
           onPointerMove={onItemPointerMove} onClick={() => { close(true); item.onSelect?.(); }}>
           <span className={styles.icon} aria-hidden="true">{item.icon}</span>
           <span className={styles.itemLabel}>{item.label}</span>
@@ -384,14 +377,14 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
       </>}
       {(showTheme || showStatus) && <>
         <div className={styles.separator} role="separator" />
-        {showStatus && <Segmented label="Status" icon={<PresenceDot status={status} />} value={status} onChange={changeStatus}
+        {showStatus && <Segmented label="Status" icon={<PresenceDot status={status} />} value={status} onChange={changeStatus} highlighted={highlight === "Status"}
           options={userStatuses.map(option => ({ ...option, icon: <PresenceDot status={option.value} /> }))} variants={row} />}
-        {showTheme && <Segmented label="Theme" icon={<Icon icon={SunCloud02Icon} size={16} />} value={theme} onChange={changeTheme} options={themes} variants={row} />}
+        {showTheme && <Segmented label="Theme" icon={<Icon icon={SunCloud02Icon} size={iconSize.md} />} value={theme} onChange={changeTheme} highlighted={highlight === "Theme"} options={themes} variants={row} />}
       </>}
       <div className={styles.separator} role="separator" />
-      <motion.button type="button" role="menuitem" tabIndex={-1} className={styles.item} data-stop="item" data-tone="danger" data-label="Sign out" variants={row}
+      <motion.button type="button" role="menuitem" tabIndex={-1} className={styles.item} data-stop="item" data-tone="danger" data-label="Sign out" data-highlighted={highlight === "Sign out" ? "" : undefined} variants={row}
         aria-busy={signingOut || undefined} onPointerMove={onItemPointerMove} onClick={signOut}>
-        <span className={styles.icon} aria-hidden="true">{signingOut ? <Icon icon={Loading03Icon} className={styles.spinner} size={16} /> : <Icon icon={Logout01Icon} size={16} />}</span>
+        <span className={styles.icon} aria-hidden="true">{signingOut ? <Icon icon={Loading03Icon} className={styles.spinner} size={iconSize.md} /> : <Icon icon={Logout01Icon} size={iconSize.md} />}</span>
         <span className={styles.itemLabel}><Rise text={signingOut ? "Signing out" : "Sign out"} reduced={reduced} /></span>
         {signOutKeys && <Keys keys={signOutKeys} />}
       </motion.button>
@@ -421,7 +414,7 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
       aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} aria-label={`Account menu, ${user.name}${showStatus ? `, ${statusLabel(status)}` : ""}`}
       onClick={onTriggerClick} onKeyDown={onTriggerKeyDown}>
       <Face user={user} status={showStatus ? status : undefined} size="sm" />
-      {showName && <><span className={styles.triggerName}>{user.name}</span><Icon icon={ArrowDown01Icon} className={styles.chevron} size={16} /></>}
+      {showName && <><span className={styles.triggerName}>{user.name}</span><Icon icon={ArrowDown01Icon} className={styles.chevron} size={iconSize.md} /></>}
     </Button>
     {sheet ? createPortal(bottomSheet, document.body) : inline ? panel : hydrated ? createPortal(panel, document.body) : null}
   </span>;

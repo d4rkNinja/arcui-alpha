@@ -103,23 +103,22 @@
   display: block;
 }
 
-/* Entry: a plain underlined field, no second frame inside the panel. */
+/* Entry: the system field, with the ticket glyph inside it. */
 .field {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--control-height-md);
-  border-bottom: var(--border-width) solid var(--border-strong);
-  transition: border-color var(--duration-fast) var(--ease-standard);
+  min-height: var(--field-height);
+  padding-inline: var(--field-pad-x);
+  border: var(--border-width) solid var(--field-border);
+  border-radius: var(--radius-control);
+  background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg);
+  box-shadow: var(--field-shadow);
+  transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard);
 }
-
-.field:focus-within {
-  border-color: var(--accent);
-}
-
-.field[data-error] {
-  border-color: var(--danger);
-}
+@media (hover: hover) and (pointer: fine) { .field:hover:not(:focus-within, [data-error]) { border-color: var(--field-border-hover); } }
+.field:focus-within { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
+.field[data-error] { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); }
 
 .icon {
   flex: none;
@@ -308,7 +307,7 @@
 .panel {
   display: flex;
   flex-direction: column;
-  width: min(100%, 44rem);
+  width: min(100%, calc(var(--unit) * 176));
   margin-inline: auto;
   container-type: inline-size;
   border: var(--frame-border);
@@ -342,7 +341,7 @@
 
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--unit) * 72));
   align-items: start;
 }
 
@@ -385,8 +384,8 @@
 
 .thumb {
   flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: calc(var(--unit) * 9);
+  height: calc(var(--unit) * 9);
   border-radius: 0;
   object-fit: cover;
   background: var(--surface-muted);

@@ -3,7 +3,7 @@ import { animate, motion, useMotionValue, useTransform, type MotionValue } from 
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
 import { useEffect, useId, useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { enter, transitions } from '../../design-system/motion/presets'
-import { spring } from '../../design-system/tokens/tokens'
+import { iconSize, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { Switch } from '../../components/inputs/switch/switch'
@@ -144,7 +144,7 @@ function Cell({ item, index, at, lag, flatBelow, dim, mode, sharedMax, ghost, fo
         <div className={s.label}>
           <span className={s.name}>{item.name}</span>
           <div className={s.trend} data-tone={tone}>
-            {tone === 'up' ? <ArrowUpRight size={14} aria-hidden="true" /> : tone === 'down' ? <ArrowDownRight size={14} aria-hidden="true" /> : <Minus size={14} aria-hidden="true" />}
+            {tone === 'up' ? <ArrowUpRight size={iconSize.sm} aria-hidden="true" /> : tone === 'down' ? <ArrowDownRight size={iconSize.sm} aria-hidden="true" /> : <Minus size={iconSize.sm} aria-hidden="true" />}
             <span>{growth === null ? 'No earlier term' : `${flat ? 'Steady ' : ''}${minus(`${growth >= 0 ? '+' : ''}${(growth * 100).toFixed(1)}%`)}`}</span>
             {growth !== null && !flat && <span className={s.vs}>on last term</span>}
           </div>

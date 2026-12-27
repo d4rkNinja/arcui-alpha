@@ -3,7 +3,7 @@ import { AnimatePresence, motion, type PanInfo } from 'motion/react'
 import { ChevronDown, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { stagger } from '../../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
@@ -149,7 +149,7 @@ export function MediaPlayer({
     <button type="button" className={css.play} aria-label={isPlaying ? 'Pause' : 'Play'} onClick={() => setPlay(!isPlaying)}>
       <AnimatePresence initial={false} mode="wait">
         <motion.span key={isPlaying ? 'pause' : 'play'} className={css.glyph} initial={reduced ? false : { opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.85 }} transition={transitions.instant}>
-          {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} />}
+          {isPlaying ? <Pause size={iconSize.lg} fill="currentColor" /> : <Play size={iconSize.lg} />}
         </motion.span>
       </AnimatePresence>
     </button>
@@ -169,7 +169,7 @@ export function MediaPlayer({
         <motion.div className={css.band} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.instant}>
           <span className={css.bandTitle}>{label}</span>
           <button ref={collapse} type="button" className={css.collapse} aria-label="Shrink to mini bar" aria-expanded onClick={() => { if (!dragged.current) setOpen(false) }}>
-            <ChevronDown size={18} aria-hidden="true" />
+            <ChevronDown size={iconSize.lg} aria-hidden="true" />
           </button>
         </motion.div>
       )}
@@ -238,9 +238,9 @@ export function MediaPlayer({
               <motion.span className={css.handle} aria-hidden="true" style={{ left: `${progress * 100}%` }} animate={{ scale: scrub !== null && !reduced ? 1.25 : 1 }} transition={transitions.press} />
             </div>
             <div className={css.controls}>
-              <button type="button" className={css.skip} aria-label="Back one song" onClick={previous}><SkipBack size={20} /></button>
+              <button type="button" className={css.skip} aria-label="Back one song" onClick={previous}><SkipBack size={iconSize.lg} /></button>
               {toggle}
-              <button type="button" className={css.skip} aria-label="Forward one song" onClick={() => skip(1)}><SkipForward size={20} /></button>
+              <button type="button" className={css.skip} aria-label="Forward one song" onClick={() => skip(1)}><SkipForward size={iconSize.lg} /></button>
               <span className={css.times} aria-hidden="true">{clock(shown)} of {clock(track.seconds)}</span>
             </div>
           </motion.div>
@@ -248,7 +248,7 @@ export function MediaPlayer({
           <motion.div key="mini" className={css.miniActions} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
             <NowPlayingLevels playing={isPlaying} />
             {toggle}
-            <button type="button" className={cx(css.skip, css.miniNext)} aria-label="Forward one song" onClick={() => skip(1)}><SkipForward size={18} /></button>
+            <button type="button" className={cx(css.skip, css.miniNext)} aria-label="Forward one song" onClick={() => skip(1)}><SkipForward size={iconSize.lg} /></button>
           </motion.div>
         )}
       </AnimatePresence>

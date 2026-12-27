@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Check, Trash2, TriangleAlert, UserMinus } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration as dur } from '../../../design-system/tokens/tokens'
+import { iconSize, duration as dur } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -255,7 +255,7 @@ export function InlineConfirm({
             }}
           >
             <motion.span className={s.face} aria-hidden="true" initial={{ opacity: 1 }} animate={{ opacity: success ? 1 : 0 }} transition={transitions.instant}>
-              {success ? <><Check size={16} />{successLabel}</> : <>{icon}{children ?? label}</>}
+              {success ? <><Check size={iconSize.md} />{successLabel}</> : <>{icon}{children ?? label}</>}
             </motion.span>
             <motion.div
               className={s.content} style={{ width: place.width }} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: success ? 0 : 1, y: 0, x: phase === 'error' && !reduced ? [0, -6, 6, -4, 4, 0] : 0 }}
@@ -278,7 +278,7 @@ export function InlineConfirm({
                 <AnimatePresence initial={false}>
                   {phase === 'error' && (
                     <motion.div key="err" className={s.errorWrap} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
-                      <p role="alert" className={s.error}><AlertCircle size={14} aria-hidden="true" /><span><strong>{errorTitle}</strong> {message}</span></p>
+                      <p role="alert" className={s.error}><AlertCircle size={iconSize.sm} aria-hidden="true" /><span><strong>{errorTitle}</strong> {message}</span></p>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -329,7 +329,7 @@ export function InlineConfirmDemo() {
     <div data-house="" className={s.demo}>
       <section className={s.panel} aria-labelledby="zone-title">
         <header className={s.panelHead}>
-          <TriangleAlert size={16} aria-hidden="true" />
+          <TriangleAlert size={iconSize.md} aria-hidden="true" />
           <h2 id="zone-title" className={s.panelTitle}>Danger zone</h2>
           <Switch checked={fail} onChange={setFail} label="Simulate a failure" />
         </header>
@@ -338,11 +338,11 @@ export function InlineConfirmDemo() {
         </p>
         <div className={s.zoneActions}>
           <InlineConfirm
-            label="Hand off role of treasurer" icon={<UserMinus size={16} aria-hidden="true" />} title="Hand off the treasurer role?" consequence="Imre Valkonen loses access to dues and receipts right away." confirmLabel="Hand off" pendingLabel="Handing off" successLabel="Handed off"
+            label="Hand off role of treasurer" icon={<UserMinus size={iconSize.md} aria-hidden="true" />} title="Hand off the treasurer role?" consequence="Imre Valkonen loses access to dues and receipts right away." confirmLabel="Hand off" pendingLabel="Handing off" successLabel="Handed off"
             errorTitle="Imre is still treasurer." tone="neutral" confirmTone="accent" align="start" side="top" onConfirm={act('The roster service did not answer.')}
           >Hand off role</InlineConfirm>
           <InlineConfirm
-            label="Close club" icon={<Trash2 size={16} aria-hidden="true" />} title="Close the stamp club?" consequence="All 41 stamps and both rosters are removed. It cannot be undone." phrase="lantern" confirmLabel="Close club" pendingLabel="Closing"
+            label="Close club" icon={<Trash2 size={iconSize.md} aria-hidden="true" />} title="Close the stamp club?" consequence="All 41 stamps and both rosters are removed. It cannot be undone." phrase="lantern" confirmLabel="Close club" pendingLabel="Closing"
             successLabel="Closed" errorTitle="The club is still open." align="start" side="top" onConfirm={act('The records office is shut.')}
           >Close club</InlineConfirm>
         </div>

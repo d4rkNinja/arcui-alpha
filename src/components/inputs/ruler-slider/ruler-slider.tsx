@@ -40,7 +40,7 @@ type Drag = { pointer: number; x: number; from: number; moved: boolean; samples:
 
 const { spring } = motionTokens;
 /** Motion drops velocity on time-defined springs, so a key or tap that retargets mid flight runs the same spring as stiffness and damping. */
-const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root }; };
+const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root }; }; // motion-ok: stiffness form of a named token spring, so velocity carries through
 const glideSpring = physical(spring.snappy);
 /** Pixels the tape may be pulled past either end, and how far a tap may wander before it counts as a drag. */
 const STRETCH = 44, TAP_SLOP = 4;

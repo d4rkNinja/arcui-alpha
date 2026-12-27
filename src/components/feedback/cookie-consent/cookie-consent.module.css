@@ -1,6 +1,6 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* The layer spans the bottom edge and lets clicks through; only the surface takes pointer input. */
-.layer { position: fixed; z-index: var(--z-modal); right: 16px; bottom: 16px; left: 16px; height: 0; pointer-events: none; font-family: var(--font-body); letter-spacing: var(--tracking-body); }
+.layer { position: fixed; z-index: var(--z-modal); right: calc(var(--unit) * 4); bottom: calc(var(--unit) * 4); left: calc(var(--unit) * 4); height: 0; pointer-events: none; font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 .absolute { position: absolute; z-index: calc(var(--z-raised) + 4); }
 
 /* One surface whose position, size, and corner spring between the bar, the panel, and the reopen button. */
@@ -26,11 +26,11 @@ a.policy { padding: 0; border: 0; background: none; color: var(--foreground); cu
 .panelHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block: calc(-1 * var(--space-1)) calc(-1 * var(--space-1-5)); }
 .title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-body); }
 .description { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); text-wrap: pretty; }
-.panelHead .iconButton { padding: 0; width: 32px; flex: none; }
+.panelHead .iconButton { padding: 0; width: calc(var(--unit) * 8); flex: none; }
 .categoryIcon { flex: none; color: var(--text-secondary); }
 
-.list { display: grid; max-height: var(--cookie-consent-list-max, min(46vh, 300px)); margin: 0 calc(-1 * var(--space-1-5)); padding: 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; scrollbar-width: thin; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2-5); padding: var(--space-2-5) var(--space-1-5); border-top: 1px solid var(--border-subtle); }
+.list { display: grid; max-height: var(--cookie-consent-list-max, min(46vh, calc(var(--unit) * 75))); margin: 0 calc(-1 * var(--space-1-5)); padding: 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; scrollbar-width: thin; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2-5); padding: var(--space-2-5) var(--space-1-5); border-top: var(--border-width) solid var(--border-subtle); }
 .row:first-child { border-top: 0; }
 .rowText { flex: 1; display: grid; min-width: 0; gap: var(--space-0-5); }
 .rowLabel { color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); }
@@ -38,11 +38,11 @@ a.policy { padding: 0; border: 0; background: none; color: var(--foreground); cu
 .rowHint { margin: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
 .always { flex: none; color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; }
 
-.panelActions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1-5); padding-top: var(--space-2); border-top: 1px solid var(--border-subtle); }
+.panelActions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1-5); padding-top: var(--space-2); border-top: var(--border-width) solid var(--border-subtle); }
 .save { grid-column: 1 / -1; }
 
-.chipFace { height: 44px; }
-.chipFace .chip { width: 44px; height: 44px; padding: 0; border-radius: var(--radius-pill); }
+.chipFace { height: var(--touch-target); }
+.chipFace .chip { width: var(--touch-target); height: var(--touch-target); padding: 0; border-radius: var(--radius-pill); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -66,6 +66,6 @@ a.policy { padding: 0; border: 0; background: none; color: var(--foreground); cu
 }
 
 @media (pointer: coarse) {
-  .panelActions button, .barActions button, .panelHead .iconButton { min-height: 44px; }
-  .panelHead .iconButton { width: 44px; }
+  .panelActions button, .barActions button, .panelHead .iconButton { min-height: var(--touch-target); }
+  .panelHead .iconButton { width: var(--touch-target); }
 }

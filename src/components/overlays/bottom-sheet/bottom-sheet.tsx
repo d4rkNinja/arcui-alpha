@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode, WheelEvent } from "react";
@@ -374,8 +375,8 @@ function Sheet({ title, description, detents = [.45, .92], initialDetent = 0, on
               <DialogPrimitive.Title className={styles.title}>{title}</DialogPrimitive.Title>
               {description ? <DialogPrimitive.Description className={styles.description}>{description}</DialogPrimitive.Description> : null}
             </div>
-            <DialogPrimitive.Close asChild><Button variant="ghost" size="sm" type="button" className={styles.close} aria-label={closeLabel}>
-              <Icon icon={Cancel01Icon} size={16} />
+            <DialogPrimitive.Close asChild><Button iconOnly variant="ghost" size="sm" type="button" className={styles.close} aria-label={closeLabel}>
+              <Icon icon={Cancel01Icon} size={iconSize.md} />
             </Button></DialogPrimitive.Close>
           </div>
         </div>

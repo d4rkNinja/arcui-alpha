@@ -2,7 +2,7 @@
   container-type: inline-size;
   container-name: leads;
   width: 100%;
-  max-width: 54rem;
+  max-width: calc(var(--unit) * 216);
   margin-inline: auto;
   background: var(--surface);
   border: var(--frame-border);
@@ -22,7 +22,7 @@
 }
 
 .headText {
-  flex: 1 1 12rem;
+  flex: 1 1 calc(var(--unit) * 48);
   min-width: 0;
 }
 
@@ -80,42 +80,13 @@
   font-weight: var(--weight-medium);
 }
 
-.sortLine {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 0.125rem;
-  background: var(--accent);
-}
-
-.textBtn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border: var(--frame-border);
-  border-radius: var(--frame-radius);
-  background: var(--surface);
-  font: inherit;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
-}
-
-.textBtn:hover {
-  background: var(--surface-muted);
-  color: var(--foreground);
-}
-
 .spin {
   animation: spin calc(var(--loop-spin) * 48 / 35) linear infinite;
 }
 
 .body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--unit) * 84));
 }
 
 .list {
@@ -145,7 +116,7 @@
   appearance: none;
   position: relative;
   display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr) 5.5rem 0.875rem;
+  grid-template-columns: calc(var(--unit) * 5) minmax(0, 1fr) calc(var(--unit) * 22) calc(var(--unit) * 3.5);
   grid-template-areas:
     'mark head score chev'
     'mark reason when chev';
@@ -163,16 +134,12 @@
   cursor: pointer;
 }
 
-.row:hover {
-  background: color-mix(in oklab, var(--surface-muted) 50%, transparent);
-}
-
 .mark {
   grid-area: mark;
   display: grid;
   place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: calc(var(--unit) * 5);
+  height: calc(var(--unit) * 5);
   color: var(--text-secondary);
 }
 
@@ -234,7 +201,7 @@
   font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-tight);
-  min-height: 1.25rem;
+  min-height: calc(var(--unit) * 5);
 }
 
 .when {
@@ -242,7 +209,7 @@
   position: relative;
   display: grid;
   justify-items: end;
-  height: 1.25rem;
+  height: calc(var(--unit) * 5);
   font-size: var(--text-xs);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -271,7 +238,7 @@
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  height: 0.1875rem;
+  height: calc(var(--unit) * 0.75);
   background: var(--surface-muted);
   overflow: hidden;
 }
@@ -313,7 +280,7 @@
 
 .detail {
   min-width: 0;
-  min-height: 20rem;
+  min-height: calc(var(--unit) * 80);
   background: var(--surface);
 }
 
@@ -409,7 +376,7 @@
 
 .bar {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr) 1.75rem 2.25rem;
+  grid-template-columns: calc(var(--unit) * 26) minmax(0, 1fr) calc(var(--unit) * 7) calc(var(--unit) * 9);
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) 0;
@@ -420,7 +387,7 @@
 
 .barTrack {
   display: block;
-  height: 0.25rem;
+  height: calc(var(--unit) * 1);
   background: var(--surface-muted);
   overflow: hidden;
 }
@@ -528,7 +495,7 @@
   justify-items: center;
   align-content: center;
   gap: var(--space-3);
-  min-height: 20rem;
+  min-height: calc(var(--unit) * 80);
   padding: var(--space-6);
   text-align: center;
   color: var(--text-muted);
@@ -540,7 +507,7 @@
 
 .emptyText {
   margin: 0;
-  max-width: 14rem;
+  max-width: calc(var(--unit) * 56);
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
@@ -575,8 +542,18 @@
     display: none;
   }
 
+  .name {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+
+  .row {
+    grid-template-columns: calc(var(--unit) * 5) minmax(0, 1fr) calc(var(--unit) * 14) calc(var(--unit) * 3.5);
+    column-gap: var(--space-2);
+  }
+
   .bar {
-    grid-template-columns: 5rem minmax(0, 1fr) 1.75rem 2rem;
+    grid-template-columns: calc(var(--unit) * 20) minmax(0, 1fr) calc(var(--unit) * 7) calc(var(--unit) * 8);
     gap: var(--space-2);
   }
 
@@ -593,7 +570,7 @@
 
 @keyframes pulse {
   50% {
-    opacity: 0.45;
+    opacity: var(--opacity-disabled);
   }
 }
 
@@ -616,14 +593,15 @@
 
   .trackBusy {
     width: 100%;
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
   }
 
-  .chev,
-  .item,
-  .sortOpt,
-  .ledgerOpt,
-  .textBtn {
+  .chev, .item, .sortOpt, .ledgerOpt {
     transition: none;
   }
 }
+.sortGroup { position: relative; }
+.sortLine { box-shadow: inset 0 calc(-1 * var(--space-1)) 0 var(--accent); border-radius: var(--radius-xs); }
+.list { position: relative; }
+.row { position: relative; }
+.glide { background: var(--highlight); border-radius: var(--radius-xs); }

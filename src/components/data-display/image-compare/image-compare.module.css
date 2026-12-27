@@ -13,13 +13,13 @@
 /* The pivot is a frame-sized layer moved by a percentage of itself; its top-left corner is the divider's center. */
 .pivot { position: absolute; z-index: calc(var(--z-raised) + 1); inset: 0; pointer-events: none; }
 .rotor { position: absolute; top: 0; left: 0; width: 0; height: 0; }
-.line { position: absolute; top: calc((100cqw + 100cqh) * -1); left: -1px; width: 2px; height: calc((100cqw + 100cqh) * 2); background: var(--surface-raised); box-shadow: 0 0 0 .5px color-mix(in oklab, var(--static-black) 14%, transparent); }
+.line { position: absolute; top: calc((100cqw + 100cqh) * -1); left: -1px; width: calc(var(--unit) * 0.5); height: calc((100cqw + 100cqh) * 2); background: var(--surface-raised); box-shadow: 0 0 0 .5px color-mix(in oklab, var(--static-black) 14%, transparent); }
 /* The line sits on photography, not on the theme, so it stays light in dark mode too. */
 :global(:root[data-theme="dark"]) .line { background: var(--foreground); }
 .handleSlot { position: absolute; top: 0; left: 0; }
 /* Centered with the translate property; Motion only animates its width and height, so the shape morphs without scaling the icons. */
-.handle { position: absolute; top: 0; left: 0; display: grid; box-sizing: border-box; width: 40px; height: 40px; place-items: center; translate: -50% -50%; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-raised); box-shadow: var(--shadow-raised); color: var(--foreground); pointer-events: auto; outline: 0 solid transparent; transition: border-color var(--duration-fast) var(--ease-standard); }
-.handle::after { content: ""; position: absolute; inset: -8px; border-radius: inherit; }
+.handle { position: absolute; top: 0; left: 0; display: grid; box-sizing: border-box; width: calc(var(--unit) * 10); height: calc(var(--unit) * 10); place-items: center; translate: -50% -50%; border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); background: var(--surface-raised); box-shadow: var(--shadow-raised); color: var(--foreground); pointer-events: auto; outline: 0 solid transparent; transition: border-color var(--duration-fast) var(--ease-standard); }
+.handle::after { content: ""; position: absolute; inset: calc(-1 * calc(var(--unit) * 2)); border-radius: inherit; }
 @media (hover: hover) and (pointer: fine) { .root:hover .handle { border-color: var(--border-strong); } }
 .chevrons { display: flex; align-items: center; }
 .chevron { display: grid; margin-inline: calc(var(--space-2-5) / -4); place-items: center; }

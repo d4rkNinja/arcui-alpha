@@ -1,11 +1,12 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Pause, Play } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
-import { DataTable } from '../core/chart'
+import { ChartFrame, DataTable } from '../core/chart'
 import { niceTicks, seriesColor } from '../core/scale'
 import s from './ranking-race.module.css'
 
@@ -110,6 +111,10 @@ export type RankingRaceProps = {
   totalLabel?: string
   /** Extra class on the root. */
   className?: string
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
+  /** Message when there is nothing to draw. */
+  emptyLabel?: string
 }
 
 /** A ranking over time laid out as a ledger: rows overtake each other on springs, the value column counts up, and a timeline under the header band can be played or scrubbed. */
@@ -133,7 +138,7 @@ export function RankingRace({
   loop = false,
   highlight,
   totalLabel = 'Run total',
-  className,
+  className, loading = false, emptyLabel = 'No entries to rank',
 }: RankingRaceProps) {
   const n = frames.length
   const last = Math.max(n - 1, 0)
@@ -319,7 +324,7 @@ export function RankingRace({
   const hue = (g?: string) => seriesColor(groups ? groupIndex(g) : 0)
 
   return (
-    <div ref={rootRef} className={[s.root, className].filter(Boolean).join(' ')} data-house>
+    <ChartFrame loading={loading} shape="rows" empty={items.length === 0} message={emptyLabel}><div ref={rootRef} className={[s.root, className].filter(Boolean).join(' ')} data-house>
       <figure className={s.card}>
         <figcaption className={s.head}>
           <div className={s.titles}>
@@ -341,7 +346,7 @@ export function RankingRace({
               </AnimatePresence>
             </span>
             <button type="button" className={s.play} aria-label={playing ? 'Pause' : 'Play'} onClick={toggle}>
-              {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+              {playing ? <Pause size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}
             </button>
           </div>
         </figcaption>
@@ -425,9 +430,8 @@ export function RankingRace({
                   <span className={s.place} aria-hidden="true">{r.rank + 1}</span>
                   <span className={s.name}>{r.it.label}</span>
                   <span className={s.track}>
-                    <span className={s.bar} style={{ width: `${clamp((r.v / domain) * 100, 0, 100)}%` }}>
-                      <span className={s.inname}>{r.it.label}</span>
-                    </span>
+                    <span className={s.bar} style={{ width: `${clamp((r.v / domain) * 100, 0, 100)}%` }} />
+                    <span className={s.inname}>{r.it.label}</span>
                   </span>
                   <span className={s.value}>{formatValue(r.v)}</span>
                 </motion.div>
@@ -475,6 +479,6 @@ export function RankingRace({
         </div>
         <DataTable caption={`${label} by period`} head={['Item', ...frames.map((f) => f.period)]} rows={items.map((it) => [it.label, ...frames.map((f) => formatValue(f.values[it.id] ?? 0))])} />
       </figure>
-    </div>
+    </div></ChartFrame>
   )
 }

@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -55,6 +56,14 @@ export interface DrawerContentProps
   side?: "left" | "right" | "top" | "bottom";
   /** Renders the drawer inside this element instead of the page body, anchored to its edges. The element needs position: relative and overflow: hidden. */
   container?: HTMLElement | null;
+  /** A glyph in a tinted tile beside the title. Use it when the drawer is about one thing: a record, a filter set. */
+  icon?: ReactNode;
+  /** Colour of the icon tile. */
+  tone?: "accent" | "danger" | "warning" | "success";
+  /** Actions, pinned under the scrolling body. Put the primary one last; mark a leading note with data-start. */
+  footer?: ReactNode;
+  /** Width of a left or right drawer. */
+  size?: "sm" | "md" | "lg";
 }
 
 const fade: Transition = { duration: 0 };
@@ -96,8 +105,14 @@ export function DrawerContent({
   container,
   className,
   onInteractOutside,
+  icon,
+  tone = "accent",
+  footer,
+  size = "md",
   ...props
 }: DrawerContentProps) {
+  // The header draws a hairline once the body has scrolled under it.
+  const [scrolled, setScrolled] = useState(false);
   const phone = useSyncExternalStore(watchPhone, () => document.documentElement.dataset.arcVersion !== "1" && window.matchMedia("(max-width: 640px)").matches, () => false);
   const side = requestedSide ?? (phone ? "bottom" : "right");
   const drawer = useContext(DrawerContext);
@@ -138,7 +153,8 @@ export function DrawerContent({
 
   const inner = <>
     <motion.div className={[styles.header, draggable ? styles.handle : ""].filter(Boolean).join(" ")} onPanStart={panStart} onPan={panMove} onPanEnd={panEnd}>
-      <div>
+      {icon && <span className={styles.tile} data-tone={tone} aria-hidden="true">{icon}</span>}
+      <div className={styles.heading}>
         <DialogPrimitive.Title className={styles.title}><SwapText text={title} /></DialogPrimitive.Title>
         {description ? (
           <DialogPrimitive.Description className={styles.description}>
@@ -147,18 +163,20 @@ export function DrawerContent({
         ) : null}
       </div>
       <DialogPrimitive.Close asChild><Button iconOnly variant="ghost" size="sm" className={styles.close} aria-label="Close drawer">
-        <Icon icon={Cancel01Icon} />
+        <Icon icon={Cancel01Icon} size={iconSize.md} />
       </Button></DialogPrimitive.Close>
     </motion.div>
-    <div className={styles.body}>{children}</div>
+    <div className={styles.body} onScroll={event => setScrolled(event.currentTarget.scrollTop > 0)}>{children}</div>
+    {footer ? <div className={styles.footer}>{footer}</div> : null}
   </>;
+  const shared = { "data-side": side, "data-size": size, "data-scrolled": scrolled ? "" : undefined, "data-contained": container ? "" : undefined };
 
   // Under a bare Radix root the open state is unknown here, so CSS keyframes keyed off data-state animate the layers instead.
   if (drawer === null) {
     return (
       <DialogPrimitive.Portal container={container}>
         <DialogPrimitive.Overlay className={`${styles.overlay} ${styles.keyframes}`} data-contained={container ? "" : undefined} />
-        <DialogPrimitive.Content {...props} onInteractOutside={onInteractOutside} data-side={side} data-contained={container ? "" : undefined} className={`${classes} ${styles.keyframes}`}>{inner}</DialogPrimitive.Content>
+        <DialogPrimitive.Content {...props} onInteractOutside={onInteractOutside} {...shared} className={`${classes} ${styles.keyframes}`}>{inner}</DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     );
   }
@@ -191,8 +209,7 @@ export function DrawerContent({
             <motion.div
               ref={panelRef}
               className={classes}
-              data-side={side}
-              data-contained={container ? "" : undefined}
+              {...shared}
               style={{ [axis]: offset }}
               variants={{ exit: (flung: boolean) => reduced ? { opacity: 0, transition: fade } : { ...offscreen, opacity: [1, 1, 0], transition: flung ? flingOut : leave } }}
               initial={reduced ? { opacity: 0 } : { ...offscreen, opacity: 1 }}

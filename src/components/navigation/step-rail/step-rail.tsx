@@ -1,10 +1,14 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, Lock } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { collapse, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
+import { GlideHighlight } from '../../../design-system/motion/indicator'
+import { Button } from '../../actions/button/button'
+import { InlineCounter } from '../../kit/kit'
 import s from './step-rail.module.css'
 
 export type StepStatus = 'done' | 'current' | 'blocked' | 'upcoming'
@@ -33,6 +37,8 @@ export interface StepRailProps {
   onChange?: (steps: RailStep[]) => void
   /** Accessible name of the rail. */
   label?: string
+  /** Heading over the rail, with a count of finished steps. Pass an empty string to hide it. */
+  title?: string
   /** Class on the root element. */
   className?: string
   /** Inline styles on the root element. */
@@ -66,7 +72,7 @@ function advance(steps: RailStep[], id: string): RailStep[] {
 }
 
 /** Vertical rail for multi step processes, with a status marker, a line that fills as steps finish, expandable details and an action for each step. */
-export function StepRail({ defaultSteps = sampleSteps, onAction, onChange, label = 'Setup steps', className, style }: StepRailProps) {
+export function StepRail({ defaultSteps = sampleSteps, onAction, onChange, label = 'Setup steps', title = 'Store setup', className, style }: StepRailProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const [steps, setSteps] = useState<RailStep[]>(defaultSteps)
@@ -100,6 +106,16 @@ export function StepRail({ defaultSteps = sampleSteps, onAction, onChange, label
 
   return (
     <nav className={cx(s.root, className)} style={style} aria-label={label}>
+      {title && (
+        <div className={s.head}>
+          <span className={s.heading}>{title}</span>
+          <span className={s.tally}><InlineCounter value={steps.filter((step) => step.status === 'done').length} /> of {steps.length} done</span>
+          <span className={s.meter} aria-hidden="true">{steps.map((step) => <i key={step.id} data-status={step.status} />)}</span>
+        </div>
+      )}
+      <div className={s.rail}>
+      {/* One halo travels to whichever step is current. */}
+      <GlideHighlight selector={'[aria-current="step"] [data-marker]'} className={s.halo} />
       <ol className={s.list}>
         {steps.map((step, index) => {
           const isCurrent = step.status === 'current'
@@ -118,7 +134,7 @@ export function StepRail({ defaultSteps = sampleSteps, onAction, onChange, label
                   />
                 </span>
               )}
-              <span className={s.marker}>
+              <span className={s.marker} data-marker="">
                 <motion.span
                   key={step.status}
                   className={s.markerInner}
@@ -126,7 +142,7 @@ export function StepRail({ defaultSteps = sampleSteps, onAction, onChange, label
                   animate={{ opacity: 1, scale: 1 }}
                   transition={reduced ? transitions.instant : transitions.press}
                 >
-                  {step.status === 'done' ? <Check size={16} aria-hidden="true" /> : step.status === 'blocked' ? <Lock size={14} aria-hidden="true" /> : step.status === 'current' ? <span className={s.dot} /> : index + 1}
+                  {step.status === 'done' ? <Check size={iconSize.md} aria-hidden="true" /> : step.status === 'blocked' ? <Lock size={iconSize.sm} aria-hidden="true" /> : index + 1}
                 </motion.span>
               </span>
               <div className={s.body}>
@@ -156,21 +172,23 @@ export function StepRail({ defaultSteps = sampleSteps, onAction, onChange, label
                   )}
                 </AnimatePresence>
                 {step.action && (
-                  <button
-                    type="button"
-                    className={cx(s.action, isCurrent && s.actionPrimary)}
+                  <Button
+                    size={isCurrent ? 'sm' : 'xs'}
+                    variant={isCurrent ? 'primary' : 'secondary'}
+                    className={s.action}
                     disabled={step.status === 'upcoming'}
                     onClick={() => press(step)}
                     aria-label={`${step.action}: ${step.title}`}
                   >
                     {step.action}
-                  </button>
+                  </Button>
                 )}
               </div>
             </li>
           )
         })}
       </ol>
+      </div>
     </nav>
   )
 }

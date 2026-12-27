@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Pause, Play } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -210,7 +211,7 @@ export function LiveCount({
           {simulated ? <span className={styles.sample}>Sample counts</span> : null}
           {hidePause ? null : (
             <button type="button" className={styles.pause} aria-pressed={paused} aria-label={paused ? 'Resume floor counts' : 'Pause floor counts'} title={paused ? 'Resume floor counts' : 'Pause floor counts'} onClick={togglePause}>
-              {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+              {paused ? <Play size={iconSize.sm} aria-hidden="true" /> : <Pause size={iconSize.sm} aria-hidden="true" />}
             </button>
           )}
         </div>

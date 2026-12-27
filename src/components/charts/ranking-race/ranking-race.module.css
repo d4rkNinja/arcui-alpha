@@ -1,11 +1,11 @@
 .root { container-type: inline-size; width: 100%; min-width: 0; color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
-.card { --rank-w: 2rem; --label-w: 9.5rem; --value-w: 4.5rem; --row: 36px; display: grid; margin: 0; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); min-width: 0; overflow: hidden; }
+.card { --rank-w: calc(var(--unit) * 8); --label-w: calc(var(--unit) * 38); --value-w: calc(var(--unit) * 18); --row: calc(var(--unit) * 9); display: grid; margin: 0; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); min-width: 0; overflow: hidden; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border-subtle); }
 .titles { min-width: 0; }
 .title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); color: var(--foreground); }
 .subtitle { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
 .headActions { display: flex; align-items: center; gap: var(--space-3); flex: none; }
-.period { position: relative; overflow: clip; display: inline-grid; justify-items: end; min-width: 5rem; font-size: var(--text-sm); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; color: var(--foreground); }
+.period { position: relative; overflow: clip; display: inline-grid; justify-items: end; min-width: calc(var(--unit) * 20); font-size: var(--text-sm); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; color: var(--foreground); }
 .period > span { grid-area: 1 / 1; }
 .play { display: grid; place-items: center; width: var(--control-height-lg); height: var(--control-height-lg); padding: 0; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--link-accent); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
 .play:active { transform: scale(0.97); }
@@ -36,7 +36,7 @@
 .reading .bar { background: color-mix(in oklab, var(--hue) 52%, var(--surface)); }
 .value { text-align: end; color: var(--foreground); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .inname { display: none; }
-.tip { position: absolute; z-index: calc(var(--z-raised) + 4); margin-top: var(--space-3); inset-inline-end: var(--space-4); padding: var(--space-2) var(--space-3); border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface-raised); box-shadow: var(--shadow-floating); font-size: var(--text-xs); white-space: nowrap; pointer-events: none; }
+.tip { composes: tooltipSurface from '../core/chart.module.css'; display: block; position: absolute; z-index: calc(var(--z-raised) + 4); margin-top: var(--space-3); inset-inline-end: var(--space-4); padding: var(--space-2) var(--space-3); white-space: nowrap; pointer-events: none; }
 .tip b { font-weight: var(--weight-medium); }
 
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-top: var(--border-width) solid var(--border-subtle); }
@@ -47,7 +47,7 @@
 .total b { color: var(--foreground); font-weight: var(--weight-medium); }
 .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @container (max-width: 440px) {
-  .card { --label-w: 0px; --rank-w: 1.5rem; --value-w: 3.5rem; }
+  .card { --label-w: 0px; --rank-w: calc(var(--unit) * 6); --value-w: calc(var(--unit) * 14); }
   .head { flex-wrap: wrap; }
   .name { width: 0; padding: 0; visibility: hidden; }
   .track { height: var(--space-5); }

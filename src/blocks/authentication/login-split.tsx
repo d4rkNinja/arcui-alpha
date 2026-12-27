@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useState, type FormEvent } from 'react'
 import { ArrowLeft, Check } from 'lucide-react'
@@ -95,7 +96,7 @@ export function LoginSplit({ brand = 'Rollhaven', onSubmit, demoEmail = 'host@ro
             <motion.div key={`${mode}-${key}`} className={s.stack} {...slide} transition={reduced ? transitions.instant : transitions.enter}>
               {signedIn ? (
                 <div className={s.done}>
-                  <span className={s.tick}><Check size={18} aria-hidden="true" /></span>
+                  <span className={s.tick}><Check size={iconSize.lg} aria-hidden="true" /></span>
                   <p role="status" className={s.sub}>Signed in as {sso || email}</p>
                   <Button variant="secondary" onClick={reset}>Sign out</Button>
                 </div>
@@ -124,7 +125,7 @@ export function LoginSplit({ brand = 'Rollhaven', onSubmit, demoEmail = 'host@ro
                       <PasswordField label="Password" autoComplete={signUp ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} />
                       {(error || auth.state === 'error') && <p className={s.error} role="alert" id={`${uid}-e`}>{error || 'That sign in did not go through.'}</p>}
                       <div className={s.actions}>
-                        <Button type="button" variant="ghost" onClick={() => { setStep('email'); setError('') }}><ArrowLeft size={16} aria-hidden="true" />Back</Button>
+                        <Button type="button" variant="ghost" onClick={() => { setStep('email'); setError('') }}><ArrowLeft size={iconSize.md} aria-hidden="true" />Back</Button>
                         <Button type="submit" loading={auth.state === 'pending'}>{signUp ? 'Create account' : 'Sign in'}</Button>
                       </div>
                     </>

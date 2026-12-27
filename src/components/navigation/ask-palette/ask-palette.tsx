@@ -4,7 +4,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, CalendarDays, Check, CircleAlert, Droplet, FilePlus2, Layers, Moon, Search, Type, UserPlus } from 'lucide-react'
 import { pop, scrim, transitions } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
@@ -87,13 +87,13 @@ export type AiCommandProps = {
 }
 
 const sampleItems: AiCommandItem[] = [
-  { id: 'schedule', label: 'Press schedule', group: 'Pages', icon: <CalendarDays size={16} aria-hidden="true" />, suggested: true },
-  { id: 'stock', label: 'Paper stock', group: 'Pages', icon: <Layers size={16} aria-hidden="true" />, suggested: true, meta: 'Warehouse' },
-  { id: 'cases', label: 'Type cases', group: 'Pages', icon: <Type size={16} aria-hidden="true" /> },
-  { id: 'inks', label: 'Ink recipes', group: 'Pages', icon: <Droplet size={16} aria-hidden="true" />, keywords: 'pigment varnish mixing' },
-  { id: 'jam', label: 'Log a paper jam', group: 'Actions', icon: <FilePlus2 size={16} aria-hidden="true" />, suggested: true, shortcut: 'J' },
-  { id: 'invite', label: 'Invite a compositor', group: 'Actions', icon: <UserPlus size={16} aria-hidden="true" />, keywords: 'crew hand people' },
-  { id: 'dark', label: 'Toggle dark mode', group: 'Actions', icon: <Moon size={16} aria-hidden="true" />, keywords: 'theme appearance' },
+  { id: 'schedule', label: 'Press schedule', group: 'Pages', icon: <CalendarDays size={iconSize.md} aria-hidden="true" />, suggested: true },
+  { id: 'stock', label: 'Paper stock', group: 'Pages', icon: <Layers size={iconSize.md} aria-hidden="true" />, suggested: true, meta: 'Warehouse' },
+  { id: 'cases', label: 'Type cases', group: 'Pages', icon: <Type size={iconSize.md} aria-hidden="true" /> },
+  { id: 'inks', label: 'Ink recipes', group: 'Pages', icon: <Droplet size={iconSize.md} aria-hidden="true" />, keywords: 'pigment varnish mixing' },
+  { id: 'jam', label: 'Log a paper jam', group: 'Actions', icon: <FilePlus2 size={iconSize.md} aria-hidden="true" />, suggested: true, shortcut: 'J' },
+  { id: 'invite', label: 'Invite a compositor', group: 'Actions', icon: <UserPlus size={iconSize.md} aria-hidden="true" />, keywords: 'crew hand people' },
+  { id: 'dark', label: 'Toggle dark mode', group: 'Actions', icon: <Moon size={iconSize.md} aria-hidden="true" />, keywords: 'theme appearance' },
 ]
 const sampleQuestions = ['Why did Tuesday\u2019s reel run short?', 'Which presses ran past their ink budget?', 'What changed in the felt supply?']
 const SAMPLE_QUESTION = sampleQuestions[0]
@@ -356,8 +356,8 @@ export function AiCommand({
             <span className={s.rowLabel}>{act?.status === 'running' ? `${row.action.runningLabel ?? row.action.label}\u2026` : act?.status === 'done' ? act.label : row.action.label}</span>
             <span className={s.rowState} data-s={act?.status}>
               {act?.status === 'running' && <span className={s.pulse}>Working</span>}
-              {act?.status === 'done' && <><Check size={14} aria-hidden="true" />{row.action.doneMeta ?? 'Done'}</>}
-              {act?.status === 'error' && <><CircleAlert size={14} aria-hidden="true" />{act.label}</>}
+              {act?.status === 'done' && <><Check size={iconSize.sm} aria-hidden="true" />{row.action.doneMeta ?? 'Done'}</>}
+              {act?.status === 'error' && <><CircleAlert size={iconSize.sm} aria-hidden="true" />{act.label}</>}
               {!act && row.action.meta && <span className={s.rowMeta}>{row.action.meta}</span>}
             </span>
           </>
@@ -377,10 +377,10 @@ export function AiCommand({
 
         <div className={s.body}>
           <div className={s.rail} role="group" aria-label="Desk view">
-            <button type="button" className={s.tab} aria-pressed={mode === 'search'} onClick={() => { if (mode !== 'search') backToSearch(); inputRef.current?.focus() }}><Search size={14} aria-hidden="true" />Find</button>
+            <button type="button" className={s.tab} aria-pressed={mode === 'search'} onClick={() => { if (mode !== 'search') backToSearch(); inputRef.current?.focus() }}><Search size={iconSize.sm} aria-hidden="true" />Find</button>
             <button type="button" className={s.tab} aria-pressed={mode === 'ask'} onClick={() => { if (mode !== 'ask') { if (q) void startAsk(query); else setMode('ask') } inputRef.current?.focus() }}><TypeSlug size={14} />Ask</button>
             <span className={s.hints} aria-hidden="true">
-              <span className={s.hint}><span className={s.kbd} data-round="true"><ArrowUp size={10} /></span><span className={s.kbd} data-round="true"><ArrowDown size={10} /></span></span>
+              <span className={s.hint}><span className={s.kbd} data-round="true"><ArrowUp size={iconSize.xs} /></span><span className={s.kbd} data-round="true"><ArrowDown size={iconSize.xs} /></span></span>
               <span className={s.hint}><span className={s.kbd}>Return</span></span>
               <span className={s.hint}><span className={s.kbd}>Tab</span></span>
             </span>
@@ -388,7 +388,7 @@ export function AiCommand({
 
           <div className={s.main}>
             <div className={s.top}>
-              <span className={s.lead} data-ask={mode === 'ask'}>{mode === 'ask' ? <TypeSlug /> : <Search size={16} aria-hidden="true" />}</span>
+              <span className={s.lead} data-ask={mode === 'ask'}>{mode === 'ask' ? <TypeSlug /> : <Search size={iconSize.md} aria-hidden="true" />}</span>
               <input
                 ref={inputRef}
                 className={s.input}
@@ -414,7 +414,7 @@ export function AiCommand({
                     <div className={s.answer}>
                       <p className={s.question}>{ask.q}</p>
                       {(ask.status === 'thinking' || (ask.status === 'streaming' && !ask.text)) && <span className={s.think}><span className={s.inkbar} aria-hidden="true" />{thinkingLabel}</span>}
-                      {ask.status === 'error' && <div className={s.error}><CircleAlert size={14} aria-hidden="true" />{ask.error} Press Enter to try again.</div>}
+                      {ask.status === 'error' && <div className={s.error}><CircleAlert size={iconSize.sm} aria-hidden="true" />{ask.error} Press Enter to try again.</div>}
                       {ask.text && (
                         <p className={s.text} aria-busy={ask.status === 'streaming'}>
                           {answerParts.map((part, n) => {

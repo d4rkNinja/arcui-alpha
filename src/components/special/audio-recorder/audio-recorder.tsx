@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUp, Mic, Pause, Play, RotateCcw, Square, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
@@ -113,7 +114,7 @@ function Wave({ peaks, progress, duration, label, onSeek, tone }: { peaks: numbe
 function PlayButton({ playing, label, onClick, tone }: { playing: boolean; label: string; onClick: () => void; tone: Tone }) {
   return (
     <button type="button" className={cx(styles.play, styles[tone])} aria-label={label} aria-pressed={playing} onClick={onClick}>
-      {playing ? <Pause size={14} fill="currentColor" aria-hidden="true" /> : <Play size={14} fill="currentColor" aria-hidden="true" />}
+      {playing ? <Pause size={iconSize.sm} fill="currentColor" aria-hidden="true" /> : <Play size={iconSize.sm} fill="currentColor" aria-hidden="true" />}
     </button>
   )
 }
@@ -251,7 +252,7 @@ export function AudioRecorder({
         <button ref={primary} type="button" className={styles.main} aria-label={mainLabel} onClick={mode === 'idle' ? start : mode === 'recording' ? stop : send}>
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span key={mode} className={styles.mainIcon} initial={reduced ? { opacity: 0 } : { opacity: 0, rotate: -45 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-              {mode === 'idle' ? <Mic size={16} aria-hidden="true" /> : mode === 'recording' ? <Square size={12} fill="currentColor" aria-hidden="true" /> : <ArrowUp size={16} aria-hidden="true" />}
+              {mode === 'idle' ? <Mic size={iconSize.md} aria-hidden="true" /> : mode === 'recording' ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : <ArrowUp size={iconSize.md} aria-hidden="true" />}
               {mainText}
             </motion.span>
           </AnimatePresence>
@@ -285,7 +286,7 @@ export function AudioRecorder({
         <AnimatePresence initial={false}>
           {mode !== 'idle' && (
             <motion.button key="discard" type="button" className={styles.trash} aria-label={mode === 'recording' ? 'Discard recording' : 'Discard take'} onClick={discard} initial={reduced ? { opacity: 0 } : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={transitions.press}>
-              <Trash2 size={16} aria-hidden="true" />
+              <Trash2 size={iconSize.md} aria-hidden="true" />
             </motion.button>
           )}
         </AnimatePresence>
@@ -329,7 +330,7 @@ export function AudioRecorderDemo() {
       key={run}
       headerAction={
         <button type="button" className={styles.reset} aria-label="Start over" onClick={() => setRun((n) => n + 1)}>
-          <RotateCcw size={14} aria-hidden="true" />
+          <RotateCcw size={iconSize.sm} aria-hidden="true" />
         </button>
       }
     />

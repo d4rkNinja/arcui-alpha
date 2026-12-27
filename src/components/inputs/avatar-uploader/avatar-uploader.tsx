@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { animate, motion, useMotionValue, type MotionStyle } from 'motion/react'
 import { AlertCircle, Check, ImagePlus, Minus, Plus } from 'lucide-react'
 import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type Ref } from 'react'
@@ -425,7 +426,7 @@ export function AvatarUploader({
                       )}
                     </motion.span>
                     {busy && <span className={s.scrim} />}
-                    <span className={s.caption}><ImagePlus size={14} aria-hidden="true" />{picLabel}</span>
+                    <span className={s.caption}><ImagePlus size={iconSize.sm} aria-hidden="true" />{picLabel}</span>
                   </button>
                 )}
                 {crop && pending && (
@@ -446,13 +447,13 @@ export function AvatarUploader({
               <dt className={s.key}>Status</dt>
               <dd className={s.value}>
                 {error ? (
-                  <p className={s.error} role="alert"><AlertCircle size={14} aria-hidden="true" /><span>{error}</span></p>
+                  <p className={s.error} role="alert"><AlertCircle size={iconSize.sm} aria-hidden="true" /><span>{error}</span></p>
                 ) : phase === 'uploading' ? (
                   <p className={s.note}>{known ? `Sending ${pct}%` : 'Sending'}</p>
                 ) : crop ? (
                   <p className={s.note}>Drag to move. Scroll or pinch to zoom.</p>
                 ) : notice ? (
-                  <p className={cx(s.note, s.ok)}><Check size={14} aria-hidden="true" />{notice}</p>
+                  <p className={cx(s.note, s.ok)}><Check size={iconSize.sm} aria-hidden="true" />{notice}</p>
                 ) : (
                   <p className={s.note}>{photo ? 'Portrait on file' : 'No portrait on file'}</p>
                 )}
@@ -467,9 +468,9 @@ export function AvatarUploader({
                 <dt className={s.key}>Zoom</dt>
                 <dd className={s.value}>
                   <div className={s.zoomRow}>
-                    <button type="button" className={s.iconButton} aria-label="Zoom out" onClick={() => zoomTo(zoom - 0.25)}><Minus size={14} aria-hidden="true" /></button>
+                    <button type="button" className={s.iconButton} aria-label="Zoom out" onClick={() => zoomTo(zoom - 0.25)}><Minus size={iconSize.sm} aria-hidden="true" /></button>
                     <input className={s.slider} type="range" min={1} max={3} step={0.01} value={zoom} aria-label="Zoom" aria-valuetext={`${Math.round(zoom * 100)}%`} onChange={(e) => zoomTo(Number(e.target.value))} />
-                    <button type="button" className={s.iconButton} aria-label="Zoom in" onClick={() => zoomTo(zoom + 0.25)}><Plus size={14} aria-hidden="true" /></button>
+                    <button type="button" className={s.iconButton} aria-label="Zoom in" onClick={() => zoomTo(zoom + 0.25)}><Plus size={iconSize.sm} aria-hidden="true" /></button>
                   </div>
                 </dd>
               </div>

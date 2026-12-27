@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Pause, Play, RefreshCw, UserMinus, UserPlus } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
@@ -370,25 +371,25 @@ export function LivePresenceDemo({ title = 'Tether line stations' }: {
         <ul className={s.menu} aria-label="Crew actions">
           <li>
             <button type="button" className={s.item} onClick={join}>
-              <UserPlus size={16} aria-hidden="true" />
+              <UserPlus size={iconSize.md} aria-hidden="true" />
               Join
             </button>
           </li>
           <li>
             <button type="button" className={s.item} onClick={leave}>
-              <UserMinus size={16} aria-hidden="true" />
+              <UserMinus size={iconSize.md} aria-hidden="true" />
               Leave
             </button>
           </li>
           <li>
             <button type="button" className={s.item} onClick={() => rotate()}>
-              <RefreshCw size={16} aria-hidden="true" />
+              <RefreshCw size={iconSize.md} aria-hidden="true" />
               Status
             </button>
           </li>
           <li>
             <button type="button" className={s.item} onClick={() => setPaused((v) => !v)}>
-              {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+              {paused ? <Play size={iconSize.md} aria-hidden="true" /> : <Pause size={iconSize.md} aria-hidden="true" />}
               {paused ? 'Resume' : 'Pause'}
             </button>
           </li>

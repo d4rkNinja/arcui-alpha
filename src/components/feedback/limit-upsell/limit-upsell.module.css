@@ -1,7 +1,7 @@
 .card {
   container-type: inline-size;
   width: 100%;
-  max-width: 38rem;
+  max-width: calc(var(--unit) * 152);
   margin-inline: auto;
   overflow: hidden;
   background: var(--surface);
@@ -27,7 +27,7 @@
 .mark { flex: none; color: var(--link-accent); }
 .title { flex: 1; min-width: 0; margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
 
-.body { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); }
+.body { display: grid; grid-template-columns: minmax(0, calc(var(--unit) * 44)) minmax(0, 1fr); }
 .gauge { display: flex; align-items: stretch; gap: var(--space-4); padding: var(--space-5) var(--space-4); border-right: var(--border-width) solid var(--border); }
 .gaugeText { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: var(--space-1); min-width: 0; }
 .big { font-size: var(--text-4xl); line-height: var(--leading-none); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
@@ -48,7 +48,7 @@
 }
 .badge[data-tone='neutral'] { color: var(--text-secondary); background: var(--surface-muted); border-color: var(--border); }
 
-.meter { position: relative; flex: none; width: var(--space-2); min-height: 9rem; border-radius: var(--radius-pill); background: var(--border); overflow: hidden; }
+.meter { position: relative; flex: none; width: var(--space-2); min-height: calc(var(--unit) * 36); border-radius: var(--radius-pill); background: var(--border); overflow: hidden; }
 .fill { position: absolute; inset: 0; background: var(--accent); transform-origin: center bottom; border-radius: var(--radius-pill); }
 
 .offer, .offerOnly { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; padding: var(--space-5) var(--space-4); }
@@ -74,7 +74,7 @@
 .choice:last-child { border-bottom: 0; }
 .choice:hover { background: var(--surface-muted); }
 .choice[aria-checked='true'] { background: var(--frame-head); color: var(--foreground); }
-.choice:focus-visible { outline: 2px solid var(--link-accent); outline-offset: -2px; }
+.choice:focus-visible { outline: var(--border-width-thick) solid var(--link-accent); outline-offset: calc(-1 * calc(var(--unit) * 0.5)); }
 .radio { position: relative; flex: none; display: grid; place-items: center; width: var(--space-5); height: var(--space-5); border: var(--border-width) solid var(--border-strong); border-radius: 50%; background: var(--surface); }
 .dot { width: var(--space-2); height: var(--space-2); border-radius: 50%; background: var(--accent); }
 .choiceText { flex: 1; min-width: 0; display: grid; gap: var(--space-1); }
@@ -105,7 +105,7 @@
 @container (max-width: 30rem) {
   .body { grid-template-columns: minmax(0, 1fr); }
   .gauge { border-right: 0; border-bottom: var(--border-width) solid var(--border); }
-  .meter { min-height: 5rem; }
+  .meter { min-height: calc(var(--unit) * 20); }
   .gaugeText { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: var(--space-2); align-self: flex-end; }
   .badge { margin-top: 0; }
   .summary > :last-child { flex: 1 1 100%; }

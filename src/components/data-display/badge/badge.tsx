@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { isValidElement, useEffect, useLayoutEffect, useRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, type AnimationPlaybackControls, type HTMLMotionProps, type TargetAndTransition, type Transition } from "motion/react";
@@ -22,6 +23,8 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   icon?: ReactNode;
   /** A small status dot in the tone colour. Ignored when an icon is set. */
   dot?: boolean;
+  /** The dot sends out a slow ring, for something happening now. Needs `dot`. */
+  pulse?: boolean;
   /** Categorical colour from the shared tone family, for labels such as method tags. Overrides tone. */
   color?: BadgeColor;
   /** In Arc v2, choose the fill treatment. Defaults to soft. */
@@ -56,7 +59,7 @@ function iconKey(icon: ReactNode) {
   return typeof type === "string" ? type : type.displayName ?? type.name ?? "icon";
 }
 
-export function Badge({ tone = "neutral", size = "md", icon, dot = false, color, variant, onRemove, removeLabel, outline = false, pill = false, className, children, ...props }: BadgeProps) {
+export function Badge({ tone = "neutral", size = "md", icon, dot = false, pulse = false, color, variant, onRemove, removeLabel, outline = false, pill = false, className, children, ...props }: BadgeProps) {
   const reduce = useReducedMotion();
   const text = typeof children === "string" || typeof children === "number" ? String(children) : null;
   const glyphKey = icon ? iconKey(icon) : "";
@@ -94,7 +97,7 @@ export function Badge({ tone = "neutral", size = "md", icon, dot = false, color,
   return <span data-variant={variant} data-tone={color ? undefined : ({ neutral: "neutral", info: "blue", success: "green", warning: "amber", danger: "red" })[tone]} {...props} className={classes}>
     <motion.span ref={body} className={styles.body} style={{ width }}>
       <span ref={content} className={styles.content}>
-        {!icon && dot ? <span className={styles.icon} aria-hidden="true"><span className={styles.dot} /></span> : null}
+        {!icon && dot ? <span className={styles.icon} aria-hidden="true"><span className={styles.dot} data-pulse={pulse || undefined} /></span> : null}
         {icon ? <span className={styles.icon} aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}><Swap key={glyphKey} className={styles.glyph} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOnly : { ...iconIn, transition: exitFast }} transition={reduce ? enter : motionTokens.spring.snappy}>{icon}</Swap></AnimatePresence></span> : null}
         {text === null ? children : <span className={styles.label}><AnimatePresence mode="popLayout" initial={false}><Swap key={text} className={styles.text} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOnly : textOut} transition={enter}>{text}</Swap></AnimatePresence></span>}
       </span>
@@ -107,7 +110,7 @@ export function Badge({ tone = "neutral", size = "md", icon, dot = false, color,
       className={styles.remove}
       aria-label={removeLabel ?? (text ? `Remove ${text}` : "Remove badge")}
       onClick={onRemove}
-    ><Icon icon={Cancel01Icon} size={14} /></Button>}
+    ><Icon icon={Cancel01Icon} size={iconSize.sm} /></Button>}
   </span>;
 }
 

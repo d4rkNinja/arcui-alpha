@@ -3,7 +3,7 @@ import { animate, motion } from 'motion/react'
 import { Check, Circle, Copy, Pause, Play, RotateCcw, CircleX, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx, seeded } from '../../../utilities/cx'
@@ -302,9 +302,9 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
         <div key={i} className={cx(s.line, s[`tone-${l.tone}`])}>
           <span className={s.gutter} />
           <span className={s.body}>
-            {l.tone === 'success' && <Check className={s.icon} size={14} aria-hidden="true" />}
-            {l.tone === 'warning' && <TriangleAlert className={s.icon} size={14} aria-hidden="true" />}
-            {l.tone === 'danger' && <CircleX className={s.icon} size={14} aria-hidden="true" />}
+            {l.tone === 'success' && <Check className={s.icon} size={iconSize.sm} aria-hidden="true" />}
+            {l.tone === 'warning' && <TriangleAlert className={s.icon} size={iconSize.sm} aria-hidden="true" />}
+            {l.tone === 'danger' && <CircleX className={s.icon} size={iconSize.sm} aria-hidden="true" />}
             <Text text={l.text} />
           </span>
         </div>,
@@ -327,7 +327,7 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
         <div key={i} className={cx(s.line, s['tone-muted'])}>
           <span className={s.gutter} />
           <span className={s.body}>
-            {finished ? <Check className={cx(s.icon, s.ok)} size={14} aria-hidden="true" /> : <span className={s.spin} aria-hidden="true">{braille[Math.floor((t - l.at) * 12) % braille.length]}</span>}
+            {finished ? <Check className={cx(s.icon, s.ok)} size={iconSize.sm} aria-hidden="true" /> : <span className={s.spin} aria-hidden="true">{braille[Math.floor((t - l.at) * 12) % braille.length]}</span>}
             <span>{l.label}</span>
             {finished && <span className={s.done}>{l.done}</span>}
           </span>
@@ -366,7 +366,7 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
               {steps.map((x, i) => (
                 <li key={i} className={s.chapter} data-state={i + 1 < current ? 'done' : i + 1 === current ? 'active' : 'next'}>
                   <button type="button" className={s.chapterBtn} onClick={() => goTo(i)} aria-current={i + 1 === current ? 'step' : undefined}>
-                    <span className={s.mark} aria-hidden="true">{i + 1 < current ? <Check size={12} /> : <Circle size={8} />}</span>
+                    <span className={s.mark} aria-hidden="true">{i + 1 < current ? <Check size={iconSize.xs} /> : <Circle size={8} />}</span>
                     <span className={s.chapterText}>
                       <span className={s.chapterCmd}>{x.command}</span>
                       <span className={s.chapterState}>{doneText(i)}</span>
@@ -378,12 +378,12 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
             </ol>
             <span className={s.tools}>
               <button type="button" className={s.btn} onClick={toggle} aria-label={isPlaying ? 'Pause playback' : 'Start playback'}>
-                {isPlaying ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                {isPlaying ? <Pause size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}
               </button>
-              <button type="button" className={s.btn} onClick={replay} aria-label="Restart from the top"><RotateCcw size={16} aria-hidden="true" /></button>
+              <button type="button" className={s.btn} onClick={replay} aria-label="Restart from the top"><RotateCcw size={iconSize.md} aria-hidden="true" /></button>
               {copyable && (
                 <button type="button" className={s.btn} onClick={copy} aria-label={copied ? 'Commands copied' : 'Copy the commands'}>
-                  {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                  {copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
                 </button>
               )}
             </span>

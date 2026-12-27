@@ -1,7 +1,6 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* The dim follows the sheet's position in JS; only its color lives here. */
-.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: color-mix(in oklab, var(--neutral-11) 34%, transparent); }
-:global(:root[data-theme="dark"]) .overlay { background: color-mix(in oklab, var(--static-black) 52%, transparent); }
+.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: var(--scrim); -webkit-backdrop-filter: blur(var(--blur-backdrop)) saturate(.9); backdrop-filter: blur(var(--blur-backdrop)) saturate(.9); }
 /* While it leaves, nothing underneath is blocked and the sheet cannot be grabbed again.
    Radix sets pointer-events: auto inline on the overlay, so only !important lets a click reach the trigger and reverse the exit. */
 .overlay[data-state="closed"], .sheet[data-state="closed"] { pointer-events: none !important; }
@@ -15,18 +14,16 @@
   left: 0;
   display: flex;
   flex-direction: column;
-  width: min(100%, 36rem);
+  width: min(100%, calc(var(--unit) * 144));
   height: calc(var(--sheet-max) * 100vh + var(--sheet-extension));
   height: calc(var(--sheet-max) * 100dvh + var(--sheet-extension));
   margin-inline: auto;
   overflow: hidden;
   padding-bottom: calc(var(--sheet-extension) + env(safe-area-inset-bottom, 0px));
-  border: 1px solid var(--border);
-  border-bottom: 0;
   border-radius: var(--radius-surface) var(--radius-surface) 0 0;
   background: var(--surface-raised);
   color: var(--foreground);
-  box-shadow: var(--shadow-floating);
+  box-shadow: var(--shadow-modal);
   font-family: var(--font-body);
   letter-spacing: var(--tracking-body);
   outline: none;
@@ -37,11 +34,11 @@
 .header { position: relative; flex: none; padding: var(--space-2) var(--space-5) var(--space-4); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .sheet[data-dragging] .header { cursor: grabbing; }
 /* A hairline appears only once the content scrolls under the header. */
-.header::after { position: absolute; right: 0; bottom: 0; left: 0; height: 1px; background: var(--border); content: ""; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
+.header::after { position: absolute; right: 0; bottom: 0; left: 0; height: var(--border-width); background: var(--ring); content: ""; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
 .sheet[data-scrolled] .header::after { opacity: 1; }
 
-.grabber { display: flex; width: 3.5rem; height: 1.25rem; align-items: center; justify-content: center; margin: 0 auto var(--space-1); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; cursor: inherit; -webkit-tap-highlight-color: transparent; }
-.grabberBar { width: 2.25rem; height: 5px; border-radius: var(--radius-pill); background: var(--border-strong); transition: background-color var(--duration-fast) var(--ease-standard); }
+.grabber { display: flex; width: calc(var(--unit) * 14); height: calc(var(--unit) * 5); align-items: center; justify-content: center; margin: 0 auto var(--space-1); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; cursor: inherit; -webkit-tap-highlight-color: transparent; }
+.grabberBar { width: calc(var(--unit) * 9); height: calc(var(--unit) * 1.25); border-radius: var(--radius-pill); background: var(--border-strong); transition: background-color var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .grabber:hover .grabberBar { background: var(--text-muted); } }
 .sheet[data-dragging] .grabberBar { background: var(--text-muted); }
 
@@ -50,9 +47,7 @@
 .title { margin: 0; font-family: var(--font-body); font-size: var(--text-lg); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
 .description { margin: var(--space-0-5) 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
 
-.close { display: grid; flex: none; width: 2rem; height: 2rem; place-items: center; margin-top: calc(-1 * var(--space-0-5)); padding: 0; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
-@media (hover: hover) and (pointer: fine) { .close:hover { color: var(--foreground); border-color: var(--border-strong); } }
-.close:active { color: var(--foreground); }
+.close.close { flex: none; width: var(--control-height-sm); min-width: 0; height: var(--control-height-sm); margin: calc(-1 * var(--space-0-5)) calc(-1 * var(--space-1-5)) 0 0; padding: 0; color: var(--text-muted); }
 
 /* The content scrolls only at the tallest detent; below it, a drag or scroll opens the sheet first. */
 .body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--space-1) var(--space-5) var(--space-6); overscroll-behavior: contain; scrollbar-width: thin; touch-action: pan-y; font-size: var(--text-sm); line-height: var(--leading-body); }
@@ -65,19 +60,11 @@
   .body { padding-inline: var(--space-4); }
 }
 
-/* The close button is a quiet icon button beside the title, centred on its first line, with an invisible ring for a 40px touch target.
-   The comfortable density keeps the earlier bordered chip. */
-:root:not([data-arc-density="comfortable"]) .close { position: relative; margin-top: calc((var(--text-lg) * 1.4 - var(--space-10)) / 2); margin-right: calc(-1 * var(--space-1-5)); border-color: transparent; background: transparent; color: var(--text-muted); }
-:root:not([data-arc-density="comfortable"]) .close:active { background: var(--surface-muted); color: var(--foreground); }
-:root:not([data-arc-density="comfortable"]) .close::after { position: absolute; inset: -4px; content: ""; }
-
-@media (prefers-reduced-motion: reduce) {
-  .header::after, .grabberBar, .close { transition: none; }
-}
-
-:root .close { padding: 0; width: 32px; height: 32px; border-radius: var(--radius-pill); }
-
 @media (pointer: coarse) {
-  :root .grabber { position: relative; }
-  :root .grabber::after { content: ""; position: absolute; inset: -12px 0; }
+  .close.close { width: var(--touch-target); height: var(--touch-target); margin-block: calc(-1 * var(--space-2-5)) 0; }
+  .grabber { position: relative; }
+  .grabber::after { position: absolute; inset: calc(-1 * var(--space-3)) 0; content: ""; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header::after, .grabberBar { transition: none; }
 }

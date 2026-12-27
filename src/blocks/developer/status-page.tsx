@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useMemo, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { ChevronDown, Fuel, KeyRound, Anchor, Construction } from 'lucide-react'
@@ -7,6 +8,7 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { Button } from '../../components/actions/button/button'
 import { InlineCounter } from '../../components/kit/kit'
 import { DAYS, INCIDENTS, MINUTES_PER_DAY, POINTS, SERVICES, WEEK, dayLabel, latency, sampleTime, type DayLevel, type ServiceId, type StatusIncident, type StatusService } from './status-page-data'
+import { ElasticIndicator } from '../../design-system/motion/indicator'
 import s from './status-page.module.css'
 
 const icons: Record<ServiceId, typeof Anchor> = { api: Anchor, dashboard: Fuel, webhooks: Construction, auth: KeyRound }
@@ -142,7 +144,7 @@ export function StatusPage({ services = SERVICES, incidents = INCIDENTS, default
                       <span className={s.incidentTitle}>{inc.title}</span>
                       <span className={s.muted}>{inc.id === 'sim' ? 'Today' : dayLabel(inc.day)} · {inc.minutes} min · {inc.services.map(nameOf).join(', ')}</span>
                     </span>
-                    <ChevronDown size={16} className={s.chev} data-open={open || undefined} aria-hidden="true" />
+                    <ChevronDown size={iconSize.md} className={s.chev} data-open={open || undefined} aria-hidden="true" />
                   </button>
                   <AnimatePresence initial={false}>
                     {open && (
@@ -166,14 +168,14 @@ export function StatusPage({ services = SERVICES, incidents = INCIDENTS, default
               <p className={s.muted}>13 weeks from {dayLabel(0)}</p>
             </div>
             <ul className={s.services}>
+              <ElasticIndicator selector='[data-selected]' className={s.highlight} />
               {services.map((svc) => {
                 const Icon = icons[svc.id]
                 const on = svc.id === selected
                 return (
                   <li key={svc.id} className={s.service} data-selected={on || undefined}>
-                    {on && <motion.span layoutId={`${uid}-hl`} className={s.highlight} transition={reduced ? calm : transitions.layout} />}
                     <button type="button" className={s.name} aria-pressed={on} aria-label={`${svc.name}, ${uptime(svc.id)}% in service`} onClick={() => select(svc.id)}>
-                      <Icon size={16} aria-hidden="true" />
+                      <Icon size={iconSize.md} aria-hidden="true" />
                       <span>{svc.name}</span>
                     </button>
                     <span className={s.weeks} aria-hidden="true">

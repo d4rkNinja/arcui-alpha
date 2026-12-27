@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, WifiOff } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
@@ -122,7 +123,7 @@ export function ConnectionBanner({ online, onRetry, retryEvery = 10, backDuratio
           >
             <div className={cx(s.banner, good && s.good)}>
               <span className={s.icon} aria-hidden>
-                {good ? <Check size={16} /> : phase === 'retrying' ? <span className={s.spinner} /> : <WifiOff size={16} />}
+                {good ? <Check size={iconSize.md} /> : phase === 'retrying' ? <span className={s.spinner} /> : <WifiOff size={iconSize.md} />}
               </span>
               <span className={s.text} aria-hidden>
                 {text}

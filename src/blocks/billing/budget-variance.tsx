@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { collapse, fade, transitions } from '../../design-system/motion/presets'
-import { stagger } from '../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { InlineCounter } from '../../components/kit/kit'
 import { TextMorph } from '../../components/typography/text-morph/text-morph'
@@ -140,7 +140,7 @@ export function BudgetVariance({ departments = sampleDepartments, title = 'Where
             <li key={r.name} className={s.item}>
               <button type="button" className={`${s.grid} ${s.row}`} aria-expanded={expanded} aria-controls={panel} onClick={() => setOpen(expanded ? null : r.name)}>
                 <span className={s.cName}>
-                  <motion.span className={s.chevron} animate={{ rotate: expanded ? 180 : 0 }} transition={reduced ? { duration: 0 } : transitions.spring} aria-hidden="true"><ChevronDown size={16} /></motion.span>
+                  <motion.span className={s.chevron} animate={{ rotate: expanded ? 180 : 0 }} transition={reduced ? { duration: 0 } : transitions.spring} aria-hidden="true"><ChevronDown size={iconSize.md} /></motion.span>
                   <img className={s.badge} src={centreArt(r.name)} alt="" />
                   <span className={s.label}>{r.name}</span>
                 </span>

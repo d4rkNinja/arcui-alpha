@@ -8,6 +8,8 @@ import { cx } from '../../utilities/cx'
 import { Switch } from '../../components/inputs/switch/switch'
 import { Roll, Shimmer, type Brand } from '../ai/agent-approvals-marks'
 import { connectorArt, skeinEmpty, type ConnectorArt } from './mcp-servers-art'
+import { Button } from '../../components/actions/button/button'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './mcp-servers.module.css'
 
 export type McpStatus = 'connected' | 'needs-auth' | 'error' | 'connecting'
@@ -319,9 +321,9 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
             </p>
           </div>
           <div className={s.paneActions}>
-            {server.status === 'needs-auth' && <button type="button" className={s.primary} onClick={() => signIn(server)}><KeyRound aria-hidden="true" />Sign in</button>}
-            {(server.status === 'error' || server.status === 'connecting') && <button type="button" className={s.primary} disabled={server.status === 'connecting'} onClick={() => void retry(server)}>Retry</button>}
-            <button type="button" className={s.quiet} onClick={() => remove(server)}><Trash2 aria-hidden="true" />Remove</button>
+            {server.status === 'needs-auth' && <Button type="button" variant="primary" size="sm" className={s.primary} onClick={() => signIn(server)}><KeyRound aria-hidden="true" />Sign in</Button>}
+            {(server.status === 'error' || server.status === 'connecting') && <Button type="button" variant="primary" size="sm" className={s.primary} disabled={server.status === 'connecting'} onClick={() => void retry(server)}>Retry</Button>}
+            <Button type="button" variant="ghost" size="sm" className={s.quiet} onClick={() => remove(server)}><Trash2 aria-hidden="true" />Remove</Button>
           </div>
         </div>
         {server.status === 'connected' ? (
@@ -365,7 +367,7 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
       <div className={s.paneHead}>
         {p.step !== 'directory' && <Mark art={p.entry.art} />}
         <div className={s.paneTitle}><h4 className={s.paneName} id={`${uid}-panel`}>{p.step === 'directory' ? 'Add a connector' : p.entry.name}</h4></div>
-        <div className={s.paneActions}><button type="button" className={s.iconButton} aria-label="Close" onClick={() => closePanel()}><X aria-hidden="true" /></button></div>
+        <div className={s.paneActions}><Button type="button" variant="ghost" size="sm" iconOnly className={s.iconButton} aria-label="Close" onClick={() => closePanel()}><X aria-hidden="true" /></Button></div>
       </div>
       {p.step === 'directory' && (
         <div className={s.stepBody}>
@@ -375,11 +377,12 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
             <input ref={search} type="search" placeholder="Search connectors" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); root.current?.querySelector<HTMLButtonElement>('[data-entry]:not(:disabled)')?.focus() } }} />
           </label>
           <ul className={s.entries} onKeyDown={entryKey}>
+            <GlideHighlight hover="[data-glide-row]" className={s.glide} />
             {entries.map((d) => {
               const added = servers.some((x) => x.id === d.id || x.name === d.name)
               return (
                 <li key={d.id}>
-                  <button type="button" data-entry className={s.entry} disabled={added} onClick={() => pick(d)}>
+                  <button type="button" data-entry data-glide-row="" className={s.entry} disabled={added} onClick={() => pick(d)}>
                     <Mark art={d.art} />
                     <span className={s.entryText}><span className={s.entryName}>{d.name}</span><span className={s.entryDesc}>{d.description}</span></span>
                     <span className={s.entryTag}>{added ? 'Added' : d.transport === 'remote' ? 'Hosted online' : 'On this computer'}</span>
@@ -393,7 +396,7 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
             <label className={s.urlLabel} htmlFor={`${uid}-url`}>Or paste a connector address</label>
             <div className={s.urlRow}>
               <input id={`${uid}-url`} className={s.urlInput} placeholder="https://hub.example.com/mcp" value={url} onChange={(e) => setUrl(e.target.value)} aria-invalid={url.length > 0 && !validUrl} />
-              <button type="submit" className={s.primary} disabled={!validUrl}>Connect</button>
+              <Button variant="primary" size="sm" type="submit" className={s.primary} disabled={!validUrl}>Connect</Button>
             </div>
           </form>
         </div>
@@ -404,8 +407,8 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
           <p className={s.entryDesc}>{account.name} ({account.email}) is signed in. The helper can use only the tools you leave switched on.</p>
           <p className={s.simulated}>This step is simulated. No account is contacted.</p>
           <div className={s.stepActions}>
-            <button type="button" className={s.quiet} onClick={() => closePanel()}>Cancel</button>
-            <button type="button" className={s.primary} autoFocus onClick={() => void discover(p.entry, p.kind, p.reconnectId)}>Allow access</button>
+            <Button type="button" variant="ghost" size="sm" className={s.quiet} onClick={() => closePanel()}>Cancel</Button>
+            <Button type="button" variant="primary" size="sm" className={s.primary} autoFocus onClick={() => void discover(p.entry, p.kind, p.reconnectId)}>Allow access</Button>
           </div>
         </div>
       )}
@@ -424,8 +427,8 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
           <p className={s.stepTitle}><AlertCircle className={s.failIcon} aria-hidden="true" />Could not connect to {p.entry.name}</p>
           <p className={s.entryDesc} role="alert">{p.message}</p>
           <div className={s.stepActions}>
-            <button type="button" className={s.quiet} onClick={() => closePanel()}>Cancel</button>
-            <button type="button" className={s.primary} autoFocus onClick={() => void discover(p.entry, p.kind, p.reconnectId)}>Try again</button>
+            <Button type="button" variant="ghost" size="sm" className={s.quiet} onClick={() => closePanel()}>Cancel</Button>
+            <Button type="button" variant="primary" size="sm" className={s.primary} autoFocus onClick={() => void discover(p.entry, p.kind, p.reconnectId)}>Try again</Button>
           </div>
         </div>
       )}
@@ -438,11 +441,12 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
         <h3 id={`${uid}-title`} className={s.heading}>{title}</h3>
         <span className={s.headNote}><Roll value={servers.length} /> connectors</span>
         <span className={s.spacer} />
-        <button ref={opener} type="button" className={s.addButton} aria-expanded={Boolean(panel)} onClick={() => (panel ? closePanel() : openPanel())}><Plus aria-hidden="true" />Add connector</button>
+        <Button variant="secondary" size="sm" ref={opener} type="button" className={s.addButton} aria-expanded={Boolean(panel)} onClick={() => (panel ? closePanel() : openPanel())}><Plus aria-hidden="true" />Add connector</Button>
       </header>
 
       <div className={s.body}>
         <ul className={s.index} aria-label="Connectors">
+          <GlideHighlight hover="[data-glide-row]" className={s.glide} />
           <AnimatePresence initial={false}>
             {servers.map((server, i) => {
               const picked = !panel && sel === server.id
@@ -450,7 +454,7 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
               const cost = costOf(server)
               return (
                 <motion.li key={server.id} className={s.item} data-picked={picked} data-fresh={fresh === server.id} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse} onPointerEnter={() => setHover(server.id)} onPointerLeave={() => setHover(null)}>
-                  <button type="button" data-toggle={server.id} className={s.row} aria-current={picked ? 'true' : undefined} aria-controls={`${uid}-pane`} onClick={() => choose(server.id)} onKeyDown={(e) => rowKey(e, server.id)} onFocus={() => setHover(server.id)} onBlur={() => setHover(null)}>
+                  <button type="button" data-toggle={server.id} data-glide-row="" className={s.row} aria-current={picked ? 'true' : undefined} aria-controls={`${uid}-pane`} onClick={() => choose(server.id)} onKeyDown={(e) => rowKey(e, server.id)} onFocus={() => setHover(server.id)} onBlur={() => setHover(null)}>
                     <span className={s.swatch} style={{ '--n': i } as CSSProperties} aria-hidden="true" />
                     <Mark art={server.art} />
                     <span className={s.info}>
@@ -497,7 +501,7 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
         <AnimatePresence initial={false}>
           {undo && (
             <motion.p key="undo" className={s.undo} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-              Removed {undo.server.name}. <button type="button" className={s.link} onClick={restore}><Undo2 aria-hidden="true" />Undo</button>
+              Removed {undo.server.name}. <Button type="button" variant="ghost" size="xs" className={s.link} onClick={restore}><Undo2 aria-hidden="true" />Undo</Button>
             </motion.p>
           )}
         </AnimatePresence>

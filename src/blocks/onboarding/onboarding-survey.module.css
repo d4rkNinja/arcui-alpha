@@ -3,7 +3,7 @@
   container-name: survey;
   position: relative;
   width: 100%;
-  max-width: 42rem;
+  max-width: calc(var(--unit) * 168);
   margin-inline: auto;
   background: var(--surface);
   border: var(--frame-border);
@@ -37,7 +37,7 @@
 }
 
 .bar {
-  height: 0.125rem;
+  height: calc(var(--unit) * 0.5);
   background: var(--surface-muted);
   overflow: hidden;
 }
@@ -52,7 +52,7 @@
 
 .layout {
   display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
+  grid-template-columns: calc(var(--unit) * 36) minmax(0, 1fr);
 }
 
 .index {
@@ -87,8 +87,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: calc(var(--unit) * 5);
+  height: calc(var(--unit) * 5);
   border: var(--frame-border);
   border-radius: 50%;
   font-size: var(--text-xs);
@@ -109,7 +109,7 @@
 .stage {
   display: grid;
   min-width: 0;
-  min-height: 21rem;
+  min-height: calc(var(--unit) * 84);
   padding: var(--space-5);
 }
 
@@ -142,10 +142,10 @@
   appearance: none;
   position: relative;
   display: grid;
-  grid-template-columns: 1.25rem 1rem minmax(0, 1fr);
+  grid-template-columns: calc(var(--unit) * 5) calc(var(--unit) * 4) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-3);
-  min-height: 3rem;
+  min-height: calc(var(--unit) * 12);
   padding: var(--space-2) var(--space-3);
   text-align: left;
   font: inherit;
@@ -171,7 +171,7 @@
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  width: 0.125rem;
+  width: calc(var(--unit) * 0.5);
   background: var(--accent);
 }
 
@@ -205,8 +205,8 @@
 .key {
   display: grid;
   place-items: center;
-  min-width: 1.25rem;
-  height: 1.25rem;
+  min-width: calc(var(--unit) * 5);
+  height: calc(var(--unit) * 5);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--text-muted);
@@ -233,7 +233,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 3rem;
+  min-height: calc(var(--unit) * 12);
   border-bottom: var(--border-width) solid var(--border-subtle);
   font-size: var(--text-base);
   color: var(--text-secondary);
@@ -251,8 +251,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 1rem;
-  height: 1rem;
+  width: calc(var(--unit) * 4);
+  height: calc(var(--unit) * 4);
   color: var(--accent);
 }
 
@@ -265,14 +265,14 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: calc(var(--space-1) / 4);
-  width: 0.875rem;
-  height: 0.875rem;
+  width: calc(var(--unit) * 3.5);
+  height: calc(var(--unit) * 3.5);
 }
 
 .dots i {
   border-radius: 50%;
   background: var(--accent);
-  opacity: 0.25;
+  opacity: var(--opacity-soft);
   animation: dot calc(var(--loop-pulse) * 6 / 7) var(--ease-in-out) infinite;
 }
 
@@ -289,7 +289,7 @@
 }
 
 .dotsIdle {
-  opacity: 0.35;
+  opacity: var(--opacity-soft);
 }
 
 .dotsIdle i {
@@ -332,11 +332,11 @@
 .sumRow {
   appearance: none;
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
+  grid-template-columns: calc(var(--unit) * 28) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  min-height: 3rem;
+  min-height: calc(var(--unit) * 12);
   padding: 0;
   border: 0;
   border-bottom: var(--border-width) solid var(--border-subtle);
@@ -407,11 +407,11 @@
 
   .stage {
     padding: var(--space-4);
-    min-height: 22rem;
+    min-height: calc(var(--unit) * 88);
   }
 
   .sumRow {
-    grid-template-columns: 5rem minmax(0, 1fr);
+    grid-template-columns: calc(var(--unit) * 20) minmax(0, 1fr);
   }
 
   .doneHead {
@@ -430,7 +430,7 @@
 @media (prefers-reduced-motion: reduce) {
   .dots i {
     animation: none;
-    opacity: 0.6;
+    opacity: var(--opacity-muted);
   }
 
   .option,

@@ -4,47 +4,47 @@
 /* Series colors (--series-1 to --series-4) come from registry/foundation.css. */
 .body { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--space-6); }
 @container (min-width: 420px) {
-  .figure[data-legend] .body { grid-template-columns: minmax(0, 232px) minmax(0, 1fr); gap: var(--space-6); }
+  .figure[data-legend] .body { grid-template-columns: minmax(0, calc(var(--unit) * 58)) minmax(0, 1fr); gap: var(--space-6); }
 }
 
 .board { min-width: 0; }
-.grid { position: relative; width: 100%; max-width: 300px; margin-inline: auto; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: default; }
+.grid { position: relative; width: 100%; max-width: calc(var(--unit) * 75); margin-inline: auto; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: default; }
 
 /* Each cell is one unit. Its colour changes mid-flight with the same stagger as its travel. */
 .cell { --inner: 0 0 0 0 transparent; --outer: 0 0 0 0 transparent; position: absolute; top: 0; left: 0; border-radius: 22%; background: var(--cell); box-shadow: var(--inner), var(--outer); will-change: transform; transition: background-color var(--duration-standard) var(--ease-standard), border-radius var(--duration-standard) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
-.grid[data-active] .cell:not([data-on]) { opacity: .26 !important; transition: background-color var(--duration-standard) var(--ease-standard), border-radius var(--duration-standard) var(--ease-standard), opacity var(--duration-standard) var(--ease-standard); }
-.cell[data-cursor] { --outer: 0 0 0 2px var(--surface), 0 0 0 3.5px color-mix(in oklab, var(--foreground) 55%, transparent); }
+.grid[data-active] .cell:not([data-on]) { opacity: var(--opacity-soft) !important; transition: background-color var(--duration-standard) var(--ease-standard), border-radius var(--duration-standard) var(--ease-standard), opacity var(--duration-standard) var(--ease-standard); }
+.cell[data-cursor] { --outer: 0 0 0 calc(var(--unit) * 0.5) var(--surface), 0 0 0 calc(var(--unit) * 0.875) color-mix(in oklab, var(--foreground) 55%, transparent); }
 
 /* Shape is the colour-free second channel: a cell morphs between these as it changes category. */
 .cell[data-shape="round"], .swatch[data-shape="round"], .tipSwatch[data-shape="round"] { border-radius: 50%; }
-.cell[data-shape="framed"] { --inner: inset 0 0 0 2.5px var(--cell), inset 0 0 0 3.25px var(--surface); }
-.swatch[data-shape="framed"], .tipSwatch[data-shape="framed"] { box-shadow: inset 0 0 0 2px var(--cell), inset 0 0 0 3px var(--surface); }
+.cell[data-shape="framed"] { --inner: inset 0 0 0 calc(var(--unit) * 0.625) var(--cell), inset 0 0 0 calc(var(--unit) * 0.813) var(--surface); }
+.swatch[data-shape="framed"], .tipSwatch[data-shape="framed"] { box-shadow: inset 0 0 0 calc(var(--unit) * 0.5) var(--cell), inset 0 0 0 calc(var(--unit) * 0.75) var(--surface); }
 
-.tooltip { position: absolute; top: 0; left: 0; z-index: calc(var(--z-raised) + 1); display: grid; min-width: 150px; max-width: min(240px, 100%); gap: var(--space-0-5); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--surface-raised); box-shadow: var(--shadow-floating); opacity: 0; pointer-events: none; scale: .96; transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
+.tooltip { composes: tooltipSurface from '../core/chart.module.css'; position: absolute; top: 0; left: 0; z-index: calc(var(--z-raised) + 1); opacity: 0; pointer-events: none; scale: .96; transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
 .tooltip[data-shown] { opacity: 1; scale: 1; }
-.tipRow { display: flex; min-width: 0; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-sm); line-height: var(--leading-tight); }
-.tipSwatch { width: 10px; height: 10px; flex: none; border-radius: calc(var(--radius-2xs) + var(--space-px)); background: var(--cell); transition: background-color var(--duration-fast) var(--ease-standard); }
+.tipRow { min-height: var(--control-height-xs); display: flex; min-width: 0; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-xs); line-height: var(--leading-tight); }
+.tipSwatch { width: calc(var(--unit) * 2.5); height: calc(var(--unit) * 2.5); flex: none; border-radius: calc(var(--radius-2xs) + var(--space-px)); background: var(--cell); transition: background-color var(--duration-fast) var(--ease-standard); }
 .tipName { min-width: 0; flex: 1; overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
 .tipValue { flex: none; margin-left: var(--space-2); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 .tipMeta { margin: 0 0 0 var(--space-5); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.message { display: grid; min-height: 160px; place-items: center; margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
+.message { display: grid; min-height: calc(var(--unit) * 40); place-items: center; margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
 
 /* The legend doubles as the reading: each share rolls to its new value. */
-.legend { display: grid; min-width: 0; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--space-0-5) var(--space-2); margin: 0; padding: 0; list-style: none; }
+.legend { display: grid; min-width: 0; grid-template-columns: repeat(auto-fill, minmax(calc(var(--unit) * 33), 1fr)); gap: var(--space-0-5) var(--space-2); margin: 0; padding: 0; list-style: none; }
 @container (min-width: 420px) { .figure[data-legend] .legend { grid-template-columns: minmax(0, 1fr); } }
 /* Below the side-by-side layout two columns would clip names like "Wind and solar", so the legend reads as one list. */
 /* Stacked, the legend shares the grid's measure and its row padding hangs outside, so swatches and shares line up with the cell edges. */
 @container (max-width: 419px) { .legend { grid-template-columns: minmax(0, 1fr); margin-inline: max(calc(-1 * var(--space-2-5)), calc((100% - 320px) / 2)); } } /* token-ok: geometry, centres the legend in its fixed 320px column */
-.item { display: grid; width: 100%; min-height: 36px; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2-5); padding: var(--space-1) var(--space-2-5); border: 0; border-radius: var(--radius-xl); background: transparent; color: var(--text-secondary); cursor: pointer; font: inherit; font-size: var(--text-sm); line-height: var(--leading-body); text-align: left; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
+.item { display: grid; width: 100%; min-height: var(--control-height-md); grid-template-columns: calc(var(--unit) * 2.5) minmax(0, 1fr) auto; align-items: center; gap: var(--space-2-5); padding: var(--space-1) var(--space-2-5); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); cursor: pointer; font: inherit; font-size: var(--text-sm); line-height: var(--leading-body); text-align: left; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
 .item:active { transform: scale(var(--press-scale, .98)); }
-.item[data-on] { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 5%, transparent); }
-.item[data-dim] { opacity: .5; }
-.item[aria-pressed="true"] { color: var(--foreground); }
+.item[data-on] { color: var(--foreground); background: var(--highlight); }
+.item[data-dim] { opacity: var(--opacity-disabled); }
+.item[aria-pressed="true"] { color: var(--link-accent); background: var(--accent-soft); }
 @media (hover: hover) and (pointer: fine) { .item:hover { color: var(--foreground); } }
-.swatch { width: 10px; height: 10px; border-radius: calc(var(--radius-2xs) + var(--space-px)); background: var(--cell); }
+.swatch { width: calc(var(--unit) * 2.5); height: calc(var(--unit) * 2.5); border-radius: calc(var(--radius-2xs) + var(--space-px)); background: var(--cell); }
 .itemLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.itemShare { color: var(--foreground); font-size: var(--text-base); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; text-align: right; min-width: 3.2em; }
+.itemShare { color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; text-align: right; min-width: 3.2em; }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -52,7 +52,5 @@
   .cell, .grid[data-active] .cell:not([data-on]), .tooltip, .tipSwatch, .item { transition: none; }
 }
 
-:root .itemShare { font-size: var(--v2-text-body); }
-:root .item[aria-pressed="true"] { color: var(--link-accent); background: var(--accent-soft); }
-@media (pointer: coarse) { .item { min-height: 44px; } }
-@container (max-width: 419px) { :root .grid { max-width: 244px; } }
+@media (pointer: coarse) { .item { min-height: var(--touch-target); } }
+@container (max-width: 419px) { .grid.grid { max-width: calc(var(--unit) * 61); } }

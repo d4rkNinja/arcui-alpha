@@ -14,7 +14,7 @@
 .stage {
   position: relative;
   order: 2;
-  width: min(100%, 27.5rem);
+  width: min(100%, calc(var(--unit) * 110));
   aspect-ratio: 1;
 }
 
@@ -50,7 +50,7 @@
   fill: none;
   stroke: var(--border-strong);
   stroke-width: 1;
-  opacity: 0.6;
+  opacity: var(--opacity-muted);
 }
 
 .slice {
@@ -109,8 +109,8 @@
   top: 50%;
   right: calc(var(--space-4) * -1);
   z-index: calc(var(--z-raised) + 2);
-  width: 2.375rem;
-  height: 1.75rem;
+  width: calc(var(--unit) * 9.5);
+  height: calc(var(--unit) * 7);
   translate: 0 -50%;
   color: var(--accent);
   transform-origin: 92% 50%;
@@ -163,8 +163,8 @@
 }
 
 .draw:focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 2px;
+  outline: var(--border-width-thick) solid var(--foreground);
+  outline-offset: calc(var(--unit) * 0.5);
 }
 
 .draw:active:not([aria-disabled='true']) {
@@ -173,11 +173,11 @@
 
 .draw[aria-disabled='true'] {
   cursor: default;
-  opacity: 0.7;
+  opacity: var(--opacity-muted);
 }
 
 .ledger {
-  width: min(100%, 27.5rem);
+  width: min(100%, calc(var(--unit) * 110));
   overflow: hidden;
   border: var(--frame-border);
   border-radius: var(--frame-radius);
@@ -189,9 +189,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: 3rem;
+  min-height: calc(var(--unit) * 12);
   padding: 0 var(--space-4);
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--border-width) solid var(--border);
   background: var(--frame-head);
 }
 
@@ -203,7 +203,7 @@
 
 .chip {
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border);
+  border: var(--border-width) solid var(--border);
   border-radius: var(--radius-pill);
   color: var(--text-secondary);
   font-size: var(--text-xs);
@@ -259,7 +259,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
-  border: 1px dashed var(--border-strong);
+  border: var(--border-width) dashed var(--border-strong);
   border-radius: var(--radius-control);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
@@ -275,7 +275,7 @@
   display: grid;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--border);
+  border-top: var(--border-width) solid var(--border);
   list-style: none;
   font-size: var(--text-sm);
 }
@@ -290,7 +290,7 @@
 }
 
 .odds li + li {
-  border-top: 1px solid var(--border-subtle);
+  border-top: var(--border-width) solid var(--border-subtle);
 }
 
 .odds li[data-won='true'] {
@@ -306,16 +306,18 @@
 
 .track {
   display: block;
-  height: 4px;
+  height: calc(var(--unit) * 1);
   background: var(--border-subtle);
 }
 
 .bar {
   display: block;
-  width: calc(var(--share) * 1%);
+  width: 100%;
   height: 100%;
   background: var(--accent);
-  transition: width var(--duration-considered) var(--ease-standard);
+  transform-origin: left;
+  scale: calc(var(--share) / 100) 1;
+  transition: scale var(--duration-considered) var(--ease-standard);
 }
 
 .oddsValue {
@@ -334,7 +336,7 @@
 
 @container (min-width: 760px) {
   .layout {
-    grid-template-columns: minmax(0, 28rem) minmax(0, 27.5rem);
+    grid-template-columns: minmax(0, calc(var(--unit) * 112)) minmax(0, calc(var(--unit) * 110));
     align-items: start;
     justify-content: center;
     justify-items: stretch;

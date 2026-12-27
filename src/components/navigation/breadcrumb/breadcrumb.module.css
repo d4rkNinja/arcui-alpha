@@ -1,20 +1,28 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. */
-/* The gap between crumbs matches the gap inside one, so every chevron sits centered between its two labels. */
-.list { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5) var(--space-1-5); margin: 0; padding: 0; list-style: none; }
-.list li { display: inline-flex; align-items: center; gap: var(--space-1-5); color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); white-space: nowrap; }
-.list li > svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--border-strong); stroke-width: 1.75; }
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a gliding hover, an elastic mark on the current page and a folded middle. */
+.track { position: relative; isolation: isolate; }
+.list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5); margin: 0; padding: 0; list-style: none; }
+.list li { display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: var(--space-0-5); color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-snug); }
+.chevron { display: inline-flex; flex: none; color: var(--border-strong); }
+.crumb { display: inline-flex; min-width: 0; min-height: var(--control-height-sm); align-items: center; justify-content: center; gap: var(--space-1-5); margin: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); font: inherit; text-align: start; text-decoration: none; overflow-wrap: anywhere; transition: color var(--duration-fast) var(--ease-standard); }
+a.crumb, button.crumb { cursor: pointer; }
+.icon { display: inline-flex; flex: none; color: var(--text-muted); }
+.icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 /* Each crumb reserves the width of its medium weight label, so becoming the current page never shifts the path. */
-.list a, .list li > span, .list li > button { display: inline-flex; flex-direction: column; border-radius: calc(var(--radius-sm) + var(--space-px)); padding: var(--space-1) var(--space-0-5); }
-.list a::after, .list li > span::after, .list li > button::after { height: 0; overflow: hidden; content: attr(data-label); font-weight: var(--weight-medium); visibility: hidden; user-select: none; pointer-events: none; }
-.list li > button { border: 0; margin: 0; background: none; font: inherit; line-height: inherit; text-align: start; cursor: pointer; }
-.list a, .list li > button { color: var(--text-secondary); text-decoration: underline 1px; text-decoration-color: transparent; text-underline-offset: 4px; transition: color var(--duration-fast) var(--ease-standard), text-decoration-color var(--duration-fast) var(--ease-standard); }
-.list [aria-current="page"] { color: var(--accent-strong); font-weight: var(--weight-medium); transition: color var(--duration-fast) var(--ease-standard); }
-@media (hover: hover) and (pointer: fine) { .list a:hover, .list li > button:hover { color: var(--accent-strong); text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .list a, .list li > button, .list [aria-current="page"] { transition: none; } }
+.text { display: inline-flex; min-width: 0; flex-direction: column; }
+.text::after { height: 0; overflow: hidden; content: attr(data-label); font-weight: var(--weight-medium); visibility: hidden; user-select: none; pointer-events: none; }
+.crumb[aria-current="page"] { color: var(--accent-strong); font-weight: var(--weight-medium); }
+.crumb[aria-current="page"] .icon { color: var(--link-accent); }
+@media (hover: hover) and (pointer: fine) { a.crumb:hover, button.crumb:hover, a.crumb:hover .icon, button.crumb:hover .icon { color: var(--foreground); } }
+.more { min-width: var(--control-height-sm); padding: 0; color: var(--text-muted); }
+.more[data-state="open"] { color: var(--foreground); background: var(--highlight); }
+.mark { z-index: -1; border-radius: var(--radius-control); background: var(--accent-soft); }
+.glide { z-index: -1; border-radius: var(--radius-control); background: var(--highlight); }
 
-:root .list li { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-:root .list li > :is(a, button, span) { border-radius: var(--radius-md); }
-:root .list [aria-current="page"] { color: var(--link-accent); }
-@media (pointer: coarse) { :root .list li > :is(a, button, span) { min-height: 44px; justify-content: center; } }
-/* v2: crumbs answer hover with colour only, never an underline. */
-:root .list a, :root .list li > button { text-decoration: none; }
+.menu { position: relative; isolation: isolate; z-index: var(--z-modal); min-width: calc(var(--unit) * 44); max-width: var(--radix-dropdown-menu-content-available-width); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-standard) var(--ease-enter); }
+@starting-style { .menu[data-state="open"] { opacity: 0; transform: translateY(calc(-1 * var(--distance-sm))) scale(var(--scale-enter)); } }
+.menu .glide { border-radius: var(--menu-item-radius); }
+.row { display: flex; width: 100%; min-height: var(--menu-item-height); align-items: center; gap: var(--space-2); padding: var(--space-1) var(--menu-item-pad-x); border: 0; border-radius: var(--menu-item-radius); background: none; color: var(--foreground); font: inherit; font-size: var(--text-sm); text-align: start; text-decoration: none; cursor: pointer; outline: none; }
+.row:focus-visible { outline: none; }
+
+@media (pointer: coarse) { .crumb, .row { min-height: var(--touch-target); } .more { min-width: var(--touch-target); } }
+@media (prefers-reduced-motion: reduce) { .crumb { transition: none; } .menu { transition: none; } }

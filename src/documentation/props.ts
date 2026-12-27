@@ -36,7 +36,7 @@ function fields(body: string) {
 export function parseProps(source: string, component: string): PropDoc[] {
   let body = ''
   let defaults = ''
-  const signature = new RegExp(`function ${component}(?:<[^(]*>)?\\s*\\(\\{`).exec(source)
+  const signature = new RegExp(`function ${component}(?:<[^(]*>)?\\s*\\(\\s*\\{`).exec(source)
   if (signature) {
     const open = signature.index + signature[0].length - 1
     defaults = block(source, open)
@@ -51,9 +51,12 @@ export function parseProps(source: string, component: string): PropDoc[] {
   return fields(body).flatMap(({ raw, note }) => {
     const m = raw.match(/^["']?([\w-]+)["']?(\?)?\s*:\s*([\s\S]+)$/)
     if (!m) return []
-    const [, name, optional, type] = m
+    const [, name, optional] = m
+    const type = /^\w+$/.test(m[3].replace(/[,;]$/, '').trim()) ? m[3].replace(/[,;]$/, '').trim() : m[3]
     const value = defaults.match(new RegExp(`\\b${name}\\s*=\\s*([^,\\n]+)`))?.[1]?.trim()
-    return [{ name, type: type.replace(/\s+/g, ' ').replace(/,$/, ''), optional: !!optional || !!value, defaultValue: value, note }]
+    // A local alias of string literals reads better spelled out: `ButtonVariant` -> 'primary' | 'secondary'.
+    const alias = source.match(new RegExp(`type ${type.trim()}\\s*=\\s*((?:\\s*\\|?\\s*["'][\\w-]+["'])+)`, 'm'))?.[1]
+    return [{ name, type: (alias ?? type).replace(/\s+/g, ' ').replace(/^\s*\|\s*/, '').replace(/[,;]$/, '').trim(), optional: !!optional || !!value, defaultValue: value, note }]
   })
 }
 

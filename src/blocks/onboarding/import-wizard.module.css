@@ -38,7 +38,7 @@
 .body { display: grid; grid-template-columns: calc(var(--space-16) * 3) minmax(0, 1fr); }
 .margin {
   padding: var(--space-5) var(--space-4);
-  border-right: 1px solid var(--border);
+  border-right: var(--border-width) solid var(--border);
   display: grid;
   align-content: start;
   gap: var(--space-6);
@@ -60,7 +60,7 @@
   width: var(--space-6);
   height: var(--space-6);
   border-radius: 50%;
-  border: 1px solid var(--border-strong);
+  border: var(--border-width) solid var(--border-strong);
   color: var(--text-secondary);
   background: var(--surface);
   font-size: var(--text-xs);
@@ -85,8 +85,8 @@
 }
 .stepButton:hover { text-decoration: underline; }
 
-.tally { margin: 0; border-top: 1px solid var(--border); }
-.tallyRow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--border-subtle); }
+.tally { margin: 0; border-top: var(--border-width) solid var(--border); }
+.tallyRow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: var(--border-width) solid var(--border-subtle); }
 .tallyRow dt { color: var(--text-secondary); }
 .tallyRow dd { margin: 0; font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 .danger { color: var(--danger); }
@@ -106,23 +106,23 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-6) var(--space-5);
-  border: 1px dashed var(--border-strong);
+  border: var(--border-width) dashed var(--border-strong);
   border-radius: var(--frame-radius);
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
 .drop:hover, .dropOver { background: var(--accent-subtle); border-color: var(--accent); }
-.drop:has(.input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.drop:has(.input:focus-visible) { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(var(--unit) * 0.5); }
 .input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .dropIcon { color: var(--accent); flex: none; }
 .dropText { display: grid; gap: var(--space-1); }
 .dropTitle { font-weight: var(--weight-medium); }
-.choose { color: var(--foreground); border-bottom: 1px solid var(--border-strong); }
+.choose { color: var(--foreground); border-bottom: var(--border-width) solid var(--border-strong); }
 .sampleRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
 
 /* Loaded sheet */
 .file { border: var(--frame-border); border-radius: var(--frame-radius); overflow: clip; }
-.fileHead { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: 1px solid var(--border); }
+.fileHead { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border); }
 .fileIcon { color: var(--accent); flex: none; }
 .fileMeta { display: grid; flex: 1; min-width: 0; }
 .fileName { overflow-wrap: anywhere; font-weight: var(--weight-medium); }
@@ -143,10 +143,10 @@
 .scroll { overflow: auto; max-height: calc(var(--space-16) * 4); }
 .file .scroll { border: 0; }
 .table { border-collapse: collapse; width: 100%; white-space: nowrap; }
-.table th { text-align: left; font-weight: var(--weight-regular); color: var(--text-secondary); padding: var(--space-3); position: sticky; top: 0; background: var(--surface); z-index: var(--z-raised); border-bottom: 1px solid var(--border); }
-.table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-subtle); }
+.table th { text-align: left; font-weight: var(--weight-regular); color: var(--text-secondary); padding: var(--space-3); position: sticky; top: 0; background: var(--surface); z-index: var(--z-raised); border-bottom: var(--border-width) solid var(--border); }
+.table td { padding: var(--space-2) var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); }
 .rowNo { color: var(--text-secondary); width: var(--space-10); font-variant-numeric: tabular-nums; }
-.foot { margin: 0; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); color: var(--text-secondary); font-size: var(--text-xs); }
+.foot { margin: 0; padding: var(--space-3) var(--space-4); border-top: var(--border-width) solid var(--border); color: var(--text-secondary); font-size: var(--text-xs); }
 
 /* Column matching ledger */
 .ledgerHead,
@@ -156,15 +156,15 @@
   align-items: center;
   column-gap: var(--space-4);
 }
-.ledgerHead { padding: var(--space-2) 0; color: var(--text-secondary); font-size: var(--text-xs); border-bottom: 1px solid var(--border-strong); }
+.ledgerHead { padding: var(--space-2) 0; color: var(--text-secondary); font-size: var(--text-xs); border-bottom: var(--border-width) solid var(--border-strong); }
 .maps { list-style: none; margin: 0; padding: 0; }
-.mapRow { padding: var(--space-3) 0; border-bottom: 1px solid var(--border-subtle); }
+.mapRow { padding: var(--space-3) 0; border-bottom: var(--border-width) solid var(--border-subtle); }
 .mapSource { display: grid; min-width: 0; }
 .mapName { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .mapSource .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); }
 .conf { display: grid; gap: var(--space-1); min-width: 0; }
 .confText { font-size: var(--text-xs); color: var(--text-secondary); overflow-wrap: anywhere; }
-.meter { height: 2px; background: var(--border); overflow: hidden; }
+.meter { height: calc(var(--unit) * 0.5); background: var(--border); overflow: hidden; }
 .meterFill { display: block; height: 100%; background: var(--success); transform-origin: left center; }
 .meterLow { background: var(--warning); }
 
@@ -179,7 +179,7 @@
   width: 100%;
   min-width: calc(var(--space-16) * 2);
   padding: var(--space-1) var(--space-2);
-  border: 1px solid transparent;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--foreground);
@@ -193,7 +193,7 @@
   width: 100%;
   min-width: calc(var(--space-16) * 2);
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--accent);
+  border: var(--border-width) solid var(--accent);
   border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--foreground);
@@ -201,26 +201,26 @@
 .clear { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-5) var(--space-4); color: var(--success); }
 
 /* Import result ledger */
-.summary { margin: var(--space-4) 0 0; border-top: 1px solid var(--border-strong); }
+.summary { margin: var(--space-4) 0 0; border-top: var(--border-width) solid var(--border-strong); }
 .summaryRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   column-gap: var(--space-4);
   padding: var(--space-3) 0 var(--space-2);
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: var(--border-width) solid var(--border-subtle);
 }
 .summaryRow dt { color: var(--text-secondary); }
 .summaryNum { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
-.summaryTrack { grid-column: 1 / -1; height: 2px; margin-top: var(--space-2); background: var(--border); overflow: hidden; }
+.summaryTrack { grid-column: 1 / -1; height: calc(var(--unit) * 0.5); margin-top: var(--space-2); background: var(--border); overflow: hidden; }
 .summaryFill { display: block; height: 100%; background: var(--accent); transform-origin: left center; }
 
 @container wizard (max-width: 560px) {
   .body { grid-template-columns: minmax(0, 1fr); }
-  .margin { border-right: 0; border-bottom: 1px solid var(--border); padding: var(--space-3) var(--space-4); gap: var(--space-3); }
+  .margin { border-right: 0; border-bottom: var(--border-width) solid var(--border); padding: var(--space-3) var(--space-4); gap: var(--space-3); }
   .index { display: none; }
   .compact { display: grid; gap: var(--space-2); color: var(--text-secondary); }
-  .compactTrack { height: 2px; background: var(--border); overflow: hidden; }
+  .compactTrack { height: calc(var(--unit) * 0.5); background: var(--border); overflow: hidden; }
   .compactFill { display: block; height: 100%; background: var(--accent); transform-origin: left center; }
   .main { padding: 0 var(--space-4); }
   .drop { padding: var(--space-4); }

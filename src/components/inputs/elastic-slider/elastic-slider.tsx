@@ -43,7 +43,7 @@ const { spring, duration, blur } = motionTokens;
 const enterEase = [...motionTokens.ease.enter] as [number, number, number, number];
 const exitEase = [...motionTokens.ease.standard] as [number, number, number, number];
 /** Motion drops velocity on time-defined springs, so anything a gesture hands off to runs the same spring written as stiffness and damping. */
-const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .002) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 10 }; };
+const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .002) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 10 }; }; // motion-ok: stiffness form of a named token spring, so velocity carries through
 const thumbSpring = physical(spring.snappy);
 /** Return the stretched rail to rest without oscillating. */
 const snapBack = physical(spring.smooth, .05);

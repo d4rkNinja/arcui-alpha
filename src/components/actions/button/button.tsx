@@ -9,8 +9,9 @@ import type { TargetAndTransition, Variants } from "motion/react";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./button.module.css";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonVariant = "primary" | "secondary" | "soft" | "ghost" | "danger";
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
+export type ButtonStatus = "idle" | "loading" | "success" | "error";
 
 export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onDrag" | "onDragEnd" | "onDragStart" | "onAnimationStart"> {
   variant?: ButtonVariant;
@@ -18,6 +19,19 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   /** Square icon control. Supply an accessible name with aria-label or aria-labelledby. */
   iconOnly?: boolean;
   loading?: boolean;
+  /** The outcome of the action the button ran. The label morphs in place and the button springs to its new width. */
+  status?: ButtonStatus;
+  /** Label shown while status is "success". */
+  successLabel?: ReactNode;
+  /** Label shown while status is "error". */
+  errorLabel?: ReactNode;
+  /** A key hint shown after the label, also exposed through aria-keyshortcuts. Binding the key is the caller's job. */
+  shortcut?: string;
+}
+
+/** The tick or cross of a finished action. Decorative: the label beside it says what happened. */
+function StatusMark({ ok, className }: { ok: boolean; className: string }) {
+  return <svg className={className} viewBox="0 0 24 24" aria-hidden="true"><path pathLength={1} d={ok ? "M5 13l4 4L19 7" : "M7 7l10 10M17 7L7 17"} /></svg>;
 }
 
 /** Icon buttons press a little deeper, wide buttons a little less, so every size reads as the same push. */
@@ -87,13 +101,16 @@ function LabelPhase({ children, icon, reduced, ref }: { children: ReactNode; ico
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { className, variant = "primary", size = "md", iconOnly = false, loading = false, disabled, children, onClick, ...props },
+  { className, variant = "primary", size = "md", iconOnly = false, loading: loadingProp = false, status, successLabel = "Done", errorLabel = "Try again", shortcut, disabled, children: label, onClick, ...props },
   ref,
 ) {
   const reduceMotion = useReducedMotion() ?? false;
+  const loading = loadingProp || status === "loading";
+  const outcome = status === "success" || status === "error";
+  const children = outcome ? <><StatusMark ok={status === "success"} className={styles.statusMark} />{iconOnly ? null : status === "success" ? successLabel : errorLabel}</> : label;
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
-  const key = labelKey(children);
+  const key = outcome ? status + labelKey(children) : labelKey(children);
   const width = useMorphWidth(contentRef, key, reduceMotion);
   const setRefs = useCallback((node: HTMLButtonElement | null) => {
     buttonRef.current = node;
@@ -113,6 +130,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       className={classes}
       disabled={disabled}
       aria-busy={loading || undefined}
+      aria-keyshortcuts={shortcut}
+      data-status={status === "idle" ? undefined : status}
+      /* Only buttons that report an outcome announce their label changes. */
+      aria-live={status === undefined ? undefined : "polite"}
       custom={buttonRef}
       variants={pressVariants}
       whileTap={reduceMotion || anchorsLayer || inert ? undefined : "pressed"}
@@ -132,6 +153,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
           </AnimatePresence>
         </span>
       </motion.span>
+      {shortcut && !iconOnly ? <kbd className={styles.shortcut} aria-hidden="true">{shortcut}</kbd> : null}
     </motion.button>
   );
 });

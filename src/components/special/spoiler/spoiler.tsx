@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { Eye, EyeOff } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { staticColor } from '../../../design-system/tokens/tokens'
+import { iconSize, staticColor } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx, seeded } from '../../../utilities/cx'
 import { POOL_PHOTO } from './spoiler-art'
@@ -551,7 +551,7 @@ function PoolLog() {
           {KEYS.map((k) => (
             <li key={k}>
               <button type="button" className={styles.pick} aria-pressed={open[k]} onClick={() => set(k, !open[k])}>
-                {open[k] ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
+                {open[k] ? <Eye size={iconSize.sm} aria-hidden="true" /> : <EyeOff size={iconSize.sm} aria-hidden="true" />}
                 {SHORT[k]}
               </button>
             </li>

@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AtSign, Bell, BellOff, CalendarClock, Check, ChevronDown, ClipboardList, Inbox, Mail, MessageCircle, Minus, Newspaper, Radio, ShieldAlert, SlidersHorizontal, Smartphone, Undo2, UserRound, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
@@ -64,7 +65,7 @@ function HeadMark({ state }: { state: boolean | 'mixed' }) {
       <AnimatePresence initial={false}>
         {state !== false && (
           <motion.span key="fill" className={s.fill} initial={reduced ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.press}>
-            {state === 'mixed' ? <Minus size={12} strokeWidth={3} /> : <Check size={12} strokeWidth={3} />}
+            {state === 'mixed' ? <Minus size={iconSize.xs} strokeWidth={3} /> : <Check size={iconSize.xs} strokeWidth={3} />}
           </motion.span>
         )}
       </AnimatePresence>
@@ -221,15 +222,15 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
       <li key={ev.id} className={s.card} data-open={isOpen || undefined} data-muted={isM || undefined}>
         <h4 className={s.cardHeading}>
           <button type="button" className={s.cardHead} data-head="" aria-expanded={isOpen} aria-controls={`${uid}-${ev.id}`} onClick={() => setOpenId(isOpen ? '' : ev.id)}>
-            <Icon size={16} aria-hidden="true" className={s.cardIcon} />
+            <Icon size={iconSize.md} aria-hidden="true" className={s.cardIcon} />
             <span className={s.cardName}>{ev.label}</span>
             {isM && <span className={s.mutedTag}>Silenced</span>}
             <span className={s.pips} aria-hidden="true">
               {channels.map((c) => { const Ch = channelIcons[c.id]; return <span key={c.id} className={s.pip} data-on={on(ev.id, c.id) || undefined}><Ch size={12} /></span> })}
             </span>
             <span className={s.srOnly}>{isM ? 'Nothing is sent. ' : ''}{live.length ? `On: ${live.map((c) => c.label).join(', ')}` : 'All channels off'}</span>
-            <AnimatePresence>{saved && <motion.span className={s.saved} aria-hidden="true" {...(reduced ? fade : pop)}><Check size={12} strokeWidth={3} /></motion.span>}</AnimatePresence>
-            <motion.span className={s.chev} aria-hidden="true" animate={{ rotate: isOpen ? 180 : 0 }} transition={reduced ? transitions.instant : transitions.press}><ChevronDown size={16} /></motion.span>
+            <AnimatePresence>{saved && <motion.span className={s.saved} aria-hidden="true" {...(reduced ? fade : pop)}><Check size={iconSize.xs} strokeWidth={3} /></motion.span>}</AnimatePresence>
+            <motion.span className={s.chev} aria-hidden="true" animate={{ rotate: isOpen ? 180 : 0 }} transition={reduced ? transitions.instant : transitions.press}><ChevronDown size={iconSize.md} /></motion.span>
           </button>
         </h4>
         <AnimatePresence initial={false}>
@@ -259,7 +260,7 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
               </ul>
               <div className={s.silenceRow}>
                 <button type="button" className={s.silence} aria-pressed={isM} aria-disabled={!!ev.unmutable || undefined} title={ev.unmutable} onClick={() => toggleMute(ev)}>
-                  {isM ? <BellOff size={16} aria-hidden="true" /> : <Bell size={16} aria-hidden="true" />}
+                  {isM ? <BellOff size={iconSize.md} aria-hidden="true" /> : <Bell size={iconSize.md} aria-hidden="true" />}
                   {ev.unmutable ? 'Cannot be silenced' : isM ? 'Silenced, tap to resume' : 'Silence this alert'}
                 </button>
                 {ev.unmutable && <span className={s.channelNote}>{ev.unmutable}</span>}
@@ -286,7 +287,7 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
             return (
               <span key={c.id} className={s.barItem} role="checkbox" tabIndex={0} aria-checked={columnState(c.id)} aria-label={`${c.label} for all events, ${columnCount(c.id)} of ${events.length}`} onClick={() => setColumn(c.id)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setColumn(c.id) } }}>
                 <HeadMark state={columnState(c.id)} />
-                <Icon size={14} aria-hidden="true" />
+                <Icon size={iconSize.sm} aria-hidden="true" />
                 <span className={s.barName}>{c.short}</span>
                 <span className={s.barCount}>{columnCount(c.id)} of {events.length}</span>
               </span>
@@ -309,7 +310,7 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
           <motion.div key={strip.id} className={s.strip} style={{ overflow: 'hidden' }} {...panelAnim}>
             <div className={s.stripInner} role="status">
               <span className={s.stripText}>{strip.text}</span>
-              <button type="button" className={s.undo} onClick={undo}><Undo2 size={14} aria-hidden="true" />Undo</button>
+              <button type="button" className={s.undo} onClick={undo}><Undo2 size={iconSize.sm} aria-hidden="true" />Undo</button>
             </div>
           </motion.div>
         )}
@@ -342,9 +343,9 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
                           return (
                             <span key={c.id} className={s.overrideCell} data-overridden={overridden || undefined}>
                               <button type="button" role="checkbox" aria-checked={value} aria-disabled={!!lock || undefined} aria-label={`${ev.label} by ${c.label} in ${projectName}${overridden ? ', differs from team setting' : ''}`} className={s.miniBox} data-on={value || undefined} onClick={() => { if (!lock) setOverride(project, ev, c.id, !value) }}>
-                                {value && <Check size={12} strokeWidth={3} aria-hidden="true" />}
+                                {value && <Check size={iconSize.xs} strokeWidth={3} aria-hidden="true" />}
                               </button>
-                              {overridden && <button type="button" className={s.reset} aria-label={`Reset ${ev.label} by ${c.label} to team setting`} onClick={() => setOverride(project, ev, c.id, undefined)}><Undo2 size={12} aria-hidden="true" /></button>}
+                              {overridden && <button type="button" className={s.reset} aria-label={`Reset ${ev.label} by ${c.label} to team setting`} onClick={() => setOverride(project, ev, c.id, undefined)}><Undo2 size={iconSize.xs} aria-hidden="true" /></button>}
                             </span>
                           )
                         })}
@@ -366,14 +367,14 @@ export function NotificationPreferences({ title = 'Callout alerts', description 
         <span className={s.status} data-status={status}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={status} className={s.statusText} {...(reduced ? fade : enter)}>
-              {status === 'saved' && <Check size={13} aria-hidden="true" />}{statusText[status]}
+              {status === 'saved' && <Check size={iconSize.sm} aria-hidden="true" />}{statusText[status]}
               {status === 'error' && <button type="button" className={s.retry} onClick={save}>Retry</button>}
             </motion.span>
           </AnimatePresence>
           <span className={s.statusSizer} aria-hidden="true">Couldn&apos;t save Retry</span>
         </span>
         <button type="button" className={s.overrides} aria-expanded={panel} aria-controls={`${uid}-units`} onClick={() => setPanel(!panel)}>
-          <SlidersHorizontal size={14} aria-hidden="true" />Unit overrides <span className={s.count}>{overrideCount}</span>
+          <SlidersHorizontal size={iconSize.sm} aria-hidden="true" />Unit overrides <span className={s.count}>{overrideCount}</span>
         </button>
       </footer>
       <p className={s.srOnly} role="status" aria-live="polite">{announce}</p>

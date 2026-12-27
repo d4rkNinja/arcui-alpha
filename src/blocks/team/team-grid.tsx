@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, ChevronDown, Mail, MapPin, Phone } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -9,6 +10,7 @@ import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { vesselArt, type Vessel } from './team-grid-art'
+import { Button } from '../../components/actions/button/button'
 import styles from './team-grid.module.css'
 
 /** One sample teacher or technician at the school. Portraits and vessel drawings are generated artwork; contact details are sample data. */
@@ -81,12 +83,12 @@ function Details({ person, titleAs: Title = 'h3' }: { person: TeamPerson; titleA
       <dl className={styles.ledger}>
         <div className={styles.ledgerRow}>
           <dt>Based in</dt>
-          <dd><MapPin size={14} aria-hidden /> {person.location}</dd>
+          <dd><MapPin size={iconSize.sm} aria-hidden /> {person.location}</dd>
         </div>
         <div className={styles.ledgerRow}>
           <dt>Email</dt>
           <dd>
-            <Mail size={14} aria-hidden />
+            <Mail size={iconSize.sm} aria-hidden />
             <span className={styles.value}>{person.email}</span>
             <CopyButton value={person.email} iconOnly variant="plain" label={`Copy ${first(person.name)}'s email`} />
           </dd>
@@ -94,7 +96,7 @@ function Details({ person, titleAs: Title = 'h3' }: { person: TeamPerson; titleA
         <div className={styles.ledgerRow}>
           <dt>Phone</dt>
           <dd>
-            <Phone size={14} aria-hidden />
+            <Phone size={iconSize.sm} aria-hidden />
             <span className={cx(styles.value, styles.mono)}>{person.phone}</span>
             <CopyButton value={person.phone} iconOnly variant="plain" label={`Copy ${first(person.name)}'s phone number`} />
           </dd>
@@ -137,9 +139,9 @@ export function TeamGrid({ variant = 'gallery', people = sample, heading = 'Teac
 
   const pager = (
     <div className={styles.pager}>
-      <button type="button" className={styles.pageButton} aria-label="Previous person" onClick={() => select(index - 1)}><ArrowLeft size={16} aria-hidden /></button>
+      <Button type="button" variant="secondary" size="sm" iconOnly className={styles.pageButton} aria-label="Previous person" onClick={() => select(index - 1)}><ArrowLeft size={iconSize.md} aria-hidden /></Button>
       <span className={styles.pageCount} aria-hidden>{index + 1} of {count}</span>
-      <button type="button" className={styles.pageButton} aria-label="Next person" onClick={() => select(index + 1)}><ArrowRight size={16} aria-hidden /></button>
+      <Button type="button" variant="secondary" size="sm" iconOnly className={styles.pageButton} aria-label="Next person" onClick={() => select(index + 1)}><ArrowRight size={iconSize.md} aria-hidden /></Button>
     </div>
   )
   const status = <p className={styles.srOnly} role="status" aria-live="polite">{person.name}, {person.role}, {index + 1} of {count}</p>
@@ -216,7 +218,7 @@ export function TeamGrid({ variant = 'gallery', people = sample, heading = 'Teac
                         <span className={styles.cardRole}>{p.role}</span>
                       </span>
                       <span className={styles.itemPlace}>{p.location}</span>
-                      <ChevronDown size={16} className={cx(styles.chevron, isOpen && styles.chevronOpen)} aria-hidden />
+                      <ChevronDown size={iconSize.md} className={cx(styles.chevron, isOpen && styles.chevronOpen)} aria-hidden />
                     </button>
                   </h3>
                   <AnimatePresence initial={false}>

@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 
 import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -194,7 +195,7 @@ function CopyButton({ label, icon, onCopy, reduced, className, focusable = false
     try { await onCopy(); setState("done"); } catch { setState("error"); }
     timer.current = window.setTimeout(() => setState("idle"), 1400);
   };
-  const glyph = state === "done" ? <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="M4 12l5 5L20 6" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: motionTokens.duration.instant / 2 }} /></svg> : state === "error" ? <Icon icon={Cancel01Icon} size={14} /> : icon;
+  const glyph = state === "done" ? <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="M4 12l5 5L20 6" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: motionTokens.duration.instant / 2 }} /></svg> : state === "error" ? <Icon icon={Cancel01Icon} size={iconSize.sm} /> : icon;
   return <Button variant="ghost" size="sm" tabIndex={focusable ? undefined : -1} className={[styles.action, className].filter(Boolean).join(" ")} data-state={state} aria-label={state === "done" ? "Copied" : state === "error" ? "Copy failed" : label} title={label}
     onClick={event => { event.stopPropagation(); void run(); }}>
     <AnimatePresence initial={false} mode="popLayout">
@@ -462,20 +463,20 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
   return <div ref={ref} className={[styles.root, className].filter(Boolean).join(" ")} style={heightStyle}>
     {searchable || rows.length > 1 ? <div className={styles.toolbar}>
       {searchable ? <label className={styles.search}>
-        <Icon icon={Search01Icon} size={16} className={styles.searchIcon} />
+        <Icon icon={Search01Icon} size={iconSize.md} className={styles.searchIcon} />
         <input ref={searchRef} type="search" className={styles.input} value={query} placeholder="Search JSON" aria-label="Search JSON" aria-controls={`${uid}-tree`}
           onChange={event => onQuery(event.target.value)} onKeyDown={onSearchKeyDown} spellCheck={false} autoComplete="off" />
         <AnimatePresence initial={false}>
           {needle ? <motion.span key="matches" className={styles.matches} initial={reduced ? { opacity: 0 } : { opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: 6 }} transition={{ duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }}>
             <span className={styles.count} aria-live="polite">{matchCount ? `${Math.min(matchIndex, matchCount - 1) + 1}/${matchCount}` : "0/0"}</span>
-            <Button variant="ghost" size="sm" className={styles.tool} aria-label="Previous match" disabled={!matchCount} onClick={() => stepMatch(-1)}><Icon icon={ArrowUp01Icon} size={16} /></Button>
-            <Button variant="ghost" size="sm" className={styles.tool} aria-label="Next match" disabled={!matchCount} onClick={() => stepMatch(1)}><Icon icon={ArrowDown01Icon} size={16} /></Button>
+            <Button variant="ghost" size="sm" className={styles.tool} aria-label="Previous match" disabled={!matchCount} onClick={() => stepMatch(-1)}><Icon icon={ArrowUp01Icon} size={iconSize.md} /></Button>
+            <Button variant="ghost" size="sm" className={styles.tool} aria-label="Next match" disabled={!matchCount} onClick={() => stepMatch(1)}><Icon icon={ArrowDown01Icon} size={iconSize.md} /></Button>
           </motion.span> : null}
         </AnimatePresence>
       </label> : <span className={styles.grow} />}
       <span className={styles.divider} aria-hidden="true" />
-      <Button variant="ghost" size="sm" className={styles.tool} aria-label="Expand all" title="Expand all" onClick={expandAll}><Icon icon={ArrowExpand02Icon} size={16} /></Button>
-      <Button variant="ghost" size="sm" className={styles.tool} aria-label="Collapse all" title="Collapse all" onClick={collapseAll}><Icon icon={ArrowShrink02Icon} size={16} /></Button>
+      <Button variant="ghost" size="sm" className={styles.tool} aria-label="Expand all" title="Expand all" onClick={expandAll}><Icon icon={ArrowExpand02Icon} size={iconSize.md} /></Button>
+      <Button variant="ghost" size="sm" className={styles.tool} aria-label="Collapse all" title="Collapse all" onClick={collapseAll}><Icon icon={ArrowShrink02Icon} size={iconSize.md} /></Button>
     </div> : null}
 
     <LayoutGroup id={uid}>
@@ -505,7 +506,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                   <span className={styles.moreLabel}>Show {Math.min(pageSize, row.hidden ?? 0)} more</span>
                   <span className={styles.muted}>{row.hidden} hidden</span>
                 </span> : <>
-                  <span className={styles.chevron} data-open={row.open || undefined} data-branch={branch || undefined} aria-hidden="true">{branch ? <Icon icon={ArrowRight01Icon} size={14} /> : null}</span>
+                  <span className={styles.chevron} data-open={row.open || undefined} data-branch={branch || undefined} aria-hidden="true">{branch ? <Icon icon={ArrowRight01Icon} size={iconSize.sm} /> : null}</span>
                   <span className={typeof row.name === "number" ? styles.index : styles.key}>
                     {row.name === null ? rootName : typeof row.name === "number" ? row.name : <Highlight text={row.name} needle={mark} current={isCurrentMatch} />}
                   </span>
@@ -519,8 +520,8 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                         {row.type === "string" ? <>&quot;<Highlight text={row.value as string} needle={mark} current={isCurrentMatch} />&quot;</> : <Highlight text={primitiveText(row.value, row.type)} needle={mark} current={isCurrentMatch} />}
                       </span>}
                   {copyable && !(touch && showPath) ? <span className={styles.actions}>
-                    <CopyButton label="Copy value" icon={<Icon icon={Copy01Icon} size={14} />} reduced={reduced} onCopy={() => copy(row, "value")} />
-                    <CopyButton label="Copy path" icon={<Icon icon={Link02Icon} size={14} />} reduced={reduced} onCopy={() => copy(row, "path")} />
+                    <CopyButton label="Copy value" icon={<Icon icon={Copy01Icon} size={iconSize.sm} />} reduced={reduced} onCopy={() => copy(row, "value")} />
+                    <CopyButton label="Copy path" icon={<Icon icon={Link02Icon} size={iconSize.sm} />} reduced={reduced} onCopy={() => copy(row, "path")} />
                   </span> : null}
                 </>}
               </span>

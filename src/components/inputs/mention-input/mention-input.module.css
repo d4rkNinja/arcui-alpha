@@ -6,19 +6,21 @@
   font-family: var(--font-body);
   letter-spacing: var(--tracking-body);
 }
-.root[data-disabled] { opacity: .55; }
+.root[data-disabled] { opacity: var(--opacity-disabled); }
 
 /* The field's height springs to its text. The mirror and the textarea share every metric so tokens sit exactly under their characters. */
 .field {
   position: relative;
   box-sizing: content-box;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: var(--border-width) solid var(--field-border);
   border-radius: var(--radius-control);
-  background: var(--surface);
-  transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+  background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg);
+  box-shadow: var(--field-shadow);
+  transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard);
 }
-.field[data-focused] { border-color: var(--border-strong); }
+@media (hover: hover) and (pointer: fine) { .field:hover:not([data-focused]) { border-color: var(--field-border-hover); } }
+.field[data-focused] { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
 
 .backdrop,
 .textarea {
@@ -80,10 +82,10 @@
 .popover {
   position: absolute;
   z-index: calc(var(--z-header) + 10);
-  width: 272px;
+  width: calc(var(--unit) * 68);
   max-width: 100%;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: var(--border-width) solid var(--border);
   border-radius: calc(var(--radius-3xl) + var(--space-0-5));
   background: var(--surface-raised);
   box-shadow: var(--shadow-floating);
@@ -109,8 +111,8 @@
 
 .avatar {
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: calc(var(--unit) * 7);
+  height: calc(var(--unit) * 7);
   flex: none;
   overflow: hidden;
   place-items: center;
@@ -121,7 +123,7 @@
   font-weight: var(--weight-medium);
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
-.glyph { display: grid; width: 28px; height: 28px; flex: none; place-items: center; color: var(--text-secondary); }
+.glyph { display: grid; width: calc(var(--unit) * 7); height: calc(var(--unit) * 7); flex: none; place-items: center; color: var(--text-secondary); }
 
 .optionText { display: grid; min-width: 0; flex: 1; }
 .optionLabel { overflow: hidden; color: var(--text-secondary); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
@@ -134,11 +136,10 @@
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-:root .field[data-focused] { border-color: var(--accent); }
 :root .token { border-radius: var(--radius-md); }
 :root .highlight { background: var(--accent-soft); border-radius: max(var(--radius-md), calc(var(--radius-panel) - var(--radius-sm))); }
 :root .popover { border-radius: var(--radius-panel); }
 :root .option[aria-selected="true"] .optionLabel { color: var(--link-accent); }
 @media (pointer: coarse), (max-width: 640px) {
-  :root .option { min-height: 44px; }
+  :root .option { min-height: var(--touch-target); }
 }

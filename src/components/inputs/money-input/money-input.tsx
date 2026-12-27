@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import type { ClipboardEvent as ReactClipboardEvent, FocusEvent as ReactFocusEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
@@ -63,7 +64,7 @@ const standardEase = [...motionTokens.ease.standard] as Bezier;
 const { spring, blur, duration } = motionTokens;
 const physical = (visualDuration: number, bounce: number): Transition => {
   const root = (2 * Math.PI) / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
+  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }; // motion-ok: stiffness form of a named token spring, so velocity carries through
 };
 const GLIDE = physical(spring.morph.visualDuration, 0);
 const MAX_INTEGER_DIGITS = 12;
@@ -507,7 +508,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
           aria-label={`${code} currency, ${info.name}`} data-open={menuOpen || undefined} onClick={() => (menuOpen ? closeMenu(true) : openMenu())}
           onKeyDown={event => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); openMenu(); } }}>
           <span className={styles.code}>{code}</span>
-          <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: menuOpen ? 180 : 0 }} transition={reduced ? { duration: 0 } : GLIDE}><Icon icon={ChevronDown} size={16} /></motion.span>
+          <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: menuOpen ? 180 : 0 }} transition={reduced ? { duration: 0 } : GLIDE}><Icon icon={ChevronDown} size={iconSize.md} /></motion.span>
         </button>
         <AnimatePresence>
           {menuOpen && <motion.div key="menu" className={styles.menu}
@@ -523,7 +524,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
                 <span className={styles.optionSymbol} aria-hidden="true">{option.symbol}</span>
                 <span className={styles.optionCode}>{option.code}</span>
                 <span className={styles.optionName}>{option.name}</span>
-                <span className={styles.check} data-on={option.code === code || undefined} aria-hidden="true"><Icon icon={Check} size={16} /></span>
+                <span className={styles.check} data-on={option.code === code || undefined} aria-hidden="true"><Icon icon={Check} size={iconSize.md} /></span>
               </div>)}
             </div>
           </motion.div>}

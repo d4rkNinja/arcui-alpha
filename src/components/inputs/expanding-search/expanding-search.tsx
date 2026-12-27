@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
@@ -289,7 +290,7 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
   return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-anchor={anchor}>
     <motion.div ref={shellRef} className={styles.shell} data-expanded={expanded || undefined} style={{ width }}>
       <Button variant="ghost" ref={buttonRef} type="button" className={styles.trigger} aria-label={label} hidden={expanded} onClick={expand} />
-      <Icon icon={Search01Icon} className={styles.icon} size={18} />
+      <Icon icon={Search01Icon} className={styles.icon} size={iconSize.lg} />
       {/* Fade the placeholder as the field opens and closes. */}
       <motion.input ref={inputRef} className={styles.input} type="text" role="combobox" inert={!expanded} value={query} placeholder={placeholder ?? label}
         aria-label={label} aria-expanded={panelOpen} aria-controls={panelOpen && mode !== "empty" ? listboxId : undefined} aria-autocomplete="list"

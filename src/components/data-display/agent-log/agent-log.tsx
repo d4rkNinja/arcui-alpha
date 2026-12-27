@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronRight, Loader, Play, RotateCcw, Square, TriangleAlert } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
@@ -129,7 +130,7 @@ export function AgentLog({ title = 'Which orchard rows should be picked first th
     return (
       <article className={s.card} data-state={st.state} aria-label={st.name}>
         <header className={s.cardHead}>
-          <span className={s.mark} aria-hidden="true">{st.state === 'running' ? <Loader className={s.spin} size={16} /> : st.state === 'error' ? <TriangleAlert size={16} style={{ color: 'var(--danger)' }} /> : st.mark}</span>
+          <span className={s.mark} aria-hidden="true">{st.state === 'running' ? <Loader className={s.spin} size={iconSize.md} /> : st.state === 'error' ? <TriangleAlert size={iconSize.md} style={{ color: 'var(--danger)' }} /> : st.mark}</span>
           <h4 className={s.cardTitle}>{word}{st.name}</h4>
           {st.source && <span className={s.source}>{st.source}</span>}
           {st.state === 'running' && <span className={s.cardState}>In progress</span>}
@@ -140,7 +141,7 @@ export function AgentLog({ title = 'Which orchard rows should be picked first th
         {st.input && (
           <div className={s.section}>
             <button type="button" className={s.disclose} aria-expanded={isOpen} aria-controls={panelId} onClick={() => setUserOpen((p) => ({ ...p, [st.id]: !isOpen }))}>
-              <ChevronRight className={s.chevron} data-open={isOpen || undefined} size={14} aria-hidden="true" />
+              <ChevronRight className={s.chevron} data-open={isOpen || undefined} size={iconSize.sm} aria-hidden="true" />
               Asked
             </button>
             <AnimatePresence initial={false}>
@@ -208,9 +209,9 @@ export function AgentLog({ title = 'Which orchard rows should be picked first th
           </div>
         )}
         <div className={s.actions}>
-          {shownStatus === 'running' && handleStop && <button type="button" className={s.btn} onClick={handleStop}><Square size={12} fill="currentColor" aria-hidden="true" />Stop run</button>}
-          {shownStatus === 'stopped' && handleResume && <button type="button" className={s.btn} onClick={handleResume}><Play size={14} aria-hidden="true" />Resume run</button>}
-          {shownStatus === 'done' && handleRestart && <button type="button" className={s.btn} onClick={handleRestart}><RotateCcw size={14} aria-hidden="true" />Start again</button>}
+          {shownStatus === 'running' && handleStop && <button type="button" className={s.btn} onClick={handleStop}><Square size={iconSize.xs} fill="currentColor" aria-hidden="true" />Stop run</button>}
+          {shownStatus === 'stopped' && handleResume && <button type="button" className={s.btn} onClick={handleResume}><Play size={iconSize.sm} aria-hidden="true" />Resume run</button>}
+          {shownStatus === 'done' && handleRestart && <button type="button" className={s.btn} onClick={handleRestart}><RotateCcw size={iconSize.sm} aria-hidden="true" />Start again</button>}
         </div>
       </footer>
       <div className={s.sr} role="status" aria-live="polite">

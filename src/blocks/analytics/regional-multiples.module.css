@@ -1,27 +1,27 @@
 .root { container-type: inline-size; position: relative; display: flex; flex-direction: column; width: 100%; min-width: 0; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); overflow: hidden; }
 
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border-strong); }
-.titles { flex: 1 1 14rem; min-width: 0; }
+.titles { flex: 1 1 calc(var(--unit) * 56); min-width: 0; }
 .heading { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--foreground); }
 .desc { margin: 0; font-size: var(--text-xs); color: var(--text-secondary); }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); max-width: 100%; }
 
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border); }
-.when { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); flex: 1 1 16rem; min-width: 0; }
+.when { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); flex: 1 1 calc(var(--unit) * 64); min-width: 0; }
 .period { font-size: var(--text-lg); font-weight: var(--weight-medium); color: var(--foreground); }
 .tag { font-size: var(--text-xs); color: var(--text-secondary); }
 .totalValue { margin-left: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--foreground); font-variant-numeric: tabular-nums; }
 .key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-xs); color: var(--text-muted); }
 .key span { display: inline-flex; align-items: center; gap: var(--space-2); }
-.swatch { display: inline-block; width: var(--space-4); height: 0; border-top: 2px solid var(--series-1); }
-.swatchGhost { border-top: 1px dashed var(--text-muted); }
+.swatch { display: inline-block; width: var(--space-4); height: 0; border-top: var(--border-width-thick) solid var(--series-1); }
+.swatchGhost { border-top: var(--border-width) dashed var(--text-muted); }
 
-.grid { display: flex; flex-direction: column; outline-offset: -2px; }
-.grid:focus-visible { outline: 2px solid var(--accent); }
+.grid { display: flex; flex-direction: column; outline-offset: calc(-1 * calc(var(--unit) * 0.5)); }
+.grid:focus-visible { outline: var(--border-width-thick) solid var(--accent); }
 
-.cell { --plot-h: 3.75rem; --label-w: 11rem; min-width: 0; background: var(--surface); border-bottom: var(--border-width) solid var(--border-subtle); }
+.cell { --plot-h: calc(var(--unit) * 15); --label-w: calc(var(--unit) * 44); min-width: 0; background: var(--surface); border-bottom: var(--border-width) solid var(--border-subtle); }
 .cell:last-child { border-bottom: 0; }
-.inner { display: grid; grid-template-columns: var(--label-w) minmax(0, 1fr) 5.5rem; align-items: center; column-gap: var(--space-4); padding: var(--space-3) var(--space-4); transition: opacity var(--duration-considered) var(--ease-standard); }
+.inner { display: grid; grid-template-columns: var(--label-w) minmax(0, 1fr) calc(var(--unit) * 22); align-items: center; column-gap: var(--space-4); padding: var(--space-3) var(--space-4); transition: opacity var(--duration-considered) var(--ease-standard); }
 @container (max-width: 37.99rem) {
   .cell { --label-w: auto; }
   .inner { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-2); }
@@ -29,7 +29,7 @@
   .value { grid-column: 2; grid-row: 1; align-self: start; }
   .chart { grid-column: 1 / -1; grid-row: 2; }
 }
-.inner[data-dim] .plot { opacity: 0.55; }
+.inner[data-dim] .plot { opacity: var(--opacity-disabled); }
 .inner[data-dim] .name, .inner[data-dim] .value, .inner[data-dim] .trend, .inner[data-dim] .trend[data-tone], .inner[data-dim] .vs, .inner[data-dim] .tick { color: var(--text-secondary); }
 .plot { transition: opacity var(--duration-considered) var(--ease-standard); }
 
@@ -42,17 +42,17 @@
 .vs { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; }
 
 .chart { display: flex; gap: var(--space-2); min-width: 0; }
-.ticks { position: relative; width: 2.25rem; height: var(--plot-h); flex: none; }
+.ticks { position: relative; width: calc(var(--unit) * 9); height: var(--plot-h); flex: none; }
 .tick { position: absolute; left: 0; top: 0; display: block; width: 100%; font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; line-height: var(--leading-none); text-align: right; }
 .tick > span { display: block; translate: 0 -50%; white-space: nowrap; }
 .plot { position: relative; flex: 1 1 0; min-width: 0; height: var(--plot-h); touch-action: pan-y; cursor: crosshair; border-bottom: var(--border-width) solid var(--border-strong); border-left: var(--border-width) solid var(--border-subtle); }
 .svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .line { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .area { fill: color-mix(in oklab, var(--series-1) 10%, transparent); stroke: none; }
-.ghost { fill: none; stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.7; }
+.ghost { fill: none; stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: var(--opacity-muted); }
 .track { position: absolute; inset: 0; pointer-events: none; }
 .cross { position: absolute; left: 0; top: 0; bottom: 0; border-left: var(--border-width) solid var(--border-strong); }
-.dot { position: absolute; left: 0; top: 0; width: var(--space-2); height: var(--space-2); translate: -50% -50%; border-radius: 50%; background: var(--series-1); box-shadow: 0 0 0 2px var(--surface); }
+.dot { position: absolute; left: 0; top: 0; width: var(--space-2); height: var(--space-2); translate: -50% -50%; border-radius: 50%; background: var(--series-1); box-shadow: 0 0 0 calc(var(--unit) * 0.5) var(--surface); }
 
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 

@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { AnimatePresence, animate, motion, useMotionValue } from 'motion/react'
 import { AlertTriangle, Check, ChevronDown, Play, Square, X } from 'lucide-react'
@@ -18,6 +19,8 @@ import {
   type EvalSuiteData,
 } from './eval-suite-data'
 import { modelGlyph } from './eval-suite-art'
+import { Button } from '../../components/actions/button/button'
+import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
 import styles from './eval-suite.module.css'
 
 export type { EvalCase, EvalCaseResult, EvalModel, EvalOutcome, EvalRunRecord, EvalSuiteData } from './eval-suite-data'
@@ -193,7 +196,7 @@ function Drill({
         {result.output && testCase.baselineOutput && <Diff a={testCase.baselineOutput} b={result.output} />}
         {result.error && (
           <p className={styles.errorNote}>
-            <AlertTriangle size={14} aria-hidden="true" /> {result.error}
+            <AlertTriangle size={iconSize.sm} aria-hidden="true" /> {result.error}
           </p>
         )}
         {result.scores && (
@@ -226,22 +229,21 @@ function Drill({
         <div className={styles.triage}>
           {!triage || triage.busy ? (
             <>
-              <button type="button" className={styles.ghostBtn} disabled={triage?.busy} onClick={() => onTriage('expected')} ref={(el) => { if (el && focusFirst.current) { focusFirst.current = false; el.focus() } }}>
+              <Button type="button" variant="secondary" size="sm" className={styles.ghostBtn} disabled={triage?.busy} onClick={() => onTriage('expected')} ref={(el) => { if (el && focusFirst.current) { focusFirst.current = false; el.focus() } }}>
                 Accept this change
-              </button>
-              <button type="button" className={styles.ghostBtn} disabled={triage?.busy} onClick={() => onTriage('issue')}>
+              </Button>
+              <Button type="button" variant="secondary" size="sm" className={styles.ghostBtn} disabled={triage?.busy} onClick={() => onTriage('issue')}>
                 Raise a ticket
-              </button>
+              </Button>
             </>
           ) : (
             <p className={styles.done}>
-              <Check size={14} aria-hidden="true" />
+              <Check size={iconSize.sm} aria-hidden="true" />
               <span>
                 {triage.kind === 'expected' ? `Accepted against ${baseVersion}` : `Ticket ${triage.key ?? ''} raised`}
                 {triage.simulated ? ' (simulated, nothing was sent)' : ''}
               </span>
-              <button
-                type="button"
+              <Button type="button" variant="ghost" size="xs"
                 className={styles.undo}
                 ref={focusOnMount}
                 onClick={() => {
@@ -250,7 +252,7 @@ function Drill({
                 }}
               >
                 Undo
-              </button>
+              </Button>
             </p>
           )}
         </div>
@@ -508,14 +510,14 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
             Candidate {suite.candidate.version}, last accepted {suite.baseline.version}, {total} scenarios
           </p>
         </div>
-        <button type="button" className={styles.run} onClick={busy ? stop : start} data-busy={busy || undefined}>
+        <Button type="button" variant="primary" size="sm" className={styles.run} onClick={busy ? stop : start} data-busy={busy || undefined}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={runLabel} className={styles.runLabel} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-              {busy ? <Square size={12} fill="currentColor" aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+              {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}
               {runLabel}
             </motion.span>
           </AnimatePresence>
-        </button>
+        </Button>
       </header>
 
       <div className={styles.summary}>
@@ -606,11 +608,11 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
 
         <div className={styles.listArea}>
           <div className={styles.filter} role="radiogroup" aria-label="Show answers" onKeyDown={filterKey}>
+            <ElasticIndicator selector='[aria-checked="true"]' className={styles.pill} />
             {filters.map((f) => {
               const on = filter === f.id
               return (
                 <button key={f.id} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className={styles.fbtn} onClick={() => pick(f.id)}>
-                  {on && <motion.span layoutId={`${uid}-pill`} className={styles.pill} transition={reduced ? transitions.instant : transitions.layout} />}
                   <span className={styles.fText}>
                     {f.label}
                     {(f.id === 'all' || started) && <span className={styles.count}> {countFor(f.id)}</span>}
@@ -625,6 +627,7 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
               </p>
             ) : (
               <ul className={styles.cases} aria-label="Answers">
+                <GlideHighlight hover="[data-glide-row]" className={styles.glide} />
                 {visible.map(({ c, r }) => {
                   const k = kindOf(c, r)
                   const can = Boolean(c.input) || Boolean(r.error)
@@ -635,11 +638,11 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
                   return (
                     <motion.li key={c.id} className={styles.caseItem} initial={reduced ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.spring}>
                       {can ? (
-                        <button type="button" className={styles.caseRow} aria-expanded={isOpen} aria-controls={isOpen ? drillId : undefined} onClick={() => setOpen(isOpen ? null : c.id)}>
+                        <button type="button" data-glide-row="" className={styles.caseRow} aria-expanded={isOpen} aria-controls={isOpen ? drillId : undefined} onClick={() => setOpen(isOpen ? null : c.id)}>
                           <CaseBody title={c.title} category={c.category} tag={tag} kind={k} baseline={c.baseline} now={r.outcome} triaged={t && !t.busy ? (t.kind === 'issue' ? t.key : 'Accepted') : undefined} chevron />
                         </button>
                       ) : (
-                        <div className={styles.caseRow} data-static>
+                        <div data-glide-row="" className={styles.caseRow} data-static>
                           <CaseBody title={c.title} category={c.category} tag={tag} kind={k} baseline={c.baseline} now={r.outcome} />
                         </div>
                       )}
@@ -654,14 +657,14 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
               </ul>
             )}
             {rows.length > limit && (
-              <button type="button" className={styles.more} onClick={() => setLimit(limit + PAGE)}>
+              <Button type="button" variant="ghost" size="sm" className={styles.more} onClick={() => setLimit(limit + PAGE)}>
                 Show more <span className={styles.count}>{rows.length - limit}</span>
-              </button>
+              </Button>
             )}
             {status === 'error' && (
               <p className={styles.errorRow}>
-                <AlertTriangle size={14} aria-hidden="true" /> The run stopped early.
-                <button type="button" className={styles.undo} onClick={() => void start()}>Try again</button>
+                <AlertTriangle size={iconSize.sm} aria-hidden="true" /> The run stopped early.
+                <Button type="button" variant="ghost" size="xs" className={styles.undo} onClick={() => void start()}>Try again</Button>
               </p>
             )}
         </div>
@@ -683,10 +686,10 @@ function CaseBody({ title, category, tag, kind, baseline, now, triaged, chevron 
       <span className={styles.caseCat}>{category}</span>
       {triaged && <span className={styles.triaged}>{triaged}</span>}
       <span className={styles.tag} data-kind={kind}>
-        {kind === 'regression' || kind === 'fail' ? <X size={11} strokeWidth={2.6} aria-hidden="true" /> : kind === 'improved' || kind === 'pass' ? <Check size={11} strokeWidth={2.6} aria-hidden="true" /> : null}
+        {kind === 'regression' || kind === 'fail' ? <X size={iconSize.xs} strokeWidth={2.6} aria-hidden="true" /> : kind === 'improved' || kind === 'pass' ? <Check size={iconSize.xs} strokeWidth={2.6} aria-hidden="true" /> : null}
         <span className={styles.tagText}>{tag}</span>
       </span>
-      {chevron && <ChevronDown size={14} className={styles.chev} aria-hidden="true" />}
+      {chevron && <ChevronDown size={iconSize.sm} className={styles.chev} aria-hidden="true" />}
     </>
   )
 }

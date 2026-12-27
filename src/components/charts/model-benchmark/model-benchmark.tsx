@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { motion } from 'motion/react'
 import { Check, Eye, EyeOff } from 'lucide-react'
 import { useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
@@ -8,6 +9,7 @@ import { useInterval } from '../../../hooks/use-timers'
 import { cx, seeded } from '../../../utilities/cx'
 import { reefArt, soundingArt, tillerArt, type ArtPiece } from './model-benchmark-art'
 import s from './model-benchmark.module.css'
+import { ChartFrame } from '../core/chart'
 
 export type RaceModel = { id: string; name: string; mark: ReactNode; color?: string }
 export type RaceToken = { text: string; at: number }
@@ -112,10 +114,14 @@ export type ModelBenchmarkProps = {
   className?: string
   /** Inline styles. */
   style?: CSSProperties
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
+  /** Message when there is nothing to draw. */
+  emptyLabel?: string
 }
 
 /** One question put to several assistants, answers side by side on a shared clock. Watch the words arrive, move the clock from the footer, then pick the answer you like best. Sample answers. */
-export function ModelBenchmark({ prompt, models = sampleModels, answers, round, kept, defaultKept = null, onKeep, wins, blind, defaultBlind = false, onBlindChange, onRetry, onNext, span = 3, lines = 3, className, style }: ModelBenchmarkProps) {
+export function ModelBenchmark({ prompt, models = sampleModels, answers, round, kept, defaultKept = null, onKeep, wins, blind, defaultBlind = false, onBlindChange, onRetry, onNext, span = 3, lines = 3, className, style, loading = false, emptyLabel = 'No models to compare' }: ModelBenchmarkProps) {
   const reduced = useReducedMotion()
   const simulated = !answers
   const [simRound, setSimRound] = useState(0)
@@ -196,12 +202,12 @@ export function ModelBenchmark({ prompt, models = sampleModels, answers, round, 
   }
 
   return (
-    <section data-house="" className={cx(s.card, className)} style={style} aria-label="Answer comparison">
+    <ChartFrame loading={loading} shape="rows" empty={models.length === 0} message={emptyLabel}><section data-house="" className={cx(s.card, className)} style={style} aria-label="Answer comparison">
       <header className={s.head}>
         <h3 className={s.prompt}>{prompt ?? (simulated ? script.prompt : '')}</h3>
         <div className={s.tools}>
           <button type="button" className={cx(s.tool, isBlind && s.on)} aria-pressed={isBlind} onClick={toggleBlind}>
-            {isBlind ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
+            {isBlind ? <EyeOff size={iconSize.sm} aria-hidden="true" /> : <Eye size={iconSize.sm} aria-hidden="true" />}
             Hide names
           </button>
           {showNext && <button type="button" className={s.tool} onClick={next}>Next question</button>}
@@ -229,7 +235,7 @@ export function ModelBenchmark({ prompt, models = sampleModels, answers, round, 
                   </span>
                 </div>
                 <button type="button" className={s.keep} aria-pressed={keptId === x.m.id} onClick={() => keep(x.m.id)}>
-                  {keptId === x.m.id ? <><Check size={14} aria-hidden="true" />Picked</> : 'Pick'}
+                  {keptId === x.m.id ? <><Check size={iconSize.sm} aria-hidden="true" />Picked</> : 'Pick'}
                   <span className={s.sr}> {x.label}</span>
                 </button>
               </div>
@@ -272,6 +278,6 @@ export function ModelBenchmark({ prompt, models = sampleModels, answers, round, 
         </div>
       </div>
       <div className={s.sr} role="status" aria-live="polite">{keptId ? `Picked ${models.find((m) => m.id === keptId)?.name ?? 'an answer'}` : ''}</div>
-    </section>
+    </section></ChartFrame>
   )
 }

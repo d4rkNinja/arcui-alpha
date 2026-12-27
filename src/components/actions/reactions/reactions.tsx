@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../button/button";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
@@ -12,6 +13,7 @@ import { Tick02Icon, SmilePlusIcon, Cancel01Icon } from "@hugeicons/core-free-ic
 import { Icon as Glyph } from "../../../utilities/arc/icons";
 import type { LucideIcon } from "lucide-react";
 import { motionTokensV2 as motionTokens, pressScale } from "../../../design-system/motion/motion-tokens";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import styles from "./reactions.module.css";
 
 /**
@@ -20,7 +22,11 @@ import styles from "./reactions.module.css";
  * when people need to say something specific, give them a reply field instead.
  */
 export interface ReactionOption { id: string; label: string; icon: LucideIcon }
-export interface Reaction { id: string; count: number; reacted: boolean }
+export interface Reaction {
+  id: string; count: number; reacted: boolean;
+  /** Names of others who chose it, newest first. The pill's tip and accessible name list them, so a count has faces behind it. */
+  people?: string[];
+}
 export interface ReactionsProps {
   /** Every reaction the picker offers, in picker order. */
   options: ReactionOption[];
@@ -87,31 +93,27 @@ const iconEnter = { ...motionTokens.spring.snappy, opacity: { duration: motionTo
 const textIn = fadeIn;
 const textOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant } };
 
+/** "You, Ava, Marcus and 9 others": up to two names, then the remainder. */
+function whoReacted({ count, reacted, people = [] }: Reaction): string {
+  if (!people.length) return "";
+  const named = [...(reacted ? ["You"] : []), ...people].slice(0, reacted ? 3 : 2);
+  const rest = count - named.length;
+  if (rest > 0) return `${named.join(", ")} and ${rest} ${rest === 1 ? "other" : "others"}`;
+  return named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}` : named[0]!;
+}
+
 /** The tray of every option. A shared highlight glides to the hovered or focused option, and a caption names it, so an icon never has to explain itself. */
 function Picker({ options, reacted, reduced, onPick }: { options: ReactionOption[]; reacted: Set<string>; reduced: boolean; onPick: (id: string) => void }) {
   const [focusIndex, setFocusIndex] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
   const active = Math.min(hovered ?? focusIndex, options.length - 1);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const x = useMotionValue(0);
-  const placed = useRef(false);
-  /** Arrow keys land the highlight instantly; only the pointer glides it. */
-  const keyNav = useRef(false);
-  useLayoutEffect(() => {
-    const target = buttons.current[active]?.offsetLeft ?? 0;
-    if (!placed.current || reduced || keyNav.current) { placed.current = true; x.jump(target); return; }
-    // A new target retargets the running spring and keeps its velocity, so a fast sweep glides instead of stepping.
-    animate(x, target, motionTokens.spring.morph);
-  }, [active, reduced, x]);
-  useEffect(() => () => x.stop(), [x]);
-
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
     const steps: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
     const count = options.length;
     const next = event.key in steps ? (focusIndex + steps[event.key]! + count) % count : event.key === "Home" ? 0 : event.key === "End" ? count - 1 : -1;
     if (next < 0) return;
     event.preventDefault();
-    keyNav.current = true;
     setHovered(null);
     setFocusIndex(next);
     buttons.current[next]?.focus();
@@ -121,25 +123,26 @@ function Picker({ options, reacted, reduced, onPick }: { options: ReactionOption
   const chosen = option ? reacted.has(option.id) : false;
   return <>
     <div className={styles.options} role="toolbar" aria-label="Reactions" aria-orientation="horizontal" onKeyDown={onKeyDown} onPointerLeave={() => setHovered(null)}>
-      <motion.span className={styles.highlight} style={{ x }} aria-hidden="true" />
+      <GlideHighlight className={styles.highlight} />
       {options.map((item, index) => {
         const Icon = item.icon;
-        return <button key={item.id} ref={node => { buttons.current[index] = node; }} type="button" className={styles.option} aria-label={item.label} aria-pressed={reacted.has(item.id)} tabIndex={index === focusIndex ? 0 : -1}
-          onFocus={() => setFocusIndex(index)} onPointerMove={event => { keyNav.current = false; if (event.pointerType === "mouse" && hovered !== index) setHovered(index); }} onClick={() => onPick(item.id)}>
-          <span className={styles.optionIcon}><Icon size={20} aria-hidden="true" /></span>
+        return <button key={item.id} ref={node => { buttons.current[index] = node; }} type="button" className={styles.option} aria-label={item.label} aria-pressed={reacted.has(item.id)} tabIndex={index === focusIndex ? 0 : -1} data-highlighted={index === active || undefined}
+          onFocus={() => setFocusIndex(index)} onPointerMove={event => { if (event.pointerType === "mouse" && hovered !== index) setHovered(index); }} onClick={() => onPick(item.id)}>
+          <span className={styles.optionIcon}><Icon size={iconSize.lg} aria-hidden="true" /></span>
         </button>;
       })}
     </div>
     <div className={styles.caption} aria-hidden="true">
       <AnimatePresence mode="popLayout" initial={false}>
         {option && <motion.span key={`${option.id}:${chosen}`} className={styles.captionText} initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: enter }}>
-          {chosen && <Glyph icon={Tick02Icon} size={14} />}{option.label}
+          {chosen && <Glyph icon={Tick02Icon} size={iconSize.sm} />}{option.label}
         </motion.span>}
       </AnimatePresence>
     </div>
   </>;
 }
 
+/** Reaction pills with counts and a picker that grows from the add button. */
 export function Reactions({ options, value, defaultValue = [], onValueChange, label = "Reactions", className }: ReactionsProps) {
   const reduced = useReduced();
   const groupId = useId();
@@ -184,7 +187,8 @@ export function Reactions({ options, value, defaultValue = [], onValueChange, la
     onValueChange?.(next, { id, reacted: add });
   }
 
-  return <motion.div className={[styles.root, className].filter(Boolean).join(" ")} style={{ height }}>
+  return <div className={[styles.root, className].filter(Boolean).join(" ")}>
+    <motion.div style={{ height }}>
     <div ref={bar} className={styles.bar} role="group" aria-label={label}>
       <LayoutGroup id={groupId}>
         <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
@@ -221,20 +225,22 @@ export function Reactions({ options, value, defaultValue = [], onValueChange, la
           {shown.map(reaction => {
             const option = byId.get(reaction.id)!;
             const noun = reaction.count === 1 ? "reaction" : "reactions";
+            const who = whoReacted(reaction);
             return <motion.button key={reaction.id} layout="position" type="button" className={styles.pill} data-reaction={reaction.id} aria-pressed={reaction.reacted}
-              aria-label={`${option.label}, ${reaction.count} ${noun}${reaction.reacted ? ", including yours" : ""}`} onClick={() => toggle(reaction.id)}
+              aria-label={`${option.label}, ${reaction.count} ${noun}${reaction.reacted ? ", including yours" : ""}${who ? `. ${who}` : ""}`} onClick={() => toggle(reaction.id)}
               initial={reduced ? fadeIn : pillIn} animate={rest} exit={reduced ? fadeOut : pillOut} whileTap={{ scale: reduced ? 1 : pressScale(.97) }}
               transition={reduced ? { duration: 0, layout: { duration: 0 } } : pillTransition}>
-              <span className={styles.icon} aria-hidden="true"><option.icon size={16} /></span>
+              <span className={styles.icon} aria-hidden="true"><option.icon size={iconSize.md} /></span>
               <span className={styles.count} aria-hidden="true">{reaction.count}</span>
-              <span className={styles.tip} aria-hidden="true">{option.label}</span>
+              <span className={styles.tip} aria-hidden="true">{option.label}{who && <span className={styles.who}>{who}</span>}</span>
             </motion.button>;
           })}
         </AnimatePresence>
       </LayoutGroup>
     </div>
+    </motion.div>
     <span className={styles.srOnly} role="status">{announcement}</span>
-  </motion.div>;
+  </div>;
 }
 
 export default Reactions;

@@ -6,7 +6,7 @@ import { Button } from '../../components/actions/button/button'
 import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { enter, fade, transitions } from '../../design-system/motion/presets'
-import { stagger } from '../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
@@ -111,7 +111,7 @@ function AllowanceRow({ label, value, max, figure, left }: { label: string; valu
     <tr ref={ref} className={s.arow}>
       <th scope="row" className={s.aname}>
         <span>{label}</span>
-        {tone && <span className={s.badge} data-tone={tone}><AlertTriangle size={12} aria-hidden="true" />{tone === 'danger' ? 'Over the limit' : 'Nearly used up'}</span>}
+        {tone && <span className={s.badge} data-tone={tone}><AlertTriangle size={iconSize.xs} aria-hidden="true" />{tone === 'danger' ? 'Over the limit' : 'Nearly used up'}</span>}
       </th>
       <td className={s.afigure}>{figure}</td>
       <td className={s.ascale}>
@@ -134,7 +134,7 @@ function AllowanceRow({ label, value, max, figure, left }: { label: string; valu
   )
 }
 
-const statusIcon = { settled: <Check size={12} aria-hidden="true" />, refused: <RotateCcw size={12} aria-hidden="true" />, open: <Clock size={12} aria-hidden="true" />, credited: <Undo2 size={12} aria-hidden="true" /> }
+const statusIcon = { settled: <Check size={iconSize.xs} aria-hidden="true" />, refused: <RotateCcw size={iconSize.xs} aria-hidden="true" />, open: <Clock size={iconSize.xs} aria-hidden="true" />, credited: <Undo2 size={iconSize.xs} aria-hidden="true" /> }
 const statusText = { settled: 'Settled', refused: 'Declined', open: 'Awaiting transfer', credited: 'Credited' }
 const statusTone = { settled: 'success', refused: 'danger', open: 'warning', credited: 'neutral' } as const
 
@@ -376,7 +376,7 @@ export function BillingOverview() {
                             </AnimatePresence>
                             <span className={s.entryActions}>
                               {payable && <Button size="sm" variant="secondary" loading={paying === inv.id} aria-label={`Settle now: ${inv.name}`} onClick={() => pay(inv)}>Settle now</Button>}
-                              <Button size="sm" variant="ghost" iconOnly aria-label={`Download receipt for ${inv.name}, ${inv.date}`} onClick={() => setStatus(`Receipt for ${inv.name}, ${inv.date} downloaded. Simulated.`)}><Download size={16} aria-hidden="true" /></Button>
+                              <Button size="sm" variant="ghost" iconOnly aria-label={`Download receipt for ${inv.name}, ${inv.date}`} onClick={() => setStatus(`Receipt for ${inv.name}, ${inv.date} downloaded. Simulated.`)}><Download size={iconSize.md} aria-hidden="true" /></Button>
                             </span>
                           </motion.li>
                         )

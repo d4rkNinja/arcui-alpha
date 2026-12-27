@@ -1,6 +1,6 @@
 .panel {
   position: relative;
-  width: min(100%, 28rem);
+  width: min(100%, calc(var(--unit) * 112));
   margin-inline: auto;
   overflow: hidden;
   border: var(--frame-border);
@@ -37,7 +37,7 @@
   background-repeat: repeat-x;
   background-position: right center;
   background-size: auto 100%;
-  opacity: 0.5;
+  opacity: var(--opacity-disabled);
   pointer-events: none;
 }
 
@@ -113,7 +113,7 @@
 .track:focus-visible,
 .primary:focus-visible,
 .ghost:focus-visible {
-  outline: var(--focus-ring-width, 2px) solid var(--accent);
+  outline: var(--focus-ring-width, var(--border-width-thick)) solid var(--accent);
   outline-offset: var(--space-1);
 }
 

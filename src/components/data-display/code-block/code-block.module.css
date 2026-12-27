@@ -1,6 +1,6 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-.block { width: 100%; min-width: 0; max-width: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
-.header { display: flex; min-height: calc(var(--control-height-sm) + 16px); align-items: center; justify-content: space-between; gap: var(--space-3); border-bottom: 1px solid var(--border-subtle); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); background: var(--surface-raised); }
+.block { width: 100%; min-width: 0; max-width: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
+.header { display: flex; min-height: calc(var(--control-height-sm) + calc(var(--unit) * 4)); align-items: center; justify-content: space-between; gap: var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); background: var(--surface-raised); }
 /* Baseline alignment keeps the smaller mono language label on the file name's baseline; the icon centres on its own. */
 .file { display: flex; min-width: 0; align-items: baseline; gap: var(--space-2); color: var(--text-secondary); font-family: var(--font-body); font-size: var(--text-sm); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
 .file > svg { flex: none; align-self: center; color: var(--text-muted); }
@@ -19,7 +19,11 @@
 .viewport { --code-collapsed: calc(var(--code-lines, 0) * var(--text-sm) * 1.7 + var(--space-5) * 2); overflow: hidden; }
 .pre { position: relative; overflow: auto; margin: 0; padding: var(--space-5); color: var(--foreground); font-family: var(--font-mono); font-size: var(--text-sm); font-variant-ligatures: none; line-height: var(--leading-loose); tab-size: 2; white-space: pre; }
 /* Block so new source can rise in with a transform; inline code ignores transforms. */
-.code { display: block; }
+.code { position: relative; display: block; flex: 1; }
+.pre[data-numbered] { display: flex; align-items: flex-start; gap: var(--space-4); }
+/* The numbers are not part of the source: they cannot be selected or copied. */
+.gutter { position: sticky; left: 0; z-index: var(--z-raised); flex: none; margin-inline-start: calc(-1 * var(--space-2)); padding-inline: var(--space-2); background: var(--surface); color: var(--text-muted); text-align: end; font-variant-numeric: tabular-nums; user-select: none; }
+.mark { position: absolute; left: 0; right: 0; top: calc(var(--space-5) + var(--line) * 1lh); height: 1lh; background: var(--accent-soft); box-shadow: inset var(--border-width-thick) 0 0 var(--accent); pointer-events: none; }
 .expand { width: 100%; }
 .chevron { display: grid; flex: none; place-items: center; color: var(--text-muted); }
 /* Each role has contrast in both themes; color supports, but never replaces, source text. */
@@ -31,8 +35,8 @@
 .property { color: var(--syntax-property); }
 .punctuation { color: var(--text-secondary); }
 @media (hover: hover) and (pointer: fine) { .expand:hover { background: var(--surface-muted); color: var(--foreground); } .expand:hover .chevron { color: var(--foreground); } }
-@media (max-width: 420px) { .header { padding-left: var(--space-3); } .viewport { --code-collapsed: calc(var(--code-lines, 0) * var(--text-xs) * 1.7 + var(--space-4) * 2); } .pre { padding: var(--space-4); font-size: var(--text-xs); } }
+@media (max-width: 420px) { .header { padding-left: var(--space-3); } .viewport { --code-collapsed: calc(var(--code-lines, 0) * var(--text-xs) * 1.7 + var(--space-4) * 2); } .pre { padding: var(--space-4); font-size: var(--text-xs); } .mark { top: calc(var(--space-4) + var(--line) * 1lh); } }
 @media (prefers-reduced-motion: reduce) { .expand { transition: none; } }
 
-:root .block .tag, :root .block .keyword { color: var(--link-accent); }
-:root .block { min-width: 0; max-width: 100%; }
+.tag, .keyword { color: var(--link-accent); }
+

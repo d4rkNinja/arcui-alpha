@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { forwardRef, useId, useMemo, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
@@ -130,7 +131,7 @@ function Question({ item, open, onToggle, query = "", reduced, baseId, layout }:
       <button type="button" id={`${safe}-q`} className={styles.trigger} data-faq-trigger="" aria-expanded={open} aria-controls={`${safe}-a`} onClick={onToggle}>
         <Icon icon={item.category === "Technical" ? Settings01Icon : item.category === "Licensing" ? CreditCardIcon : BookOpenIcon} className={styles.topic} />
         <span className={styles.question}><Highlight text={item.question} query={query} /></span>
-        <Icon icon={Add01Icon} size={18} className={styles.icon} />
+        <Icon icon={Add01Icon} size={iconSize.lg} className={styles.icon} />
       </button>
     </h3>
     <AnimatePresence initial={false}>

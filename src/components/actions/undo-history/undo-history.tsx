@@ -1,10 +1,15 @@
 'use client'
+import { distance, iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Plus, Redo2, Trash2, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { ElasticIndicator, GlideHighlight } from '../../../design-system/motion/indicator'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
+import { Input } from '../../inputs/input/input'
+import { useIsMac } from '../action-system/action-system'
+import { Button } from '../button/button'
 import s from './undo-history.module.css'
 
 /** One labelled state in a history. */
@@ -118,7 +123,10 @@ export function UndoHistory({ entries = sample, index, onUndo, onRedo, onJump, t
   const current = Math.max(0, Math.min(last, index ?? inner))
   const canUndo = current > 0
   const canRedo = current < last
-  const list = useRef<HTMLOListElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const mac = useIsMac()
+  /** Set by the keyboard shortcuts, so the marker jumps instead of travelling on a move people repeat quickly. */
+  const [typed, setTyped] = useState(false)
 
   const undo = () => {
     if (!canUndo) return
@@ -146,6 +154,7 @@ export function UndoHistory({ entries = sample, index, onUndo, onRedo, onJump, t
       if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== 'z') return
       if (ownsUndo(event.target)) return
       event.preventDefault()
+      setTyped(true)
       if (event.shiftKey) latest.current.redo()
       else latest.current.undo()
     }
@@ -166,41 +175,45 @@ export function UndoHistory({ entries = sample, index, onUndo, onRedo, onJump, t
 
   const rise = reduced
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0 } }
-    : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 }, transition: transitions.spring }
+    : { initial: { opacity: 0, y: distance.md }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -distance.sm }, transition: transitions.spring }
 
   return (
-    <section className={cx(s.root, className)} style={style} aria-label={title}>
+    <section className={cx(s.root, className)} style={style} aria-label={title} onPointerDown={() => setTyped(false)}>
       <header className={s.head}>
         <h3 className={s.title}>{title}</h3>
         <div className={s.buttons}>
-          <button type="button" className={s.button} onClick={undo} disabled={!canUndo} aria-keyshortcuts="Control+Z Meta+Z">
-            <Undo2 size={15} aria-hidden />
+          <Button type="button" variant="secondary" size="sm" onClick={() => { setTyped(false); undo() }} disabled={!canUndo} shortcut={mac ? '⌘Z' : 'Ctrl Z'} aria-keyshortcuts="Control+Z Meta+Z">
+            <Undo2 size={iconSize.md} aria-hidden />
             Undo
-          </button>
-          <button type="button" className={s.button} onClick={redo} disabled={!canRedo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">
-            <Redo2 size={15} aria-hidden />
-            Redo
-          </button>
+          </Button>
+          <Button type="button" variant="secondary" size="sm" iconOnly onClick={() => { setTyped(false); redo() }} disabled={!canRedo} aria-label="Redo" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z" title={mac ? 'Redo (⇧⌘Z)' : 'Redo (Ctrl Shift Z)'}>
+            <Redo2 size={iconSize.md} aria-hidden />
+          </Button>
         </div>
       </header>
-      <ol ref={list} className={s.list}>
-        <AnimatePresence initial={false}>
-          {entries.map((entry, i) => {
-            const state = i === current ? 'current' : i < current ? 'past' : 'future'
-            return (
-              <motion.li key={entry.id} className={cx(s.item, s[state])} layout={reduced ? false : 'position'} {...rise}>
-                <button type="button" className={s.entry} onClick={() => jump(i)} aria-current={i === current ? 'step' : undefined}>
-                  <span className={s.dot} aria-hidden />
-                  <span className={s.label}>{entry.label}</span>
-                  {state === 'future' && <span className={s.hidden}> (undone)</span>}
-                </button>
-              </motion.li>
-            )
-          })}
-        </AnimatePresence>
-      </ol>
+      <div ref={list} className={s.list}>
+        <GlideHighlight hover="li" className={s.highlight} />
+        <ElasticIndicator selector='[aria-current="step"]' instant={typed} className={s.marker} />
+        <ol className={s.entries}>
+          <AnimatePresence initial={false}>
+            {entries.map((entry, i) => {
+              const state = i === current ? 'current' : i < current ? 'past' : 'future'
+              return (
+                <motion.li key={entry.id} className={cx(s.item, s[state])} {...rise}>
+                  <button type="button" className={s.entry} onClick={() => { setTyped(false); jump(i) }} aria-current={i === current ? 'step' : undefined}>
+                    <span className={s.dot} aria-hidden />
+                    <span className={s.label}>{entry.label}</span>
+                    {state === 'future' && <span className={s.hidden}> (undone)</span>}
+                  </button>
+                </motion.li>
+              )
+            })}
+          </AnimatePresence>
+        </ol>
+      </div>
       <p className={s.count} aria-live="polite">
         Step {current + 1} of {entries.length}
+        {canRedo && <span className={s.ahead}>{last - current} undone</span>}
       </p>
     </section>
   )
@@ -226,20 +239,22 @@ export function UndoHistoryDemo() {
       <div className={s.card}>
         <h3 className={s.title}>Shopping list</h3>
         <form className={s.form} onSubmit={add}>
-          <input className={s.input} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add an item" aria-label="New item" />
-          <button type="submit" className={s.add}>
-            <Plus size={15} aria-hidden />
+          <div className={s.field}>
+            <Input label="New item" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add an item" />
+          </div>
+          <Button type="submit">
+            <Plus size={iconSize.md} aria-hidden />
             Add
-          </button>
+          </Button>
         </form>
         <ul className={s.items}>
           <AnimatePresence initial={false}>
             {items.map((name) => (
               <motion.li key={name} className={s.row} layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
                 <span className={s.name}>{name}</span>
-                <button type="button" className={s.remove} onClick={() => remove(name)} aria-label={`Remove ${name}`}>
-                  <Trash2 size={15} aria-hidden />
-                </button>
+                <Button type="button" variant="ghost" size="sm" iconOnly className={s.remove} onClick={() => remove(name)} aria-label={`Remove ${name}`}>
+                  <Trash2 size={iconSize.md} aria-hidden />
+                </Button>
               </motion.li>
             ))}
           </AnimatePresence>

@@ -1,13 +1,15 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
-import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
 import { animate, AnimatePresence, motion, useMotionValue, useIsPresent, useTransform } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { AnimationPlaybackControls, Variants } from "motion/react";
+import { ElasticIndicator, GlideHighlight } from "../../../design-system/motion/indicator";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { useToday } from "../../../utilities/arc/use-today";
 import { Button } from "../../actions/button/button";
@@ -27,6 +29,8 @@ export interface CalendarProps {
   className?: string;
   /** Adds a Today button that returns to the current month and selects today when it is available. */
   showToday?: boolean;
+  /** The month title opens a month and year grid for long jumps. Defaults to true. */
+  monthPicker?: boolean;
 }
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -111,8 +115,14 @@ export function Calendar({
   locale = "en-US",
   className,
   showToday = false,
+  monthPicker = true,
 }: CalendarProps) {
   const titleId = useId();
+  /** The year shown by the month grid, or null while the days are shown. */
+  const [pickerYear, setPickerYear] = useState<number | null>(null);
+  const picking = pickerYear !== null;
+  const monthsRef = useRef<HTMLDivElement>(null);
+  const titleButtonRef = useRef<HTMLButtonElement>(null);
   const today = useToday();
   // Motion preference only counts after hydration, so server and client markup agree.
   const hydrated = useSyncExternalStore(subscribeNothing, clientSnapshot, serverSnapshot);
@@ -216,7 +226,28 @@ export function Calendar({
     moveFocus(date, move[0], move[1]);
   };
 
+  useLayoutEffect(() => {
+    if (picking) monthsRef.current?.querySelector<HTMLButtonElement>("[tabindex='0']")?.focus({ preventScroll: true });
+  }, [picking]);
+
+  const monthAllowed = (target: Date) => !(minDate && target.getTime() < monthStart(minDate).getTime()) && !(maxDate && target.getTime() > monthStart(maxDate).getTime());
+  const closePicker = () => { setPickerYear(null); titleButtonRef.current?.focus({ preventScroll: true }); };
+  const chooseMonth = (target: Date) => { changeMonth(target); closePicker(); };
+  const onMonthKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closePicker(); return; }
+    const step = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 } as Record<string, number>)[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const buttons = Array.from(monthsRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
+    const next = buttons[buttons.indexOf(event.target as HTMLButtonElement) + step];
+    if (next && !next.disabled) next.focus({ preventScroll: true });
+  };
+  const previousYearDisabled = picking && Boolean(minDate && pickerYear <= minDate.getFullYear());
+  const nextYearDisabled = picking && Boolean(maxDate && pickerYear >= maxDate.getFullYear());
+  const shortMonth = useMemo(() => new Intl.DateTimeFormat(locale, { month: "short" }), [locale]);
+
   const goToToday = () => {
+    setPickerYear(null);
     if (!today || !month || todayIdle) return;
     setFocusedDate(today);
     if (!sameMonth(today, month)) changeMonth(today);
@@ -263,25 +294,41 @@ export function Calendar({
 
   return <section className={cx(styles.calendar, className)} aria-labelledby={titleId}>
       <div className={styles.header}>
-        <h2 id={titleId} className={styles.heading}>
-          <span className={styles.srOnly}>{monthLabel}</span>
-          <span className={styles.title} aria-hidden="true">
+        <h2 className={styles.heading}>
+          <span id={titleId} className={styles.srOnly}>{monthLabel}</span>
+          {monthPicker && month ? <button ref={titleButtonRef} type="button" className={styles.titleButton} aria-label={picking ? `${pickerYear}, back to days` : `${monthLabel}, choose month`} aria-expanded={picking} onClick={() => setPickerYear(picking ? null : month.getFullYear())}>
+            <span className={styles.title} aria-hidden="true"><span className={styles.titleRow}>{picking ? pickerYear : monthLabel}</span></span>
+            <Icon icon={ArrowDown01Icon} size={iconSize.sm} />
+          </button> : <span className={styles.title} aria-hidden="true">
             <AnimatePresence initial={false} custom={direction}>
               {month && <motion.span key={monthKey} className={styles.titleRow} custom={direction} variants={reducedMotion || !direction ? titleFade : crossfade} initial="enter" animate="center" exit="exit">{monthLabel}</motion.span>}
             </AnimatePresence>
-          </span>
+          </span>}
         </h2>
         <span className={styles.srOnly} aria-live="polite">{direction ? monthLabel : ""}</span>
         <div className={styles.navigation}>
           {showToday && <Button type="button" variant="ghost" size="sm" className={styles.todayButton} aria-disabled={todayIdle || undefined} aria-label={today ? `Today, ${today.toLocaleDateString(locale, { dateStyle: "full" })}` : "Today"} onClick={goToToday}>Today</Button>}
-          <Button iconOnly type="button" variant="ghost" size="sm" className={styles.navButton} aria-label="Previous month" aria-disabled={previousDisabled || undefined} onClick={() => { if (!previousDisabled && previousMonth) changeMonth(previousMonth); }}><Icon icon={ArrowLeft01Icon} size={16} /></Button>
-          <Button iconOnly type="button" variant="ghost" size="sm" className={styles.navButton} aria-label="Next month" aria-disabled={nextDisabled || undefined} onClick={() => { if (!nextDisabled && nextMonth) changeMonth(nextMonth); }}><Icon icon={ArrowRight01Icon} size={16} /></Button>
+          <Button iconOnly type="button" variant="ghost" size="sm" className={styles.navButton} aria-label={picking ? "Previous year" : "Previous month"} aria-disabled={(picking ? previousYearDisabled : previousDisabled) || undefined} onClick={() => { if (picking) { if (!previousYearDisabled) setPickerYear(pickerYear - 1); } else if (!previousDisabled && previousMonth) changeMonth(previousMonth); }}><Icon icon={ArrowLeft01Icon} size={iconSize.md} /></Button>
+          <Button iconOnly type="button" variant="ghost" size="sm" className={styles.navButton} aria-label={picking ? "Next year" : "Next month"} aria-disabled={(picking ? nextYearDisabled : nextDisabled) || undefined} onClick={() => { if (picking) { if (!nextYearDisabled) setPickerYear(pickerYear + 1); } else if (!nextDisabled && nextMonth) changeMonth(nextMonth); }}><Icon icon={ArrowRight01Icon} size={iconSize.md} /></Button>
         </div>
       </div>
+      <div className={styles.body} data-picking={picking || undefined}>
+      <div className={styles.days} inert={picking || undefined}>
       <div className={styles.weekdays} aria-hidden="true">{weekdays.map((day, index) => <span key={`${day}-${index}`}>{day.slice(0, 2)}</span>)}</div>
       <div className={styles.monthViewport} ref={viewportRef}>
         {month ? <AnimatePresence initial={false}><MonthPane key={monthKey} reduced={reducedMotion || !direction}>{renderMonth(month)}</MonthPane></AnimatePresence>
           : <div className={styles.monthBody} aria-hidden="true"><div className={styles.grid}>{Array.from({ length: 6 }, (_, week) => <div key={week} className={styles.week}>{Array.from({ length: 7 }, (_, day) => <span key={day} className={styles.placeholderDay} />)}</div>)}</div></div>}
+      </div>
+      </div>
+      {picking && <div ref={monthsRef} className={styles.months} role="group" aria-label={`Months of ${pickerYear}`} onKeyDown={onMonthKeyDown}>
+        <GlideHighlight selector="button:focus-visible" hover="button:not(:disabled)" className={styles.monthGlide} />
+        <ElasticIndicator selector='button[aria-pressed="true"]' instant className={styles.monthMark} />
+        {Array.from({ length: 12 }, (_, index) => {
+          const target = new Date(pickerYear, index, 1);
+          const shownNow = sameMonth(target, month);
+          return <button key={index} type="button" aria-pressed={shownNow} aria-current={sameMonth(target, today) ? "date" : undefined} aria-label={formatter.format(target)} tabIndex={shownNow || (month?.getFullYear() !== pickerYear && index === 0) ? 0 : -1} disabled={!monthAllowed(target)} onClick={() => chooseMonth(target)}><span>{shortMonth.format(target)}</span></button>;
+        })}
+      </div>}
       </div>
     </section>;
 }

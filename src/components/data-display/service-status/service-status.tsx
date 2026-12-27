@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { Check, CircleAlert, CircleX, ExternalLink, RefreshCw, TriangleAlert, X } from 'lucide-react'
 import { fade, sheet } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -310,7 +310,7 @@ export function ServiceStatus({
               {checking ? <span className={s.reading}>Reading</span> : interval === null ? null : <span>{err ? 'Retry' : 'Next reading'} in {left}s</span>}
             </Fade>
             <button type="button" className={s.iconBtn} aria-label="Read sensors now" disabled={checking} onClick={() => void check()}>
-              <RefreshCw size={14} className={checking ? s.spin : undefined} aria-hidden="true" />
+              <RefreshCw size={iconSize.sm} className={checking ? s.spin : undefined} aria-hidden="true" />
             </button>
           </div>
         )}
@@ -327,14 +327,14 @@ export function ServiceStatus({
             {rail.map((r) => (
               <li key={r.h} className={s.count} data-health={r.h} data-zero={counts[r.h] === 0}>
                 <span className={s.countNum}><Fade id={counts[r.h]}>{loading ? '–' : counts[r.h]}</Fade></span>
-                <span className={s.countLabel}><HealthIcon h={r.h} size={12} />{r.label}</span>
+                <span className={s.countLabel}><HealthIcon h={r.h} size={iconSize.xs} />{r.label}</span>
               </li>
             ))}
           </ul>
           <AnimatePresence initial={false}>
             {message && (
               <motion.p key="err" className={s.railErr} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.standard }}>
-                <CircleAlert size={14} aria-hidden="true" />{message}
+                <CircleAlert size={iconSize.sm} aria-hidden="true" />{message}
               </motion.p>
             )}
           </AnimatePresence>
@@ -453,7 +453,7 @@ function DrawerBody({ provider, incident, closeRef, onClose, onShiftLog, sample,
     <>
       <div className={s.drawerHead}>
         <span className={s.drawerWho}><span className={s.mark} aria-hidden="true">{provider.mark}</span>{provider.name}</span>
-        <button ref={closeRef} type="button" className={s.iconBtn} aria-label="Close report" onClick={onClose}><X size={14} aria-hidden="true" /></button>
+        <button ref={closeRef} type="button" className={s.iconBtn} aria-label="Close report" onClick={onClose}><X size={iconSize.sm} aria-hidden="true" /></button>
       </div>
       <div className={s.drawerScroll}>
         <h4 className={s.incTitle}>{incident.title}</h4>
@@ -486,9 +486,9 @@ function DrawerBody({ provider, incident, closeRef, onClose, onShiftLog, sample,
       </div>
       <div className={s.drawerFoot}>
         {(hasHandler || sample) ? (
-          <button type="button" className={s.link} onClick={onShiftLog}>Shift log <ExternalLink size={13} aria-hidden="true" /></button>
+          <button type="button" className={s.link} onClick={onShiftLog}>Shift log <ExternalLink size={iconSize.sm} aria-hidden="true" /></button>
         ) : incident.url ? (
-          <a className={s.link} href={incident.url} target="_blank" rel="noreferrer">Shift log <ExternalLink size={13} aria-hidden="true" /></a>
+          <a className={s.link} href={incident.url} target="_blank" rel="noreferrer">Shift log <ExternalLink size={iconSize.sm} aria-hidden="true" /></a>
         ) : null}
       </div>
     </>

@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, FocusEvent, KeyboardEvent } from "react";
@@ -26,6 +27,8 @@ export interface DatePickerProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   format?: Intl.DateTimeFormatOptions;
   /** Adds a Today button to the calendar header. */
   showToday?: boolean;
+  /** One-press shortcuts above the calendar, such as "Tomorrow" or "Next Monday". Dates come from the caller. */
+  presets?: { label: string; date: Date }[];
 }
 
 const monthStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
@@ -38,7 +41,7 @@ const crossfade: Variants = {
 };
 const instantFade: Variants = { enter: { opacity: 1 }, center: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } };
 
-export function DatePicker({ label, value, onChange, description, placeholder = "Select a date", minDate, maxDate, disabledDates, locale = "en-US", format = { month: "short", day: "numeric", year: "numeric" }, showToday, id, className, disabled, ...buttonProps }: DatePickerProps) {
+export function DatePicker({ label, value, onChange, description, placeholder = "Select a date", minDate, maxDate, disabledDates, locale = "en-US", format = { month: "short", day: "numeric", year: "numeric" }, showToday, presets, id, className, disabled, ...buttonProps }: DatePickerProps) {
   const generatedId = useId();
   const controlId = id ?? generatedId;
   const hintId = description ? `${controlId}-description` : undefined;
@@ -93,20 +96,21 @@ export function DatePicker({ label, value, onChange, description, placeholder = 
     <label className={styles.label} htmlFor={controlId}>{label}</label>
     <div className={styles.anchor}>
       <button {...buttonProps} ref={triggerRef} id={controlId} type="button" disabled={disabled} aria-haspopup="dialog" aria-expanded={open} aria-describedby={hintId} className={styles.trigger} onClick={() => (open ? close() : show())} onKeyDown={onTriggerKeyDown}>
-        <Icon icon={Calendar03Icon} size={16} />
+        <Icon icon={Calendar03Icon} size={iconSize.md} />
         <span className={styles.srOnly}>{shown}</span>
         <span className={styles.valueText} aria-hidden="true">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={shown} className={value ? styles.value : styles.placeholder} variants={reduce ? instantFade : crossfade} initial="enter" animate="center" exit="exit">{shown}</motion.span>
           </AnimatePresence>
         </span>
-        <Icon icon={ArrowDown01Icon} size={16} className={styles.chevron} />
+        <Icon icon={ArrowDown01Icon} size={iconSize.md} className={styles.chevron} />
       </button>
       <AnimatePresence>
         {open && <motion.div ref={popoverRef} className={styles.popover} role="dialog" aria-label={`${label} calendar`} onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); close(); } }}
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: .98 }}
           animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? instant : { ...spring.snappy, opacity: { duration: duration.fast, ease: ease.enter } } }}
           exit={{ opacity: 0, ...(reduce ? {} : { y: -6, scale: .97 }), transition: { duration: reduce ? 0 : motionTokens.duration.exit, ease: ease.standard } }}>
+          {presets?.length ? <div className={styles.presets} role="group" aria-label="Shortcuts">{presets.map((preset) => { const blocked = Boolean((minDate && preset.date < minDate) || (maxDate && preset.date > maxDate) || disabledDates?.(preset.date)); const on = value?.toDateString() === preset.date.toDateString(); return <Button key={preset.label} type="button" size="xs" variant={on ? "soft" : "secondary"} aria-pressed={on} disabled={blocked} onClick={() => selectDate(preset.date)}>{preset.label}</Button>; })}</div> : null}
           <Calendar value={value} onChange={selectDate} month={month} onMonthChange={setMonth} minDate={minDate} maxDate={maxDate} disabledDates={disabledDates} locale={locale} showToday={showToday} />
           <div className={styles.footer}><Button size="sm" variant="ghost" type="button" onClick={() => selectDate(undefined)} disabled={!value}>Clear</Button><span className={styles.status}><AnimatePresence initial={false}><motion.span key={time ?? "none"} variants={reduce ? instantFade : crossfade} initial="enter" animate="center" exit="exit">{value ? `Selected ${formatter.format(value)}` : "Choose a day"}</motion.span></AnimatePresence></span></div>
         </motion.div>}

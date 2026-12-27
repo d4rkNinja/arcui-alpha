@@ -1,7 +1,7 @@
 .root {
   container-type: inline-size;
   width: 100%;
-  max-width: 640px;
+  max-width: calc(var(--unit) * 160);
   margin-inline: auto;
 }
 
@@ -44,7 +44,7 @@
 
 .layout {
   display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr);
+  grid-template-columns: calc(var(--unit) * 44) minmax(0, 1fr);
 }
 
 .index {
@@ -76,8 +76,8 @@
 .stepItem:not(:last-child)::before {
   content: '';
   position: absolute;
-  left: 11px;
-  top: 26px;
+  left: calc(var(--unit) * 2.75);
+  top: calc(var(--unit) * 6.5);
   bottom: var(--space-1);
   width: 1px;
   background: var(--border-strong);
@@ -92,10 +92,10 @@
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: calc(var(--unit) * 5.5);
+  height: calc(var(--unit) * 5.5);
   border-radius: var(--frame-radius);
-  border: 1px solid var(--border-strong);
+  border: var(--border-width) solid var(--border-strong);
   background: var(--surface);
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
@@ -188,8 +188,8 @@
 .successMark {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: calc(var(--unit) * 10);
+  height: calc(var(--unit) * 10);
   border-radius: var(--frame-radius);
   background: var(--accent-subtle);
   color: var(--accent);

@@ -2,7 +2,7 @@
   display: grid;
   gap: var(--space-3);
   width: 100%;
-  max-width: 560px;
+  max-width: calc(var(--unit) * 140);
   margin-inline: auto;
   padding: var(--space-6) var(--space-2);
 }
@@ -17,7 +17,7 @@
 .head {
   display: flex;
   align-items: center;
-  min-height: 52px;
+  min-height: calc(var(--unit) * 13);
   padding: var(--space-2) var(--space-4);
   background: var(--frame-head);
   border-bottom: var(--frame-border);
@@ -46,11 +46,11 @@
 
 .colhead {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 5rem 5rem;
+  grid-template-columns: auto minmax(0, 1fr) calc(var(--unit) * 20) calc(var(--unit) * 20);
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: var(--border-width) solid var(--border-subtle);
   font-size: var(--text-xs);
   color: var(--text-secondary);
 }
@@ -62,7 +62,7 @@
 }
 
 .row {
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: var(--border-width) solid var(--border-subtle);
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
@@ -76,10 +76,10 @@
 
 .rowLabel {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 5rem 5rem;
+  grid-template-columns: auto minmax(0, 1fr) calc(var(--unit) * 20) calc(var(--unit) * 20);
   align-items: center;
   gap: var(--space-3);
-  min-height: 48px;
+  min-height: calc(var(--unit) * 12);
   padding: 0 var(--space-4);
   cursor: pointer;
   font-size: var(--text-sm);
@@ -186,7 +186,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 36px;
+  min-height: calc(var(--unit) * 9);
   border: var(--frame-border);
   border-radius: var(--frame-radius);
   background: var(--surface);
@@ -206,7 +206,7 @@
 
 .clear {
   justify-content: center;
-  width: 36px;
+  width: calc(var(--unit) * 9);
   padding: 0;
 }
 
@@ -235,7 +235,7 @@
 @media (max-width: 480px) {
   .colhead,
   .rowLabel {
-    grid-template-columns: auto minmax(0, 1fr) 4rem;
+    grid-template-columns: auto minmax(0, 1fr) calc(var(--unit) * 16);
   }
 
   .colhead .pour,

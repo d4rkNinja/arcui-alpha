@@ -6,6 +6,8 @@ import { AnimatePresence, motion, useInView, useMotionValue, useSpring } from "m
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./slope-chart.module.css";
+import "../core/chart.module.css";
+import { ChartFrame } from '../core/chart'
 
 export interface SlopeItem {
   /** Stable identity. An item keeps its line across datasets, so switching morphs it. */
@@ -42,6 +44,8 @@ export interface SlopeChartProps {
   emptyLabel?: string;
   ref?: Ref<HTMLElement>;
   className?: string;
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 type Row = { item: SlopeItem; y0: number; y1: number; l0: number; l1: number; rank0: number; rank1: number; order: number };
@@ -93,7 +97,7 @@ function Rank({ move, reduced }: { move: number; reduced: boolean }) {
   </span>;
 }
 
-export function SlopeChart({ data, label, startLabel, endLabel, formatValue, formatChange, height, highlightKey = null, activeKey, onActiveChange, ranks = true, emptyLabel = "No data", ref, className }: SlopeChartProps) {
+export function SlopeChart({ data, label, startLabel, endLabel, formatValue, formatChange, height, highlightKey = null, activeKey, onActiveChange, ranks = true, emptyLabel = "No data", ref, className, loading = false }: SlopeChartProps) {
   const reduced = useReducedMotionSafe();
   const figure = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -196,7 +200,7 @@ export function SlopeChart({ data, label, startLabel, endLabel, formatValue, for
   const settle = reduced ? { duration: 0 } : spring.morph;
   const drawn = inView || reduced;
 
-  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
+  return <ChartFrame loading={loading} shape="line"><figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
     <div ref={stage} className={styles.stage} data-narrow={narrow || undefined} data-active={active ? true : undefined}
       role="group" tabIndex={empty ? -1 : 0} aria-roledescription="slope chart" aria-label={`${label}. Use up and down arrows to move between items in ${endLabel} order.`}
       onPointerMove={onPointerMove} onPointerDown={event => { if (event.pointerType !== "mouse") { event.currentTarget.setPointerCapture?.(event.pointerId); setActive(nearest(event.clientX, event.clientY)); } }}
@@ -220,8 +224,8 @@ export function SlopeChart({ data, label, startLabel, endLabel, formatValue, for
                 <motion.path className={styles.leader} initial={false} animate={{ d: `M${x1 + 6},${row.l1}L${x1 + 1},${row.y1}` }} transition={settle} />
                 <motion.line className={styles.line} x1={x0} x2={x1} initial={reduced ? false : { y1: row.y0, y2: row.y1, pathLength: 0 }} animate={{ y1: row.y0, y2: row.y1, pathLength: drawn ? 1 : 0 }}
                   transition={{ y1: settle, y2: settle, pathLength: reduced ? { duration: 0 } : { duration: motionTokens.duration.considered, ease: motionTokens.ease.enter } }} />
-                <motion.circle className={styles.dot} cx={x0} r={4} initial={reduced ? false : { cy: row.y0, scale: 0 }} animate={{ cy: row.y0, scale: drawn ? 1 : 0 }} transition={{ cy: settle, scale: reduced ? { duration: 0 } : spring.snappy }} />
-                <motion.circle className={styles.dot} cx={x1} r={4} initial={reduced ? false : { cy: row.y1, scale: 0 }} animate={{ cy: row.y1, scale: drawn ? 1 : 0 }} transition={{ cy: settle, scale: reduced ? { duration: 0 } : spring.snappy }} />
+                <motion.circle className={styles.dot} cx={x0} r={4} initial={reduced ? false : { cy: row.y0, scale: 0.6, opacity: 0 }} animate={{ cy: row.y0, scale: drawn ? 1 : 0.6, opacity: drawn ? 1 : 0 }} transition={{ cy: settle, scale: reduced ? { duration: 0 } : spring.snappy }} />
+                <motion.circle className={styles.dot} cx={x1} r={4} initial={reduced ? false : { cy: row.y1, scale: 0.6, opacity: 0 }} animate={{ cy: row.y1, scale: drawn ? 1 : 0.6, opacity: drawn ? 1 : 0 }} transition={{ cy: settle, scale: reduced ? { duration: 0 } : spring.snappy }} />
               </g>;
             })}
           </svg>
@@ -256,7 +260,7 @@ export function SlopeChart({ data, label, startLabel, endLabel, formatValue, for
       <thead><tr><th scope="col">Item</th><th scope="col">{startLabel}</th><th scope="col">{endLabel}</th><th scope="col">Change</th><th scope="col">Rank</th></tr></thead>
       <tbody>{byEnd.map(row => <tr key={row.item.key}><th scope="row">{row.item.label}</th><td>{format(row.item.start)}</td><td>{format(row.item.end)}</td><td>{change(row.item)}</td><td>{row.rank0} to {row.rank1}</td></tr>)}</tbody>
     </table></div>}
-  </figure>;
+  </figure></ChartFrame>;
 }
 
 export default SlopeChart;

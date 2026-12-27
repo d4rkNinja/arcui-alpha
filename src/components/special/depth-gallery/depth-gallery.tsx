@@ -3,7 +3,7 @@ import { animate, AnimatePresence, motion, useMotionValue, useMotionValueEvent, 
 import { Flag } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { spring } from '../../../design-system/tokens/tokens'
+import { iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
@@ -254,7 +254,7 @@ export function DepthGalleryDemo() {
       <header className={css.head}>
         <h2 className={css.heading}>Korvane aerial tramway</h2>
         <button type="button" className={css.flag} aria-pressed={isFlagged} onClick={() => setFlagged((s) => ({ ...s, [station.id]: !s[station.id] }))}>
-          <Flag size={16} aria-hidden="true" />
+          <Flag size={iconSize.md} aria-hidden="true" />
           {isFlagged ? 'Flagged for crew' : 'Flag for crew'}
         </button>
       </header>

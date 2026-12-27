@@ -2,7 +2,7 @@
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
 import { Button } from "../button/button";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
@@ -17,6 +17,8 @@ export interface CopyButtonProps {
   variant?: "outline" | "plain";
   disabled?: boolean;
   onCopied?: () => void;
+  /** Shows the value in a field beside the button. A sweep marks what was copied; if copying fails the value is selected for a manual copy. */
+  preview?: boolean;
 }
 
 const ease = [...motionTokens.ease.standard] as [number, number, number, number];
@@ -73,7 +75,8 @@ export function CopyGlyph({ state, pulse = 0, size = 16, reduced = false }: { st
   </span>;
 }
 
-export function CopyButton({ value, label = "Copy", className, iconOnly = false, variant = "outline", disabled, onCopied }: CopyButtonProps) {
+/** Copies a value and confirms it in place with a drawn tick, without changing width. */
+export function CopyButton({ value, label = "Copy", className, iconOnly = false, variant = "outline", disabled, onCopied, preview = false }: CopyButtonProps) {
   const { state, copy } = useCopyFeedback(1800);
   // The server can't know the motion preference, so the first client render matches it (motion on) and the
   // preference applies right after hydration. Reading it during hydration would make the markup differ.
@@ -82,13 +85,17 @@ export function CopyButton({ value, label = "Copy", className, iconOnly = false,
   useEffect(() => { queueMicrotask(() => setHydrated(true)); }, []);
   const reduced = hydrated && prefersReduced;
   const text = state === "copied" ? "Copied" : state === "error" ? "Failed" : label;
+  const shownValue = useRef<HTMLElement>(null);
   async function handleCopy() {
     if (await copy(value)) {
       onCopied?.();
+      return;
     }
+    // The clipboard was refused: leave the text selected, so one key press still copies it.
+    if (shownValue.current) window.getSelection()?.selectAllChildren(shownValue.current);
   }
 
-  return <><Button
+  const control = <><Button
     type="button"
     size="sm"
     iconOnly={iconOnly}
@@ -105,4 +112,10 @@ export function CopyButton({ value, label = "Copy", className, iconOnly = false,
       {[...new Set([label, "Copied", "Failed"])].map(word => <span key={word} className={styles.word} data-visible={text === word}>{word}</span>)}
     </span>}
   </Button><span className={styles.srOnly} role="status" aria-live="polite">{state === "idle" ? "" : state === "error" ? `${label}: Could not copy` : `${label}: Copied`}</span></>;
+
+  if (!preview) return control;
+  return <span className={styles.field} data-copy-state={state}>
+    <code ref={shownValue} className={styles.value} title={value}>{value}</code>
+    {control}
+  </span>;
 }

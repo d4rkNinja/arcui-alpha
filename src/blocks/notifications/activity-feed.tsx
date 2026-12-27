@@ -2,7 +2,7 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { ArrowUp, CheckCheck, ClipboardCheck, FileText, Image as ImageIcon, MessageSquare, UserPlus, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { stagger } from '../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
@@ -222,7 +222,7 @@ export function ActivityFeed({
               <button type="button" className={s.newBtn} onClick={showNew}>
                 <img className={s.newAvatar} src={v2Avatar(latest.actor)} alt="" />
                 <span>Show {waiting.length} newer {waiting.length === 1 ? 'entry' : 'entries'}</span>
-                <ArrowUp size={14} aria-hidden="true" />
+                <ArrowUp size={iconSize.sm} aria-hidden="true" />
               </button>
             </motion.div>
           )}
@@ -270,7 +270,7 @@ export function ActivityFeed({
                             <motion.li key={e.id} className={s.event}
                               initial={isNew && !reduced ? { height: 0, opacity: 0 } : false} animate={{ height: 'auto', opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.collapse}>
                               <span className={s.node} data-unread={e.unread || undefined} style={sweeping ? { transitionDelay: `${i * stagger.item}s` } : undefined} title={typeLabel[e.type]}>
-                                <Icon size={14} aria-hidden="true" /><span className={s.srOnly}>{typeLabel[e.type]}</span>
+                                <Icon size={iconSize.sm} aria-hidden="true" /><span className={s.srOnly}>{typeLabel[e.type]}</span>
                               </span>
                               {expandable ? (
                                 <button type="button" className={s.rowBtn} aria-expanded={open} aria-controls={`${uid}-${e.id}`} onClick={() => toggle(e)}>{content}</button>
@@ -311,7 +311,7 @@ export function ActivityFeed({
               )}
             </AnimatePresence>
           </span>
-          <button type="button" className={s.markAll} onClick={markAll} disabled={!unread}><CheckCheck size={14} aria-hidden="true" />Mark all seen</button>
+          <button type="button" className={s.markAll} onClick={markAll} disabled={!unread}><CheckCheck size={iconSize.sm} aria-hidden="true" />Mark all seen</button>
         </footer>
         <p className={s.srOnly} role="status" aria-live="polite">{note}</p>
       </section>

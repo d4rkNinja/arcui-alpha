@@ -9,6 +9,7 @@ import { useInterval } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
 import { Swap } from '../../kit/kit'
 import s from './commit-graph.module.css'
+import { ChartFrame } from '../core/chart'
 
 export type MergeStrategy = 'open' | 'merge' | 'rebase' | 'squash'
 
@@ -60,6 +61,10 @@ export interface CommitGraphProps {
   label?: string
   /** Class on the root element. */
   className?: string
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
+  /** Message when there is nothing to draw. */
+  emptyLabel?: string
 }
 
 const odile = { name: 'Odile Marchetti' }
@@ -211,7 +216,7 @@ export function CommitGraph({
   title,
   autoplay = false,
   label,
-  className,
+  className, loading = false, emptyLabel = 'No commits yet',
 }: CommitGraphProps) {
   const reduced = useReducedMotion()
   const uid = useId()
@@ -286,7 +291,7 @@ export function CommitGraph({
   const vars = { '--lane-h': `${LANE_H}px` } as CSSProperties
 
   return (
-    <section data-house className={cx(s.root, className)} aria-label={label ?? `${heading || 'Branch history'}, ${strategyLabel[strategy]}`} data-strategy={strategy} style={vars}>
+    <ChartFrame loading={loading} shape="rows" empty={commits.length === 0} message={emptyLabel}><section data-house className={cx(s.root, className)} aria-label={label ?? `${heading || 'Branch history'}, ${strategyLabel[strategy]}`} data-strategy={strategy} style={vars}>
       {heading && (
         <header className={s.head}>
           <h3 className={s.title}>
@@ -425,7 +430,7 @@ export function CommitGraph({
         </AnimatePresence>
       </div>
       <span className={s.srOnly} role="status" aria-live="polite">{announce}</span>
-    </section>
+    </section></ChartFrame>
   )
 }
 

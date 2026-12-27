@@ -4,12 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, 
 import { Check, CircleAlert, CircleCheck, CircleX, Clock, Copy, FlaskConical, Flag, Info, Pause, Play, RotateCcw, Save, TriangleAlert, X as XIcon } from 'lucide-react'
 import { OrderLedger, PaperReel, PlatenPress } from './job-monitor-art'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import s from './job-monitor.module.css'
+import { ChartFrame } from '../core/chart'
 
 export type TrainingStatus = 'queued' | 'running' | 'paused' | 'completed' | 'failed' | 'cancelled'
 export type TrainingEventKind = 'start' | 'checkpoint' | 'eval' | 'epoch' | 'info' | 'warning' | 'error' | 'done'
@@ -68,6 +69,8 @@ export type JobMonitorProps = {
   scenario?: 'healthy' | 'oom'
   /** Extra class on the root. */
   className?: string
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 /* Marks: small original drawings kept under the old export names. */
@@ -89,22 +92,22 @@ const fmtSpeed = (v: number | undefined) => (v === undefined ? '–' : `${Math.r
 const formName = (i: number) => `Form ${String.fromCharCode(65 + (i % 26))}`
 
 const statusMeta: Record<TrainingStatus, { label: string; tone: 'accent' | 'neutral' | 'warning' | 'success' | 'danger'; icon: ReactNode }> = {
-  queued: { label: 'Waiting', tone: 'neutral', icon: <Clock size={14} aria-hidden="true" /> },
+  queued: { label: 'Waiting', tone: 'neutral', icon: <Clock size={iconSize.sm} aria-hidden="true" /> },
   running: { label: 'Printing', tone: 'accent', icon: <span className={s.spinner} aria-hidden="true" /> },
-  paused: { label: 'Paused', tone: 'warning', icon: <Pause size={14} aria-hidden="true" /> },
-  completed: { label: 'Finished', tone: 'success', icon: <CircleCheck size={14} aria-hidden="true" /> },
-  failed: { label: 'Halted', tone: 'danger', icon: <CircleX size={14} aria-hidden="true" /> },
-  cancelled: { label: 'Cancelled', tone: 'neutral', icon: <XIcon size={14} aria-hidden="true" /> },
+  paused: { label: 'Paused', tone: 'warning', icon: <Pause size={iconSize.sm} aria-hidden="true" /> },
+  completed: { label: 'Finished', tone: 'success', icon: <CircleCheck size={iconSize.sm} aria-hidden="true" /> },
+  failed: { label: 'Halted', tone: 'danger', icon: <CircleX size={iconSize.sm} aria-hidden="true" /> },
+  cancelled: { label: 'Cancelled', tone: 'neutral', icon: <XIcon size={iconSize.sm} aria-hidden="true" /> },
 }
 const eventIcon: Record<TrainingEventKind, ReactNode> = {
-  start: <Play size={14} aria-hidden="true" />,
-  checkpoint: <Save size={14} aria-hidden="true" />,
-  eval: <FlaskConical size={14} aria-hidden="true" />,
-  epoch: <Flag size={14} aria-hidden="true" />,
-  info: <Info size={14} aria-hidden="true" />,
-  warning: <TriangleAlert size={14} aria-hidden="true" />,
-  error: <CircleX size={14} aria-hidden="true" />,
-  done: <CircleCheck size={14} aria-hidden="true" />,
+  start: <Play size={iconSize.sm} aria-hidden="true" />,
+  checkpoint: <Save size={iconSize.sm} aria-hidden="true" />,
+  eval: <FlaskConical size={iconSize.sm} aria-hidden="true" />,
+  epoch: <Flag size={iconSize.sm} aria-hidden="true" />,
+  info: <Info size={iconSize.sm} aria-hidden="true" />,
+  warning: <TriangleAlert size={iconSize.sm} aria-hidden="true" />,
+  error: <CircleX size={iconSize.sm} aria-hidden="true" />,
+  done: <CircleCheck size={iconSize.sm} aria-hidden="true" />,
 }
 
 /** Crossfade in a reserved cell: out fast, in with a 2px rise. */
@@ -301,7 +304,7 @@ export function JobMonitor(props: JobMonitorProps) {
   const hasActions = (cancellable && p.onCancel) || (status === 'running' && p.onPause) || (status === 'paused' && p.onResume) || (status === 'failed' && p.onRetry) || ((status === 'completed' || status === 'failed' || status === 'cancelled') && p.onRestart) || (status === 'completed' && p.onDeploy && deploy.state !== 'done')
 
   return (
-    <div ref={rootRef} data-house="" className={cx(s.shell, p.className)}>
+    <ChartFrame loading={props.loading} shape="bars"><div ref={rootRef} data-house="" className={cx(s.shell, p.className)}>
      <div className={s.root}>
       <header className={s.head}>
         <span className={s.mark}>{model.mark}</span>
@@ -385,12 +388,12 @@ export function JobMonitor(props: JobMonitorProps) {
           {hasActions && (
             <div className={s.actions} role="group" aria-label="Run controls">
               {cancellable && p.onCancel && (
-                <button type="button" className={s.btn} data-v={confirming ? 'danger' : undefined} onClick={cancelPress}><XIcon size={16} aria-hidden="true" />{confirming ? 'Confirm cancel' : 'Cancel'}</button>
+                <button type="button" className={s.btn} data-v={confirming ? 'danger' : undefined} onClick={cancelPress}><XIcon size={iconSize.md} aria-hidden="true" />{confirming ? 'Confirm cancel' : 'Cancel'}</button>
               )}
-              {status === 'running' && p.onPause && <button type="button" className={s.btn} onClick={p.onPause}><Pause size={16} aria-hidden="true" />Pause</button>}
-              {status === 'paused' && p.onResume && <button type="button" className={s.btn} data-v="primary" onClick={p.onResume}><Play size={16} aria-hidden="true" />Resume</button>}
-              {status === 'failed' && p.onRetry && <button type="button" className={s.btn} data-v="primary" onClick={p.onRetry}><RotateCcw size={16} aria-hidden="true" />Restart from last stack</button>}
-              {(status === 'completed' || status === 'failed' || status === 'cancelled') && p.onRestart && <button type="button" className={s.btn} onClick={p.onRestart}><RotateCcw size={16} aria-hidden="true" />Run again</button>}
+              {status === 'running' && p.onPause && <button type="button" className={s.btn} onClick={p.onPause}><Pause size={iconSize.md} aria-hidden="true" />Pause</button>}
+              {status === 'paused' && p.onResume && <button type="button" className={s.btn} data-v="primary" onClick={p.onResume}><Play size={iconSize.md} aria-hidden="true" />Resume</button>}
+              {status === 'failed' && p.onRetry && <button type="button" className={s.btn} data-v="primary" onClick={p.onRetry}><RotateCcw size={iconSize.md} aria-hidden="true" />Restart from last stack</button>}
+              {(status === 'completed' || status === 'failed' || status === 'cancelled') && p.onRestart && <button type="button" className={s.btn} onClick={p.onRestart}><RotateCcw size={iconSize.md} aria-hidden="true" />Run again</button>}
               {status === 'completed' && p.onDeploy && deploy.state !== 'done' && (
                 <button type="button" className={s.btn} data-v="primary" aria-busy={deploy.state === 'loading'} onClick={() => { if (deploy.state !== 'loading') void runDeploy() }}>
                   {deploy.state === 'loading' ? <span className={s.spinner} aria-hidden="true" /> : null}{deploy.state === 'error' ? 'Retry hand off' : deploy.state === 'loading' ? 'Sending' : 'Send to bindery'}
@@ -401,11 +404,11 @@ export function JobMonitor(props: JobMonitorProps) {
           <div className={s.ctx} data-tone={status === 'failed' ? 'danger' : deploy.state === 'done' ? 'success' : undefined}>
             <Fade id={ctxKey}>
               {status === 'failed' && p.error ? (
-                <span className={s.ctxRow}><CircleAlert size={14} aria-hidden="true" /><span>{p.error}</span></span>
+                <span className={s.ctxRow}><CircleAlert size={iconSize.sm} aria-hidden="true" /><span>{p.error}</span></span>
               ) : deploy.state === 'done' ? (
-                <span className={s.ctxRow}><CircleCheck size={14} aria-hidden="true" /><span>Sent to the bindery{deploy.endpoint ? ` at ${deploy.endpoint}` : ''}</span>{deploy.endpoint && <button type="button" className={s.copy} aria-label="Copy bindery address" onClick={() => void copy()}>{copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}</button>}</span>
+                <span className={s.ctxRow}><CircleCheck size={iconSize.sm} aria-hidden="true" /><span>Sent to the bindery{deploy.endpoint ? ` at ${deploy.endpoint}` : ''}</span>{deploy.endpoint && <button type="button" className={s.copy} aria-label="Copy bindery address" onClick={() => void copy()}>{copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}</button>}</span>
               ) : deploy.state === 'error' ? (
-                <span className={s.ctxRow} data-tone="danger"><CircleAlert size={14} aria-hidden="true" /><span>{deploy.message}</span></span>
+                <span className={s.ctxRow} data-tone="danger"><CircleAlert size={iconSize.sm} aria-hidden="true" /><span>{deploy.message}</span></span>
               ) : p.dataset ? (
                 <span className={s.ctxRow}>{p.dataset.mark}<span>{p.dataset.name}</span>{p.dataset.examples !== undefined && <em>{fmtInt(p.dataset.examples)} copies</em>}</span>
               ) : <span />}
@@ -432,7 +435,7 @@ export function JobMonitor(props: JobMonitorProps) {
       </div>
       <div className={s.sr} role="status" aria-live="polite">{live}</div>
      </div>
-    </div>
+    </div></ChartFrame>
   )
 }
 

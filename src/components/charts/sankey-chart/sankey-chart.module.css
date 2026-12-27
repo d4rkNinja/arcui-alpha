@@ -17,9 +17,9 @@
 .name { fill: var(--text-secondary); font-size: var(--text-sm); }
 .value { fill: var(--foreground); font-size: var(--text-base); font-variant-numeric: tabular-nums; }
 .text { pointer-events: none; }
-.tip { position: absolute; z-index: var(--z-tooltip); min-width: 9rem; padding: var(--space-2) var(--space-3); border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface-raised); box-shadow: var(--shadow-floating); font-size: var(--text-xs); color: var(--text-secondary); white-space: nowrap; pointer-events: none; }
+.tip { composes: tooltipSurface from '../core/chart.module.css'; display: block; position: absolute; z-index: var(--z-tooltip); min-width: calc(var(--unit) * 36); padding: var(--space-2) var(--space-3); white-space: nowrap; pointer-events: none; }
 .tip b { color: var(--foreground); font-weight: var(--weight-medium); }
-.empty { display: grid; place-items: center; min-height: 8rem; color: var(--text-muted); }
+.empty { display: grid; place-items: center; min-height: calc(var(--unit) * 32); color: var(--text-muted); }
 .side { min-width: 0; padding: var(--space-4); border-top: var(--frame-border); }
 .sideTitle { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .sideHint { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
@@ -33,7 +33,7 @@
 .flow[aria-pressed="false"] { border-color: var(--border-strong); background: var(--surface); color: var(--text-secondary); }
 .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @container (min-width: 720px) {
-  .layout { grid-template-columns: minmax(0, 1fr) 14rem; }
+  .layout { grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 56); }
   .side { border-top: 0; border-inline-start: var(--frame-border); }
 }
 @media (pointer: coarse) { .flow { min-height: var(--touch-target); } }

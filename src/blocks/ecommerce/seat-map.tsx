@@ -2,7 +2,7 @@
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent } from 'motion/react'
 import { Check, Maximize2, Minus, Plus, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
@@ -382,9 +382,9 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
               </AnimatePresence>
             </div>
             <div className={s.zoom} role="group" aria-label="Plan size">
-              <button type="button" className={s.zbtn} aria-label="Enlarge plan" onClick={() => zoomBy(1.4)}><Plus size={16} aria-hidden /></button>
-              <button type="button" className={s.zbtn} aria-label="Shrink plan" disabled={!zoomed} onClick={() => zoomBy(1 / 1.4)}><Minus size={16} aria-hidden /></button>
-              <button type="button" className={s.zbtn} aria-label="Show the whole barn" disabled={!zoomed} onClick={() => { setFilter(null); flyTo(1, 0, 0) }}><Maximize2 size={14} aria-hidden /></button>
+              <button type="button" className={s.zbtn} aria-label="Enlarge plan" onClick={() => zoomBy(1.4)}><Plus size={iconSize.md} aria-hidden /></button>
+              <button type="button" className={s.zbtn} aria-label="Shrink plan" disabled={!zoomed} onClick={() => zoomBy(1 / 1.4)}><Minus size={iconSize.md} aria-hidden /></button>
+              <button type="button" className={s.zbtn} aria-label="Show the whole barn" disabled={!zoomed} onClick={() => { setFilter(null); flyTo(1, 0, 0) }}><Maximize2 size={iconSize.sm} aria-hidden /></button>
             </div>
           </div>
 
@@ -462,7 +462,7 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
                       <span className={s.muted}>{sectionName(x)}</span>
                     </span>
                     <span className={s.itemPrice}>{money(each(x), currency)}</span>
-                    <button type="button" className={s.remove} aria-label={`Remove ${name(x).toLowerCase()}`} disabled={hold.phase === 'held'} onClick={() => pick(x.id)}><X size={16} aria-hidden /></button>
+                    <button type="button" className={s.remove} aria-label={`Remove ${name(x).toLowerCase()}`} disabled={hold.phase === 'held'} onClick={() => pick(x.id)}><X size={iconSize.md} aria-hidden /></button>
                   </div>
                 </motion.li>
               ))}
@@ -476,7 +476,7 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
           <button type="button" className={s.hold} disabled={!count || hold.phase === 'pending'} aria-busy={hold.phase === 'pending'} onClick={() => (wide ? release(false) : void doHold())}>
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span key={hold.phase} className={s.holdText} initial={reduce ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? duration.instant * 0 : duration.fast, ease: easing.enter }}>
-                {hold.phase === 'pending' ? 'Reserving' : wide ? <><Check size={16} aria-hidden />Kept for {clock(hold.left)}. Let go</> : hold.phase === 'error' ? 'Try again' : `Keep for ${holdMinutes} minutes`}
+                {hold.phase === 'pending' ? 'Reserving' : wide ? <><Check size={iconSize.md} aria-hidden />Kept for {clock(hold.left)}. Let go</> : hold.phase === 'error' ? 'Try again' : `Keep for ${holdMinutes} minutes`}
               </motion.span>
             </AnimatePresence>
           </button>

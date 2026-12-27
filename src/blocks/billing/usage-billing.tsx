@@ -2,7 +2,7 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { CalendarCheck, Check, Clock, Download, Fuel, Loader, Plus, Ship, Trash2, Users } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
-import { stagger } from '../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
@@ -269,7 +269,7 @@ export function UsageBilling({
             <p className={s.planName} ref={planHeading} tabIndex={-1}><span className={s.big}>{plan.name}</span> <span className={s.sub}>{money.whole(plan.price)} a month</span></p>
             <p className={s.sub}>Next charge {dateAt(period.start, period.days)} to {payment.brand} ending {payment.last4}</p>
           </div>
-          <ul className={s.perks}>{plan.perks.map((p) => <li key={p}><Check size={14} aria-hidden="true" />{p}</li>)}</ul>
+          <ul className={s.perks}>{plan.perks.map((p) => <li key={p}><Check size={iconSize.sm} aria-hidden="true" />{p}</li>)}</ul>
           {offer
             ? <Button ref={upButton} onClick={() => { setUpState('idle'); setSheet((o) => !o) }} aria-expanded={sheet} aria-controls={`${uid}-up`} className={s.upgradeBtn}>Move up to {offer.name}</Button>
             : <p className={s.sub}>No larger plan is on offer.</p>}
@@ -306,7 +306,7 @@ export function UsageBilling({
               const reach = Math.min(SEGMENTS, Math.max(filled, Math.round((proj / limit) * SEGMENTS)))
               return (
                 <li key={m.id} className={s.meter} data-level={level}>
-                  <span className={s.meterName}><Icon size={14} aria-hidden="true" />{m.name}</span>
+                  <span className={s.meterName}><Icon size={iconSize.sm} aria-hidden="true" />{m.name}</span>
                   <span className={s.meterValue}><span className={s.used}>{fmtValue(m.unit, m.used)}</span> <span className={s.of}>of {fmtValue(m.unit, limit)}</span></span>
                   <div className={s.track} role="meter" aria-label={m.name} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={m.used}
                     aria-valuetext={`${fmtValue(m.unit, m.used)} of ${fmtValue(m.unit, limit)}. ${caption}${level !== 'ok' ? '. Near the limit' : ''}`}>
@@ -339,7 +339,7 @@ export function UsageBilling({
         </Section>
 
         <Section id={`${uid}-alerts`} title="Budget alerts" aside={
-          <Button size="sm" variant="secondary" onClick={() => setAlertList([...alerts, { id: `n${alerts.length + 1}${Math.round(budget)}`, amount: Math.round(budget * 0.9), email: true, slack: false }].sort((x, y) => x.amount - y.amount))}><Plus size={14} aria-hidden="true" />Add alert</Button>
+          <Button size="sm" variant="secondary" onClick={() => setAlertList([...alerts, { id: `n${alerts.length + 1}${Math.round(budget)}`, amount: Math.round(budget * 0.9), email: true, slack: false }].sort((x, y) => x.amount - y.amount))}><Plus size={iconSize.sm} aria-hidden="true" />Add alert</Button>
         }>
           <ul className={s.alerts} onFocus={() => setAlertFocus(true)} onBlur={() => setAlertFocus(false)} onPointerEnter={() => setAlertFocus(true)} onPointerLeave={() => setAlertFocus(false)}>
             <AnimatePresence initial={false}>
@@ -351,7 +351,7 @@ export function UsageBilling({
                   </label>
                   <Switch label="Email" checked={a.email} onCheckedChange={(v) => setAlertList(alerts.map((x) => (x.id === a.id ? { ...x, email: v } : x)))} />
                   <Switch label="Crew chat" checked={a.slack} onCheckedChange={(v) => setAlertList(alerts.map((x) => (x.id === a.id ? { ...x, slack: v } : x)))} />
-                  <button type="button" className={s.iconBtn} aria-label={`Remove alert at ${money.whole(a.amount)}`} onClick={() => setAlertList(alerts.filter((x) => x.id !== a.id))}><Trash2 size={14} aria-hidden="true" /></button>
+                  <button type="button" className={s.iconBtn} aria-label={`Remove alert at ${money.whole(a.amount)}`} onClick={() => setAlertList(alerts.filter((x) => x.id !== a.id))}><Trash2 size={iconSize.sm} aria-hidden="true" /></button>
                 </motion.li>
               ))}
             </AnimatePresence>
@@ -392,7 +392,7 @@ function InvoiceRow({ inv, money, onDownload }: { inv: BillingInvoice; money: (n
       if (alive.current) setSt('idle')
     }
   }
-  const icon: ReactNode = st === 'busy' ? <Loader size={14} className={s.spin} /> : st === 'done' ? <Check size={14} /> : <Download size={14} />
+  const icon: ReactNode = st === 'busy' ? <Loader size={iconSize.sm} className={s.spin} /> : st === 'done' ? <Check size={iconSize.sm} /> : <Download size={iconSize.sm} />
   return (
     <tr>
       <th scope="row" className={s.invNo}>{inv.number}<span className={s.subBlock}>{inv.period}</span></th>

@@ -3,7 +3,7 @@ import { animate, AnimatePresence, motion, useMotionValue, useTransform, type An
 import { CalendarDays, Inbox, Repeat2, Sprout } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration } from '../../../design-system/tokens/tokens'
+import { iconSize, duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
@@ -26,10 +26,10 @@ export type TabItem = {
 export type TabLabels = 'active' | 'always' | 'none'
 
 const sample: TabItem[] = [
-  { value: 'shelves', label: 'Shelves', icon: <Sprout size={18} strokeWidth={1.5} />, panel: 'Fourteen varieties are running low. Runner beans and chard need repacking.' },
-  { value: 'swaps', label: 'Swaps', icon: <Repeat2 size={18} strokeWidth={1.5} />, panel: 'Six seed swaps were logged this week. The newest was a bag of saved squash seed.' },
-  { value: 'requests', label: 'Requests', icon: <Inbox size={18} strokeWidth={1.5} />, badge: 3, badgeLabel: '3 waiting', panel: 'Three packet requests are waiting for a volunteer to pack them.' },
-  { value: 'rota', label: 'Rota', icon: <CalendarDays size={18} strokeWidth={1.5} />, panel: 'You are on the front desk on Saturday from nine until noon.' },
+  { value: 'shelves', label: 'Shelves', icon: <Sprout size={iconSize.lg} strokeWidth={1.5} />, panel: 'Fourteen varieties are running low. Runner beans and chard need repacking.' },
+  { value: 'swaps', label: 'Swaps', icon: <Repeat2 size={iconSize.lg} strokeWidth={1.5} />, panel: 'Six seed swaps were logged this week. The newest was a bag of saved squash seed.' },
+  { value: 'requests', label: 'Requests', icon: <Inbox size={iconSize.lg} strokeWidth={1.5} />, badge: 3, badgeLabel: '3 waiting', panel: 'Three packet requests are waiting for a volunteer to pack them.' },
+  { value: 'rota', label: 'Rota', icon: <CalendarDays size={iconSize.lg} strokeWidth={1.5} />, panel: 'You are on the front desk on Saturday from nine until noon.' },
 ]
 
 /** Id of a tab, for aria-labelledby on its panel. */
@@ -116,7 +116,7 @@ export function MobileTabBar({
   const runs = useRef<AnimationPlaybackControls[]>([])
   const dragging = useRef(false)
   const first = useRef(true)
-  const clip = useTransform([lensX, lensW], ([x, w]: number[]) => `inset(0 calc(100% - ${x + w}px) 0 ${x}px)`)
+  const clip = useTransform([lensX, lensW], ([x, w]: number[]) => `inset(var(--space-1) calc(100% - ${x + w}px + var(--space-1)) var(--space-1) calc(${x}px + var(--space-1)) round var(--indicator-radius))`)
 
   const settle = useCallback((x: number, w: number) => {
     runs.current.forEach((r) => r.stop())
@@ -241,7 +241,7 @@ export function MobileTabBar({
         onPointerCancel={onUp}
       >
         {items.map((it, i) => renderTab(it, i, false))}
-        <motion.span className={css.lens} aria-hidden="true" style={{ x: lensX, width: lensW }} />
+        <motion.span className={css.lens} aria-hidden="true" style={{ x: lensX, width: lensW }}><span /></motion.span>
         <motion.span className={css.overlay} aria-hidden="true" style={{ clipPath: clip }}>
           {items.map((it, i) => renderTab(it, i, true))}
         </motion.span>

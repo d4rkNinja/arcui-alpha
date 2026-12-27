@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
@@ -89,7 +90,7 @@ function Delta({ good, text, note, inline }: { good: boolean; text: string; note
   return (
     <div className={inline ? s.deltaRow : undefined}>
       <div className={s.delta} data-bad={!good || undefined}>
-        {up ? <ArrowUpRight size={14} aria-hidden="true" /> : <ArrowDownRight size={14} aria-hidden="true" />}
+        {up ? <ArrowUpRight size={iconSize.sm} aria-hidden="true" /> : <ArrowDownRight size={iconSize.sm} aria-hidden="true" />}
         <AnimatePresence mode="popLayout" initial={false}><motion.span key={text} style={{ color: 'inherit' }} {...(reduced ? fade : enter)}>{text}</motion.span></AnimatePresence>
       </div>
       <AnimatePresence mode="popLayout" initial={false}><motion.div key={note} className={s.deltaNote} {...(reduced ? fade : enter)}>{note}</motion.div></AnimatePresence>

@@ -3,7 +3,7 @@ import { ArrowUpRight, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
 import { transitions } from '../../design-system/motion/presets'
-import { spring } from '../../design-system/tokens/tokens'
+import { iconSize, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { InlineCounter } from '../../components/kit/kit'
@@ -185,7 +185,7 @@ export function CustomerLogos({ brands = sampleBrands, count = 24000, title = 'W
               <div className={s.storyHead}>
                 <motion.span className={s.bigMark} layoutId={reduced ? undefined : `logo-${current.id}`} transition={spring.smooth}><Mark brand={current} /></motion.span>
                 <h3 ref={storyHead} tabIndex={-1} className={s.storyTitle}>{current.name}</h3>
-                <button type="button" className={s.close} aria-label="Close story" onClick={close}><X size={14} aria-hidden="true" /></button>
+                <button type="button" className={s.close} aria-label="Close story" onClick={close}><X size={iconSize.sm} aria-hidden="true" /></button>
               </div>
               <p className={s.stat}><span>{current.caseStudy.stat}</span> {current.caseStudy.statLabel}</p>
               <blockquote className={s.quote}>{current.caseStudy.quote}</blockquote>
@@ -193,7 +193,7 @@ export function CustomerLogos({ brands = sampleBrands, count = 24000, title = 'W
                 <img className={s.avatar} src={v2Avatar(current.caseStudy.person.name)} alt="" />
                 <span><span className={s.personName}>{current.caseStudy.person.name}</span><span className={s.personRole}>{current.caseStudy.person.role}</span></span>
               </div>
-              {current.caseStudy.href && <a className={s.link} href={current.caseStudy.href}>Read the full story <ArrowUpRight size={14} aria-hidden="true" /></a>}
+              {current.caseStudy.href && <a className={s.link} href={current.caseStudy.href}>Read the full story <ArrowUpRight size={iconSize.sm} aria-hidden="true" /></a>}
             </motion.article>
           )}
         </AnimatePresence>
@@ -211,7 +211,7 @@ export function CustomerLogos({ brands = sampleBrands, count = 24000, title = 'W
                   <span className={s.name}>{brand.name}</span>{' '}
                   {brand.caseStudy && <span className={s.meta}>{brand.caseStudy.stat}</span>}
                 </span>
-                {brand.caseStudy && <ArrowUpRight className={s.arrow} size={14} aria-hidden="true" />}
+                {brand.caseStudy && <ArrowUpRight className={s.arrow} size={iconSize.sm} aria-hidden="true" />}
               </span>
             )
             return (

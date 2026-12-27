@@ -5,11 +5,13 @@ import { AlertTriangle, Check, CheckCircle2, ChevronDown, Copy, Flag, Loader2, M
 import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { collapse, transitions } from '../../design-system/motion/presets'
-import { stagger } from '../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { Checkbox } from '../../components/inputs/checkbox/checkbox'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
 import { caseMark, emptyPlinth } from './call-insights-art'
+import { Button } from '../../components/actions/button/button'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import styles from './call-insights.module.css'
 
 export interface CallDetails {
@@ -360,7 +362,7 @@ export function CallInsights({
               <span className={styles.company}>{call.company}</span> <span aria-hidden="true">/</span>{' '}
               {call.platform && (
                 <>
-                  <span className={styles.platform}>{call.platformMark ?? <Video size={14} className={styles.room} aria-hidden="true" />}<span className={styles.platformName}>{call.platform}</span></span> <span aria-hidden="true">/</span>{' '}
+                  <span className={styles.platform}>{call.platformMark ?? <Video size={iconSize.sm} className={styles.room} aria-hidden="true" />}<span className={styles.platformName}>{call.platform}</span></span> <span aria-hidden="true">/</span>{' '}
                 </>
               )}
               {call.date} <span aria-hidden="true">/</span> {Math.round(call.seconds / 60)} min
@@ -369,7 +371,7 @@ export function CallInsights({
           <span className={styles.risk} data-level={level}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.span key={level} className={styles.riskIn} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                <RiskIcon size={14} aria-hidden="true" /> {riskUi[level].label}
+                <RiskIcon size={iconSize.sm} aria-hidden="true" /> {riskUi[level].label}
               </motion.span>
             </AnimatePresence>
           </span>
@@ -379,10 +381,10 @@ export function CallInsights({
           <aside className={styles.margin} aria-label="Call notes">
             <section className={styles.note} aria-labelledby={`${uid}-note`} aria-busy={!summaryDone && summaryOn}>
               <div className={styles.band}>
-                <h4 id={`${uid}-note`} className={styles.h}><span className={styles.spark}><Sparkles size={14} aria-hidden="true" /></span> Written note</h4>
-                <button type="button" className={styles.icon} aria-label={copied ? 'Note copied' : 'Copy note'} onClick={copy} disabled={!summary}>
-                  {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-                </button>
+                <h4 id={`${uid}-note`} className={styles.h}><span className={styles.spark}><Sparkles size={iconSize.sm} aria-hidden="true" /></span> Written note</h4>
+                <Button type="button" variant="ghost" size="sm" iconOnly className={styles.icon} aria-label={copied ? 'Note copied' : 'Copy note'} onClick={copy} disabled={!summary}>
+                  {copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
+                </Button>
               </div>
               <div className={styles.noteBody}>
                 {summary ? (
@@ -402,7 +404,7 @@ export function CallInsights({
 
             <section className={styles.talk} aria-label="Talk time">
               <button type="button" className={styles.disc} aria-expanded={talkOpen} aria-controls={`${uid}-talk`} onClick={() => setTalkOpen((v) => !v)}>
-                <ChevronDown size={14} className={styles.chev} aria-hidden="true" />
+                <ChevronDown size={iconSize.sm} className={styles.chev} aria-hidden="true" />
                 <span className={styles.discTitle}>Talk time</span>
                 <span className={styles.discMeta}>{ranked[0]?.name.split(' ')[0]} spoke longest</span>
               </button>
@@ -433,14 +435,15 @@ export function CallInsights({
             </div>
             <div className={styles.reel}>
               <div className={styles.ledger} role="radiogroup" aria-label="Marked points on the call" onKeyDown={listKey}>
+                <GlideHighlight hover="[data-glide-row]" className={styles.glide} />
                 {moments.map((m, i) => {
                   const Icon = kinds[m.type].icon
                   const on = m.id === sel.id
                   const who = bySpeaker.get(m.speakerId)
                   return (
-                    <button key={m.id} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className={styles.row} onClick={() => choose(i, false)}>
+                    <button key={m.id} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} data-glide-row="" className={styles.row} onClick={() => choose(i, false)}>
                       <span className={styles.rowTime}>{long(m.at)}</span>
-                      <span className={styles.rowKind}><Icon size={13} aria-hidden="true" /> {kinds[m.type].label}</span>
+                      <span className={styles.rowKind}><Icon size={iconSize.sm} aria-hidden="true" /> {kinds[m.type].label}</span>
                       <span className={styles.rowWho}>{who?.name.split(' ')[0] ?? 'Unknown'}</span>
                       <span className={styles.rowQuote}>{m.quote}</span>
                       <span className={styles.locator} aria-hidden="true"><i style={{ left: `${(m.at / call.seconds) * 100}%` }} /></span>
@@ -458,7 +461,7 @@ export function CallInsights({
                     return (
                       <div key={m.id} className={styles.quote} data-on={on || undefined} aria-hidden={!on} inert={!on}>
                         <p className={styles.qHead}>
-                          <span className={styles.qType}><Icon size={13} aria-hidden="true" /> {kinds[m.type].label}</span>
+                          <span className={styles.qType}><Icon size={iconSize.sm} aria-hidden="true" /> {kinds[m.type].label}</span>
                           <span className={styles.qAt}>{long(m.at)} into the call</span>
                         </p>
                         <blockquote className={styles.qText}>{'\u201C'}{m.quote}{'\u201D'}</blockquote>
@@ -472,10 +475,10 @@ export function CallInsights({
                   })}
                 </div>
                 <div className={styles.player}>
-                  <button type="button" className={styles.play} onClick={() => void toggle()}>
-                    {clip === 'loading' ? <Loader2 size={14} className={styles.spin} aria-hidden="true" /> : clip === 'error' ? <RotateCcw size={14} aria-hidden="true" /> : playing ? <Pause size={14} fill="currentColor" aria-hidden="true" /> : <Play size={14} fill="currentColor" aria-hidden="true" />}
+                  <Button type="button" variant="primary" size="sm" className={styles.play} onClick={() => void toggle()}>
+                    {clip === 'loading' ? <Loader2 size={iconSize.sm} className={styles.spin} aria-hidden="true" /> : clip === 'error' ? <RotateCcw size={iconSize.sm} aria-hidden="true" /> : playing ? <Pause size={iconSize.sm} fill="currentColor" aria-hidden="true" /> : <Play size={iconSize.sm} fill="currentColor" aria-hidden="true" />}
                     {playLabel}
-                  </button>
+                  </Button>
                   <div ref={ruler} className={styles.ruler} role="slider" tabIndex={0} aria-label="Clip scrubber" aria-valuemin={0} aria-valuemax={sel.clip} aria-valuenow={pos} aria-valuetext={`${short(pos)} of ${short(sel.clip)}`} onKeyDown={seek} onClick={seekPointer} style={{ '--played': 0 } as CSSProperties}>
                     <span className={styles.ticks} aria-hidden="true">{Array.from({ length: sel.clip }, (_, i) => <i key={i} />)}</span>
                     <span className={cx(styles.ticks, styles.ticksOn)} aria-hidden="true">{Array.from({ length: sel.clip }, (_, i) => <i key={i} />)}</span>

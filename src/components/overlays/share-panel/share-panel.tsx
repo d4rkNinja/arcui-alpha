@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { Check, ChevronDown, Globe, Link2, Lock, Pin, Radio, UserPlus, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 import { collapse, scrim, shake, sheet, transitions } from '../../../design-system/motion/presets'
-import { blur, spring } from '../../../design-system/tokens/tokens'
+import { iconSize, blur, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -47,13 +47,13 @@ export type SharePanelProps = {
 
 const defaultPeople: SharePerson[] = ['Odalys Verhaege', 'Tomasz Ndiaye', 'Brinley Okoye', 'Leif Santangelo', 'Ximena Castellan'].map((name) => ({ id: name.split(' ')[0].toLowerCase(), name }))
 const defaultAccess: ShareAccess[] = [
-  { value: 'riders', label: 'Riders only', description: 'Co-op members who ride can read it', icon: <Lock size={16} aria-hidden="true" /> },
-  { value: 'desk', label: 'Riders and dispatch desk', description: 'Dispatchers can read it and add notes', icon: <Users size={16} aria-hidden="true" /> },
-  { value: 'public', label: 'Anyone with the link', description: 'Shop clients can read the route', icon: <Globe size={16} aria-hidden="true" /> },
+  { value: 'riders', label: 'Riders only', description: 'Co-op members who ride can read it', icon: <Lock size={iconSize.md} aria-hidden="true" /> },
+  { value: 'desk', label: 'Riders and dispatch desk', description: 'Dispatchers can read it and add notes', icon: <Users size={iconSize.md} aria-hidden="true" /> },
+  { value: 'public', label: 'Anyone with the link', description: 'Shop clients can read the route', icon: <Globe size={iconSize.md} aria-hidden="true" /> },
 ]
 const defaultChannels: ShareChannel[] = [
-  { id: 'board', label: 'Depot board', doneLabel: 'Pinned', icon: <Pin size={16} aria-hidden="true" /> },
-  { id: 'radio', label: 'Radio digest', doneLabel: 'Queued', icon: <Radio size={16} aria-hidden="true" /> },
+  { id: 'board', label: 'Depot board', doneLabel: 'Pinned', icon: <Pin size={iconSize.md} aria-hidden="true" /> },
+  { id: 'radio', label: 'Radio digest', doneLabel: 'Queued', icon: <Radio size={iconSize.md} aria-hidden="true" /> },
 ]
 
 type Phase = 'closed' | 'panel' | 'sent'
@@ -234,7 +234,7 @@ export function SharePanel({ title = 'Saturday relay board', link, url, people: 
             <span>Send</span>
             {chosen.length > 0 && <CountRoll value={chosen.length} />}
           </button>
-          <button type="button" className={styles.icon} aria-label="Close" onClick={close}><X size={16} aria-hidden="true" /></button>
+          <button type="button" className={styles.icon} aria-label="Close" onClick={close}><X size={iconSize.md} aria-hidden="true" /></button>
         </div>
       </div>
       {error && <p className={styles.error} role="alert">{error}</p>}
@@ -247,7 +247,7 @@ export function SharePanel({ title = 'Saturday relay board', link, url, people: 
               <motion.span key={p.id} className={styles.chip} layout={!reduced} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }} transition={spring.snappy}>
                 <motion.img layoutId={reduced ? undefined : `${uid}-${p.id}`} src={avatarOf(p)} alt="" className={styles.chipAvatar} transition={spring.morph} />
                 <span className={styles.chipName}>{p.name.split(' ')[0]}</span>
-                <button type="button" className={styles.chipRemove} aria-label={`Remove ${p.name}`} onClick={() => togglePerson(p)}><X size={12} aria-hidden="true" /></button>
+                <button type="button" className={styles.chipRemove} aria-label={`Remove ${p.name}`} onClick={() => togglePerson(p)}><X size={iconSize.xs} aria-hidden="true" /></button>
               </motion.span>
             ))}
           </AnimatePresence>
@@ -263,7 +263,7 @@ export function SharePanel({ title = 'Saturday relay board', link, url, people: 
             return (
               <li key={p.id}>
                 <button ref={k === 0 ? firstRider : undefined} type="button" className={styles.person} aria-pressed={on} onClick={() => togglePerson(p)}>
-                  <span className={styles.avatarSlot}>{!on && <motion.img layoutId={reduced ? undefined : `${uid}-${p.id}`} src={avatarOf(p)} alt="" className={styles.avatar} transition={spring.morph} />}{on && <span className={styles.avatarGhost} aria-hidden="true"><Check size={14} /></span>}</span>
+                  <span className={styles.avatarSlot}>{!on && <motion.img layoutId={reduced ? undefined : `${uid}-${p.id}`} src={avatarOf(p)} alt="" className={styles.avatar} transition={spring.morph} />}{on && <span className={styles.avatarGhost} aria-hidden="true"><Check size={iconSize.sm} /></span>}</span>
                   <span className={styles.personName}>{p.name}</span>
                   <span className={styles.personState} aria-hidden="true">{on ? 'On the list' : 'Add'}</span>
                 </button>
@@ -280,7 +280,7 @@ export function SharePanel({ title = 'Saturday relay board', link, url, people: 
             <button ref={accessBtn} type="button" className={styles.access} aria-haspopup="listbox" aria-expanded={listOpen} aria-controls={`${uid}-list`} onClick={() => setListOpen((v) => !v)}>
               <span className={styles.accessIcon}>{current.icon}</span>
               <span className={styles.accessText}><span className={styles.accessLabel}>{current.label}</span><span className={styles.accessHint}>{current.description}</span></span>
-              <ChevronDown size={16} aria-hidden="true" className={styles.chevron} data-open={listOpen || undefined} />
+              <ChevronDown size={iconSize.md} aria-hidden="true" className={styles.chevron} data-open={listOpen || undefined} />
             </button>
             <AnimatePresence initial={false}>
               {listOpen && (
@@ -290,7 +290,7 @@ export function SharePanel({ title = 'Saturday relay board', link, url, people: 
                       <button key={a.value} type="button" role="option" aria-selected={a.value === accessValue} tabIndex={a.value === accessValue ? 0 : -1} className={styles.option} onClick={() => chooseAccess(a.value)}>
                         <span className={styles.accessIcon}>{a.icon}</span>
                         <span className={styles.accessText}><span className={styles.accessLabel}>{a.label}</span><span className={styles.accessHint}>{a.description}</span></span>
-                        {a.value === accessValue && <Check size={16} aria-hidden="true" className={styles.tick} />}
+                        {a.value === accessValue && <Check size={iconSize.md} aria-hidden="true" className={styles.tick} />}
                       </button>
                     ))}
                   </div>
@@ -309,7 +309,7 @@ export function SharePanel({ title = 'Saturday relay board', link, url, people: 
               const s = state[c.id] ?? 'idle'
               return (
                 <button key={c.id} type="button" className={styles.channel} data-state={s} aria-busy={s === 'pending' || undefined} onClick={() => runChannel(c)}>
-                  <span className={styles.channelIcon} aria-hidden="true">{s === 'pending' ? <span className={styles.spin} /> : s === 'done' ? <Check size={16} /> : s === 'error' ? <X size={16} /> : c.icon}</span>
+                  <span className={styles.channelIcon} aria-hidden="true">{s === 'pending' ? <span className={styles.spin} /> : s === 'done' ? <Check size={iconSize.md} /> : s === 'error' ? <X size={iconSize.md} /> : c.icon}</span>
                   <span>{s === 'done' ? c.doneLabel : s === 'error' ? 'Failed' : c.label}</span>
                 </button>
               )
@@ -321,12 +321,12 @@ export function SharePanel({ title = 'Saturday relay board', link, url, people: 
       <div className={styles.sec}>
         <p className={styles.secLabel}>Link</p>
         <div className={styles.linkRow}>
-          <Link2 size={16} aria-hidden="true" className={styles.linkIcon} />
+          <Link2 size={iconSize.md} aria-hidden="true" className={styles.linkIcon} />
           <span className={styles.url}>{href}</span>
           <button type="button" className={styles.copy} data-done={copied || undefined} onClick={copy}>
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span key={copied ? 'copied' : 'copy'} className={styles.copyText} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }} transition={transitions.press}>
-                {copied ? <><Check size={14} aria-hidden="true" /> Copied</> : 'Copy link'}
+                {copied ? <><Check size={iconSize.sm} aria-hidden="true" /> Copied</> : 'Copy link'}
               </motion.span>
             </AnimatePresence>
           </button>
@@ -340,7 +340,7 @@ export function SharePanel({ title = 'Saturday relay board', link, url, people: 
         <h3 className={styles.title}>Route sent</h3>
       </div>
       <div className={styles.sentBody}>
-        <span className={styles.sentCheck} aria-hidden="true"><Check size={18} strokeWidth={2.25} /></span>
+        <span className={styles.sentCheck} aria-hidden="true"><Check size={iconSize.lg} strokeWidth={2.25} /></span>
         <p className={styles.sentText}>Sent to {list(sentTo)}</p>
         <button ref={doneBtn} type="button" className={styles.done} onClick={close}>Done</button>
       </div>
@@ -358,7 +358,7 @@ export function SharePanel({ title = 'Saturday relay board', link, url, people: 
           {(phase === 'closed' || asSheet) && (
             <Face key="closed" current={phase === 'closed' || asSheet} onSize={sizeClosed}>
               <button ref={trigger} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={phase !== 'closed'} onClick={open}>
-                <UserPlus size={16} aria-hidden="true" /><span>{label}</span>
+                <UserPlus size={iconSize.md} aria-hidden="true" /><span>{label}</span>
               </button>
             </Face>
           )}

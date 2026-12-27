@@ -5,7 +5,7 @@ import { useId, useMemo, useState, type FormEvent, type KeyboardEvent } from 're
 import { Button } from '../../components/actions/button/button'
 import { InlineCounter } from '../../components/kit/kit'
 import { transitions } from '../../design-system/motion/presets'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
@@ -173,7 +173,7 @@ export function RequestBoard({
       <div className={styles.frame}>
         <div className={styles.head}>
           <h2 className={styles.heading}>{title}</h2>
-          <Button size="sm" onClick={() => setFormOpen((v) => !v)} aria-expanded={formOpen}><Plus size={16} aria-hidden /> Suggest a change</Button>
+          <Button size="sm" onClick={() => setFormOpen((v) => !v)} aria-expanded={formOpen}><Plus size={iconSize.md} aria-hidden /> Suggest a change</Button>
         </div>
         <div className={styles.cols}>
           <div className={styles.margin}>
@@ -186,7 +186,7 @@ export function RequestBoard({
                     <button key={s.id} type="button" role="radio" aria-checked={on} className={cx(styles.entry, on && styles.entryOn)} onClick={() => pickFilter(s.id)}>
                       {on && <motion.span layoutId="mark" className={styles.entryMark} transition={reduced ? transitions.instant : transitions.morph} />}
                       <span className={styles.entryBody}>
-                        {Icon && <Icon size={14} aria-hidden />}
+                        {Icon && <Icon size={iconSize.sm} aria-hidden />}
                         <span className={styles.entryName}>{s.name}</span>
                         <span className={styles.count}>{counts[s.id]}</span>
                       </span>
@@ -245,9 +245,9 @@ export function RequestBoard({
                         <button type="button" className={styles.titleBtn} aria-expanded={open} onClick={() => { setOpenId(open ? null : r.id); setComment('') }}>{r.title}</button>
                         <p className={styles.details}>{r.details}</p>
                         <div className={styles.meta}>
-                          <span className={cx(styles.tag, r.status !== 'review' && styles[`tag${r.status}` as 'tagdone'])}><Icon size={13} aria-hidden />{statusName}</span>
+                          <span className={cx(styles.tag, r.status !== 'review' && styles[`tag${r.status}` as 'tagdone'])}><Icon size={iconSize.sm} aria-hidden />{statusName}</span>
                           <span>{r.category}</span>
-                          <span className={styles.inline}><MessageSquare size={14} aria-hidden /><span aria-label={`${r.comments.length} ${r.comments.length === 1 ? 'note' : 'notes'} on this request`}>{r.comments.length}</span></span>
+                          <span className={styles.inline}><MessageSquare size={iconSize.sm} aria-hidden /><span aria-label={`${r.comments.length} ${r.comments.length === 1 ? 'note' : 'notes'} on this request`}>{r.comments.length}</span></span>
                           <span className={styles.author}><img className={styles.avatar} src={r.author.avatar ?? v2Avatar(r.author.name)} alt="" />{r.author.name}<span className={styles.when}>{r.at}</span></span>
                         </div>
                         <AnimatePresence initial={false}>
@@ -271,7 +271,7 @@ export function RequestBoard({
                         </AnimatePresence>
                       </div>
                       <button type="button" className={cx(styles.vote, r.voted && styles.voteOn)} aria-pressed={!!r.voted} aria-label={`Vote for ${r.title}, ${r.votes} votes`} onClick={() => vote(r)}>
-                        <motion.span className={styles.voteIcon} animate={{ y: 0 }} key={String(r.voted)} initial={r.voted && !reduced ? { y: 4 } : false} transition={hop}><ChevronUp size={16} aria-hidden /></motion.span>
+                        <motion.span className={styles.voteIcon} animate={{ y: 0 }} key={String(r.voted)} initial={r.voted && !reduced ? { y: 4 } : false} transition={hop}><ChevronUp size={iconSize.md} aria-hidden /></motion.span>
                         <InlineCounter value={r.votes} />
                       </button>
                     </motion.li>

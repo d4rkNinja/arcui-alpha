@@ -9,6 +9,8 @@ import { cx } from '../../utilities/cx'
 import { Shimmer, type Provider } from './agent-approvals-marks'
 import { fanOut, toolGlyph } from './orchestration-art'
 import { pieceFor } from './agent-approvals-art'
+import { Button } from '../../components/actions/button/button'
+import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
 import s from './orchestration.module.css'
 
 export type ToolKind = 'search' | 'fetch' | 'read' | 'write'
@@ -290,18 +292,18 @@ export function Orchestration({ goal = 'Prepare round 6 of the Harbour City Open
           <div className={s.concurrency}>
             <span className={s.concurrencyLabel} id={`${uid}-c`}>Parallel tracks</span>
             <div className={s.segment} role="radiogroup" aria-labelledby={`${uid}-c`}>
+              <ElasticIndicator selector='[aria-checked="true"]' className={s.segmentBg} />
               {Array.from({ length: maxC }, (_, i) => i + 1).map((v) => (
                 <button key={v} type="button" role="radio" aria-checked={limit === v} tabIndex={limit === v ? 0 : -1} className={s.segmentOption} onClick={() => pick(v)} onKeyDown={onKey}>
-                  {limit === v && <motion.span layoutId={`${uid}-seg`} className={s.segmentBg} transition={reduced ? transitions.instant : transitions.morph} />}
                   <span className={s.segmentLabel}>{v}</span>
                 </button>
               ))}
             </div>
           </div>
-          <button type="button" className={s.runButton} onClick={running ? stop : begin}>
+          <Button type="button" variant="primary" size="sm" className={s.runButton} onClick={running ? stop : begin}>
             {running ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
             {running ? 'Stop' : run.phase === 'idle' ? 'Run' : 'Run again'}
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -330,6 +332,7 @@ export function Orchestration({ goal = 'Prepare round 6 of the Harbour City Open
         </div>
 
         <ul className={s.lanes} aria-label="Workers">
+          <GlideHighlight hover="[data-glide-row]" className={s.glide} />
           {plan.map((p, i) => {
             const lane = run.lanes[i]
             const sc = scripts[i]
@@ -348,7 +351,7 @@ export function Orchestration({ goal = 'Prepare round 6 of the Harbour City Open
             const showTool = lane.status === 'running' || lane.status === 'failed' || lane.status === 'done'
             return (
               <li key={p.id} className={s.lane} data-status={lane.status} data-visible={visible}>
-                <button type="button" className={s.laneButton} aria-expanded={isOpen} aria-controls={`${uid}-${p.id}`} onClick={() => setOpen(isOpen ? null : p.id)}>
+                <button type="button" data-glide-row="" className={s.laneButton} aria-expanded={isOpen} aria-controls={`${uid}-${p.id}`} onClick={() => setOpen(isOpen ? null : p.id)}>
                   <span className={s.laneHead}>
                     <Art svg={pieceFor(w.name)} className={s.glyph} />
                     <span className={s.workerName}>{w.name}</span>
@@ -421,7 +424,7 @@ export function Orchestration({ goal = 'Prepare round 6 of the Harbour City Open
                   <span><strong>{dollars(totals.cost)}</strong></span>
                   <span><strong>{secs(run.wall)}</strong> wall time</span>
                   <span><strong>{secs(totals.sequential)}</strong> in sequence</span>
-                  <button type="button" className={s.copy} onClick={copy} aria-label={`${copied ? 'Copied' : 'Copy'} brief`}>{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? 'Copied' : 'Copy'}</button>
+                  <Button type="button" variant="ghost" size="sm" className={s.copy} onClick={copy} aria-label={`${copied ? 'Copied' : 'Copy'} brief`}>{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? 'Copied' : 'Copy'}</Button>
                 </div>
               )}
             </motion.div>

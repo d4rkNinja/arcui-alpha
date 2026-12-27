@@ -1,6 +1,7 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowDown, ArrowUp, RotateCcw } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronsUpDown, RotateCcw, Search } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { enter, fade, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -50,10 +51,16 @@ export function RecordTable<T extends { id: string }>({ rows = stations as unkno
   const rowMotion = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : fade
   return (
     <section className={styles.panel} data-house="" aria-label={label}>
+      <div className={styles.band}>
       <header className={styles.head}>
         <h3 className={styles.title}>{label}</h3>
         <span className={styles.tally}>{shown.length} of {live.length}</span>
-        {searchable && <input className={styles.search} type="search" aria-label={`Search ${label.toLowerCase()}`} placeholder={`Search ${label.toLowerCase()}`} value={query} onChange={(e) => setQuery(e.target.value)} />}
+        {searchable && (
+          <label className={styles.search}>
+            <Search size={iconSize.sm} aria-hidden="true" />
+            <input type="search" aria-label={`Search ${label.toLowerCase()}`} placeholder={`Search ${label.toLowerCase()}`} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); setQuery('') } }} />
+          </label>
+        )}
       </header>
       <AnimatePresence initial={false}>
         {selected.length > 0 && (
@@ -66,6 +73,7 @@ export function RecordTable<T extends { id: string }>({ rows = stations as unkno
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
       <div className={styles.scroll} tabIndex={0} role="region" aria-label={`${label} table`}>
         <table className={styles.table}>
           <thead>
@@ -73,7 +81,8 @@ export function RecordTable<T extends { id: string }>({ rows = stations as unkno
               {columns.map((c) => (
                 <th key={c.key} scope="col" aria-sort={sort?.key === c.key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
                   <button type="button" className={styles.sortBtn} onClick={() => setSort({ key: c.key, dir: sort?.key === c.key && sort.dir === 1 ? -1 : 1 })}>
-                    {c.label} {sort?.key === c.key && (sort.dir === 1 ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />)}
+                    {c.label}
+                    <span className={styles.arrow} aria-hidden="true">{sort?.key !== c.key ? <ChevronsUpDown size={iconSize.xs} /> : sort.dir === 1 ? <ArrowUp size={iconSize.xs} /> : <ArrowDown size={iconSize.xs} />}</span>
                   </button>
                 </th>
               ))}
@@ -113,7 +122,7 @@ export function RecordTableDemo() {
       <DataGrid key={run} label="Tide stations" />
       <div className={demo.demoFoot}>
         <span>Sample stations. Edits stay in this page.</span>
-        <Button size="sm" variant="ghost" onClick={() => setRun((n) => n + 1)}><RotateCcw size={14} aria-hidden="true" /> Reset</Button>
+        <Button size="sm" variant="ghost" onClick={() => setRun((n) => n + 1)}><RotateCcw size={iconSize.sm} aria-hidden="true" /> Reset</Button>
       </div>
     </div>
   )

@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode 
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { collapse, fade, transitions } from '../../../design-system/motion/presets'
-import { stagger } from '../../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../../design-system/tokens/tokens'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
 import { lighthouseShapes } from './cache-visualizer-art'
@@ -304,9 +304,9 @@ export function PromptCache({
   const speedup = fast ? slow / fast : 0
 
   const kinds = {
-    write: { label: 'Stored in cache', icon: <Pencil size={14} aria-hidden="true" />, tone: 'write' },
-    hit: { label: 'Read from cache', icon: <Zap size={14} aria-hidden="true" />, tone: 'hit' },
-    partial: { label: 'Partly reused', icon: <Split size={14} aria-hidden="true" />, tone: 'partial' },
+    write: { label: 'Stored in cache', icon: <Pencil size={iconSize.sm} aria-hidden="true" />, tone: 'write' },
+    hit: { label: 'Read from cache', icon: <Zap size={iconSize.sm} aria-hidden="true" />, tone: 'hit' },
+    partial: { label: 'Partly reused', icon: <Split size={iconSize.sm} aria-hidden="true" />, tone: 'partial' },
   } as const
 
   let note = 'Send a question to see what the cache saves.'
@@ -371,20 +371,20 @@ export function PromptCache({
 
       <div className={styles.toolbar} role="toolbar" aria-label="Playback">
         <Button variant="secondary" size="sm" aria-pressed={playing} onClick={() => setPlaying(!playing)}>
-          {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+          {playing ? <Pause size={iconSize.sm} aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}
           {playing ? 'Pause' : 'Play'}
         </Button>
         <Button variant="secondary" size="sm" onClick={step}>
-          <SkipForward size={14} aria-hidden="true" />
+          <SkipForward size={iconSize.sm} aria-hidden="true" />
           {n >= rounds.length ? 'Let the cache run out' : 'Send next question'}
         </Button>
         <Button variant="secondary" size="sm" onClick={reset}>
-          <RotateCcw size={14} aria-hidden="true" />
+          <RotateCcw size={iconSize.sm} aria-hidden="true" />
           Start over
         </Button>
         {changeSegment && breakIndex >= 0 && (
           <button type="button" className={styles.change} aria-pressed={armed} onClick={() => setArmed(!armed)}>
-            <Pencil size={14} aria-hidden="true" />
+            <Pencil size={iconSize.sm} aria-hidden="true" />
             Change the {changeLabel}
           </button>
         )}
@@ -442,7 +442,7 @@ export function PromptCache({
 
       <div className={styles.more}>
         <button type="button" className={styles.disclose} aria-expanded={detail} aria-controls={`${uid}-facts`} onClick={() => setDetail(!detail)}>
-          <ChevronRight className={styles.chevron} data-open={detail || undefined} size={14} aria-hidden="true" />
+          <ChevronRight className={styles.chevron} data-open={detail || undefined} size={iconSize.sm} aria-hidden="true" />
           Prefix parts and prices
         </button>
         <AnimatePresence initial={false}>

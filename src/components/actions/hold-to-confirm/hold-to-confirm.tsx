@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
@@ -22,6 +23,8 @@ export interface HoldToConfirmProps extends Omit<ButtonHTMLAttributes<HTMLButton
   label: string;
   /** Shown once the hold completes, for example “Deleted”. */
   confirmedLabel?: string;
+  /** Shown while the button is held, for example “Keep holding”, so nobody lets go early. Defaults to the label. */
+  holdingLabel?: string;
   /** Called once when the hold completes. */
   onConfirm: () => void;
   /** Hold length in milliseconds. */
@@ -69,7 +72,7 @@ function Face({ icon, text, done, width, reduced, measure }: FaceProps) {
     <motion.span className={styles.labelFrame} style={{ width }}>
       {measure && <span ref={measure} className={styles.measure}>{text}</span>}
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={text} className={styles.label} initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: enter }}>{text}</motion.span>
+        <motion.span key={text} className={styles.label} initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: enter }} data-text={measure ? undefined : text}>{measure ? text : null}</motion.span>
       </AnimatePresence>
     </motion.span>
   </span>;
@@ -99,7 +102,8 @@ function useLabelWidth(reduced: boolean) {
   return [width, setNode] as const;
 }
 
-export function HoldToConfirm({ label, confirmedLabel = "Done", onConfirm, duration = 1200, icon = <Icon icon={Delete02Icon} size={16} />, tone = "accent", confirmed, onHoldChange, className, disabled, ...props }: HoldToConfirmProps) {
+/** A button that commits only after it is held, with the fill showing how long is left. */
+export function HoldToConfirm({ label, holdingLabel, confirmedLabel = "Done", onConfirm, duration = 1200, icon = <Icon icon={Delete02Icon} size={iconSize.md} />, tone = "accent", confirmed, onHoldChange, className, disabled, ...props }: HoldToConfirmProps) {
   const reduced = useReducedMotion() ?? false;
   const hintId = useId();
   const [ownDone, setOwnDone] = useState(false);
@@ -115,7 +119,7 @@ export function HoldToConfirm({ label, confirmedLabel = "Done", onConfirm, durat
   const fill = useRef<AnimationPlaybackControls | null>(null);
   const press = useRef<AnimationPlaybackControls | null>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const text = done ? confirmedLabel : label;
+  const text = done ? confirmedLabel : holding && holdingLabel ? holdingLabel : label;
   const seconds = (duration / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 });
 
   function pressTo(pressed: boolean) {
@@ -199,7 +203,7 @@ export function HoldToConfirm({ label, confirmedLabel = "Done", onConfirm, durat
   return <>
     <motion.span className={styles.press} style={{ scale }}>
       <Button variant="secondary" {...props} ref={button} type="button" className={[styles.button, className].filter(Boolean).join(" ")} data-tone={tone} data-state={done ? "done" : holding ? "holding" : "idle"}
-        disabled={disabled} aria-disabled={done || undefined} aria-label={text} aria-describedby={done ? undefined : hintId}
+        disabled={disabled} aria-disabled={done || undefined} aria-label={done ? confirmedLabel : label} aria-describedby={done ? undefined : hintId}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
         onKeyDown={onKeyDown} onKeyUp={onKeyUp} onBlur={release} onContextMenu={event => event.preventDefault()}>
         <Face icon={icon} text={text} done={done} width={width} reduced={reduced} measure={measure} />

@@ -5,7 +5,7 @@ import { transitions } from '../../../design-system/motion/presets'
 import { duration, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, compact, cx, seeded } from '../../../utilities/cx'
-import { useWidth } from '../core/chart'
+import { ChartFrame, useWidth } from '../core/chart'
 import { niceTicks } from '../core/scale'
 import styles from './swarm-plot.module.css'
 
@@ -409,6 +409,8 @@ export type SwarmPlotProps = {
   height?: number
   /** Heading of the panel. */
   title?: string
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 /** One vertical set of choices in the side index. Exactly one option is pressed. */
@@ -428,7 +430,7 @@ function Pick({ label, value, options, onChange }: { label: string; value: strin
 }
 
 /** A ledger of courier runs: a side index picks the measure and the rows, and every run is a dot you can brush to select a range. */
-export function SwarmPlot({ items, height = 260, title = 'Courier runs' }: SwarmPlotProps) {
+export function SwarmPlot({ items, height = 260, title = 'Courier runs', loading = false }: SwarmPlotProps) {
   const custom = useMemo(() => {
     if (!items?.length) return null
     const keys = Object.keys(items[0].values)
@@ -451,7 +453,7 @@ export function SwarmPlot({ items, height = 260, title = 'Courier runs' }: Swarm
     return brushed ? `${list.length} runs selected, ${num(total)} km` : `${list.length} runs, ${num(total)} km`
   }
   return (
-    <section className={styles.card} aria-label={title} data-house>
+    <ChartFrame loading={loading} shape="cells"><section className={styles.card} aria-label={title} data-house>
       <header className={styles.head}>
         <h3 className={styles.title}>{title}</h3>
       </header>
@@ -462,6 +464,6 @@ export function SwarmPlot({ items, height = 260, title = 'Courier runs' }: Swarm
         </nav>
         <Beeswarm data={data} metrics={metrics} metric={active} categories={categories} groupBy={custom || group === 'all' ? null : group} groupOrder={groupOrderPreset} label={`${title} by ${metrics.find((m) => m.key === active)?.label ?? active}`} height={height} summarize={summarize} />
       </div>
-    </section>
+    </section></ChartFrame>
   )
 }

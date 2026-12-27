@@ -1,5 +1,6 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
+import { iconSize } from "../../../design-system/tokens/tokens";
 import Button from "../../actions/button/button";
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
@@ -457,7 +458,7 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
       aria-describedby={`${uid}-keys`} data-drawing={drawing ? "" : undefined}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onKeyDown={onKeyDown}>
       <div className={styles.guide} aria-hidden="true">
-        <Icon icon={Cancel01Icon} className={styles.mark} size={14} />
+        <Icon icon={Cancel01Icon} className={styles.mark} size={iconSize.sm} />
         <span className={styles.baseline} />
         {signer && <span className={styles.signer}>{signer}</span>}
         <AnimatePresence initial={false}>
@@ -491,16 +492,16 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
           render={option => <span className={styles.weight} style={{ width: WIDTHS[option].size + 2, height: WIDTHS[option].size + 2 }} />} name={option => WIDTHS[option].label} />
       </div>
       <div className={styles.group}>
-        <IconButton label="Undo" onClick={undo} disabled={!history.past.length || wiping}><Icon icon={Undo02Icon} size={18} /></IconButton>
-        <IconButton label="Redo" onClick={redo} disabled={!history.future.length || wiping}><Icon icon={Redo02Icon} size={18} /></IconButton>
+        <IconButton label="Undo" onClick={undo} disabled={!history.past.length || wiping}><Icon icon={Undo02Icon} size={iconSize.lg} /></IconButton>
+        <IconButton label="Redo" onClick={redo} disabled={!history.future.length || wiping}><Icon icon={Redo02Icon} size={iconSize.lg} /></IconButton>
         <IconButton label={replaying ? "Stop replay" : "Replay signature"} onClick={toggleReplay} disabled={empty || wiping} pressed={replaying}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={replaying ? "stop" : "play"} className={styles.swap} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .9 }} transition={t}>
-              {replaying ? <Icon icon={StopIcon} size={14} /> : <Icon icon={PlayIcon} size={16} />}
+              {replaying ? <Icon icon={StopIcon} size={iconSize.sm} /> : <Icon icon={PlayIcon} size={iconSize.md} />}
             </motion.span>
           </AnimatePresence>
         </IconButton>
-        <IconButton label="Clear signature" onClick={clear} disabled={empty || wiping}><Icon icon={Eraser01Icon} size={18} /></IconButton>
+        <IconButton label="Clear signature" onClick={clear} disabled={empty || wiping}><Icon icon={Eraser01Icon} size={iconSize.lg} /></IconButton>
       </div>
     </div>
 
@@ -512,7 +513,7 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
           <motion.span key={saved === kind ? "done" : saved === "failed" ? "failed" : "idle"} className={styles.exportContent}
             initial={{ opacity: 0, y: reduced ? 0 : 4, filter: reduced ? "blur(0px)" : `blur(${blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: reduced ? 0 : -4, transition: { duration: duration.instant } }} transition={reduced ? { duration: 0 } : { duration: duration.fast, ease: [...ease.enter] }}>
-            {saved === kind ? <><Icon icon={Tick02Icon} size={14} />Saved</> : <><Icon icon={Download01Icon} size={14} />{kind.toUpperCase()}</>}
+            {saved === kind ? <><Icon icon={Tick02Icon} size={iconSize.sm} />Saved</> : <><Icon icon={Download01Icon} size={iconSize.sm} />{kind.toUpperCase()}</>}
           </motion.span>
         </AnimatePresence>
       </Button>)}

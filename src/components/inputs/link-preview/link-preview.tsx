@@ -9,6 +9,7 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { Swap } from '../../kit/kit'
 import { linkArt } from './link-preview-art'
+import { GlideHighlight } from '../../../design-system/motion/indicator'
 import s from './link-preview.module.css'
 
 /** Which glyph stands in for a site: a venue, a layout tool, a recording shelf or any other site. */
@@ -455,6 +456,8 @@ export function LinkPreview({
       {samples.length > 0 && (
         <div className={s.samples} role="group" aria-labelledby={samplesId}>
           <span id={samplesId} className={s.samplesHead}>Try these links</span>
+          <div className={s.sampleRows}>
+          <GlideHighlight className={s.glide} selector={`.${s.sample}:focus-visible`} hover={`.${s.sample}`} />
           {samples.map((sample) => {
             const present = links.some((l) => l.url === sample.url)
             return (
@@ -466,6 +469,7 @@ export function LinkPreview({
               </button>
             )
           })}
+          </div>
         </div>
       )}
       <span className={s.srOnly} role="status" aria-live="polite">{announce}</span>

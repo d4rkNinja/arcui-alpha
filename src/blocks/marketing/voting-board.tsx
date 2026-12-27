@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, LayoutGroup, motion, useInView } from 'motion/react'
 import { CalendarDays, Check, ChevronUp, CircleDashed, Clock, MessageCircle, Plus, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
@@ -344,7 +345,7 @@ export function VotingBoard({
         <img className={s.badge} src={ballotBox} alt="" width="28" height="28" />
         <h3 className={s.title}>{title}</h3>
         <Button ref={suggest} type="button" size="sm" className={s.suggest} disabled={disabled} aria-expanded={open} aria-controls={composerId} onClick={toggle}>
-          <Plus size={16} aria-hidden="true" />
+          <Plus size={iconSize.md} aria-hidden="true" />
           <span className={s.long}>Propose a project</span>
           <span className={s.short}>Propose</span>
         </Button>
@@ -409,7 +410,7 @@ export function VotingBoard({
                 <section key={g.status} className={s.group} data-status={g.status} aria-labelledby={`${composerId}-g-${g.status}`}>
                   <div className={s.groupHead}>
                     <h4 id={`${composerId}-g-${g.status}`} className={s.groupTitle}>
-                      <span className={s.groupIcon} data-status={g.status}><meta.Icon size={14} aria-hidden="true" /></span>
+                      <span className={s.groupIcon} data-status={g.status}><meta.Icon size={iconSize.sm} aria-hidden="true" /></span>
                       {meta.label}
                     </h4>
                     <span className={s.groupCount}>{g.rows.length}<span className={s.srOnly}> proposals</span></span>
@@ -426,7 +427,7 @@ export function VotingBoard({
                               {onOpenRequest ? <button type="button" className={cx(s.name, s.link)} onClick={() => onOpenRequest(r.id)}>{r.title}</button> : <p className={s.name}>{r.title}</p>}
                               <div className={s.meta}>
                                 {r.tag && <span className={s.tag}>{r.tag.mark}<span className={s.truncate}>{r.tag.label}</span></span>}
-                                <span className={s.comments}><MessageCircle size={14} aria-hidden="true" /><span className={s.srOnly}>Comments: </span>{r.comments}</span>
+                                <span className={s.comments}><MessageCircle size={iconSize.sm} aria-hidden="true" /><span className={s.srOnly}>Comments: </span>{r.comments}</span>
                               </div>
                               {voters.length > 0 && (
                                 <p className={s.voters}>
@@ -438,7 +439,7 @@ export function VotingBoard({
                               )}
                             </div>
                             <button type="button" className={s.vote} aria-pressed={!!r.voted} aria-disabled={disabled || undefined} aria-label={`Vote for ${r.title}, ${r.votes} votes`} onClick={() => void vote(r.id)}>
-                              <ChevronUp className={s.chevron} size={16} aria-hidden="true" />
+                              <ChevronUp className={s.chevron} size={iconSize.md} aria-hidden="true" />
                               <span aria-hidden="true" className={s.count}><InlineCounter value={r.votes} /></span>
                             </button>
                           </motion.li>

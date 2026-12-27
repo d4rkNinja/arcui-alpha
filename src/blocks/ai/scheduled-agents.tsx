@@ -10,6 +10,8 @@ import { Switch } from '../../components/inputs/switch/switch'
 import { Roll, Shimmer, type Provider } from './agent-approvals-marks'
 import { noticeBoard, sourceGlyph, weekSheet } from './scheduled-agents-art'
 import { pieceFor } from './agent-approvals-art'
+import { Button } from '../../components/actions/button/button'
+import { Select } from '../../components/inputs/select/select'
 import s from './scheduled-agents.module.css'
 
 export type Frequency = 'hourly' | 'daily' | 'weekdays' | 'weekly'
@@ -457,9 +459,9 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
                       </button>
                       <div className={s.controls}>
                         <Switch aria-label={`${r.name} schedule`} checked={r.enabled} onCheckedChange={(enabled) => { patch(r.id, { enabled }); onToggle?.(r.id, enabled); setNote(`${r.name} ${enabled ? 'on' : 'on hold'}`) }} />
-                        <button type="button" className={s.runButton} aria-label={isRunning ? `Stop ${r.name}` : `Run ${r.name} now`} title={isRunning ? 'Stop' : 'Run now'} onClick={() => (isRunning ? stop(r) : start(r))}>
+                        <Button type="button" variant="ghost" size="sm" iconOnly className={s.runButton} aria-label={isRunning ? `Stop ${r.name}` : `Run ${r.name} now`} title={isRunning ? 'Stop' : 'Run now'} onClick={() => (isRunning ? stop(r) : start(r))}>
                           {isRunning ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
-                        </button>
+                        </Button>
                       </div>
                       <p className={s.when}>
                         <AnimatePresence mode="popLayout" initial={false}>
@@ -486,9 +488,9 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
           )}
 
           <div className={s.addBar}>
-            <button ref={addButton} type="button" className={s.newButton} aria-expanded={adding} aria-controls={`${uid}-new`} onClick={toggleAdd}>
+            <Button variant="ghost" size="sm" ref={addButton} type="button" className={s.newButton} aria-expanded={adding} aria-controls={`${uid}-new`} onClick={toggleAdd}>
               {adding ? <X aria-hidden="true" /> : <Plus aria-hidden="true" />}New routine
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -498,10 +500,10 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
               <motion.section key={sel.id} className={s.panel} aria-label={`${sel.name} details`} initial={reduced ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
                 <div className={s.panelHead}>
                   <h4 className={s.panelTitle}>{sel.name}</h4>
-                  <button type="button" className={s.back} onClick={() => { setOpen(null); requestAnimationFrame(() => names.current[sel.id]?.focus()) }}><ArrowLeft aria-hidden="true" />Back to week</button>
-                  <button type="button" className={s.runWide} onClick={() => (selRunning ? stop(sel) : start(sel))}>
+                  <Button type="button" variant="ghost" size="sm" className={s.back} onClick={() => { setOpen(null); requestAnimationFrame(() => names.current[sel.id]?.focus()) }}><ArrowLeft aria-hidden="true" />Back to week</Button>
+                  <Button type="button" variant="secondary" size="sm" className={s.runWide} onClick={() => (selRunning ? stop(sel) : start(sel))}>
                     {selRunning ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}{selRunning ? 'Stop' : 'Run now'}
-                  </button>
+                  </Button>
                 </div>
                 <div className={s.panelBody}>
                   <div className={s.panelMain}>
@@ -528,9 +530,7 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
                         ))}
                       </div>
                       {sel.schedule.frequency === 'weekly' && (
-                        <select className={s.field} aria-label="Day" value={sel.schedule.day ?? 1} onChange={(e) => { const schedule = { ...sel.schedule, day: Number(e.target.value) }; patch(sel.id, { schedule }); onSave?.({ ...sel, schedule }, { created: false }) }}>
-                          {dayNames.map((d, i) => <option key={d} value={i}>{d}</option>)}
-                        </select>
+                        <Select variant="inline" label="Day" value={String(sel.schedule.day ?? 1)} onValueChange={(next) => { const schedule = { ...sel.schedule, day: Number(next) }; patch(sel.id, { schedule }); onSave?.({ ...sel, schedule }, { created: false }) }} options={dayNames.map((d, i) => ({ value: String(i), label: d }))} />
                       )}
                       <input className={s.field} type="time" aria-label="Time" value={sel.schedule.time} onChange={(e) => { if (!e.target.value) return; const schedule = { ...sel.schedule, time: e.target.value }; patch(sel.id, { schedule }); onSave?.({ ...sel, schedule }, { created: false }) }} />
                     </div>
@@ -594,20 +594,17 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
                   </div>
                 </fieldset>
                 <div className={s.group}>
-                  <label className={s.legend} htmlFor={`${uid}-dest`}>Posts to</label>
-                  <select id={`${uid}-dest`} className={s.field} value={parsed.destination} onChange={(e) => setChips((c) => ({ ...c, destination: e.target.value }))}>
-                    {channels.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  <Select id={`${uid}-dest`} label="Posts to" value={parsed.destination} onValueChange={(next) => setChips((c) => ({ ...c, destination: next }))} options={channels.map((c) => ({ value: c, label: c }))} />
                 </div>
               </div>
               <div className={s.composerFoot}>
                 <div>
                   <p className={s.hint}>{complete ? 'Ready to add.' : 'Say when it runs, what it reads and where it posts.'}</p>
-                  <button type="button" className={s.link} onClick={() => onSentence(exampleSentence)}>Use the example</button>
+                  <Button type="button" variant="ghost" size="xs" className={s.link} onClick={() => onSentence(exampleSentence)}>Use the example</Button>
                 </div>
                 <div className={s.composerActions}>
-                  <button type="button" className={s.cancel} onClick={closeAdd}>Cancel</button>
-                  <button type="submit" className={s.add} disabled={!complete}>Add routine</button>
+                  <Button type="button" variant="ghost" size="sm" className={s.cancel} onClick={closeAdd}>Cancel</Button>
+                  <Button variant="primary" size="sm" type="submit" className={s.add} disabled={!complete}>Add routine</Button>
                 </div>
               </div>
             </form>

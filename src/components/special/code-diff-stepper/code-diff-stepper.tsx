@@ -2,7 +2,7 @@
 import { animate } from 'motion/react'
 import { ChevronLeft, ChevronRight, ScrollText, Pause, Play } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { duration, spring } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp } from '../../../utilities/cx'
 import { caretAt, clamp01, frameAt, lineDiff, linesAt, movingModel, snapshot, staticModel, toPTok, tokenize, type Model } from './code-diff-engine'
@@ -416,7 +416,7 @@ export function CodeDiffStepper({
       <div className={s.frame}>
         <div className={s.header}>
           <span className={s.file}>
-            <ScrollText size={16} aria-hidden="true" />
+            <ScrollText size={iconSize.md} aria-hidden="true" />
             <span className={s.fileName}>{active.filename ?? filename}</span>
           </span>
           <span className={s.counts} aria-label={`${shownMeta.added.length} lines added, ${shownMeta.removed} lines removed`}>
@@ -426,14 +426,14 @@ export function CodeDiffStepper({
           <div className={s.controls}>
             {autoPlay && (
               <button type="button" className={s.icon} aria-label={playing ? 'Pause autoplay' : 'Play autoplay'} onClick={() => setPlaying((v) => !v)}>
-                {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                {playing ? <Pause size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}
               </button>
             )}
             <button type="button" className={s.icon} aria-label="Earlier revision" disabled={index === 0} onClick={() => step(-1)}>
-              <ChevronLeft size={16} aria-hidden="true" />
+              <ChevronLeft size={iconSize.md} aria-hidden="true" />
             </button>
             <button type="button" className={s.icon} aria-label="Later revision" disabled={index === count - 1} onClick={() => step(1)}>
-              <ChevronRight size={16} aria-hidden="true" />
+              <ChevronRight size={iconSize.md} aria-hidden="true" />
             </button>
           </div>
         </div>

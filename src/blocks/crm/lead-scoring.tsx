@@ -4,11 +4,12 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { BookOpen, Briefcase, CalendarCheck, Check, ChevronRight, Droplets, Eye, KeyRound, Mail, RotateCw, Sprout, TriangleAlert, Users, type LucideIcon } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { fade, transitions } from '../../design-system/motion/presets'
-import { duration, easing, stagger } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import { leadEmptyArtSvg, leadLedgerSvg, leadMarkSvg } from './lead-scoring-art'
+import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
 import s from './lead-scoring.module.css'
 
 export type LeadSort = 'score' | 'newest'
@@ -146,8 +147,6 @@ const simulate = (signal: AbortSignal, ms: number) =>
   })
 
 function SortControl({ value, onChange }: { value: LeadSort; onChange: (sort: LeadSort) => void }) {
-  const id = useId()
-  const reduced = useReducedMotion()
   const options: { id: LeadSort; label: string }[] = [{ id: 'score', label: 'Highest score' }, { id: 'newest', label: 'Latest' }]
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0
@@ -160,10 +159,10 @@ function SortControl({ value, onChange }: { value: LeadSort; onChange: (sort: Le
   }
   return (
     <div className={s.sortGroup} role="radiogroup" aria-label="Order enquiries" onKeyDown={onKey}>
+      <ElasticIndicator selector='[aria-checked="true"]' className={s.sortLine} />
       {options.map((o) => (
         <button key={o.id} type="button" role="radio" aria-checked={value === o.id} tabIndex={value === o.id ? 0 : -1} data-sort={o.id} className={s.sortOpt} onClick={() => onChange(o.id)}>
           {o.label}
-          {value === o.id && <motion.span layoutId={`${id}-line`} className={s.sortLine} transition={reduced ? transitions.instant : transitions.layout} />}
         </button>
       ))}
     </div>
@@ -372,7 +371,7 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
                 const Icon = signalIcons[signal.kind]
                 return (
                   <motion.li key={signal.label} className={s.signal} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : { duration: duration.standard, ease: easing.enter, delay: i * stagger.item }}>
-                    <Icon size={14} aria-hidden="true" />
+                    <Icon size={iconSize.sm} aria-hidden="true" />
                     {signal.label}
                   </motion.li>
                 )
@@ -403,8 +402,8 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
           <span className={s.status}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.span key={status} className={s.statusInner} {...swap}>
-                {status === 'done' && <Check size={14} className={s.ok} aria-hidden="true" />}
-                {status === 'error' && <TriangleAlert size={14} className={s.bad} aria-hidden="true" />}
+                {status === 'done' && <Check size={iconSize.sm} className={s.ok} aria-hidden="true" />}
+                {status === 'error' && <TriangleAlert size={iconSize.sm} className={s.bad} aria-hidden="true" />}
                 <span>
                   {status === 'done' && `Contact and quote created in ${crmNames[crm]}`}
                   {status === 'pending' && `Creating contact and quote in ${crmNames[crm]}`}
@@ -428,7 +427,7 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
           >
             {status === 'done' ? (
               <>
-                <Check size={14} aria-hidden="true" /> In {crmNames[crm]}
+                <Check size={iconSize.sm} aria-hidden="true" /> In {crmNames[crm]}
               </>
             ) : status === 'error' ? (
               'Retry'
@@ -449,7 +448,7 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
           <p className={s.description}>
             {description ?? (
               <>
-                <Sprout size={14} className={s.descIcon} aria-hidden="true" />
+                <Sprout size={iconSize.sm} className={s.descIcon} aria-hidden="true" />
                 {leads.length} new since the morning watering
               </>
             )}
@@ -458,16 +457,17 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
         <div className={s.tools}>
           <SortControl value={sort} onChange={changeSort} />
           {showRescore && (
-            <button type="button" className={s.textBtn} aria-label="Recalculate scores" onClick={rescore}>
-              <RotateCw size={14} className={rescoring && !reduced ? s.spin : undefined} aria-hidden="true" />
+            <Button type="button" variant="ghost" size="sm" className={s.textBtn} aria-label="Recalculate scores" onClick={rescore}>
+              <RotateCw size={iconSize.sm} className={rescoring && !reduced ? s.spin : undefined} aria-hidden="true" />
               Recalculate
-            </button>
+            </Button>
           )}
         </div>
       </header>
 
       <div className={s.body}>
         <ul className={s.list} onKeyDown={onListKey}>
+          <GlideHighlight hover="[data-glide-row]" className={s.glide} />
           {ordered.map((lead) => {
             const score = leadScore(lead)
             const open = openId === lead.id
@@ -475,7 +475,7 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
             const scoring = Boolean(lead.scoring) || rescoring
             return (
               <motion.li key={lead.id} className={s.item} data-open={open} layout={reduced ? false : 'position'} transition={transitions.layout}>
-                <button type="button" className={s.row} data-lead-trigger="" aria-expanded={open} aria-controls={detailId} onClick={() => toggle(lead.id)}>
+                <button type="button" data-glide-row="" className={s.row} data-lead-trigger="" aria-expanded={open} aria-controls={detailId} onClick={() => toggle(lead.id)}>
                   <span className={s.mark}><FarmMark lead={lead} /></span>
                   <span className={s.head}>
                     <span className={s.name}>{lead.name}</span>{' '}
@@ -498,7 +498,7 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
                   </span>
                   <ScoreTrack score={score} scoring={scoring} replay={replay} reduced={reduced} />
                   <span className={s.srOnly}> {scoring ? 'Scoring' : `Score ${score}, ${band(score)}`}</span>
-                  <ChevronRight className={s.chev} size={14} aria-hidden="true" />
+                  <ChevronRight className={s.chev} size={iconSize.sm} aria-hidden="true" />
                 </button>
               </motion.li>
             )

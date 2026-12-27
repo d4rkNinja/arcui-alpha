@@ -4,7 +4,7 @@ import { Eye, EyeOff, Mountain, TriangleAlert, Waves } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '../../components/actions/button/button'
 import { transitions } from '../../design-system/motion/presets'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
@@ -287,7 +287,7 @@ export function SplitSignup({
                         <AnimatePresence initial={false}>
                           {errors.email && (
                             <motion.p id={`${emailId}-err`} className={styles.error} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0, transition: reduced ? { duration: 0 } : transitions.exit }} transition={expand}>
-                              <TriangleAlert size={14} aria-hidden="true" /> {errors.email}
+                              <TriangleAlert size={iconSize.sm} aria-hidden="true" /> {errors.email}
                             </motion.p>
                           )}
                         </AnimatePresence>
@@ -328,7 +328,7 @@ export function SplitSignup({
                         <button type="button" className={styles.eye} aria-pressed={show} aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow((v) => !v)}>
                           <AnimatePresence mode="wait" initial={false}>
                             <motion.span key={show ? 'off' : 'on'} className={styles.eyeIcon} initial={reduced ? false : { opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: duration.instant } }} transition={reduced ? { duration: 0 } : transitions.instant}>
-                              {show ? <EyeOff size={16} /> : <Eye size={16} />}
+                              {show ? <EyeOff size={iconSize.md} /> : <Eye size={iconSize.md} />}
                             </motion.span>
                           </AnimatePresence>
                         </button>
@@ -337,7 +337,7 @@ export function SplitSignup({
                         <AnimatePresence initial={false}>
                           {(errors.password || server) && (
                             <motion.p id={`${passId}-err`} className={styles.error} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0, transition: reduced ? { duration: 0 } : transitions.exit }} transition={expand}>
-                              <TriangleAlert size={14} aria-hidden="true" /> {errors.password || server}
+                              <TriangleAlert size={iconSize.sm} aria-hidden="true" /> {errors.password || server}
                             </motion.p>
                           )}
                         </AnimatePresence>
@@ -366,7 +366,7 @@ export function SplitSignup({
                       <div className={styles.providers} role="group" aria-labelledby={`${uid}-alt`}>
                         {providers.map((p) => (
                           <Button key={p} type="button" variant="secondary" size="lg" iconOnly aria-label={`Continue with ${providerName[p]}`} title={providerName[p]} className={styles.providerButton} loading={busy === p} disabled={Boolean(busy) && busy !== p} onClick={() => provider(p)}>
-                            {p === 'google' ? <Waves size={18} aria-hidden="true" /> : <Mountain size={18} aria-hidden="true" />}
+                            {p === 'google' ? <Waves size={iconSize.lg} aria-hidden="true" /> : <Mountain size={iconSize.lg} aria-hidden="true" />}
                           </Button>
                         ))}
                       </div>

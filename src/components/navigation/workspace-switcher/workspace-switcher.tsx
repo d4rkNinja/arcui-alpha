@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, ArrowLeft, Check, ChevronsUpDown, Link2, Loader2, Plus, Search } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
@@ -354,11 +355,11 @@ export function WorkspaceSwitcher({
           </span>
         </motion.span>
         <span className={styles.srOnly}>Switch gym</span>
-        {switching ? <Loader2 size={16} className={styles.spin} aria-hidden="true" /> : <ChevronsUpDown size={16} className={styles.chevron} aria-hidden="true" />}
+        {switching ? <Loader2 size={iconSize.md} className={styles.spin} aria-hidden="true" /> : <ChevronsUpDown size={iconSize.md} className={styles.chevron} aria-hidden="true" />}
       </button>
 
       {error && !open ? (
-        <p className={styles.error} role="alert"><AlertCircle size={14} aria-hidden="true" />{error}</p>
+        <p className={styles.error} role="alert"><AlertCircle size={iconSize.sm} aria-hidden="true" />{error}</p>
       ) : null}
 
       <AnimatePresence initial={false}>
@@ -379,15 +380,15 @@ export function WorkspaceSwitcher({
                       <h3 className={styles.bandTitle}>Your gyms</h3>
                       <div className={styles.bandActions}>
                         <button id={`${uid}-create`} ref={(el) => { rowRefs.current[`${uid}-create`] = el }} type="button" tabIndex={-1} className={cx(styles.action, clampedActive === shown.length && styles.actionActive)} onPointerMove={() => setActive(shown.length)} onClick={() => go('create', query.trim())}>
-                          <Plus size={14} aria-hidden="true" />New gym
+                          <Plus size={iconSize.sm} aria-hidden="true" />New gym
                         </button>
                         <button id={`${uid}-join`} ref={(el) => { rowRefs.current[`${uid}-join`] = el }} type="button" tabIndex={-1} className={cx(styles.action, clampedActive === shown.length + 1 && styles.actionActive)} onPointerMove={() => setActive(shown.length + 1)} onClick={() => go('join')}>
-                          <Link2 size={14} aria-hidden="true" />Join with code
+                          <Link2 size={iconSize.sm} aria-hidden="true" />Join with code
                         </button>
                       </div>
                     </div>
                     <div className={styles.searchRow}>
-                      <Search size={16} aria-hidden="true" />
+                      <Search size={iconSize.md} aria-hidden="true" />
                       <input
                         ref={search}
                         className={styles.search}
@@ -439,7 +440,7 @@ export function WorkspaceSwitcher({
                                 </span>
                               </span>
                               <span className={styles.role}>{w.role}</span>
-                              <span className={styles.mark}>{selected ? <Check size={16} className={styles.check} aria-label="Current gym" /> : null}</span>
+                              <span className={styles.mark}>{selected ? <Check size={iconSize.md} className={styles.check} aria-label="Current gym" /> : null}</span>
                             </li>
                           )
                         })}
@@ -452,18 +453,18 @@ export function WorkspaceSwitcher({
                   <motion.form key={view} className={styles.view} initial={reduced ? false : { opacity: 0, y: shift }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: shift }} transition={transitions.instant} onSubmit={(e) => { e.preventDefault(); void submit() }}>
                     <div className={styles.band}>
                       <h3 className={styles.bandTitle}>{view === 'create' ? 'Add a gym' : 'Join a crew'}</h3>
-                      <button type="button" className={styles.action} onClick={() => go('list')}><ArrowLeft size={14} aria-hidden="true" />All gyms</button>
+                      <button type="button" className={styles.action} onClick={() => go('list')}><ArrowLeft size={iconSize.sm} aria-hidden="true" />All gyms</button>
                     </div>
                     <div className={styles.form}>
                       <label className={styles.label} htmlFor={`${uid}-field`}>{view === 'create' ? 'Gym name' : 'Crew code or link'}</label>
                       <div className={styles.formRow}>
                         <input id={`${uid}-field`} autoFocus className={styles.input} value={field} readOnly={busy} placeholder={view === 'create' ? 'Slate and Sky' : 'Try “lowgrip” or “ember”'} aria-invalid={error ? true : undefined} onChange={(e) => { setField(e.target.value); setError('') }} />
                         <button type="submit" className={styles.submit} aria-busy={busy}>
-                          {busy ? <Loader2 size={14} className={styles.spin} aria-hidden="true" /> : null}
+                          {busy ? <Loader2 size={iconSize.sm} className={styles.spin} aria-hidden="true" /> : null}
                           {view === 'create' ? 'Create' : 'Join'}
                         </button>
                       </div>
-                      {error ? <p className={styles.formError} role="alert"><AlertCircle size={14} aria-hidden="true" />{error}</p> : null}
+                      {error ? <p className={styles.formError} role="alert"><AlertCircle size={iconSize.sm} aria-hidden="true" />{error}</p> : null}
                     </div>
                   </motion.form>
                 )}

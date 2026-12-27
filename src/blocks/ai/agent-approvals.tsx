@@ -8,6 +8,8 @@ import { cx } from '../../utilities/cx'
 import { Roll, Shimmer, type Brand, type Provider } from './agent-approvals-marks'
 import { actionGlyph, emptyTray, pieceFor } from './agent-approvals-art'
 
+import { Button } from '../../components/actions/button/button'
+import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
 import s from './agent-approvals.module.css'
 
 export type Risk = 'low' | 'medium' | 'high'
@@ -222,7 +224,7 @@ function ArgRow({ arg, value, edited, onChange, onRestore }: { arg: ApprovalArgu
         ) : (
           <span className={cx(s.valueStatic, arg.mono && s.mono)}>{value}</span>
         )}
-        {edited && !editing && <button type="button" className={s.restore} aria-label={`Restore ${arg.label}`} onClick={onRestore}><RotateCcw aria-hidden="true" /></button>}
+        {edited && !editing && <Button type="button" variant="ghost" size="xs" iconOnly className={s.restore} aria-label={`Restore ${arg.label}`} onClick={onRestore}><RotateCcw aria-hidden="true" /></Button>}
       </dd>
     </div>
   )
@@ -381,9 +383,9 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
   const rail = (
     <aside className={s.rail} aria-label="Queue and records">
       <div className={s.tabs} role="tablist" aria-label="Records">
+        <ElasticIndicator selector='[aria-selected="true"]' className={s.tabMark} />
         {railTabs.map((t) => (
           <button key={t.id} type="button" role="tab" id={`${uid}-tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`${uid}-panel`} tabIndex={tab === t.id ? 0 : -1} className={s.tab} onClick={() => setTab(t.id)} onKeyDown={moveTab}>
-            {tab === t.id && <motion.span layoutId={`${uid}-tabmark`} className={s.tabMark} transition={reduced ? transitions.instant : transitions.morph} />}
             <span className={s.tabText}>{t.label} <span className={s.tabCount}><Roll value={tabCount[t.id]} /></span></span>
             {t.id === 'permits' && <span className={s.wash} key={wash} data-wash={wash > 0} />}
           </button>
@@ -400,10 +402,11 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
                   <section key={risk} className={s.rank} aria-label={`${riskLabel[risk]} requests`}>
                     <h4 className={s.rankTitle} data-risk={risk}>{riskLabel[risk]} <span className={s.rankCount}>{group.length}</span></h4>
                     <ul className={s.rows}>
+                      <GlideHighlight hover="[data-glide-row]" className={s.glide} />
                       <AnimatePresence initial={false}>
                         {group.map((r) => (
                           <motion.li key={r.id} className={s.rowItem} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
-                            <button type="button" className={s.rowButton} aria-current={r === current ? 'true' : undefined} data-current={r === current} onClick={() => { setSlide(3); setAllowFor(null); setFocusId(r.id) }}>
+                            <button type="button" data-glide-row="" className={s.rowButton} aria-current={r === current ? 'true' : undefined} data-current={r === current} onClick={() => { setSlide(3); setAllowFor(null); setFocusId(r.id) }}>
                               <Art svg={actionGlyph(r.tool.id)} className={s.glyph} />
                               <span className={s.rowText}>
                                 <span className={s.rowSummary}>{r.summary}</span>
@@ -427,7 +430,7 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
                 <li key={rule.id} className={s.ruleRow}>
                   <span className={s.ruleName}>{rule.label}</span>
                   <span className={s.muted}>{rule.scope === 'workspace' ? `Any assistant at ${workspace}` : rule.agent?.name}</span>
-                  <button type="button" className={s.iconButton} aria-label={`Remove permit: ${rule.label}`} onClick={() => removeRule(rule)}><X aria-hidden="true" /></button>
+                  <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconButton} aria-label={`Remove permit: ${rule.label}`} onClick={() => removeRule(rule)}><X aria-hidden="true" /></Button>
                 </li>
               ))}
             </ul>
@@ -477,19 +480,19 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
                     <RiskPill risk={current.risk} long />
                   </div>
                   <div className={s.decide}>
-                    <button type="button" className={s.block} disabled={busy} onClick={() => void decide(current, 'denied')}>Send back</button>
-                    <button type="button" className={s.outline} disabled={busy} aria-expanded={allowFor === current.id} aria-controls={allowId} onClick={() => setAllowFor(allowFor === current.id ? null : current.id)}>Standing permit <ChevronRight className={s.allowChev} data-open={allowFor === current.id} aria-hidden="true" /></button>
-                    <button type="button" className={s.primary} disabled={busy} onClick={() => void decide(current, 'approved')}>
+                    <Button type="button" variant="danger" size="sm" className={s.block} disabled={busy} onClick={() => void decide(current, 'denied')}>Send back</Button>
+                    <Button type="button" variant="secondary" size="sm" className={s.outline} disabled={busy} aria-expanded={allowFor === current.id} aria-controls={allowId} onClick={() => setAllowFor(allowFor === current.id ? null : current.id)}>Standing permit <ChevronRight className={s.allowChev} data-open={allowFor === current.id} aria-hidden="true" /></Button>
+                    <Button type="button" variant="primary" size="sm" className={s.primary} disabled={busy} onClick={() => void decide(current, 'approved')}>
                       {sending === current.id ? <Shimmer>Sending</Shimmer> : failure?.id === current.id ? 'Retry' : <>Sign off <kbd className={s.kbd}>Return</kbd></>}
-                    </button>
+                    </Button>
                   </div>
                 </div>
                 <Reveal open={allowFor === current.id} id={allowId}>
                   <div className={s.allowPanel}>
                     <p className={s.panelTitle}>Stop asking about this kind of request</p>
                     <div className={s.allowChoices}>
-                      <button type="button" className={s.choice} disabled={busy} onClick={() => always(current, 'agent')}>Only {current.agent.name}</button>
-                      <button type="button" className={s.choice} disabled={busy} onClick={() => always(current, 'workspace')}>Any assistant at {workspace}</button>
+                      <Button type="button" variant="ghost" size="sm" className={s.choice} disabled={busy} onClick={() => always(current, 'agent')}>Only {current.agent.name}</Button>
+                      <Button type="button" variant="ghost" size="sm" className={s.choice} disabled={busy} onClick={() => always(current, 'workspace')}>Any assistant at {workspace}</Button>
                     </div>
                   </div>
                 </Reveal>

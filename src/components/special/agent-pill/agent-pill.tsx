@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Check, ChevronDown, Droplets, ExternalLink, FilePen, FileSearch, FlaskConical, Globe, Pause, Play, RotateCcw, Search, ShieldAlert, Square, Sprout, X, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -255,14 +255,14 @@ export function AgentPillView({ status = 'idle', activity = { label: 'Ready' }, 
           <span className={s.stripe} aria-hidden="true" />
           <div className={s.main}>
             <span className={s.who}>
-              <span className={s.mark} aria-hidden="true">{agent.mark ?? <Sprout size={14} />}</span>
+              <span className={s.mark} aria-hidden="true">{agent.mark ?? <Sprout size={iconSize.sm} />}</span>
               <span className={s.name}>{agent.name}</span>
               {showTime && <span className={s.time}>{mmss(elapsed)}<span className={s.sr}>, elapsed time</span></span>}
             </span>
             <span className={s.activity} data-working={shown === 'working' || undefined}>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span key={label} className={s.roll} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -8 }} transition={gone}>
-                  {Icon && shown !== 'idle' && <Icon className={s.activityIcon} size={14} aria-hidden="true" />}
+                  {Icon && shown !== 'idle' && <Icon className={s.activityIcon} size={iconSize.sm} aria-hidden="true" />}
                   <span className={s.text}>{label}</span>
                   {progress && <span className={s.count}>{progress}</span>}
                 </motion.span>
@@ -273,7 +273,7 @@ export function AgentPillView({ status = 'idle', activity = { label: 'Ready' }, 
             <button ref={toggleRef} type="button" className={s.toggle} aria-expanded={open} aria-controls={`${id}-log`} onClick={() => setOpen(!open)}>
               <span>{open ? 'Hide steps' : 'Show steps'}</span>
               <span className={s.tally}>{doneCount}/{steps.length}</span>
-              <ChevronDown className={s.chevron} size={14} aria-hidden="true" />
+              <ChevronDown className={s.chevron} size={iconSize.sm} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -286,9 +286,9 @@ export function AgentPillView({ status = 'idle', activity = { label: 'Ready' }, 
           <div className={s.decision}>
             <span className={s.ask}>{shown === 'failed' ? 'This step did not finish' : 'Your answer is needed'}</span>
             <span className={s.inline}>
-              {shown === 'needs-input' && onDeny && <button type="button" className={s.chip} onClick={onDeny}><X size={14} aria-hidden="true" />Deny</button>}
-              {shown === 'needs-input' && onApprove && <button type="button" className={cx(s.chip, s.accent)} onClick={onApprove}><Check size={14} aria-hidden="true" />Approve</button>}
-              {shown === 'failed' && onRetry && <button type="button" className={cx(s.chip, s.accent)} onClick={onRetry}><RotateCcw size={14} aria-hidden="true" />Retry</button>}
+              {shown === 'needs-input' && onDeny && <button type="button" className={s.chip} onClick={onDeny}><X size={iconSize.sm} aria-hidden="true" />Deny</button>}
+              {shown === 'needs-input' && onApprove && <button type="button" className={cx(s.chip, s.accent)} onClick={onApprove}><Check size={iconSize.sm} aria-hidden="true" />Approve</button>}
+              {shown === 'failed' && onRetry && <button type="button" className={cx(s.chip, s.accent)} onClick={onRetry}><RotateCcw size={iconSize.sm} aria-hidden="true" />Retry</button>}
             </span>
           </div>
         )}
@@ -311,12 +311,12 @@ export function AgentPillView({ status = 'idle', activity = { label: 'Ready' }, 
               </ol>
               {hasActions && (
                 <div className={s.actions}>
-                  {canPause && <button type="button" className={s.action} onClick={onPause}><Pause size={14} aria-hidden="true" />Pause</button>}
-                  {canResume && <button type="button" className={s.action} onClick={onResume}><Play size={14} aria-hidden="true" />Resume</button>}
-                  {canStop && <button type="button" className={s.action} onClick={onStop}><Square size={14} aria-hidden="true" />Stop</button>}
+                  {canPause && <button type="button" className={s.action} onClick={onPause}><Pause size={iconSize.sm} aria-hidden="true" />Pause</button>}
+                  {canResume && <button type="button" className={s.action} onClick={onResume}><Play size={iconSize.sm} aria-hidden="true" />Resume</button>}
+                  {canStop && <button type="button" className={s.action} onClick={onStop}><Square size={iconSize.sm} aria-hidden="true" />Stop</button>}
                   <span className={s.spacer} />
-                  {onReplay && <button type="button" className={s.action} onClick={onReplay}><RotateCcw size={14} aria-hidden="true" />Replay</button>}
-                  {onOpenRun && <button type="button" className={s.action} onClick={openRun}>{opened ? <Check size={14} aria-hidden="true" /> : <ExternalLink size={14} aria-hidden="true" />}Open run</button>}
+                  {onReplay && <button type="button" className={s.action} onClick={onReplay}><RotateCcw size={iconSize.sm} aria-hidden="true" />Replay</button>}
+                  {onOpenRun && <button type="button" className={s.action} onClick={openRun}>{opened ? <Check size={iconSize.sm} aria-hidden="true" /> : <ExternalLink size={iconSize.sm} aria-hidden="true" />}Open run</button>}
                 </div>
               )}
             </motion.div>

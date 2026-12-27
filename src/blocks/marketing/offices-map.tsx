@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, Clock, Moon, Sun } from 'lucide-react'
 import { worldLand, WORLD } from '../marketing/stats-band/stats-band-world'
 import { transitions } from '../../design-system/motion/presets'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { clamp, cx } from '../../utilities/cx'
@@ -278,7 +278,7 @@ export function OfficesMap({
           <p className={s.desc}>{description}</p>
         </div>
         <span className={s.count} role="status" aria-live="polite">
-          <Clock size={14} aria-hidden />
+          <Clock size={iconSize.sm} aria-hidden />
           {statuses ? `${openCount} of ${offices.length} desks open now` : `${offices.length} branches`}
         </span>
       </header>
@@ -361,13 +361,13 @@ export function OfficesMap({
                   </span>
                   {st && (
                     <span className={s.time}>
-                      {st.night ? <Moon size={14} aria-hidden /> : <Sun size={14} aria-hidden />}
+                      {st.night ? <Moon size={iconSize.sm} aria-hidden /> : <Sun size={iconSize.sm} aria-hidden />}
                       {st.time}
                     </span>
                   )}
                   {st && <span className={cx(s.chip, st.open && s.chipOpen)}>{st.open ? 'Open' : 'Closed'}</span>}
                   <motion.span className={s.chev} initial={false} animate={{ rotate: on ? 180 : 0 }} transition={reduced ? transitions.instant : transitions.spring} aria-hidden>
-                    <ChevronDown size={16} />
+                    <ChevronDown size={iconSize.md} />
                   </motion.span>
                 </button>
                 <AnimatePresence initial={false}>

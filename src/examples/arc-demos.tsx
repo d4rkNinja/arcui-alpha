@@ -1,7 +1,8 @@
 /** Live demos for the vendored (free, MIT) items. Original items render with their own sample defaults. */
+import { iconSize } from '../design-system/tokens/tokens'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Archive, ChevronLeft, ChevronRight, Clock, Eye, FileText, Folder, Heart, Lightbulb, Link2, MessageSquare, PartyPopper, Pin, Play, Plus, Redo2, RefreshCw, Save, Send, Settings, ThumbsUp, Trash2, Undo2, Upload, UserPlus } from 'lucide-react'
+import { Archive, ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Eye, FileText, Folder, Heart, Lightbulb, Link2, MessageSquare, Minus, MousePointer2, PartyPopper, Pencil, Pin, Play, Plus, Redo2, RefreshCw, Save, Send, Settings, ThumbsUp, Trash2, Undo2, Upload, UserPlus } from 'lucide-react'
 import { enter } from '../design-system/motion/presets'
 import { Button } from '../components/actions/button/button'
 import { ActionButton } from '../components/actions/action-button/action-button'
@@ -53,22 +54,28 @@ function Theme({ variant }: { variant?: 'rise' | 'split' }) {
 }
 
 function ButtonDemo() {
-  const [busy, setBusy] = useState(false)
-  const save = () => {
-    setBusy(true)
-    void later(1200).then(() => setBusy(false))
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle')
+  const upload = () => {
+    setStatus('loading')
+    void later(1200).then(() => setStatus('success')).then(() => later(1600)).then(() => setStatus('idle'))
   }
   return (
-    <Center>
-      <Button className={x.uploadButton} loading={busy} onClick={save}><Upload size={16} aria-hidden="true" /> Upload file</Button>
+    <Center width="xl">
+      <Row>
+        <Button status={status} successLabel="Uploaded" onClick={upload}><Upload size={iconSize.md} aria-hidden="true" /> Upload file</Button>
+        <Button variant="soft">Save draft</Button>
+        <Button variant="secondary" shortcut="/">Search</Button>
+        <Button variant="ghost">Read the guide <ArrowRight size={iconSize.md} data-nudge="" aria-hidden="true" /></Button>
+        <Button variant="secondary" iconOnly aria-label="Settings"><Settings size={iconSize.md} aria-hidden="true" /></Button>
+      </Row>
     </Center>
   )
 }
 
 const people = [
-  { name: 'Emma Collins', note: '', off: 'Follow', on: 'Following', icon: <UserPlus size={14} />, avatar: true, tone: 'accent' as const },
-  { name: 'Calm interfaces', note: 'Article · 8 min read', off: 'Save', on: 'Saved', icon: <Plus size={14} />, avatar: false, tone: 'quiet' as const },
-  { name: 'Ava Mitchell', note: '', off: 'Invite', on: 'Invited', icon: <Send size={14} />, avatar: true, tone: 'accent' as const },
+  { name: 'Emma Collins', note: '', off: 'Follow', on: 'Following', undo: 'Unfollow', icon: <UserPlus size={iconSize.sm} />, avatar: true, tone: 'accent' as const },
+  { name: 'Calm interfaces', note: 'Article · 8 min read', off: 'Save', on: 'Saved', undo: 'Remove', icon: <Plus size={iconSize.sm} />, avatar: false, tone: 'quiet' as const },
+  { name: 'Ava Mitchell', note: '', off: 'Invite', on: 'Invited', undo: 'Revoke', icon: <Send size={iconSize.sm} />, avatar: true, tone: 'accent' as const },
 ]
 function ActionSwapDemo() {
   const [offline, setOffline] = useState(false)
@@ -81,7 +88,7 @@ function ActionSwapDemo() {
             <Title detail={p.note || undefined}>{p.name}</Title>
             <ActionSwap
               size="sm"
-              states={[{ id: 'off', label: p.off, icon: p.icon, tone: p.tone, pendingLabel: 'Sending' }, { id: 'on', label: p.on, tone: 'success' }]}
+              states={[{ id: 'off', label: p.off, icon: p.icon, tone: p.tone, pendingLabel: 'Sending' }, { id: 'on', label: p.on, icon: <Check size={iconSize.sm} />, tone: 'success', hoverLabel: p.undo }]}
               onAction={() => later(800).then(() => { if (offline) throw new Error('offline') })}
             />
           </li>
@@ -92,6 +99,76 @@ function ActionSwapDemo() {
   )
 }
 
+function ButtonGroupDemo() {
+  const [zoom, setZoom] = useState(100)
+  return (
+    <Center>
+      <ButtonGroup
+        variant="solid" label="Document"
+        items={[{ id: 'save', label: 'Save', icon: <Save size={iconSize.sm} /> }, { id: 'preview', label: 'Preview', icon: <Eye size={iconSize.sm} /> }]}
+        menu={{ label: 'More document actions', items: [{ id: 'schedule', label: 'Schedule', description: 'Pick a date and time', icon: <Clock size={iconSize.sm} /> }, { id: 'discard', label: 'Discard', icon: <Trash2 size={iconSize.sm} />, destructive: true }] }}
+      />
+      <ButtonGroup
+        label="Zoom"
+        items={[
+          { id: 'out', label: 'Zoom out', icon: <Minus size={iconSize.sm} />, iconOnly: true, disabled: zoom <= 50, onSelect: () => setZoom((z) => z - 25) },
+          { id: 'reset', label: `${zoom}%, reset zoom`, content: `${zoom}%`, onSelect: () => setZoom(100) },
+          { id: 'in', label: 'Zoom in', icon: <Plus size={iconSize.sm} />, iconOnly: true, disabled: zoom >= 200, onSelect: () => setZoom((z) => z + 25) },
+        ]}
+      />
+    </Center>
+  )
+}
+
+function CanvasToolsDemo() {
+  const [tool, setTool] = useState('select')
+  const [copied, setCopied] = useState(false)
+  const share = () => { setCopied(true); void later(1600).then(() => setCopied(false)) }
+  const tools = [['select', 'Select', MousePointer2], ['draw', 'Draw', Pencil], ['comment', 'Comment', MessageSquare]] as const
+  return (
+    <Center>
+      <div className={x.toolsScroll} role="region" aria-label="Canvas tools, scrollable" tabIndex={0}>
+      <FloatingButtonGroup
+        variant="floating"
+        label="Canvas tools"
+        exclusive
+        items={[
+          ...tools.map(([id, label, ToolIcon]) => ({ id, label, icon: <ToolIcon size={iconSize.md} />, iconOnly: true, pressed: tool === id, onSelect: () => setTool(id) })),
+          { type: 'separator' as const },
+          { id: 'undo', label: 'Undo', icon: <Undo2 size={iconSize.md} />, iconOnly: true },
+          { id: 'redo', label: 'Redo', icon: <Redo2 size={iconSize.md} />, iconOnly: true, disabled: true },
+          { type: 'separator' as const },
+          { id: 'share', label: copied ? 'Copied' : 'Share', reserveLabels: ['Share', 'Copied'], icon: copied ? <Check size={iconSize.md} /> : <Link2 size={iconSize.md} />, onSelect: share },
+          { id: 'present', label: 'Present', icon: <Play size={iconSize.md} /> },
+        ]}
+      />
+      </div>
+      <Muted>Sample canvas. Sharing copies nothing.</Muted>
+    </Center>
+  )
+}
+
+function SplitDemo() {
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle')
+  const publish = () => {
+    setStatus('loading')
+    void later(900).then(() => setStatus('success')).then(() => later(1600)).then(() => setStatus('idle'))
+  }
+  return (
+    <Center>
+      <SplitButton
+        label="Publish" icon={<Send size={iconSize.sm} />} status={status} successLabel="Published" onClick={publish}
+        actions={[
+          { label: 'Schedule', description: 'Pick a date and time', icon: <Clock size={iconSize.sm} /> },
+          { label: 'Save draft', description: 'Keep it private for now', icon: <Save size={iconSize.sm} /> },
+          { label: 'Discard', icon: <Trash2 size={iconSize.sm} />, destructive: true },
+        ]}
+      />
+      <Muted>Sample action. Nothing is published.</Muted>
+    </Center>
+  )
+}
+
 function ConfirmMorphDemo() {
   const [mode, setMode] = useState('press')
   const [outcome, setOutcome] = useState('ok')
@@ -99,9 +176,9 @@ function ConfirmMorphDemo() {
   return (
     <Center className={x.confirmStage}>
       <div className={x.confirmRow}>
-        <Folder size={14} aria-hidden="true" />
+        <Folder size={iconSize.sm} aria-hidden="true" />
         <span>Northwind redesign</span>
-        <ConfirmMorph key={mode} label="Delete project" icon={<Trash2 size={14} />} prompt="Delete it?" confirmMode={mode as ConfirmMorphMode} onConfirm={run} onUndo={() => later(600)} />
+        <ConfirmMorph key={mode} label="Delete project" icon={<Trash2 size={iconSize.sm} />} prompt="Delete it?" confirmMode={mode as ConfirmMorphMode} onConfirm={run} onUndo={() => later(600)} />
       </div>
       <SegmentedControl label="Confirm with" value={mode} onValueChange={setMode} options={[{ value: 'press', label: 'Click' }, { value: 'hold', label: 'Hold' }, { value: 'countdown', label: 'Countdown' }]} />
       <SegmentedControl label="Outcome" value={outcome} onValueChange={setOutcome} options={[{ value: 'ok', label: 'Succeeds' }, { value: 'fail', label: 'Fails' }]} />
@@ -114,8 +191,8 @@ function HoldDemo() {
   const [done, setDone] = useState(false)
   return (
     <Center>
-      <HoldToConfirm key={round} label="Hold to delete" confirmedLabel="Deleted" onConfirm={() => setDone(true)} />
-      {done ? <Button size="sm" variant="ghost" onClick={() => { setDone(false); setRound(round + 1) }}><RefreshCw size={14} /> Reset</Button> : <p className={x.holdNote}>Hold for 1.2 seconds</p>}
+      <HoldToConfirm key={round} tone="danger" label="Hold to delete" holdingLabel="Keep holding" confirmedLabel="Deleted" onConfirm={() => setDone(true)} />
+      {done ? <Button size="sm" variant="ghost" onClick={() => { setDone(false); setRound(round + 1) }}><RefreshCw size={iconSize.sm} /> Reset</Button> : <p className={x.holdNote}>Hold for 1.2 seconds</p>}
     </Center>
   )
 }
@@ -160,7 +237,7 @@ function ReactionsDemo() {
         <Title detail="Atlas 2.4 · Sep 16">Sofia Ramirez</Title>
       </Row>
       <div className={x.postText}><strong>Offline drafts are here</strong><span>Keep editing offline. Drafts sync when you reconnect.</span></div>
-      <Reactions options={reactionOptions} defaultValue={[{ id: 'party', count: 12, reacted: false }, { id: 'like', count: 9, reacted: false }, { id: 'idea', count: 4, reacted: true }]} />
+      <Reactions options={reactionOptions} defaultValue={[{ id: 'party', count: 12, reacted: false, people: ['Emma', 'Marcus'] }, { id: 'like', count: 9, reacted: false, people: ['Ava', 'Emma'] }, { id: 'idea', count: 4, reacted: true, people: ['Marcus', 'Ava'] }]} />
     </Surface>
   )
 }
@@ -175,7 +252,7 @@ function SwipeDemo() {
   const [rows, setRows] = useState(inbox)
   const remove = (id: string) => setRows((r) => r.filter((row) => row.id !== id))
   return (
-    <Column width="lg" style={{ maxWidth: '27.5rem' }}>
+    <Column width="lg" style={{ maxWidth: 'calc(var(--unit) * 110)' }}>
       <Row between className={x.swipeHead}><Title>Inbox</Title><Muted>{rows.length} remaining</Muted></Row>
       <div className={x.swipeBody}>
       <SwipeActions label="Messages">
@@ -183,8 +260,8 @@ function SwipeDemo() {
           <SwipeActionsRow
             key={mail.id}
             label={`Message from ${mail.name}`}
-            leading={[{ label: 'Pin', icon: <Pin size={16} />, tone: 'accent', keepRow: true, onSelect: () => setRows((r) => [mail, ...r.filter((row) => row.id !== mail.id)]) }]}
-            trailing={[{ label: 'Archive', icon: <Archive size={16} />, onSelect: () => remove(mail.id) }, { label: 'Delete', icon: <Trash2 size={16} />, tone: 'danger', onSelect: () => remove(mail.id) }]}
+            leading={[{ label: 'Pin', icon: <Pin size={iconSize.md} />, tone: 'accent', keepRow: true, onSelect: () => setRows((r) => [mail, ...r.filter((row) => row.id !== mail.id)]) }]}
+            trailing={[{ label: 'Archive', icon: <Archive size={iconSize.md} />, onSelect: () => remove(mail.id) }, { label: 'Delete', icon: <Trash2 size={iconSize.md} />, tone: 'danger', onSelect: () => remove(mail.id) }]}
           >
             <div className={x.mail}>
               <Avatar className={x.avatar40} name={mail.name} src={v2Avatar(mail.name)} size="md" />
@@ -208,7 +285,7 @@ function ExpandableCardDemo() {
   const all = ['Copy review', 'Empty states', 'Keyboard pass', 'Dark mode', 'Release notes', 'Rollback plan']
   return (
     <Center>
-      <ExpandableCard title="Launch checklist" description={`${done.length} of ${all.length} items complete`} width={400} expandedWidth={400}>
+      <ExpandableCard title="Launch checklist" description={`${done.length} of ${all.length} items complete`} progress={done.length / all.length} width={400} expandedWidth={400}>
         <ul className={s.list}>
           {all.map((task) => (
             <li key={task} className={s.item}>
@@ -227,13 +304,13 @@ function ScrollDemo() {
   const viewport = useRef<HTMLDivElement>(null)
   const nudge = (dir: number) => viewport.current?.scrollBy({ left: dir * 224, behavior: 'smooth' })
   return (
-    <Surface width="lg" className={x.roomsCard} style={{ maxWidth: '32.5rem', padding: 'var(--space-3) var(--space-3) calc(var(--space-6) - var(--space-0-5) - var(--space-px))', gap: 'var(--space-3)' }}>
+    <Surface width="lg" className={x.roomsCard} style={{ maxWidth: 'calc(var(--unit) * 130)', padding: 'var(--space-3) var(--space-3) calc(var(--space-6) - var(--space-0-5) - var(--space-px))', gap: 'var(--space-3)' }}>
       <div className={x.roomsBar}>
         <SegmentedControl label="Section" value={tab} onValueChange={setTab} options={[{ value: 'rooms', label: 'Rooms' }, { value: 'activity', label: 'Activity' }]} />
         {tab === 'rooms' && (
           <div className={x.roomsNav}>
-            <Button size="sm" variant="ghost" iconOnly aria-label="Scroll left" onClick={() => nudge(-1)}><ChevronLeft size={16} /></Button>
-            <Button size="sm" variant="ghost" iconOnly aria-label="Scroll right" onClick={() => nudge(1)}><ChevronRight size={16} /></Button>
+            <Button size="sm" variant="ghost" iconOnly aria-label="Scroll left" onClick={() => nudge(-1)}><ChevronLeft size={iconSize.md} /></Button>
+            <Button size="sm" variant="ghost" iconOnly aria-label="Scroll right" onClick={() => nudge(1)}><ChevronRight size={iconSize.md} /></Button>
           </div>
         )}
       </div>
@@ -268,7 +345,7 @@ function TabsDemo() {
       <Tabs defaultValue="overview">
         <TabsList aria-label="Sections">{panels.map((p) => <TabsTrigger key={p.value} value={p.value}>{p.label}</TabsTrigger>)}</TabsList>
         {panels.map((p) => (
-          <TabsContent key={p.value} value={p.value}><Row className={x.tabNote}><p.icon size={14} aria-hidden="true" />{p.text}</Row></TabsContent>
+          <TabsContent key={p.value} value={p.value}><Row className={x.tabNote}><p.icon size={iconSize.sm} aria-hidden="true" />{p.text}</Row></TabsContent>
         ))}
       </Tabs>
     </Center>
@@ -281,11 +358,11 @@ function BreadcrumbDemo() {
   const children = trail.find((t) => t[0] === path[path.length - 1])?.slice(1) ?? []
   return (
     <div className={x.crumbs}>
-      <Breadcrumb items={path.map((label, i) => (i === path.length - 1 ? { label } : { label, onClick: () => setPath(path.slice(0, i + 1)) }))} />
+      <Breadcrumb maxItems={3} items={path.map((label, i) => (i === path.length - 1 ? { label } : { label, onClick: () => setPath(path.slice(0, i + 1)) }))} />
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div key={path.join('/')} {...enter}>
           {children.map((c) => (
-            <button key={c} type="button" className={x.crumbRow} onClick={() => setPath([...path, c])} aria-label={`Open ${c}`}><FileText size={14} aria-hidden="true" /><span>{c}</span><ChevronRight size={14} aria-hidden="true" /></button>
+            <button key={c} type="button" className={x.crumbRow} onClick={() => setPath([...path, c])} aria-label={`Open ${c}`}><FileText size={iconSize.sm} aria-hidden="true" /><span>{c}</span><ChevronRight size={iconSize.sm} aria-hidden="true" /></button>
           ))}
           {!children.length && <Muted>Nothing inside yet</Muted>}
         </motion.div>
@@ -298,8 +375,7 @@ function PaginationDemo() {
   const [page, setPage] = useState(2)
   return (
     <Center>
-      <p className={x.pageNote}>Showing projects {(page - 1) * 10 + 1}–{page * 10}</p>
-      <Pagination page={page} pageCount={5} onPageChange={setPage} />
+      <Pagination page={page} pageCount={12} total={117} pageSize={10} onPageChange={setPage} />
     </Center>
   )
 }
@@ -332,52 +408,28 @@ export const arcDemos: Record<string, ComponentType> = {
   button: ButtonDemo,
   'action-button': () => <Center><ActionButton label="Save changes" successLabel="Saved" pendingLabel="Saving" onAction={() => later(1200)} /></Center>,
   'action-swap': ActionSwapDemo,
-  'button-group': () => (
-    <Center>
-      <ButtonGroup variant="solid" label="Document" items={[{ id: 'save', label: 'Save', icon: <Save size={14} /> }, { id: 'preview', label: 'Preview', icon: <Eye size={14} /> }]} />
-    </Center>
-  ),
+  'button-group': ButtonGroupDemo,
   'confirm-morph': ConfirmMorphDemo,
   'copy-button': () => (
     <Center>
       <div className={x.shareLink}>
         <span>Share link</span>
-        <div className={x.pill}>
-          <code>example.com/launch</code>
-          <CopyButton value="https://example.com/launch" label="Copy link" />
-        </div>
+        <CopyButton preview value="https://example.com/launch" label="Copy link" />
+        <CopyButton preview value="npm install @ui-system/copy-button" label="Copy command" iconOnly />
       </div>
     </Center>
   ),
-  'floating-button-group': () => (
-    <Center>
-      <div className={x.toolsScroll} role="region" aria-label="Canvas tools, scrollable" tabIndex={0}>
-      <FloatingButtonGroup
-        variant="floating"
-        label="Canvas tools"
-        items={[
-          { id: 'undo', label: 'Undo', icon: <Undo2 size={16} />, iconOnly: true },
-          { id: 'redo', label: 'Redo', icon: <Redo2 size={16} />, iconOnly: true, disabled: true },
-          { id: 'comment', label: 'Comment', icon: <MessageSquare size={16} />, iconOnly: true },
-          { type: 'separator' },
-          { id: 'share', label: 'Share', icon: <Link2 size={16} /> },
-          { type: 'separator' },
-          { id: 'present', label: 'Present', icon: <Play size={16} /> },
-        ]}
-      />
-      </div>
-    </Center>
-  ),
+  'floating-button-group': CanvasToolsDemo,
   'hold-to-confirm': HoldDemo,
   'icon-morph': IconMorphDemo,
   reactions: ReactionsDemo,
-  'split-button': () => <Center><SplitButton label="Publish" icon={<Send size={14} />} actions={[{ label: 'Schedule', icon: <Clock size={14} /> }, { label: 'Save draft', icon: <Save size={14} /> }, { label: 'Discard', icon: <Trash2 size={14} />, destructive: true }]} /></Center>,
+  'split-button': SplitDemo,
   'swipe-actions': SwipeDemo,
   'theme-switch': () => <Theme />,
   'theme-switch-rise': () => <Theme variant="rise" />,
   'theme-switch-split': () => <Theme variant="split" />,
   accordion: () => (
-    <Column width="lg" style={{ maxWidth: '28.75rem' }}>
+    <Column width="lg" style={{ maxWidth: 'calc(var(--unit) * 115)' }}>
       <Accordion items={[{ title: 'What is included?', content: 'React components with keyboard support and reduced motion.' }, { title: 'Can I use this in a product?', content: 'Yes. The vendored items are MIT licensed.' }]} />
     </Column>
   ),

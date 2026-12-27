@@ -1,6 +1,6 @@
 .shell { container-type: inline-size; width: 100%; min-width: 0; }
-.root { --side: 15rem; position: relative; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); width: 100%; min-width: 0; min-height: 38rem; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); overflow: hidden; transition: grid-template-columns var(--duration-considered) var(--ease-enter); }
-.root[data-collapsed="true"] { --side: 4rem; }
+.root { --side: calc(var(--unit) * 60); position: relative; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); width: 100%; min-width: 0; min-height: calc(var(--unit) * 152); border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); overflow: hidden; transition: grid-template-columns var(--duration-considered) var(--ease-enter); }
+.root[data-collapsed="true"] { --side: calc(var(--unit) * 16); }
 
 /* Folder rail, on the left edge */
 .side { display: flex; flex-direction: column; min-width: 0; border-inline-end: var(--border-width) solid var(--border); background: var(--surface-muted); overflow: hidden; }
@@ -80,9 +80,9 @@
 @media (pointer: coarse) { .mini { opacity: 1; } }
 .empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-10) var(--space-5); color: var(--text-secondary); text-align: center; }
 .empty p { margin: 0; }
-.emptyArt { width: 10rem; max-width: 60%; height: auto; }
+.emptyArt { width: calc(var(--unit) * 40); max-width: 60%; height: auto; }
 .foot { padding: var(--space-3) var(--space-5); border-top: var(--border-width) solid var(--border); background: var(--frame-head); color: var(--text-secondary); font-size: var(--text-xs); min-height: calc(var(--space-6) + var(--space-4)); }
-.menu { z-index: var(--z-dropdown); min-width: 9rem; padding: var(--space-1); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); font: var(--weight-regular) var(--text-sm) var(--font-body); }
+.menu { z-index: var(--z-dropdown); min-width: calc(var(--unit) * 36); padding: var(--space-1); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); font: var(--weight-regular) var(--text-sm) var(--font-body); }
 .menuLabel { padding: var(--space-1) var(--space-3); color: var(--text-secondary); font-size: var(--text-xs); }
 .menuItem { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-xs); padding: 0 var(--space-3); border-radius: var(--radius-control); outline: none; cursor: pointer; }
 .menuItem[data-highlighted] { background: var(--surface-muted); }
@@ -93,13 +93,13 @@
 .dock { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: var(--border-width) solid var(--border); background: var(--surface-muted); }
 .dockHead { display: flex; align-items: center; justify-content: space-between; font-weight: var(--weight-medium); }
 .input { box-sizing: border-box; width: 100%; min-width: 0; height: var(--control-height-md); padding: 0 var(--space-3); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) var(--font-body); }
-.area { composes: input; height: auto; min-height: 5rem; padding: var(--space-3); resize: vertical; }
+.area { composes: input; height: auto; min-height: calc(var(--unit) * 20); padding: var(--space-3); resize: vertical; }
 .input:focus { border-color: var(--accent); }
 .dockActions { display: flex; gap: var(--space-2); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @container (max-width: 560px) {
-  .root { --side: 4rem; }
+  .root { --side: calc(var(--unit) * 16); }
   .root .composeText, .root .navLabel, .root .navCount, .root .meText, .root .moreText, .root .topicsLabel, .root .chipText, .root .chipCount { display: none; }
   .root .navBtn, .root .more { justify-content: center; padding: 0; }
   .root .sideHead { flex-direction: column; padding-inline: var(--space-2); }

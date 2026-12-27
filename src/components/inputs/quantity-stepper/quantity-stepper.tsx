@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
 import { Minus, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx, money } from '../../../utilities/cx'
@@ -164,7 +164,7 @@ export function QuantityStepper({
               >
                 <AnimatePresence initial={false} mode="popLayout">
                   <motion.span key={atMin && removable ? 'trash' : 'minus'} className={s.glyph} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                    {atMin && removable ? <Trash2 size={16} aria-hidden="true" /> : <Minus size={16} aria-hidden="true" />}
+                    {atMin && removable ? <Trash2 size={iconSize.md} aria-hidden="true" /> : <Minus size={iconSize.md} aria-hidden="true" />}
                   </motion.span>
                 </AnimatePresence>
               </motion.button>
@@ -211,7 +211,7 @@ export function QuantityStepper({
                 </motion.span>
               )}
             </AnimatePresence>
-            <Plus size={16} aria-hidden="true" />
+            <Plus size={iconSize.md} aria-hidden="true" />
           </motion.button>
         </motion.div>
       </motion.div>

@@ -2,7 +2,7 @@
   position: relative;
   display: block;
   width: 100%;
-  max-width: min(34.875rem, 100%);
+  max-width: min(calc(var(--unit) * 139.5), 100%);
   min-width: 0;
   margin-inline: auto;
   /* The lens can hang past the chart. Clip it sideways so it never widens the page. */

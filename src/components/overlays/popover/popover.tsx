@@ -3,7 +3,7 @@
 
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { forwardRef } from "react";
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import styles from "./popover.module.css";
 
 export const Popover = PopoverPrimitive.Root;
@@ -36,3 +36,26 @@ export const PopoverContent = forwardRef<
 });
 
 PopoverContent.displayName = "PopoverContent";
+
+export interface PopoverHeaderProps extends Omit<ComponentPropsWithoutRef<"div">, "title"> {
+  title: ReactNode;
+  description?: ReactNode;
+  /** A glyph in a tinted tile beside the title. */
+  icon?: ReactNode;
+}
+
+/** A heading row for popovers that explain something, in the same arrangement as the dialog header. */
+export function PopoverHeader({ title, description, icon, className, ...props }: PopoverHeaderProps) {
+  return <div {...props} className={[styles.header, className].filter(Boolean).join(" ")}>
+    {icon && <span className={styles.icon} aria-hidden="true">{icon}</span>}
+    <div className={styles.heading}>
+      <p className={styles.title}>{title}</p>
+      {description && <p className={styles.description}>{description}</p>}
+    </div>
+  </div>;
+}
+
+/** An action bar pinned to the bottom edge of the popover. Mark a leading note with data-start. */
+export function PopoverFooter({ className, ...props }: ComponentPropsWithoutRef<"div">) {
+  return <div {...props} className={[styles.footer, className].filter(Boolean).join(" ")}/>;
+}

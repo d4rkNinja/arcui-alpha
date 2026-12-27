@@ -4,13 +4,14 @@ import { ArrowLeftRight, Building2, CalendarDays, Check, ChevronDown, ChevronRig
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../design-system/motion/presets'
-import { zIndex } from '../../design-system/tokens/tokens'
+import { iconSize, zIndex } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import {
   aggLabels, computePivot, defaultAgg, formatValue, moveChip, pivotFields, pivotOrders, starterLayout, toCsv,
   type Agg, type PivotChip, type PivotExclusions, type PivotField, type PivotLayout, type PivotRecord, type PivotWell,
 } from './pivot-builder-data'
+import { Button } from '../../components/actions/button/button'
 import s from './pivot-builder.module.css'
 
 export type { Agg, PivotChip, PivotExclusions, PivotField, PivotLayout, PivotRecord, PivotWell } from './pivot-builder-data'
@@ -37,8 +38,8 @@ export type PivotBuilderProps = {
 }
 
 const icons: Record<string, ReactNode> = {
-  site: <Building2 size={16} />, bench: <Wrench size={16} />, format: <Film size={16} />, stock: <Layers size={16} />, condition: <Thermometer size={16} />,
-  quarter: <CalendarDays size={16} />, hours: <Clock size={16} />, frames: <Film size={16} />, shrinkage: <Percent size={16} />, reels: <Hash size={16} />,
+  site: <Building2 size={iconSize.md} />, bench: <Wrench size={iconSize.md} />, format: <Film size={iconSize.md} />, stock: <Layers size={iconSize.md} />, condition: <Thermometer size={iconSize.md} />,
+  quarter: <CalendarDays size={iconSize.md} />, hours: <Clock size={iconSize.md} />, frames: <Film size={iconSize.md} />, shrinkage: <Percent size={iconSize.md} />, reels: <Hash size={iconSize.md} />,
 }
 const laneNames: Record<PivotWell, string> = { filters: 'Limits', columns: 'Column heads', rows: 'Row heads', values: 'Figures' }
 const wellOrder: PivotWell[] = ['filters', 'columns', 'rows', 'values']
@@ -212,11 +213,11 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
             <Menu.Label className={s.menuLabel}>Aggregation</Menu.Label>
             <Menu.RadioGroup value={chip.agg ?? defaultAgg(field)} onValueChange={(v) => patch(well, chip, { agg: v as Agg }, `${field.label} now ${aggLabels[v as Agg].toLowerCase()}`)}>
               {(field.aggs ?? ['sum', 'average', 'count']).map((a) => (
-                <Menu.RadioItem key={a} value={a} className={s.menuItem}><Menu.ItemIndicator className={s.menuCheck}><Check size={14} /></Menu.ItemIndicator>{aggLabels[a]}</Menu.RadioItem>
+                <Menu.RadioItem key={a} value={a} className={s.menuItem}><Menu.ItemIndicator className={s.menuCheck}><Check size={iconSize.sm} /></Menu.ItemIndicator>{aggLabels[a]}</Menu.RadioItem>
               ))}
             </Menu.RadioGroup>
             <Menu.Separator className={s.menuRule} />
-            <Menu.CheckboxItem className={s.menuItem} checked={!!chip.heat} onCheckedChange={(v) => patch(well, chip, { heat: v === true }, `Bars ${v ? 'on' : 'off'} for ${field.label}`)}><Menu.ItemIndicator className={s.menuCheck}><Check size={14} /></Menu.ItemIndicator>Share bars</Menu.CheckboxItem>
+            <Menu.CheckboxItem className={s.menuItem} checked={!!chip.heat} onCheckedChange={(v) => patch(well, chip, { heat: v === true }, `Bars ${v ? 'on' : 'off'} for ${field.label}`)}><Menu.ItemIndicator className={s.menuCheck}><Check size={iconSize.sm} /></Menu.ItemIndicator>Share bars</Menu.CheckboxItem>
           </>
         )}
         {well === 'filters' && field && (
@@ -224,7 +225,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
             <Menu.Label className={s.menuLabel}>Shown values</Menu.Label>
             {(field.values ?? [...new Set(records.map((r) => String(r[field.id])))]).map((v) => (
               <Menu.CheckboxItem key={v} className={s.menuItem} checked={!(exclusions[field.id] ?? []).includes(v)} onSelect={(e) => e.preventDefault()} onCheckedChange={(on) => { const cur = exclusions[field.id] ?? []; setExclusions({ ...exclusions, [field.id]: on ? cur.filter((x) => x !== v) : [...cur, v] }); announce(`${v} ${on ? 'shown' : 'hidden'}`) }}>
-                <Menu.ItemIndicator className={s.menuCheck}><Check size={14} /></Menu.ItemIndicator>{v}
+                <Menu.ItemIndicator className={s.menuCheck}><Check size={iconSize.sm} /></Menu.ItemIndicator>{v}
               </Menu.CheckboxItem>
             ))}
           </>
@@ -242,13 +243,13 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
 
   const renderChip = (well: PivotWell, chip: PivotChip) => (
     <Draggable key={chip.id} id={chip.id} className={s.chip} onStart={() => start(chip, byId.get(chip.field)?.kind ?? 'dimension', well)} onMove={move} onEnd={end}>
-      <span className={s.grip} aria-hidden="true"><GripVertical size={14} /></span>
+      <span className={s.grip} aria-hidden="true"><GripVertical size={iconSize.sm} /></span>
       <Menu.Root open={menu === chip.id} onOpenChange={(o) => setMenu(o ? chip.id : null)}>
         <Menu.Trigger asChild>
           <button type="button" className={s.chipButton} onPointerDown={(e) => e.preventDefault()} onClick={() => { if (performance.now() - lastDrag.current > 150) setMenu(chip.id) }} onKeyDown={chipKeys(well, chip)}>
             <span className={s.chipText}>{chipText(well, chip)}</span>
             <span className={s.srOnly}> in {laneNames[well].toLowerCase()}. Press Enter for options, Delete to remove.</span>
-            <ChevronDown size={14} aria-hidden="true" />
+            <ChevronDown size={iconSize.sm} aria-hidden="true" />
           </button>
         </Menu.Trigger>
         <Menu.Portal><Menu.Content className={s.menu} data-house="" align="start" sideOffset={4}>{chipMenu(well, chip)}</Menu.Content></Menu.Portal>
@@ -271,7 +272,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
         <Menu.Root open={menu === id} onOpenChange={(o) => setMenu(o ? id : null)}>
           <Menu.Trigger asChild>
             <button type="button" className={s.fieldButton} data-placed={placed.length > 0 || undefined} aria-label={`${field.label}. Press Enter to add to the pivot.`} onPointerDown={(e) => e.preventDefault()} onClick={() => { if (performance.now() - lastDrag.current > 150) setMenu(id) }}>
-              <span className={s.fieldIcon} aria-hidden="true">{icons[field.id] ?? <Hash size={16} />}</span>
+              <span className={s.fieldIcon} aria-hidden="true">{icons[field.id] ?? <Hash size={iconSize.md} />}</span>
               {field.label}
             </button>
           </Menu.Trigger>
@@ -329,11 +330,11 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
           {description && <p className={s.description}>{description}</p>}
         </div>
         <div className={s.actions}>
-          <button type="button" className={s.ghost} onClick={swap}>
-            <motion.span className={s.swapIcon} animate={{ rotate: swaps * 180 }} transition={reduced ? transitions.instant : transitions.spring}><ArrowLeftRight size={16} aria-hidden="true" /></motion.span>Flip
-          </button>
-          <button type="button" className={s.ghost} onClick={clear}>Clear</button>
-          <button type="button" className={s.outline} onClick={exportCsv} disabled={empty}><Download size={16} aria-hidden="true" />Download CSV</button>
+          <Button type="button" variant="ghost" size="sm" className={s.ghost} onClick={swap}>
+            <motion.span className={s.swapIcon} animate={{ rotate: swaps * 180 }} transition={reduced ? transitions.instant : transitions.spring}><ArrowLeftRight size={iconSize.md} aria-hidden="true" /></motion.span>Flip
+          </Button>
+          <Button type="button" variant="ghost" size="sm" className={s.ghost} onClick={clear}>Clear</Button>
+          <Button type="button" variant="secondary" size="sm" className={s.outline} onClick={exportCsv} disabled={empty}><Download size={iconSize.md} aria-hidden="true" />Download CSV</Button>
         </div>
       </header>
 
@@ -359,9 +360,9 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
                 <tr>
                   <th className={s.corner} rowSpan={showTwoHeaderRows ? 2 : 1} scope="col">
                     <span className={s.cornerInner}>
-                      <button type="button" className={s.iconButton} disabled={groupKeys.length === 0} aria-label={allCollapsed ? 'Expand all groups' : 'Collapse all groups'} onClick={() => { setCollapsed(allCollapsed ? [] : groupKeys); announce(allCollapsed ? 'All groups expanded' : 'All groups collapsed') }}>
-                        {allCollapsed ? <ChevronsUpDown size={16} aria-hidden="true" /> : <ChevronsDownUp size={16} aria-hidden="true" />}
-                      </button>
+                      <Button type="button" variant="ghost" size="xs" iconOnly className={s.iconButton} disabled={groupKeys.length === 0} aria-label={allCollapsed ? 'Expand all groups' : 'Collapse all groups'} onClick={() => { setCollapsed(allCollapsed ? [] : groupKeys); announce(allCollapsed ? 'All groups expanded' : 'All groups collapsed') }}>
+                        {allCollapsed ? <ChevronsUpDown size={iconSize.md} aria-hidden="true" /> : <ChevronsDownUp size={iconSize.md} aria-hidden="true" />}
+                      </Button>
                       <span>{rowFields.join(' / ') || 'Jobs'}</span>
                     </span>
                   </th>
@@ -381,7 +382,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
                       <th scope="row" className={s.rowHead} style={{ paddingInlineStart: `calc(var(--space-4) + ${row.depth} * var(--space-5))` }}>
                         {row.group ? (
                           <button type="button" className={s.groupButton} aria-expanded={!collapsed.includes(row.key)} onClick={() => toggleGroup(row.key)}>
-                            <motion.span className={s.chevron} animate={{ rotate: collapsed.includes(row.key) ? 0 : 90 }} transition={reduced ? transitions.instant : transitions.spring}><ChevronRight size={14} aria-hidden="true" /></motion.span>
+                            <motion.span className={s.chevron} animate={{ rotate: collapsed.includes(row.key) ? 0 : 90 }} transition={reduced ? transitions.instant : transitions.spring}><ChevronRight size={iconSize.sm} aria-hidden="true" /></motion.span>
                             {row.label}
                           </button>
                         ) : row.label}

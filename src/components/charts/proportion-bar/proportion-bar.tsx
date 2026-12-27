@@ -7,6 +7,7 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import s from './proportion-bar.module.css'
+import { ChartFrame } from '../core/chart'
 
 export type SplitSegment = { id: string; label: string; value: number; color?: string }
 
@@ -68,12 +69,14 @@ export interface ProportionBarProps {
   className?: string
   /** Inline styles on the root element. */
   style?: CSSProperties
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 /** One column split into shares beside a ledger of rows. Hover or focus a share to widen it, switch rows off and the rest reflow. */
 export function ProportionBar({
   segments: segmentsProp, parts, title = 'Seats filled by table language', description, format, unit = 'seats', totalLabel = 'All tables', hidden: hiddenProp, defaultHidden = [], onHiddenChange,
-  legend = true, locale = 'en-US', label, className, style,
+  legend = true, locale = 'en-US', label, className, style, loading = false,
 }: ProportionBarProps) {
   const reduced = useReducedMotion()
   const uid = useId()
@@ -154,7 +157,7 @@ export function ProportionBar({
   const spring = reduced ? transitions.instant : transitions.spring
 
   return (
-    <figure data-house="" className={cx(s.root, className)} style={style}>
+    <ChartFrame loading={loading} shape="rows"><figure data-house="" className={cx(s.root, className)} style={style}>
       <figcaption className={s.head}>
         <span className={s.title}>{title}</span>
         {description && <span className={s.description}>{description}</span>}
@@ -226,7 +229,7 @@ export function ProportionBar({
         </AnimatePresence>
       </div>
       <p className={s.visuallyHidden} role="status" aria-live="polite" id={`${uid}-live`}>{live}</p>
-    </figure>
+    </figure></ChartFrame>
   )
 }
 

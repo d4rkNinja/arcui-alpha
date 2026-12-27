@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, CSSProperties, FocusEvent as ReactFocusEvent, ReactNode } from "react";
@@ -100,7 +101,7 @@ const standardEase = [...motionTokens.ease.standard] as Bezier;
 /** Duration springs restated as stiffness and damping, so every retarget keeps the velocity already in flight. */
 const physical = (visualDuration: number, bounce: number): Transition => {
   const root = 2 * Math.PI / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
+  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }; // motion-ok: stiffness form of a named token spring, so velocity carries through
 };
 const { smooth, morph, snappy } = motionTokens.spring;
 const GROW = physical(smooth.visualDuration, 0), SHRINK = physical(snappy.visualDuration, 0), STRETCH = physical(morph.visualDuration, 0), GLIDE = physical(morph.visualDuration, 0);
@@ -556,11 +557,11 @@ export function DateRangePicker({ value, defaultValue = null, onChange, label = 
   return <motion.div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} style={{ width: rootWidth }} data-open={open || undefined} onKeyDown={onRootKey} onBlur={onRootBlur}>
     <button ref={triggerRef} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? `${uid}-panel` : undefined}
       aria-label={`${label}: ${committedText}`} disabled={!today} inert={open || undefined} onClick={openPanel}>
-      <motion.span className={styles.triggerIcon} initial={false} animate={quiet} transition={quietTransition}><Icon icon={Calendar03Icon} size={16} /></motion.span>
+      <motion.span className={styles.triggerIcon} initial={false} animate={quiet} transition={quietTransition}><Icon icon={Calendar03Icon} size={iconSize.md} /></motion.span>
       <motion.span className={styles.value} data-empty={!committed || undefined} initial={false} animate={{ opacity: open ? 0 : 1 }} transition={quietTransition}>
         <DateText text={committedText} reduced={reduced} />
       </motion.span>
-      <motion.span className={styles.chevron} initial={false} animate={quiet} transition={quietTransition}><Icon icon={ArrowDown01Icon} size={16} /></motion.span>
+      <motion.span className={styles.chevron} initial={false} animate={quiet} transition={quietTransition}><Icon icon={ArrowDown01Icon} size={iconSize.md} /></motion.span>
     </button>
 
     <motion.div className={styles.surface} style={{ width, height, borderRadius: radius, x }}>
@@ -576,9 +577,9 @@ export function DateRangePicker({ value, defaultValue = null, onChange, label = 
 
             <div className={styles.calendars} onPointerLeave={() => { if (anchor) setHover(null); }}>
               <Button iconOnly size="sm" variant="ghost" type="button" className={styles.navButton} data-side="prev" aria-label="Previous month" onClick={() => goTo(addMonths(view, -1))}
-                disabled={Boolean(minDate && monthDiff(view, minDate) <= 0)}><Icon icon={ArrowLeft01Icon} size={16} /></Button>
+                disabled={Boolean(minDate && monthDiff(view, minDate) <= 0)}><Icon icon={ArrowLeft01Icon} size={iconSize.md} /></Button>
               <Button iconOnly size="sm" variant="ghost" type="button" className={styles.navButton} data-side="next" aria-label="Next month" onClick={() => goTo(addMonths(view, 1))}
-                disabled={Boolean(maxDate && monthDiff(addMonths(view, count - 1), maxDate) >= 0)}><Icon icon={ArrowRight01Icon} size={16} /></Button>
+                disabled={Boolean(maxDate && monthDiff(addMonths(view, count - 1), maxDate) >= 0)}><Icon icon={ArrowRight01Icon} size={iconSize.md} /></Button>
               {/* The viewport keeps a fixed six-week height and stacks the leaving and arriving months in one cell, so the panel never resizes during a change. */}
               <div className={styles.viewport}>
                 <AnimatePresence initial={false}>

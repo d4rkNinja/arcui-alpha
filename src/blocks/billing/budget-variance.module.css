@@ -42,7 +42,7 @@
 .fillHigh { transform-origin: left center; }
 .swing[data-tone="over"] .fill { background: var(--danger); }
 .swing[data-tone="under"] .fill { background: var(--success); }
-.zero { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; translate: -50% 0; background: var(--foreground); }
+.zero { position: absolute; top: 0; bottom: 0; left: 50%; width: calc(var(--unit) * 0.5); translate: -50% 0; background: var(--foreground); }
 .dots { height: var(--space-4); }
 .dots::before { content: ''; position: absolute; inset-inline: 0; top: 50%; height: var(--border-width); background: var(--border); }
 .dot { position: absolute; top: 50%; width: var(--space-3); height: var(--space-3); margin: calc(var(--space-3) / -2) 0 0 calc(var(--space-3) / -2); border-radius: 50%; background: var(--text-muted); }

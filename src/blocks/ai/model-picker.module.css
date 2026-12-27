@@ -1,4 +1,4 @@
-.root { container-type: inline-size; width: 100%; min-width: 0; max-width: 36rem; margin-inline-end: auto; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
+.root { container-type: inline-size; width: 100%; min-width: 0; max-width: calc(var(--unit) * 144); margin-inline-end: auto; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-bottom: var(--frame-border); background: var(--frame-head); }
 .title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .headNote { color: var(--text-secondary); font-size: var(--text-xs); }
@@ -19,19 +19,19 @@
 .legend { float: left; width: 100%; padding: var(--space-2) 0; color: var(--text-secondary); font-size: var(--text-xs); }
 .legend + * { clear: both; }
 .scale { position: relative; display: grid; }
-.rail { position: absolute; inset-inline: calc(100% / var(--notch-count, 8)); top: 0.5rem; height: var(--border-width); background: var(--border-strong); }
+.rail { position: absolute; inset-inline: calc(100% / var(--notch-count, 8)); top: calc(var(--unit) * 2); height: var(--border-width); background: var(--border-strong); }
 .railFill { display: block; width: 100%; height: 100%; background: var(--accent); transform-origin: left; }
 .notch { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding-bottom: var(--space-1); color: var(--text-secondary); font-size: var(--text-xs); text-align: center; cursor: pointer; }
 .notch[data-checked] { color: var(--accent-strong); font-weight: var(--weight-medium); }
-.notchDot { position: relative; z-index: var(--z-raised); flex: none; width: 1rem; height: 1rem; border: var(--border-width) solid var(--border-strong); border-radius: 50%; background: var(--surface); transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.notchDot { position: relative; z-index: var(--z-raised); flex: none; width: calc(var(--unit) * 4); height: calc(var(--unit) * 4); border: var(--border-width) solid var(--border-strong); border-radius: 50%; background: var(--surface); transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
 .notch[data-reached] .notchDot { border-color: var(--accent); background: var(--accent); }
 .notchLabel { overflow-wrap: anywhere; }
 .radio { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.notch:has(.radio:focus-visible), .row:has(.radio:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.notch:has(.radio:focus-visible), .row:has(.radio:focus-visible) { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(-1 * calc(var(--unit) * 0.5)); }
 .none { margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }
 .trigger { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--control-height-lg); padding: var(--space-2) var(--space-4); border: 0; border-bottom: var(--frame-border); background: transparent; color: var(--foreground); font: inherit; text-align: start; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
 .trigger:hover, .moreBtn:hover { background: var(--surface-muted); }
-.trigger:focus-visible, .moreBtn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.trigger:focus-visible, .moreBtn:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(-1 * calc(var(--unit) * 0.5)); }
 .triggerLabel { color: var(--accent-strong); font-weight: var(--weight-medium); }
 .triggerNow { flex: 1; min-width: 0; overflow: hidden; color: var(--text-secondary); font-size: var(--text-xs); text-align: end; text-overflow: ellipsis; white-space: nowrap; }
 .chev { flex: none; color: var(--text-muted); transition: transform var(--duration-fast) var(--ease-standard); }

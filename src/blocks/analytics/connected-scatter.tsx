@@ -3,7 +3,7 @@ import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useTra
 import { Pause, RotateCcw } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { enter } from '../../design-system/motion/presets'
-import { spring } from '../../design-system/tokens/tokens'
+import { iconSize, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { Button } from '../../components/actions/button/button'
@@ -303,7 +303,7 @@ export function ConnectedScatter({
 
           <div className={s.transport}>
             <Button variant="secondary" onClick={replay} aria-label={playing ? 'Pause replay' : 'Replay from the start'}>
-              {playing ? <Pause size={16} aria-hidden="true" /> : <RotateCcw size={16} aria-hidden="true" />}
+              {playing ? <Pause size={iconSize.md} aria-hidden="true" /> : <RotateCcw size={iconSize.md} aria-hidden="true" />}
               {playing ? 'Pause' : 'Replay'}
             </Button>
             <input

@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { isValidElement, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, type AnimationPlaybackControls, type HTMLMotionProps, type MotionProps, type TargetAndTransition, type Transition } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
@@ -17,6 +18,10 @@ export interface EmptyStateProps {
   className?: string;
   /** Optional accessible label for the state region. */
   label?: string;
+  /** A quieter way forward beside the main action, such as "Import" or "Learn more". */
+  secondaryAction?: ReactNode;
+  /** "compact" lays the state out in a row, for side panels, table bodies and cards. */
+  size?: "default" | "compact";
 }
 
 const exitFast: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
@@ -72,19 +77,26 @@ function HeightFrame({ reduce, morphKey, children }: { reduce: boolean | null; m
   </motion.div>;
 }
 
-export function EmptyState({ title, description, action, icon, className, label }: EmptyStateProps) {
+export function EmptyState({ title, description, action, icon, className, label, secondaryAction, size = "default" }: EmptyStateProps) {
   const reduce = useReducedMotion();
-  const glyph = icon ?? <Icon icon={Folder01Icon} size={20} />;
+  const glyph = icon ?? <Icon icon={Folder01Icon} size={iconSize.lg} />;
   const enter: Transition = reduce ? { duration: 0 } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
   const swap: MotionProps = { initial: reduce ? { opacity: 0 } : textIn, animate: shown, exit: reduce ? fadeOut : textOut, transition: enter };
   // The result of an action morphs in place: the icon crossfades and the copy rises in while the old copy leaves.
-  return <section className={[styles.root, className].filter(Boolean).join(" ")} aria-label={label}>
-    <div className={styles.icon} aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}><Swap key={iconKey(glyph)} className={styles.glyph} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? enter : motionTokens.spring.snappy}>{glyph}</Swap></AnimatePresence></div>
+  return <section className={[styles.root, className].filter(Boolean).join(" ")} data-size={size} aria-label={label}>
+    {/* Two blank sheets stand in for the content that is not here yet. They spread when the action is pointed at. */}
+    <div className={styles.art} aria-hidden="true">
+      <span className={styles.ghost}><i /><i /></span>
+      <span className={styles.ghost}><i /><i /></span>
+      <div className={styles.icon}><AnimatePresence mode="popLayout" initial={false}><Swap key={iconKey(glyph)} className={styles.glyph} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? enter : motionTokens.spring.snappy}>{glyph}</Swap></AnimatePresence></div>
+    </div>
+    <div className={styles.body}>
     <HeightFrame reduce={reduce} morphKey={`${title}\n${description}`}>
       <h3><AnimatePresence mode="popLayout" initial={false}><Swap key={title} className={styles.line} {...swap}>{title}</Swap></AnimatePresence></h3>
       <p><AnimatePresence mode="popLayout" initial={false}><Swap key={description} className={styles.line} {...swap}>{description}</Swap></AnimatePresence></p>
     </HeightFrame>
-    {action && <div className={styles.action}>{action}</div>}
+    {(action || secondaryAction) && <div className={styles.action}>{action}{secondaryAction}</div>}
+    </div>
   </section>;
 }
 

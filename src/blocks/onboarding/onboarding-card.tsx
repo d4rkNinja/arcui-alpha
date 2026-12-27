@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '../../components/actions/button/button'
 import { transitions } from '../../design-system/motion/presets'
-import { stagger } from '../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
 import { artViewBox, scenes, type ArtShape } from './onboarding-card-art'
@@ -106,7 +106,7 @@ export function OnboardingCard({ onDone, steps = sampleSteps, className }: {
               return (
                 <li key={s.title} className={styles.stepItem}>
                   <button type="button" className={styles.stepButton} data-state={state} aria-label={`${state === 'done' ? '' : `${i + 1} `}${s.title}, part ${i + 1} of ${steps.length}`} aria-current={!finished && i === at ? 'step' : undefined} onClick={() => { setFinished(false); go(i) }}>
-                    <span className={styles.marker} aria-hidden="true">{state === 'done' ? <Check size={12} /> : i + 1}</span>{' '}
+                    <span className={styles.marker} aria-hidden="true">{state === 'done' ? <Check size={iconSize.xs} /> : i + 1}</span>{' '}
                     <span className={styles.stepTitle} aria-hidden="true">{s.title}</span>
                   </button>
                 </li>
@@ -145,8 +145,8 @@ export function OnboardingCard({ onDone, steps = sampleSteps, className }: {
           <Button variant="secondary" onClick={() => { setFinished(false); setAt(0); setDir(-1) }}>Start again</Button>
         ) : (
           <>
-            <Button variant="secondary" aria-disabled={at === 0 || undefined} onClick={() => { if (at > 0) go(at - 1) }}><ArrowLeft size={14} aria-hidden="true" /> Back</Button>
-            <Button onClick={() => (last ? finish() : go(at + 1))}>{last ? 'Open the shed' : <>Next <ArrowRight size={14} aria-hidden="true" /></>}</Button>
+            <Button variant="secondary" aria-disabled={at === 0 || undefined} onClick={() => { if (at > 0) go(at - 1) }}><ArrowLeft size={iconSize.sm} aria-hidden="true" /> Back</Button>
+            <Button onClick={() => (last ? finish() : go(at + 1))}>{last ? 'Open the shed' : <>Next <ArrowRight size={iconSize.sm} aria-hidden="true" /></>}</Button>
           </>
         )}
       </footer>

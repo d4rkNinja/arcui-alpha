@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useId, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { TrendingUp } from 'lucide-react'
 import { enter, transitions } from '../../design-system/motion/presets'
-import { stagger } from '../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
 import { InlineCounter } from '../../components/kit/kit'
@@ -139,13 +139,13 @@ export function CohortRetention({ title = 'Skater retention', description = 'Sha
             <div className={s.kpi}>
               <dt>Still skating after 1 month</dt>
               <dd className={s.big}><InlineCounter value={m1.value} decimals={1} suffix="%" label="Still skating after 1 month" /></dd>
-              <dd className={s.delta} data-down={m1.delta < 0 || undefined}><TrendingUp size={14} aria-hidden="true" />{signed(m1.delta)} pts</dd>
+              <dd className={s.delta} data-down={m1.delta < 0 || undefined}><TrendingUp size={iconSize.sm} aria-hidden="true" />{signed(m1.delta)} pts</dd>
               <dd className={s.note}>last 3 signup months against the first 3</dd>
             </div>
             <div className={s.kpi}>
               <dt>Still skating after 6 months</dt>
               <dd className={s.big}><InlineCounter value={m6.value} decimals={1} suffix="%" label="Still skating after 6 months" /></dd>
-              <dd className={s.delta} data-down={m6.delta < 0 || undefined}><TrendingUp size={14} aria-hidden="true" />{signed(m6.delta)} pts</dd>
+              <dd className={s.delta} data-down={m6.delta < 0 || undefined}><TrendingUp size={iconSize.sm} aria-hidden="true" />{signed(m6.delta)} pts</dd>
               <dd className={s.note}>last 3 signup months against the first 3</dd>
             </div>
             <div className={s.kpi}>

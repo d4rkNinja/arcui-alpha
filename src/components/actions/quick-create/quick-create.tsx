@@ -2,11 +2,14 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Pencil, Plus, Waves, Wind } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { ElasticIndicator, GlideHighlight } from '../../../design-system/motion/indicator'
 import { draw, shake, transitions } from '../../../design-system/motion/presets'
-import { blur, spring } from '../../../design-system/tokens/tokens'
+import { iconSize, blur, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
+import { Checkbox } from '../../inputs/checkbox/checkbox'
+import { Button } from '../button/button'
 import styles from './quick-create.module.css'
 
 export type QuickCreateComposer = {
@@ -53,12 +56,13 @@ export type QuickCreateProps = {
 }
 
 export const quickCreateActions: QuickCreateAction[] = [
-  { id: 'reading', label: 'Log tide reading', description: 'Height in metres at one gauge', icon: <Waves size={18} strokeWidth={1.75} aria-hidden="true" />, shortcut: 'l', composer: { title: 'Tide reading', placeholder: 'Height in metres, for example 2.4', choices: { label: 'Gauge', options: ['Skerry pier', 'North jetty', 'Outer buoy'] }, submitLabel: 'Log reading', successLabel: 'Reading logged', emptyHint: 'Enter a height first' } },
-  { id: 'alert', label: 'Set storm alert', description: 'Warn the crew at a wind threshold', icon: <Wind size={18} strokeWidth={1.75} aria-hidden="true" />, shortcut: 'a', composer: { title: 'Storm alert', placeholder: 'Gust speed that triggers it, in knots', choices: { label: 'Notify', options: ['Duty crew', 'All staff', 'Harbour office'] }, submitLabel: 'Set alert', successLabel: 'Alert set', emptyHint: 'Enter a threshold first' } },
-  { id: 'note', label: 'Add field note', description: 'What you saw along the shore', icon: <Pencil size={18} strokeWidth={1.75} aria-hidden="true" />, shortcut: 'n', composer: { title: 'Field note', placeholder: 'What did you see at the waterline?', multiline: true, submitLabel: 'Save note', successLabel: 'Note saved', emptyHint: 'Write the note first' } },
+  { id: 'reading', label: 'Log tide reading', description: 'Height in metres at one gauge', icon: <Waves size={iconSize.lg} strokeWidth={1.75} aria-hidden="true" />, shortcut: 'l', composer: { title: 'Tide reading', placeholder: 'Height in metres, for example 2.4', choices: { label: 'Gauge', options: ['Skerry pier', 'North jetty', 'Outer buoy'] }, submitLabel: 'Log reading', successLabel: 'Reading logged', emptyHint: 'Enter a height first' } },
+  { id: 'alert', label: 'Set storm alert', description: 'Warn the crew at a wind threshold', icon: <Wind size={iconSize.lg} strokeWidth={1.75} aria-hidden="true" />, shortcut: 'a', composer: { title: 'Storm alert', placeholder: 'Gust speed that triggers it, in knots', choices: { label: 'Notify', options: ['Duty crew', 'All staff', 'Harbour office'] }, submitLabel: 'Set alert', successLabel: 'Alert set', emptyHint: 'Enter a threshold first' } },
+  { id: 'note', label: 'Add field note', description: 'What you saw along the shore', icon: <Pencil size={iconSize.lg} strokeWidth={1.75} aria-hidden="true" />, shortcut: 'n', composer: { title: 'Field note', placeholder: 'What did you see at the waterline?', multiline: true, submitLabel: 'Save note', successLabel: 'Note saved', emptyHint: 'Write the note first' } },
 ]
 
 type Phase = 'closed' | 'menu' | 'compose' | 'done'
+/** The trigger's size before it is measured. */
 const REST = { w: 136, h: 40 }
 
 /** Reports its size while it is the current face, so the surface can spring to fit it. */
@@ -181,25 +185,27 @@ export function QuickCreate({ actions = quickCreateActions, label = 'Log entry',
         <AnimatePresence initial={false}>
           {phase === 'closed' && (
             <Face key="closed" current onSize={onRest}>
-              <button ref={trigger} type="button" className={styles.trigger} aria-haspopup="menu" aria-expanded={false} onClick={openMenu}>
-                <motion.span className={styles.plus} initial={reduced ? false : { rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} transition={transitions.press}><Plus size={16} strokeWidth={1.75} aria-hidden="true" /></motion.span>
+              <Button ref={trigger} type="button" className={styles.trigger} aria-haspopup="menu" aria-expanded={false} onClick={openMenu}>
+                <Plus size={iconSize.md} aria-hidden="true" />
                 <span>{label}</span>
-              </button>
+              </Button>
             </Face>
           )}
           {phase === 'menu' && (
             <Face key={faceKey} current onSize={onSize} className={styles.menuFace}>
               <div ref={menu} role="menu" aria-labelledby={`${uid}-title`} className={styles.menu} onKeyDown={onMenuKey}>
                 <p id={`${uid}-title`} className={styles.menuTitle}>{label}</p>
-                {actions.map((a, i) => (
-                  <button key={a.id} type="button" role="menuitem" className={styles.item} aria-keyshortcuts={a.shortcut} tabIndex={i === 0 ? 0 : -1}
-                    onPointerEnter={() => setHot(i)} onFocus={() => setHot(i)} onClick={() => compose(a.id)}>
-                    {hot === i && <motion.span className={styles.hot} layoutId={reduced ? undefined : `${uid}-hot`} transition={spring.snappy} aria-hidden="true" />}
-                    {a.shortcut ? <kbd className={styles.kbd} aria-hidden="true">{a.shortcut.toUpperCase()}</kbd> : <span aria-hidden="true" />}
-                    <span className={styles.itemIcon}>{a.icon}</span>
-                    <span className={styles.itemText}><span className={styles.itemLabel}>{a.label}</span>{a.description && <span className={styles.itemHint}>{a.description}</span>}</span>
-                  </button>
-                ))}
+                <div className={styles.items}>
+                  <GlideHighlight className={styles.highlight} />
+                  {actions.map((a, i) => (
+                    <button key={a.id} type="button" role="menuitem" className={styles.item} aria-keyshortcuts={a.shortcut} tabIndex={i === 0 ? 0 : -1} data-highlighted={hot === i || undefined}
+                      onPointerEnter={() => setHot(i)} onFocus={() => setHot(i)} onClick={() => compose(a.id)}>
+                      <span className={styles.itemIcon}>{a.icon}</span>
+                      <span className={styles.itemText}><span>{a.label}</span>{a.description && <span className={styles.itemHint}>{a.description}</span>}</span>
+                      {a.shortcut && <kbd className={styles.kbd} aria-hidden="true">{a.shortcut.toUpperCase()}</kbd>}
+                    </button>
+                  ))}
+                </div>
               </div>
             </Face>
           )}
@@ -207,7 +213,7 @@ export function QuickCreate({ actions = quickCreateActions, label = 'Log entry',
             <Face key={faceKey} current onSize={onSize} className={styles.composeFace}>
               <form className={styles.form} onSubmit={submit} aria-busy={busy || undefined} aria-label={action.composer.title} noValidate>
                 <div className={styles.formHead}>
-                  <button type="button" className={styles.back} aria-label="Back to the entry list" onClick={() => { if (!busy) { setPhase('menu'); setHot(0) } }}><ArrowLeft size={16} aria-hidden="true" /></button>
+                  <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Back to the entry list" onClick={() => { if (!busy) { setPhase('menu'); setHot(0) } }}><ArrowLeft size={iconSize.md} aria-hidden="true" /></Button>
                   <h3 className={styles.formTitle}>{action.composer.title}</h3>
                 </div>
                 <div className={styles.formBody}>
@@ -221,21 +227,21 @@ export function QuickCreate({ actions = quickCreateActions, label = 'Log entry',
                   {action.composer.choices && (
                     <fieldset className={styles.choices}>
                       <legend className={styles.legend}>{action.composer.choices.label}</legend>
-                      {action.composer.choices.options.map((o) => (
-                        <label key={o} className={styles.choice}>
-                          <input type="radio" name={`${uid}-choice`} value={o} checked={draft.choice === o} onChange={() => setDraft({ choice: o })} onKeyDown={onFieldKey} />
-                          <span>{o}</span>
-                        </label>
-                      ))}
+                      <div className={styles.track}>
+                        <ElasticIndicator selector="[data-active]" className={styles.pill} />
+                        {action.composer.choices.options.map((o) => (
+                          <label key={o} className={styles.choice} data-active={draft.choice === o || undefined}>
+                            <input type="radio" name={`${uid}-choice`} value={o} checked={draft.choice === o} onChange={() => setDraft({ choice: o })} onKeyDown={onFieldKey} />
+                            <span>{o}</span>
+                          </label>
+                        ))}
+                      </div>
                     </fieldset>
                   )}
                 </div>
                 <div className={styles.formFoot}>
                   <p id={hintId} className={styles.message} data-bad={invalid || error ? '' : undefined} role={invalid || error ? 'alert' : undefined}>{error || (invalid ? action.composer.emptyHint ?? 'Write something first' : action.composer.multiline ? 'Cmd or Ctrl and Enter saves' : '')}</p>
-                  <button type="submit" className={styles.submit} disabled={busy}>
-                    {busy ? <span className={styles.spin} aria-hidden="true" /> : null}
-                    <span>{action.composer.submitLabel}</span>
-                  </button>
+                  <Button type="submit" size="sm" className={styles.submit} loading={busy}>{action.composer.submitLabel}</Button>
                 </div>
               </form>
             </Face>
@@ -243,7 +249,7 @@ export function QuickCreate({ actions = quickCreateActions, label = 'Log entry',
           {phase === 'done' && (
             <Face key="done" current onSize={onSize}>
               <span className={styles.check} aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><motion.path d="M5 12.5l4.5 4.5L19 7.5" {...(reduced ? {} : draw)} /></svg>
+                <svg viewBox="0 0 24 24" width={iconSize.lg} height={iconSize.lg} fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><motion.path d="M5 12.5l4.5 4.5L19 7.5" {...(reduced ? {} : draw)} /></svg>
                 <span>{okLabel || 'Saved'}</span>
               </span>
             </Face>
@@ -294,20 +300,16 @@ export function QuickCreateDemo() {
               <span className={styles.entryLabel} data-done={it.done || undefined}>{it.label}</span>
               {it.meta && <span className={styles.entryMeta}>{it.meta}</span>}
               {it.kind === 'alert' && (
-                <label className={styles.ack}>
-                  <input type="checkbox" checked={!!it.done} onChange={() => setItems((l) => l.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x)))} />
-                  <span>Acknowledge</span>
-                </label>
+                <span className={styles.ack}>
+                  <Checkbox label="Acknowledge" checked={!!it.done} onCheckedChange={() => setItems((l) => l.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x)))} />
+                </span>
               )}
             </motion.li>
           ))}
         </AnimatePresence>
       </ul>
       <footer className={styles.boardFoot}>
-        <label className={styles.ack}>
-          <input type="checkbox" checked={fail} onChange={(e) => setFail(e.target.checked)} />
-          <span>Make the next save fail</span>
-        </label>
+        <Checkbox label="Make the next save fail" checked={fail} onCheckedChange={(value) => setFail(value === true)} />
         <span className={styles.sample}>Sample data</span>
       </footer>
     </section>

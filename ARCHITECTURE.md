@@ -30,7 +30,10 @@ Dependencies only point left. `scripts/build-registry.mjs` fails on a circular r
 ## Decisions
 
 - **One token file in TypeScript.** CSS variables are generated from it and motion imports it, so there is no second copy. A test fails if `tokens.css` is stale.
-- **Vendored Arc items keep their API.** `scripts/vendor-arc.mjs` rewrites only imports, and routes `useReducedMotion` to the shared hook. Re-running it overwrites local edits to vendored files (the accessibility fixes listed in THIRD_PARTY_NOTICES.md), so review the diff.
+- **Vendored Arc items keep their API.** Props were only added, never renamed. Their styling, motion and several compositions have since been redesigned here, so `scripts/vendor-arc.mjs` refuses to run without `--overwrite-local-design`.
+- **Three token tiers.** Primitive ramps, semantic meaning per theme, and component tokens that density overrides. See [DESIGN.md](DESIGN.md).
+- **Two travelling marks.** `ElasticIndicator` follows selection and `GlideHighlight` follows attention. Both are single positioned children, so lists need no restructuring.
+- **Agent skills are plain files.** Markdown and Node scripts under `.agents/skills`, mirrored to `.claude/skills`. One reference per item is generated from source by `npm run skills`.
 - **Registry files mirror `src/`.** Everything installs under `components/ui-system/`, so relative imports need no path aliases.
 - **Inline styles for one off layout in original items.** They reference token variables; `npm run check:tokens` rejects raw values.
 - **Hash routing** keeps the docs deployable to any static host.

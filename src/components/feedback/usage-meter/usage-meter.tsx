@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { RollingDigit } from "../../data-display/animated-counter/animated-counter";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, cancelFrame, frame, motion, motionValue, useInView, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue, type Variants } from "motion/react";
@@ -36,7 +37,7 @@ export interface UsageMeterProps {
 
 const { spring, duration, ease, blur } = motionTokens;
 /** Motion drops inherited velocity on time-defined springs, so values that retarget mid-flight run the same springs written as stiffness and damping. */
-const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .001) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; };
+const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .001) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; }; // motion-ok: derived from the named spring tokens
 const settle = physical(spring.smooth);
 const reveal = physical({ visualDuration: duration.standard, bounce: 0 });
 const fit = physical(spring.morph, .01);
@@ -132,7 +133,7 @@ function StatusBadge({ status, text, reduced }: { status: Status; text: string; 
   return <motion.span className={`v2-badge ${styles.badge}`} data-status={status} data-tone={status === "over" ? "red" : status === "near" ? "amber" : "neutral"} style={{ width }}>
     <span ref={inner} className={styles.badgeInner}>
       <AnimatePresence mode="popLayout" initial={false}>
-        {status !== "ok" && <motion.span key={status} className={styles.badgeIcon} variants={reduced ? fade : pop} initial="hidden" animate="shown" exit="gone"><Glyph icon={Icon} size={14} /></motion.span>}
+        {status !== "ok" && <motion.span key={status} className={styles.badgeIcon} variants={reduced ? fade : pop} initial="hidden" animate="shown" exit="gone"><Glyph icon={Icon} size={iconSize.sm} /></motion.span>}
       </AnimatePresence>
       <Swap text={text} reduced={reduced} />
     </span>
@@ -301,7 +302,7 @@ export function UsageMeter({ label, segments, limit, unit = "", decimals = 1, fr
           <span className={styles.itemHead}>
             <span className={styles.key} aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}>
               {warning
-                ? <motion.span key="alert" className={styles.keyIcon} variants={reduced ? fade : pop} initial="hidden" animate="shown" exit="gone"><Glyph icon={Alert02Icon} size={14} /></motion.span>
+                ? <motion.span key="alert" className={styles.keyIcon} variants={reduced ? fade : pop} initial="hidden" animate="shown" exit="gone"><Glyph icon={Alert02Icon} size={iconSize.sm} /></motion.span>
                 : <motion.span key="swatch" className={styles.swatch} data-index={item.id === "free" ? "free" : index} variants={reduced ? fade : pop} initial="hidden" animate="shown" exit="gone" />}
             </AnimatePresence></span>
             <span className={styles.itemLabel}><Swap text={item.label} reduced={reduced} /></span>

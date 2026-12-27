@@ -5,7 +5,7 @@ import { Bookmark, Check, ChevronLeft, ChevronRight, Maximize2, X } from 'lucide
 import { createElement, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { transitions } from '../../../design-system/motion/presets'
-import { spring } from '../../../design-system/tokens/tokens'
+import { iconSize, spring } from '../../../design-system/tokens/tokens'
 import { cx } from '../../../utilities/cx'
 import { InlineCounter } from '../../kit/kit'
 import { FINISH_SWATCHES, WORKSHOP_SCENE } from './product-viewer-art'
@@ -204,7 +204,7 @@ export function ProductViewer({
       <header className={styles.titleRow}>
         <h3 className={styles.name}>{name}</h3>
         <span className={styles.held} role="status" aria-label={`Reserved, ${held} ${held === 1 ? 'offer' : 'offers'}`}>
-          <Bookmark size={14} aria-hidden="true" />
+          <Bookmark size={iconSize.sm} aria-hidden="true" />
           <span aria-hidden="true">Reserved</span>
           <InlineCounter value={held} label="Offers reserved" />
         </span>
@@ -240,7 +240,7 @@ export function ProductViewer({
               onKeyDown={onPhotoKey}
               onClick={() => { if (!dragged.current) setOpen(true) }}
             />
-            <span className={styles.expand} aria-hidden="true"><Maximize2 size={16} /></span>
+            <span className={styles.expand} aria-hidden="true"><Maximize2 size={iconSize.md} /></span>
             {magnifier && (
               <motion.div
                 className={styles.lens}
@@ -306,7 +306,7 @@ export function ProductViewer({
                   {color === c.value && <motion.span layoutId={`${uid}-finish`} className={styles.mark} transition={move} />}
                   <span className={styles.chip} style={{ background: c.swatch }} aria-hidden="true" />
                   <span className={styles.choiceText}>{c.label}</span>
-                  {color === c.value && <Check size={14} className={styles.tick} aria-hidden="true" />}
+                  {color === c.value && <Check size={iconSize.sm} className={styles.tick} aria-hidden="true" />}
                 </button>
               ))}
             </div>
@@ -399,7 +399,7 @@ function Viewer({ open, onOpenChange, index, step, setIndex, swatch, label, zoom
                 <button key={v.label} type="button" className={cx(styles.pip, index === i && styles.pipOn)} aria-label={`Photo ${i + 1}`} aria-current={index === i} onClick={() => setIndex(i)}>{i + 1}</button>
               ))}
             </div>
-            <DialogPrimitive.Close className={styles.close} data-close><X size={16} aria-hidden="true" />Close</DialogPrimitive.Close>
+            <DialogPrimitive.Close className={styles.close} data-close><X size={iconSize.md} aria-hidden="true" />Close</DialogPrimitive.Close>
           </div>
           <p className={styles.hint}>{VIEWS[index].label}. {zoomed ? 'Move to pan, select to zoom out.' : 'Select the photo to zoom in.'}</p>
           <div className={styles.viewport} onPointerMove={zoomed ? pan : undefined}>
@@ -408,8 +408,8 @@ function Viewer({ open, onOpenChange, index, step, setIndex, swatch, label, zoom
                 <Scene swatch={swatch} box={VIEWS[index].box} />
               </motion.div>
             </button>
-            <button type="button" className={cx(styles.nav, styles.navPrev)} aria-label="Previous photo" onClick={() => step(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
-            <button type="button" className={cx(styles.nav, styles.navNext)} aria-label="Next photo" onClick={() => step(1)}><ChevronRight size={18} aria-hidden="true" /></button>
+            <button type="button" className={cx(styles.nav, styles.navPrev)} aria-label="Previous photo" onClick={() => step(-1)}><ChevronLeft size={iconSize.lg} aria-hidden="true" /></button>
+            <button type="button" className={cx(styles.nav, styles.navNext)} aria-label="Next photo" onClick={() => step(1)}><ChevronRight size={iconSize.lg} aria-hidden="true" /></button>
           </div>
           <p className={styles.srOnly} role="status" aria-live="polite">Photo {index + 1} of {VIEWS.length}, {VIEWS[index].label}</p>
         </DialogPrimitive.Content>

@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { animate, AnimatePresence, motion, useAnimate, useMotionValue } from 'motion/react'
 import { Check, PenLine, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
@@ -258,7 +259,7 @@ export function FeedbackWidget({
             {phase === 'idle' && (
               <Face key="idle" id="idle" onSize={onSize} reduced={reduced}>
                 <button ref={pill} type="button" className={styles.pill} aria-haspopup="dialog" aria-expanded="false" onClick={() => setPhase('open')}>
-                  <PenLine size={16} className={styles.pillIcon} aria-hidden="true" />
+                  <PenLine size={iconSize.md} className={styles.pillIcon} aria-hidden="true" />
                   {label}
                 </button>
               </Face>
@@ -269,7 +270,7 @@ export function FeedbackWidget({
                   <div className={styles.head}>
                     <h2 id={titleId} className={styles.title}>{title}</h2>
                     <button type="button" className={styles.close} aria-label="Close the rating panel" onClick={close}>
-                      <X size={16} aria-hidden="true" />
+                      <X size={iconSize.md} aria-hidden="true" />
                     </button>
                   </div>
                   <div className={styles.body}>
@@ -294,7 +295,7 @@ export function FeedbackWidget({
                             {selected && <motion.span layoutId={`${titleId}-mood`} className={styles.moodBg} transition={reduced ? { duration: 0 } : transitions.layout} />}
                             <span className={styles.moodIcon}>{m.icon}</span>
                             <span className={styles.moodLabel}>{m.label}</span>
-                            <span className={styles.moodCheck} aria-hidden="true">{selected && <Check size={16} />}</span>
+                            <span className={styles.moodCheck} aria-hidden="true">{selected && <Check size={iconSize.md} />}</span>
                           </button>
                         )
                       })}

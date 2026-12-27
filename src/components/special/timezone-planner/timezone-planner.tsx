@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from 'motion/react'
 import { Moon, RotateCcw, Sparkles, Sun } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
@@ -250,10 +251,10 @@ export function TimezonePlanner({
         <h2 className={styles.title}>Throw-along planner</h2>
         <div className={styles.actions}>
           <button type="button" className={styles.primary} onClick={findOverlap}>
-            <Sparkles size={16} aria-hidden="true" /> Find shared hours
+            <Sparkles size={iconSize.md} aria-hidden="true" /> Find shared hours
           </button>
           <button type="button" className={styles.ghost} onClick={reset}>
-            <RotateCcw size={14} aria-hidden="true" /> Reset
+            <RotateCcw size={iconSize.sm} aria-hidden="true" /> Reset
           </button>
         </div>
       </header>
@@ -305,7 +306,7 @@ export function TimezonePlanner({
               <li key={r.city.id} className={styles.li} data-active={isHome || undefined}>
                 <button type="button" className={styles.row} aria-pressed={isHome} onClick={() => chooseHome(r.city.id)}>
                   {isHome && <motion.span layoutId="studio-host" className={styles.rail} transition={reduced ? { duration: 0 } : transitions.layout} />}
-                  <span className={cx(styles.icon, r.working && styles.work)}>{daylight ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}</span>
+                  <span className={cx(styles.icon, r.working && styles.work)}>{daylight ? <Sun size={iconSize.md} aria-hidden="true" /> : <Moon size={iconSize.md} aria-hidden="true" />}</span>
                   <span className={styles.who}>
                     <span className={styles.name}>
                       {r.city.name} <span className={styles.tag}>{r.city.code}</span>

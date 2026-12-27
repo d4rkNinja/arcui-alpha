@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../button/button";
 
 import { createContext, useContext, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
@@ -12,6 +13,7 @@ import type { AnimationPlaybackControls, MotionValue } from "motion/react";
 import { Icon } from "../../../utilities/arc/icons";
 import { MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import styles from "./swipe-actions.module.css";
 
 export interface SwipeAction {
@@ -304,11 +306,12 @@ export function SwipeActionsRow({ label, leading = [], trailing = [], fullSwipe 
       {menuItems.length > 0 && <Menu.Root open={menuOpen} onOpenChange={setMenuOpen}>
         {/* Opens on click rather than on press, so a swipe that starts on the button still moves the row. */}
         <Menu.Trigger asChild className={styles.more} data-swipe-more="" aria-label={`More actions for ${label}`} onPointerDown={event => event.preventDefault()} onClick={event => { if (event.detail > 0) setMenuOpen(open => !open); }}>
-          <Button type="button" size="sm" variant="ghost"><Icon icon={MoreHorizontalIcon} size={18} /></Button>
+          <Button type="button" size="sm" variant="ghost"><Icon icon={MoreHorizontalIcon} size={iconSize.lg} /></Button>
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Content className={styles.menu} align="end" sideOffset={6} collisionPadding={12} loop onCloseAutoFocus={event => { if (!focusNeighbour.current) return; focusNeighbour.current = false; event.preventDefault(); moveFocusToNeighbour(); }}>
-            {menuItems.map(({ action, side, index }) => <Menu.Item key={`${side}-${index}`} className={styles.item} data-tone={action.tone} onSelect={() => { focusNeighbour.current = !action.keepRow; commit(side, index); }}>
+            <GlideHighlight className={styles.highlight} />
+            {menuItems.map(({ action, side, index }) => <Menu.Item key={`${side}-${index}`} className={styles.item} data-tone={action.tone} textValue={action.label} onSelect={() => { focusNeighbour.current = !action.keepRow; commit(side, index); }}>
               <span className={styles.itemIcon} aria-hidden="true">{action.icon}</span>{action.label}
             </Menu.Item>)}
           </Menu.Content>

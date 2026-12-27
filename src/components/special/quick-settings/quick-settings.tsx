@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { animate, AnimatePresence, motion, useMotionValue, useMotionValueEvent, useTransform } from 'motion/react'
 import { ChevronDown, Package, Sprout, Store, Volume2, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
@@ -319,7 +320,7 @@ export function QuickSettings({
       onClick={() => toggleDetail(kind)}
     >
       Options
-      <motion.span className={css.chevron} aria-hidden="true" animate={{ rotate: detail === kind ? 180 : 0 }} transition={reduced ? transitions.instant : transitions.press}><ChevronDown size={16} /></motion.span>
+      <motion.span className={css.chevron} aria-hidden="true" animate={{ rotate: detail === kind ? 180 : 0 }} transition={reduced ? transitions.instant : transitions.press}><ChevronDown size={iconSize.md} /></motion.span>
     </button>
   )
   const onRowKey = (kind: Exclude<Detail, null>) => (e: KeyboardEvent<HTMLLIElement>) => {
@@ -355,7 +356,7 @@ export function QuickSettings({
                     className={cx(css.mode, draft.mode === f.id && css.modeOn)}
                     onClick={() => setDraft({ mode: f.id, minutes: f.defaultMinutes })}
                   >
-                    <f.icon size={16} aria-hidden="true" />
+                    <f.icon size={iconSize.md} aria-hidden="true" />
                     <span className={css.modeText}><span className={css.rowTitle}>{f.label}</span><span className={css.rowSub}>{f.description}</span></span>
                   </button>
                 ))}
@@ -408,7 +409,7 @@ export function QuickSettings({
       </ul>
 
       <div className={css.meters}>
-        <Meter label="Bell volume" icon={<Volume2 size={16} />} value={volume} min={0} max={100} step={1} onChange={setVolume} text={`${volume}%`} valueText={`${volume} percent`} />
+        <Meter label="Bell volume" icon={<Volume2 size={iconSize.md} />} value={volume} min={0} max={100} step={1} onChange={setVolume} text={`${volume}%`} valueText={`${volume} percent`} />
         <Meter label="Label size" icon={<span className={css.aa}>Aa</span>} value={textSize} min={85} max={130} step={5} onChange={setTextSize} text={<><span className={css.aaScaled} style={{ fontSize: `calc(var(--text-base) * ${textSize / 100})` }}>Aa</span>{textSize}%</>} valueText={`${textSize} percent`} />
       </div>
       <span className={css.sr} role="status" aria-live="polite">{note}</span>

@@ -1,5 +1,5 @@
 .demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); width: 100%; min-width: 0; }
-.card { container-type: inline-size; display: flex; flex-direction: column; width: 100%; max-width: 60rem; min-width: 0; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
+.card { container-type: inline-size; display: flex; flex-direction: column; width: 100%; max-width: calc(var(--unit) * 240); min-width: 0; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
 .srOnly { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ok { color: var(--success); }
 .bad { color: var(--danger); }
@@ -47,7 +47,7 @@
 .hint { margin: 0; padding: var(--space-3) var(--space-4); color: var(--text-muted); font-size: var(--text-xs); }
 
 .compare { position: relative; min-width: 0; overflow-x: auto; font: var(--weight-regular) var(--text-xs) / var(--space-5) var(--font-mono); }
-.sheet { min-width: 36rem; padding-block-end: var(--space-1); }
+.sheet { min-width: calc(var(--unit) * 144); padding-block-end: var(--space-1); }
 .columns { display: grid; grid-template-columns: 1fr 1fr; border-bottom: var(--border-width) solid var(--border-subtle); background: var(--frame-head); }
 .columnName { padding: var(--space-1) var(--space-4); color: var(--text-secondary); font: var(--weight-medium) var(--text-xs) / var(--space-5) var(--font-body); }
 .columnName + .columnName { border-inline-start: var(--border-width) solid var(--border-subtle); }
@@ -75,7 +75,7 @@
 @keyframes turn { to { transform: rotate(360deg); } }
 
 @container (min-width: 44rem) {
-  .body[data-rail] { grid-template-columns: 18rem minmax(0, 1fr); }
+  .body[data-rail] { grid-template-columns: calc(var(--unit) * 72) minmax(0, 1fr); }
   .rail { border-bottom: 0; border-inline-end: var(--border-width) solid var(--border-subtle); }
 }
 

@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from 'motion/react'
 import { Mountain, RotateCcw, Sparkles, Wrench, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type KeyboardEvent } from 'react'
@@ -6,6 +7,7 @@ import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import css from './goal-rings.module.css'
+import { ChartFrame } from '../core/chart'
 
 export type RingMetric = {
   id: string
@@ -95,7 +97,7 @@ export function GoalRings({
   onFocusedChange,
   onRingClose,
   label = 'Depot targets',
-  className,
+  className, loading = false, emptyLabel = 'No targets set',
 }: {
   /** One track per metric, from the top down. */
   metrics?: RingMetric[]
@@ -119,6 +121,10 @@ export function GoalRings({
   label?: string
   /** Extra class on the root. */
   className?: string
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
+  /** Message when there is nothing to draw. */
+  emptyLabel?: string
 }) {
   const reduced = useReducedMotion()
   const [innerDay, setInnerDay] = useState(defaultDay ?? days[days.length - 1]?.id ?? '')
@@ -164,7 +170,7 @@ export function GoalRings({
 
   const quick = metrics.filter((m) => m.step)
   return (
-    <section data-house className={cx(css.root, className)} aria-label={label}>
+    <ChartFrame loading={loading} shape="rows" empty={metrics.length === 0} message={emptyLabel}><section data-house className={cx(css.root, className)} aria-label={label}>
       <header className={css.head}>
         <h3 className={css.title}>{label}</h3>
         {quick.length > 0 && (
@@ -173,11 +179,11 @@ export function GoalRings({
               const Icon = m.icon
               return (
                 <button key={m.id} type="button" className={css.chip} aria-label={`Add ${m.step} ${m.unit} to ${m.label}`} onClick={() => add(m)}>
-                  {Icon && <Icon size={16} aria-hidden="true" />}{m.step} {m.unit}
+                  {Icon && <Icon size={iconSize.md} aria-hidden="true" />}{m.step} {m.unit}
                 </button>
               )
             })}
-            <button type="button" className={cx(css.chip, css.reset)} aria-label="Reset day" onClick={reset}><RotateCcw size={16} aria-hidden="true" /></button>
+            <button type="button" className={cx(css.chip, css.reset)} aria-label="Reset day" onClick={reset}><RotateCcw size={iconSize.md} aria-hidden="true" /></button>
           </div>
         )}
       </header>
@@ -221,6 +227,6 @@ export function GoalRings({
         </div>
       </div>
       <span className={css.sr} role="status" aria-live="polite">{`${current.label}: ${overall} percent of daily targets met`}</span>
-    </section>
+    </section></ChartFrame>
   )
 }

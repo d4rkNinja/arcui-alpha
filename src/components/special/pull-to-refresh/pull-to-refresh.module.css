@@ -2,7 +2,7 @@
   display: grid;
   gap: var(--space-3);
   width: 100%;
-  max-width: 32rem;
+  max-width: calc(var(--unit) * 128);
   margin-inline: auto;
 }
 
@@ -25,7 +25,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 32rem;
+  max-width: calc(var(--unit) * 128);
   min-height: 0;
   margin-inline: auto;
   overflow: hidden;
@@ -182,7 +182,7 @@
 
   50% {
     transform: scaleX(0.25);
-    opacity: 0.6;
+    opacity: var(--opacity-muted);
   }
 }
 
@@ -199,7 +199,7 @@
 .feed {
   position: relative;
   z-index: var(--z-raised);
-  max-height: 20rem;
+  max-height: calc(var(--unit) * 80);
   overflow-y: auto;
   overscroll-behavior: contain;
   background: transparent;

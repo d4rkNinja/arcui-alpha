@@ -1,11 +1,12 @@
 'use client'
-import { AnimatePresence, motion } from 'motion/react'
-import { Check, Loader2 } from 'lucide-react'
+import { motion } from 'motion/react'
+import { Loader2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { duration, easing, spring } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { seeded } from '../../../utilities/cx'
+import { Button } from '../button/button'
 import s from './success-burst.module.css'
 
 export type CelebrateStatus = 'idle' | 'pending' | 'success' | 'error'
@@ -260,40 +261,29 @@ export function SuccessBurst({
     }
   }
 
-  const text: ReactNode = current === 'success' ? doneLabel : current === 'error' ? errorLabel : current === 'pending' ? (pendingLabel ?? label) : label
-  const icon = current === 'success' ? <Check size={16} aria-hidden="true" /> : current === 'pending' ? <Loader2 size={16} className={s.spinner} aria-hidden="true" /> : null
-  const enterFrom = reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: 'blur(4px)' }
-  const enterTo = reduced ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }
-  const exitTo = reduced ? { opacity: 0 } : { opacity: 0, y: -8, filter: 'blur(4px)' }
-  const fadeTime = { duration: duration.standard, ease: easing.enter }
-
   return (
     <span ref={rootRef} data-house="" className={[s.root, className].filter(Boolean).join(' ')}>
       <motion.span className={s.kick} animate={{ scale: !reduced && current === 'success' ? [1, 1.07, 1] : 1 }} transition={{ duration: duration.considered, ease: easing.enter }}>
-        <motion.button
+        <Button
           ref={buttonRef}
           type="button"
+          variant={current === 'error' ? 'danger' : 'primary'}
           className={s.button}
           data-status={current}
+          status={current === 'success' || current === 'error' ? current : 'idle'}
+          successLabel={doneLabel}
+          errorLabel={errorLabel}
           aria-busy={current === 'pending'}
-          layout={!reduced}
-          transition={spring.snappy}
-          whileTap={reduced || current === 'pending' || current === 'success' ? undefined : { scale: 0.97 }}
           onClick={press}
         >
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={current} className={s.label} layout={!reduced ? 'position' : false} initial={enterFrom} animate={enterTo} exit={exitTo} transition={fadeTime}>
-              {icon}
-              {text}
-            </motion.span>
-          </AnimatePresence>
-        </motion.button>
+          {current === 'pending' ? <><Loader2 size={iconSize.md} className={s.spinner} aria-hidden="true" />{pendingLabel ?? label}</> : label}
+        </Button>
       </motion.span>
       <span className={s.track} data-status={current} aria-hidden="true">
         <span className={s.fill} />
       </span>
       {burst > 0 && <canvas ref={canvasRef} className={s.canvas} aria-hidden="true" />}
-      <span className={s.live} role="status" aria-live="polite">{current === 'success' ? doneLabel : current === 'error' ? errorLabel : ''}</span>
+      <span className={s.live} role="status">{current === 'success' ? doneLabel : current === 'error' ? errorLabel : ''}</span>
     </span>
   )
 }

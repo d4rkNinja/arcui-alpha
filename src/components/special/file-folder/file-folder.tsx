@@ -4,7 +4,7 @@ import { X } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { transitions } from '../../../design-system/motion/presets'
-import { spring, stagger } from '../../../design-system/tokens/tokens'
+import { iconSize, spring, stagger } from '../../../design-system/tokens/tokens'
 import { folderArt } from './file-folder-art'
 import { cx } from '../../../utilities/cx'
 import styles from './file-folder.module.css'
@@ -202,7 +202,7 @@ export function FolderStack({ items = SAMPLE, label = 'Spring inspections', open
             <motion.figure className={styles.preview} layoutId={reduced ? undefined : `${uid}-${pickedItem.id}`} transition={reduced ? { duration: 0 } : transitions.morph} initial={reduced ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0 } : undefined} style={{ width: Math.min(width * 0.8, 340) }}>
               <div className={styles.previewHead}>
                 <span className={styles.previewTitle}>{pickedItem.title ?? pickedItem.alt}</span>
-                <button ref={close} type="button" className={styles.close} aria-label="Close preview" onClick={closePreview}><X size={16} aria-hidden="true" /></button>
+                <button ref={close} type="button" className={styles.close} aria-label="Close preview" onClick={closePreview}><X size={iconSize.md} aria-hidden="true" /></button>
               </div>
               <img className={styles.previewImg} src={pickedItem.src} alt={pickedItem.alt} draggable={false} />
               <figcaption className={styles.previewNote}>{pickedItem.alt}</figcaption>

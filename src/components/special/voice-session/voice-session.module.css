@@ -17,10 +17,10 @@
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .caption { margin: 0; padding-top: var(--space-3); border-top: var(--border-width) solid var(--border-subtle); color: var(--text-secondary); font-size: var(--text-sm); }
 
-.bar { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; overflow: hidden; background: var(--accent); color: var(--accent-foreground); border: var(--border-width) solid transparent; }
+.bar { display: inline-flex; align-items: center; justify-content: center; min-height: calc(var(--unit) * 9); overflow: hidden; background: var(--accent); color: var(--accent-foreground); border: var(--border-width) solid transparent; }
 .bar[data-active] { background: var(--surface); color: var(--foreground); border: var(--frame-border); }
 .live { display: inline-flex; align-items: stretch; }
-.start, .action { display: inline-flex; align-items: center; gap: var(--space-2); height: 34px; padding: 0 var(--space-3); border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: var(--text-base); font-weight: var(--weight-medium); white-space: nowrap; cursor: pointer; touch-action: manipulation; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
+.start, .action { display: inline-flex; align-items: center; gap: var(--space-2); height: calc(var(--unit) * 8.5); padding: 0 var(--space-3); border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: var(--text-base); font-weight: var(--weight-medium); white-space: nowrap; cursor: pointer; touch-action: manipulation; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
 .start:active, .action:active { transform: scale(var(--press-scale)); }
 .action[aria-pressed='true'] { background: var(--foreground); color: var(--background); }
 .action[data-end] { color: var(--danger); }

@@ -34,7 +34,7 @@
 
 .body {
   display: grid;
-  --lane-chip: 2.75rem;
+  --lane-chip: var(--touch-target);
 }
 
 .index {
@@ -70,8 +70,8 @@
 }
 
 .entry:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  outline: var(--border-width-thick) solid var(--accent);
+  outline-offset: calc(-1 * calc(var(--unit) * 0.5));
 }
 
 .entry[aria-pressed='true'] {
@@ -105,8 +105,8 @@
 
 @container (min-width: 44rem) {
   .body {
-    grid-template-columns: 11rem minmax(0, 1fr);
-    --lane-chip: 3.125rem;
+    grid-template-columns: calc(var(--unit) * 44) minmax(0, 1fr);
+    --lane-chip: calc(var(--unit) * 12.5);
   }
 
   .index {
@@ -125,7 +125,7 @@
 
 .stage {
   position: relative;
-  height: 15rem;
+  height: calc(var(--unit) * 60);
   overflow: clip;
   border-bottom: var(--border-width) solid var(--border);
   touch-action: manipulation;
@@ -169,8 +169,8 @@
   top: 50%;
   display: grid;
   place-items: center;
-  width: 3.25rem;
-  height: 3.25rem;
+  width: calc(var(--unit) * 13);
+  height: calc(var(--unit) * 13);
   translate: -50% -50%;
   border: var(--frame-border);
   border-radius: var(--frame-radius);
@@ -226,8 +226,8 @@
 }
 
 .chip:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--border-width-thick) solid var(--accent);
+  outline-offset: calc(var(--unit) * 0.5);
 }
 
 .chip[aria-pressed='true'] {
@@ -237,15 +237,15 @@
 }
 
 .chip[data-dim='true'] {
-  opacity: 0.3;
+  opacity: var(--opacity-soft);
   pointer-events: none;
 }
 
 .glyph {
   display: grid;
   place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: calc(var(--unit) * 6);
+  height: calc(var(--unit) * 6);
 }
 
 .glyph svg,
@@ -260,8 +260,8 @@
   right: calc(var(--space-1) * -1);
   display: grid;
   place-items: center;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: calc(var(--unit) * 3.5);
+  height: calc(var(--unit) * 3.5);
   border-radius: 50%;
   background: var(--surface);
   color: var(--success);
@@ -303,7 +303,7 @@
 
 .panel {
   position: relative;
-  min-height: 9rem;
+  min-height: calc(var(--unit) * 36);
   display: grid;
   align-content: start;
 }
@@ -352,8 +352,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: calc(var(--unit) * 10);
+  height: calc(var(--unit) * 10);
   border: var(--frame-border);
   border-radius: var(--frame-radius);
   background: var(--surface-muted);
@@ -414,8 +414,8 @@
 }
 
 .docs:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--border-width-thick) solid var(--accent);
+  outline-offset: calc(var(--unit) * 0.5);
 }
 
 .live {

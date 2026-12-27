@@ -3,7 +3,7 @@
   justify-items: start;
   gap: var(--space-6);
   width: 100%;
-  max-width: 25rem;
+  max-width: calc(var(--unit) * 100);
   margin-inline: auto;
 }
 
@@ -13,7 +13,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 25rem;
+  max-width: calc(var(--unit) * 100);
   margin-inline: auto;
 }
 
@@ -38,7 +38,7 @@
 .stub {
   z-index: var(--z-raised);
   flex: 0 0 auto;
-  min-height: var(--stub-h, 88px);
+  min-height: var(--stub-h, calc(var(--unit) * 22));
   display: flex;
   box-sizing: border-box;
   background: var(--surface-muted);
@@ -59,7 +59,7 @@
 .perf {
   position: absolute;
   inset: 0 var(--space-3) auto;
-  height: 2px;
+  height: calc(var(--unit) * 0.5);
   background: repeating-linear-gradient(90deg, var(--border-strong) 0 8px, transparent 8px 12px);
   pointer-events: none;
 }

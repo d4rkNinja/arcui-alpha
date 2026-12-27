@@ -2,7 +2,7 @@
 import { animate, motion, useInView, useMotionValue, useTransform } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight, Check, CircleAlert, RotateCw } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import { duration, easing, stagger } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing, stagger } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
@@ -380,9 +380,9 @@ export function AccountHealth({
             <h4 className={s.blockTitle}>Partner standing</h4>
             <ScoreTrack score={current.score} run={run} label={`Standing ${current.score} out of 100, ${status.label}`} />
             <div className={s.scoreText}>
-              <span className={s.tone} data-status={status.tone}><CircleAlert size={12} aria-hidden="true" />{status.label}</span>
+              <span className={s.tone} data-status={status.tone}><CircleAlert size={iconSize.xs} aria-hidden="true" />{status.label}</span>
               <span className={s.delta}>
-                {delta < 0 ? <ArrowDownRight size={12} aria-hidden="true" /> : <ArrowUpRight size={12} aria-hidden="true" />}
+                {delta < 0 ? <ArrowDownRight size={iconSize.xs} aria-hidden="true" /> : <ArrowUpRight size={iconSize.xs} aria-hidden="true" />}
                 <span>Moved {delta < 0 ? 'down' : 'up'} {Math.abs(delta)} points over {current.spanLabel}</span>
               </span>
             </div>
@@ -394,14 +394,14 @@ export function AccountHealth({
               <span className={s.model}>
                 {model.mark}
                 Drafted by {model.name}
-                <button type="button" className={s.regen} aria-label="Rewrite summary" disabled={phase === 'thinking' || streaming} onClick={() => setRunKey((k) => k + 1)}>
-                  <RotateCw size={14} aria-hidden="true" data-spin={phase === 'thinking' || streaming || undefined} />
-                </button>
+                <Button type="button" variant="ghost" size="xs" iconOnly className={s.regen} aria-label="Rewrite summary" disabled={phase === 'thinking' || streaming} onClick={() => setRunKey((k) => k + 1)}>
+                  <RotateCw size={iconSize.sm} aria-hidden="true" data-spin={phase === 'thinking' || streaming || undefined} />
+                </Button>
               </span>
             </div>
             <p className={s.summaryText}>
               {phase === 'error' ? (
-                <>The summary did not load. <button type="button" className={s.retry} onClick={() => setRunKey((k) => k + 1)}>Try again</button></>
+                <>The summary did not load. <Button type="button" variant="ghost" size="xs" className={s.retry} onClick={() => setRunKey((k) => k + 1)}>Try again</Button></>
               ) : (
                 chunks.slice(0, visible).map((chunk, i) => <span key={`${runKey}-${i}`} className={reduced ? undefined : s.chunk}>{chunk}</span>)
               )}
@@ -430,7 +430,7 @@ export function AccountHealth({
                 {sig.trend && <Spark points={sig.trend} index={i} run={run} />}
               </div>
               <span className={s.status} data-status={sig.status}>
-                {sig.status === 'good' ? <Check size={12} aria-hidden="true" /> : <CircleAlert size={12} aria-hidden="true" />}
+                {sig.status === 'good' ? <Check size={iconSize.xs} aria-hidden="true" /> : <CircleAlert size={iconSize.xs} aria-hidden="true" />}
                 {statusText[sig.status]}
               </span>
               {sig.detail && <span className={s.signalDetail}>{sig.detail}</span>}

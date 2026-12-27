@@ -5,7 +5,7 @@ import { transitions } from '../../../design-system/motion/presets'
 import { duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
-import { DataTable, useWidth } from '../core/chart'
+import { ChartFrame, DataTable, useWidth } from '../core/chart'
 import { arc, polar, seriesColor } from '../core/scale'
 import s from './chord-chart.module.css'
 
@@ -144,6 +144,8 @@ export type ChordChartProps = {
   emptyLabel?: string
   /** Extra class on the root. */
   className?: string
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 /** Flows between groups drawn as ribbons inside a thin ring, with a margin column of totals. Focus a group to isolate its links, and switch datasets to morph every arc. */
@@ -162,7 +164,7 @@ export function ChordChart({
   onPeriodChange,
   legend = true,
   emptyLabel = 'No handoffs recorded',
-  className,
+  className, loading = false,
 }: ChordChartProps) {
   const reduced = useReducedMotion()
   const hintId = useId()
@@ -317,7 +319,7 @@ export function ChordChart({
   }
 
   return (
-    <div className={[s.root, className].filter(Boolean).join(' ')} data-house>
+    <ChartFrame loading={loading} shape="ring"><div className={[s.root, className].filter(Boolean).join(' ')} data-house>
       <figure className={s.card}>
         <figcaption className={s.head}>
           <div className={s.titles}>
@@ -460,6 +462,6 @@ export function ChordChart({
         </div>
         <DataTable caption={`${label}, ${dataset?.label ?? ''}: parcels handed on from the row depot to the column depot`} head={['From', ...names]} rows={matrix.map((r, i) => [names[i] ?? '', ...r])} />
       </figure>
-    </div>
+    </div></ChartFrame>
   )
 }

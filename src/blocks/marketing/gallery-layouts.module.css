@@ -23,11 +23,11 @@
 
 /* Stage. */
 .wrap { position: relative; min-width: 0; background: var(--surface); overflow: hidden; }
-.stage { position: relative; height: 33.75rem; overflow-x: hidden; overflow-y: auto; perspective: 1100px; outline: none; touch-action: pan-y; scrollbar-width: thin; }
+.stage { position: relative; height: calc(var(--unit) * 135); overflow-x: hidden; overflow-y: auto; perspective: 1100px; outline: none; touch-action: pan-y; scrollbar-width: thin; }
 .stage[data-view="fan"], .stage[data-view="carousel"], .stage[data-view="helix"] { overflow-y: hidden; touch-action: none; cursor: grab; }
 .stage[data-dragging="true"] { cursor: grabbing; }
-@container (max-width: 479px) { .stage { height: 31.25rem; } }
-@container (max-width: 359px) { .stage { height: 28.75rem; } }
+@container (max-width: 479px) { .stage { height: calc(var(--unit) * 125); } }
+@container (max-width: 359px) { .stage { height: calc(var(--unit) * 115); } }
 .ring { position: relative; width: 100%; transform-style: preserve-3d; }
 .card { position: absolute; left: 0; top: 0; box-sizing: border-box; display: block; margin: 0; padding: 0; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface-muted); color: var(--foreground); font: inherit; text-align: start; cursor: pointer; }
 .card:hover { border-color: var(--border-strong); }
@@ -68,7 +68,7 @@
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @container (min-width: 44rem) {
-  .shell { grid-template-columns: 13rem minmax(0, 1fr); }
+  .shell { grid-template-columns: calc(var(--unit) * 52) minmax(0, 1fr); }
   .margin { border-bottom: 0; border-right: var(--border-width) solid var(--border-subtle); }
   .switch { grid-template-columns: minmax(0, 1fr); }
   .opt { justify-content: flex-start; padding: 0 var(--space-3); }
@@ -76,7 +76,7 @@
   .edit { display: block; margin-top: auto; }
   .stats { flex-direction: column; gap: 0; }
   .stat { justify-content: space-between; border-bottom: var(--border-width) solid var(--border-subtle); }
-  .stage { height: 36rem; }
+  .stage { height: calc(var(--unit) * 144); }
 }
 @media (pointer: coarse) { .opt { min-height: var(--touch-target); } }
 @media (prefers-reduced-motion: reduce) { .opt, .btn { transition: none; } }

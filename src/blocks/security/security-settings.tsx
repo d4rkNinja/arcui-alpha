@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Check, Copy, KeyRound, Laptop, LogOut, Monitor, Shield, Smartphone, Tablet } from 'lucide-react'
@@ -9,6 +10,7 @@ import { writeClipboard } from '../../utilities/arc/use-copy-feedback'
 import { seeded } from '../../utilities/cx'
 import { Button } from '../../components/actions/button/button'
 import { BADGE_GRID, WHEEL_BADGE, inBadge } from './security-settings-art'
+import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
 import s from './security-settings.module.css'
 
 export type SessionDevice = 'laptop' | 'phone' | 'desktop' | 'tablet'
@@ -208,10 +210,10 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
 
       <nav className={s.index} aria-label="Protection sections">
         <ul className={s.indexList}>
+          <ElasticIndicator selector='[aria-current="location"]' className={s.place} />
           {indexItems.map((x) => (
             <li key={x.id}>
               <button type="button" className={s.indexLink} aria-current={place === x.id ? 'location' : undefined} onClick={() => jump(x.id)}>
-                {place === x.id && <motion.span layoutId={`${uid}-place`} className={s.place} transition={still ?? transitions.layout} />}
                 <span className={s.indexName}>{x.label}</span>
                 <span className={s.indexNote}>{x.note}</span>
               </button>
@@ -234,6 +236,8 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
           {chosen ? (
             <div className={s.devGrid}>
               <ul className={s.list} aria-label="Signed in sessions" onKeyDown={onListKey}>
+                <GlideHighlight hover="[data-glide-row]" className={s.glide} />
+                <ElasticIndicator selector='[aria-current="true"]' className={s.rowGlide} />
                 <AnimatePresence initial={false} mode="popLayout">
                   {sessions.map((x) => {
                     const Icon = deviceIcon[x.device]
@@ -241,9 +245,8 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
                     const last = x.detail.split(' · ').slice(-1)[0]
                     return (
                       <motion.li key={x.id} layout={reduced ? false : 'position'} className={s.item} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: 24 }} transition={still ?? transitions.layout}>
-                        <button type="button" className={s.row} aria-current={on ? 'true' : undefined} ref={(node) => { if (node) rowRefs.current.set(x.id, node); else rowRefs.current.delete(x.id) }} onClick={() => setPick(x.id)}>
-                          {on && <motion.span layoutId={`${uid}-row`} className={s.rowGlide} transition={still ?? transitions.layout} />}
-                          <Icon size={16} className={s.rowIcon} aria-hidden="true" />
+                        <button type="button" data-glide-row="" className={s.row} aria-current={on ? 'true' : undefined} ref={(node) => { if (node) rowRefs.current.set(x.id, node); else rowRefs.current.delete(x.id) }} onClick={() => setPick(x.id)}>
+                          <Icon size={iconSize.md} className={s.rowIcon} aria-hidden="true" />
                           <span className={s.rowText}>
                             <span className={s.rowName}>{x.name}</span>
                             <span className={s.rowSub}>{last}</span>
@@ -260,7 +263,7 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div key={chosen.id} className={s.inspectorBody} {...fade} transition={still ?? transitions.enter}>
                     <div className={s.inspectorHead}>
-                      <ChosenIcon size={18} className={s.rowIcon} aria-hidden="true" />
+                      <ChosenIcon size={iconSize.lg} className={s.rowIcon} aria-hidden="true" />
                       <h5 className={s.inspectorName}>{chosen.name}</h5>
                     </div>
                     <dl className={s.facts}>
@@ -275,7 +278,7 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
                   </motion.div>
                 </AnimatePresence>
                 <div className={s.inspectorFoot}>
-                  <Button size="sm" variant="ghost" disabled={others === 0} onClick={signOutOthers}><LogOut size={16} aria-hidden="true" />End all other sessions</Button>
+                  <Button size="sm" variant="ghost" disabled={others === 0} onClick={signOutOthers}><LogOut size={iconSize.md} aria-hidden="true" />End all other sessions</Button>
                 </div>
               </div>
             </div>
@@ -352,7 +355,7 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
                         <button type="button" className={s.stepHead} aria-current={active ? 'step' : undefined} aria-expanded={active} aria-controls={`${uid}-step-${x.id}`} disabled={i > stepIndex} onClick={() => setStep(x.id)}>
                           <span className={s.stepNum}>
                             {active && <motion.span layoutId={`${uid}-ring`} className={s.ring} transition={still ?? transitions.layout} />}
-                            <span className={s.stepGlyph}>{state === 'done' ? <Check size={14} aria-hidden="true" /> : i + 1}</span>
+                            <span className={s.stepGlyph}>{state === 'done' ? <Check size={iconSize.sm} aria-hidden="true" /> : i + 1}</span>
                           </span>
                           <span className={s.stepName}>{x.label}</span>
                         </button>
@@ -366,7 +369,7 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
                                     <div className={s.keyRow}>
                                       <code className={s.key}>{setupKey}</code>
                                       <Button size="sm" variant="secondary" aria-label={copied === 'key' ? 'Setup key copied' : 'Copy setup key'} onClick={() => void copy(setupKey, 'key')}>
-                                        {copied === 'key' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                                        {copied === 'key' ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
                                         {copied === 'key' ? 'Copied' : 'Copy'}
                                       </Button>
                                     </div>
@@ -399,7 +402,7 @@ export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', set
                                     </ol>
                                     <div className={s.buttons}>
                                       <Button variant="secondary" size="sm" onClick={() => void copy(backupCodes.join('\n'), 'codes')}>
-                                        {copied === 'codes' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                                        {copied === 'codes' ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
                                         {copied === 'codes' ? 'Copied' : 'Copy all'}
                                       </Button>
                                     </div>

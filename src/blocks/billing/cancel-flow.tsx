@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Check, Minus, Plus, RotateCcw } from 'lucide-react'
@@ -114,7 +115,7 @@ export function CancelFlow({ plan = 'Family season pass', summary = 'Okonkwo-Val
               const state = outcome ? 'done' : i < stage ? 'done' : i === stage ? 'current' : 'todo'
               return (
                 <li key={label} className={s.stepItem} data-state={state} aria-current={!outcome && i === stage ? 'step' : undefined}>
-                  <span className={s.dot}>{state === 'done' ? <Check size={12} aria-hidden="true" /> : i + 1}</span>
+                  <span className={s.dot}>{state === 'done' ? <Check size={iconSize.xs} aria-hidden="true" /> : i + 1}</span>
                   <span className={s.rail} aria-hidden="true">
                     <motion.span className={s.railFill} initial={false} animate={{ scaleY: outcome || i < stage ? 1 : 0 }} transition={still ?? transitions.spring} />
                   </span>
@@ -136,18 +137,18 @@ export function CancelFlow({ plan = 'Family season pass', summary = 'Okonkwo-Val
             <motion.div key={outcome || stage} className={s.step} {...slide(dir)} transition={still ?? transitions.enter}>
               {outcome === 'kept' && (
                 <div className={s.result}>
-                  <span className={s.tick}><Check size={18} aria-hidden="true" /></span>
+                  <span className={s.tick}><Check size={iconSize.lg} aria-hidden="true" /></span>
                   <h4 className={s.q}>Offer taken</h4>
                   <p className={s.muted}>The pass carries on as before. Rehearsal only, so no account was touched.</p>
-                  <Button variant="secondary" onClick={restart}><RotateCcw size={16} aria-hidden="true" />Run it again</Button>
+                  <Button variant="secondary" onClick={restart}><RotateCcw size={iconSize.md} aria-hidden="true" />Run it again</Button>
                 </div>
               )}
               {outcome === 'cancelled' && (
                 <div className={s.result}>
-                  <span className={s.tick} data-tone="danger"><Check size={18} aria-hidden="true" /></span>
+                  <span className={s.tick} data-tone="danger"><Check size={iconSize.lg} aria-hidden="true" /></span>
                   <h4 className={s.q}>Pass ends Nov 3</h4>
                   <p className={s.muted}>Lockers and lesson history are held for 45 days. Rehearsal only, so no account was touched.</p>
-                  <Button variant="secondary" onClick={restart}><RotateCcw size={16} aria-hidden="true" />Reverse this</Button>
+                  <Button variant="secondary" onClick={restart}><RotateCcw size={iconSize.md} aria-hidden="true" />Reverse this</Button>
                 </div>
               )}
               {!outcome && stage === 0 && (
@@ -162,7 +163,7 @@ export function CancelFlow({ plan = 'Family season pass', summary = 'Okonkwo-Val
                       return (
                         <button key={r.id} ref={(n) => { refs.current[i] = n }} type="button" className={s.reason} aria-pressed={on} tabIndex={on || (!reason && i === 0) ? 0 : -1} onClick={() => setReason(r.id)}>
                           {on && <motion.span layoutId={`${uid}-sel`} className={s.glide} transition={still ?? transitions.layout} />}
-                          <span className={s.radio} data-on={on || undefined} aria-hidden="true">{on && <Check size={12} />}</span>
+                          <span className={s.radio} data-on={on || undefined} aria-hidden="true">{on && <Check size={iconSize.xs} />}</span>
                           <span className={s.reasonLabel}>{r.label}</span>
                         </button>
                       )
@@ -195,11 +196,11 @@ export function CancelFlow({ plan = 'Family season pass', summary = 'Okonkwo-Val
                     <div className={s.pause}>
                       <span id={`${uid}-pl`} className={s.label}>Freeze length</span>
                       <div className={s.spin}>
-                        <Button iconOnly size="sm" variant="secondary" aria-label="Shorter freeze" disabled={months <= 1} onClick={() => setPause(months - 1)}><Minus size={16} aria-hidden="true" /></Button>
+                        <Button iconOnly size="sm" variant="secondary" aria-label="Shorter freeze" disabled={months <= 1} onClick={() => setPause(months - 1)}><Minus size={iconSize.md} aria-hidden="true" /></Button>
                         <div role="spinbutton" tabIndex={0} aria-labelledby={`${uid}-pl`} aria-valuemin={1} aria-valuemax={3} aria-valuenow={months} aria-valuetext={`${months} ${months === 1 ? 'month' : 'months'}, back on ${RESUME[months - 1]}`} className={s.value} onKeyDown={onSpin}>
                           <InlineCounter value={months} /> <span>{months === 1 ? 'month' : 'months'}</span>
                         </div>
-                        <Button iconOnly size="sm" variant="secondary" aria-label="Longer freeze" disabled={months >= 3} onClick={() => setPause(months + 1)}><Plus size={16} aria-hidden="true" /></Button>
+                        <Button iconOnly size="sm" variant="secondary" aria-label="Longer freeze" disabled={months >= 3} onClick={() => setPause(months + 1)}><Plus size={iconSize.md} aria-hidden="true" /></Button>
                       </div>
                       <span className={s.muted}>Sessions restart {RESUME[months - 1]}</span>
                     </div>

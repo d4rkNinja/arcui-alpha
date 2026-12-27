@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 26rem;
+  height: calc(var(--unit) * 104);
   max-height: 100%;
   overflow: hidden;
   border: var(--frame-border);
@@ -59,19 +59,19 @@
 
 .placed {
   position: absolute;
-  width: min(calc(var(--photo-w, 168px) * 0.7), 24%);
+  width: min(calc(var(--photo-w, calc(var(--unit) * 42)) * 0.7), 24%);
   aspect-ratio: var(--photo-ratio, 0.8);
   border: var(--frame-border);
   border-radius: var(--frame-radius);
   background: var(--surface-muted);
-  opacity: 0.9;
+  opacity: var(--opacity-near);
 }
 
 .photo {
   position: absolute;
   top: 0;
   left: 0;
-  width: min(var(--photo-w, 168px), 36%);
+  width: min(var(--photo-w, calc(var(--unit) * 42)), 36%);
   aspect-ratio: var(--photo-ratio, 0.8);
   opacity: 0;
   will-change: transform, opacity;
@@ -102,7 +102,7 @@
 }
 
 .hint {
-  max-width: 16rem;
+  max-width: calc(var(--unit) * 64);
   margin: 0;
   padding-left: var(--space-3);
   border-left: var(--frame-border);
@@ -114,6 +114,6 @@
 
 @media (max-width: 480px) {
   .root {
-    height: 22.5rem;
+    height: calc(var(--unit) * 90);
   }
 }

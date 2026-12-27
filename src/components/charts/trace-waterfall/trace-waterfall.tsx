@@ -5,6 +5,7 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp as clampRange, cx } from '../../../utilities/cx'
 import { FALLBACK_PATH, PARCEL_PATH, SERVICE_PATHS } from './trace-waterfall-art'
 import styles from './trace-waterfall.module.css'
+import { ChartFrame } from '../core/chart'
 
 const clamp = (value: number, min = 0, max = 1) => clampRange(value, min, max)
 
@@ -70,6 +71,8 @@ export interface TraceWaterfallProps {
   className?: string
   /** Inline styles on the root figure. */
   style?: CSSProperties
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 const SAMPLE: TraceSpan[] = [
@@ -362,7 +365,7 @@ export function TraceWaterfall({
   label,
   caption,
   className,
-  style,
+  style, loading = false,
 }: TraceWaterfallProps) {
   const words = { slow: 'Slowest', error: 'Failed', spans: 'calls', services: 'stations', ...labels }
   const reduced = useReducedMotion()
@@ -469,7 +472,7 @@ export function TraceWaterfall({
   }
 
   return (
-    <figure
+    <ChartFrame loading={loading} shape="rows"><figure
       ref={figure}
       data-house=""
       className={cx(styles.root, className)}
@@ -541,7 +544,7 @@ export function TraceWaterfall({
         </div>
       </div>
       {caption ? <figcaption className={styles.caption}>{caption}</figcaption> : null}
-    </figure>
+    </figure></ChartFrame>
   )
 }
 

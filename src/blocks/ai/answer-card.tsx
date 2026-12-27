@@ -3,12 +3,14 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUp, Check, ChevronDown, ClipboardCopy, Frown, Lightbulb, PenLine, Share2, Smile, Square } from 'lucide-react'
 import { Fragment, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { collapse as collapseMotion, transitions } from '../../design-system/motion/presets'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { Popover, PopoverContent, PopoverTrigger } from '../../components/overlays/popover/popover'
 import { cx } from '../../utilities/cx'
 import { ModelGlyph } from './answer-card-art'
+import { Button } from '../../components/actions/button/button'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './answer-card.module.css'
 
 export interface AnswerSource {
@@ -259,7 +261,7 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
             <button type="button" className={s.headBtn} aria-expanded={openSources} aria-controls={`${uid}-sources`} onClick={() => setOpenSources(!openSources)}>
               <span>Sources</span>
               <span className={s.badge}>{sources.length}</span>
-              <ChevronDown size={14} aria-hidden className={s.chev} data-open={openSources || undefined} />
+              <ChevronDown size={iconSize.sm} aria-hidden className={s.chev} data-open={openSources || undefined} />
             </button>
           </h3>
           <AnimatePresence initial={false}>
@@ -304,16 +306,16 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
               )}
             </motion.div>
 
-            {phase === 'stopped' && <p className={s.note}>Stopped before it finished. <button type="button" className={s.link} onClick={() => regenerate('retry')}>Try again</button></p>}
+            {phase === 'stopped' && <p className={s.note}>Stopped before it finished. <Button type="button" variant="ghost" size="xs" className={s.link} onClick={() => regenerate('retry')}>Try again</Button></p>}
 
             <div className={s.actions} role="group" aria-label="Reply actions">
-              <button type="button" className={s.act} aria-label="Share link" disabled={streaming} onClick={doShare}>
-                <Morph id={copied === 'share' ? 'ok' : 'ln'}>{copied === 'share' ? <Check size={16} aria-hidden /> : <Share2 size={16} aria-hidden />}</Morph>
+              <Button type="button" variant="ghost" size="sm" className={s.act} aria-label="Share link" disabled={streaming} onClick={doShare}>
+                <Morph id={copied === 'share' ? 'ok' : 'ln'}>{copied === 'share' ? <Check size={iconSize.md} aria-hidden /> : <Share2 size={iconSize.md} aria-hidden />}</Morph>
                 <span>Share link</span>
-              </button>
+              </Button>
               <Popover>
                 <PopoverTrigger asChild>
-                  <button type="button" className={s.act} aria-label="Rewrite" disabled={streaming}><PenLine size={16} aria-hidden /><span>Rewrite</span></button>
+                  <Button type="button" variant="ghost" size="sm" className={s.act} aria-label="Rewrite" disabled={streaming}><PenLine size={iconSize.md} aria-hidden /><span>Rewrite</span></Button>
                 </PopoverTrigger>
                 <PopoverContent data-house aria-label="Rewrite" className={s.menu}>
                   {([['retry', 'Same again'], ['concise', 'Shorter'], ['detailed', 'Longer']] as const).map(([m, label]) => (
@@ -325,20 +327,20 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
                   ))}
                 </PopoverContent>
               </Popover>
-              <button type="button" className={s.act} aria-label="Copy text" disabled={streaming} onClick={doCopy}>
-                <Morph id={copied === 'copy' ? 'ok' : 'cp'}>{copied === 'copy' ? <Check size={16} aria-hidden /> : <ClipboardCopy size={16} aria-hidden />}</Morph>
+              <Button type="button" variant="ghost" size="sm" className={s.act} aria-label="Copy text" disabled={streaming} onClick={doCopy}>
+                <Morph id={copied === 'copy' ? 'ok' : 'cp'}>{copied === 'copy' ? <Check size={iconSize.md} aria-hidden /> : <ClipboardCopy size={iconSize.md} aria-hidden />}</Morph>
                 <span>Copy text</span>
-              </button>
+              </Button>
               <span className={s.rate}>
                 <span className={s.rateLabel} aria-hidden>Useful?</span>
-                <button type="button" className={s.icon} aria-label="Mark as useful" aria-pressed={feedback === 'up'} disabled={streaming} onClick={() => rate('up')}>
-                  <Smile size={16} aria-hidden />
-                </button>
+                <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label="Mark as useful" aria-pressed={feedback === 'up'} disabled={streaming} onClick={() => rate('up')}>
+                  <Smile size={iconSize.md} aria-hidden />
+                </Button>
                 <Popover>
                   <PopoverTrigger asChild>
-                    <button type="button" className={s.icon} aria-label="Mark as not useful" aria-pressed={feedback === 'down'} disabled={streaming}>
-                      <Frown size={16} aria-hidden />
-                    </button>
+                    <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label="Mark as not useful" aria-pressed={feedback === 'down'} disabled={streaming}>
+                      <Frown size={iconSize.md} aria-hidden />
+                    </Button>
                   </PopoverTrigger>
                   <PopoverContent data-house aria-label="What went wrong?" className={s.menu}>
                     {['Wrong facts', 'Not useful', 'Too long', 'Something else'].map((r) => (
@@ -357,14 +359,14 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
                 <div>
                   <dt>Version</dt>
                   <dd className={s.versions}>
-                    <button type="button" className={s.step} aria-label="Previous version" disabled={idx === 0} onClick={() => { setDir(-1); setIdx(idx - 1) }}>‹</button>
+                    <Button type="button" variant="ghost" size="xs" iconOnly className={s.step} aria-label="Previous version" disabled={idx === 0} onClick={() => { setDir(-1); setIdx(idx - 1) }}>‹</Button>
                     <span className={s.vnum} aria-label={`Version ${idx + 1} of ${versions.length}`}>
                       <AnimatePresence mode="popLayout" initial={false}>
                         <motion.span key={idx} initial={reduce ? false : { opacity: 0, y: 6 * dir }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 * dir }} transition={reduce ? { duration: duration.instant * 0 } : { duration: duration.fast, ease: easing.enter }}>{idx + 1}</motion.span>
                       </AnimatePresence>
                       /{versions.length}
                     </span>
-                    <button type="button" className={s.step} aria-label="Next version" disabled={idx >= versions.length - 1} onClick={() => { setDir(1); setIdx(idx + 1) }}>›</button>
+                    <Button type="button" variant="ghost" size="xs" iconOnly className={s.step} aria-label="Next version" disabled={idx >= versions.length - 1} onClick={() => { setDir(1); setIdx(idx + 1) }}>›</Button>
                   </dd>
                 </div>
               )}
@@ -376,7 +378,7 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
               <Morph id={phase === 'thinking' ? 'think' : 'done'}>
                 {phase === 'thinking' ? <span className={s.shimmer}>Reading the sources</span> : `How it was worked out, ${thoughtFor}s`}
               </Morph>
-              <ChevronDown size={14} aria-hidden className={s.chev} data-open={openReason || undefined} />
+              <ChevronDown size={iconSize.sm} aria-hidden className={s.chev} data-open={openReason || undefined} />
             </button>
             <AnimatePresence initial={false}>
               {openReason && (
@@ -393,9 +395,10 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
         <AnimatePresence initial={false}>
           {openIdeas && (
             <motion.ul id={`${uid}-ideas`} className={s.related} {...(reduce ? {} : collapseMotion)} exit={reduce ? undefined : collapseMotion.exit}>
+              <GlideHighlight hover="[data-glide-row]" className={s.glide} />
               {followUps.map((q) => (
                 <li key={q}>
-                  <button type="button" className={s.relatedBtn} disabled={streaming} onClick={() => sendFollow(q)}>
+                  <button type="button" data-glide-row="" className={s.relatedBtn} disabled={streaming} onClick={() => sendFollow(q)}>
                     <span>{q}</span>
                   </button>
                 </li>
@@ -404,14 +407,14 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
           )}
         </AnimatePresence>
         <form className={s.composerWrap} onSubmit={(e) => { e.preventDefault(); if (streaming) { setPhase('stopped'); setLive('Answer stopped'); return } sendFollow(draft); setDraft('') }}>
-          <button type="button" className={s.ideas} aria-expanded={openIdeas} aria-controls={`${uid}-ideas`} aria-label="Ideas" onClick={() => setOpenIdeas(!openIdeas)}>
-            <Lightbulb size={16} aria-hidden />
+          <Button type="button" variant="ghost" size="sm" className={s.ideas} aria-expanded={openIdeas} aria-controls={`${uid}-ideas`} aria-label="Ideas" onClick={() => setOpenIdeas(!openIdeas)}>
+            <Lightbulb size={iconSize.md} aria-hidden />
             <span>Ideas</span>
-          </button>
+          </Button>
           <input ref={composer} className={s.input} aria-label="Ask a follow-up question" placeholder="Ask about the harvest" value={draft} onChange={(e) => setDraft(e.target.value)} />
-          <button type="submit" className={s.send} aria-label={streaming ? 'Stop' : 'Send'} disabled={!streaming && !draft.trim()}>
-            <Morph id={streaming ? 's' : 'a'}>{streaming ? <Square size={12} fill="currentColor" aria-hidden /> : <ArrowUp size={16} aria-hidden />}</Morph>
-          </button>
+          <Button variant="primary" size="sm" iconOnly type="submit" className={s.send} aria-label={streaming ? 'Stop' : 'Send'} disabled={!streaming && !draft.trim()}>
+            <Morph id={streaming ? 's' : 'a'}>{streaming ? <Square size={iconSize.xs} fill="currentColor" aria-hidden /> : <ArrowUp size={iconSize.md} aria-hidden />}</Morph>
+          </Button>
         </form>
       </div>
       <p className={s.sr} role="status" aria-live="polite">{live}</p>

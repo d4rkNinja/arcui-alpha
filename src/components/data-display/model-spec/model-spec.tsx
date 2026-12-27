@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Brain, Check, FileText, Image as ImageIcon, Mic, Type, Video, Wrench, Copy } from 'lucide-react'
 import { useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
@@ -136,13 +137,13 @@ function MiniMark({ model, size = 16 }: { model: ModelSpecModel; size?: number }
 }
 
 const modalityIcons: Record<ModelSpecModality, { label: string; icon: ReactNode }> = {
-  text: { label: 'Prose', icon: <Type size={14} aria-hidden="true" /> },
-  image: { label: 'Pictures', icon: <ImageIcon size={14} aria-hidden="true" /> },
-  pdf: { label: 'PDF', icon: <FileText size={14} aria-hidden="true" /> },
-  audio: { label: 'Audio', icon: <Mic size={14} aria-hidden="true" /> },
-  video: { label: 'Video', icon: <Video size={14} aria-hidden="true" /> },
-  tools: { label: 'Instruments', icon: <Wrench size={14} aria-hidden="true" /> },
-  reasoning: { label: 'Step by step', icon: <Brain size={14} aria-hidden="true" /> },
+  text: { label: 'Prose', icon: <Type size={iconSize.sm} aria-hidden="true" /> },
+  image: { label: 'Pictures', icon: <ImageIcon size={iconSize.sm} aria-hidden="true" /> },
+  pdf: { label: 'PDF', icon: <FileText size={iconSize.sm} aria-hidden="true" /> },
+  audio: { label: 'Audio', icon: <Mic size={iconSize.sm} aria-hidden="true" /> },
+  video: { label: 'Video', icon: <Video size={iconSize.sm} aria-hidden="true" /> },
+  tools: { label: 'Instruments', icon: <Wrench size={iconSize.sm} aria-hidden="true" /> },
+  reasoning: { label: 'Step by step', icon: <Brain size={iconSize.sm} aria-hidden="true" /> },
 }
 
 function useControlled<T>(value: T | undefined, initial: T, notify?: (v: T) => void) {
@@ -277,7 +278,7 @@ export function ModelSpec({
           <p className={styles.idRow}>
             <code className={styles.id}>{model.id}</code>
             <button type="button" className={styles.copy} onClick={copy} aria-live="polite">
-              {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+              {copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}
               {copied ? 'Copied' : 'Copy identifier'}
             </button>
           </p>
@@ -351,7 +352,7 @@ export function ModelSpec({
           <p className={styles.unit}>Prices are per million tokens.</p>
           {onSelect && (
             <Button aria-pressed={selected} onClick={() => onSelect(model)}>
-              {selected ? <Check size={16} aria-hidden="true" /> : null}
+              {selected ? <Check size={iconSize.md} aria-hidden="true" /> : null}
               {selected ? 'Selected' : selectLabel}
             </Button>
           )}

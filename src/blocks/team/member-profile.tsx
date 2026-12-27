@@ -6,12 +6,13 @@ import { Button } from '../../components/actions/button/button'
 import { InlineCounter } from '../../components/kit/kit'
 import { Drawer, DrawerContent } from '../../components/overlays/drawer/drawer'
 import { transitions } from '../../design-system/motion/presets'
-import { duration, easing, spring } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
 import { diveArt } from './member-profile-art'
+import { ElasticIndicator } from '../../design-system/motion/indicator'
 import styles from './member-profile.module.css'
 
 export type ProfileTab = 'activity' | 'projects'
@@ -175,14 +176,14 @@ export function MemberProfile({
               <p className={cx(styles.headline, g('headline'))}>{profile.headline}</p>
             </div>
             <div className={styles.actions}>
-              <Button variant="secondary" size="sm" className={styles.share} onClick={copy}><Share2 size={16} aria-hidden />{share}</Button>
-              {editable && <Button size="sm" onClick={openEdit}><Pencil size={16} aria-hidden />Edit profile</Button>}
+              <Button variant="secondary" size="sm" className={styles.share} onClick={copy}><Share2 size={iconSize.md} aria-hidden />{share}</Button>
+              {editable && <Button size="sm" onClick={openEdit}><Pencil size={iconSize.md} aria-hidden />Edit profile</Button>}
             </div>
             <p className={cx(styles.bio, g('bio'))}>{profile.bio}</p>
             <ul className={styles.facts}>
-              <li className={cx(styles.fact, g('location'))}><MapPin size={16} aria-hidden />{profile.location}</li>
-              <li className={cx(styles.fact, g('website'))}><Link2 size={16} aria-hidden /><a className={styles.link} href={`https://${profile.website.replace(/^https?:\/\//, '')}`} target="_blank" rel="noreferrer">{profile.website}</a></li>
-              <li className={styles.fact}><CalendarDays size={16} aria-hidden />On the crew since {profile.joined}</li>
+              <li className={cx(styles.fact, g('location'))}><MapPin size={iconSize.md} aria-hidden />{profile.location}</li>
+              <li className={cx(styles.fact, g('website'))}><Link2 size={iconSize.md} aria-hidden /><a className={styles.link} href={`https://${profile.website.replace(/^https?:\/\//, '')}`} target="_blank" rel="noreferrer">{profile.website}</a></li>
+              <li className={styles.fact}><CalendarDays size={iconSize.md} aria-hidden />On the crew since {profile.joined}</li>
             </ul>
             <dl className={styles.stats}>
               {stats.slice(0, 3).map((s) => (
@@ -194,9 +195,9 @@ export function MemberProfile({
             </dl>
             <LayoutGroup id={uid}>
               <div className={styles.tabs} role="tablist" aria-label="Diver sections" aria-orientation="vertical" onKeyDown={onTabKey}>
+                <ElasticIndicator selector='[aria-selected="true"]' className={styles.marker} />
                 {tabs.map((t) => (
                   <button key={t.id} id={`${uid}-tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls={`${uid}-panel`} tabIndex={tab === t.id ? 0 : -1} className={cx(styles.tab, tab === t.id && styles.tabOn)} onClick={() => pickTab(t.id)}>
-                    {tab === t.id && <motion.span layoutId="marker" className={styles.marker} transition={reduced ? transitions.instant : transitions.morph} />}
                     <span className={styles.tabLabel}>{t.label}</span><span className={styles.tabCount}>{t.count}</span>
                   </button>
                 ))}
@@ -217,7 +218,7 @@ export function MemberProfile({
                           const Icon = kindIcon[a.kind]
                           return (
                             <li key={a.id} className={styles.item}>
-                              <Icon className={cx(styles.itemIcon, a.kind === 'shipped' && styles.shipped)} size={16} aria-hidden />
+                              <Icon className={cx(styles.itemIcon, a.kind === 'shipped' && styles.shipped)} size={iconSize.md} aria-hidden />
                               <span>{first} {a.action} <span className={styles.itemTarget}>{a.target}</span>{a.detail && <span className={styles.itemDetail}>{a.detail}</span>}</span>
                               <span className={styles.time}>{a.time}</span>
                             </li>
@@ -236,7 +237,7 @@ export function MemberProfile({
                             <span className={styles.projectMeta}>{p.visibility}, {p.updated}</span>
                           </div>
                           <button type="button" className={cx(styles.star, p.starred && styles.starOn)} aria-pressed={!!p.starred} aria-label={`Star ${p.name}, ${p.stars} stars`} onClick={() => star(p)}>
-                            <motion.span key={String(p.starred)} className={styles.starIcon} initial={p.starred && !reduced ? { scale: 0.7 } : false} animate={{ scale: 1 }} transition={spring.playful}><Star size={14} fill={p.starred ? 'currentColor' : 'none'} aria-hidden /></motion.span>
+                            <motion.span key={String(p.starred)} className={styles.starIcon} initial={p.starred && !reduced ? { scale: 0.7 } : false} animate={{ scale: 1 }} transition={spring.playful}><Star size={iconSize.sm} fill={p.starred ? 'currentColor' : 'none'} aria-hidden /></motion.span>
                             {p.stars}
                           </button>
                         </li>

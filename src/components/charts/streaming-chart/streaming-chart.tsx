@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { useInterval } from '../../../hooks/use-timers'
@@ -6,6 +7,7 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import { InlineCounter } from '../../kit/kit'
 import styles from './streaming-chart.module.css'
+import { ChartFrame } from '../core/chart'
 
 export interface StreamPoint {
   /** Time of the reading in milliseconds, ascending. */
@@ -53,6 +55,8 @@ export interface StreamingChartProps {
   emptyLabel?: string
   /** Extra class on the figure. */
   className?: string
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 const AXIS = 46
@@ -157,7 +161,7 @@ export function StreamingChart({
   min,
   max,
   emptyLabel = 'No readings from the press yet',
-  className,
+  className, loading = false,
 }: StreamingChartProps) {
   const reduced = useReducedMotion()
   const uid = useId()
@@ -302,14 +306,14 @@ export function StreamingChart({
   const tipLeft = cursor ? clamp(cursor.cx, 56, plotW - 56) + AXIS : 0
 
   return (
-    <figure className={cx(styles.card, className)} data-house aria-label={`${title}: ${label}`}>
+    <ChartFrame loading={loading} shape="line"><figure className={cx(styles.card, className)} data-house aria-label={`${title}: ${label}`}>
       <figcaption className={styles.head}>
         <span className={styles.heading}>
           <span className={styles.title}>{title}</span>
           <span className={styles.sub}>{description}</span>
         </span>
         <button type="button" className={styles.status} aria-pressed={paused} onClick={() => setPaused(!paused)}>
-          {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+          {paused ? <Play size={iconSize.sm} aria-hidden="true" /> : <Pause size={iconSize.sm} aria-hidden="true" />}
           {paused ? 'Held' : 'Streaming'}
         </button>
       </figcaption>
@@ -402,6 +406,6 @@ export function StreamingChart({
           ))}
         </tbody>
       </table>
-    </figure>
+    </figure></ChartFrame>
   )
 }

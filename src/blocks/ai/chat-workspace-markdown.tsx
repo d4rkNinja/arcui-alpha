@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { Check, Copy } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTimeout } from '../../hooks/use-timers'
@@ -66,7 +67,7 @@ function CodeBlock({ lang, code, onCopied }: { lang: string; code: string; onCop
       <div className={s.codeHead}>
         <span>{lang || 'text'}</span>
         <button type="button" className={s.codeCopy} onClick={copy} aria-label={copied ? 'Copied' : 'Copy code'}>
-          {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}{copied ? 'Copied' : 'Copy'}
+          {copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}{copied ? 'Copied' : 'Copy'}
         </button>
       </div>
       <pre className={s.codeBody}><code>{highlight(code, lang)}</code></pre>

@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Check, Eye, RotateCw } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -261,11 +262,11 @@ export function DiffReview({
   const rightNums = shownRows.map((r) => (r.right === undefined ? null : ++rightCount))
 
   const stateLine = (() => {
-    if (status === 'error') return { icon: <AlertCircle size={16} aria-hidden="true" className={styles.bad} />, text: 'Could not draft a suggestion' }
-    if (status === 'empty' || hunks.length === 0) return { icon: <Check size={16} aria-hidden="true" className={styles.ok} />, text: 'Nothing to change' }
+    if (status === 'error') return { icon: <AlertCircle size={iconSize.md} aria-hidden="true" className={styles.bad} />, text: 'Could not draft a suggestion' }
+    if (status === 'empty' || hunks.length === 0) return { icon: <Check size={iconSize.md} aria-hidden="true" className={styles.ok} />, text: 'Nothing to change' }
     if (streaming) return { icon: <span className={styles.spin} aria-hidden="true" />, text: 'Drafting the suggestion' }
-    if (done) return { icon: <Check size={16} aria-hidden="true" className={styles.ok} />, text: accepted.length === 0 ? 'Every change discarded' : rejected.length === 0 ? 'Every change kept' : `${accepted.length} kept, ${rejected.length} discarded` }
-    return { icon: <Eye size={16} aria-hidden="true" />, text: `${pending.length} ${pending.length === 1 ? 'change' : 'changes'} waiting for you` }
+    if (done) return { icon: <Check size={iconSize.md} aria-hidden="true" className={styles.ok} />, text: accepted.length === 0 ? 'Every change discarded' : rejected.length === 0 ? 'Every change kept' : `${accepted.length} kept, ${rejected.length} discarded` }
+    return { icon: <Eye size={iconSize.md} aria-hidden="true" />, text: `${pending.length} ${pending.length === 1 ? 'change' : 'changes'} waiting for you` }
   })()
 
   const showRail = status === 'ready' && hunks.length > 0
@@ -290,7 +291,7 @@ export function DiffReview({
           {status === 'error' ? (
             onRetry && <Button variant="secondary" onClick={onRetry}>Retry</Button>
           ) : (done || status === 'empty' || hunks.length === 0) ? (
-            hunks.length > 0 && <Button variant="secondary" onClick={regenerate}><RotateCw size={14} aria-hidden="true" />Draft again</Button>
+            hunks.length > 0 && <Button variant="secondary" onClick={regenerate}><RotateCw size={iconSize.sm} aria-hidden="true" />Draft again</Button>
           ) : null}
         </span>
       </header>

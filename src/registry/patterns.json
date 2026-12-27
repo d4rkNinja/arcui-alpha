@@ -1,0 +1,54 @@
+{
+  "actions": {
+    "compose": "One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.",
+    "avoid": ["Two primary buttons side by side.", "A separate spinner or success message next to a button that has `status`.", "Celebration or hold-to-confirm on routine, reversible actions."]
+  },
+  "inputs": {
+    "compose": "Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.",
+    "avoid": ["A placeholder used as the label.", "Hand-styled inputs that skip the field recipe.", "Validating on every keystroke before the person has left the field."]
+  },
+  "disclosure": {
+    "compose": "`Tabs` for peer views (`variant=\"line\"` for page sections), `SegmentedControl` for a small mode switch, `Accordion` for optional detail.",
+    "avoid": ["Tabs that are really navigation between pages.", "Content that must be compared hidden in separate panels.", "Nested accordions."]
+  },
+  "navigation": {
+    "compose": "One primary navigation per screen. Mark the current place with `aria-current`; the travelling indicator follows it. Pair with `page-header` for the title and the primary action.",
+    "avoid": ["A second moving indicator built by hand.", "Breadcrumbs on a single level.", "Icon-only navigation without names."]
+  },
+  "overlays": {
+    "compose": "`dialog` for a decision (with `icon`, `tone` and `footer`), `drawer` for side work, `popover` for small controls, `dropdown-menu` for actions, `tooltip` for a short name. Overlays return focus to their trigger.",
+    "avoid": ["Opening a dialog from a dialog.", "Controls inside a tooltip.", "A dialog for a success message."]
+  },
+  "feedback": {
+    "compose": "Each data region has `skeleton` while loading, `empty-state` when there is nothing, `alert` with a retry when it fails. `toast` confirms results that leave no other trace.",
+    "avoid": ["The only error message in a toast.", "Spinners where the layout is already known.", "Claiming success before the server has answered."]
+  },
+  "data-display": {
+    "compose": "A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density=\"compact\"` on the data region when people scan many rows.",
+    "avoid": ["Cards where a table would let people compare.", "Status shown by colour alone.", "Fixed row heights that ignore density."]
+  },
+  "charts": {
+    "compose": "A chart card: title, the headline number, the chart, then a legend people can toggle. Keep the period control in the header.",
+    "avoid": ["Truncated value axes on bars.", "More than four series colours.", "A chart for one or two numbers: use `metric-card`."]
+  },
+  "typography": {
+    "compose": "Use once per view, on the thing that changed or the thing to read first. Body text stays still.",
+    "avoid": ["Animating paragraphs people need to read.", "Looping text effects beside a form.", "Several effects on one screen."]
+  },
+  "motion": {
+    "compose": "Loaders sit where the result will appear and resolve into it.",
+    "avoid": ["A loader over content that is already there.", "Two loaders for one wait."]
+  },
+  "special": {
+    "compose": "One signature piece per page, with a plain alternative path to the same result.",
+    "avoid": ["Several pieces competing on one screen.", "A gesture as the only way to do something.", "Using one for a routine task."]
+  },
+  "block": {
+    "compose": "Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.",
+    "avoid": ["Shipping the sample data.", "Copying block internals into the page instead of passing props.", "Stacking blocks that do the same job."]
+  },
+  "template": {
+    "compose": "Start here for a new app. Pass `brand`, replace pages with your blocks, keep the shell.",
+    "avoid": ["Forking the shell per project.", "A second navigation inside a page."]
+  }
+}

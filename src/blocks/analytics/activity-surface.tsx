@@ -3,11 +3,12 @@ import { motion } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { transitions } from '../../design-system/motion/presets'
-import { stagger } from '../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { Collapse, InlineCounter, Swap } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { DAYS, DAY_NAMES, HOURS, METRIC_INFO, buildGrid, hourLabel, readStats, type TerrainMetric } from './activity-surface-data'
+import { ElasticIndicator } from '../../design-system/motion/indicator'
 import s from './activity-surface.module.css'
 
 /** Which scale the ridges share. The value `perspective` keeps one scale for the whole week and `top` gives each day its own peak. The names are kept so saved choices still work. */
@@ -204,6 +205,7 @@ export function ActivitySurface({ title = 'Shop rhythm by hour', subtitle = 'Nov
 
           <aside className={s.ledger} aria-label="Measures">
             <ul className={s.measures}>
+              <ElasticIndicator selector='[aria-pressed="true"]' className={s.mark} />
               {KEYS.map((k) => {
                 const m = METRIC_INFO[k]
                 const on = k === metric
@@ -212,14 +214,13 @@ export function ActivitySurface({ title = 'Shop rhythm by hour', subtitle = 'Nov
                 return (
                   <li key={k} className={s.measure} data-on={on || undefined}>
                     <button type="button" className={s.measureHead} aria-pressed={on} aria-expanded={on} aria-controls={`${hintId}-${k}`} onClick={() => chooseMetric(k)}>
-                      {on && <motion.span layoutId={`${hintId}-mark`} className={s.mark} transition={reduced ? calm : transitions.layout} aria-hidden="true" />}
                       <span className={s.measureName}>{m.label}</span>
                       <span className={s.measureTotal}><InlineCounter value={m.total} /></span>
                     </button>
                     <Collapse open={on} id={`${hintId}-${k}`}>
                       <div className={s.measureBody}>
                         <p className={s.change} data-bad={!good || undefined}>
-                          {up ? <ArrowUpRight size={14} aria-hidden="true" /> : <ArrowDownRight size={14} aria-hidden="true" />}
+                          {up ? <ArrowUpRight size={iconSize.sm} aria-hidden="true" /> : <ArrowDownRight size={iconSize.sm} aria-hidden="true" />}
                           {up ? '+' : '\u2212'}{Math.abs(m.delta).toFixed(1)}% against last week
                         </p>
                         <p className={s.listLabel}>Busiest hours</p>

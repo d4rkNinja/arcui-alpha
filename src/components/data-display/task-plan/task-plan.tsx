@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { Reorder, motion } from 'motion/react'
 import { ArrowDown, ArrowUp, Check, GripVertical, Plus, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
@@ -40,7 +41,7 @@ export function TaskPlan({ initial = ['Rinse the hulls with fresh water', 'Coil 
       {!running && (
         <form className={s.add} onSubmit={add}>
           <input className={s.input} aria-label="New step" placeholder="Add a step, such as Empty the bilge" value={draft} onChange={(e) => setDraft(e.target.value)} />
-          <Button type="submit" variant="secondary" size="sm"><Plus size={14} aria-hidden="true" />Add</Button>
+          <Button type="submit" variant="secondary" size="sm"><Plus size={iconSize.sm} aria-hidden="true" />Add</Button>
         </form>
       )}
       <div className={s.listWrap}>
@@ -53,15 +54,15 @@ export function TaskPlan({ initial = ['Rinse the hulls with fresh water', 'Coil 
           {steps.map((step, i) => (
             <Reorder.Item key={step} as="li" value={step} className={cx(s.item, running && i === at && s.current)} data-dragging={dragging === step || undefined} drag={running ? false : 'y'} onDragStart={() => setDragging(step)} onDragEnd={() => setDragging(null)}>
               <span className={s.lead} aria-hidden="true">
-                {running ? (i < at ? <span className={cx(s.badge, s.badgeDone)}><Check size={12} /></span> : i === at ? <span className={cx(s.badge, s.badgeNow)}><span className={s.arc} />{i + 1}</span> : <span className={s.badge}>{i + 1}</span>) : <span className={s.badge}>{i + 1}</span>}
+                {running ? (i < at ? <span className={cx(s.badge, s.badgeDone)}><Check size={iconSize.xs} /></span> : i === at ? <span className={cx(s.badge, s.badgeNow)}><span className={s.arc} />{i + 1}</span> : <span className={s.badge}>{i + 1}</span>) : <span className={s.badge}>{i + 1}</span>}
               </span>
               <span className={s.text}>{step}</span>
               {!running && (
                 <span className={s.tools}>
-                  <Button size="sm" iconOnly variant="ghost" aria-label={`Move ${step} up`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={14} /></Button>
-                  <Button size="sm" iconOnly variant="ghost" aria-label={`Move ${step} down`} disabled={i === steps.length - 1} onClick={() => move(i, 1)}><ArrowDown size={14} /></Button>
-                  <Button size="sm" iconOnly variant="ghost" aria-label={`Remove ${step}`} onClick={() => setSteps(steps.filter((x) => x !== step))}><X size={14} /></Button>
-                  <span className={s.grip} aria-hidden="true"><GripVertical size={16} /></span>
+                  <Button size="sm" iconOnly variant="ghost" aria-label={`Move ${step} up`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={iconSize.sm} /></Button>
+                  <Button size="sm" iconOnly variant="ghost" aria-label={`Move ${step} down`} disabled={i === steps.length - 1} onClick={() => move(i, 1)}><ArrowDown size={iconSize.sm} /></Button>
+                  <Button size="sm" iconOnly variant="ghost" aria-label={`Remove ${step}`} onClick={() => setSteps(steps.filter((x) => x !== step))}><X size={iconSize.sm} /></Button>
+                  <span className={s.grip} aria-hidden="true"><GripVertical size={iconSize.md} /></span>
                 </span>
               )}
             </Reorder.Item>

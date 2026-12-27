@@ -1,9 +1,10 @@
-import { motion } from 'motion/react'
-import { Moon, Sun } from 'lucide-react'
+import { Moon, Search as SearchIcon, Sun } from 'lucide-react'
 import { useEffect, useState, type KeyboardEvent } from 'react'
-import { transitions } from '../design-system/motion/presets'
+import { ElasticIndicator, GlideHighlight } from '../design-system/motion/indicator'
+import { defaultDensity, iconSize, type Density } from '../design-system/tokens/tokens'
 import { useTheme } from '../design-system/themes/theme-provider'
 import { Button } from '../components/actions/button/button'
+import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
 import { items } from '../examples/catalog'
 import { ItemPage } from './item-page'
 import { AiIntegration, Animation, Changelog, DesignSystem, GettingStarted, Installation, Listing, Overview, Themes } from './pages'
@@ -26,9 +27,11 @@ function Search() {
   }
   return (
     <div className={s.search}>
+      <SearchIcon className={s.searchIcon} size={iconSize.sm} aria-hidden="true" />
       <input className={s.input} role="combobox" aria-expanded={hits.length > 0} aria-controls="search-results" aria-activedescendant={hits[active] ? `hit-${active}` : undefined} aria-label="Search every item" placeholder={`Search ${items.length} items`} value={query} onChange={(e) => { setQuery(e.target.value); setActive(0) }} onKeyDown={key} />
       <ul id="search-results" role="listbox" aria-label="Search results" className={s.results} hidden={!hits.length}>
-        {hits.map((h, i) => <li key={h.name} id={`hit-${i}`} role="option" aria-selected={i === active} className={s.navLink} onPointerEnter={() => setActive(i)} onClick={() => go(h.name)} style={{ background: i === active ? 'var(--surface-muted)' : undefined, cursor: 'pointer' }}>{h.title} <span className={s.muted}>{h.kind}</span></li>)}
+        <GlideHighlight selector='[aria-selected="true"]' className={s.navHighlight} />
+        {hits.map((h, i) => <li key={h.name} id={`hit-${i}`} role="option" aria-selected={i === active} className={s.hit} onPointerEnter={() => setActive(i)} onClick={() => go(h.name)}>{h.title} <span className={s.muted}>{h.kind}</span></li>)}
       </ul>
     </div>
   )
@@ -66,14 +69,14 @@ export function App() {
       <header className={s.header}>
         <a className={s.brand} href="#/">UI System</a>
         <Search />
-        <Button iconOnly variant="ghost" aria-label={theme.resolved === 'dark' ? 'Use light theme' : 'Use dark theme'} onClick={() => theme.set({ appearance: theme.resolved === 'dark' ? 'light' : 'dark' })}>{theme.resolved === 'dark' ? <Sun size={16} /> : <Moon size={16} />}</Button>
+        <SegmentedControl className={s.density} label="Density" value={theme.density} onValueChange={(v) => theme.set({ density: v as Density })} options={(['compact', defaultDensity, 'comfortable'] as const).map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))} />
+        <Button iconOnly variant="ghost" aria-label={theme.resolved === 'dark' ? 'Use light theme' : 'Use dark theme'} onClick={() => theme.set({ appearance: theme.resolved === 'dark' ? 'light' : 'dark' })}>{theme.resolved === 'dark' ? <Sun size={iconSize.md} /> : <Moon size={iconSize.md} />}</Button>
       </header>
       <nav className={s.side} aria-label="Documentation">
+        <GlideHighlight selector="a:focus-visible" hover="a" className={s.navHighlight} />
+        <ElasticIndicator selector='a[aria-current="page"]' className={s.navPill} />
         {sections.map(([path, label]) => (
-          <a key={path} className={s.navLink} href={`#/${path}`} aria-current={page === path ? 'page' : undefined}>
-            {page === path && <motion.span layoutId="docs-nav" className={s.navPill} transition={transitions.layout} />}
-            <span className={s.navText}>{label}</span>
-          </a>
+          <a key={path} className={s.navLink} href={`#/${path}`} aria-current={page === path ? 'page' : undefined}>{label}</a>
         ))}
       </nav>
       <main className={s.main}><Content page={page} name={name} /></main>

@@ -1,103 +1,79 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. */
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-overlay);
-  background: color-mix(in oklab, var(--static-black) 38%, transparent);
-  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
-}
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled to the dialog language: a floating framed sheet, an icon tile and a tinted action bar. */
+.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: var(--scrim); -webkit-backdrop-filter: blur(var(--blur-backdrop)) saturate(.9); backdrop-filter: blur(var(--blur-backdrop)) saturate(.9); }
 
-.content {
-  --drawer-size: min(30rem, calc(100vw - var(--space-4)));
-  /* Critically damped, like a sheet spring: it never overshoots past the edge it is anchored to. */
-  --ease-drawer: var(--ease-standard);
-  --drawer-from: translateX(100%);
-  position: fixed;
-  z-index: calc(var(--z-overlay) + 1);
-  display: flex;
-  flex-direction: column;
-  width: var(--drawer-size);
-  max-width: 100vw;
-  max-height: 100dvh;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  background: var(--surface-raised);
-  color: var(--foreground);
-  box-shadow: var(--shadow-floating);
-}
-/* While a layer leaves it lets clicks through, so pressing the trigger again during the close reopens the drawer from wherever it is. */
-/* Radix writes pointer-events inline on the overlay, so the closing state has to win over it. */
+.content { --drawer-size: calc(var(--unit) * 110); --drawer-inset: var(--space-2); --drawer-from: translateX(100%); position: fixed; z-index: calc(var(--z-overlay) + 1); display: flex; flex-direction: column; width: min(var(--drawer-size), calc(100vw - var(--space-4))); overflow: hidden; border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-modal); }
+.content[data-size="sm"] { --drawer-size: calc(var(--unit) * 88); }
+.content[data-size="lg"] { --drawer-size: calc(var(--unit) * 150); }
+.content:focus { outline: none; }
+/* While a layer leaves it lets clicks through, so pressing the trigger again during the close reopens the drawer from wherever it is.
+   Radix writes pointer-events inline on the overlay, so the closing state has to win over it. */
 .overlay[data-state="closed"], .content[data-state="closed"] { pointer-events: none !important; }
 
-.content[data-side="right"] { inset: 0 0 0 auto; border-width: 1px 0 1px 1px; border-radius: calc(var(--radius-4xl) + var(--space-0-5)) 0 0 calc(var(--radius-4xl) + var(--space-0-5)); }
-.content[data-side="left"] { inset: 0 auto 0 0; border-width: 1px 1px 1px 0; border-radius: 0 calc(var(--radius-4xl) + var(--space-0-5)) calc(var(--radius-4xl) + var(--space-0-5)) 0; }
-.content[data-side="top"] { inset: 0 0 auto; width: 100%; max-width: none; max-height: min(32rem, 100dvh); border-width: 0 0 1px; border-radius: 0 0 calc(var(--radius-4xl) + var(--space-0-5)) calc(var(--radius-4xl) + var(--space-0-5)); }
-.content[data-side="bottom"] { inset: auto 0 0; width: 100%; max-width: none; max-height: min(32rem, 100dvh); border-width: 1px 0 0; border-radius: calc(var(--radius-4xl) + var(--space-0-5)) calc(var(--radius-4xl) + var(--space-0-5)) 0 0; }
-.content[data-side="bottom"]::before { position: absolute; top: 9px; left: 50%; width: 2.25rem; height: 4px; border-radius: var(--radius-pill); background: var(--border-strong); content: ""; opacity: .75; transform: translateX(-50%); }
+.content[data-side="right"] { inset: var(--drawer-inset) var(--drawer-inset) var(--drawer-inset) auto; }
+.content[data-side="left"] { --drawer-from: translateX(-100%); inset: var(--drawer-inset) auto var(--drawer-inset) var(--drawer-inset); }
+.content[data-side="top"] { --drawer-from: translateY(-100%); inset: 0 0 auto; width: 100%; max-height: min(calc(var(--unit) * 128), 92dvh); border-radius: 0 0 var(--radius-surface) var(--radius-surface); }
+.content[data-side="bottom"] { --drawer-from: translateY(100%); inset: auto 0 0; width: 100%; max-height: min(calc(var(--unit) * 128), 92dvh); border-radius: var(--radius-surface) var(--radius-surface) 0 0; }
+.content[data-side="bottom"]::before { position: absolute; top: var(--space-1-5); left: 50%; width: calc(var(--unit) * 9); height: var(--space-1); border-radius: var(--radius-pill); background: var(--border-strong); content: ""; translate: -50% 0; }
 
 /* Motion springs the panel from its edge. Keyframes only run when DrawerContent sits under a bare Radix root. */
-.content[data-side="left"] { --drawer-from: translateX(-100%); }
-.content[data-side="top"] { --drawer-from: translateY(-100%); }
-.content[data-side="bottom"] { --drawer-from: translateY(100%); }
 .keyframes.overlay[data-state="open"] { animation: overlay-in var(--duration-standard) var(--ease-enter) both; }
 .keyframes.overlay[data-state="closed"] { animation: overlay-out var(--duration-fast) var(--ease-standard) both; }
-.keyframes.content[data-state="open"] { animation: drawer-in var(--duration-considered) var(--ease-drawer) both; }
+.keyframes.content[data-state="open"] { animation: drawer-in var(--duration-considered) var(--ease-enter) both; }
 .keyframes.content[data-state="closed"] { animation: drawer-out var(--duration-standard) var(--ease-standard) both; }
-.content:focus { outline: none; }
-/* Inside a container the layers anchor to that element instead of the viewport. */
-.overlay[data-contained], .content[data-contained] { position: absolute; }
-.overlay[data-contained] { z-index: var(--z-raised); background: color-mix(in oklab, var(--static-black) 16%, transparent); backdrop-filter: none; }
-.content[data-contained] { --drawer-size: min(22rem, calc(100% - var(--space-8))); z-index: calc(var(--z-raised) + 1); max-height: 100%; box-shadow: none; }
-.content[data-contained][data-side="top"], .content[data-contained][data-side="bottom"] { max-height: min(32rem, calc(100% - var(--space-8))); }
-/* The container already draws the outer edges, so only the inner edge keeps a border. */
-.content[data-contained][data-side] { border-width: 0; }
-.content[data-contained][data-side="right"] { border-left-width: 1px; }
-.content[data-contained][data-side="left"] { border-right-width: 1px; }
-.content[data-contained][data-side="top"] { border-bottom-width: 1px; }
-.content[data-contained][data-side="bottom"] { border-top-width: 1px; }
 
-.header { display: flex; flex: 0 0 auto; align-items: flex-start; justify-content: space-between; gap: var(--space-5); padding: var(--space-6); border-bottom: 1px solid var(--border); }
+/* Inside a container the layers anchor to that element's edges instead of floating over the viewport. */
+.overlay[data-contained], .content[data-contained] { position: absolute; }
+.overlay[data-contained] { z-index: var(--z-raised); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.content[data-contained] { --drawer-inset: 0px; z-index: calc(var(--z-raised) + 1); max-width: calc(100% - var(--space-8)); box-shadow: 0 0 0 var(--border-width) var(--ring); }
+.content[data-contained][data-side="right"] { border-radius: var(--radius-surface) 0 0 var(--radius-surface); }
+.content[data-contained][data-side="left"] { border-radius: 0 var(--radius-surface) var(--radius-surface) 0; }
+.content[data-contained][data-side="top"], .content[data-contained][data-side="bottom"] { max-width: none; max-height: calc(100% - var(--space-8)); }
+
+.header { position: relative; display: flex; flex: none; align-items: flex-start; gap: var(--space-3); padding: var(--dialog-pad) var(--space-3) var(--space-4) var(--dialog-pad); }
+.content[data-side="bottom"] .header { padding-top: calc(var(--dialog-pad) + var(--space-1)); }
+/* A hairline appears only once content has scrolled under the header. */
+.header::after { position: absolute; right: 0; bottom: 0; left: 0; height: var(--border-width); background: var(--ring); content: ""; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
+.content[data-scrolled] .header::after { opacity: 1; }
 /* The header doubles as the drag handle, so touch drags move the panel instead of the page. */
 .handle { touch-action: none; user-select: none; }
 .content[data-side="bottom"] .handle, .content[data-side="top"] .handle { cursor: grab; }
-.title, .description { position: relative; }
-/* The copy sets its own line height so a page-level heading rule cannot squeeze the title. */
-.swap { display: block; line-height: var(--leading-body); }
-.title { margin: 0; font-family: var(--font-body); font-size: var(--text-lg); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
-.description { max-width: 32rem; margin: var(--space-2) 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
-/* Centered on the first line of the title rather than its top edge. */
-.close { display: grid; flex: 0 0 auto; width: 2rem; height: 2rem; margin-top: calc((var(--text-lg) * var(--leading-body) - var(--space-10)) / 2); place-items: center; border: 1px solid var(--border); border-radius: var(--radius-control); background: color-mix(in oklab, var(--surface-muted) 65%, transparent); color: var(--text-secondary); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
-@media (hover: hover) and (pointer: fine) { .close:hover { background: var(--surface-muted); color: var(--foreground); } }
-.close:active { transform: scale(var(--press-scale-icon, .96)); transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
-.body { min-height: 0; overflow: auto; padding: var(--space-6); font-size: var(--text-sm); line-height: var(--leading-body); overscroll-behavior: contain; scrollbar-width: thin; }
 
-@media (max-width: 40rem) {
-  .content { --drawer-size: calc(100vw - var(--space-3)); }
-  .content[data-side="right"] { border-radius: calc(var(--radius-3xl) + var(--space-0-5)) 0 0 calc(var(--radius-3xl) + var(--space-0-5)); }
-  .content[data-side="left"] { border-radius: 0 calc(var(--radius-3xl) + var(--space-0-5)) calc(var(--radius-3xl) + var(--space-0-5)) 0; }
-  .content[data-side="top"] { border-radius: 0 0 calc(var(--radius-3xl) + var(--space-0-5)) calc(var(--radius-3xl) + var(--space-0-5)); }
-  .content[data-side="bottom"] { border-radius: calc(var(--radius-3xl) + var(--space-0-5)) calc(var(--radius-3xl) + var(--space-0-5)) 0 0; }
-  .header, .body { padding: var(--space-5); }
-}
+.tile { --tile: var(--accent); display: grid; flex: none; width: var(--control-height-md); height: var(--control-height-md); place-items: center; border-radius: var(--radius-control); background: color-mix(in oklab, var(--tile) var(--v2-tint), var(--surface-raised)); box-shadow: inset 0 0 0 var(--border-width) color-mix(in oklab, var(--tile) var(--v2-edge), transparent); color: var(--tile); animation: tile-in var(--duration-considered) var(--ease-bounce) var(--delay-follow) backwards; }
+.tile[data-tone="danger"] { --tile: var(--danger); }
+.tile[data-tone="warning"] { --tile: var(--warning); }
+.tile[data-tone="success"] { --tile: var(--success); }
+.tile svg { width: var(--icon-lg); height: var(--icon-lg); }
+.heading { flex: 1; min-width: 0; padding-top: var(--space-0-5); }
+.title, .description { position: relative; overflow-wrap: anywhere; }
+.title { margin: 0; font: var(--weight-medium) var(--text-lg) / var(--leading-snug) var(--font-body); letter-spacing: var(--tracking-snug); }
+/* Line height sits on the copy itself, so a page-level heading rule cannot squeeze the title. */
+.swap { display: block; }
+.title .swap { line-height: var(--leading-snug); }
+.description { margin: var(--space-1) 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
+.header .close { flex: none; margin-top: calc(-1 * var(--space-1-5)); }
+
+.body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--space-1) var(--dialog-pad) var(--dialog-pad); font-size: var(--text-sm); line-height: var(--leading-body); scrollbar-width: thin; animation: content-settle var(--duration-considered) var(--ease-enter) var(--delay-follow) backwards; }
+.footer { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-4); padding-bottom: max(var(--space-3), env(safe-area-inset-bottom)); border-top: var(--border-width) solid var(--ring); background: var(--frame-head); }
+/* Something pushed to the start of the bar, such as a note about what saving does. */
+.footer > [data-start] { margin-inline-end: auto; color: var(--text-muted); font-size: var(--text-xs); }
 
 @keyframes overlay-in { from { opacity: 0; } }
 @keyframes overlay-out { to { opacity: 0; } }
 @keyframes drawer-in { from { transform: var(--drawer-from); } }
 /* The late fade lets the floating shadow leave with the panel instead of popping away at unmount. */
 @keyframes drawer-out { 65% { opacity: 1; } to { opacity: 0; transform: var(--drawer-from); } }
-@keyframes drawer-fade-in { from { opacity: 0; } }
-@keyframes drawer-fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes content-settle { from { opacity: 0; translate: 0 var(--distance-sm); } }
+@keyframes tile-in { from { opacity: 0; scale: var(--scale-enter); rotate: -8deg; } }
 
-@media (prefers-reduced-motion: reduce) {
-  .keyframes.overlay[data-state="open"] { animation: overlay-in var(--duration-instant) linear both; }
-  .keyframes.overlay[data-state="closed"] { animation: overlay-out var(--duration-instant) linear both; }
-  .keyframes.content[data-state="open"] { animation: drawer-fade-in var(--duration-instant) linear both; }
-  .keyframes.content[data-state="closed"] { animation: drawer-fade-out var(--duration-instant) linear both; }
-  .close, .close:active { transition: none; }
-  .close:active { transform: none; }
+@media (pointer: coarse) { .header .close { width: var(--touch-target); height: var(--touch-target); margin: calc(-1 * var(--space-2-5)) calc(-1 * var(--space-1-5)) 0 0; } }
+@media (max-width: 480px) {
+  .footer { flex-direction: column-reverse; align-items: stretch; }
+  .footer > [data-start] { margin-inline-end: 0; text-align: center; }
 }
-
-:root .title { font-size: var(--v2-text-heading); }
-@media (pointer: coarse), (max-width: 640px) {
-  :root .body > button { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) {
+  .tile, .body { animation: none; }
+  .header::after { transition: none; }
+  .keyframes.overlay[data-state="open"], .keyframes.content[data-state="open"] { animation: fade-in var(--duration-instant) var(--ease-standard) both; }
+  .keyframes.overlay[data-state="closed"], .keyframes.content[data-state="closed"] { animation: overlay-out var(--duration-instant) var(--ease-standard) both; }
 }

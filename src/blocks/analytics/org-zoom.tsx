@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent } from 'motion/react'
 import { ChevronRight, ChevronUp, Maximize2, Play, Square } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
@@ -8,6 +9,7 @@ import { useInterval } from '../../hooks/use-timers'
 import { clamp } from '../../utilities/cx'
 import { InlineCounter, Swap } from '../../components/kit/kit'
 import { CARD, GUTTER, RING, STUDIO, dueLabel, layoutCompany, projectCount, taskCount, type Rect, type ZoomCompany } from './org-zoom-data'
+import { Button } from '../../components/actions/button/button'
 import s from './org-zoom.module.css'
 
 export type { ZoomCompany, ZoomTeam, ZoomProject, ZoomTask } from './org-zoom-data'
@@ -287,7 +289,7 @@ export function OrgZoom({ data = STUDIO, title = 'Crew lanes' }: OrgZoomProps) {
                 return (
                   <motion.li key={c.name} {...(reduced ? {} : fade)}>
                     {last ? <span className={s.step} aria-current="location">{c.name}</span> : <button type="button" className={s.step} onClick={() => flyTo(c.f)}>{c.name}</button>}
-                    {!last && <ChevronRight size={14} aria-hidden="true" />}
+                    {!last && <ChevronRight size={iconSize.sm} aria-hidden="true" />}
                   </motion.li>
                 )
               })}
@@ -295,12 +297,12 @@ export function OrgZoom({ data = STUDIO, title = 'Crew lanes' }: OrgZoomProps) {
           </ol>
         </nav>
         <div className={s.tools}>
-          <button type="button" className={s.tool} disabled={atTop} onClick={flyOut}><ChevronUp size={14} aria-hidden="true" />Up a level</button>
-          <button type="button" className={s.tool} onClick={() => flyTo(COMPANY)}><Maximize2 size={14} aria-hidden="true" />Fit every lane</button>
-          <button type="button" className={s.tool} aria-pressed={touring} onClick={() => (touring ? setTouring(false) : startTour())}>
-            {touring ? <Square size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+          <Button type="button" variant="secondary" size="sm" className={s.tool} disabled={atTop} onClick={flyOut}><ChevronUp size={iconSize.sm} aria-hidden="true" />Up a level</Button>
+          <Button type="button" variant="secondary" size="sm" className={s.tool} onClick={() => flyTo(COMPANY)}><Maximize2 size={iconSize.sm} aria-hidden="true" />Fit every lane</Button>
+          <Button type="button" variant="secondary" size="sm" className={s.tool} aria-pressed={touring} onClick={() => (touring ? setTouring(false) : startTour())}>
+            {touring ? <Square size={iconSize.sm} aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}
             {touring ? 'Stop the walk' : 'Walk the lanes'}
-          </button>
+          </Button>
           <label className={s.slide}>
             <span>Zoom</span>
             <input

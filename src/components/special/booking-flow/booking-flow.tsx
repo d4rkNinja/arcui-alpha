@@ -3,7 +3,7 @@ import { animate, AnimatePresence, motion, useMotionValue, type PanInfo, type Va
 import { CalendarDays, Check, Minus, Plus } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { stagger } from '../../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import styles from './booking-flow.module.css'
@@ -132,7 +132,7 @@ function Index({ step }: { step: BookingStep }) {
         const state = at > i + 1 ? 'done' : at === i + 1 ? 'now' : 'next'
         return (
           <li key={name} className={styles.indexItem} data-state={state}>
-            <span className={styles.indexMark}>{state === 'done' ? <Check size={12} /> : i + 1}</span>
+            <span className={styles.indexMark}>{state === 'done' ? <Check size={iconSize.xs} /> : i + 1}</span>
             <span className={styles.indexName}>{name}</span>
           </li>
         )
@@ -351,7 +351,7 @@ export function BookingFlow({
           {step === 'start' && (
             <Face key="start" id="start" dir={dir.current} onSize={onSize} reduced={reduced}>
               <button type="button" className={styles.pill} data-autofocus onClick={() => go('party')}>
-                <CalendarDays size={16} className={styles.pillIcon} aria-hidden="true" />
+                <CalendarDays size={iconSize.md} className={styles.pillIcon} aria-hidden="true" />
                 {label}
               </button>
             </Face>
@@ -364,14 +364,14 @@ export function BookingFlow({
                   <p className={styles.prompt}>How many wheels do you need?</p>
                   <div className={styles.counterRow}>
                     <button type="button" className={styles.square} aria-label="Fewer seats" aria-disabled={party <= minPartySize || undefined} onClick={() => changeParty(-1)}>
-                      <Minus size={16} aria-hidden="true" />
+                      <Minus size={iconSize.md} aria-hidden="true" />
                     </button>
                     <span className={styles.party} role="status" aria-label={seats}>
                       <Digits value={party} dir={partyDir.current} reduced={reduced} />
                       <span className={styles.unit} aria-hidden="true">{party === 1 ? 'seat' : 'seats'}</span>
                     </span>
                     <button type="button" className={styles.square} aria-label="More seats" aria-disabled={party >= maxPartySize || undefined} onClick={() => changeParty(1)}>
-                      <Plus size={16} aria-hidden="true" />
+                      <Plus size={iconSize.md} aria-hidden="true" />
                     </button>
                   </div>
                 </div>,
@@ -497,7 +497,7 @@ export function BookingFlow({
               {sheet(
                 venue,
                 <div className={styles.done}>
-                  <span className={styles.badge}><Check size={16} aria-hidden="true" /></span>
+                  <span className={styles.badge}><Check size={iconSize.md} aria-hidden="true" /></span>
                   <div>
                     <p className={styles.prompt}>Wheels reserved</p>
                     <p className={styles.detail}>{dateShort} at {fmtTime(time, hourCycle)}, {seats}</p>

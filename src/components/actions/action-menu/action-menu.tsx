@@ -1,9 +1,12 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import * as Dropdown from '@radix-ui/react-dropdown-menu'
 import { ChevronDown } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { useTimeout } from '../../../hooks/use-timers'
+import { GlideHighlight } from '../../../design-system/motion/indicator'
 import { cx } from '../../../utilities/cx'
+import { Button } from '../button/button'
 import { ActionStateIcon, sampleActions, ShortcutKeys, useActions, type Action, type ActionsController } from '../action-system/action-system'
 import s from './action-menu.module.css'
 
@@ -74,15 +77,19 @@ export function ActionMenu({
   // A question opened by a shortcut starts on the safe answer. Radix focuses the menu first, so wait a frame.
   useEffect(() => {
     if (!open || !confirmingHere) return
-    const frame = requestAnimationFrame(() => cancelItem.current?.focus({ preventScroll: true }))
+    const frame = requestAnimationFrame(() => {
+      cancelItem.current?.focus({ preventScroll: true })
+      // A long menu scrolls; both answers have to be in view.
+      cancelItem.current?.nextElementSibling?.scrollIntoView?.({ block: 'nearest' })
+    })
     return () => cancelAnimationFrame(frame)
   }, [open, confirmingHere])
 
   const defaultTrigger = (
-    <button type="button" className={cx(s.trigger, className)}>
+    <Button type="button" variant="secondary" className={cx(s.trigger, className)}>
       <span>{label}</span>
-      <ChevronDown size={16} className={s.chevron} aria-hidden="true" />
-    </button>
+      <ChevronDown size={iconSize.md} className={s.chevron} aria-hidden="true" />
+    </Button>
   )
 
   return (
@@ -93,6 +100,7 @@ export function ActionMenu({
           <Dropdown.Content
             className={s.menu} align={align} sideOffset={6} collisionPadding={12} loop
           >
+            <GlideHighlight className={s.highlight} />
             {groups.map(([name, items], index) => (
               <Fragment key={name || 'ungrouped'}>
                 {index > 0 && <Dropdown.Separator className={s.separator} />}
@@ -104,7 +112,7 @@ export function ActionMenu({
                         <Fragment key={a.id}>
                           <Dropdown.Label className={s.question}>{a.confirm}</Dropdown.Label>
                           <Dropdown.Item ref={cancelItem} className={s.choice} onSelect={(e) => { e.preventDefault(); ctl.cancel() }}>Cancel</Dropdown.Item>
-                          <Dropdown.Item className={cx(s.choice, a.tone === 'danger' && s.danger)} onSelect={(e) => { e.preventDefault(); void confirmNow() }}>{a.label}</Dropdown.Item>
+                          <Dropdown.Item className={cx(s.choice, a.tone === 'danger' && s.danger)} data-tone={a.tone} onSelect={(e) => { e.preventDefault(); void confirmNow() }}>{a.label}</Dropdown.Item>
                         </Fragment>
                       )
                     }
@@ -112,7 +120,7 @@ export function ActionMenu({
                     return (
                       <Dropdown.Item
                         key={a.id} ref={(el) => { if (el) rows.current.set(a.id, el); else rows.current.delete(a.id) }}
-                        className={cx(s.item, a.tone === 'danger' && s.danger)} disabled={a.disabled} aria-busy={state === 'pending' || undefined}
+                        className={cx(s.item, a.tone === 'danger' && s.danger)} data-tone={a.tone} disabled={a.disabled} aria-busy={state === 'pending' || undefined}
                         onSelect={(e) => { e.preventDefault(); void select(a.id) }}
                       >
                         <ActionStateIcon state={state} icon={a.icon} />

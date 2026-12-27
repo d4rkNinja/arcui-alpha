@@ -1,11 +1,16 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { Anchor, Check, ChevronDown, Lock, Tag, Ticket, Waves, X } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { Button } from '../../components/actions/button/button'
+import { Input } from '../../components/inputs/input/input'
+import { Select } from '../../components/inputs/select/select'
+import { Slider } from '../../components/inputs/slider/slider'
+import { ElasticIndicator } from '../../design-system/motion/indicator'
 import { InlineCounter, Mark } from '../../components/kit/kit'
 import { laneArt } from './subscription-checkout-art'
 import s from './subscription-checkout.module.css'
@@ -123,22 +128,6 @@ function useWide(ref: RefObject<HTMLElement | null>) {
   return wide
 }
 
-function Field({ label, error, hint, children, id, className }: { label: string; error?: string; hint?: string; children: (p: { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string }) => ReactNode; id: string; className?: string }) {
-  const msg = error ?? hint
-  return (
-    <div className={`${s.field} ${className ?? ''}`}>
-      <label htmlFor={id} className={s.label}>{label}</label>
-      {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': msg ? `${id}-msg` : undefined })}
-      <AnimatePresence initial={false}>
-        {msg && (
-          <motion.p key={msg} id={`${id}-msg`} className={error ? s.error : s.hint} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-            {msg}
-          </motion.p>
-        )}
-      </AnimatePresence>
-    </div>
-  )
-}
 
 /** Radio group with roving focus and arrow keys. */
 function useRoving(count: number, index: number, set: (i: number) => void) {
@@ -314,8 +303,7 @@ export function SubscriptionCheckout({
 
   const toggleAddon = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   const setCount = (n: number) => setSeats(Math.min(500, Math.max(1, n)))
-  const sliderPct = Math.round(((Math.min(seats, SLIDER_MAX) - 1) / (SLIDER_MAX - 1)) * 100)
-
+  
   return (
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
       <div ref={root} data-house className={`${s.root} ${className ?? ''}`} data-wide={wide || undefined} data-done={done || undefined}>
@@ -340,12 +328,12 @@ export function SubscriptionCheckout({
                   <div className={s.group}>
                     <span className={s.label} id={`${uid}-tier`}>Membership tier</span>
                     <div className={s.tiers} role="radiogroup" aria-labelledby={`${uid}-tier`}>
+                      <ElasticIndicator selector={'[role="radio"][aria-checked="true"]'} className={s.pick} />
                       {plans.map((p) => {
                         const on = p.id === plan.id
                         const price = Math.round(p.seatCents * (yearly ? 1 - yearlyDiscount : 1))
                         return (
                           <button key={p.id} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className={s.tier} onClick={() => setPlanId(p.id)} onKeyDown={planKeys}>
-                            {on && <motion.span layoutId={`${uid}-tier-mark`} className={s.tierMark} transition={transitions.layout} />}
                             <span className={s.tierName}>{p.name}</span>
                             <span className={s.tierPrice}><Money cents={price} symbol={symbol} /></span>
                             <span className={s.per}>per rower, month</span>
@@ -357,19 +345,16 @@ export function SubscriptionCheckout({
                   </div>
 
                   <div className={s.group}>
-                    <span className={s.label} id={`${uid}-rowers`}>Rowers covered</span>
                     <div className={s.rowers}>
-                      <input
-                        type="range"
-                        className={s.range}
-                        style={{ '--fill': `${sliderPct}%` } as CSSProperties}
+                      <Slider
+                        className={s.slider}
+                        label="Rowers covered"
                         min={1}
                         max={SLIDER_MAX}
-                        step={1}
                         value={Math.min(seats, SLIDER_MAX)}
-                        aria-labelledby={`${uid}-rowers`}
-                        aria-valuetext={`${seats} ${seats === 1 ? 'rower' : 'rowers'}`}
-                        onChange={(e) => { setSeatDraft(null); setCount(Number(e.target.value)) }}
+                        format={(n) => `${n} ${n === 1 ? 'rower' : 'rowers'}`}
+                        showValue={false}
+                        onValueChange={(n) => { setSeatDraft(null); setCount(n) }}
                       />
                       <input
                         className={s.count}
@@ -390,9 +375,9 @@ export function SubscriptionCheckout({
                   <div className={s.group}>
                     <span className={s.label} id={`${uid}-cycle`}>Payment schedule</span>
                     <div className={s.cycles} role="radiogroup" aria-labelledby={`${uid}-cycle`}>
+                      <ElasticIndicator selector={'[role="radio"][aria-checked="true"]'} className={s.pick} />
                       {cycles.map((c) => (
                         <button key={c} type="button" role="radio" aria-checked={billing === c} tabIndex={billing === c ? 0 : -1} className={s.cycleTile} onClick={() => setBilling(c)} onKeyDown={cycleKeys}>
-                          {billing === c && <motion.span layoutId={`${uid}-cycle-mark`} className={s.cycleMark} transition={transitions.layout} />}
                           <span className={s.cycleName}>{c === 'monthly' ? 'Month by month' : 'Whole season'}</span>
                           <span className={s.per}>{c === 'monthly' ? 'Cancel at any month end' : `Twelve months up front, save ${percentOff}%`}</span>
                         </button>
@@ -406,13 +391,13 @@ export function SubscriptionCheckout({
                       {addons.map((a) => {
                         const on = picked.includes(a.id)
                         return (
-                          <button key={a.id} type="button" className={s.extra} aria-pressed={on} onClick={() => toggleAddon(a.id)}>
+                          <Button key={a.id} type="button" size="sm" variant={on ? 'soft' : 'secondary'} className={s.extra} aria-pressed={on} onClick={() => toggleAddon(a.id)}>
                             <AnimatePresence initial={false}>
-                              {on && <motion.span key="c" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={transitions.press} className={s.tick}><Check size={12} strokeWidth={3} aria-hidden="true" /></motion.span>}
+                              {on && <motion.span key="c" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={transitions.press} className={s.tick}><Check size={iconSize.xs} strokeWidth={3} aria-hidden="true" /></motion.span>}
                             </AnimatePresence>
                             <span>{a.name}</span>
                             <span className={s.per}>{symbol}{(a.cents / 100).toFixed(2)} a month</span>
-                          </button>
+                          </Button>
                         )
                       })}
                     </div>
@@ -426,7 +411,7 @@ export function SubscriptionCheckout({
                 <button type="button" className={s.summaryHead} aria-expanded={showBody} aria-controls={`${uid}-lines`} onClick={() => !wide && setOpen((o) => !o)} data-static={wide || undefined}>
                   <span className={s.summaryTitle}>Order total</span>
                   <span className={s.summaryTotal}><Money cents={total} symbol={symbol} /></span>
-                  {!wide && <ChevronDown size={16} aria-hidden="true" className={s.chev} data-open={open || undefined} />}
+                  {!wide && <ChevronDown size={iconSize.md} aria-hidden="true" className={s.chev} data-open={open || undefined} />}
                 </button>
               )}
               <AnimatePresence initial={false}>
@@ -443,19 +428,18 @@ export function SubscriptionCheckout({
                     {!done && (
                       <div className={s.coupon}>
                         {coupon ? (
-                          <span className={s.chip}><Tag size={14} aria-hidden="true" />{coupon.code}
-                            <button type="button" aria-label={`Remove code ${coupon.code}`} className={s.chipX} onClick={() => setCoupon(null)}><X size={12} aria-hidden="true" /></button>
+                          <span className={s.chip}><Tag size={iconSize.sm} aria-hidden="true" />{coupon.code}
+                            <button type="button" aria-label={`Remove code ${coupon.code}`} className={s.chipX} onClick={() => setCoupon(null)}><X size={iconSize.xs} aria-hidden="true" /></button>
                           </span>
                         ) : couponOpen ? (
                           <div className={s.couponRow} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setCouponOpen(false); setCouponError('') } }}>
-                            <input className={s.input} aria-label="Discount code" aria-invalid={couponError ? true : undefined} placeholder="DAWN15" value={couponInput} autoFocus
+                            <Input label="Discount code" placeholder="DAWN15" value={couponInput} autoFocus error={couponError || undefined}
                               onChange={(e) => { setCouponInput(e.target.value); setCouponError('') }}
                               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void applyCoupon() } }} />
-                            <Button type="button" size="sm" variant="secondary" onClick={() => void applyCoupon()}>Apply</Button>
-                            {couponError && <p className={s.error} role="alert">{couponError}</p>}
+                            <Button type="button" variant="secondary" className={s.apply} onClick={() => void applyCoupon()}>Apply</Button>
                           </div>
                         ) : (
-                          <button type="button" className={s.linkBtn} onClick={() => setCouponOpen(true)}><Ticket size={14} aria-hidden="true" />Have a code?</button>
+                          <Button type="button" size="sm" variant="ghost" className={s.codeBtn} onClick={() => setCouponOpen(true)}><Ticket size={iconSize.sm} aria-hidden="true" />Have a code?</Button>
                         )}
                       </div>
                     )}
@@ -494,58 +478,35 @@ export function SubscriptionCheckout({
                     <span className={s.label}>Pay with a wallet</span>
                     <div className={s.walletRow}>
                       {wallets.map((label, i) => (
-                        <button key={label} type="button" className={s.walletBtn} disabled={status === 'pending'} onClick={() => void pay(label)}>
-                          {i === 0 ? <Anchor size={16} aria-hidden="true" /> : i === 1 ? <Waves size={16} aria-hidden="true" /> : <Tag size={16} aria-hidden="true" />}{label}
-                        </button>
+                        <Button key={label} type="button" variant="secondary" className={s.walletBtn} disabled={status === 'pending'} onClick={() => void pay(label)}>
+                          {i === 0 ? <Anchor size={iconSize.md} aria-hidden="true" /> : i === 1 ? <Waves size={iconSize.md} aria-hidden="true" /> : <Tag size={iconSize.md} aria-hidden="true" />}{label}
+                        </Button>
                       ))}
                     </div>
                   </div>
 
                   <fieldset className={s.set}>
                     <legend className={s.legend}>Or use a card</legend>
-                    <button type="button" className={`${s.linkBtn} ${s.sample}`} onClick={() => { setCard('4242 4242 4242 4242'); setExpiry('12/34'); setCvc('123'); setErrors((e) => ({ ...e, card: '', expiry: '', cvc: '' })) }}>Fill a sample card</button>
-                    <Field label="Name on card" id={`${uid}-name`} error={errors.name}>
-                      {(p) => <input {...p} name="name" autoComplete="cc-name" className={s.input} value={name} onChange={(e) => setName(e.target.value)} />}
-                    </Field>
+                    <Button type="button" size="xs" variant="soft" className={s.sample} onClick={() => { setCard('4242 4242 4242 4242'); setExpiry('12/34'); setCvc('123'); setErrors((e) => ({ ...e, card: '', expiry: '', cvc: '' })) }}>Fill a sample card</Button>
+                    <Input label="Name on card" name="name" autoComplete="cc-name" error={errors.name || undefined} value={name} onChange={(e) => setName(e.target.value)} />
                     <div className={s.cardRow}>
-                      <Field label="Card number" id={`${uid}-card`} error={errors.card} className={s.cardNo}>
-                        {(p) => <input {...p} name="card" inputMode="numeric" autoComplete="cc-number" placeholder="1234 1234 1234 1234" className={s.input} value={card} onChange={(e) => setCard(formatCard(e.target.value))} />}
-                      </Field>
-                      <Field label="Valid until" id={`${uid}-exp`} error={errors.expiry}>
-                        {(p) => <input {...p} name="expiry" inputMode="numeric" autoComplete="cc-exp" placeholder="MM/YY" className={s.input} value={expiry} onChange={(e) => setExpiry(formatExpiry(e.target.value))} />}
-                      </Field>
-                      <Field label="CVC" id={`${uid}-cvc`} error={errors.cvc}>
-                        {(p) => <input {...p} name="cvc" inputMode="numeric" autoComplete="cc-csc" placeholder="123" className={s.input} value={cvc} onChange={(e) => setCvc(digits(e.target.value).slice(0, 4))} />}
-                      </Field>
+                      <div className={s.cardNo}>
+                        <Input label="Card number" name="card" inputMode="numeric" autoComplete="cc-number" placeholder="1234 1234 1234 1234" error={errors.card || undefined} value={card} onChange={(e) => setCard(formatCard(e.target.value))} />
+                      </div>
+                      <Input label="Valid until" name="expiry" inputMode="numeric" autoComplete="cc-exp" placeholder="MM/YY" error={errors.expiry || undefined} value={expiry} onChange={(e) => setExpiry(formatExpiry(e.target.value))} />
+                      <Input label="CVC" name="cvc" inputMode="numeric" autoComplete="cc-csc" placeholder="123" error={errors.cvc || undefined} value={cvc} onChange={(e) => setCvc(digits(e.target.value).slice(0, 4))} />
                     </div>
                   </fieldset>
 
                   <fieldset className={s.set}>
                     <legend className={s.legend}>Receipt and billing address</legend>
-                    <Field label="Email" id={`${uid}-email`} error={errors.email}>
-                      {(p) => <input {...p} name="email" type="email" autoComplete="email" className={s.input} value={email} onChange={(e) => setEmail(e.target.value)} />}
-                    </Field>
+                    <Input label="Email" name="email" type="email" autoComplete="email" error={errors.email || undefined} value={email} onChange={(e) => setEmail(e.target.value)} />
                     <div className={s.two}>
-                      <Field label="Country" id={`${uid}-country`}>
-                        {(p) => (
-                          <div className={s.selectWrap}>
-                            <select {...p} name="country" autoComplete="country" className={s.input} value={countryCode} onChange={(e) => setCountryCode(e.target.value)}>
-                              {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-                            </select>
-                            <ChevronDown size={16} aria-hidden="true" className={s.selectChev} />
-                          </div>
-                        )}
-                      </Field>
-                      <Field label="Postcode" id={`${uid}-postal`} error={errors.postal}>
-                        {(p) => <input {...p} name="postal" autoComplete="postal-code" className={s.input} value={postal} onChange={(e) => setPostal(e.target.value)} />}
-                      </Field>
+                      <Select label="Country" name="country" autoComplete="country" value={countryCode} onValueChange={setCountryCode} options={countries.map((c) => ({ value: c.code, label: c.name }))} />
+                      <Input label="Postcode" name="postal" autoComplete="postal-code" error={errors.postal || undefined} value={postal} onChange={(e) => setPostal(e.target.value)} />
                     </div>
-                    <Field label="Street and number" id={`${uid}-address`} error={errors.address}>
-                      {(p) => <input {...p} name="address" autoComplete="street-address" className={s.input} value={address} onChange={(e) => setAddress(e.target.value)} />}
-                    </Field>
-                    <Field label="Town or city" id={`${uid}-city`} error={errors.city}>
-                      {(p) => <input {...p} name="city" autoComplete="address-level2" className={s.input} value={city} onChange={(e) => setCity(e.target.value)} />}
-                    </Field>
+                    <Input label="Street and number" name="address" autoComplete="street-address" error={errors.address || undefined} value={address} onChange={(e) => setAddress(e.target.value)} />
+                    <Input label="Town or city" name="city" autoComplete="address-level2" error={errors.city || undefined} value={city} onChange={(e) => setCity(e.target.value)} />
                   </fieldset>
 
                   <AnimatePresence initial={false}>
@@ -554,7 +515,7 @@ export function SubscriptionCheckout({
                   <Button type="submit" size="lg" loading={status === 'pending'} className={s.pay}>
                     Pay <Money cents={total} symbol={symbol} />
                   </Button>
-                  <p className={s.note}><Lock size={14} aria-hidden="true" />Practice payment only. No card is charged.</p>
+                  <p className={s.note}><Lock size={iconSize.sm} aria-hidden="true" />Practice payment only. No card is charged.</p>
                 </div>
               </motion.form>
             )}

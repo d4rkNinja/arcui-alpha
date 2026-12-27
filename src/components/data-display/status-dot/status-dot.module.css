@@ -1,9 +1,9 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* Every shape is the same box with different settings, so a status change is a morph rather than a swap. */
-.root { --sd-size: 10px; --sd-stroke: 1.5px; --sd-cutout: var(--status-dot-cutout, var(--surface)); display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); letter-spacing: var(--tracking-body); vertical-align: middle; white-space: nowrap; }
-.sm { --sd-size: 8px; --sd-stroke: 1.25px; gap: var(--space-1-5); font-size: var(--text-xs); }
-.md { --sd-size: 10px; }
-.lg { --sd-size: 12px; --sd-stroke: 1.75px; gap: var(--space-2); }
+.root { --sd-size: calc(var(--unit) * 2.5); --sd-stroke: calc(var(--unit) * 0.375); --sd-cutout: var(--status-dot-cutout, var(--surface)); display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); letter-spacing: var(--tracking-body); vertical-align: middle; white-space: nowrap; }
+.sm { --sd-size: calc(var(--unit) * 2); --sd-stroke: calc(var(--unit) * 0.313); gap: var(--space-1-5); font-size: var(--text-xs); }
+.md { --sd-size: calc(var(--unit) * 2.5); }
+.lg { --sd-size: calc(var(--unit) * 3); --sd-stroke: calc(var(--unit) * 0.438); gap: var(--space-2); }
 
 .root[data-tone="success"] { --sd-tone: var(--success); }
 .root[data-tone="info"] { --sd-tone: var(--info, var(--accent)); }
@@ -31,16 +31,16 @@
 
 /* Cutouts take the surface color, so busy reads as a minus and away as a crescent on any tone. */
 .bar, .moon { position: absolute; background: var(--sd-cutout); transition: transform var(--duration-considered) var(--ease-spring), opacity var(--duration-fast) var(--ease-standard); }
-.bar { left: 50%; top: 50%; width: 70%; height: max(1.5px, calc(var(--sd-size) * .2)); border-radius: 1px; opacity: 0; transform: translate(-50%, -50%) scaleX(0); }
+.bar { left: 50%; top: 50%; width: 70%; height: max(calc(var(--unit) * 0.375), calc(var(--sd-size) * .2)); border-radius: 1px; opacity: 0; transform: translate(-50%, -50%) scaleX(0); }
 .root[data-shape="bar"] .bar { opacity: 1; transform: translate(-50%, -50%) scaleX(1); }
-.moon { left: -22%; top: -22%; width: 78%; height: 78%; border-radius: 50%; opacity: 0; transform: scale(0); transform-origin: 20% 20%; }
+.moon { left: -22%; top: -22%; width: 78%; height: 78%; border-radius: 50%; opacity: 0; transform: scale(var(--scale-enter)); transform-origin: 20% 20%; }
 .root[data-shape="moon"] .moon { opacity: 1; transform: none; }
 
 /* A slow breath for live statuses: one soft ring expands and fades, then rests before the next. */
 .halo { position: absolute; inset: 0; border-radius: 50%; background: var(--sd-color, var(--sd-tone)); opacity: 0; pointer-events: none; }
 .root[data-live] .halo { animation: sd-breathe calc(var(--loop-pulse) * 2) var(--ease-enter) infinite; } /* motion: ambient live pulse loop. */
 @keyframes sd-breathe {
-  0% { opacity: .42; transform: scale(1); }
+  0% { opacity: var(--opacity-disabled); transform: scale(1); }
   65%, 100% { opacity: 0; transform: scale(2.6); }
 }
 

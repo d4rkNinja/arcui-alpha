@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, ChevronDown } from 'lucide-react'
 import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { markShapes, type MarkName } from './model-picker-art'
@@ -217,7 +217,7 @@ export function ModelPicker({
         <span className={s.rowNote}>{m.blurb}</span>
       </span>
       {m.speed && <span className={s.rowPace}>{m.speed}</span>}
-      <Check size={16} aria-hidden className={s.tick} />
+      <Check size={iconSize.md} aria-hidden className={s.tick} />
     </label>
   )
 
@@ -280,7 +280,7 @@ export function ModelPicker({
       <button ref={trigger} type="button" className={s.trigger} aria-expanded={isOpen} aria-controls={panelId} onClick={() => setOpen(!isOpen)}>
         <span className={s.triggerLabel}>Switch engine</span>
         <span className={s.triggerNow}>{model.name}</span>
-        <ChevronDown size={16} aria-hidden className={s.chev} data-open={isOpen || undefined} />
+        <ChevronDown size={iconSize.md} aria-hidden className={s.chev} data-open={isOpen || undefined} />
       </button>
 
       <AnimatePresence initial={false}>
@@ -295,7 +295,7 @@ export function ModelPicker({
                 <>
                   <button type="button" className={s.moreBtn} aria-expanded={more} aria-controls={moreId} onClick={() => setMore(!more)}>
                     <span>Everything else, by maker</span>
-                    <ChevronDown size={14} aria-hidden className={s.chev} data-open={more || undefined} />
+                    <ChevronDown size={iconSize.sm} aria-hidden className={s.chev} data-open={more || undefined} />
                   </button>
                   <AnimatePresence initial={false}>
                     {more && (

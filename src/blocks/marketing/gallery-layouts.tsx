@@ -3,7 +3,7 @@ import { AnimatePresence, LayoutGroup, animate, motion, useMotionValue, type Var
 import { ArrowDown, Heart, Layers, LayoutGrid, Library, List, Orbit, X, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { fade, pop, transitions } from '../../design-system/motion/presets'
-import { duration, stagger } from '../../design-system/tokens/tokens'
+import { iconSize, duration, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { clamp, money } from '../../utilities/cx'
@@ -329,7 +329,7 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
           <div className={s.switch} role="radiogroup" aria-label="Layout">
             {VIEWS.map(({ id: v, label, Icon }, at) => (
               <button key={v} ref={(el) => { radios.current[at] = el }} type="button" role="radio" aria-checked={view === v} tabIndex={view === v ? 0 : -1} className={s.opt} onClick={() => chooseView(v)} onKeyDown={(e) => radioKey(e, at)}>
-                <Icon size={16} aria-hidden="true" />
+                <Icon size={iconSize.md} aria-hidden="true" />
                 <span>{label}</span>
                 {view === v && <motion.span layoutId="morph-rule" className={s.rule} transition={reduced ? transitions.instant : transitions.layout} />}
               </button>
@@ -408,7 +408,7 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
               {...(reduced ? {} : fade)}
               onClick={() => stage.current?.scrollBy({ top: Math.max(120, size.h * 0.7), behavior: reduced ? 'auto' : 'smooth' })}
             >
-              <ArrowDown size={14} aria-hidden="true" />
+              <ArrowDown size={iconSize.sm} aria-hidden="true" />
               More below
             </motion.button>
           )}
@@ -434,7 +434,7 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
               transition={reduced ? transitions.instant : transitions.layout}
               style={toneOf(open)}
             >
-              <button ref={closeBtn} type="button" className={s.close} aria-label="Close" onClick={close}><X size={16} aria-hidden="true" /></button>
+              <button ref={closeBtn} type="button" className={s.close} aria-label="Close" onClick={close}><X size={iconSize.md} aria-hidden="true" /></button>
               <div className={s.hero} data-kind={opened.kind} data-plain={!opened.picture && opened.kind !== 'maker'}>
                 {opened.picture || opened.kind === 'maker' ? <img src={opened.picture ?? v2Avatar(opened.name)} alt="" /> : <span className={s.heroText}>{opened.kind === 'note' ? opened.note : opened.name}</span>}
               </div>
@@ -451,7 +451,7 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
                 </p>
                 <div className={s.actions}>
                   <button type="button" className={s.btn} aria-pressed={saved.has(opened.id)} onClick={() => toggleSaved(opened)}>
-                    <Heart size={16} aria-hidden="true" fill={saved.has(opened.id) ? 'currentColor' : 'none'} />
+                    <Heart size={iconSize.md} aria-hidden="true" fill={saved.has(opened.id) ? 'currentColor' : 'none'} />
                     {verb(opened, saved.has(opened.id))}
                   </button>
                 </div>
@@ -473,7 +473,7 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
                   <motion.li key={x.id} layout={reduced ? false : 'position'} {...(reduced ? {} : pop)}>
                     <button type="button" className={s.chip} aria-label={`Remove ${x.name}`} onClick={() => toggleSaved(x)}>
                       {x.name}
-                      <X size={12} aria-hidden="true" />
+                      <X size={iconSize.xs} aria-hidden="true" />
                     </button>
                   </motion.li>
                 ))}

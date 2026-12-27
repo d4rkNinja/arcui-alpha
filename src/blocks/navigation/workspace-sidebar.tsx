@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, motion, Reorder } from 'motion/react'
 import { BookOpen, Check, ChevronsUpDown, ClipboardList, PanelLeftClose, PanelLeftOpen, PawPrint, Plus, Search, Syringe, Truck, type LucideIcon } from 'lucide-react'
@@ -134,7 +135,7 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
           <span className={styles.who}><span className={styles.userName}>Dr. Tamsin Orlov</span><span className={styles.plan}>On duty until 18:00</span></span>
         </div>
         <button type="button" className={styles.toggle} aria-label={collapsed ? 'Unfold sidebar' : 'Fold sidebar'} aria-expanded={!collapsed} aria-keyshortcuts="[" onClick={() => toggle()}>
-          {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          {collapsed ? <PanelLeftOpen size={iconSize.lg} /> : <PanelLeftClose size={iconSize.lg} />}
         </button>
       </div>
 
@@ -150,7 +151,7 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
                   <Reorder.Item key={f.id} value={f} drag={collapsed || q ? false : 'y'} layout={reduced ? undefined : 'position'} className={styles.item} whileDrag={reduced ? undefined : { scale: 1.02 }}>
                     <Tip label={f.name} on={collapsed}>
                       <button type="button" className={styles.row} data-active={active === f.id || undefined} aria-current={active === f.id ? 'page' : undefined} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" onClick={() => open(f.id, f.name)} onKeyDown={(e) => onFavKey(e, i)}>
-                        <Icon size={16} className={styles.glyph} aria-hidden="true" />
+                        <Icon size={iconSize.md} className={styles.glyph} aria-hidden="true" />
                         <span className={styles.text}>{f.name}</span>
                       </button>
                     </Tip>
@@ -182,13 +183,13 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
               <li className={styles.stop}>
                 {creating && !collapsed ? (
                   <form className={cx(styles.row, styles.creating)} onSubmit={(e) => { e.preventDefault(); create() }}>
-                    <Plus size={16} className={styles.glyph} aria-hidden="true" />
+                    <Plus size={iconSize.md} className={styles.glyph} aria-hidden="true" />
                     <input ref={newName} className={styles.nameInput} aria-label="New route name" placeholder="Name this run" value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={() => { if (!draft) setCreating(false) }} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setCreating(false); setDraft('') } }} />
                   </form>
                 ) : (
                   <Tip label="New route" on={collapsed}>
                     <button type="button" className={cx(styles.row, styles.add)} onClick={() => { if (collapsed) toggle(false); setCreating(true) }}>
-                      <Plus size={16} className={styles.glyph} aria-hidden="true" />
+                      <Plus size={iconSize.md} className={styles.glyph} aria-hidden="true" />
                       <span className={styles.text}>New route</span>
                     </button>
                   </Tip>
@@ -202,7 +203,7 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
 
       <Tip label="Search" on={collapsed}>
         <label className={styles.search} onClick={() => { if (collapsed) { toggle(false); window.requestAnimationFrame(() => search.current?.focus()) } }}>
-          <Search size={16} aria-hidden="true" />
+          <Search size={iconSize.md} aria-hidden="true" />
           <input ref={search} className={styles.searchInput} type="search" aria-label="Search sidebar" placeholder="Filter sheets and runs" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); setQuery('') } }} />
         </label>
       </Tip>
@@ -212,14 +213,14 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
           <Tip label={workspace.name} on={collapsed} side="top">
             <Menu.Trigger asChild>
               <button type="button" className={styles.switcher}>
-                <span className={styles.logo}><PawPrint size={18} aria-hidden="true" /></span>
+                <span className={styles.logo}><PawPrint size={iconSize.lg} aria-hidden="true" /></span>
                 <span className={styles.who}>
                   <span className={styles.workspaceName}><TextMorph>{workspace.name}</TextMorph></span>
                   <span className={styles.plan}>{workspace.area}</span>
                 </span>
                 {collapsed && <span className={styles.srOnly}>{workspace.name}</span>}
                 <span className={styles.srOnly}>Switch workspace</span>
-                <ChevronsUpDown size={16} className={styles.swap} aria-hidden="true" />
+                <ChevronsUpDown size={iconSize.md} className={styles.swap} aria-hidden="true" />
               </button>
             </Menu.Trigger>
           </Tip>
@@ -228,9 +229,9 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
               <Menu.RadioGroup value={workspace.id} onValueChange={(id) => { const w = workspaces.find((x) => x.id === id); if (w) { setWorkspace(w); setStatus(`Switched to ${w.name}.`) } }}>
                 {workspaces.map((w) => (
                   <Menu.RadioItem key={w.id} value={w.id} className={styles.menuItem}>
-                    <span className={styles.logo} data-small><PawPrint size={14} aria-hidden="true" /></span>
+                    <span className={styles.logo} data-small><PawPrint size={iconSize.sm} aria-hidden="true" /></span>
                     <span className={styles.who}><span>{w.name}</span><span className={styles.plan}>{w.area}</span></span>
-                    <Menu.ItemIndicator className={styles.tick}><Check size={14} /></Menu.ItemIndicator>
+                    <Menu.ItemIndicator className={styles.tick}><Check size={iconSize.sm} /></Menu.ItemIndicator>
                   </Menu.RadioItem>
                 ))}
               </Menu.RadioGroup>

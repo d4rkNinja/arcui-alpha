@@ -7,7 +7,7 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { seeded } from '../../../utilities/cx'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { Switch } from '../../inputs/switch/switch'
-import { DataTable, useWidth } from '../core/chart'
+import { ChartFrame, DataTable, useWidth } from '../core/chart'
 import { seriesColor } from '../core/scale'
 import s from './funnel-chart.module.css'
 
@@ -105,6 +105,8 @@ export type FunnelChartProps = {
   emptyLabel?: string
   /** Extra class on the root. */
   className?: string
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 /** A tapered booking funnel with a ledger of counts and losses under the band, an audience split that morphs the band, and dots that stream through it. */
@@ -126,7 +128,7 @@ export function FunnelChart({
   onActiveChange,
   controls = true,
   emptyLabel = 'No visits recorded',
-  className,
+  className, loading = false,
 }: FunnelChartProps) {
   const reduced = useReducedMotion()
   const hintId = useId()
@@ -421,7 +423,7 @@ export function FunnelChart({
   ))
 
   return (
-    <div ref={rootRef} className={[s.root, className].filter(Boolean).join(' ')} data-house>
+    <ChartFrame loading={loading} shape="bars"><div ref={rootRef} className={[s.root, className].filter(Boolean).join(' ')} data-house>
       <figure className={s.card}>
         <figcaption className={s.head}>
           <h3 className={s.title}>{label}</h3>
@@ -508,6 +510,6 @@ export function FunnelChart({
           rows={stages.map((st, i) => [st.label, full(totals[i] ?? 0), ...segs.map((g) => full(valueOf(st, g.key))), i > 0 ? `${pct((totals[i] ?? 0) / (totals[i - 1] || 1))}%` : '', `${pct((totals[i] ?? 0) / (totals[0] || 1))}%`])}
         />
       </figure>
-    </div>
+    </div></ChartFrame>
   )
 }

@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { Children, isValidElement, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode, Ref } from "react";
@@ -317,7 +318,7 @@ export function Carousel({ label, children, index: controlledIndex, defaultIndex
       {canRotate && <Button iconOnly variant="secondary" size="sm" ref={playRef} type="button" className={styles.control} aria-label={playing ? "Pause slide rotation" : "Start slide rotation"} onClick={toggleRotation}>
         <span className={styles.iconSlot}><AnimatePresence initial={false}>
           <motion.span key={playing ? "pause" : "play"} className={styles.icon} initial={reduced ? { opacity: 0 } : iconIn} animate={iconRest} exit={reduced ? { opacity: 0, transition: { duration: motionTokens.duration.instant } } : iconOut} transition={reduced ? { duration: motionTokens.duration.instant } : iconEnter}>
-            {playing ? <Icon icon={PauseIcon} size={14} /> : <Icon icon={PlayIcon} size={14} />}
+            {playing ? <Icon icon={PauseIcon} size={iconSize.sm} /> : <Icon icon={PlayIcon} size={iconSize.sm} />}
           </motion.span>
         </AnimatePresence></span>
       </Button>}
@@ -326,8 +327,8 @@ export function Carousel({ label, children, index: controlledIndex, defaultIndex
           tabRef={node => { tabRefs.current[i] = node; }} onSelect={() => select(i)} />)}
       </div>
       <div className={styles.arrows}>
-        <Button iconOnly variant="secondary" size="sm" type="button" className={styles.control} aria-label="Previous slide" aria-disabled={index === 0} onClick={() => { if (target.current > 0) select(target.current - 1); }}><Icon icon={ArrowLeft01Icon} size={18} /></Button>
-        <Button iconOnly variant="secondary" size="sm" type="button" className={styles.control} aria-label="Next slide" aria-disabled={index === last} onClick={() => { if (target.current < last) select(target.current + 1); }}><Icon icon={ArrowRight01Icon} size={18} /></Button>
+        <Button iconOnly variant="secondary" size="sm" type="button" className={styles.control} aria-label="Previous slide" aria-disabled={index === 0} onClick={() => { if (target.current > 0) select(target.current - 1); }}><Icon icon={ArrowLeft01Icon} size={iconSize.lg} /></Button>
+        <Button iconOnly variant="secondary" size="sm" type="button" className={styles.control} aria-label="Next slide" aria-disabled={index === last} onClick={() => { if (target.current < last) select(target.current + 1); }}><Icon icon={ArrowRight01Icon} size={iconSize.lg} /></Button>
       </div>
     </div>}
     <span className={styles.visuallyHidden} aria-live="polite" aria-atomic="true">{announcement}</span>

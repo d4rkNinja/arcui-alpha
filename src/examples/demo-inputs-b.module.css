@@ -1,23 +1,23 @@
 /* Fixed widths taken from the reference previews. The doubled selectors win over the stage width classes. */
-.w232.w232 { max-width: 14.5rem; --number-field-width: 100%; }
+.w232.w232 { max-width: calc(var(--unit) * 58); --number-field-width: 100%; }
 .cardEdit.cardEdit { padding: calc(var(--space-5) + var(--space-0-5)); padding-bottom: calc(var(--space-5) + var(--space-6)); }
-.w218.w218 { max-width: 13.625rem; }
-.w360.w360 { max-width: 22.5rem; }
-.w380.w380 { max-width: 23.75rem; }
-.w440.w440 { max-width: 27.5rem; }
-.w460.w460 { max-width: 28.75rem; }
-.w480.w480 { max-width: 30rem; }
-.w520.w520 { max-width: 32.5rem; }
-.w540.w540 { max-width: 33.75rem; }
-.w560.w560 { max-width: 34rem; }
+.w218.w218 { max-width: calc(var(--unit) * 54.5); }
+.w360.w360 { max-width: calc(var(--unit) * 90); }
+.w380.w380 { max-width: calc(var(--unit) * 95); }
+.w440.w440 { max-width: calc(var(--unit) * 110); }
+.w460.w460 { max-width: calc(var(--unit) * 115); }
+.w480.w480 { max-width: calc(var(--unit) * 120); }
+.w520.w520 { max-width: calc(var(--unit) * 130); }
+.w540.w540 { max-width: calc(var(--unit) * 135); }
+.w560.w560 { max-width: calc(var(--unit) * 136); }
 .cardMoney.cardMoney { padding: calc(var(--space-5) + var(--space-0-5)); gap: calc(var(--space-4) + var(--space-0-5)); }
 
-.w560.w560 { max-width: 35rem; }
+.w560.w560 { max-width: calc(var(--unit) * 140); }
 /* Morph select card: fixed row rhythm taken from the reference (title 55px, rows 60px, footer 74px). */
 .morphCard.morphCard { gap: 0; padding: 0 var(--space-6); }
-.morphCard .issue { display: flex; align-items: center; box-sizing: border-box; height: 3.4375rem; padding: 0; }
-.morphCard .line { box-sizing: border-box; height: 3.75rem; padding-block: 0; }
-.morphCard .foot { box-sizing: border-box; height: 4.625rem; padding: var(--space-6) 0 0; }
+.morphCard .issue { display: flex; align-items: center; box-sizing: border-box; height: calc(var(--unit) * 13.75); padding: 0; }
+.morphCard .line { box-sizing: border-box; height: calc(var(--unit) * 15); padding-block: 0; }
+.morphCard .foot { box-sizing: border-box; height: calc(var(--unit) * 18.5); padding: var(--space-6) 0 0; }
 
 
 .card { gap: var(--space-4); padding: var(--space-5); }
@@ -33,7 +33,7 @@
 .balance { color: var(--text-muted); font-size: var(--text-xs); }
 .balance strong { color: var(--foreground); font-weight: var(--weight-regular); font-size: var(--text-sm); }
 .payRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-4); border-top: var(--border-width) solid var(--border-subtle); }
-.pay { min-width: 7.5rem; }
+.pay { min-width: calc(var(--unit) * 30); }
 .head { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .avatar { width: var(--space-12); height: var(--space-12); flex: none; border-radius: var(--radius-pill); object-fit: cover; }
 .dot { width: var(--space-5); height: var(--space-5); border-radius: var(--radius-pill); object-fit: cover; }
@@ -41,7 +41,7 @@
 .issue { padding-bottom: var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--foreground); }
 .foot { padding-top: var(--space-4); border-top: var(--border-width) solid var(--border-subtle); }
 .actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.actions .save { min-width: 6.25rem; }
+.actions .save { min-width: calc(var(--unit) * 25); }
 .suggest { display: inline-flex; align-items: center; gap: var(--space-2); }
 .full { width: 100%; }
 .heading { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--foreground); }

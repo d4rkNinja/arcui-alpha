@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { Check, Receipt, RefreshCw, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
@@ -61,8 +62,8 @@ function ActivityRow({ item }: { item: ActivityItem }) {
         <span className={styles.when}>{when}</span>
         <span className={styles.marker} aria-hidden="true">
           {item.kind === 'person' && <img src={v2Avatar(item.actor)} alt="" className={styles.avatar} />}
-          {item.kind === 'check' && <Check size={16} className={styles.ok} />}
-          {item.kind === 'receipt' && <Receipt size={16} />}
+          {item.kind === 'check' && <Check size={iconSize.md} className={styles.ok} />}
+          {item.kind === 'receipt' && <Receipt size={iconSize.md} />}
         </span>
       </div>
     </div>
@@ -315,7 +316,7 @@ export function PullToRefresh<T = ActivityItem>({
       <footer className={styles.footer}>
         <span className={styles.count}>{list.length} entries</span>
         <button type="button" className={styles.refresh} aria-disabled={busy} onClick={() => void refresh()}>
-          <RefreshCw size={16} aria-hidden="true" className={cx(styles.spinner, busy && styles.spinning)} />
+          <RefreshCw size={iconSize.md} aria-hidden="true" className={cx(styles.spinner, busy && styles.spinning)} />
           {refreshLabel}
         </button>
       </footer>
@@ -335,7 +336,7 @@ export function PullToRefreshDemo() {
       <div className={styles.foot}>
         <p className={styles.hint}>Pull the log down, or press Refresh.</p>
         <button type="button" className={styles.reset} onClick={() => setRun((n) => n + 1)}>
-          <RotateCcw size={14} aria-hidden="true" /> Reset
+          <RotateCcw size={iconSize.sm} aria-hidden="true" /> Reset
         </button>
       </div>
     </div>

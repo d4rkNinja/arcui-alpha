@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, Reorder, motion, useDragControls } from 'motion/react'
 import { ClipboardCheck, Gauge, Pause, Pencil, Phone, Play, Plus, Search, Send, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
@@ -225,7 +226,7 @@ function Row({ step, index, total, mode, paused, reduced, hintId, shown, streami
                 <GripDots />
               </button>
               <button type="button" className={styles.remove} aria-label={`Remove ${label}`} onClick={() => onRemove(step.id)}>
-                <X size={14} aria-hidden="true" />
+                <X size={iconSize.sm} aria-hidden="true" />
               </button>
             </>
           ) : (
@@ -245,7 +246,7 @@ function Row({ step, index, total, mode, paused, reduced, hintId, shown, streami
           </AnimatePresence>
           {step.note && (
             <div className={styles.note}>
-              <Mark size={12} />
+              <Mark size={iconSize.xs} />
               <span>{step.note}</span>
             </div>
           )}
@@ -505,7 +506,7 @@ export function AgentPlan({
 
       {draft && (
         <button type="button" className={styles.add} onClick={addStep}>
-          <Plus size={16} aria-hidden="true" />
+          <Plus size={iconSize.md} aria-hidden="true" />
           <span>Append a step</span>
         </button>
       )}
@@ -566,7 +567,7 @@ export function AgentPlan({
             )}
             {phase === 'run' && (
               <Button variant="secondary" size="sm" data-focus="pause" onClick={togglePause}>
-                {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+                {paused ? <Play size={iconSize.sm} aria-hidden="true" /> : <Pause size={iconSize.sm} aria-hidden="true" />}
                 {paused ? 'Resume' : 'Pause'}
               </Button>
             )}

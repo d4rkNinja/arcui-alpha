@@ -4,26 +4,26 @@
 import { Button } from "../../actions/button/button";
 
 import * as TabsPrimitive from "@radix-ui/react-tabs";
-import { createContext, useCallback, useContext, useId, useMemo, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentPropsWithoutRef, RefObject } from "react";
 import { Icon } from "../../../utilities/arc/icons";
 import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
-import { AnimatePresence, LayoutGroup, animate, motion } from "motion/react";
+import { AnimatePresence, animate, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { AnimationPlaybackControls, Variants } from "motion/react";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { ElasticIndicator } from "../../../design-system/motion/indicator";
 import styles from "./tabs.module.css";
 
 type RootProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Root>;
 /** `direction` is +1 when the new tab sits after the old one; `panelHeightRef` holds the visible panel height so the next panel can morph from it; `leavingRectRef` pins the outgoing panel where it was on screen. */
-const TabsContext = createContext<{ active: string; layoutId: string; keyboard: boolean; direction: number; panelHeightRef: RefObject<number | null>; leavingRectRef: RefObject<DOMRect | null> }>({ active: "", layoutId: "tabs", keyboard: false, direction: 1, panelHeightRef: { current: null }, leavingRectRef: { current: null } });
+const TabsContext = createContext<{ active: string; keyboard: boolean; direction: number; panelHeightRef: RefObject<number | null>; leavingRectRef: RefObject<DOMRect | null> }>({ active: "", keyboard: false, direction: 1, panelHeightRef: { current: null }, leavingRectRef: { current: null } });
 
 export function Tabs({ value, defaultValue, onValueChange, className, ...props }: RootProps) {
   const [internal, setInternal] = useState(defaultValue ?? "");
   const [keyboard, setKeyboard] = useState(false);
   const [direction, setDirection] = useState(1);
   const active = value ?? internal;
-  const layoutId = useId();
   const root = useRef<HTMLDivElement>(null);
   const panelHeightRef = useRef<number | null>(null);
   const leavingRectRef = useRef<DOMRect | null>(null);
@@ -36,12 +36,17 @@ export function Tabs({ value, defaultValue, onValueChange, className, ...props }
     if (from >= 0 && to >= 0 && from !== to) setDirection(to > from ? 1 : -1);
     if (value === undefined) setInternal(next); onValueChange?.(next);
   }
-  const context = useMemo(() => ({ active, layoutId, direction, keyboard, panelHeightRef, leavingRectRef }), [active, layoutId, direction, keyboard]);
-  return <TabsContext.Provider value={context}><LayoutGroup id={layoutId}><TabsPrimitive.Root {...props} ref={root} className={[styles.root, className].filter(Boolean).join(" ")} value={active} onValueChange={handleChange}/></LayoutGroup></TabsContext.Provider>;
+  const context = useMemo(() => ({ active, direction, keyboard, panelHeightRef, leavingRectRef }), [active, direction, keyboard]);
+  return <TabsContext.Provider value={context}><TabsPrimitive.Root {...props} ref={root} className={[styles.root, className].filter(Boolean).join(" ")} value={active} onValueChange={handleChange}/></TabsContext.Provider>;
 }
 
-export function TabsList({ className, ...props }: ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
-  const { active } = useContext(TabsContext);
+export interface TabsListProps extends ComponentPropsWithoutRef<typeof TabsPrimitive.List> {
+  /** "pill" is a segmented track; "line" is an underline for page sections. */
+  variant?: "pill" | "line";
+}
+
+export function TabsList({ className, children, variant = "pill", ...props }: TabsListProps) {
+  const { active, keyboard } = useContext(TabsContext);
   const reduced = useReducedMotion();
   const shell = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -82,25 +87,20 @@ export function TabsList({ className, ...props }: ComponentPropsWithoutRef<typeo
   }, [update]);
   useLayoutEffect(() => { reveal(list.current?.querySelector<HTMLElement>('[role="tab"][data-state="active"]') ?? null); }, [active, reveal]);
   const scrollTabs = (direction: number) => viewport.current?.scrollBy({ left: direction * (viewport.current?.clientWidth ?? 0) * .75, behavior: reduced ? "instant" : "smooth" });
-  return <div ref={shell} className={styles.listShell} data-overflow={edges.overflow} data-left={edges.left} data-right={edges.right}>
+  return <div ref={shell} className={styles.listShell} data-variant={variant} data-overflow={edges.overflow} data-left={edges.left} data-right={edges.right}>
     {edges.overflow && <Button type="button" variant="ghost" size="sm" className={`${styles.scrollButton} ${styles.scrollLeft}`} aria-label="Scroll tabs left" disabled={!edges.left} onClick={() => scrollTabs(-1)}><Icon icon={ArrowLeft01Icon} /></Button>}
     <motion.div ref={viewport} layoutScroll className={styles.viewport} onFocusCapture={event => { if (event.target instanceof HTMLElement && event.target.getAttribute("role") === "tab") reveal(event.target); }}>
-      <TabsPrimitive.List {...props} ref={list} className={[styles.list, className].filter(Boolean).join(" ")}/>
+      <TabsPrimitive.List {...props} ref={list} className={[styles.list, className].filter(Boolean).join(" ")}><ElasticIndicator selector={'[role="tab"][data-state="active"]'} instant={keyboard} className={styles.selection} />{children}</TabsPrimitive.List>
     </motion.div>
     {edges.overflow && <Button type="button" variant="ghost" size="sm" className={`${styles.scrollButton} ${styles.scrollRight}`} aria-label="Scroll tabs right" disabled={!edges.right} onClick={() => scrollTabs(1)}><Icon icon={ArrowRight01Icon} /></Button>}
   </div>;
 }
 
-export function TabsTrigger({ className, children, value, ...props }: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
-  const { active, keyboard } = useContext(TabsContext);
-  const reduced = useReducedMotion();
-  // The LayoutGroup in Tabs scopes the highlight to this instance, so it glides between triggers but never flies in from another tab set.
+export function TabsTrigger({ className, children, value, count, ...props }: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & { /** A small total shown beside the label. */ count?: number }) {
   return <TabsPrimitive.Trigger {...props} value={value} data-value={value} className={[styles.trigger, className].filter(Boolean).join(" ")}>
-    {active === value && <motion.span className={styles.selection} layoutId="selection" layoutDependency={active} transition={reduced || keyboard ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true"/>}
-    <span className={styles.triggerLabel}>{children}</span>
+    <span className={styles.triggerLabel}>{children}{count === undefined ? null : <span className={styles.count}>{count}</span>}</span>
   </TabsPrimitive.Trigger>;
 }
-
 const panelMotion: Variants = {
   enter: (direction: number) => ({ opacity: 0, x: direction * 4 }),
   center: { opacity: 1, x: 0, transition: { opacity: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }, x: motionTokens.spring.smooth } },

@@ -1,7 +1,10 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ChartNoAxesColumn } from 'lucide-react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { pop, transitions } from '../../../design-system/motion/presets'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import s from './chart.module.css'
 
 export { s as chartStyles }
@@ -21,13 +24,17 @@ export function useHoverIndex() {
 export function useWidth(fallback = 560) {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(fallback)
+  const [node, setNode] = useState<HTMLDivElement | null>(null)
+  // The measured element can be replaced (a layout switch, a loading state), so follow whichever one the ref holds now.
   useEffect(() => {
-    const node = ref.current
+    if (ref.current !== node) setNode(ref.current)
+  })
+  useEffect(() => {
     if (!node || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(([entry]) => entry && entry.contentRect.width > 0 && setWidth(Math.round(entry.contentRect.width)))
     observer.observe(node)
     return () => observer.disconnect()
-  }, [])
+  }, [node])
   return [ref, width] as const
 }
 
@@ -37,14 +44,19 @@ export function useHidden() {
   return useMemo(() => ({ hidden, toggle }), [hidden])
 }
 
-export function Legend({ items, hidden, onToggle }: { items: { name: string; color: string }[]; hidden: string[]; onToggle: (name: string) => void }) {
+export type LegendItem = { name: string; color: string; dashed?: boolean; value?: ReactNode }
+
+/** Series toggles. `onHighlight` reports the key under the pointer or focus, so a chart can dim the other series. */
+export function Legend({ items, hidden, onToggle, onHighlight }: { items: LegendItem[]; hidden: string[]; onToggle: (name: string) => void; onHighlight?: (name: string | null) => void }) {
   return (
     <ul className={s.legend} aria-label="Legend">
       {items.map((i) => (
         <li key={i.name}>
-          <button type="button" className={s.key} aria-pressed={!hidden.includes(i.name)} onClick={() => onToggle(i.name)}>
-            <span className={s.swatch} style={{ background: i.color }} aria-hidden="true" />
+          <button type="button" className={s.key} aria-pressed={!hidden.includes(i.name)} data-dashed={i.dashed || undefined} style={{ '--series': i.color } as CSSProperties} onClick={() => onToggle(i.name)}
+            onPointerEnter={() => onHighlight?.(i.name)} onPointerLeave={() => onHighlight?.(null)} onFocus={() => onHighlight?.(i.name)} onBlur={() => onHighlight?.(null)}>
+            <span className={s.swatch} aria-hidden="true" />
             {i.name}
+            {i.value !== undefined && <span className={s.keyValue}>{i.value}</span>}
           </button>
         </li>
       ))}
@@ -52,15 +64,86 @@ export function Legend({ items, hidden, onToggle }: { items: { name: string; col
   )
 }
 
-export function Tooltip({ show, x, width, children }: { show: boolean; x: number; width: number; children: ReactNode }) {
+export type TooltipRow = { name: string; value: ReactNode; color?: string; dashed?: boolean; active?: boolean; delta?: ReactNode; tone?: 'up' | 'down' }
+
+/** The inside of every chart tooltip: a title, one row per value, and an optional footer. */
+export function TooltipBody({ title, aside, rows, footer }: { title: ReactNode; aside?: ReactNode; rows: TooltipRow[]; footer?: ReactNode }) {
+  return (
+    <>
+      <div className={s.tipTitle}><span>{title}</span>{aside && <span>{aside}</span>}</div>
+      {rows.map((r) => (
+        <div key={r.name} className={s.tipRow} data-active={r.active || undefined} style={r.color ? ({ '--series': r.color } as CSSProperties) : undefined}>
+          {r.color && <span className={s.tipSwatch} data-dashed={r.dashed || undefined} aria-hidden="true" />}
+          <span className={s.tipName}>{r.name}</span>
+          <span className={s.srTable}>: </span>
+          <span className={s.tipValue}>{r.value}</span>
+          {r.delta !== undefined && <span className={s.tipDelta} data-tone={r.tone}>{r.delta}</span>}
+        </div>
+      ))}
+      {footer && <div className={s.tipFoot}>{footer}</div>}
+    </>
+  )
+}
+
+/** Sits beside the cursor at `x`, flips before it would leave the plot, and travels between points. */
+export function Tooltip({ show, x, width, top, instant, children }: { show: boolean; x: number; width: number; top?: number; /** Jump instead of travelling, for keyboard moves. */ instant?: boolean; children: ReactNode }) {
+  const reduced = useReducedMotion()
+  const flip = x > width / 2
+  const at = { left: flip ? x - 12 : x + 12, x: flip ? '-100%' : '0%', top: top ?? 0 }
   return (
     <AnimatePresence>
       {show && (
-        <motion.div className={s.tooltip} {...pop} animate={{ opacity: 1, scale: 1, left: x > width / 2 ? x - 12 : x + 12, x: x > width / 2 ? '-100%' : '0%' }} initial={{ opacity: 0, scale: 0.95, left: x, x: '0%' }} transition={transitions.press} role="status">
+        <motion.div className={s.tooltip} initial={{ ...pop.initial, ...at }} animate={{ opacity: 1, scale: 1, ...at }} exit={pop.exit} transition={reduced || instant ? { duration: 0 } : transitions.glide} role="status">
           {children}
         </motion.div>
       )}
     </AnimatePresence>
+  )
+}
+
+export type ChartStateShape = 'line' | 'bars' | 'ring' | 'rows' | 'cells'
+
+function Skeleton({ shape }: { shape: ChartStateShape }) {
+  if (shape === 'ring') return <svg className={s.skeleton} viewBox="0 0 100 100" aria-hidden="true"><circle className={s.ring} cx="50" cy="50" r="36" fill="none" /></svg>
+  return (
+    <svg className={s.skeleton} viewBox="0 0 120 60" preserveAspectRatio="none" aria-hidden="true">
+      {(shape === 'line' || shape === 'bars') && [12, 28, 44].map((y) => <line key={y} className={s.guide} x1="0" x2="120" y1={y} y2={y} />)}
+      {shape === 'line' && <path d="M0 44C14 40 20 28 34 30S56 42 70 32 96 12 120 16" />}
+      {shape === 'bars' && [30, 20, 36, 14, 26, 8, 22, 18].map((y, i) => <rect key={i} x={3 + i * 15} y={y} width="9" height={60 - y} rx="1" />)}
+      {shape === 'rows' && [104, 82, 66, 48, 30].map((w, i) => <rect key={i} x="0" y={3 + i * 12} width={w} height="6" rx="1" />)}
+      {shape === 'cells' && Array.from({ length: 48 }, (_, i) => <rect key={i} x={(i % 12) * 10 + 1} y={Math.floor(i / 12) * 15 + 1} width="8" height="12" rx="1" />)}
+    </svg>
+  )
+}
+
+/** What a data region shows while it loads or when there is nothing to draw. */
+export function ChartState({ state, height, shape = 'line', message = 'No data for this range', action }: { state: 'loading' | 'empty'; height?: number; shape?: ChartStateShape; message?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className={s.state} style={{ height }} data-state={state}>
+      {state === 'loading' ? (
+        <><Skeleton shape={shape} /><span role="status" className={s.srTable}>Loading chart</span></>
+      ) : (
+        <div className={s.empty}>
+          <span className={s.emptyIcon} aria-hidden="true"><ChartNoAxesColumn size={iconSize.md} /></span>
+          <span>{message}</span>
+          {action}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Loading and empty states for charts with their own chrome. The chart stays mounted, so its measurements and
+ * observers survive, and the state takes exactly its box.
+ */
+export function ChartFrame({ loading = false, empty = false, shape, message, children }: { loading?: boolean; empty?: boolean; shape?: ChartStateShape; message?: ReactNode; children: ReactNode }) {
+  const state = loading ? 'loading' : empty ? 'empty' : null
+  return (
+    <div className={state ? s.busy : s.idle} aria-busy={loading || undefined}>
+      {children}
+      {state && <div className={s.veil}><ChartState state={state} shape={shape} message={message} /></div>}
+    </div>
   )
 }
 

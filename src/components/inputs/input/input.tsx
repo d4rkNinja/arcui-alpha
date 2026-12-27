@@ -2,8 +2,8 @@
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
 import { RollingDigit } from "../../data-display/animated-counter/animated-counter";
-import { forwardRef, useEffect, useId, useRef, useState } from "react";
-import type { InputHTMLAttributes } from "react";
+import { forwardRef, useCallback, useEffect, useId, useRef, useState } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
@@ -13,6 +13,16 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   description?: string;
   error?: string;
+  /** Icon or short text before the value, such as a search glyph or a currency. */
+  leading?: ReactNode;
+  /** Short text or a control after the value, such as a unit. */
+  trailing?: ReactNode;
+  /** Show a clear button while there is a value. Clearing fires onChange like typing does. */
+  clearable?: boolean;
+  /** Show a ring that fills towards maxLength. */
+  showCount?: boolean;
+  /** Draw a tick in the field once the value has been accepted. */
+  success?: boolean;
 }
 
 const isNumber = (word: string) => /^\d[\d.,/:]*%?$/.test(word);
@@ -63,17 +73,51 @@ function MessageRow({ id, text, className, alert }: { id?: string; text: string;
   </motion.span>;
 }
 
+/** Sets a value the way typing would, so React's onChange fires for controlled and uncontrolled fields alike. */
+function typeInto(input: HTMLInputElement, value: string) {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+/** Characters used out of maxLength. The number itself only shows in the last fifth. */
+function CountRing({ used, max }: { used: number; max: number }) {
+  const ratio = Math.min(1, used / max);
+  const near = ratio >= .8;
+  return <span className={styles.count} data-near={near && ratio < 1 ? "" : undefined} data-full={ratio >= 1 ? "" : undefined}>
+    {near && <span aria-hidden="true">{max - used}</span>}
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle className={styles.countTrack} cx="12" cy="12" r="9" /><circle className={styles.countFill} cx="12" cy="12" r="9" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - ratio} /></svg>
+  </span>;
+}
+
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, description, error, id, className, ...props }, ref,
+  { label, description, error, leading, trailing, clearable, showCount, success, id, className, onInput, ...props }, ref,
 ) {
   const generatedId = useId();
   const controlId = id ?? generatedId;
   const hintId = description ? `${controlId}-description` : undefined;
   const errorId = error ? `${controlId}-error` : undefined;
   const describedBy = [props["aria-describedby"], hintId, errorId].filter(Boolean).join(" ") || undefined;
+  const node = useRef<HTMLInputElement | null>(null);
+  const setRefs = useCallback((input: HTMLInputElement | null) => {
+    node.current = input;
+    if (typeof ref === "function") ref(input); else if (ref) ref.current = input;
+  }, [ref]);
+  const [typed, setTyped] = useState(() => String(props.defaultValue ?? ""));
+  const value = props.value === undefined ? typed : String(props.value);
+  const invalid = error ? true : props["aria-invalid"];
+  const adorned = Boolean(leading || trailing || clearable || showCount || success !== undefined);
+  const control = <input {...props} id={controlId} ref={setRefs} className={[styles.input, className].filter(Boolean).join(" ")} aria-invalid={invalid} aria-describedby={describedBy} onInput={event => { setTyped(event.currentTarget.value); onInput?.(event); }} />;
+
   return <div className={styles.field}>
     <label className={styles.label} htmlFor={controlId}>{label}</label>
-    <input {...props} id={controlId} ref={ref} className={[styles.input, className].filter(Boolean).join(" ")} aria-invalid={error ? true : props["aria-invalid"]} aria-describedby={describedBy}/>
+    {adorned ? <div className={styles.shell} data-invalid={invalid === true || invalid === "true" ? "" : undefined} data-disabled={props.disabled ? "" : undefined} onPointerDown={event => { if (event.target === event.currentTarget) { event.preventDefault(); node.current?.focus(); } }}>
+      {leading && <span className={styles.affix}>{leading}</span>}
+      {control}
+      {clearable && value && !props.disabled && !props.readOnly ? <button type="button" className={styles.clear} aria-label="Clear value" aria-controls={controlId} onClick={() => { const input = node.current; if (!input) return; typeInto(input, ""); setTyped(""); input.focus(); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg></button> : null}
+      {showCount && props.maxLength ? <CountRing used={value.length} max={props.maxLength} /> : null}
+      {success && !invalid ? <span className={styles.success} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg></span> : null}
+      {trailing && <span className={styles.affix}>{trailing}</span>}
+    </div> : control}
     {/* Reuse one measured slot when validation replaces the hint. Both can still appear together. */}
     <FieldMessage id={hintId ?? errorId} text={description || error} className={description ? styles.description : styles.error} alert={!description && !!error} />
     <FieldMessage id={errorId} text={description ? error : undefined} className={styles.error} alert />

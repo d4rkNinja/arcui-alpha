@@ -1,8 +1,12 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Keyboard, Search, X } from 'lucide-react'
+import { GlideHighlight } from '../../../design-system/motion/indicator'
 import { useEffect, useId, useMemo, useState } from 'react'
 import { cx } from '../../../utilities/cx'
+import { Button } from '../button/button'
+import { Input } from '../../inputs/input/input'
 import { formatShortcut, isTypingTarget, sampleActions, ShortcutKeys, type Action } from '../action-system/action-system'
 import s from './shortcut-sheet.module.css'
 
@@ -55,11 +59,11 @@ export function ShortcutSheet({ actions = sampleActions, title = 'Keyboard short
   return (
     <Dialog.Root open={open} onOpenChange={(next) => { setOpen(next); if (!next) setQuery('') }}>
       <Dialog.Trigger asChild>
-        <button type="button" className={cx(s.trigger, className)} aria-keyshortcuts={hotkey ? '?' : undefined}>
-          <Keyboard size={16} aria-hidden="true" />
+        <Button type="button" variant="secondary" className={cx(s.trigger, className)} aria-keyshortcuts={hotkey ? '?' : undefined}>
+          <Keyboard size={iconSize.md} aria-hidden="true" />
           <span>{triggerLabel}</span>
           {hotkey && <kbd className={s.hint}>?</kbd>}
-        </button>
+        </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className={s.overlay} />
@@ -69,18 +73,19 @@ export function ShortcutSheet({ actions = sampleActions, title = 'Keyboard short
               <Dialog.Title className={s.title}>{title}</Dialog.Title>
               <Dialog.Description className={s.description}>Press a shortcut anywhere on the page, outside a text field.</Dialog.Description>
             </div>
-            <Dialog.Close className={s.close} aria-label="Close">
-              <X size={16} aria-hidden="true" />
+            <Dialog.Close asChild>
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Close"><X size={iconSize.md} aria-hidden="true" /></Button>
             </Dialog.Close>
           </div>
           <div className={s.search}>
-            <Search size={16} className={s.searchIcon} aria-hidden="true" />
-            <input
-              type="search" className={s.input} placeholder="Search shortcuts" aria-label="Search shortcuts" autoComplete="off" spellCheck={false}
+            <Input
+              type="search" label="Search shortcuts" placeholder="Search by name or key" autoComplete="off" spellCheck={false}
+              leading={<Search size={iconSize.sm} aria-hidden="true" />} clearable
               value={query} onChange={(e) => setQuery(e.target.value)}
             />
           </div>
           <div className={s.list} role="region" aria-label="Shortcut list" tabIndex={0}>
+            <GlideHighlight hover="li" className={s.highlight} />
             {groups.map(([name, items], index) => (
               <section key={name} className={s.group} aria-labelledby={`${uid}-g${index}`}>
                 <h3 id={`${uid}-g${index}`} className={s.groupName}>{name}</h3>
@@ -99,7 +104,7 @@ export function ShortcutSheet({ actions = sampleActions, title = 'Keyboard short
             ))}
             {total === 0 && <p className={s.empty}>No shortcuts match &ldquo;{query}&rdquo;.</p>}
           </div>
-          <p className={s.hidden} role="status" aria-live="polite">{total === 1 ? '1 shortcut' : `${total} shortcuts`}</p>
+          <p className={s.foot} role="status" aria-live="polite">{total === 1 ? '1 shortcut' : `${total} shortcuts`}</p>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

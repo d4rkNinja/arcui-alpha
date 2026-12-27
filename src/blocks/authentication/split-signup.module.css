@@ -95,7 +95,7 @@
   }
 
   40% {
-    opacity: 0.9;
+    opacity: var(--opacity-near);
   }
 
   to {
@@ -112,7 +112,7 @@
 
 @keyframes ping {
   from {
-    opacity: 0.9;
+    opacity: var(--opacity-near);
     transform: scale(0.6);
   }
 
@@ -215,7 +215,7 @@
   flex-direction: column;
   gap: var(--space-5);
   width: 100%;
-  max-width: 22rem;
+  max-width: calc(var(--unit) * 88);
 }
 
 .form {
@@ -327,8 +327,8 @@
   top: 50%;
   right: var(--space-2);
   display: grid;
-  width: 2rem;
-  height: 2rem;
+  width: calc(var(--unit) * 8);
+  height: calc(var(--unit) * 8);
   place-items: center;
   color: var(--text-secondary);
   background: transparent;
@@ -500,7 +500,7 @@
   .card {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    min-height: 36rem;
+    min-height: calc(var(--unit) * 144);
   }
 
   .plan {
@@ -543,6 +543,6 @@
 
   .steam {
     stroke-dasharray: none;
-    opacity: 0.5;
+    opacity: var(--opacity-disabled);
   }
 }

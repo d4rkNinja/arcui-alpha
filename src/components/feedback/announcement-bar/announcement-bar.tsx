@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { RollingDigit } from "../../data-display/animated-counter/animated-counter";
 import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
@@ -72,7 +73,7 @@ const enter = [...motionTokens.ease.enter] as Bezier;
 const standard = [...motionTokens.ease.standard] as Bezier;
 const physical = (visualDuration: number, bounce: number): Transition => {
   const root = 2 * Math.PI / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
+  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }; // motion-ok: derived from the named spring tokens
 };
 const { spring } = motionTokens;
 const RISE = physical(spring.smooth.visualDuration, 0), HEIGHT = physical(spring.smooth.visualDuration, 0), COLLAPSE = physical(spring.smooth.visualDuration, 0);
@@ -145,8 +146,8 @@ function Face({ announcement, direction, reduced, position, total, onSize, onAct
   }, [onSize, present]);
   const { action, countdown } = announcement;
   const cta = action ? action.href
-    ? <a className={styles.cta} href={action.href} onClick={() => { action.onClick?.(); onAction?.(announcement); }}>{action.label}<Icon icon={ArrowRight02Icon} size={14} /></a>
-    : <Button type="button" variant="ghost" size="sm" className={styles.cta} onClick={() => { action.onClick?.(); onAction?.(announcement); }}>{action.label}<Icon icon={ArrowRight02Icon} size={14} /></Button> : null;
+    ? <a className={styles.cta} href={action.href} onClick={() => { action.onClick?.(); onAction?.(announcement); }}>{action.label}<Icon icon={ArrowRight02Icon} size={iconSize.sm} /></a>
+    : <Button type="button" variant="ghost" size="sm" className={styles.cta} onClick={() => { action.onClick?.(); onAction?.(announcement); }}>{action.label}<Icon icon={ArrowRight02Icon} size={iconSize.sm} /></Button> : null;
   return <motion.div ref={ref} className={styles.face} custom={direction} variants={reduced ? fadeVariants : faceVariants} initial="hidden" animate="shown" exit="gone"
     role={total > 1 ? "group" : undefined} aria-roledescription={total > 1 ? "slide" : undefined} aria-label={total > 1 ? `${position} of ${total}` : undefined} inert={!present || undefined}>
     <p className={styles.message}>
@@ -259,17 +260,17 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(fun
         </motion.div>
         <div className={styles.controls}>
           {navigable ? <>
-            <Button type="button" variant="ghost" size="sm" className={styles.icon} aria-label="Previous announcement" aria-controls={`${uid}-slides`} onClick={() => go(-1)}><Icon icon={ArrowUp01Icon} size={16} /></Button>
+            <Button type="button" variant="ghost" size="sm" className={styles.icon} aria-label="Previous announcement" aria-controls={`${uid}-slides`} onClick={() => go(-1)}><Icon icon={ArrowUp01Icon} size={iconSize.md} /></Button>
             {rotating ? <Button type="button" variant="ghost" size="sm" className={styles.ring} aria-label={userPaused ? "Resume announcements" : "Pause announcements"} aria-pressed={userPaused} onClick={() => setUserPaused(paused => !paused)}>
               <svg viewBox="0 0 20 20" aria-hidden="true">
                 <circle cx="10" cy="10" r="8" className={styles.ringTrack} />
                 <motion.circle cx="10" cy="10" r="8" className={styles.ringFill} strokeDasharray={RING} style={{ strokeDashoffset: dash }} />
               </svg>
-              <span className={styles.ringIcon}>{userPaused ? <Icon icon={PlayIcon} size={14} /> : <Icon icon={PauseIcon} size={14} />}</span>
+              <span className={styles.ringIcon}>{userPaused ? <Icon icon={PlayIcon} size={iconSize.sm} /> : <Icon icon={PauseIcon} size={iconSize.sm} />}</span>
             </Button> : null}
-            <Button type="button" variant="ghost" size="sm" className={styles.icon} aria-label="Next announcement" aria-controls={`${uid}-slides`} onClick={() => go(1)}><Icon icon={ArrowDown01Icon} size={16} /></Button>
+            <Button type="button" variant="ghost" size="sm" className={styles.icon} aria-label="Next announcement" aria-controls={`${uid}-slides`} onClick={() => go(1)}><Icon icon={ArrowDown01Icon} size={iconSize.md} /></Button>
           </> : null}
-          {dismissible ? <Button type="button" variant="ghost" size="sm" className={styles.icon} aria-label="Dismiss" onClick={dismiss}><Icon icon={Cancel01Icon} size={16} /></Button> : null}
+          {dismissible ? <Button type="button" variant="ghost" size="sm" className={styles.icon} aria-label="Dismiss" onClick={dismiss}><Icon icon={Cancel01Icon} size={iconSize.md} /></Button> : null}
         </div>
       </div>
     </motion.section> : null}

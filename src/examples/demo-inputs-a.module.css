@@ -3,7 +3,7 @@
 .price { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); min-width: 0; }
 .price > span { color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-regular); }
 .top { align-self: flex-start; }
-.narrow { max-width: 21.25rem; }
+.narrow { max-width: calc(var(--unit) * 85); }
 .reads { margin: 0; padding: 0; list-style: none; }
 .read { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); border-bottom: var(--border-width) solid var(--border-subtle); font-size: var(--text-sm); }
 .read > span:last-child { margin-inline-start: auto; color: var(--text-muted); font-size: var(--text-xs); }

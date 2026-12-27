@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion, useAnimationFrame, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react'
 import { Check, CornerDownRight, Pause, Play, RotateCcw, XCircle } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
@@ -7,6 +8,7 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp as clampBetween, cx } from '../../../utilities/cx'
 import { MODEL_PATH, TOOL_PATHS } from './run-timeline-art'
 import styles from './run-timeline.module.css'
+import { ChartFrame } from '../core/chart'
 
 /** Clamp to 0..1 unless another range is given. */
 const clamp = (value: number, min = 0, max = 1) => clampBetween(value, min, max)
@@ -106,6 +108,8 @@ export interface RunTimelineProps {
   className?: string
   /** Inline style on the root. */
   style?: CSSProperties
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 /* ---------- sample ---------- */
@@ -265,7 +269,7 @@ function SpanButton({ n, agentName, color, duration, t, tabbable, pinned, dim, s
         {failed ? <motion.span className={styles.failedFill} style={{ opacity: failedAmount }} /> : null}
         {span.kind === 'waiting' ? null : (
           <span className={styles.barText}>
-            {span.retry ? <RotateCcw size={10} className={styles.retry} aria-hidden="true" /> : null}
+            {span.retry ? <RotateCcw size={iconSize.xs} className={styles.retry} aria-hidden="true" /> : null}
             {span.kind === 'tool' ? <ToolMark tool={span.tool} /> : null}
             <span className={styles.barLabel}>{span.label}</span>
           </span>
@@ -273,7 +277,7 @@ function SpanButton({ n, agentName, color, duration, t, tabbable, pinned, dim, s
       </motion.span>
       {failed ? (
         <motion.span className={styles.failedMark} style={{ opacity: failedAmount }} aria-hidden="true">
-          <XCircle size={11} />
+          <XCircle size={iconSize.xs} />
         </motion.span>
       ) : null}
     </motion.button>
@@ -307,7 +311,7 @@ export function RunTimeline({
   onSpanSelect,
   onComplete,
   className,
-  style,
+  style, loading = false,
 }: RunTimelineProps) {
   const reduced = useReducedMotion()
   const source = run ?? SAMPLE
@@ -633,13 +637,13 @@ export function RunTimeline({
         </span>
         {failed ? (
           <span className={styles.detailFailed}>
-            <XCircle size={13} aria-hidden="true" />
+            <XCircle size={iconSize.sm} aria-hidden="true" />
             Failed{n.span.detail ? `: ${n.span.detail}` : ''}
           </span>
         ) : null}
         {n.span.retry ? (
           <span className={styles.detailMeta}>
-            <RotateCcw size={12} aria-hidden="true" />
+            <RotateCcw size={iconSize.xs} aria-hidden="true" />
             Retry of the failed call
           </span>
         ) : null}
@@ -651,7 +655,7 @@ export function RunTimeline({
   const summary: ReactNode = (
     <div className={styles.stats}>
       <span className={styles.state} data-state={done ? 'done' : playing ? 'play' : 'pause'}>
-        {done ? <Check size={13} aria-hidden="true" /> : null}
+        {done ? <Check size={iconSize.sm} aria-hidden="true" /> : null}
         {stateText}
       </span>
       <dl className={styles.cells}>
@@ -677,16 +681,16 @@ export function RunTimeline({
   )
 
   return (
-    <section ref={root} data-house="" className={cx(styles.root, className)} style={style} aria-label={heading}>
+    <ChartFrame loading={loading} shape="rows"><section ref={root} data-house="" className={cx(styles.root, className)} style={style} aria-label={heading}>
       <header className={styles.head}>
         <h3 className={styles.title}>{heading}</h3>
         {live ? null : (
           <div className={styles.transport}>
             <button type="button" className={styles.round} aria-label={playing ? 'Pause' : 'Play'} onClick={togglePlay}>
-              {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+              {playing ? <Pause size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}
             </button>
             <button type="button" className={styles.round} aria-label="Replay from start" onClick={restart}>
-              <RotateCcw size={15} aria-hidden="true" />
+              <RotateCcw size={iconSize.md} aria-hidden="true" />
             </button>
             {speeds.length > 1 ? (
               <div className={styles.speeds} role="radiogroup" aria-label="Speed">
@@ -705,8 +709,8 @@ export function RunTimeline({
         <li><span className={cx(styles.swatch, styles.swThink)} aria-hidden="true" />Reasoning</li>
         <li><span className={cx(styles.swatch, styles.swTool)} aria-hidden="true" />Tool use</li>
         <li><span className={cx(styles.swatch, styles.swWait)} aria-hidden="true" />Standing by</li>
-        <li><CornerDownRight size={12} aria-hidden="true" />Passed on</li>
-        <li><XCircle size={12} className={styles.legendFail} aria-hidden="true" />Failed</li>
+        <li><CornerDownRight size={iconSize.xs} aria-hidden="true" />Passed on</li>
+        <li><XCircle size={iconSize.xs} className={styles.legendFail} aria-hidden="true" />Failed</li>
       </ul>
       <div className={styles.plotWrap}>
         <div
@@ -803,7 +807,7 @@ export function RunTimeline({
         </AnimatePresence>
       </div>
       <span className={styles.srOnly} role="status" aria-live="polite">{announce}</span>
-    </section>
+    </section></ChartFrame>
   )
 }
 

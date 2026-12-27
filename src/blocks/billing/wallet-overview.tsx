@@ -23,7 +23,7 @@ import { MoneyInput } from '../../components/inputs/money-input/money-input'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { transitions } from '../../design-system/motion/presets'
-import { stagger } from '../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import styles from './wallet-overview.module.css'
 
 type WalletId = 'main' | 'reserve'
@@ -102,21 +102,21 @@ const rangeOptions = [
 ]
 
 const panels: { id: PanelId; label: string; icon: ReactNode; field: string; action: string; title: string; done: string }[] = [
-  { id: 'send', label: 'Pay a bill', icon: <ArrowUpRight size={16} />, field: 'Bill amount', action: 'Confirm payment', title: 'Supplier bill', done: 'Bill paid' },
-  { id: 'deposit', label: 'Log a payment', icon: <Plus size={16} />, field: 'Payment received', action: 'Save payment', title: 'Client payment', done: 'Payment logged' },
-  { id: 'swap', label: 'Shift funds', icon: <ArrowLeftRight size={16} />, field: 'Amount to shift', action: 'Confirm shift', title: 'Account shift', done: 'Funds shifted' },
-  { id: 'buy', label: 'Order stock', icon: <Package size={16} />, field: 'Order total', action: 'Place order', title: 'Stock order', done: 'Stock ordered' },
+  { id: 'send', label: 'Pay a bill', icon: <ArrowUpRight size={iconSize.md} />, field: 'Bill amount', action: 'Confirm payment', title: 'Supplier bill', done: 'Bill paid' },
+  { id: 'deposit', label: 'Log a payment', icon: <Plus size={iconSize.md} />, field: 'Payment received', action: 'Save payment', title: 'Client payment', done: 'Payment logged' },
+  { id: 'swap', label: 'Shift funds', icon: <ArrowLeftRight size={iconSize.md} />, field: 'Amount to shift', action: 'Confirm shift', title: 'Account shift', done: 'Funds shifted' },
+  { id: 'buy', label: 'Order stock', icon: <Package size={iconSize.md} />, field: 'Order total', action: 'Place order', title: 'Stock order', done: 'Stock ordered' },
 ]
 
 const iconFor: Record<Kind, ReactNode> = {
-  receipt: <ArrowDownLeft size={16} />,
-  tools: <Wrench size={16} />,
-  type: <FileText size={16} />,
-  send: <ArrowUpRight size={16} />,
-  deposit: <Plus size={16} />,
-  swap: <ArrowLeftRight size={16} />,
-  buy: <Truck size={16} />,
-  topup: <Plus size={16} />,
+  receipt: <ArrowDownLeft size={iconSize.md} />,
+  tools: <Wrench size={iconSize.md} />,
+  type: <FileText size={iconSize.md} />,
+  send: <ArrowUpRight size={iconSize.md} />,
+  deposit: <Plus size={iconSize.md} />,
+  swap: <ArrowLeftRight size={iconSize.md} />,
+  buy: <Truck size={iconSize.md} />,
+  topup: <Plus size={iconSize.md} />,
 }
 
 /** Signed currency with a true minus sign, such as +$3,850.00 or −$2,148.00. */
@@ -277,7 +277,7 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
             aria-controls={`${uid}-ledger`}
             onClick={() => { setSearching((s) => !s); if (searching) setQuery('') }}
           >
-            <Search size={18} aria-hidden="true" />
+            <Search size={iconSize.lg} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -287,7 +287,7 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
             aria-controls={`${uid}-notices`}
             onClick={() => { setNoticesOpen((o) => !o); setSeen(true) }}
           >
-            <Bell size={18} aria-hidden="true" />
+            <Bell size={iconSize.lg} aria-hidden="true" />
             {seen ? null : <span className={styles.dot} aria-hidden="true" />}
           </button>
         </div>
@@ -451,7 +451,7 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
               aria-label={hidden ? 'Reveal figures' : 'Mask figures'}
               onClick={() => setHidden((h) => !h)}
             >
-              {hidden ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+              {hidden ? <EyeOff size={iconSize.md} aria-hidden="true" /> : <Eye size={iconSize.md} aria-hidden="true" />}
             </button>
           </div>
           <SegmentedControl label="Range" options={rangeOptions} value={range} onValueChange={(v) => { setRange(v as Range); setScrub(null) }} />
@@ -501,7 +501,7 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
       <footer className={styles.foot}>
         <span>Demo ledger. No money moves.</span>
         <button type="button" className={styles.topUp} onClick={topUp}>
-          <Plus size={16} aria-hidden="true" />
+          <Plus size={iconSize.md} aria-hidden="true" />
           Credit {money(demoTopUpCents / 100, 'USD', 2)}
         </button>
       </footer>

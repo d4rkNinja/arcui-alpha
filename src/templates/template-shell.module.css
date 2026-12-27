@@ -1,0 +1,4 @@
+/* One column for every page: blocks fill it instead of each keeping its own showcase width, so their edges line up. */
+.page { display: flex; min-width: 0; flex-direction: column; gap: var(--card-gap); }
+.page > * { min-width: 0; }
+.page > *:not(:empty) { width: 100%; max-width: 100%; margin-inline: 0; }

@@ -1,4 +1,5 @@
 /** Demos for the input components that match the reference previews: histogram to toggle group. */
+import { iconSize } from '../design-system/tokens/tokens'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { AlignCenter, AlignLeft, AlignRight, Blend, Bold, Check, ChevronDown, Copy, Italic, Keyboard, Pencil, Redo2, RotateCcw, RotateCw, SquareRoundCorner, TextAlignJustify, Underline, Undo2, Code2, Megaphone } from 'lucide-react'
 import { Button } from '../components/actions/button/button'
@@ -79,9 +80,9 @@ function NotesDemo() {
     <Column className={c.w42}>
       <div className={c.editorCard}>
         <div className={c.editorBar}>
-          <Button variant="ghost" size="sm" aria-label="Undo" disabled={!history.canUndo} onClick={() => editor.current?.undo()}><Undo2 size={16} /></Button>
-          <Button variant="ghost" size="sm" aria-label="Redo" disabled={!history.canRedo} onClick={() => editor.current?.redo()}><Redo2 size={16} /></Button>
-          <Button variant="ghost" size="sm" aria-label="Reset to the starting notes" onClick={() => editor.current?.setMarkdown(noteStart)}><RotateCcw size={16} /></Button>
+          <Button variant="ghost" size="sm" aria-label="Undo" disabled={!history.canUndo} onClick={() => editor.current?.undo()}><Undo2 size={iconSize.md} /></Button>
+          <Button variant="ghost" size="sm" aria-label="Redo" disabled={!history.canRedo} onClick={() => editor.current?.redo()}><Redo2 size={iconSize.md} /></Button>
+          <Button variant="ghost" size="sm" aria-label="Reset to the starting notes" onClick={() => editor.current?.setMarkdown(noteStart)}><RotateCcw size={iconSize.md} /></Button>
           <span className={c.words}>{words} {words === 1 ? 'word' : 'words'}</span>
         </div>
         <div className={c.editorBody}>
@@ -89,7 +90,7 @@ function NotesDemo() {
         </div>
         <div className={c.outputBar}>
           <SegmentedControl label="Output format" value={format} onValueChange={setFormat} options={[{ value: 'markdown', label: 'Markdown' }, { value: 'html', label: 'HTML' }]} />
-          <Button variant="ghost" size="sm" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />} {copied ? 'Copied' : 'Copy'}</Button>
+          <Button variant="ghost" size="sm" onClick={copy}>{copied ? <Check size={iconSize.md} /> : <Copy size={iconSize.md} />} {copied ? 'Copied' : 'Copy'}</Button>
         </div>
         <pre className={c.outputPre} tabIndex={0} aria-label="Output">{output}</pre>
       </div>
@@ -124,21 +125,24 @@ function ScrubDemo() {
           <ScrubInput label="Y" size="sm" min={-80} max={80} unit="px" track value={v.y} onValueChange={put('y')} />
           <ScrubInput label="W" size="sm" min={24} max={280} unit="px" track value={v.w} onValueChange={put('w')} />
           <ScrubInput label="H" size="sm" min={24} max={220} unit="px" track value={v.h} onValueChange={put('h')} />
-          <ScrubInput label={<RotateCw size={16} aria-hidden="true" />} aria-label="Angle" size="sm" min={-180} max={180} unit="°" track value={v.r} onValueChange={put('r')} />
-          <ScrubInput label={<SquareRoundCorner size={16} aria-hidden="true" />} aria-label="Corner radius" size="sm" min={0} max={80} unit="px" track value={v.c} onValueChange={put('c')} />
+          <ScrubInput label={<RotateCw size={iconSize.md} aria-hidden="true" />} aria-label="Angle" size="sm" min={-180} max={180} unit="°" track value={v.r} onValueChange={put('r')} />
+          <ScrubInput label={<SquareRoundCorner size={iconSize.md} aria-hidden="true" />} aria-label="Corner radius" size="sm" min={0} max={80} unit="px" track value={v.c} onValueChange={put('c')} />
           <div className={c.span}>
-            <ScrubInput label={<Blend size={16} aria-hidden="true" />} aria-label="Opacity" size="sm" min={0} max={100} unit="%" track value={v.o} onValueChange={put('o')} />
+            <ScrubInput label={<Blend size={iconSize.md} aria-hidden="true" />} aria-label="Opacity" size="sm" min={0} max={100} unit="%" track value={v.o} onValueChange={put('o')} />
           </div>
         </div>
       </div>
-      <Row between><Muted>Drag a label to adjust</Muted><Button size="sm" variant="ghost" onClick={() => set(base)}><RotateCcw size={14} /> Reset</Button></Row>
+      <Row between><Muted>Drag a label to adjust</Muted><Button size="sm" variant="ghost" onClick={() => set(base)}><RotateCcw size={iconSize.sm} /> Reset</Button></Row>
     </div>
   )
 }
 
+const sampleProjects = ['Atlas web app', 'Atlas mobile', 'Billing portal', 'Design tokens', 'Release notes']
+
 function SearchDemo() {
   const [v, set] = useState('')
-  return <Column className={c.w16}><SearchField label="Search projects" placeholder="Project name" value={v} onValueChange={set} /></Column>
+  const matches = sampleProjects.filter((name) => name.toLowerCase().includes(v.trim().toLowerCase()))
+  return <Column className={c.w16}><SearchField label="Search projects" placeholder="Project name" value={v} onValueChange={set} shortcut="/" resultCount={matches.length} /><Muted>{v ? matches.join(', ') || 'No sample project matches.' : `${sampleProjects.length} sample projects`}</Muted></Column>
 }
 
 function SegmentedDemo() {
@@ -150,7 +154,7 @@ function SegmentedDemo() {
   )
 }
 
-const teams = [{ value: 'design', label: 'Design', icon: <Pencil size={14} /> }, { value: 'eng', label: 'Engineering', icon: <Code2 size={14} /> }, { value: 'growth', label: 'Growth', icon: <Megaphone size={14} /> }]
+const teams = [{ value: 'design', label: 'Design', icon: <Pencil size={iconSize.sm} /> }, { value: 'eng', label: 'Engineering', icon: <Code2 size={iconSize.sm} /> }, { value: 'growth', label: 'Growth', icon: <Megaphone size={iconSize.sm} /> }]
 
 function ShortcutDemo() {
   const [platform, setPlatform] = useState<Platform>('other')
@@ -171,7 +175,7 @@ function ShortcutDemo() {
       {command
         ? <p className={c.test}>Press <ShortcutKeys shortcut={command} platform={platform} pressed={held} size="sm" /> to test</p>
         : <Muted>Record a command menu shortcut to test it</Muted>}
-      <Button className={c.all} variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Keyboard size={16} /> All shortcuts <ChevronDown size={14} /></Button>
+      <Button className={c.all} variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Keyboard size={iconSize.md} /> All shortcuts <ChevronDown size={iconSize.sm} /></Button>
       {open && <ShortcutList platform={platform} searchable={false} groups={[{ label: 'Editor', items: [{ label: 'Save', shortcut: 'mod+s' }, { label: 'Duplicate', shortcut: 'mod+d' }] }, { label: 'Navigation', items: [{ label: 'Go to inbox', shortcut: 'alt+i' }, { label: 'Search', shortcut: 'mod+k' }] }]} />}
     </Surface>
   )
@@ -212,15 +216,15 @@ function ToggleDemo() {
       <Row>
         <div className={c.toggles}>
           <ToggleGroup type="multiple" value={styles} onValueChange={setStyles} label="Text style">
-            <ToggleGroupItem value="bold" label="Bold"><Bold size={16} /></ToggleGroupItem>
-            <ToggleGroupItem value="italic" label="Italic"><Italic size={16} /></ToggleGroupItem>
-            <ToggleGroupItem value="underline" label="Underline"><Underline size={16} /></ToggleGroupItem>
+            <ToggleGroupItem value="bold" label="Bold"><Bold size={iconSize.md} /></ToggleGroupItem>
+            <ToggleGroupItem value="italic" label="Italic"><Italic size={iconSize.md} /></ToggleGroupItem>
+            <ToggleGroupItem value="underline" label="Underline"><Underline size={iconSize.md} /></ToggleGroupItem>
           </ToggleGroup>
           <ToggleGroup type="single" value={align} onValueChange={(v) => v && setAlign(v)} label="Alignment">
-            <ToggleGroupItem value="left" label="Align left"><AlignLeft size={16} /></ToggleGroupItem>
-            <ToggleGroupItem value="center" label="Align center"><AlignCenter size={16} /></ToggleGroupItem>
-            <ToggleGroupItem value="right" label="Align right"><AlignRight size={16} /></ToggleGroupItem>
-            <ToggleGroupItem value="justify" label="Justify"><TextAlignJustify size={16} /></ToggleGroupItem>
+            <ToggleGroupItem value="left" label="Align left"><AlignLeft size={iconSize.md} /></ToggleGroupItem>
+            <ToggleGroupItem value="center" label="Align center"><AlignCenter size={iconSize.md} /></ToggleGroupItem>
+            <ToggleGroupItem value="right" label="Align right"><AlignRight size={iconSize.md} /></ToggleGroupItem>
+            <ToggleGroupItem value="justify" label="Justify"><TextAlignJustify size={iconSize.md} /></ToggleGroupItem>
           </ToggleGroup>
         </div>
       </Row>
@@ -245,7 +249,15 @@ export const inputDemosC: Record<string, ComponentType> = {
   'shortcut-recorder': ShortcutDemo,
   'signature-pad': SignatureDemo,
   slider: SliderDemo,
-  switch: () => <Center><Switch label="Weekly digest" defaultChecked /></Center>,
+  switch: () => (
+    <Center>
+      <Column width="sm">
+        <Switch labelPosition="start" label="Weekly digest" description="A summary every Monday." defaultChecked />
+        <Switch labelPosition="start" label="Product news" description="New features, about once a month." />
+        <Switch labelPosition="start" label="Usage report" description="Sample of the saving state." loading defaultChecked />
+      </Column>
+    </Center>
+  ),
   'tag-input': () => <Column className={c.wTag}><TagInput label="Project tags" defaultValue={['release', 'web']} description="Enter to add, Backspace twice to remove." /></Column>,
   textarea: () => <Column className={c.wField}><Textarea label="Project note" rows={4} defaultValue="Review the new checkout flow on Friday." /></Column>,
   'time-picker': () => <Column className={c.wTime}><TimePicker label="Review time" defaultValue="09:30" /></Column>,

@@ -6,6 +6,7 @@ import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionV
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./sparkline.module.css";
+import { ChartFrame } from '../core/chart'
 
 export interface SparklineProps {
   data: number[];
@@ -23,6 +24,10 @@ export interface SparklineProps {
   area?: boolean;
   /** Pointer and keyboard scrubbing through the points. */
   interactive?: boolean;
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
+  /** Message when there is nothing to draw. */
+  emptyLabel?: string
 }
 
 /** Copy that holds a number enters from the side it moved toward: a larger value rises from below, a smaller one drops from above. */
@@ -137,7 +142,7 @@ function tipAt(points: Point[], progress: number) {
   return points[points.length - 1]![0];
 }
 
-export function Sparkline({ data, label, value, change, tone = "accent", width = 160, height = 52, labels, formatValue, area = true, interactive = true }: SparklineProps) {
+export function Sparkline({ data, label, value, change, tone = "accent", width = 160, height = 52, labels, formatValue, area = true, interactive = true, loading = false, emptyLabel = 'No data yet' }: SparklineProps) {
   const safeData = data.length > 1 ? data : [data[0] ?? 0, data[0] ?? 0];
   const last = safeData.length - 1;
   const key = safeData.join(",");
@@ -233,7 +238,7 @@ export function Sparkline({ data, label, value, change, tone = "accent", width =
     onPointerUp: (event: PointerEvent<HTMLDivElement>) => { if (event.pointerType !== "mouse") setActive(null); },
     onPointerLeave: () => setActive(null), onPointerCancel: () => setActive(null), onBlur: () => setActive(null), onKeyDown,
   } : {};
-  return <figure ref={ref} className={styles.figure} aria-label={description}>
+  return <ChartFrame loading={loading} shape="line" empty={data.length === 0} message={emptyLabel}><figure ref={ref} className={styles.figure} aria-label={description}>
     <figcaption className={styles.caption}>
       <span className={styles.label}><Roll text={label} whole /></span>
       {headline !== undefined && <strong><Roll text={headline} morph /></strong>}
@@ -256,7 +261,7 @@ export function Sparkline({ data, label, value, change, tone = "accent", width =
         <motion.polyline className={[styles.end, styles[tone]].join(" ")} points={dot} initial={false} animate={{ opacity: landed ? 1 : 0, strokeWidth: landed ? scrubbing ? 10 : 7 : 0 }} transition={reduceMotion ? { duration: 0 } : { opacity: quick, strokeWidth: motionTokens.spring.snappy }} fill="none" strokeLinecap="round" />
       </svg>
     </div>
-  </figure>;
+  </figure></ChartFrame>;
 }
 
 export default Sparkline;

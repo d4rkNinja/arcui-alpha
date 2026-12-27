@@ -1,6 +1,7 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Copy, Paperclip, Pencil, Plus, RefreshCw, Square, ThumbsDown, ThumbsUp, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Copy, Paperclip, Pencil, Plus, RefreshCw, Square, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { collapse, fade, pop, enter, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -11,6 +12,9 @@ import {
   models as sampleModels, sampleHistory, sampleQuestion, sampleReply, scriptedReply, suggestions as sampleSuggestions,
   type Chat, type ChatModel, type ChatTurn, type ChatVariant,
 } from './chat-workspace-data'
+import { Button } from '../../components/actions/button/button'
+import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
+import { Select } from '../../components/inputs/select/select'
 import s from './chat-workspace.module.css'
 
 export type { Chat, ChatModel, ChatTurn, ChatVariant }
@@ -195,14 +199,14 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
       <aside className={s.rail}>
         <div className={s.railHead}>
           <h3 className={s.railTitle}>Conversations</h3>
-          <button type="button" className={s.newChat} onClick={newChat}><Plus size={14} aria-hidden="true" />Begin thread</button>
+          <Button type="button" variant="secondary" size="sm" className={s.newChat} onClick={newChat}><Plus size={iconSize.sm} aria-hidden="true" />Begin thread</Button>
         </div>
         <nav aria-label="Conversations" className={s.railNav}>
           <ul className={s.railList}>
+            <ElasticIndicator selector='[aria-current="true"]' className={s.railMark} />
             {chats.map((c) => (
               <li key={c.id}>
                 <button type="button" className={s.railItem} aria-current={c.id === chat.id ? 'true' : undefined} onClick={() => openChat(c.id)}>
-                  {c.id === chat.id && <motion.span layoutId={`${uid}-rail`} className={s.railMark} transition={reduced ? transitions.instant : transitions.layout} />}
                   <span className={s.railText}>{c.title}</span>
                 </button>
               </li>
@@ -217,13 +221,9 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
             <h3 className={s.title}>{chat.title}</h3>
             <span id={`${uid}-model-note`} className={s.dim}>{model.note}</span>
           </div>
-          <label className={s.modelPick}>
-            <span className={s.srOnly}>Model</span>
-            <select className={s.modelSelect} aria-describedby={`${uid}-model-note`} value={modelId} onChange={(e) => { setModelId(e.target.value); say(`Model changed to ${models.find((m) => m.id === e.target.value)?.name ?? ''}`) }}>
-              {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-            </select>
-            <ChevronDown size={14} aria-hidden="true" />
-          </label>
+          <div className={s.modelPick}>
+            <Select variant="inline" label="Model" aria-describedby={`${uid}-model-note`} value={modelId} onValueChange={(next) => { setModelId(next); say(`Model changed to ${models.find((m) => m.id === next)?.name ?? ''}`) }} options={models.map((m) => ({ value: m.id, label: m.name }))} />
+          </div>
         </header>
 
         <div className={s.threadWrap}>
@@ -234,7 +234,8 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
                   <div className={s.empty}>
                     <h3 className={s.greeting}>{greeting}</h3>
                     <ul className={s.suggestions}>
-                      {suggestions.slice(0, 3).map((x) => <li key={x.label}><button type="button" className={s.suggestion} onClick={() => send(x.prompt)}><ChevronRight size={14} aria-hidden="true" />{x.label}</button></li>)}
+                      <GlideHighlight hover="[data-glide-row]" className={s.glide} />
+                      {suggestions.slice(0, 3).map((x) => <li key={x.label}><button type="button" data-glide-row="" className={s.suggestion} onClick={() => send(x.prompt)}><ChevronRight size={iconSize.sm} aria-hidden="true" />{x.label}</button></li>)}
                     </ul>
                   </div>
                 ) : chat.turns.map((turn) => {
@@ -252,8 +253,8 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
                               <textarea className={s.editField} aria-label="Edit message" autoFocus value={editing.text} onChange={(e) => setEditing({ turn: turn.id, text: e.target.value })}
                                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendEdit(turn, editing.text) } else if (e.key === 'Escape') setEditing(null) }} />
                               <div className={s.editActions}>
-                                <button type="button" className={s.textButton} onClick={() => setEditing(null)}>Cancel</button>
-                                <button type="button" className={s.sendSmall} onClick={() => sendEdit(turn, editing.text)}>Send</button>
+                                <Button type="button" variant="ghost" size="sm" className={s.textButton} onClick={() => setEditing(null)}>Cancel</Button>
+                                <Button type="button" variant="primary" size="sm" className={s.sendSmall} onClick={() => sendEdit(turn, editing.text)}>Send</Button>
                               </div>
                             </div>
                           ) : (
@@ -262,8 +263,8 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
                           {!isEditing && (
                             <div className={s.actions}>
                               <Versions turn={turn} onStep={(d) => setVersion(turn, d)} />
-                              <IconButton label="Copy message" onClick={() => copy(v.text, 'Message copied')}><Copy size={14} aria-hidden="true" /></IconButton>
-                              <IconButton label="Edit message" onClick={() => setEditing({ turn: turn.id, text: v.text })}><Pencil size={14} aria-hidden="true" /></IconButton>
+                              <IconButton label="Copy message" onClick={() => copy(v.text, 'Message copied')}><Copy size={iconSize.sm} aria-hidden="true" /></IconButton>
+                              <IconButton label="Edit message" onClick={() => setEditing({ turn: turn.id, text: v.text })}><Pencil size={iconSize.sm} aria-hidden="true" /></IconButton>
                             </div>
                           )}
                         </div>
@@ -284,8 +285,8 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
                           <span className={s.answerLabel}>Answer</span>
                           {!live && (
                             <div className={s.reactions}>
-                              <IconButton label="Helpful reply" pressed={v.rating === 'up'} onClick={() => rate(turn, 'up')}><ThumbsUp size={14} aria-hidden="true" /></IconButton>
-                              <IconButton label="Unhelpful reply" pressed={v.rating === 'down'} onClick={() => rate(turn, 'down')}><ThumbsDown size={14} aria-hidden="true" /></IconButton>
+                              <IconButton label="Helpful reply" pressed={v.rating === 'up'} onClick={() => rate(turn, 'up')}><ThumbsUp size={iconSize.sm} aria-hidden="true" /></IconButton>
+                              <IconButton label="Unhelpful reply" pressed={v.rating === 'down'} onClick={() => rate(turn, 'down')}><ThumbsDown size={iconSize.sm} aria-hidden="true" /></IconButton>
                             </div>
                           )}
                         </div>
@@ -301,8 +302,8 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
                             {v.tools?.map((tool) => <ToolChip key={tool.id} tool={tool} sources={sources} reduced={reduced} uid={`${uid}-${turn.id}-${tool.id}`} />)}
                             <div className={s.footActions}>
                               <Versions turn={turn} onStep={(d) => setVersion(turn, d)} />
-                              <IconButton label="Copy reply" onClick={() => copy(v.text, 'Reply copied')}><Copy size={14} aria-hidden="true" /></IconButton>
-                              <IconButton label="Retry" onClick={() => retry(turn)} disabled={streaming}><RefreshCw size={14} aria-hidden="true" /></IconButton>
+                              <IconButton label="Copy reply" onClick={() => copy(v.text, 'Reply copied')}><Copy size={iconSize.sm} aria-hidden="true" /></IconButton>
+                              <IconButton label="Retry" onClick={() => retry(turn)} disabled={streaming}><RefreshCw size={iconSize.sm} aria-hidden="true" /></IconButton>
                             </div>
                           </div>
                         )}
@@ -316,7 +317,7 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
           <AnimatePresence>
             {!atBottom && (
               <motion.button type="button" className={s.jump} {...(reduced ? fade : pop)} onClick={() => { stuck.current = true; thread.current?.scrollTo({ top: thread.current.scrollHeight, behavior: reduced ? 'auto' : 'smooth' }) }}>
-                <ArrowDown size={14} aria-hidden="true" />Jump to latest
+                <ArrowDown size={iconSize.sm} aria-hidden="true" />Jump to latest
               </motion.button>
             )}
           </AnimatePresence>
@@ -327,22 +328,22 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
             {attached.length > 0 && (
               <motion.ul className={s.files} aria-label="Attachments" {...(reduced ? fade : collapse)}>
                 {attached.map((f) => (
-                  <li key={f} className={s.file}>{f}<button type="button" aria-label={`Remove ${f}`} onClick={() => setAttached(attached.filter((x) => x !== f))}><X size={12} aria-hidden="true" /></button></li>
+                  <li key={f} className={s.file}>{f}<button type="button" aria-label={`Remove ${f}`} onClick={() => setAttached(attached.filter((x) => x !== f))}><X size={iconSize.xs} aria-hidden="true" /></button></li>
                 ))}
               </motion.ul>
             )}
           </AnimatePresence>
           <div className={s.dock}>
             <input ref={files} type="file" multiple hidden onChange={(e) => { setAttached([...attached, ...[...(e.target.files ?? [])].map((f) => f.name)]); e.target.value = '' }} />
-            <button type="button" className={s.attach} aria-label="Add documents" onClick={() => files.current?.click()}><Paperclip size={16} aria-hidden="true" /></button>
+            <Button type="button" variant="ghost" size="sm" iconOnly className={s.attach} aria-label="Add documents" onClick={() => files.current?.click()}><Paperclip size={iconSize.md} aria-hidden="true" /></Button>
             <textarea ref={box} className={s.input} rows={1} aria-label="Your question" placeholder={placeholder} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onKey} />
-            <button type="submit" className={s.send} aria-label={streaming ? 'Stop reply' : 'Send message'} aria-disabled={!streaming && !canSend ? true : undefined} data-idle={!streaming && !canSend ? '' : undefined}>
+            <Button variant="primary" size="sm" iconOnly type="submit" className={s.send} aria-label={streaming ? 'Stop reply' : 'Send message'} aria-disabled={!streaming && !canSend ? true : undefined} data-idle={!streaming && !canSend ? '' : undefined}>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span key={streaming ? 'stop' : 'send'} className={s.sendIcon} initial={reduced ? false : { opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.press}>
-                  {streaming ? <Square size={12} fill="currentColor" aria-hidden="true" /> : <ArrowUp size={16} aria-hidden="true" />}
+                  {streaming ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : <ArrowUp size={iconSize.md} aria-hidden="true" />}
                 </motion.span>
               </AnimatePresence>
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -353,16 +354,16 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
 }
 
 function IconButton({ label, children, onClick, pressed, disabled }: { label: string; children: ReactNode; onClick: () => void; pressed?: boolean; disabled?: boolean }) {
-  return <button type="button" className={s.iconButton} aria-label={label} aria-pressed={pressed} disabled={disabled} onClick={onClick}>{children}</button>
+  return <Button type="button" variant="ghost" size="xs" iconOnly className={s.iconButton} aria-label={label} aria-pressed={pressed} disabled={disabled} onClick={onClick}>{children}</Button>
 }
 
 function Versions({ turn, onStep }: { turn: ChatTurn; onStep: (delta: number) => void }) {
   if (turn.versions.length < 2) return null
   return (
     <span className={s.versions} role="group" aria-label={`Version ${turn.current + 1} of ${turn.versions.length}`}>
-      <button type="button" aria-label="Previous version" disabled={turn.current === 0} onClick={() => onStep(-1)}><ChevronLeft size={14} aria-hidden="true" /></button>
+      <button type="button" aria-label="Previous version" disabled={turn.current === 0} onClick={() => onStep(-1)}><ChevronLeft size={iconSize.sm} aria-hidden="true" /></button>
       <span>{turn.current + 1} / {turn.versions.length}</span>
-      <button type="button" aria-label="Next version" disabled={turn.current === turn.versions.length - 1} onClick={() => onStep(1)}><ChevronRight size={14} aria-hidden="true" /></button>
+      <button type="button" aria-label="Next version" disabled={turn.current === turn.versions.length - 1} onClick={() => onStep(1)}><ChevronRight size={iconSize.sm} aria-hidden="true" /></button>
     </span>
   )
 }
@@ -373,7 +374,7 @@ function Reasoning({ v, reduced, uid }: { v: ChatVariant; reduced: boolean; uid:
   return (
     <div className={s.reasoning}>
       <button type="button" className={s.textToggle} aria-expanded={open} aria-controls={uid} onClick={() => setOpen(!open)}>
-        <ChevronRight size={14} className={s.chev} data-open={open ? '' : undefined} aria-hidden="true" />
+        <ChevronRight size={iconSize.sm} className={s.chev} data-open={open ? '' : undefined} aria-hidden="true" />
         Why this answer
       </button>
       <AnimatePresence initial={false}>
@@ -388,7 +389,7 @@ function ToolChip({ tool, sources, reduced, uid }: { tool: { running: string; do
   return (
     <div className={s.tool}>
       <button type="button" className={s.textToggle} aria-expanded={open} aria-controls={uid} onClick={() => setOpen(!open)}>
-        <ChevronRight size={14} className={s.chev} data-open={open ? '' : undefined} aria-hidden="true" />
+        <ChevronRight size={iconSize.sm} className={s.chev} data-open={open ? '' : undefined} aria-hidden="true" />
         {tool.done}, {tool.summary}
       </button>
       <AnimatePresence initial={false}>

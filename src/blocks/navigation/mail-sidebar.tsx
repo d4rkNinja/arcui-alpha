@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, LayoutGroup, motion, type PanInfo } from 'motion/react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
@@ -24,15 +25,15 @@ const labels: Array<{ id: LabelId; name: string; tone: string }> = [
   { id: 'auditions', name: 'Newcomers', tone: 'var(--tone-amber)' },
 ]
 const folderMeta: Array<{ id: FolderId; name: string; icon: ReactNode }> = [
-  { id: 'inbox', name: 'Arrivals', icon: <Inbox size={16} /> },
-  { id: 'snoozed', name: 'Parked', icon: <Hourglass size={16} /> },
-  { id: 'sent', name: 'Outgoing', icon: <Send size={16} /> },
-  { id: 'drafts', name: 'Half written', icon: <FileText size={16} /> },
-  { id: 'archive', name: 'Shelved', icon: <Archive size={16} /> },
+  { id: 'inbox', name: 'Arrivals', icon: <Inbox size={iconSize.md} /> },
+  { id: 'snoozed', name: 'Parked', icon: <Hourglass size={iconSize.md} /> },
+  { id: 'sent', name: 'Outgoing', icon: <Send size={iconSize.md} /> },
+  { id: 'drafts', name: 'Half written', icon: <FileText size={iconSize.md} /> },
+  { id: 'archive', name: 'Shelved', icon: <Archive size={iconSize.md} /> },
 ]
 const extraFolders: Array<{ id: FolderId; name: string; icon: ReactNode }> = [
-  { id: 'spam', name: 'Unwanted', icon: <CircleSlash size={16} /> },
-  { id: 'trash', name: 'Discarded', icon: <Trash2 size={16} /> },
+  { id: 'spam', name: 'Unwanted', icon: <CircleSlash size={iconSize.md} /> },
+  { id: 'trash', name: 'Discarded', icon: <Trash2 size={iconSize.md} /> },
 ]
 const moveTargets: Array<{ id: FolderId; name: string }> = [{ id: 'inbox', name: 'Arrivals' }, { id: 'snoozed', name: 'Parked' }, { id: 'archive', name: 'Shelved' }, { id: 'trash', name: 'Discarded' }]
 
@@ -153,16 +154,16 @@ export function MailSidebar() {
         <aside className={s.side} aria-label="Band office mail">
           <div className={s.sideHead}>
             <button ref={composeRef} type="button" className={s.compose} aria-expanded={composing} title={collapsed ? 'Write' : undefined} onClick={() => setComposing((c) => !c)}>
-              <PenLine size={16} aria-hidden="true" /><span className={s.composeText}>Write</span>
+              <PenLine size={iconSize.md} aria-hidden="true" /><span className={s.composeText}>Write</span>
             </button>
-            <button type="button" className={s.iconBtn} aria-label={collapsed ? 'Expand folder rail' : 'Collapse folder rail'} aria-pressed={collapsed} onClick={() => setCollapsed((c) => !c)}><PanelLeft size={16} aria-hidden="true" /></button>
+            <button type="button" className={s.iconBtn} aria-label={collapsed ? 'Expand folder rail' : 'Collapse folder rail'} aria-pressed={collapsed} onClick={() => setCollapsed((c) => !c)}><PanelLeft size={iconSize.md} aria-hidden="true" /></button>
           </div>
           <div className={s.scroll}>
             <LayoutGroup id={uid}>
               <nav aria-label="Folders">
                 <ul className={s.nav}>
                   {folderMeta.slice(0, 1).map((f) => navButton(f.id, f.name, f.icon, folderBadge(f.id), true))}
-                  {navButton('starred', 'Flagged', <Flag size={16} />, mail.filter((m) => m.starred && m.folder !== 'trash').length)}
+                  {navButton('starred', 'Flagged', <Flag size={iconSize.md} />, mail.filter((m) => m.starred && m.folder !== 'trash').length)}
                   {folderMeta.slice(1).map((f) => navButton(f.id, f.name, f.icon, folderBadge(f.id), true))}
                   <AnimatePresence initial={false}>
                     {moreOpen && extraFolders.map((f) => (
@@ -177,7 +178,7 @@ export function MailSidebar() {
                 </ul>
               </nav>
               <button type="button" className={s.more} aria-expanded={moreOpen} title={collapsed ? 'More folders' : undefined} onClick={() => setMoreOpen((o) => !o)}>
-                <ChevronRight className={s.chev} size={14} aria-hidden="true" /><span className={s.moreText}>{moreOpen ? 'Fewer folders' : 'More folders'}</span>
+                <ChevronRight className={s.chev} size={iconSize.sm} aria-hidden="true" /><span className={s.moreText}>{moreOpen ? 'Fewer folders' : 'More folders'}</span>
               </button>
               <div className={s.topics}>
                 <p className={s.topicsLabel} id={`${uid}-topics`}>Topics</p>
@@ -211,7 +212,7 @@ export function MailSidebar() {
           <AnimatePresence initial={false}>
             {composing && (
               <motion.form key="dock" className={s.dock} style={{ overflow: 'hidden' }} aria-label="New message" onSubmit={send} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setComposing(false) } }} {...expand}>
-                <div className={s.dockHead}><span>New message</span><button type="button" className={s.iconBtn} aria-label="Close composer" onClick={() => setComposing(false)}><X size={16} aria-hidden="true" /></button></div>
+                <div className={s.dockHead}><span>New message</span><button type="button" className={s.iconBtn} aria-label="Close composer" onClick={() => setComposing(false)}><X size={iconSize.md} aria-hidden="true" /></button></div>
                 <input className={s.input} aria-label="Subject" placeholder="Subject line" value={subject} onChange={(e) => setSubject(e.target.value)} autoFocus />
                 <textarea className={s.area} aria-label="Message" placeholder="Message to the band" value={text} onChange={(e) => setText(e.target.value)} />
                 <div className={s.dockActions}><Button size="sm" type="submit" disabled={!subject.trim()}>Send</Button><Button size="sm" type="button" variant="secondary" onClick={() => setComposing(false)}>Discard</Button></div>
@@ -263,20 +264,20 @@ export function MailSidebar() {
                     <div className={s.acts}>
                       <Menu.Root>
                         <Menu.Trigger asChild>
-                          <button type="button" className={s.mini} aria-label={`Move to: ${m.subject}`}><FolderInput size={15} aria-hidden="true" /></button>
+                          <button type="button" className={s.mini} aria-label={`Move to: ${m.subject}`}><FolderInput size={iconSize.md} aria-hidden="true" /></button>
                         </Menu.Trigger>
                         <Menu.Portal>
                           <Menu.Content className={s.menu} data-house align="end" sideOffset={4}>
                             <Menu.Label className={s.menuLabel}>Move to</Menu.Label>
                             {moveTargets.map((t) => (
                               <Menu.Item key={t.id} className={s.menuItem} disabled={m.folder === t.id} onSelect={() => move(m.id, t.id)}>
-                                {m.folder === t.id ? <Check size={14} aria-hidden="true" /> : <span className={s.menuGap} />}{t.name}
+                                {m.folder === t.id ? <Check size={iconSize.sm} aria-hidden="true" /> : <span className={s.menuGap} />}{t.name}
                               </Menu.Item>
                             ))}
                           </Menu.Content>
                         </Menu.Portal>
                       </Menu.Root>
-                      <button type="button" className={s.mini} aria-pressed={m.starred} aria-label={`Flag: ${m.subject}`} onClick={() => flag(m)}><Flag size={15} fill={m.starred ? 'currentColor' : 'none'} aria-hidden="true" /></button>
+                      <button type="button" className={s.mini} aria-pressed={m.starred} aria-label={`Flag: ${m.subject}`} onClick={() => flag(m)}><Flag size={iconSize.md} fill={m.starred ? 'currentColor' : 'none'} aria-hidden="true" /></button>
                     </div>
                   </motion.li>
                 )

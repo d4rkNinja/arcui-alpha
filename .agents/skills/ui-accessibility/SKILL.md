@@ -1,13 +1,26 @@
 ---
 name: ui-accessibility
-description: Keyboard, screen reader and contrast rules for @ui-system compositions. Loaded by ui-system before finishing.
+description: Keyboard, screen reader, focus and contrast rules for @ui-system, with an automated axe and focus check. Use for any interactive control, form or overlay before finishing. Loaded by ui-system.
 ---
 
-# Accessibility checks
+# Accessibility
 
-- Native elements first; Radix for menus, dialogs, popovers, tabs.
-- Every gesture (drag, swipe, hold) has a button or key equivalent.
-- Accessible name contains the visible label.
-- Errors use `role="alert"`, results `role="status"`, progress a named meter or progressbar.
-- Focus is visible from the keyboard and returns to the trigger after overlays close.
-- Run axe in light and dark; fix every serious and critical finding, including contrast.
+## Rules
+
+- Native elements and Radix primitives first. The library components already carry the roles; do not wrap them in clickable divs.
+- Every control has a name. Icon-only buttons take `aria-label`. Visible text is part of the name.
+- Every pointer gesture (drag, swipe, hold) has a keyboard or button equivalent.
+- Focus is visible (`:focus-visible`; fields show it with their border and focus edge), is not moved without reason, and returns to the trigger when an overlay closes.
+- Meaning is never colour alone: add text, an icon or a pattern.
+- Errors are linked with `aria-describedby` and announced; async outcomes use `role="status"` (or `Button status`, which announces itself).
+- Decorative marks (indicators, highlights, drawn ticks beside text) are `aria-hidden`.
+- Text contrast at least 4.5:1 in light and dark. `--text-muted` is the lightest text colour allowed.
+- Honour reduced motion (see `ui-animation`).
+
+## Check
+
+```bash
+node scripts/accessibility.mjs --base http://localhost:5173 --paths /,/settings
+```
+
+Runs axe (WCAG 2.1 AA, serious and critical) in light and dark when `@axe-core/playwright` is installed, then tabs through each page and reports stops that look no different when focused. It cannot judge whether names make sense or the order is logical: tab through the main flow yourself.

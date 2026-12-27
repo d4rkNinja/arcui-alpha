@@ -1,34 +1,53 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. */
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a shallow well with a focus edge that grows from the centre. */
 /* No row gap: grid tracks clamp a negative margin at zero, so a closed message row would still pay the gap. Each row carries its own space instead. */
 .field { display: grid; min-width: 0; }
-.label { margin-bottom: var(--space-2); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); }
-/* Focus answers with the border colour alone (no rings or halos); the field itself never changes size. */
-.input { width: 100%; min-height: var(--control-height-md); padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-field); line-height: var(--leading-body); letter-spacing: var(--tracking-body); outline: none; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.label { margin-bottom: var(--field-gap); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); }
+
+/* The field recipe. `.input` wears it when it stands alone; `.shell` wears it when there are adornments. */
+.input, .shell { width: 100%; min-height: var(--field-height); border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); color: var(--foreground); transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard); }
+.input { padding: 0 var(--field-pad-x); font: var(--weight-regular) var(--text-field) / var(--leading-body) var(--font-body); letter-spacing: var(--tracking-body); outline: none; }
 .input::placeholder { color: var(--text-muted); }
-@media (hover: hover) and (pointer: fine) { .input:hover:not(:disabled, [aria-invalid="true"]) { border-color: var(--foreground); } }
-.input:focus-visible { border-color: var(--foreground); }
-.input[aria-invalid="true"] { border-color: var(--danger); }
-.input:disabled { cursor: not-allowed; opacity: .5; background: var(--surface-muted); }
+@media (hover: hover) and (pointer: fine) {
+  .input:hover:not(:disabled, :focus, [aria-invalid="true"]), .shell:hover:not(:focus-within, [data-invalid], [data-disabled]) { border-color: var(--field-border-hover); }
+}
+.input:focus:not(:disabled), .shell:focus-within { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
+.input[aria-invalid="true"], .shell[data-invalid] { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); animation: shake var(--duration-considered) var(--ease-standard); }
+.input:disabled, .shell[data-disabled] { cursor: not-allowed; opacity: var(--opacity-disabled); background: var(--surface-muted); box-shadow: none; }
+
+.shell { display: flex; align-items: center; gap: var(--space-2); padding-inline: var(--field-pad-x) var(--space-1); cursor: text; }
+.shell .input { flex: 1; min-width: 0; min-height: 0; height: calc(var(--field-height) - var(--border-width) * 2); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; animation: none; opacity: 1; }
+.affix { display: inline-flex; flex: none; align-items: center; color: var(--text-muted); font-size: var(--text-sm); white-space: nowrap; }
+.affix:last-child { padding-inline-end: var(--space-2); }
+.shell:focus-within .affix { color: var(--text-secondary); }
+.clear { display: grid; flex: none; width: var(--control-height-xs); height: var(--control-height-xs); place-items: center; border: 0; border-radius: max(var(--radius-xs), calc(var(--radius-control) - var(--space-0-5))); padding: 0; background: transparent; color: var(--text-muted); cursor: pointer; transition: var(--transition-colors); animation: pop var(--duration-standard) var(--ease-bounce); }
+@media (hover: hover) and (pointer: fine) { .clear:hover { background: var(--highlight); color: var(--foreground); } }
+.clear svg { width: var(--icon-sm); height: var(--icon-sm); }
+
+/* A ring that fills as the limit approaches; the number appears only when it matters. */
+.count { display: inline-flex; flex: none; align-items: center; gap: var(--space-1); padding-inline-end: var(--space-2); color: var(--text-muted); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
+.count svg { width: var(--icon-md); height: var(--icon-md); rotate: -90deg; fill: none; stroke-width: 3; }
+.countTrack { stroke: var(--control-track); }
+.countFill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset var(--duration-standard) var(--ease-enter), stroke var(--duration-fast); }
+.count[data-near] { color: var(--warning); }
+.count[data-near] .countFill { stroke: var(--warning); }
+.count[data-full] { color: var(--danger); }
+.count[data-full] .countFill { stroke: var(--danger); }
+
+.success { display: grid; flex: none; width: var(--icon-lg); height: var(--icon-lg); margin-inline-end: var(--space-1-5); place-items: center; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--success) var(--v2-edge), var(--surface)); color: var(--success); animation: pop var(--duration-considered) var(--ease-bounce); }
+.success svg { width: var(--icon-xs); height: var(--icon-xs); fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
 /* The row's space is padding inside the clipped slot, so the height animates from a true zero. */
 .messageSlot { display: block; overflow: hidden; }
-.description, .error { display: block; padding-top: var(--space-2); font-size: var(--text-xs); line-height: var(--leading-body); }
+.description, .error { display: block; padding-top: var(--field-gap); font-size: var(--text-xs); line-height: var(--leading-body); }
 .description { color: var(--text-muted); } .error { color: var(--danger); }
 /* Words are measured against this box when they pop out to leave, so it must be the positioned parent. */
 .words { position: relative; display: block; }
-.word { display: inline-block; white-space: pre; }
+.word { display: inline-block; max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
 /* One column per character of a count. Tabular digits keep columns equal, so only a gained or lost digit changes the width. */
-.column { mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); position: relative; display: inline-flex; justify-content: center; font-variant-numeric: tabular-nums; }
+.column { mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent); position: relative; display: inline-flex; justify-content: center; font-variant-numeric: tabular-nums; }
 .column > span { display: inline-block; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .input { transition-duration: .01ms; } }
 
-/* v2: softer resting border, a quieter hover, blue focus and a distinct invalid state. */
-:root .label { margin-bottom: var(--space-1-5); }
-:root .input { padding-inline: var(--space-3); border-color: var(--border-strong); }
-@media (hover: hover) and (pointer: fine) { :root .input:hover:not(:disabled, [aria-invalid="true"]) { border-color: color-mix(in oklab, var(--text-muted) 70%, var(--border-strong)); } }
-:root .input:focus:not(:disabled, [aria-invalid="true"]) { border-color: var(--accent); }
-:root .input[aria-invalid="true"] { border-color: var(--danger); }
-:root .description, :root .error { padding-top: var(--space-1-5); }
-
-@media (pointer: coarse) { :root .input { min-height: 44px; } }
-:root .word { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
+@keyframes shake { 20% { translate: calc(-1 * var(--distance-sm)) 0; } 40% { translate: var(--distance-sm) 0; } 60% { translate: calc(-1 * var(--distance-nudge)) 0; } 80% { translate: var(--distance-nudge) 0; } }
+@keyframes pop { from { opacity: 0; scale: var(--scale-enter); } }
+@media (prefers-reduced-motion: reduce) { .input, .shell, .countFill { transition: none; } .input[aria-invalid="true"], .shell[data-invalid], .clear, .success { animation: none; } }

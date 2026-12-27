@@ -1,16 +1,11 @@
 .root { container-type: inline-size; position: relative; display: flex; flex-direction: column; width: 100%; min-width: 0; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); overflow: hidden; }
-.axis, .rows { --name-w: 10rem; --val-w: 3rem; --gap: var(--space-4); }
-@container (max-width: 34rem) {
-  .axis, .rows { --name-w: 5.5rem; --val-w: 2.75rem; --gap: var(--space-2); }
-  .axisTrack span:nth-child(even) { display: none; }
-  .name { white-space: normal; line-height: var(--leading-tight); }
-}
+.axis, .rows { --name-w: calc(var(--unit) * 40); --val-w: calc(var(--unit) * 12); --gap: var(--space-4); }
 
 .band { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3) var(--space-6); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border-strong); }
-.titles { flex: 1 1 14rem; min-width: 0; }
+.titles { flex: 1 1 calc(var(--unit) * 56); min-width: 0; }
 .heading { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--foreground); }
 .desc { margin: 0; font-size: var(--text-xs); color: var(--text-secondary); }
-.key { flex: 0 1 18rem; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.key { flex: 0 1 calc(var(--unit) * 72); display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 
 .control { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .controlLabel { font-size: var(--text-xs); color: var(--text-secondary); }
@@ -29,8 +24,8 @@
 .swatches i, .svg path { --fillmix: color-mix(in oklab, var(--tone) calc(100% * min(1, 0.5 + 0.5 * var(--k) / max(1, var(--b) - 1))), var(--surface)); }
 .swatches i { background: var(--fillmix); opacity: min(1, max(0, calc(var(--b) - var(--k)))); }
 
-.rows { position: relative; display: flex; flex-direction: column; border-top: var(--border-width) solid var(--border-strong); outline-offset: -2px; --b: 3; }
-.rows:focus-visible { outline: 2px solid var(--accent); }
+.rows { position: relative; display: flex; flex-direction: column; border-top: var(--border-width) solid var(--border-strong); outline-offset: calc(-1 * calc(var(--unit) * 0.5)); --b: 3; }
+.rows:focus-visible { outline: var(--border-width-thick) solid var(--accent); }
 .row { display: grid; grid-template-columns: var(--name-w) minmax(0, 1fr) var(--val-w); align-items: center; column-gap: var(--gap); min-height: var(--touch-target); padding: var(--space-1) var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); background: var(--surface); }
 .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--foreground); }
 .value { text-align: end; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
@@ -57,4 +52,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cross { transition: none; }
+}
+
+@container (max-width: 34rem) {
+  .axis, .rows { --name-w: calc(var(--unit) * 22); --val-w: var(--touch-target); --gap: var(--space-2); }
+  .axisTrack span:nth-child(even) { display: none; }
+  .name { white-space: normal; line-height: var(--leading-tight); }
 }

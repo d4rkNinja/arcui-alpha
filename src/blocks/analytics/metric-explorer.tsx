@@ -2,13 +2,15 @@
 import { LayoutGroup, motion } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { clamp, seeded } from '../../utilities/cx'
 import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { Swap } from '../../components/kit/kit'
+import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
+import { Button } from '../../components/actions/button/button'
 import s from './metric-explorer.module.css'
 
 export type MetricKey = 'mrr' | 'accounts' | 'activation' | 'nrr'
@@ -240,6 +242,8 @@ export function MetricExplorer({ title = 'Autumn menu numbers', updated = 'Count
 
           <div className={s.body} data-open={open !== null || undefined} onKeyDown={onBodyKey}>
             <ul className={s.ledger} aria-label="Measures">
+              <GlideHighlight hover="[data-glide-row]" className={s.glide} />
+              <ElasticIndicator selector='[data-active] > button' className={s.mark} />
               {METRICS.map((m, i) => {
                 const sr = build(m, '30')
                 const ch = changeOf(m, sr)
@@ -250,17 +254,16 @@ export function MetricExplorer({ title = 'Autumn menu numbers', updated = 'Count
                     <button
                       ref={(node) => { rowRefs.current[m.key] = node }}
                       type="button"
-                      className={s.row}
+                      data-glide-row="" className={s.row}
                       aria-expanded={active}
                       aria-controls={active ? panelId : undefined}
                       onClick={() => (active ? close() : openRow(m.key))}
                       onKeyDown={(e) => onRowKey(e, i)}
                     >
-                      {active && <motion.span layoutId={`${uid}-mark`} className={s.mark} transition={press} aria-hidden="true" />}
                       <span className={s.rowLabel}>{m.label}</span>
                       <span className={s.value}><InlineCounter value={cc.value} decimals={cc.decimals} prefix={cc.prefix} suffix={cc.suffix} /></span>
                       <span className={s.delta} data-neg={ch.neg || undefined}>
-                        {ch.neg ? <ArrowDownRight size={14} aria-hidden="true" /> : <ArrowUpRight size={14} aria-hidden="true" />}
+                        {ch.neg ? <ArrowDownRight size={iconSize.sm} aria-hidden="true" /> : <ArrowUpRight size={iconSize.sm} aria-hidden="true" />}
                         {ch.text}
                         <span className={s.deltaNote}>in 30 days</span>
                       </span>
@@ -281,7 +284,7 @@ export function MetricExplorer({ title = 'Autumn menu numbers', updated = 'Count
                     <div className={s.delta} data-neg={scrub === null ? change.neg || undefined : undefined}>
                       {scrub === null ? (
                         <Swap id={`${change.text}${range}`}>
-                          {change.neg ? <ArrowDownRight size={14} aria-hidden="true" /> : <ArrowUpRight size={14} aria-hidden="true" />} {change.text} <span className={s.deltaNote}>{VS[range]}</span>
+                          {change.neg ? <ArrowDownRight size={iconSize.sm} aria-hidden="true" /> : <ArrowUpRight size={iconSize.sm} aria-hidden="true" />} {change.text} <span className={s.deltaNote}>{VS[range]}</span>
                         </Swap>
                       ) : (
                         <span className={s.deltaNote}>{dateAt(range, scrub, true)}</span>
@@ -290,7 +293,7 @@ export function MetricExplorer({ title = 'Autumn menu numbers', updated = 'Count
                   </div>
                   <div className={s.paneTools}>
                     <SegmentedControl label="Range" value={range} onValueChange={(v) => { setRange(v as MetricRange); setScrub(null) }} options={[{ value: '30', label: '30 days' }, { value: '90', label: '90 days' }, { value: '12', label: '12 months' }]} />
-                    <button type="button" className={s.close} aria-label="Close chart" aria-keyshortcuts="Escape" onClick={close}><X size={16} aria-hidden="true" /></button>
+                    <Button type="button" variant="ghost" size="sm" iconOnly className={s.close} aria-label="Close chart" aria-keyshortcuts="Escape" onClick={close}><X size={iconSize.md} aria-hidden="true" /></Button>
                   </div>
                 </div>
 

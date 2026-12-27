@@ -54,7 +54,7 @@ const enterEase = [...motionTokens.ease.enter] as [number, number, number, numbe
 const exitEase = [...motionTokens.ease.standard] as [number, number, number, number];
 /** Motion drops velocity on time-defined springs, so anything a gesture hands off to runs the same spring written as stiffness and damping.
  *  Positions are percentages of the track, so the rest thresholds are set far below a pixel. */
-const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta: .002, restSpeed: .02 }; };
+const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta: .002, restSpeed: .02 }; }; // motion-ok: stiffness form of a named token spring, so velocity carries through
 const thumbSpring = physical(spring.snappy);
 /** Pixels of rubber-band travel past a limit, and the pixel size of a step that release momentum may choose. */
 const STRETCH = 9, SNAP_PX = 12;

@@ -1,9 +1,9 @@
 'use client'
 import { AnimatePresence, motion, useInView } from 'motion/react'
 import { Check, ChevronDown, CircleAlert, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../design-system/motion/presets'
-import { duration, easing, stagger } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
@@ -11,6 +11,8 @@ import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { Button } from '../../components/actions/button/button'
 import { InlineCounter } from '../../components/kit/kit'
 import { jobCardMark, rosterMark, turnstileMark } from './goal-tracker-art'
+import { Select } from '../../components/inputs/select/select'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './goal-tracker.module.css'
 
 export type GoalConfidence = 'on-track' | 'at-risk' | 'off-track'
@@ -209,7 +211,7 @@ function Chip({ confidence }: { confidence: GoalConfidence }) {
   const { label, Icon } = confidenceMeta[confidence]
   return (
     <span className={s.chip} data-confidence={confidence}>
-      <Icon size={12} aria-hidden="true" />
+      <Icon size={iconSize.xs} aria-hidden="true" />
       {label}
     </span>
   )
@@ -432,9 +434,9 @@ export function GoalTracker({
     later(() => document.getElementById(`${uid}-${next}`)?.focus(), 0)
   }
 
-  const pickResult = (e: ChangeEvent<HTMLSelectElement>) => {
+  const pickResult = (krId: string) => {
     if (!target) return
-    const next = { objectiveId: target.objectiveId, krId: e.target.value }
+    const next = { objectiveId: target.objectiveId, krId }
     const found = find(next)
     if (!found) return
     setTarget(next)
@@ -454,7 +456,7 @@ export function GoalTracker({
           {editable ? (
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span key={saves} className={s.saved} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
-                {saves > 0 && <Check size={14} aria-hidden="true" />}
+                {saves > 0 && <Check size={iconSize.sm} aria-hidden="true" />}
                 <span className={s.truncate}>{message.text}{message.simulated ? ' (simulated)' : ''}</span>
               </motion.span>
             </AnimatePresence>
@@ -520,7 +522,7 @@ export function GoalTracker({
 
                   <div className={s.goalActions}>
                     <button type="button" className={s.disclose} aria-expanded={expanded} aria-controls={bodyId} onClick={() => toggle(o.id)}>
-                      <ChevronDown className={s.chevron} size={16} aria-hidden="true" />
+                      <ChevronDown className={s.chevron} size={iconSize.md} aria-hidden="true" />
                       Key results ({o.keyResults.length})
                     </button>
                     <Button
@@ -542,13 +544,14 @@ export function GoalTracker({
 
                   <Fold open={expanded} id={bodyId}>
                     <ul className={s.results}>
+                      <GlideHighlight hover="[data-glide-row]" className={s.glide} />
                       {o.keyResults.map((kr) => {
                         const p = keyResultProgress(kr)
                         const delta = deltas[kr.id]
                         const picked = formOpen && editing?.kr.id === kr.id
                         return (
                           <li key={kr.id} className={s.resultItem} data-picked={picked || undefined}>
-                            <button type="button" className={s.result} disabled={!editable} onClick={() => open({ objectiveId: o.id, krId: kr.id })}>
+                            <button type="button" data-glide-row="" className={s.result} disabled={!editable} onClick={() => open({ objectiveId: o.id, krId: kr.id })}>
                               {editable && <span className={s.srOnly}>Update: </span>}
                               <span className={cx(s.krTitle, s.truncate)}>{kr.title}</span>
                               <span className={s.pct}>
@@ -570,12 +573,11 @@ export function GoalTracker({
 
                   <Fold open={formOpen} id={formId}>
                     {editing && (
-                      <form className={s.form} onSubmit={(e) => void save(e)} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); cancel() } }} aria-label={`Check in: ${editing.kr.title}`}>
+                      <form className={s.form} onSubmit={(e) => void save(e)} onKeyDown={(e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.stopPropagation(); cancel() } }} aria-label={`Check in: ${editing.kr.title}`}>
                         <div className={s.formGrid}>
-                          <label className={s.fieldLabel} htmlFor={`${uid}-kr-${o.id}`}>Key result</label>
-                          <select id={`${uid}-kr-${o.id}`} className={s.input} value={editing.kr.id} onChange={pickResult}>
-                            {o.keyResults.map((k) => <option key={k.id} value={k.id}>{k.title}</option>)}
-                          </select>
+                          <div className={s.pickResult}>
+                            <Select id={`${uid}-kr-${o.id}`} label="Key result" value={editing.kr.id} onValueChange={pickResult} options={o.keyResults.map((k) => ({ value: k.id, label: k.title }))} />
+                          </div>
                           <label className={s.fieldLabel} htmlFor={`${uid}-value`}>Value now{editing.kr.unit ? ` (${editing.kr.unit.trim()})` : ''}</label>
                           <input ref={valueField} id={`${uid}-value`} className={s.input} type="number" step="any" inputMode="decimal" value={value} aria-invalid={invalid || undefined} onChange={(e) => { setValue(e.target.value); setInvalid(false) }} />
                           <span className={s.fieldLabel} id={`${uid}-conf`}>Confidence</span>

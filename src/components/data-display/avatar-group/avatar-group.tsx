@@ -6,10 +6,17 @@ import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { Avatar } from "../avatar/avatar";
+import { Popover, PopoverContent, PopoverTrigger } from "../../overlays/popover/popover";
+import { Button } from "../../actions/button/button";
+import { cascade } from "../../../design-system/motion/presets";
 import styles from "./avatar-group.module.css";
 
-export interface AvatarGroupMember { name: string; src?: string; status?: "online" | "offline"; }
-export interface AvatarGroupProps { members: AvatarGroupMember[]; max?: number; size?: "sm" | "md" | "lg"; label?: string; }
+export interface AvatarGroupMember { name: string; src?: string; status?: "online" | "offline" | "away" | "busy"; }
+export interface AvatarGroupProps {
+  members: AvatarGroupMember[]; max?: number; size?: "sm" | "md" | "lg"; label?: string;
+  /** Makes the "+N" chip a button that lists everyone it stands for. */
+  expandable?: boolean;
+}
 
 /** The overflow count rolls the way it moved: more people rise in from below, fewer drop in from above. */
 const rise: Variants = { hidden: (direction: number) => ({ opacity: 0, y: `${.4 * direction}em`, filter: `blur(${motionTokens.blur.subtle}px)` }), shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } }, gone: (direction: number) => ({ opacity: 0, y: `${-.4 * direction}em`, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }) };
@@ -24,7 +31,7 @@ const GLIDE = { duration: motionTokens.duration.instant * 2, ease: [...motionTok
 const SHOW_DELAY = motionTokens.duration.instant * 750;
 const HIDE_DELAY = motionTokens.duration.exit * 750;
 
-export function AvatarGroup({ members, max = 4, size = "md", label = "Team members" }: AvatarGroupProps) {
+export function AvatarGroup({ members, max = 4, size = "md", label = "Team members", expandable = false }: AvatarGroupProps) {
   const reduceMotion = !!useReducedMotion();
   const visible = members.slice(0, Math.max(0, max));
   const overflow = Math.max(0, members.length - visible.length);
@@ -60,15 +67,27 @@ export function AvatarGroup({ members, max = 4, size = "md", label = "Team membe
     timer.current = window.setTimeout(() => setTip({ name, center, shown: true, arrived: false }), SHOW_DELAY);
   }
 
+  const rolling = <AnimatePresence mode="popLayout" initial={false} custom={count.direction}><motion.span key={overflow} className={styles.count} custom={count.direction} variants={reduceMotion ? fade : rise} initial="hidden" animate="shown" exit="gone" aria-hidden="true">+{overflow}</motion.span></AnimatePresence>;
   const width = widths[tip.name] ?? 0;
   const still = reduceMotion || !tip.arrived;
   return <div ref={group} className={[styles.group, styles[size]].join(" ")} role="group" aria-label={label} onPointerLeave={event => point(event, null)}>
     <AnimatePresence initial={false}>
       {visible.map((member) => <motion.span key={member.name} className={styles.slot} {...slot} transition={transition}
         onPointerEnter={event => point(event, member.name)}>
-        <span className={styles.lift}><Avatar className={styles.avatar} name={member.name} src={member.src} status={member.status} size={size} /><span className={styles.tip} aria-hidden="true">{member.name}</span></span>
+        <span className={styles.lift}><Avatar className={styles.avatar} name={member.name} src={member.src} status={member.status} size={size} /></span>
       </motion.span>)}
-      {overflow > 0 ? <motion.span key="overflow" className={styles.slot} {...slot} transition={transition} onPointerEnter={event => point(event, null)}><span className={[styles.lift, styles.overflow, styles[size]].join(" ")} role="img" aria-label={`${overflow} more ${label.toLowerCase()}`}><AnimatePresence mode="popLayout" initial={false} custom={count.direction}><motion.span key={overflow} className={styles.count} custom={count.direction} variants={reduceMotion ? fade : rise} initial="hidden" animate="shown" exit="gone" aria-hidden="true">+{overflow}</motion.span></AnimatePresence></span></motion.span> : null}
+      {overflow > 0 ? <motion.span key="overflow" className={styles.slot} {...slot} transition={transition} onPointerEnter={event => point(event, null)}>{expandable
+        ? <Popover>
+          <PopoverTrigger asChild><Button variant="secondary" iconOnly className={[styles.lift, styles.overflow, styles.more, styles[size]].join(" ")} aria-label={`${overflow} more ${label.toLowerCase()}`}>{rolling}</Button></PopoverTrigger>
+          <PopoverContent className={styles.popover} align="end" aria-label={`More ${label.toLowerCase()}`}>
+            <ul className={styles.people}>
+              {members.slice(visible.length).map((member, index) => <motion.li key={member.name} initial={reduceMotion ? false : { opacity: 0, y: motionTokens.distance.sm }} animate={{ opacity: 1, y: 0 }} transition={reduceMotion ? { duration: 0 } : cascade(index)}>
+                <Avatar name={member.name} src={member.src} status={member.status} size="sm" /><span>{member.name}</span>
+              </motion.li>)}
+            </ul>
+          </PopoverContent>
+        </Popover>
+        : <span className={[styles.lift, styles.overflow, styles[size]].join(" ")} role="img" aria-label={`${overflow} more ${label.toLowerCase()}`}>{rolling}</span>}</motion.span> : null}
     </AnimatePresence>
     <span ref={measure} className={styles.measure} aria-hidden="true">{visible.map(member => <span key={member.name} data-name={member.name}>{member.name}</span>)}</span>
     <motion.span className={styles.glide} aria-hidden="true" initial={false}

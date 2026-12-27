@@ -1,10 +1,12 @@
 'use client'
+import { distance, iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertCircle, Archive, Check, Copy, Download, LoaderCircle, RefreshCw, Save, Send, Trash2 } from 'lucide-react'
+import { AlertCircle, Archive, Check, Copy, Download, LoaderCircle, RefreshCw, Save, Send, Trash2, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
+import { Button } from '../button/button'
 import s from './action-system.module.css'
 
 /** One thing a user can do. Declare it once, then render it as a button, a toolbar item, a menu row or a shortcut. */
@@ -279,9 +281,9 @@ export interface ActionStateIconProps {
 /** A fixed size icon box that crossfades between the action icon, a spinner, a check and an alert. */
 export function ActionStateIcon({ state = 'idle', icon, className }: ActionStateIconProps) {
   const reduced = useReducedMotion()
-  const content = state === 'pending' ? <LoaderCircle size={16} className={s.spin} />
-    : state === 'done' ? <Check size={16} className={s.doneIcon} />
-    : state === 'error' ? <AlertCircle size={16} className={s.errorIcon} />
+  const content = state === 'pending' ? <LoaderCircle size={iconSize.md} className={s.spin} />
+    : state === 'done' ? <Check size={iconSize.md} className={s.doneIcon} />
+    : state === 'error' ? <AlertCircle size={iconSize.md} className={s.errorIcon} />
     : icon
   const from = reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }
   const to = reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }
@@ -338,11 +340,11 @@ export function ActionConfirm({
   const open = reduced ? { opacity: 1 } : { height: 'auto', opacity: 1 }
   return (
     <motion.div className={s.confirmWrap} initial={folded} animate={open} exit={folded} transition={reduced ? { duration: 0 } : transitions.collapse}>
-      <div role="group" aria-label="Confirm action" className={cx(s.confirm, className)} onKeyDown={onKeyDown}>
+      <div role="group" aria-label="Confirm action" className={cx(s.confirm, tone === 'danger' && s.confirmTinted, className)} onKeyDown={onKeyDown}>
         <p className={s.confirmText}>{message}</p>
         <div className={s.confirmButtons}>
-          <button ref={cancel} type="button" className={s.small} onClick={onCancel}>{cancelLabel}</button>
-          <button type="button" className={cx(s.small, s.smallPrimary, tone === 'danger' && s.smallDanger)} onClick={onConfirm}>{confirmLabel}</button>
+          <Button ref={cancel} type="button" size="sm" variant="ghost" onClick={onCancel}>{cancelLabel}</Button>
+          <Button type="button" size="sm" className={tone === 'danger' ? s.confirmDanger : undefined} onClick={onConfirm}>{confirmLabel}</Button>
         </div>
       </div>
     </motion.div>
@@ -358,16 +360,35 @@ export interface ActionStatusLineProps {
   className?: string
 }
 
-/** A live status line with an Undo button while the last run can be reverted. */
+/** A live status line with an outcome mark, and an Undo button while the last run can be reverted. */
 export function ActionStatusLine({ controller, placeholder = '', className }: ActionStatusLineProps) {
   const { status, undo } = controller
+  const reduced = useReducedMotion()
   const text = status?.message ?? placeholder
+  const state = status ? controller.stateOf(status.id) : 'idle'
+  // While a question is open it is already on screen above, so the line announces it and shows only that it is waiting.
+  const asking = Boolean(status && controller.confirming === status.id)
+  const mark = status?.tone === 'error' ? <AlertCircle size={iconSize.sm} className={s.errorIcon} />
+    : status?.tone === 'success' ? <svg className={s.drawn} viewBox="0 0 24 24"><path pathLength={1} d="M5 13l4 4L19 7" /></svg>
+    : state === 'pending' ? <LoaderCircle size={iconSize.sm} className={s.spin} />
+    : null
   return (
     <div className={cx(s.statusLine, !text && s.statusEmpty, className)}>
-      <p role="status" aria-live="polite" className={cx(s.status, status?.tone === 'error' && s.statusError)}>{text}</p>
-      {status?.undoable && <button type="button" className={s.undo} onClick={undo}>Undo</button>}
+      <p role="status" aria-live="polite" className={cx(s.status, status?.tone === 'error' && s.statusError)}>
+        {mark && <span key={`${status?.id}-${status?.tone}`} className={s.mark} aria-hidden="true">{mark}</span>}
+        <motion.span key={text} className={asking ? s.srOnly : undefined} initial={reduced || !status ? false : { opacity: 0, y: distance.sm }} animate={{ opacity: 1, y: 0 }} transition={transitions.enter}>{text}</motion.span>
+        {asking && <span aria-hidden="true">Waiting for your answer</span>}
+      </p>
+      {status?.undoable && <Button type="button" size="xs" variant="soft" onClick={undo}><Undo2 size={iconSize.xs} aria-hidden="true" />Undo</Button>}
     </div>
   )
+}
+
+/** Actions bucketed by their group field, in order of first appearance. */
+export function groupActions(actions: Action[], fallback = ''): [string, Action[]][] {
+  const map = new Map<string, Action[]>()
+  for (const a of actions) map.set(a.group ?? fallback, [...(map.get(a.group ?? fallback) ?? []), a])
+  return Array.from(map)
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
@@ -375,21 +396,21 @@ let syncAttempts = 0
 
 /** Sample actions used by every demo. They only wait and report: nothing is saved, exported or deleted. */
 export const sampleActions: Action[] = [
-  { id: 'save', label: 'Save', description: 'Save the current draft', icon: <Save size={16} aria-hidden="true" />, shortcut: 'mod+s', group: 'File', run: () => wait(800) },
-  { id: 'duplicate', label: 'Duplicate', description: 'Make a copy of this document', icon: <Copy size={16} aria-hidden="true" />, shortcut: 'd', group: 'File', run: () => wait(600) },
-  { id: 'export', label: 'Export', description: 'Download as a PDF', icon: <Download size={16} aria-hidden="true" />, shortcut: 'mod+shift+e', group: 'File', run: () => wait(900) },
-  { id: 'archive', label: 'Archive', description: 'Move to the archive', icon: <Archive size={16} aria-hidden="true" />, shortcut: 'e', group: 'Manage', run: () => wait(600), undo: () => {} },
+  { id: 'save', label: 'Save', description: 'Save the current draft', icon: <Save size={iconSize.md} aria-hidden="true" />, shortcut: 'mod+s', group: 'File', run: () => wait(800) },
+  { id: 'duplicate', label: 'Duplicate', description: 'Make a copy of this document', icon: <Copy size={iconSize.md} aria-hidden="true" />, shortcut: 'd', group: 'File', run: () => wait(600) },
+  { id: 'export', label: 'Export', description: 'Download as a PDF', icon: <Download size={iconSize.md} aria-hidden="true" />, shortcut: 'mod+shift+e', group: 'File', run: () => wait(900) },
+  { id: 'archive', label: 'Archive', description: 'Move to the archive', icon: <Archive size={iconSize.md} aria-hidden="true" />, shortcut: 'e', group: 'Manage', run: () => wait(600), undo: () => {} },
   {
-    id: 'sync', label: 'Sync', description: 'Fails on the first try, then works', icon: <RefreshCw size={16} aria-hidden="true" />, shortcut: 'r', group: 'Manage',
+    id: 'sync', label: 'Sync', description: 'Fails on the first try, then works', icon: <RefreshCw size={iconSize.md} aria-hidden="true" />, shortcut: 'r', group: 'Manage',
     run: async () => {
       await wait(700)
       syncAttempts += 1
       if (syncAttempts % 2 === 1) throw new Error('The sample server did not answer.')
     },
   },
-  { id: 'publish', label: 'Publish', description: 'Needs a review first', icon: <Send size={16} aria-hidden="true" />, shortcut: 'mod+shift+p', group: 'Manage', disabled: true, run: () => wait(600) },
+  { id: 'publish', label: 'Publish', description: 'Needs a review first', icon: <Send size={iconSize.md} aria-hidden="true" />, shortcut: 'mod+shift+p', group: 'Manage', disabled: true, run: () => wait(600) },
   {
-    id: 'delete', label: 'Delete', description: 'Remove the document for good', icon: <Trash2 size={16} aria-hidden="true" />, shortcut: 'mod+backspace', group: 'Danger zone', tone: 'danger',
+    id: 'delete', label: 'Delete', description: 'Remove the document for good', icon: <Trash2 size={iconSize.md} aria-hidden="true" />, shortcut: 'mod+backspace', group: 'Danger zone', tone: 'danger',
     confirm: 'Delete this document? This is only a sample, nothing is removed.', run: () => wait(700),
   },
 ]
@@ -412,31 +433,40 @@ export function ActionSystem({ actions = sampleActions, title = 'Document action
   const asking = ctl.confirming ? actions.find((a) => a.id === ctl.confirming) : undefined
   return (
     <section className={cx(s.root, className)} aria-labelledby={`${uid}-title`}>
-      <h2 id={`${uid}-title`} className={s.title}>{title}</h2>
-      <p className={s.note}>{note}</p>
-      <div className={s.buttons}>
-        {actions.map((a) => {
-          const state = ctl.stateOf(a.id)
-          return (
-            <button
-              key={a.id} type="button" className={cx(s.btn, a.tone === 'danger' && s.btnDanger)} data-state={state} disabled={a.disabled} aria-busy={state === 'pending' || undefined}
-              title={a.description} onClick={() => void ctl.run(a.id)}
-            >
-              <ActionStateIcon state={state} icon={a.icon} />
-              <span>{a.label}</span>
-              {a.shortcut && <ShortcutKeys shortcut={a.shortcut} />}
-            </button>
-          )
-        })}
+      <header className={s.head}>
+        <h2 id={`${uid}-title`} className={s.title}>{title}</h2>
+        <p className={s.note}>{note}</p>
+      </header>
+      <div className={s.body}>
+        {groupActions(actions).map(([name, items], index) => (
+          <div key={name} className={cx(s.row, !name && s.rowPlain)} role={name ? 'group' : undefined} aria-labelledby={name ? `${uid}-g${index}` : undefined}>
+            {name && <span id={`${uid}-g${index}`} className={s.rowName}>{name}</span>}
+            <div className={s.buttons}>
+              {items.map((a) => {
+                const state = ctl.stateOf(a.id)
+                return (
+                  <Button
+                    key={a.id} type="button" variant={a.tone === 'danger' ? 'danger' : 'secondary'} className={s.btn} data-state={state} disabled={a.disabled}
+                    aria-busy={state === 'pending' || undefined} title={a.description} onClick={() => void ctl.run(a.id)}
+                  >
+                    <ActionStateIcon state={state} icon={a.icon} />
+                    <span>{a.label}</span>
+                    {a.shortcut && <ShortcutKeys shortcut={a.shortcut} />}
+                  </Button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+        <AnimatePresence initial={false}>
+          {asking && (
+            <ActionConfirm
+              key={asking.id} message={asking.confirm} confirmLabel={asking.label} tone={asking.tone} onConfirm={() => void ctl.confirm()} onCancel={ctl.cancel}
+            />
+          )}
+        </AnimatePresence>
       </div>
-      <AnimatePresence initial={false}>
-        {asking && (
-          <ActionConfirm
-            key={asking.id} message={asking.confirm} confirmLabel={asking.label} tone={asking.tone} onConfirm={() => void ctl.confirm()} onCancel={ctl.cancel}
-          />
-        )}
-      </AnimatePresence>
-      <ActionStatusLine controller={ctl} placeholder="Run an action to see its status here." />
+      <ActionStatusLine controller={ctl} placeholder="Run an action to see its status here." className={s.foot} />
     </section>
   )
 }

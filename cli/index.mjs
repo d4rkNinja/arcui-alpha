@@ -79,8 +79,8 @@ function copy(items, list) {
 
 function installSkills() {
   for (const base of ['.claude/skills', '.agents/skills']) {
-    for (const [name, content] of skills()) {
-      const destination = path.join(project, base, name, 'SKILL.md')
+    for (const [file, content] of skills()) {
+      const destination = path.join(project, base, file)
       if (exists(destination) && !values.overwrite) continue
       mkdirSync(path.dirname(destination), { recursive: true })
       writeFileSync(destination, content)

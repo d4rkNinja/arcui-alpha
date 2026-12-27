@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
@@ -17,6 +18,8 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   title: string;
   description?: string;
   media?: ReactNode;
+  /** A short label pinned to the corner of the media, such as "New" or a price. */
+  badge?: ReactNode;
   action?: ReactNode;
   /** A small leading visual for the footer, such as the owner's avatar. */
   avatar?: ReactNode;
@@ -75,7 +78,7 @@ function px(node: Element, value: string) {
   return value.trim().endsWith("rem") ? amount * parseFloat(getComputedStyle(node.ownerDocument.documentElement).fontSize) : amount;
 }
 
-export function Card({ title, description, media, action, avatar, meta, status, details, open: openProp, defaultOpen = false, onOpenChange, children, className, style, ...props }: CardProps) {
+export function Card({ title, description, media, badge, action, avatar, meta, status, details, open: openProp, defaultOpen = false, onOpenChange, children, className, style, ...props }: CardProps) {
   const reduced = useReducedMotion() ?? false;
   const group = useId();
   const cardRef = useRef<HTMLElement>(null);
@@ -161,7 +164,7 @@ export function Card({ title, description, media, action, avatar, meta, status, 
   /** Pieces that only exist in the quick look hold their place on the surface at full size, so they never stretch with it. */
   const pinned = (corner: "left" | "right"): MotionProps => morph ? { layout: "position", layoutAnchor: { x: corner === "left" ? 0 : 1, y: 0 }, layoutDependency: returning ? "return" : "panel" } : {};
 
-  const photo = (side: Side) => media ? <motion.div className={styles.media} {...shared("media", side)}><div ref={side === "panel" ? photoRef : undefined} className={styles.zoom}>{media}</div></motion.div> : null;
+  const photo = (side: Side) => media ? <motion.div className={styles.media} {...shared("media", side)}><div ref={side === "panel" ? photoRef : undefined} className={styles.zoom}>{media}</div>{badge && side === "card" ? <span className={styles.badge}>{badge}</span> : null}</motion.div> : null;
 
   const footer = (side: Side) => avatar || meta || status || action ? <div className={styles.footer}>
     {avatar || meta || status ? <motion.div className={styles.byline} {...shared("byline", side, "position")}>
@@ -177,6 +180,7 @@ export function Card({ title, description, media, action, avatar, meta, status, 
     className={[styles.card, className].filter(Boolean).join(" ")}
     style={{ ...style, borderRadius: geometry.card ?? style?.borderRadius }}
     data-hover={hovered || undefined}
+    data-openable={details ? "" : undefined}
     onHoverStart={() => setHovered(true)}
     onHoverEnd={() => setHovered(false)}
     {...shared("card", "card")}
@@ -217,7 +221,7 @@ export function Card({ title, description, media, action, avatar, meta, status, 
               } : { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: fade }, transition: fade })}
             >
               {photo("panel")}
-              <motion.span className={styles.closeSlot} {...pinned("right")} initial={{ opacity: 0 }} animate={{ opacity: returning ? 0 : 1 }} transition={{ opacity: returning || reduced ? fade : reveal, layout: returning ? settle : grow }}><Dialog.Close asChild><Button variant="secondary" size="sm" type="button" className={styles.close} aria-label="Close quick look"><Icon icon={Cancel01Icon} size={16} /></Button></Dialog.Close></motion.span>
+              <motion.span className={styles.closeSlot} {...pinned("right")} initial={{ opacity: 0 }} animate={{ opacity: returning ? 0 : 1 }} transition={{ opacity: returning || reduced ? fade : reveal, layout: returning ? settle : grow }}><Dialog.Close asChild><Button variant="secondary" size="sm" type="button" className={styles.close} aria-label="Close quick look"><Icon icon={Cancel01Icon} size={iconSize.md} /></Button></Dialog.Close></motion.span>
               <div className={styles.content}>
                 <Dialog.Title asChild><motion.h2 className={styles.title} {...shared("title", "panel", "preserve-aspect")}>{title}</motion.h2></Dialog.Title>
                 {description ? <Dialog.Description asChild><motion.p className={styles.description} {...shared("description", "panel", "position")}>{description}</motion.p></Dialog.Description> : null}

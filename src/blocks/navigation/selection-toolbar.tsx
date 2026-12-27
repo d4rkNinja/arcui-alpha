@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Flame, Package, Trash2, X } from 'lucide-react'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
@@ -31,9 +32,9 @@ export interface SelectionToolbarProps {
 
 const noop = () => {}
 const sampleActions: SelectionAction[] = [
-  { label: 'Pack up', icon: <Package size={16} aria-hidden />, onClick: noop },
-  { label: 'Re-fire', icon: <Flame size={16} aria-hidden />, onClick: noop },
-  { label: 'Discard', icon: <Trash2 size={16} aria-hidden />, onClick: noop, destructive: true },
+  { label: 'Pack up', icon: <Package size={iconSize.md} aria-hidden />, onClick: noop },
+  { label: 'Re-fire', icon: <Flame size={iconSize.md} aria-hidden />, onClick: noop },
+  { label: 'Discard', icon: <Trash2 size={iconSize.md} aria-hidden />, onClick: noop, destructive: true },
 ]
 
 /** A bar that takes the place of a panel title while items are chosen. It starts with a dismiss button, then the count, then the bulk actions. */
@@ -55,7 +56,7 @@ export function SelectionToolbar({ count = 2, actions = sampleActions, onClear =
           transition={reduced ? transitions.instant : transitions.spring}
         >
           <button type="button" className={styles.clear} aria-label="Clear chosen items" onClick={onClear}>
-            <X size={16} aria-hidden />
+            <X size={iconSize.md} aria-hidden />
           </button>
           <span className={styles.visuallyHidden} role="status" aria-live="polite">{count} {plural(count)} chosen</span>
           <span className={styles.summary} aria-hidden>
@@ -142,9 +143,9 @@ export function SelectionToolbarDemo() {
             className={styles.inline}
             onClear={() => setSelected([])}
             actions={[
-              { label: 'Pack up', icon: <Package size={16} aria-hidden />, onClick: () => finish('packed for the shop') },
-              { label: 'Re-fire', icon: <Flame size={16} aria-hidden />, onClick: () => finish('sent back to the kiln') },
-              { label: 'Discard', icon: <Trash2 size={16} aria-hidden />, onClick: () => finish('discarded'), destructive: true },
+              { label: 'Pack up', icon: <Package size={iconSize.md} aria-hidden />, onClick: () => finish('packed for the shop') },
+              { label: 'Re-fire', icon: <Flame size={iconSize.md} aria-hidden />, onClick: () => finish('sent back to the kiln') },
+              { label: 'Discard', icon: <Trash2 size={iconSize.md} aria-hidden />, onClick: () => finish('discarded'), destructive: true },
             ]}
           />
         </header>

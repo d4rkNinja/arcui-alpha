@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, Ref } from "react";
@@ -82,7 +83,7 @@ type Line =
   | { kind: "row"; key: string; row: TreeTableRow<unknown>; depth: number; parentId: string | null; ancestors: string[]; position: number; size: number; expandable: boolean; expanded: boolean }
   | { kind: "loading" | "error"; key: string; parentId: string; depth: number; ancestors: string[]; position: number; size: number };
 
-const ROW = 44, CHEVRON = 24;
+const CHEVRON = 24;
 const { spring, duration, ease } = motionTokens;
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
@@ -115,6 +116,19 @@ export function TreeTable<T>({
   const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
   const reduced = useReducedFlag();
   const rootRef = useRef<HTMLDivElement | null>(null);
+  // Rows grow from zero in pixels, so the density token is measured rather than repeated here.
+  const probeRef = useRef<HTMLSpanElement>(null);
+  const [ROW, setRowHeight] = useState(40);
+  useLayoutEffect(() => {
+    const node = probeRef.current;
+    if (!node) return;
+    const read = () => { if (node.offsetHeight) setRowHeight(node.offsetHeight); };
+    read();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(read);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const rowRefs = useRef(new Map<string, HTMLDivElement>());
   const [expandedList, setExpandedList] = useControllable(expandedProp, defaultExpanded, onExpandedChange);
   const [selectedList, setSelectedList] = useControllable(selectedProp, defaultSelected, onSelectedChange);
@@ -371,7 +385,8 @@ export function TreeTable<T>({
   return <div ref={node => { rootRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
     className={cx(styles.root, className)} style={style}>
     <div className={styles.scroller}>
-      <div role="treegrid" aria-label={label} aria-multiselectable={selectable || undefined} aria-rowcount={rowLines.length + 1} className={styles.grid}>
+      <span ref={probeRef} className={styles.probe} aria-hidden="true" />
+    <div role="treegrid" aria-label={label} aria-multiselectable={selectable || undefined} aria-rowcount={rowLines.length + 1} className={styles.grid}>
         <div role="row" className={styles.header}>
           {selectable && <div role="columnheader" className={styles.checkCell}>
             <Checkbox aria-label={allOn ? "Clear selection" : "Select all rows"} tabIndex={-1} checked={allOn ? true : someOn ? "indeterminate" : false} onCheckedChange={toggleAll} />
@@ -384,7 +399,7 @@ export function TreeTable<T>({
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span key={everyOpen ? "in" : "out"} className={styles.glyph} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .7, rotate: everyOpen ? -90 : 90 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
                     exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .7, rotate: everyOpen ? 90 : -90 }} transition={reduced ? { duration: duration.instant } : spring.snappy}>
-                    {everyOpen ? <Icon icon={ArrowShrink02Icon} size={16} /> : <Icon icon={ArrowExpand02Icon} size={16} />}
+                    {everyOpen ? <Icon icon={ArrowShrink02Icon} size={iconSize.md} /> : <Icon icon={ArrowExpand02Icon} size={iconSize.md} />}
                   </motion.span>
                 </AnimatePresence>
               </button>}
@@ -392,7 +407,7 @@ export function TreeTable<T>({
                 <span className={styles.headerLabel}>{column.header}</span>
                 <motion.span className={styles.sortIcon} initial={false} aria-hidden="true"
                   animate={{ opacity: sorted ? 1 : 0, rotate: sorted === "descending" ? 180 : 0, y: sorted || reduced ? 0 : 2 }}
-                  transition={reduced ? { duration: 0 } : spring.snappy}><Icon icon={ArrowUp02Icon} size={14} /></motion.span>
+                  transition={reduced ? { duration: 0 } : spring.snappy}><Icon icon={ArrowUp02Icon} size={iconSize.sm} /></motion.span>
               </button> : <span className={styles.headerLabel}>{column.header}</span>}
             </div>;
           })}
@@ -411,9 +426,9 @@ export function TreeTable<T>({
                 {selectable && <div role="gridcell" className={styles.checkCell} />}
                 <div role="gridcell" className={styles.treeCell} aria-colspan={restColumns.length + 1} style={{ gridColumnEnd: `span ${restColumns.length + 1}`, paddingLeft: (line.depth - 1) * indent }}>
                   {guides(line.ancestors, line.depth)}
-                  {line.kind === "loading" ? <span className={styles.pending}><Icon icon={Loading03Icon} className={styles.spin} size={16} />Loading</span>
+                  {line.kind === "loading" ? <span className={styles.pending}><Icon icon={Loading03Icon} className={styles.spin} size={iconSize.md} />Loading</span>
                     : <span className={styles.pending} data-tone="danger">Couldn&rsquo;t load
-                      <Button type="button" variant="ghost" size="sm" className={styles.retry} onClick={() => parent && fetchChildren(parent.row as TreeTableRow<T>)}><Icon icon={RotateCwIcon} size={14} />Retry</Button>
+                      <Button type="button" variant="ghost" size="sm" className={styles.retry} onClick={() => parent && fetchChildren(parent.row as TreeTableRow<T>)}><Icon icon={RotateCwIcon} size={iconSize.sm} />Retry</Button>
                     </span>}
                 </div>
               </motion.div>;
@@ -439,9 +454,9 @@ export function TreeTable<T>({
                 {guides(line.ancestors, line.depth)}
                 {line.expandable ? <button type="button" tabIndex={-1} aria-hidden="true" className={styles.chevron}
                   onClick={event => { event.stopPropagation(); setFocusId(line.key); setOpen(row, !line.expanded); }}>
-                  {loading ? <Icon icon={Loading03Icon} className={styles.spin} size={16} />
+                  {loading ? <Icon icon={Loading03Icon} className={styles.spin} size={iconSize.md} />
                     : <motion.span className={styles.glyph} initial={false} animate={{ rotate: line.expanded ? 90 : 0 }} transition={reduced ? { duration: 0 } : spring.snappy}>
-                      <Icon icon={ArrowRight01Icon} size={16} />
+                      <Icon icon={ArrowRight01Icon} size={iconSize.md} />
                     </motion.span>}
                 </button> : <span className={styles.leaf} aria-hidden="true" />}
                 <span className={styles.treeContent}>{treeColumn.cell(row.data, context)}</span>

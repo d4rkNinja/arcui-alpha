@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Children, Fragment, isValidElement, useEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode } from "react";
 import { AnimatePresence, animate, motion, motionValue, useTransform } from "motion/react";
@@ -370,7 +371,7 @@ function Handle({ before, after, share, available, limits, mode, active, reduced
     <span className={styles.grip} aria-hidden="true" />
     <AnimatePresence initial={false}>
       {mode !== "open" && <motion.span key={mode} className={styles.restore} data-side={mode} aria-hidden="true" initial={reduced ? { opacity: 0 } : tabIn} animate={tabRest} exit={reduced ? { opacity: 0, transition: { duration: motionTokens.duration.instant } } : tabOut} transition={reduced ? { duration: motionTokens.duration.instant } : tabEnter}>
-        {mode === "before" ? <Glyph icon={ArrowRight01Icon} size={14} /> : <Glyph icon={ArrowLeft01Icon} size={14} />}
+        {mode === "before" ? <Glyph icon={ArrowRight01Icon} size={iconSize.sm} /> : <Glyph icon={ArrowLeft01Icon} size={iconSize.sm} />}
       </motion.span>}
     </AnimatePresence>
   </div>;

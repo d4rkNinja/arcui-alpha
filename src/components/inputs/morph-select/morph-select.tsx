@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, FocusEvent as ReactFocusEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
@@ -8,6 +9,7 @@ import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { Tick02Icon as Check, ArrowDown01Icon as ChevronDown, Search01Icon as Search, Cancel01Icon as X } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
 import { morphFade, motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import styles from "./morph-select.module.css";
 
 export interface MorphSelectOption {
@@ -65,9 +67,6 @@ type Section = { key: string; label?: string; options: MorphSelectOption[] };
 
 const { resize: GROW, collapse: SHRINK } = motionTokens.spring;
 const GLIDE = motionTokens.spring.resize;
-type Bezier = [number, number, number, number];
-const enter = [...motionTokens.ease.enter] as Bezier;
-const standard = [...motionTokens.ease.standard] as Bezier;
 const OPEN_RADIUS = 22;
 const TYPEAHEAD_RESET = 600, PAGE = 8;
 
@@ -196,28 +195,18 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
     place(true);
   }, [open, place]);
 
-  /* The highlight glides between options on its own spring and fades when nothing is active. */
-  const hy = useMotionValue(0), hh = useMotionValue(0), ho = useMotionValue(0);
+  /* Keep the active row in view when the keyboard or a filter moved it. The shared GlideHighlight draws the mark itself. */
   const scrollIntent = useRef(false);
-  /** Keyboard moves are frequent and repeat fast, so the highlight lands at once; only a pointer gets the glide. */
-  const jumpHighlight = useRef(false);
   useLayoutEffect(() => {
-    const node = open && current !== null ? optionRefs.current.get(current) : undefined;
-    if (!node) { animate(ho, 0, { duration: reduced || !open ? 0 : motionTokens.duration.instant, ease: standard }); return; }
-    const top = node.offsetTop, height = node.offsetHeight;
-    const jump = jumpHighlight.current;
-    jumpHighlight.current = false;
-    if (ho.get() < .05 || reduced || jump) { hy.jump(top); hh.jump(height); }
-    else { animate(hy, top, GLIDE); animate(hh, height, GLIDE); }
-    animate(ho, 1, { duration: reduced ? 0 : motionTokens.duration.instant, ease: enter });
+    if (!open || current === null) return;
+    const node = optionRefs.current.get(current);
     const scroller = scrollRef.current;
-    if (scroller && scrollIntent.current) {
-      scrollIntent.current = false;
-      const pad = 6;
-      if (top < scroller.scrollTop + pad) scroller.scrollTop = top - pad;
-      else if (top + height > scroller.scrollTop + scroller.clientHeight - pad) scroller.scrollTop = top + height - scroller.clientHeight + pad;
-    }
-  }, [current, hh, ho, hy, open, reduced, visibleSections]);
+    if (!node || !scroller || !scrollIntent.current) return;
+    scrollIntent.current = false;
+    const top = node.offsetTop, height = node.offsetHeight, pad = 6;
+    if (top < scroller.scrollTop + pad) scroller.scrollTop = top - pad;
+    else if (top + height > scroller.scrollTop + scroller.clientHeight - pad) scroller.scrollTop = top + height - scroller.clientHeight + pad;
+  }, [current, open, visibleSections]);
 
   /* Focus lands in the lid: the search field when there is one, otherwise the trigger that keeps the active option. */
   const pendingFocus = useRef<"trigger" | "input" | null>(null);
@@ -276,7 +265,6 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
   const move = (to: string | null | undefined) => {
     if (to === undefined || to === null) return;
     scrollIntent.current = true;
-    if (to !== current) jumpHighlight.current = true;
     setActive(to);
   };
 
@@ -333,7 +321,6 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
   const onQuery = (next: string) => {
     setQuery(next);
     // Filtering reshuffles the rows, so the highlight lands on the first match instead of travelling there.
-    jumpHighlight.current = true;
     setActive(null);
     scrollIntent.current = true;
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
@@ -376,7 +363,7 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
 
           {canSearch && <motion.div className={styles.searchRow} inert={!showSearch || undefined} initial={false}
             animate={showSearch ? fade.animate : fade.exit} transition={fade.transition}>
-            <Icon icon={Search} size={16} className={styles.searchIcon} />
+            <Icon icon={Search} size={iconSize.md} className={styles.searchIcon} />
             <input ref={inputRef} className={styles.input} type="text" role="combobox" aria-label={`Search ${label.toLowerCase()}`} aria-expanded={open} aria-controls={listId} aria-autocomplete="list"
               aria-activedescendant={open && current !== null ? optionId(indexOf.get(current) ?? 0) : undefined}
               placeholder={searchPlaceholder ?? selectedOption?.label ?? "Search"} value={query} autoComplete="off" spellCheck={false}
@@ -385,14 +372,14 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
               {query && <motion.button key="clear" type="button" className={styles.clear} aria-label="Clear search" onPointerDown={event => event.preventDefault()}
                 onClick={() => { onQuery(""); inputRef.current?.focus(); }}
                 initial={{ opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .7, transition: { duration: reduced ? 0 : motionTokens.duration.instant } }} transition={reduced ? { duration: 0 } : GLIDE}>
-                <Icon icon={X} size={14} />
+                <Icon icon={X} size={iconSize.sm} />
               </motion.button>}
             </AnimatePresence>
             <button type="button" className={styles.closeHit} aria-label={`Close ${label.toLowerCase()}`} onClick={() => close(true)} />
           </motion.div>}
 
           <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduced ? { duration: 0 } : GLIDE}>
-            <Icon icon={ChevronDown} size={16} />
+            <Icon icon={ChevronDown} size={iconSize.md} />
           </motion.span>
         </div>
 
@@ -401,7 +388,7 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
           animate={open ? fade.animate : fade.exit} transition={fade.transition}>
           <div ref={scrollRef} className={styles.scroll}>
             <div id={listId} className={styles.options} role="listbox" aria-labelledby={labelId}>
-              <motion.span className={styles.highlight} style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
+              <GlideHighlight className={styles.highlight} selector="[data-active]" hover="[role=option]" />
               {visibleSections.map(section => {
                 const rows = section.options.map(option => {
                   const index = indexOf.get(option.value) ?? 0;
@@ -414,7 +401,7 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
                     onClick={() => commit(option)}>
                     <span className={styles.optionValue} data-part="value">{option.icon && <span className={styles.icon} aria-hidden="true">{option.icon}</span>}<span className={styles.valueText}>{option.label}</span></span>
                     {option.meta && <span className={styles.meta}>{option.meta}</span>}
-                    <span className={styles.check} data-on={isSelected || undefined} aria-hidden="true"><Icon icon={Check} size={16} /></span>
+                    <span className={styles.check} data-on={isSelected || undefined} aria-hidden="true"><Icon icon={Check} size={iconSize.md} /></span>
                   </div>;
                 });
                 return section.label

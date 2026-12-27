@@ -2,7 +2,7 @@
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { Bell, Check, MoreHorizontal, Pause, RotateCcw, Share2, TriangleAlert, Warehouse, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { stagger } from '../../../design-system/tokens/tokens'
+import { iconSize, stagger } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
@@ -25,11 +25,11 @@ export interface OrbitAction {
 }
 
 const sample: OrbitAction[] = [
-  { id: 'hold', label: 'Hold at station', icon: <Pause size={18} />, done: 'Held at station' },
-  { id: 'attendant', label: 'Call attendant', icon: <Bell size={18} />, done: 'Attendant called' },
-  { id: 'shed', label: 'Send to shed', icon: <Warehouse size={18} />, done: 'Sent to shed' },
-  { id: 'share', label: 'Share status', icon: <Share2 size={18} />, done: 'Status link copied' },
-  { id: 'fault', label: 'Report fault', icon: <TriangleAlert size={18} />, done: 'Fault reported', tone: 'danger' },
+  { id: 'hold', label: 'Hold at station', icon: <Pause size={iconSize.lg} />, done: 'Held at station' },
+  { id: 'attendant', label: 'Call attendant', icon: <Bell size={iconSize.lg} />, done: 'Attendant called' },
+  { id: 'shed', label: 'Send to shed', icon: <Warehouse size={iconSize.lg} />, done: 'Sent to shed' },
+  { id: 'share', label: 'Share status', icon: <Share2 size={iconSize.lg} />, done: 'Status link copied' },
+  { id: 'fault', label: 'Report fault', icon: <TriangleAlert size={iconSize.lg} />, done: 'Fault reported', tone: 'danger' },
 ]
 
 export interface RadialMenuProps {
@@ -406,7 +406,7 @@ export function RadialMenu({
       >
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span key={glyph} className={styles.glyph} initial={reduced ? { opacity: 0 } : { opacity: 0, rotate: -60 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-            {glyph === 'done' ? <Check size={20} aria-hidden="true" /> : glyph === 'close' ? <X size={20} aria-hidden="true" /> : <MoreHorizontal size={20} aria-hidden="true" />}
+            {glyph === 'done' ? <Check size={iconSize.lg} aria-hidden="true" /> : glyph === 'close' ? <X size={iconSize.lg} aria-hidden="true" /> : <MoreHorizontal size={iconSize.lg} aria-hidden="true" />}
           </motion.span>
         </AnimatePresence>
       </button>
@@ -433,7 +433,7 @@ export function RadialMenuDemo() {
             setOpen(false)
           }}
         >
-          <RotateCcw size={14} aria-hidden="true" /> Reset
+          <RotateCcw size={iconSize.sm} aria-hidden="true" /> Reset
         </button>
       </header>
       <div className={styles.body} data-dim={open || undefined}>

@@ -303,7 +303,7 @@ describe('theme system', () => {
     const reduced = useReducedMotion()
     return (
       <>
-        <button onClick={() => theme.set({ appearance: 'dark', accent: 'rose', density: 'spacious', brand: 'sharp', reducedMotion: true })}>apply</button>
+        <button onClick={() => theme.set({ appearance: 'dark', accent: 'rose', density: 'comfortable', brand: 'sharp', reducedMotion: true })}>apply</button>
         <output>{String(reduced)}</output>
       </>
     )
@@ -313,7 +313,7 @@ describe('theme system', () => {
     expect(screen.getByRole('status').textContent).toBe('false')
     await user.click(screen.getByRole('button', { name: 'apply' }))
     await act(async () => {})
-    expect({ ...document.documentElement.dataset }).toMatchObject({ theme: 'dark', accent: 'rose', density: 'spacious', brand: 'sharp', motion: 'reduced' })
+    expect({ ...document.documentElement.dataset }).toMatchObject({ theme: 'dark', accent: 'rose', density: 'comfortable', brand: 'sharp', motion: 'reduced' })
     expect(screen.getByRole('status').textContent).toBe('true')
   })
 })

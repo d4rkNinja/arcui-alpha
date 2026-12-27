@@ -1,54 +1,61 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
-import { useEffect, useId, useLayoutEffect, useRef } from "react";
-import { animate, motion } from "motion/react";
+import { useId } from "react";
+import { motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { spring } from "../../../design-system/tokens/tokens";
 import styles from "./radio-group.module.css";
-export interface RadioGroupProps { label: string; options: { value: string; label: string; description?: string }[]; value: string; onValueChange: (value: string) => void; name?: string }
 
-/** Sizes the highlight to the chosen row. A new choice glides on the morph spring; the first paint and resizes place it at once. */
-function place(highlight: HTMLElement | null, row: HTMLElement | null | undefined, at: { current: string }, glide: boolean) {
-  const next = row ? `${row.offsetTop} ${row.offsetHeight}` : "";
-  if (!highlight || next === at.current) return;
-  const visible = at.current !== "";
-  at.current = next;
-  if (!row) { animate(highlight, { opacity: 0 }, { duration: 0 }); return; }
-  const target = { y: row.offsetTop, height: row.offsetHeight, opacity: 1 };
-  if (glide && visible) { animate(highlight, target, { ...motionTokens.spring.morph, opacity: { duration: 0 } }); return; }
-  // Written to the element too, so the paint that drops the server fallback already shows the highlight in place.
-  Object.assign(highlight.style, { transform: `translateY(${target.y}px)`, height: `${target.height}px`, opacity: "1" });
-  animate(highlight, target, { duration: 0 });
+export interface RadioOption {
+  value: string;
+  label: string;
+  description?: string;
+  /** Short value on the far edge of the row, such as a price or a duration. */
+  meta?: string;
+  disabled?: boolean;
 }
 
-/** One highlight travels to the chosen row while the new dot springs in and the old one shrinks away, so a change reads as a single physical move. Arrow keys place the highlight immediately. Rows and text never resize. */
-export function RadioGroup({ label, options, value, onValueChange, name }: RadioGroupProps) {
+export interface RadioGroupProps {
+  label: string;
+  options: RadioOption[];
+  value: string;
+  onValueChange: (value: string) => void;
+  name?: string;
+  /** One quiet line under the legend. */
+  description?: string;
+  disabled?: boolean;
+  /** Marks the group and its options as needing a different choice. */
+  invalid?: boolean;
+}
+
+/**
+ * A list of radio rows. Attention glides over the rows while one accent frame travels to the chosen row; the dot springs in on
+ * selection. Arrow keys move and select like a native radio group, and every row is a 44px touch target.
+ */
+export function RadioGroup({ label, options, value, onValueChange, name, description, disabled = false, invalid = false }: RadioGroupProps) {
   const id = useId();
   const reduced = useReducedMotion();
-  const listRef = useRef<HTMLDivElement>(null);
-  const highlightRef = useRef<HTMLSpanElement>(null);
-  const rows = useRef<(HTMLLabelElement | null)[]>([]);
-  const shown = useRef<number | null>(null);
-  const at = useRef("");
-  const selected = options.findIndex(option => option.value === value);
-  useLayoutEffect(() => {
-    place(highlightRef.current, rows.current[selected], at, shown.current !== null && shown.current !== selected && !reduced && !listRef.current?.querySelector("input:focus-visible"));
-    shown.current = selected;
-    listRef.current?.setAttribute("data-ready", "");
-  }, [selected, reduced]);
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => place(highlightRef.current, rows.current[shown.current ?? -1], at, false));
-    observer.observe(list); rows.current.forEach(row => row && observer.observe(row));
-    return () => observer.disconnect();
-  }, [options.length]);
-  return <fieldset className={styles.group}><legend>{label}</legend><div ref={listRef} className={styles.options}>
-    <span ref={highlightRef} className={styles.highlight} aria-hidden="true" />
-    {options.map((option, index) => { const checked = value === option.value; return <label className={styles.option} key={option.value} ref={node => { rows.current[index] = node; }}>
-      <input type="radio" name={name ?? id} value={option.value} checked={checked} onChange={() => onValueChange(option.value)}/>
-      <span className={styles.mark} aria-hidden="true"><motion.span className={styles.dot} initial={false} animate={checked ? { scale: 1, opacity: 1 } : { scale: .4, opacity: 0 }} transition={reduced ? { duration: 0 } : { ...motionTokens.spring.snappy, opacity: { duration: checked ? motionTokens.duration.fast : motionTokens.duration.instant } }}/></span>
-      <span><strong>{option.label}</strong>{option.description && <small>{option.description}</small>}</span>
-    </label>; })}
-  </div></fieldset>;
+  const descriptionId = `${id}-description`;
+  return <fieldset className={styles.group} disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={description ? descriptionId : undefined} data-invalid={invalid || undefined}>
+    <legend>{label}</legend>
+    {description ? <span id={descriptionId} className={styles.description}>{description}</span> : null}
+    <div className={styles.options}>
+      <GlideHighlight selector={'.option:has(input:focus-visible)'} hover=".option:not([data-disabled])" className={styles.highlight} />
+      {options.map(option => {
+        const checked = value === option.value;
+        const off = disabled || option.disabled;
+        return <label className={styles.option} key={option.value} data-disabled={off || undefined}>
+          <input type="radio" name={name ?? id} value={option.value} checked={checked} disabled={off} onChange={() => onValueChange(option.value)} />
+          {checked && <motion.span aria-hidden="true" className={styles.frame} layoutId={`-frame`} layoutDependency={value} transition={reduced ? { duration: 0 } : spring.glide} />}
+          <span className={styles.mark} aria-hidden="true">
+            <motion.span className={styles.dot} initial={false} animate={checked ? { scale: 1, opacity: 1 } : { scale: .4, opacity: 0 }} transition={reduced ? { duration: 0 } : { ...motionTokens.spring.snappy, opacity: { duration: checked ? motionTokens.duration.fast : motionTokens.duration.instant } }} />
+          </span>
+          <span className={styles.copy}><strong>{option.label}</strong>{option.description && <small>{option.description}</small>}</span>
+          {option.meta && <span className={styles.meta}>{option.meta}</span>}
+        </label>;
+      })}
+    </div>
+  </fieldset>;
 }

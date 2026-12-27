@@ -10,7 +10,7 @@
   max-width: 100%;
   align-items: center;
   padding: var(--_pad);
-  border: 1px solid var(--border-subtle);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-pill);
   background: var(--surface-muted);
   font-family: var(--font-body);
@@ -27,14 +27,14 @@
   z-index: -1;
   border-radius: var(--radius-pill);
   background: var(--surface-raised);
-  box-shadow: 0 0 0 1px var(--border-subtle), 0 1px 2px color-mix(in oklab, var(--static-black) 6%, transparent), 0 2px 6px color-mix(in oklab, var(--static-black) 4%, transparent);
+  box-shadow: 0 0 0 1px var(--border-subtle), 0 1px calc(var(--unit) * 0.5) color-mix(in oklab, var(--static-black) 6%, transparent), 0 calc(var(--unit) * 0.5) calc(var(--unit) * 1.5) color-mix(in oklab, var(--static-black) 4%, transparent);
   pointer-events: none;
 }
 .thumb { top: var(--_pad); bottom: var(--_pad); left: 0; will-change: transform, width; }
 .thumbStatic { inset: 0; }
 :global(:root[data-theme="dark"]) .thumb,
 :global(:root[data-theme="dark"]) .thumbStatic {
-  box-shadow: 0 0 0 1px var(--border), inset 0 1px 0 color-mix(in oklab, var(--static-white) 5%, transparent), 0 1px 2px color-mix(in oklab, var(--static-black) 30%, transparent);
+  box-shadow: 0 0 0 1px var(--border), inset 0 1px 0 color-mix(in oklab, var(--static-white) 5%, transparent), 0 1px calc(var(--unit) * 0.5) color-mix(in oklab, var(--static-black) 30%, transparent);
 }
 
 .option {
@@ -78,7 +78,7 @@
 /* The savings note: quiet until its option is chosen, then it takes the accent tint. */
 .badge {
   display: inline-flex;
-  height: calc(var(--_h) - 10px);
+  height: calc(var(--_h) - calc(var(--unit) * 2.5));
   align-items: center;
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
@@ -140,5 +140,5 @@
 .periodText { position: absolute; top: 0; left: 0; display: inline-block; }
 
 :root .root { --_accent: var(--billing-accent, var(--link-accent)); }
-:root .root .badge { height: 24px; color: var(--v2-ink); background: var(--v2-bg); }
+:root .root .badge { height: calc(var(--unit) * 6); color: var(--v2-ink); background: var(--v2-bg); }
 @media (pointer: coarse) { :root .root { --_h: 44px; } }

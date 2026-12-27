@@ -5,7 +5,7 @@ import { transitions } from '../../../design-system/motion/presets'
 import { duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
-import { DataTable, useWidth } from '../core/chart'
+import { ChartFrame, DataTable, useWidth } from '../core/chart'
 import { arc, polar, seriesColor } from '../core/scale'
 import s from './radial-hierarchy.module.css'
 
@@ -130,6 +130,8 @@ export type RadialHierarchyProps = {
   emptyLabel?: string
   /** Extra class on the root. */
   className?: string
+  /** Show a skeleton in the shape of the chart while data arrives. */
+  loading?: boolean
 }
 
 /** Rehearsal time in rings: pick a segment and the arcs swing around it, while a ledger beside the ring lists the same groups with share tracks. */
@@ -147,7 +149,7 @@ export function RadialHierarchy({
   onPeriodChange,
   legend = true,
   emptyLabel = 'No rehearsals logged',
-  className,
+  className, loading = false,
 }: RadialHierarchyProps) {
   const reduced = useReducedMotion()
   const hintId = useId()
@@ -279,7 +281,7 @@ export function RadialHierarchy({
   const fade = reduced ? transitions.instant : transitions.enter
 
   return (
-    <div className={[s.root, className].filter(Boolean).join(' ')} data-house>
+    <ChartFrame loading={loading} shape="ring"><div className={[s.root, className].filter(Boolean).join(' ')} data-house>
       <figure className={s.card}>
         <figcaption className={s.head}>
           <h3 className={s.title}>{label}</h3>
@@ -474,6 +476,6 @@ export function RadialHierarchy({
           rows={flat.slice(1).map((n) => [n.chain.map((c) => byId.get(c)?.node.label).join(' / '), formatValue(n.value), percent(share(n, n.parent ? byId.get(n.parent) : undefined))])}
         />
       </figure>
-    </div>
+    </div></ChartFrame>
   )
 }

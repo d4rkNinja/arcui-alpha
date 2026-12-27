@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, LayoutGroup, animate, motion } from 'motion/react'
 import { ClipboardList, Pencil, RotateCcw, Send, X } from 'lucide-react'
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
@@ -182,7 +183,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
         <header className={s.head}>
           <h3 id={`${uid}-title`} className={s.title}>{title}</h3>
           <div className={s.headActions}>
-            <button type="button" className={s.reset} aria-label="Reset" onClick={reset}><RotateCcw size={16} aria-hidden="true" /></button>
+            <Button type="button" variant="ghost" size="sm" iconOnly className={s.reset} aria-label="Reset" onClick={reset}><RotateCcw size={iconSize.md} aria-hidden="true" /></Button>
             <Button
               className={s.send}
               data-blocked={blockedSend ? '' : undefined}
@@ -191,7 +192,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
               loading={sending}
               onClick={send}
             >
-              <Send size={14} aria-hidden="true" />
+              <Send size={iconSize.sm} aria-hidden="true" />
               {sending ? 'Sending' : valid.length > 1 ? `Send ${valid.length} invites` : 'Send invite'}
             </Button>
           </div>
@@ -241,7 +242,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
             </div>
             <div className={s.hint}>
               <span>Enter, comma or semicolon ends an entry</span>
-              <button type="button" className={s.sample} onClick={() => { commit(sampleList); input.current?.focus() }}><ClipboardList size={14} aria-hidden="true" />Try an example batch</button>
+              <Button type="button" variant="ghost" size="sm" className={s.sample} onClick={() => { commit(sampleList); input.current?.focus() }}><ClipboardList size={iconSize.sm} aria-hidden="true" />Try an example batch</Button>
             </div>
 
             <section className={s.panel} aria-labelledby={`${uid}-queue`}>
@@ -274,10 +275,10 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
                             <span className={s.qName}>{chip.text}</span>
                             <span className={s.qReason}>{chip.reason}</span>
                           </span>
-                          <button type="button" className={s.edit} aria-label={`${chip.text}. ${chip.reason}. Edit`} onClick={() => { setText(chip.text); setChips((c) => c.filter((x) => x.id !== chip.id)); input.current?.focus() }}><Pencil size={14} aria-hidden="true" />Edit</button>
+                          <Button type="button" variant="ghost" size="xs" className={s.edit} aria-label={`${chip.text}. ${chip.reason}. Edit`} onClick={() => { setText(chip.text); setChips((c) => c.filter((x) => x.id !== chip.id)); input.current?.focus() }}><Pencil size={iconSize.sm} aria-hidden="true" />Edit</Button>
                         </>
                       )}
-                      <button type="button" className={s.qRemove} aria-label={`Remove ${chip.person?.name ?? chip.text}`} onClick={() => removeChip(chip)}><X size={14} aria-hidden="true" /></button>
+                      <Button type="button" variant="ghost" size="xs" iconOnly className={s.qRemove} aria-label={`Remove ${chip.person?.name ?? chip.text}`} onClick={() => removeChip(chip)}><X size={iconSize.sm} aria-hidden="true" /></Button>
                     </motion.li>
                   ))}
                 </AnimatePresence>
@@ -304,7 +305,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
                   {over > 0 && (
                     <motion.p ref={noticeScope} className={s.over} role="alert" {...(reduced ? fade : pop)}>
                       <span>Batch is {over} over the {plan.name} limit.</span>
-                      {planIndex < plans.length - 1 && <button type="button" className={s.upgrade} onClick={() => { setPlanIndex(planIndex + 1); say(`Switched to ${plans[planIndex + 1].name}`) }}>Switch to {plans[planIndex + 1].name}</button>}
+                      {planIndex < plans.length - 1 && <Button type="button" variant="soft" size="sm" className={s.upgrade} onClick={() => { setPlanIndex(planIndex + 1); say(`Switched to ${plans[planIndex + 1].name}`) }}>Switch to {plans[planIndex + 1].name}</Button>}
                     </motion.p>
                   )}
                 </AnimatePresence>
@@ -342,8 +343,8 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
                         <span className={s.rowMeta}>{p.role}, {p.person.email}</span>
                         <span className={s.sent} key={p.sent}>{p.sent}</span>
                         <span className={s.rowActions}>
-                          <button type="button" className={s.resend} onClick={() => resend(p)} aria-label={`Nudge ${p.person.name}`}>Nudge</button>
-                          <button type="button" className={s.revoke} onClick={() => revoke(p)} aria-label={`Cancel invite for ${p.person.name}`}>Cancel invite</button>
+                          <Button type="button" variant="ghost" size="xs" className={s.resend} onClick={() => resend(p)} aria-label={`Nudge ${p.person.name}`}>Nudge</Button>
+                          <Button type="button" variant="ghost" size="xs" className={s.revoke} onClick={() => revoke(p)} aria-label={`Cancel invite for ${p.person.name}`}>Cancel invite</Button>
                         </span>
                       </div>
                     </motion.li>

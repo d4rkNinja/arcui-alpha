@@ -1,11 +1,11 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { forwardRef, useCallback, useId, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { forwardRef, useId, useImperativeHandle, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
-import { animate, motion, useMotionValue } from "motion/react";
+import { motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
-import type { Transition } from "motion/react";
+import { ElasticIndicator } from "../../../design-system/motion/indicator";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./radio-cards.module.css";
 
@@ -41,15 +41,9 @@ export interface RadioCardsProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
   name?: string;
   required?: boolean;
   disabled?: boolean;
+  /** Marks the whole choice as needing a different value. */
+  invalid?: boolean;
 }
-
-type Bezier = [number, number, number, number];
-const standard = [...motionTokens.ease.standard] as Bezier;
-const physical = (visualDuration: number, bounce: number): Transition => {
-  const root = 2 * Math.PI / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
-};
-const GLIDE = physical(motionTokens.spring.morph.visualDuration, 0);
 
 const subscribe = () => () => {};
 function useReducedFlag() {
@@ -58,11 +52,12 @@ function useReducedFlag() {
 }
 
 export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function RadioCards({
-  options, value, defaultValue = null, onValueChange, layout = "grid", minColumnWidth = 180, name, required, disabled = false, className, style, ...rest
+  options, value, defaultValue = null, onValueChange, layout = "grid", minColumnWidth = 180, name, required, disabled = false, invalid = false, className, style, ...rest
 }, forwardedRef) {
   const reduced = useReducedFlag();
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const rootRef = useRef<HTMLDivElement>(null);
+  const [keyboard, setKeyboard] = useState(false);
   useImperativeHandle(forwardedRef, () => rootRef.current as HTMLDivElement);
   const [internal, setInternal] = useState<string | null>(defaultValue);
   const selected = value !== undefined ? value : internal;
@@ -75,35 +70,6 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
     if (value === undefined) setInternal(next);
     onValueChange?.(next);
   };
-
-  /* The ring: one element that springs to the selected card's box. At rest it follows layout changes exactly. */
-  const x = useMotionValue(0), y = useMotionValue(0), w = useMotionValue(0), h = useMotionValue(0), o = useMotionValue(0);
-  const placed = useRef(false);
-  const place = useCallback((spring: boolean) => {
-    const node = selectedIndex < 0 ? null : rootRef.current?.querySelector<HTMLElement>(`[data-card="${selectedIndex}"]`);
-    if (!node) { o.set(0); placed.current = false; return; }
-    const box: [number, number, number, number] = [node.offsetLeft, node.offsetTop, node.offsetWidth, node.offsetHeight];
-    if (!spring || !placed.current || reduced) {
-      x.jump(box[0]); y.jump(box[1]); w.jump(box[2]); h.jump(box[3]);
-      if (!placed.current && !reduced && spring) { o.jump(0); animate(o, 1, { duration: motionTokens.duration.fast, ease: standard }); } else o.jump(1);
-      placed.current = true;
-      return;
-    }
-    animate(x, box[0], GLIDE); animate(y, box[1], GLIDE); animate(w, box[2], GLIDE); animate(h, box[3], GLIDE);
-    o.set(1);
-  }, [h, o, reduced, selectedIndex, w, x, y]);
-
-  const placeRef = useRef(place);
-  useLayoutEffect(() => { placeRef.current = place; place(!rootRef.current?.querySelector("[data-card]:focus-visible")); }, [place]);
-  // A resize only snaps the ring to the new layout; it never replays the glide.
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    if (!root || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => placeRef.current(false));
-    observer.observe(root);
-    root.querySelectorAll("[data-card]").forEach(card => observer.observe(card));
-    return () => observer.disconnect();
-  }, [options.length]);
 
   const cards = () => Array.from(rootRef.current?.querySelectorAll<HTMLElement>("[data-card]") ?? []);
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>, index: number) => {
@@ -125,10 +91,11 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
     }
   };
 
-  return <div ref={rootRef} role="radiogroup" aria-disabled={disabled || undefined} aria-required={required || undefined}
-    className={[styles.root, className].filter(Boolean).join(" ")} data-layout={layout}
-    style={{ "--min-column": `${minColumnWidth}px`, ...style } as CSSProperties} {...rest}>
-    <motion.span className={styles.ring} style={{ x, y, width: w, height: h, opacity: o }} aria-hidden="true" />
+  return <div ref={rootRef} role="radiogroup" aria-disabled={disabled || undefined} aria-required={required || undefined} aria-invalid={invalid || undefined}
+    className={[styles.root, className].filter(Boolean).join(" ")} data-layout={layout} data-invalid={invalid || undefined}
+    style={{ "--min-column": `${minColumnWidth}px`, ...style } as CSSProperties}
+    onPointerDownCapture={() => setKeyboard(false)} onKeyDownCapture={() => setKeyboard(true)} {...rest}>
+    <ElasticIndicator instant={reduced || keyboard} className={styles.ring} />
     {options.map((option, index) => {
       const checked = index === selectedIndex, off = !usable(option);
       const labelId = `${uid}-${index}-label`, descriptionId = `${uid}-${index}-description`;
@@ -137,7 +104,7 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
         aria-labelledby={labelId} aria-describedby={description ? descriptionId : undefined} tabIndex={index === tabStop ? 0 : -1}
         data-checked={checked || undefined} onClick={() => { if (!off) select(option.value); }} onKeyDown={event => onKeyDown(event, index)}>
         <span className={styles.indicator} aria-hidden="true">
-          <motion.span className={styles.indicatorDot} initial={false} animate={{ scale: checked ? 1 : 0 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy} />
+          <motion.span className={styles.indicatorDot} initial={false} animate={{ scale: checked ? 1 : .55, opacity: checked ? 1 : 0 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy} />
         </span>
         <span className={styles.body}>
           <span id={labelId} className={styles.label}>

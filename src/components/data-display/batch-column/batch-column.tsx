@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpRight, CircleAlert, LoaderCircle, Pencil, Play, Square } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
@@ -302,8 +303,8 @@ export function BatchColumn({
 
   const renderNode = (c: EnrichCell): ReactNode => {
     if (c.status === 'done') return <svg viewBox="0 0 16 16" width="14" height="14" className={styles.ok} aria-hidden="true"><motion.path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={transitions.page} /></svg>
-    if (c.status === 'running') return <LoaderCircle size={14} className={styles.spin} aria-hidden="true" />
-    if (c.status === 'failed') return <CircleAlert size={14} className={styles.bad} aria-hidden="true" />
+    if (c.status === 'running') return <LoaderCircle size={iconSize.sm} className={styles.spin} aria-hidden="true" />
+    if (c.status === 'failed') return <CircleAlert size={iconSize.sm} className={styles.bad} aria-hidden="true" />
     return <span className={cx(styles.dot, c.status === 'queued' && styles.dotQueued)} />
   }
 
@@ -315,7 +316,7 @@ export function BatchColumn({
           {c.source && (
             <a className={styles.source} href={c.source.href} target="_blank" rel="noreferrer" aria-label={`${c.source.label}, opens in a new tab`}>
               <span className={styles.sourceText}>{c.source.label}</span>
-              <ArrowUpRight size={13} aria-hidden="true" />
+              <ArrowUpRight size={iconSize.sm} aria-hidden="true" />
             </a>
           )}
         </>
@@ -345,7 +346,7 @@ export function BatchColumn({
             </div>
             {editable && (
               <button ref={editBtn} type="button" className={styles.icon} aria-label="Edit column" aria-expanded={editing} aria-controls={editorId} onClick={() => { setDraft(column); setEditing(!editing) }}>
-                <Pencil size={14} aria-hidden="true" />
+                <Pencil size={iconSize.sm} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -366,7 +367,7 @@ export function BatchColumn({
             )}
           </AnimatePresence>
           <button type="button" className={cx(styles.run, running && styles.halt)} onClick={running ? stop : runAll}>
-            {running ? <Square size={11} fill="currentColor" aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
+            {running ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}
             {running ? 'Stop' : ranOnce && done ? 'Run again' : 'Check all stops'}
           </button>
         </div>

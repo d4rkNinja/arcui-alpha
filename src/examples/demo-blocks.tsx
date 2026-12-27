@@ -1,4 +1,5 @@
 /** Block demos matched to the reference previews. */
+import { iconSize } from '../design-system/tokens/tokens'
 import { useState, type ComponentType, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { CalendarDays, FileText, Folder, Plus, User } from 'lucide-react'
@@ -23,11 +24,11 @@ import { v2Avatar } from '../utilities/arc/v2-avatars'
 import { Center, Column, Muted } from './stage'
 
 const commands: CommandItem[] = [
-  { id: 'new', label: 'New project', group: 'Actions', icon: <Plus size={16} />, shortcut: 'N' },
-  { id: 'invite', label: 'Invite teammate', group: 'Actions', icon: <User size={16} />, shortcut: 'I' },
-  { id: 'due', label: 'Set due date', group: 'Actions', icon: <CalendarDays size={16} />, shortcut: 'D' },
-  { id: 'docs', label: 'Open docs', group: 'Go to', icon: <FileText size={16} />, description: 'Guides and props' },
-  { id: 'files', label: 'Project files', group: 'Go to', icon: <Folder size={16} /> },
+  { id: 'new', label: 'New project', group: 'Actions', icon: <Plus size={iconSize.md} />, shortcut: 'N' },
+  { id: 'invite', label: 'Invite teammate', group: 'Actions', icon: <User size={iconSize.md} />, shortcut: 'I' },
+  { id: 'due', label: 'Set due date', group: 'Actions', icon: <CalendarDays size={iconSize.md} />, shortcut: 'D' },
+  { id: 'docs', label: 'Open docs', group: 'Go to', icon: <FileText size={iconSize.md} />, description: 'Guides and props' },
+  { id: 'files', label: 'Project files', group: 'Go to', icon: <Folder size={iconSize.md} /> },
 ]
 
 function PaletteDemo() {
@@ -74,7 +75,7 @@ function OtpDemo() {
 
 /** Limits a block to the 648px width the reference preview uses. */
 function Narrow({ children }: { children: ReactNode }) {
-  return <div style={{ width: '100%', maxWidth: '40.5rem', marginInline: 'auto' }}>{children}</div>
+  return <div style={{ width: '100%', maxWidth: 'calc(var(--unit) * 162)', marginInline: 'auto' }}>{children}</div>
 }
 
 export const blockDemos: Record<string, ComponentType> = {

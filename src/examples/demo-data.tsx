@@ -1,4 +1,5 @@
 /** Demos for the vendored data display, typography and block items. */
+import { iconSize } from '../design-system/tokens/tokens'
 import { useState, type ComponentType } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, Bookmark, CalendarDays, Check, Clock, Copy, FileText, Folder, Plane, Plus, RefreshCw, RotateCcw, Save, Send, SquarePen, Sun, Trash2, TrendingUp, TriangleAlert, User, UserMinus, UserPlus, Wallet, WifiOff, X } from 'lucide-react'
@@ -64,7 +65,7 @@ function CounterDemo() {
     <Center>
       <AnimatedCounter value={v} label="Total responses" animateOnView />
       <Row>
-        <Button size="sm" onClick={() => set(v + 240)}><Plus size={14} /> 240 responses</Button>
+        <Button size="sm" onClick={() => set(v + 240)}><Plus size={iconSize.sm} /> 240 responses</Button>
       </Row>
     </Center>
   )
@@ -73,12 +74,20 @@ function CounterDemo() {
 function AvatarDemo() {
   return (
     <div className={d.avatarRow}>
-      {([['Emma', 'sm', 'online'], ['Marcus', 'md', 'offline'], ['Ava', 'lg', undefined]] as const).map(([name, size, status]) => (
+      {([['Emma', 'sm', 'online'], ['Marcus', 'md', 'offline'], ['Ava', 'lg', 'away']] as const).map(([name, size, status]) => (
         <div key={name} className={d.avatarItem}>
           <div className={d.avatarSlot}><Avatar name={name} src={v2Avatar(name, 96)} size={size} status={status} /></div>
           <span>{name}</span>
         </div>
       ))}
+      <div className={d.avatarItem}>
+        <div className={d.avatarSlot}><Avatar name="Priya Shah" size="lg" status="busy" /></div>
+        <span>Priya</span>
+      </div>
+      <div className={d.avatarItem}>
+        <div className={d.avatarSlot}><Avatar name="Design System" size="lg" shape="square" /></div>
+        <span>Team</span>
+      </div>
     </div>
   )
 }
@@ -88,10 +97,10 @@ function AvatarGroupDemo() {
   const [n, setN] = useState(5)
   return (
     <Center>
-      <AvatarGroup members={crew.slice(0, n)} size="md" />
+      <AvatarGroup members={crew.slice(0, n)} size="md" expandable />
       <Row>
-        <Button size="sm" variant="secondary" className={d.square} aria-label="Remove one" disabled={n <= 1} onClick={() => setN(n - 1)}><UserMinus size={14} /></Button>
-        <Button size="sm" variant="secondary" className={d.square} aria-label="Add one" disabled={n >= crew.length} onClick={() => setN(n + 1)}><UserPlus size={14} /></Button>
+        <Button size="sm" variant="secondary" className={d.square} aria-label="Remove one" disabled={n <= 1} onClick={() => setN(n - 1)}><UserMinus size={iconSize.sm} /></Button>
+        <Button size="sm" variant="secondary" className={d.square} aria-label="Add one" disabled={n >= crew.length} onClick={() => setN(n + 1)}><UserPlus size={iconSize.sm} /></Button>
       </Row>
     </Center>
   )
@@ -105,11 +114,11 @@ function BadgeDemo() {
     <Surface width="lg" className={d.badgeCard}>
       <SegmentedControl label="Badge style" fullWidth value={variant} onValueChange={setVariant} options={[{ value: 'soft', label: 'Soft' }, { value: 'outline', label: 'Outline' }]} />
       <Row className={d.cRow}>
-        <Badge variant={v} icon={<SquarePen size={12} />}>Draft</Badge>
-        <Badge variant={v} tone="info" icon={<Clock size={12} />}>In review</Badge>
-        <Badge variant={v} tone="success" icon={<Check size={12} />}>Done</Badge>
-        <Badge variant={v} tone="warning" icon={<TriangleAlert size={12} />}>Pending</Badge>
-        <Badge variant={v} tone="danger" icon={<X size={12} />}>Failed</Badge>
+        <Badge variant={v} icon={<SquarePen size={iconSize.xs} />}>Draft</Badge>
+        <Badge variant={v} tone="info" icon={<Clock size={iconSize.xs} />}>In review</Badge>
+        <Badge variant={v} tone="success" icon={<Check size={iconSize.xs} />}>Done</Badge>
+        <Badge variant={v} tone="warning" icon={<TriangleAlert size={iconSize.xs} />}>Pending</Badge>
+        <Badge variant={v} tone="danger" icon={<X size={iconSize.xs} />}>Failed</Badge>
       </Row>
       <Row className={d.cRow}>
         <Badge variant={v} size="sm">Private</Badge>
@@ -132,7 +141,7 @@ function BadgeDemo() {
 function CardDemo() {
   const [saved, setSaved] = useState(false)
   return (
-    <Column width="md" style={{ maxWidth: '21.25rem' }}>
+    <Column width="md" style={{ maxWidth: 'calc(var(--unit) * 85)' }}>
       <Card
         title="Lobby lounge"
         description="Cobalt velvet, chrome and walnut."
@@ -141,7 +150,7 @@ function CardDemo() {
         meta="Sofia Ramirez"
         details={<p>Cobalt velvet over a walnut frame, with a chrome side table. Sample content for the quick look.</p>}
         status={saved ? 'Saved just now' : '2 hours ago'}
-        action={<Button size="sm" aria-pressed={saved} onClick={() => setSaved(!saved)}><Bookmark size={14} /> {saved ? 'Saved' : 'Save'}</Button>}
+        action={<Button size="sm" aria-pressed={saved} onClick={() => setSaved(!saved)}><Bookmark size={iconSize.sm} /> {saved ? 'Saved' : 'Save'}</Button>}
       />
     </Column>
   )
@@ -166,9 +175,9 @@ function CardStackDemo() {
             <Row between><Badge tone="info">{t.id}</Badge><Muted>{t.dates}</Muted></Row>
             <div className={d.deckTitle}><Title detail={t.country}>{t.city}</Title></div>
             <ul className={d.facts}>
-              <li className={d.fact}><Plane size={14} aria-hidden="true" />{t.flight}</li>
-              <li className={d.fact}><Sun size={14} aria-hidden="true" />{t.weather}</li>
-              <li className={d.fact}><Wallet size={14} aria-hidden="true" />{t.price}</li>
+              <li className={d.fact}><Plane size={iconSize.sm} aria-hidden="true" />{t.flight}</li>
+              <li className={d.fact}><Sun size={iconSize.sm} aria-hidden="true" />{t.weather}</li>
+              <li className={d.fact}><Wallet size={iconSize.sm} aria-hidden="true" />{t.price}</li>
             </ul>
           </div>
         )}
@@ -180,7 +189,7 @@ function CardStackDemo() {
 const products = [['Writing desk', '$920', 'Solid ash', art.desk], ['Opal table lamp', '$640', 'Dimmable glass', art.lamp], ['Wool throw', '$180', 'Saffron weave', art.throw], ['Stoneware vase', '$240', 'Cobalt glaze', art.vase], ['Velvet lounge chair', '$1,480', 'Cobalt fabric', art.chair]] as const
 function CarouselDemo() {
   return (
-    <Column width="xl" style={{ maxWidth: '40.75rem' }}>
+    <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 163)' }}>
       <Carousel label="Featured products" slideSize="min(38cqw, 16rem)" defaultIndex={1} interval={3600}>
         {products.map(([name, price, note, src]) => (
           <figure key={name} className={d.slide}>
@@ -206,12 +215,12 @@ function ChatDemo() {
   const [messages, setMessages] = useState(chatStart)
   const [typing, setTyping] = useState<string[]>([])
   return (
-    <Column width="xl" style={{ maxWidth: '35rem' }}>
+    <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 140)' }}>
       <div className={d.chat}>
         <div className={d.chatHead}>
           <AvatarGroup size="sm" members={[{ name: 'Chloe Nguyen', src: v2Avatar('Chloe Nguyen') }, { name: 'Daniel Kim', src: v2Avatar('Daniel Kim') }]} />
           <Title detail="Chloe Nguyen, Daniel Kim">CSV export limit</Title>
-          <WifiOff size={16} aria-label="Offline, replies are simulated" role="img" />
+          <WifiOff size={iconSize.md} aria-label="Offline, replies are simulated" role="img" />
         </div>
         <div className={d.chatBody}>
           <ChatThread
@@ -255,7 +264,7 @@ const startFilters: FilterChip[] = [{ id: 'status', label: 'Status', value: 'In 
 function FilterDemo() {
   const [filters, set] = useState(startFilters)
   return (
-    <Column width="xl" style={{ maxWidth: '35rem' }}>
+    <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 140)' }}>
       <FilterToolbar filters={filters} onRemove={(id) => set((f) => f.filter((x) => x.id !== id))} onClearAll={() => set([])} addFilter={{ fields: filterFields, onAdd: (chip) => set((f) => [...f.filter((x) => x.id !== chip.id), chip]) }} />
     </Column>
   )
@@ -266,10 +275,10 @@ function CompareDemo() {
   const [position, setPosition] = useState(50)
   return (
     <Center>
-      <Column width="xl" style={{ maxWidth: '33.75rem' }}><ImageCompare orientation={orientation} position={position} onPositionChange={setPosition} before={<Photo src={art.stone} alt="Coast before colour grading" />} after={<Photo src={art.coast} alt="Coast after colour grading" />} /></Column>
+      <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 135)' }}><ImageCompare orientation={orientation} position={position} onPositionChange={setPosition} before={<Photo src={art.stone} alt="Coast before colour grading" />} after={<Photo src={art.coast} alt="Coast after colour grading" />} /></Column>
       <Row>
         <SegmentedControl label="Orientation" value={orientation} onValueChange={(v) => setOrientation(v as 'vertical')} options={[{ value: 'horizontal', label: 'Horizontal' }, { value: 'vertical', label: 'Vertical' }]} />
-        <Button size="sm" variant="secondary" aria-label="Reset divider" onClick={() => setPosition(50)}><RotateCcw size={14} /></Button>
+        <Button size="sm" variant="secondary" aria-label="Reset divider" onClick={() => setPosition(50)}><RotateCcw size={iconSize.sm} /></Button>
       </Row>
     </Center>
   )
@@ -287,7 +296,7 @@ const order = {
 
 function JsonDemo() {
   return (
-    <Column width="xl" style={{ maxWidth: '40.75rem' }}>
+    <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 163)' }}>
       <div className={d.apiHead}>
         <Row><Badge tone="info">GET</Badge><span className={d.mono}>/orders/ord_8Kd2Q7</span></Row>
         <Row><Badge tone="success">200 OK</Badge><span className={d.mono}>84 ms</span></Row>
@@ -302,12 +311,12 @@ function KbdDemo() {
   const [platform, setPlatform] = useState<'mac' | 'pc'>('pc')
   const [last, setLast] = useState('Simulated draft actions')
   return (
-    <Column width="lg" style={{ maxWidth: '27.5rem' }}>
+    <Column width="lg" style={{ maxWidth: 'calc(var(--unit) * 110)' }}>
       <Row between><Muted>Shortcuts</Muted><SegmentedControl label="Platform" value={platform} onValueChange={(v) => setPlatform(v as 'mac')} options={[{ value: 'mac', label: 'macOS' }, { value: 'pc', label: 'Windows' }]} /></Row>
       <Surface width="lg" style={{ padding: 'var(--space-2) 0', gap: 0 }}>
         <div className={d.shortcut}><strong>Quarterly update</strong><span><Badge size="sm">Draft</Badge></span></div>
         <ul className={d.shortcutList}>
-          {([['Save draft', 'mod+s', <Save key="i" size={16} />], ['Duplicate', 'mod+d', <Copy key="i" size={16} />], ['Send to team', 'mod+enter', <Send key="i" size={16} />], ['Discard changes', 'mod+backspace', <Trash2 key="i" size={16} />]] as const).map(([label, keys, icon]) => (
+          {([['Save draft', 'mod+s', <Save key="i" size={iconSize.md} />], ['Duplicate', 'mod+d', <Copy key="i" size={iconSize.md} />], ['Send to team', 'mod+enter', <Send key="i" size={iconSize.md} />], ['Discard changes', 'mod+backspace', <Trash2 key="i" size={iconSize.md} />]] as const).map(([label, keys, icon]) => (
             <li key={label} className={`${d.shortcut} ${label === 'Discard changes' ? d.danger : ''}`}>{icon}<span>{label}</span><span><Kbd keys={keys} platform={platform} listen onTrigger={(e) => { e.preventDefault(); setLast(`${label}, simulated`) }} /></span></li>
           ))}
         </ul>
@@ -318,11 +327,16 @@ function KbdDemo() {
 }
 
 function MetricDemo() {
-  const data = { '7': [2486, '+18.4%'], '30': [9120, '+6.2%'], '90': [24310, '+31.7%'] } as const
+  const data = {
+    '7': { value: 2486, change: '+18.4%', trend: [2100, 2180, 2050, 2240, 2310, 2405, 2486], labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
+    '30': { value: 9120, change: '+6.2%', trend: [8590, 8710, 8480, 8820, 8960, 9120], labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Today'] },
+    '90': { value: 24310, change: '+31.7%', trend: [18460, 19200, 21040, 20380, 22900, 24310], labels: ['Oct', 'Early Nov', 'Late Nov', 'Dec', 'Jan', 'Feb'] },
+  }
   const [range, setRange] = useState<keyof typeof data>('7')
+  const current = data[range]
   return (
     <Center width="md">
-      <Column width="md" style={{ maxWidth: '18.625rem' }}><MetricCard label="Weekly active users" value={data[range][0]} change={data[range][1]} context={`Compared with the last ${range} days`} /></Column>
+      <Column width="md" style={{ maxWidth: 'calc(var(--unit) * 74.5)' }}><MetricCard label="Weekly active users" value={current.value} change={current.change} context={`Sample data, last ${range} days`} trend={current.trend} trendLabels={current.labels} goal={30000} /></Column>
       <SegmentedControl label="Period" value={range} onValueChange={(v) => setRange(v as keyof typeof data)} options={[{ value: '7', label: '7D' }, { value: '30', label: '30D' }, { value: '90', label: '90D' }]} />
     </Center>
   )
@@ -334,7 +348,7 @@ function ReorderDemo() {
     { id: '2', title: 'Review empty states', detail: 'Design system' },
     { id: '3', title: 'Ship the update', detail: 'Release checklist' },
   ])
-  return <Column width="lg" style={{ maxWidth: '28.75rem' }}><ReorderableList items={items} onReorder={set} /></Column>
+  return <Column width="lg" style={{ maxWidth: 'calc(var(--unit) * 115)' }}><ReorderableList items={items} onReorder={set} /></Column>
 }
 
 type Project = { name: string; owner: string; status: string; due: string; order: number; score: number } & Record<string, unknown>
@@ -350,7 +364,7 @@ const tone: Record<string, 'neutral' | 'info' | 'success' | 'warning'> = { Done:
 function StatusDemo() {
   const [status, setStatus] = useState('online')
   return (
-    <Surface style={{ maxWidth: '22.375rem' }}>
+    <Surface style={{ maxWidth: 'calc(var(--unit) * 89.5)' }}>
       <Row><Avatar name="Chloe Nguyen" src={v2Avatar('Chloe Nguyen')} status={status === 'online' ? 'online' : status === 'offline' ? 'offline' : undefined} /><div><Title>Chloe Nguyen</Title><StatusDot status={status} showLabel announce /></div></Row>
       <SegmentedControl label="Status" fullWidth value={status} onValueChange={setStatus} options={['online', 'away', 'busy', 'offline'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
     </Surface>
@@ -362,7 +376,7 @@ const updates = [['Ava Mitchell', 'approved the new copy'], ['Daniel Kim', 'depl
 function TimelineDemo() {
   const [events, setEvents] = useState([
     event('1', 'Emma Collins', 'merged checkout changes', 0.19, 'Pull request 482'),
-    { id: '2', title: 'Staging deploy passed', meta: 'Build 1,284 · 4m 12s', detail: 'Build 1,284 finished in 4m 12s in this sample project.', at: NOW - HOUR, tone: 'success' as const, icon: <Check size={16} /> },
+    { id: '2', title: 'Staging deploy passed', meta: 'Build 1,284 · 4m 12s', detail: 'Build 1,284 finished in 4m 12s in this sample project.', at: NOW - HOUR, tone: 'success' as const, icon: <Check size={iconSize.md} /> },
     event('3', 'Ava Mitchell', 'commented on Billing settings', 2, 'Design review'),
     event('4', 'Marcus Johnson', 'requested an Apple Pay review', 5, 'Sprint 38'),
   ])
@@ -371,8 +385,8 @@ function TimelineDemo() {
     return [event(`n${all.length}`, actor, title, 0, 'Just now'), ...all]
   })
   return (
-    <Surface width="xl" style={{ maxWidth: '33.75rem' }}>
-      <Row between><Title>Checkout redesign</Title><Button size="sm" onClick={add}><Plus size={14} /> Add update</Button></Row>
+    <Surface width="xl" style={{ maxWidth: 'calc(var(--unit) * 135)' }}>
+      <Row between><Title>Checkout redesign</Title><Button size="sm" onClick={add}><Plus size={iconSize.sm} /> Add update</Button></Row>
       <Timeline label="Project activity" now={NOW} events={events} maxHeight={250} />
     </Surface>
   )
@@ -400,7 +414,7 @@ function TreeTableDemo() {
   const [selected, setSelected] = useState<string[]>([])
   const total = selected.reduce((sum, id) => sum + (leaves[id] ?? 0), 0)
   return (
-    <Column width="xl" style={{ maxWidth: '40.75rem' }}>
+    <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 163)' }}>
       <TreeTable<Cost>
         label="Infrastructure spend"
         selectable
@@ -420,8 +434,8 @@ function TreeTableDemo() {
       <div className={d.treeFoot}>
         <Muted>{selected.length ? `${selected.length} selected, $${total.toLocaleString('en-US')} a month` : 'Select rows to total spend'}</Muted>
         <Row>
-          <Button size="sm" variant="ghost" disabled={!selected.length} onClick={() => setSelected([])}><X size={14} /> Clear</Button>
-          <Button size="sm" variant="ghost" onClick={() => { setSelected([]); setExpanded(defaultOpen) }}><RotateCcw size={14} /> Reset</Button>
+          <Button size="sm" variant="ghost" disabled={!selected.length} onClick={() => setSelected([])}><X size={iconSize.sm} /> Clear</Button>
+          <Button size="sm" variant="ghost" onClick={() => { setSelected([]); setExpanded(defaultOpen) }}><RotateCcw size={iconSize.sm} /> Reset</Button>
         </Row>
       </div>
     </Column>
@@ -430,10 +444,10 @@ function TreeTableDemo() {
 
 const files = [
   { id: 'src', label: 'src', children: [
-    { id: 'components', label: 'components', children: [{ id: 'btn', label: 'button.tsx', icon: <FileText size={14} /> }, { id: 'css', label: 'button.module.css', icon: <FileText size={14} /> }] },
-    { id: 'page', label: 'page.tsx', icon: <FileText size={14} /> },
+    { id: 'components', label: 'components', children: [{ id: 'btn', label: 'button.tsx', icon: <FileText size={iconSize.sm} /> }, { id: 'css', label: 'button.module.css', icon: <FileText size={iconSize.sm} /> }] },
+    { id: 'page', label: 'page.tsx', icon: <FileText size={iconSize.sm} /> },
   ] },
-  { id: 'readme', label: 'README.md', icon: <FileText size={14} /> },
+  { id: 'readme', label: 'README.md', icon: <FileText size={iconSize.sm} /> },
 ]
 
 const titles = ['Make progress visible', 'Small motions, clear causes', 'Built to be reused']
@@ -441,11 +455,11 @@ function TitleDemo() {
   const [variant, setVariant] = useState('blur')
   const [run, setRun] = useState(0)
   return (
-    <Column width="xl" className={d.left} style={{ maxWidth: '40.75rem' }}>
+    <Column width="xl" className={d.left} style={{ maxWidth: 'calc(var(--unit) * 163)' }}>
       <div className={d.display}><InViewTitle key={`${variant}-${run}`} text={titles[run % titles.length]} variant={variant as InViewTitleVariant} /></div>
       <Row>
         <SegmentedControl label="Reveal style" value={variant} onValueChange={setVariant} options={[['blur', 'Blur'], ['word', 'Words'], ['line', 'Lines'], ['tracking', 'Tracking'], ['wipe', 'Wipe']].map(([value, label]) => ({ value, label }))} />
-        <Button size="sm" variant="secondary" onClick={() => setRun(run + 1)}><RefreshCw size={14} /> Replay</Button>
+        <Button size="sm" variant="secondary" onClick={() => setRun(run + 1)}><RefreshCw size={iconSize.sm} /> Replay</Button>
       </Row>
     </Column>
   )
@@ -457,7 +471,7 @@ function MorphTextDemo() {
   return (
     <Center>
       <div className={d.display}><TextMorph>{statuses[i]}</TextMorph></div>
-      <Button size="sm" onClick={() => set((i + 1) % statuses.length)}>Next status <ArrowRight size={14} /></Button>
+      <Button size="sm" onClick={() => set((i + 1) % statuses.length)}>Next status <ArrowRight size={iconSize.sm} /></Button>
     </Center>
   )
 }
@@ -468,7 +482,7 @@ function RevealDemo() {
   return (
     <Center>
       <div className={d.display}><TextReveal key={run} text={lines[run % lines.length]} /></div>
-      <Button size="sm" onClick={() => set(run + 1)}><RefreshCw size={14} /> Replay</Button>
+      <Button size="sm" onClick={() => set(run + 1)}><RefreshCw size={iconSize.sm} /> Replay</Button>
     </Center>
   )
 }
@@ -497,8 +511,8 @@ const revenue = { today: 4210, week: 31904, month: 128460, year: 1462900 }
 function SlotDemo() {
   const [range, setRange] = useState<keyof typeof revenue>('week')
   return (
-    <Surface style={{ maxWidth: '26rem' }}>
-      <Row between><Row><TrendingUp size={16} className={d.accentIcon} aria-hidden="true" /><Muted>Revenue</Muted></Row><Badge tone="success">+12.4%</Badge></Row>
+    <Surface style={{ maxWidth: 'calc(var(--unit) * 104)' }}>
+      <Row between><Row><TrendingUp size={iconSize.md} className={d.accentIcon} aria-hidden="true" /><Muted>Revenue</Muted></Row><Badge tone="success">+12.4%</Badge></Row>
       <div className={s.big} style={{ textAlign: 'start', fontSize: 'var(--text-4xl)' }}><SlotText value={revenue[range]} format={(n) => `$${Math.round(n).toLocaleString('en-US')}`} announce /></div>
       <SegmentedControl label="Period" fullWidth value={range} onValueChange={(v) => setRange(v as 'week')} options={[{ value: 'today', label: 'Today' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} />
     </Surface>
@@ -506,11 +520,11 @@ function SlotDemo() {
 }
 
 const commands = [
-  { id: 'new', label: 'New project', group: 'Actions', icon: <Plus size={16} />, shortcut: 'N' },
-  { id: 'invite', label: 'Invite teammate', group: 'Actions', icon: <User size={16} />, shortcut: 'I' },
-  { id: 'due', label: 'Set due date', group: 'Actions', icon: <CalendarDays size={16} />, shortcut: 'D' },
-  { id: 'docs', label: 'Open docs', group: 'Go to', icon: <FileText size={16} />, description: 'Guides and props' },
-  { id: 'files', label: 'Project files', group: 'Go to', icon: <Folder size={16} /> },
+  { id: 'new', label: 'New project', group: 'Actions', icon: <Plus size={iconSize.md} />, shortcut: 'N' },
+  { id: 'invite', label: 'Invite teammate', group: 'Actions', icon: <User size={iconSize.md} />, shortcut: 'I' },
+  { id: 'due', label: 'Set due date', group: 'Actions', icon: <CalendarDays size={iconSize.md} />, shortcut: 'D' },
+  { id: 'docs', label: 'Open docs', group: 'Go to', icon: <FileText size={iconSize.md} />, description: 'Guides and props' },
+  { id: 'files', label: 'Project files', group: 'Go to', icon: <Folder size={iconSize.md} /> },
 ]
 function PaletteDemo() {
   const [open, setOpen] = useState(false)
@@ -550,14 +564,14 @@ export const dataDemos: Record<string, ComponentType> = {
   'card-stack': CardStackDemo,
   carousel: CarouselDemo,
   'chat-thread': ChatDemo,
-  'code-block': () => <Column width="xl" style={{ maxWidth: '35rem' }}><CodeBlock code={snippet} filename="button.tsx" language="tsx" /></Column>,
+  'code-block': () => <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 140)' }}><CodeBlock code={snippet} filename="button.tsx" language="tsx" lineNumbers highlightLines={[2]} /></Column>,
   'filter-toolbar': FilterDemo,
   'image-compare': CompareDemo,
   'json-viewer': JsonDemo,
   kbd: KbdDemo,
   'metric-card': MetricDemo,
   'plan-matrix': () => (
-    <Surface width="xl" style={{ maxWidth: '40.75rem', padding: 'var(--space-5)' }}>
+    <Surface width="xl" style={{ maxWidth: 'calc(var(--unit) * 163)', padding: 'var(--space-5)' }}>
       <PlanMatrix
         defaultPlan="team"
         plans={[{ id: 'free', name: 'Free', price: '$0' }, { id: 'team', name: 'Team', price: '$12 per seat', featured: true }, { id: 'business', name: 'Business', price: '$24 per seat' }]}
@@ -584,11 +598,12 @@ export const dataDemos: Record<string, ComponentType> = {
   ),
   'reorderable-list': ReorderDemo,
   'sortable-data-table': () => (
-    <Column width="xl" style={{ maxWidth: '40.75rem' }}>
+    <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 163)' }}>
       <SortableDataTable<Project>
         caption="Projects"
         selectable
         itemName={{ one: 'project', other: 'projects' }}
+          bulkActions={(keys) => <Button size="sm" variant="secondary" onClick={() => void navigator.clipboard?.writeText(keys.join('\n'))}><Copy size={iconSize.sm} /> Copy names</Button>}
         rowKey={(r) => r.name}
         rows={tableRows}
         defaultSort={{ key: 'score', direction: 'desc' }}
@@ -605,7 +620,7 @@ export const dataDemos: Record<string, ComponentType> = {
   'status-dot': StatusDemo,
   timeline: TimelineDemo,
   'tree-table': TreeTableDemo,
-  'tree-view': () => <Column width="md" style={{ maxWidth: '24.25rem' }}><TreeView nodes={files} defaultExpandedIds={['src', 'components']} /></Column>,
+  'tree-view': () => <Column width="md" style={{ maxWidth: 'calc(var(--unit) * 97)' }}><TreeView nodes={files} defaultExpandedIds={['src', 'components']} /></Column>,
   'in-view-title': TitleDemo,
   'text-morph': MorphTextDemo,
   'text-reveal': RevealDemo,

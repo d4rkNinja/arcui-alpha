@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, AtSign, Check, CreditCard, Phone, RotateCcw, Send, Shield, Square, User, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
@@ -447,7 +447,7 @@ export function RedactionPreview({
             </button>
           )}
           <motion.button type="button" className={styles.primary} data-variant={phase === 'done' ? 'outline' : 'solid'} whileTap={reduced ? undefined : { scale: 0.97 }} transition={transitions.press} onClick={primary} disabled={phase === 'idle' && !message.trim()}>
-            <PrimaryIcon size={14} aria-hidden="true" />
+            <PrimaryIcon size={iconSize.sm} aria-hidden="true" />
             <span>{label}</span>
           </motion.button>
         </div>
@@ -466,7 +466,7 @@ export function RedactionPreview({
         <span className={styles.status}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={phase} className={styles.statusInner} data-phase={phase} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-              {phase === 'error' ? <AlertCircle size={14} aria-hidden="true" /> : busy ? <span className={styles.spin} aria-hidden="true" /> : phase === 'idle' ? <Shield size={14} aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
+              {phase === 'error' ? <AlertCircle size={iconSize.sm} aria-hidden="true" /> : busy ? <span className={styles.spin} aria-hidden="true" /> : phase === 'idle' ? <Shield size={iconSize.sm} aria-hidden="true" /> : <Check size={iconSize.sm} aria-hidden="true" />}
               <span>{statusText[phase]}</span>
             </motion.span>
           </AnimatePresence>
@@ -550,7 +550,7 @@ export function RedactionPreview({
                     return (
                       <motion.tr key={e.token} data-type={e.type} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
                         <th scope="row" className={styles.kind}>
-                          <Icon size={14} aria-hidden="true" />
+                          <Icon size={iconSize.sm} aria-hidden="true" />
                           <span>{meta?.label}</span>
                         </th>
                         <td className={styles.original}>{e.value}</td>
@@ -577,7 +577,7 @@ export function RedactionPreview({
           <AnimatePresence mode="popLayout" initial={false}>
             {phase === 'done' && (
               <motion.span key="restored" className={styles.restored} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-                <Check size={14} aria-hidden="true" />
+                <Check size={iconSize.sm} aria-hidden="true" />
                 Details restored
               </motion.span>
             )}

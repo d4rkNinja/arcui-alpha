@@ -1,12 +1,13 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { Fragment, isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, isValidElement, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, KeyboardEvent, ReactElement, ReactNode } from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { morphFade, motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { ElasticIndicator, GlideHighlight } from "../../../design-system/motion/indicator";
 import { Tooltip } from "../../overlays/tooltip/tooltip";
 import styles from "./floating-button-group.module.css";
 
@@ -48,6 +49,8 @@ export interface FloatingButtonGroupProps {
   variant?: FloatingButtonGroupVariant;
   size?: FloatingButtonGroupSize;
   orientation?: FloatingButtonGroupOrientation;
+  /** Items that have `pressed` form one choice, such as the active drawing tool: a single pill travels to the one that is on. */
+  exclusive?: boolean;
   /** Shows every item as an icon only, with its label in a tooltip. Items with their own iconOnly win. */
   iconOnly?: boolean;
   /** Side of the item tooltips. Defaults to top for a row and right for a column. */
@@ -59,7 +62,6 @@ export interface FloatingButtonGroupProps {
 }
 
 const isAction = (item: FloatingButtonGroupItem): item is FloatingButtonGroupAction => item.type !== "separator";
-const standard = [...motionTokens.ease.standard] as [number, number, number, number];
 function Phase({ children, reduced }: { children: ReactNode; reduced: boolean }) {
   const present = useIsPresent();
   return <motion.span className={styles.phase} aria-hidden={present ? undefined : true} {...morphFade(reduced)}>{children}</motion.span>;
@@ -126,10 +128,9 @@ function SideTip({ side, content, children }: { side: "left" | "right"; content:
  * or keyboard focus is on, fades when the pointer leaves the tray, and settles darker in place while a button is pressed.
  * It is the toolbar's only hover and focus indicator. Arrow keys move focus, Home and End jump to the ends, Enter and Space act.
  */
-export function FloatingButtonGroup({ items, label, variant = "muted", size = "md", orientation = "horizontal", iconOnly: groupIconOnly = false, tooltipSide, onAction, className, style }: FloatingButtonGroupProps) {
+export function FloatingButtonGroup({ items, label, variant = "muted", size = "md", orientation = "horizontal", iconOnly: groupIconOnly = false, exclusive = false, tooltipSide, onAction, className, style }: FloatingButtonGroupProps) {
   const reduced = useReducedMotion() ?? false;
   const tray = useRef<HTMLDivElement>(null);
-  const nodes = useRef(new Map<string, HTMLButtonElement>());
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [pressing, setPressing] = useState(false);
@@ -143,64 +144,6 @@ export function FloatingButtonGroup({ items, label, variant = "muted", size = "m
   const stop = enabled(tabStop) ? tabStop : actions.find(action => !action.disabled)?.id ?? null;
   const vertical = orientation === "vertical";
   const side = tooltipSide ?? (vertical ? "right" : "top");
-  const idsKey = actions.map(action => action.id).join("\u0000");
-
-  // The highlight lives in motion values so moving it never re-renders the buttons.
-  const x = useMotionValue(0), y = useMotionValue(0), width = useMotionValue(0), height = useMotionValue(0);
-  const opacity = useMotionValue(0);
-  const traveling = useRef(false);
-  /** Arrow keys, Home and End land the highlight instantly; only pointer moves glide. */
-  const keyboardMove = useRef(false);
-  const activeRef = useRef(activeId);
-
-  /** The button's box in tray coordinates, at subpixel precision (offsetLeft rounds to whole pixels) and free of ancestor transforms. */
-  const measure = useCallback((node: HTMLElement) => {
-    const root = tray.current;
-    if (!root) return null;
-    const outer = root.getBoundingClientRect(), box = node.getBoundingClientRect();
-    const scale = outer.width && Math.abs(root.offsetWidth - outer.width) > 1 ? root.offsetWidth / outer.width : 1;
-    return { x: (box.left - outer.left) * scale - root.clientLeft, y: (box.top - outer.top) * scale - root.clientTop, width: box.width * scale, height: box.height * scale };
-  }, []);
-
-  const place = useCallback((id: string | null, mode: "move" | "follow") => {
-    const node = id ? nodes.current.get(id) : undefined;
-    if (!node) {
-      animate(opacity, 0, { duration: reduced ? 0 : motionTokens.duration.instant, ease: standard });
-      return;
-    }
-    const rect = measure(node);
-    if (!rect) return;
-    const visible = opacity.get() > .15;
-    // Travel between buttons on the resize spring. Appearing from nothing, and every move with reduced motion, lands in place.
-    const travel = !reduced && visible && !keyboardMove.current && (mode === "move" || traveling.current);
-    if (travel) {
-      traveling.current = true;
-      animate(x, rect.x, motionTokens.spring.resize);
-      animate(y, rect.y, motionTokens.spring.resize);
-      animate(width, rect.width, motionTokens.spring.resize);
-      animate(height, rect.height, { ...motionTokens.spring.resize, onComplete: () => { traveling.current = false; } });
-    } else {
-      traveling.current = false;
-      x.jump(rect.x); y.jump(rect.y); width.jump(rect.width); height.jump(rect.height);
-    }
-    if (opacity.get() !== 1) animate(opacity, 1, { duration: reduced ? 0 : motionTokens.duration.fast, ease: standard });
-  }, [height, measure, opacity, reduced, width, x, y]);
-
-  useLayoutEffect(() => {
-    activeRef.current = activeId;
-    place(activeId, "move");
-  }, [activeId, place]);
-
-  // A font that loads or a container that reflows moves the buttons; the highlight follows without travel.
-  useEffect(() => {
-    const root = tray.current;
-    if (!root || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => { if (activeRef.current) place(activeRef.current, "follow"); });
-    observer.observe(root);
-    nodes.current.forEach(node => observer.observe(node));
-    return () => observer.disconnect();
-  }, [idsKey, place]);
-
   // A native listener, because React bubbles pointer events through portals: moving from a button onto its tooltip
   // would not count as leaving the tray, and the highlight would stay behind.
   useEffect(() => {
@@ -233,7 +176,6 @@ export function FloatingButtonGroup({ items, label, variant = "muted", size = "m
     event.preventDefault();
     if (!target) return;
     // The keyboard takes the highlight back until the pointer moves again.
-    keyboardMove.current = true;
     setHoverId(null);
     target.focus();
   };
@@ -244,7 +186,7 @@ export function FloatingButtonGroup({ items, label, variant = "muted", size = "m
     setPressing(false);
   };
 
-  const classes = [styles.group, styles[variant], styles[size], vertical ? styles.vertical : "", className].filter(Boolean).join(" ");
+  const classes = [styles.group, styles[variant], styles[size], vertical ? styles.vertical : "", exclusive ? styles.exclusive : "", className].filter(Boolean).join(" ");
 
   const group = <div
     ref={tray}
@@ -257,25 +199,25 @@ export function FloatingButtonGroup({ items, label, variant = "muted", size = "m
     onKeyDown={onKeyDown}
     onBlur={onBlur}
   >
-    <motion.span className={styles.highlight} data-pressing={pressing && activeId ? "" : undefined} style={{ x, y, width, height, opacity }} aria-hidden="true" />
+    {exclusive && <ElasticIndicator selector='[aria-pressed="true"]' className={styles.pill} />}
+    <GlideHighlight className={[styles.highlight, pressing && activeId ? styles.highlightPressed : ""].filter(Boolean).join(" ")} />
     {items.map((item, position) => {
       if (!isAction(item)) return <span key={item.id ?? `separator-${position}`} className={styles.separator} role="separator" aria-orientation={vertical ? "horizontal" : "vertical"} />;
       const { id, label: itemLabel, icon, onSelect, disabled = false, pressed, shortcut, reserveLabels = [] } = item;
       const iconOnly = !!icon && (item.iconOnly ?? groupIconOnly);
       const button = <button
-        ref={node => { if (node) nodes.current.set(id, node); else nodes.current.delete(id); }}
         type="button"
         className={styles.item}
         data-fbg-item=""
-        data-active={activeId === id ? "" : undefined}
+        data-highlighted={activeId === id ? "" : undefined}
         data-icon={icon ? "" : undefined}
         data-icon-only={iconOnly ? "" : undefined}
         aria-label={itemLabel}
         aria-pressed={pressed === undefined ? undefined : pressed}
         aria-disabled={disabled || undefined}
         tabIndex={stop === id ? 0 : -1}
-        onPointerMove={event => { if (event.pointerType === "mouse" || event.pointerType === "pen") { keyboardMove.current = false; setHoverId(id); } }}
-        onPointerDown={event => { if (disabled || event.button !== 0) return; keyboardMove.current = false; setHoverId(id); setPressing(true); }}
+        onPointerMove={event => { if (event.pointerType === "mouse" || event.pointerType === "pen") setHoverId(id); }}
+        onPointerDown={event => { if (disabled || event.button !== 0) return; setHoverId(id); setPressing(true); }}
         onPointerUp={() => setPressing(false)}
         onPointerCancel={() => setPressing(false)}
         onPointerLeave={() => setPressing(false)}

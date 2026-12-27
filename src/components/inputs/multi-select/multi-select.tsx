@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
@@ -9,6 +10,7 @@ import { ArrowDown01Icon as ChevronDown, Cancel01Icon as X } from "@hugeicons/co
 import { Icon } from "../../../utilities/arc/icons";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import styles from "./multi-select.module.css";
 
 export interface MultiSelectOption {
@@ -26,6 +28,8 @@ export interface MultiSelectProps {
   placeholder?: string;
   description?: string;
   maxVisible?: number;
+  /** Offers select all and clear above the options. On by default. */
+  selectAll?: boolean;
   disabled?: boolean;
   className?: string;
 }
@@ -62,7 +66,7 @@ function CheckMark({ reduce }: { reduce: boolean | null }) {
   </svg>;
 }
 
-export function MultiSelect({ label, options, value, defaultValue = [], onValueChange, placeholder = "Select options", description, maxVisible = 2, disabled = false, className }: MultiSelectProps) {
+export function MultiSelect({ label, options, value, defaultValue = [], onValueChange, placeholder = "Select options", description, maxVisible = 2, selectAll = true, disabled = false, className }: MultiSelectProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
@@ -95,8 +99,12 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
   };
   const clear = () => { update([]); rootRef.current?.querySelector<HTMLButtonElement>("[aria-haspopup]")?.focus(); };
   const enabled = options.map((option, index) => option.disabled ? -1 : index).filter((index) => index >= 0);
+  const enabledValues = options.filter((option) => !option.disabled).map((option) => option.value);
+  const allSelected = enabledValues.length > 0 && enabledValues.every((item) => selectedSet.has(item));
+  const chooseAll = () => { if (!disabled) update(allSelected ? [] : enabledValues); };
   const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
+    if (open && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") { event.preventDefault(); chooseAll(); return; }
     if ((event.key === "Enter" || event.key === " ") && open && enabled.includes(activeIndex)) { event.preventDefault(); toggle(options[activeIndex]!); return; }
     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setOpen(!open); setActiveIndex(enabled[0] ?? -1); return; }
     if (event.key === "Escape" || event.key === "Tab") { setOpen(false); return; }
@@ -115,25 +123,37 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
       <span id={valueId} className={styles.srOnly}>{selected.length ? selected.map(labelFor).join(", ") : placeholder}</span>
       <span className={styles.value} aria-hidden="true">
         <AnimatePresence initial={false}>
-          {visible.map((item) => <motion.span key={`chip-${item.value}`} className={styles.slot} variants={reduce ? slotFade : slot} initial="hidden" animate="shown" exit="gone"><motion.span className={`v2-badge ${styles.chip}`} data-tone="blue" variants={reduce ? chipStill : chip}>{item.label}</motion.span></motion.span>)}
-          {remaining > 0 && <motion.span key="more" className={styles.slot} variants={reduce ? slotFade : slot} initial="hidden" animate="shown" exit="gone"><motion.span className={`v2-badge ${styles.more}`} data-tone="neutral" variants={reduce ? chipStill : chip}>+<span className={styles.count}><AnimatePresence initial={false} custom={countDirection}><motion.span key={remaining} custom={countDirection} variants={reduce ? fade : roll} initial="hidden" animate="shown" exit="gone">{remaining}</motion.span></AnimatePresence></span></motion.span></motion.span>}
+          {visible.map((item) => <motion.span key={`chip-${item.value}`} className={styles.slot} variants={reduce ? slotFade : slot} initial="hidden" animate="shown" exit="gone"><motion.span className={`v2-badge ${styles.chip}`} variants={reduce ? chipStill : chip}>{item.label}</motion.span></motion.span>)}
+          {remaining > 0 && <motion.span key="more" className={styles.slot} variants={reduce ? slotFade : slot} initial="hidden" animate="shown" exit="gone"><motion.span className={styles.more} variants={reduce ? chipStill : chip}>+<span className={styles.count}><AnimatePresence initial={false} custom={countDirection}><motion.span key={remaining} custom={countDirection} variants={reduce ? fade : roll} initial="hidden" animate="shown" exit="gone">{remaining}</motion.span></AnimatePresence></span></motion.span></motion.span>}
           {!selected.length && <motion.span key="placeholder" className={styles.placeholder} variants={fade} initial="hidden" animate="shown" exit="gone">{placeholder}</motion.span>}
         </AnimatePresence>
       </span>
-      <Icon icon={ChevronDown} size={16} className={styles.chevron} />
+      <Icon icon={ChevronDown} size={iconSize.md} className={styles.chevron} />
     </button>
-    {selected.length > 0 && !disabled && <Button type="button" size="sm" variant="ghost" aria-label="Clear selections" className={styles.clear} onClick={clear}><Icon icon={X} size={14} /></Button>}
+    {selected.length > 0 && !disabled && <Button type="button" size="sm" variant="ghost" aria-label="Clear selections" className={styles.clear} onClick={clear}><Icon icon={X} size={iconSize.sm} /></Button>}
     <AnimatePresence initial={false}>
-      {open && <motion.div id={`${id}-listbox`} className={styles.menu} role="listbox" aria-label={label} aria-multiselectable="true"
+      {open && <motion.div className={styles.menu}
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: .97 }}
         animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } }}
         exit={{ opacity: 0, ...(reduce ? {} : { y: -4, scale: .98 }), transition: { duration: motionTokens.duration.instant, ease: standard } }}>
-        {options.map((option, index) => <button type="button" role="option" id={`${id}-option-${index}`} tabIndex={-1} onMouseDown={event => event.preventDefault()} aria-selected={selectedSet.has(option.value)} aria-disabled={option.disabled || undefined} key={option.value} className={styles.option} data-active={activeIndex === index} disabled={option.disabled} onPointerMove={() => { if (activeIndex !== index) setActiveIndex(index); }} onClick={() => toggle(option)}>
-          <span>{option.label}</span><AnimatePresence initial={false}>{selectedSet.has(option.value) && <CheckMark key="check" reduce={reduce} />}</AnimatePresence>
-        </button>)}
+        {selectAll && options.length > 1 && <div className={styles.menuHead}>
+          <span className={styles.countLabel}>{selected.length} of {options.length} selected</span>
+          <span className={styles.menuActions}>
+            <button type="button" tabIndex={-1} className={styles.menuAction} disabled={allSelected} onMouseDown={event => event.preventDefault()} onClick={chooseAll}>Select all</button>
+            <button type="button" tabIndex={-1} className={styles.menuAction} disabled={!selected.length} onMouseDown={event => event.preventDefault()} onClick={clear}>Clear</button>
+          </span>
+        </div>}
+        <div id={`${id}-listbox`} className={styles.listbox} role="listbox" aria-label={label} aria-multiselectable="true">
+          <GlideHighlight className={styles.glide} selector='[data-active="true"]' hover={`.${styles.option}`} />
+          {options.map((option, index) => <button type="button" role="option" id={`${id}-option-${index}`} tabIndex={-1} onMouseDown={event => event.preventDefault()} aria-selected={selectedSet.has(option.value)} aria-disabled={option.disabled || undefined} key={option.value} className={styles.option} data-active={activeIndex === index || undefined} disabled={option.disabled} onPointerMove={() => { if (activeIndex !== index) setActiveIndex(index); }} onClick={() => toggle(option)}>
+            <span>{option.label}</span><AnimatePresence initial={false}>{selectedSet.has(option.value) && <CheckMark key="check" reduce={reduce} />}</AnimatePresence>
+          </button>)}
+        </div>
       </motion.div>}
     </AnimatePresence>
     </div>
     {description && <span className={styles.description}>{description}</span>}
   </div>;
 }
+
+export default MultiSelect;

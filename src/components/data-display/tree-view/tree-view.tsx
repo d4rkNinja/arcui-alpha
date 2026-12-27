@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { useId, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { ArrowRight01Icon, File02Icon, Folder01Icon, FolderOpenIcon } from "@hugeicons/core-free-icons";
@@ -8,6 +9,7 @@ import { Icon } from "../../../utilities/arc/icons";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import styles from "./tree-view.module.css";
 
 export interface TreeNode {
@@ -24,6 +26,8 @@ export interface TreeViewProps {
   onExpandedChange?: (expandedIds: string[]) => void;
   onSelect?: (node: TreeNode) => void;
   "aria-label"?: string;
+  /** Shows how many items a closed folder holds. */
+  showCount?: boolean;
 }
 
 type VisibleNode = {
@@ -66,7 +70,7 @@ function FolderIcon({ open, reduced }: { open: boolean; reduced: boolean }) {
       animate={{ opacity: 1, scale: 1, filter: blur(0) }}
       exit={reduced ? { opacity: 0, transition: still } : { opacity: 0, scale: .9, filter: blur(motionTokens.blur.subtle), transition: fadeOut }}
       transition={reduced ? still : { ...motionTokens.spring.snappy, opacity: fadeIn, filter: fadeIn }}
-    >{open ? <Icon icon={FolderOpenIcon} size={16} /> : <Icon icon={Folder01Icon} size={16} />}</motion.span>
+    >{open ? <Icon icon={FolderOpenIcon} size={iconSize.md} /> : <Icon icon={Folder01Icon} size={iconSize.md} />}</motion.span>
   </AnimatePresence>;
 }
 
@@ -81,7 +85,7 @@ function Selection({ layoutId, reduced }: { layoutId: string; reduced: boolean }
   return <motion.span aria-hidden="true" layoutId={layoutId} className={styles.selection} transition={reduced ? still : motionTokens.spring.morph} />;
 }
 
-export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpandedChange, onSelect, "aria-label": ariaLabel = "File tree" }: TreeViewProps) {
+export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpandedChange, onSelect, "aria-label": ariaLabel = "File tree", showCount = true }: TreeViewProps) {
   const reduced = useReducedMotion() ?? false;
   const selectionLayoutId = `tree-selection-${useId()}`;
   const [internalExpanded, setInternalExpanded] = useState(() => new Set(defaultExpandedIds));
@@ -89,6 +93,8 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
   const [keyboardSelection, setKeyboardSelection] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const refs = useRef(new Map<string, HTMLButtonElement>());
+  /** Letters typed in quick succession, for jumping to a row by name. */
+  const typed = useRef({ text: "", at: 0 });
   const expanded = expandedIds ? new Set(expandedIds) : internalExpanded;
   const visible = flatten(nodes, expanded);
   const focusableId = visible.some(({ node }) => node.id === focusedId) ? focusedId : (visible[0]?.node.id ?? null);
@@ -118,8 +124,19 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
     onSelect?.(node);
   }
 
+  function typeAhead(key: string, index: number, at: number) {
+    const fresh = at - typed.current.at > 600;
+    const text = (fresh ? "" : typed.current.text) + key.toLowerCase();
+    typed.current = { text, at };
+    // A single letter pressed again walks on to the next match; a longer word may stay on the current row.
+    const from = text.length === 1 ? index + 1 : index;
+    const match = [...visible.slice(from), ...visible.slice(0, from)].find(({ node }) => node.label.toLowerCase().startsWith(text));
+    if (match) focus(match.node.id);
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, item: VisibleNode, index: number) {
     const { node } = item;
+    if (event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) { typeAhead(event.key, index, event.timeStamp); return; }
     if (event.key === "ArrowDown") { event.preventDefault(); focus(visible[Math.min(index + 1, visible.length - 1)]!.node.id); return; }
     if (event.key === "ArrowUp") { event.preventDefault(); focus(visible[Math.max(index - 1, 0)]!.node.id); return; }
     if (event.key === "Home") { event.preventDefault(); focus(visible[0]!.node.id); return; }
@@ -144,6 +161,7 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
   }
 
   return <div className={styles.tree} role="tree" aria-label={ariaLabel} aria-multiselectable="false">
+    <GlideHighlight className={styles.glide} hover="[role=treeitem]" />
     <AnimatePresence initial={false} mode="sync">
       {visible.map((item, index) => {
         const hasChildren = Boolean(item.node.children?.length);
@@ -174,24 +192,19 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
             onClick={() => { setFocusedId(item.node.id); select(item.node); if (hasChildren) toggle(item.node); }}
           >
             {isSelected && <Selection layoutId={selectionLayoutId} reduced={reduced || keyboardSelection} />}
-            {item.depth > 1 && <motion.span
-              aria-hidden="true"
-              className={styles.branch}
-              initial={reduced ? false : { opacity: 0, scaleY: 0 }}
-              animate={{ opacity: 1, scaleY: 1 }}
-              transition={reduced ? still : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}
-            />}
+            {Array.from({ length: item.depth - 1 }, (_, level) => <span key={level} aria-hidden="true" className={styles.branch} style={{ "--guide": level } as CSSProperties} />)}
             <motion.span
               className={styles.disclosure}
               aria-hidden="true"
               initial={false}
               animate={{ rotate: isExpanded ? 90 : 0 }}
               transition={reduced ? still : motionTokens.spring.snappy}
-            >{hasChildren ? <Icon icon={ArrowRight01Icon} size={14} /> : null}</motion.span>
+            >{hasChildren ? <Icon icon={ArrowRight01Icon} size={iconSize.sm} /> : null}</motion.span>
             <span className={[styles.icon, hasChildren ? styles.folder : fileTone(item.node.label, styles)].join(" ")} aria-hidden="true">
-              {item.node.icon ?? (hasChildren ? <FolderIcon open={isExpanded} reduced={reduced} /> : <Icon icon={File02Icon} size={16} />)}
+              {item.node.icon ?? (hasChildren ? <FolderIcon open={isExpanded} reduced={reduced} /> : <Icon icon={File02Icon} size={iconSize.md} />)}
             </span>
             <span className={styles.label}>{item.node.label}</span>
+            {showCount && hasChildren && !isExpanded && <span className={styles.count} aria-hidden="true">{item.node.children!.length}</span>}
           </button>
         </motion.div>;
       })}

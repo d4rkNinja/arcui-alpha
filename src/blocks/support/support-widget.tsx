@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Anchor, CalendarClock, ChevronLeft, Compass, CreditCard, FileText, Fuel, LifeBuoy, Lock, Mail, Map, Plug, Search, SendHorizontal, ShieldCheck, Users, Wrench, X } from 'lucide-react'
@@ -7,6 +8,7 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { narrowboatArt } from './support-widget-art'
 import { ARTICLES, replyTo, SCHEDULES, SUGGESTIONS, type ArticleIcon, type HelpArticle } from './support-widget-data'
+import { Button } from '../../components/actions/button/button'
 import s from './support-widget.module.css'
 
 const icons: Record<ArticleIcon, typeof Mail> = { mail: Mail, calendar: CalendarClock, shield: ShieldCheck, users: Users, card: CreditCard, plug: Plug, file: FileText, anchor: Anchor, lock: Lock, fuel: Fuel, wrench: Wrench, map: Map, compass: Compass }
@@ -141,13 +143,13 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
             <header className={s.header}>
               <div className={s.headRow}>
                 {view.name !== 'home' && (
-                  <button type="button" className={s.icon} aria-label="Back to help" onClick={() => go({ name: 'home' }, -1, 'Help home.')}><ChevronLeft size={18} aria-hidden="true" /></button>
+                  <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label="Back to help" onClick={() => go({ name: 'home' }, -1, 'Help home.')}><ChevronLeft size={iconSize.lg} aria-hidden="true" /></Button>
                 )}
                 <h3 className={s.headTitle}>
                   <span>{title}</span>
                   {view.name === 'chat' && <span className={s.reply}>Usually replies within 9 minutes</span>}
                 </h3>
-                <button type="button" className={s.icon} aria-label="Close help" onClick={() => toggle(false)}><X size={18} aria-hidden="true" /></button>
+                <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label="Close help" onClick={() => toggle(false)}><X size={iconSize.lg} aria-hidden="true" /></Button>
               </div>
             </header>
 
@@ -164,7 +166,7 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
                             return (
                               <li key={a.id}>
                                 <button type="button" ref={(n) => { rows.current[i] = n }} className={searching ? s.hit : s.tile} onKeyDown={(e) => onTileKey(e, i)} onClick={() => go({ name: 'article', id: a.id }, 1, `${a.title}. Article opened.`)}>
-                                  <Icon size={18} className={s.tileIcon} aria-hidden="true" />
+                                  <Icon size={iconSize.lg} className={s.tileIcon} aria-hidden="true" />
                                   <span className={s.tileTitle}>{a.title}</span>
                                   <span className={s.tileMeta}>{a.body.length} {a.body.length === 1 ? 'step' : 'steps'}</span>
                                 </button>
@@ -175,7 +177,7 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
                       )}
                       {list.length === 0 && <p className={s.empty}>Nothing matches “{query.trim()}”. Write to the wharf desk below and we will help.</p>}
                       <label className={s.finder}>
-                        <Search size={16} aria-hidden="true" />
+                        <Search size={iconSize.md} aria-hidden="true" />
                         <input ref={search} type="search" aria-label="Find a topic" placeholder="Find a topic" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onSearchKey} />
                       </label>
                     </>
@@ -190,8 +192,8 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
                         {helpful ? <p role="status">{helpful === 'yes' ? 'Good, glad that worked.' : 'Sorry about that. Write to the wharf desk and we will sort it out.'}</p> : (
                           <>
                             <span>Was this useful?</span>
-                            <button type="button" className={s.chip} onClick={() => setHelpful('yes')}>Yes</button>
-                            <button type="button" className={s.chip} onClick={() => setHelpful('no')}>No</button>
+                            <Button type="button" variant="secondary" size="xs" className={s.chip} onClick={() => setHelpful('yes')}>Yes</Button>
+                            <Button type="button" variant="secondary" size="xs" className={s.chip} onClick={() => setHelpful('no')}>No</Button>
                           </>
                         )}
                       </div>
@@ -209,11 +211,11 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
                         {typing && <p className={s.line}><span className={s.who}>Wharf desk</span><span className={s.dots} aria-hidden="true"><i /><i /><i /></span><span className={s.srOnly}>Typing</span></p>}
                       </div>
                       {messages.length === 1 && (
-                        <div className={s.suggest}>{SUGGESTIONS.map((x) => <button key={x} type="button" className={s.chip} onClick={() => send(x)}>{x}</button>)}</div>
+                        <div className={s.suggest}>{SUGGESTIONS.map((x) => <Button variant="secondary" size="xs" key={x} type="button" className={s.chip} onClick={() => send(x)}>{x}</Button>)}</div>
                       )}
                       <form className={s.compose} onSubmit={submit}>
                         <input ref={input} aria-label="Message" placeholder="Write a message" value={draft} onChange={(e) => setDraft(e.target.value)} />
-                        <button type="submit" className={s.send} aria-label="Send message" disabled={!draft.trim()}><SendHorizontal size={16} aria-hidden="true" /></button>
+                        <Button variant="primary" size="sm" iconOnly type="submit" className={s.send} aria-label="Send message" disabled={!draft.trim()}><SendHorizontal size={iconSize.md} aria-hidden="true" /></Button>
                       </form>
                     </div>
                   )}
@@ -226,7 +228,7 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
                 <label className={s.footLabel} htmlFor={`${uid}-opener`}>Not covered? Write to the wharf desk</label>
                 <div className={s.footRow}>
                   <input id={`${uid}-opener`} ref={starter} className={s.footInput} placeholder="Describe what you need" value={opener} onChange={(e) => setOpener(e.target.value)} />
-                  <button type="submit" className={s.send} aria-label="Start chat"><SendHorizontal size={16} aria-hidden="true" /></button>
+                  <Button variant="primary" size="sm" iconOnly type="submit" className={s.send} aria-label="Start chat"><SendHorizontal size={iconSize.md} aria-hidden="true" /></Button>
                 </div>
               </form>
             )}
@@ -234,7 +236,7 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
           </motion.div>
         ) : (
           <motion.button key="launcher" data-house ref={launcher} type="button" className={s.launcher} aria-haspopup="dialog" aria-expanded={false} onClick={() => toggle(true)} initial={reduced ? { opacity: 0 } : { opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={reduced ? calm : transitions.press}>
-            <LifeBuoy size={18} aria-hidden="true" /><span className={s.launchText}>Help</span>
+            <LifeBuoy size={iconSize.lg} aria-hidden="true" /><span className={s.launchText}>Help</span>
           </motion.button>
         )}
       </AnimatePresence>

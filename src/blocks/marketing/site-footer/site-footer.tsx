@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { forwardRef, useId, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -70,7 +71,7 @@ const exampleSocials: SiteFooterLink[] = [{ label: "X", external: true }, { labe
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function FooterLink({ link, onNavigate, className }: { link: SiteFooterLink; onNavigate?: (link: SiteFooterLink) => void; className?: string }) {
-  const content = <>{link.label}{link.external && <Icon icon={ArrowUpRight} className={styles.external} size={14} />}</>;
+  const content = <>{link.label}{link.external && <Icon icon={ArrowUpRight} className={styles.external} size={iconSize.sm} />}</>;
   const onClick = () => onNavigate?.(link);
   if (link.href) return <a className={className ?? styles.link} href={link.href} onClick={onClick} {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{content}</a>;
   return <Button size="sm" variant="ghost" type="button" className={className ?? styles.link} onClick={onClick}>{content}</Button>;

@@ -1,11 +1,12 @@
 'use client'
 import { animate, AnimatePresence, motion, useAnimationControls } from 'motion/react'
-import { Package, Plus, ShoppingBag } from 'lucide-react'
+import { Package, Plus, ShoppingBag, X } from 'lucide-react'
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useId,
   useRef,
   useState,
   type ButtonHTMLAttributes,
@@ -15,12 +16,13 @@ import {
   type RefObject,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { collapse, transitions } from '../../../design-system/motion/presets'
+import { iconSize, duration, easing, scale } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
 import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
+import { Button } from '../button/button'
 import { counterArt } from './add-to-cart-art'
 import s from './add-to-cart.module.css'
 
@@ -248,20 +250,47 @@ export function CartFlyCart({
   }, [bag, catchRef, reduced])
 
   const name = ariaLabel ?? (typeof label === 'string' && label ? `${label}, ${defaultCountLabel(shown)}` : `Cart, ${defaultCountLabel(shown)}`)
-  const body = (
+  const body = <CartBody shown={shown} bag={bag} reduced={!!reduced} icon={icon} label={label} />
+  if (onClick) {
+    return (
+      <Button
+        {...buttonProps}
+        ref={(node) => {
+          cartRef.current = node
+          if (ref) ref.current = node
+        }}
+        type="button"
+        variant="ghost"
+        className={cx(s.cart, s.cartButton, className)}
+        aria-label={name}
+        onClick={onClick}
+      >
+        {body}
+      </Button>
+    )
+  }
+  return (
+    <span ref={(node) => { cartRef.current = node }} className={cx(s.cart, className)} role="img" aria-label={name}>
+      {body}
+    </span>
+  )
+}
+
+function CartBody({ shown, bag, reduced, icon, label }: { shown: number; bag: ReturnType<typeof useAnimationControls>; reduced: boolean; icon?: ReactNode; label?: ReactNode }) {
+  return (
     <>
       <span className={s.bagWrap} aria-hidden="true">
         <motion.span className={s.bag} animate={bag} initial={false}>
-          {icon ?? <ShoppingBag size={20} strokeWidth={1.6} />}
+          {icon ?? <ShoppingBag size={iconSize.lg} strokeWidth={1.6} />}
         </motion.span>
         <AnimatePresence initial={false}>
           {shown > 0 && (
             <motion.span
               key="badge"
               className={s.badge}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: scale.enter }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, scale: scale.enter }}
               transition={reduced ? transitions.instant : transitions.gesture}
             >
               <AnimatedCounter value={shown} />
@@ -272,26 +301,26 @@ export function CartFlyCart({
       {label ? <span className={s.cartLabel}>{label}</span> : null}
     </>
   )
-  if (onClick) {
-    return (
-      <button
-        {...buttonProps}
-        ref={(node) => {
-          cartRef.current = node
-          if (ref) ref.current = node
-        }}
-        type="button"
-        className={cx(s.cart, s.cartButton, className)}
-        aria-label={name}
-        onClick={onClick}
-      >
-        {body}
-      </button>
-    )
-  }
+}
+
+/** The resting and confirming faces share one grid cell, so the button keeps the width of the wider one. */
+function Faces({ label, addedLabel, on, added, reduced }: { label: string; addedLabel: string; on: boolean; added: number; reduced: boolean }) {
   return (
-    <span ref={(node) => { cartRef.current = node }} className={cx(s.cart, className)} role="img" aria-label={name}>
-      {body}
+    <span className={s.faces}>
+      <span className={cx(s.face, s.rest)} aria-hidden="true">
+        <Plus size={iconSize.md} />
+        {label}
+      </span>
+      <span className={cx(s.face, s.done)} aria-hidden="true">
+        <svg viewBox="0 0 24 24" width={iconSize.md} height={iconSize.md} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          {on && !reduced ? (
+            <motion.path key={added} d="M5 13l4 4L19 7" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: duration.considered, ease: easing.enter }} />
+          ) : (
+            <path d="M5 13l4 4L19 7" />
+          )}
+        </svg>
+        {addedLabel}
+      </span>
     </span>
   )
 }
@@ -354,33 +383,19 @@ export function CartFlyButton({
     later(() => setOn(false), confirmFor)
   }
   return (
-    <motion.button
+    <Button
       ref={node}
       type="button"
-      className={cx(s.add, variant === 'primary' && s.primary, className)}
+      variant={variant}
+      className={cx(s.add, className)}
       style={style}
       data-added={on || undefined}
       disabled={disabled}
       aria-label={name ? `${label}, ${name}` : label}
-      whileTap={reduced ? undefined : { scale: 0.965 }}
-      transition={transitions.press}
       onClick={press}
     >
-      <span className={cx(s.face, s.rest)} aria-hidden="true">
-        <Plus size={16} />
-        {label}
-      </span>
-      <span className={cx(s.face, s.done)} aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          {on && !reduced ? (
-            <motion.path key={added} d="M5 13l4 4L19 7" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: duration.considered, ease: easing.enter }} />
-          ) : (
-            <path d="M5 13l4 4L19 7" />
-          )}
-        </svg>
-        {addedLabel}
-      </span>
-    </motion.button>
+      <Faces label={label} addedLabel={addedLabel} on={on} added={added} reduced={!!reduced} />
+    </Button>
   )
 }
 
@@ -391,7 +406,7 @@ const products = [
   { id: 'yogurt', name: 'Sheep yogurt', note: 'Set in the jar, 500 ml', price: '$6', image: counterArt.yogurt, alt: 'Jar of sheep yogurt with a blue band' },
 ]
 
-/** A cheese counter ledger: product rows with an add button each, and a crate in the footer that catches a copy of the photo. */
+/** A cheese counter ledger: product rows with an add button each, and a crate in the footer that catches a copy of the photo and opens to show its lines and total. */
 export function CartFlyShop({
   title = 'Cheese counter',
   items = products,
@@ -404,9 +419,15 @@ export function CartFlyShop({
   /** Visible text beside the crate icon. */
   label?: string
 }) {
+  const uid = useId()
+  const reduced = useReducedMotion()
   const [open, setOpen] = useState(false)
+  const [lines, setLines] = useState<Record<string, number>>({})
+  const inCrate = items.filter((p) => lines[p.id])
+  const count = inCrate.reduce((sum, p) => sum + lines[p.id]!, 0)
+  const total = inCrate.reduce((sum, p) => sum + lines[p.id]! * (parseFloat(p.price.replace(/[^\d.]/g, '')) || 0), 0)
   return (
-    <CartFly>
+    <CartFly count={count}>
       <section className={s.shop} data-house aria-label={title}>
         <header className={s.shopHeader}>
           <h3 className={s.shopTitle}>{title}</h3>
@@ -422,14 +443,35 @@ export function CartFlyShop({
               </div>
               <div className={s.buy}>
                 <span className={s.price}>{p.price}</span>
-                <CartFlyButton name={p.name} />
+                <CartFlyButton name={p.name} onAdd={() => setLines((all) => ({ ...all, [p.id]: (all[p.id] ?? 0) + 1 }))} />
               </div>
             </li>
           ))}
         </ul>
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div key="crate" id={`${uid}-crate`} className={s.crate} initial={reduced ? false : collapse.initial} animate={collapse.animate} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : collapse.exit} transition={reduced ? { duration: 0 } : collapse.transition}>
+              {inCrate.length === 0 ? (
+                <p className={s.empty}>The crate is empty. Add something from the counter.</p>
+              ) : (
+                <ul className={s.lines} aria-label="In the crate">
+                  {inCrate.map((p) => (
+                    <li key={p.id} className={s.line}>
+                      <span className={s.qty}>{lines[p.id]} ×</span>
+                      <span className={s.lineName}>{p.name}</span>
+                      <Button type="button" variant="ghost" size="xs" iconOnly aria-label={`Remove ${p.name}`} onClick={() => setLines(({ [p.id]: _gone, ...all }) => all)}>
+                        <X size={iconSize.sm} aria-hidden="true" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
         <footer className={s.shopFooter}>
-          <span className={s.footNote}>Ready at the dairy door on Friday</span>
-          <CartFlyCart label={label} icon={<Package size={20} strokeWidth={1.6} />} onClick={() => setOpen((v) => !v)} buttonProps={{ 'aria-pressed': open }} />
+          {count === 0 ? <span className={s.footNote}>Ready at the dairy door on Friday</span> : <span className={s.total}>Total <AnimatedCounter value={total} prefix="$" /></span>}
+          <CartFlyCart label={label} icon={<Package size={iconSize.lg} strokeWidth={1.6} />} onClick={() => setOpen((v) => !v)} buttonProps={{ 'aria-expanded': open, 'aria-controls': open ? `${uid}-crate` : undefined }} />
         </footer>
       </section>
     </CartFly>
@@ -450,7 +492,7 @@ export function AddToCart({ product = 'Goat cheese log', onAdd }: {
         <span className={s.inlineButton}>
           <CartFlyButton name={product} label="Add to crate" variant="primary" onAdd={() => onAdd?.(++count.current)} />
         </span>
-        <CartFlyCart label="Crate" icon={<Package size={20} strokeWidth={1.6} />} />
+        <CartFlyCart label="Crate" icon={<Package size={iconSize.lg} strokeWidth={1.6} />} />
       </div>
     </CartFly>
   )

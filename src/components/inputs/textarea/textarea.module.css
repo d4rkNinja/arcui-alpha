@@ -1,17 +1,16 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* No row gap: grid tracks clamp a negative margin at zero, so a closed message row would still pay the gap. Each row carries its own space instead. */
 .field { display: grid; min-width: 0; }
-.field label { margin-bottom: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); }
-/* Same focus language as Input: the ring contracts onto the border while it fades in, and the box never changes size. */
-.control { width: 100%; min-height: 110px; resize: vertical; border: 1px solid var(--border-strong); border-radius: var(--radius-control); padding: var(--space-3); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-field); line-height: var(--leading-body); outline: none; box-shadow: 0 0 0 6px transparent; transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.field label { margin-bottom: var(--field-gap); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.control { width: 100%; min-height: calc(var(--field-height) * 3); resize: vertical; border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); padding: var(--space-2-5) var(--field-pad-x); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); color: var(--foreground); font: var(--weight-regular) var(--text-field) / var(--leading-body) var(--font-body); outline: none; transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard); }
 .control::placeholder { color: var(--text-muted); }
-@media (hover: hover) and (pointer: fine) { .control:hover:not(:disabled, [aria-invalid="true"]) { border-color: var(--foreground); } }
-.control:focus-visible { border-color: var(--foreground); box-shadow: 0 0 0 3px var(--focus-ring); outline: 2px solid transparent; outline-offset: 2px; }
-.control[aria-invalid="true"] { border-color: var(--danger); }
-.control:disabled { cursor: not-allowed; background: var(--surface-muted); opacity: .6; }
+@media (hover: hover) and (pointer: fine) { .control:hover:not(:disabled, :focus, [aria-invalid="true"]) { border-color: var(--field-border-hover); } }
+.control:focus:not(:disabled) { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
+.control[aria-invalid="true"] { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); }
+.control:disabled { cursor: not-allowed; background: var(--surface-muted); opacity: var(--opacity-disabled); box-shadow: none; }
 /* The row's space is padding inside the clipped slot, so the height animates from a true zero. */
 .messageSlot { display: block; overflow: hidden; }
-.hint, .error { display: block; padding-top: var(--space-2); font-size: var(--text-xs); line-height: var(--leading-body); }
+.hint, .error { display: block; padding-top: var(--field-gap); font-size: var(--text-xs); line-height: var(--leading-body); }
 .hint { color: var(--text-muted); } .error { color: var(--danger); }
 /* Words are measured against this box when they pop out to leave, so it must be the positioned parent. */
 .words { position: relative; display: block; }
@@ -24,5 +23,4 @@
 @media (pointer: coarse) { .control { resize: none; } }
 @media (prefers-reduced-motion: reduce) { .control { transition: none; } }
 
-:root .control:focus:not([aria-invalid="true"]) { border-color: var(--accent); box-shadow: none; }
-:root .word { white-space: pre-wrap; max-width: 100%; overflow-wrap: anywhere; }
+.word { white-space: pre-wrap; max-width: 100%; overflow-wrap: anywhere; }

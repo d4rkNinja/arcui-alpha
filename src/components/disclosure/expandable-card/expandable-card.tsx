@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentPropsWithoutRef, CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
@@ -20,6 +21,21 @@ export interface ExpandableCardProps extends Omit<ComponentPropsWithoutRef<"arti
   width?: number;
   /** Expanded width cap in px, so the card can grow sideways into more room. Defaults to `width`. */
   expandedWidth?: number;
+  /** A glyph in a tinted tile before the title. */
+  icon?: ReactNode;
+  /** 0 to 1. Draws a ring in the header that fills as work is done and ticks when it is complete, so the state reads while closed. */
+  progress?: number;
+}
+
+function Ring({ value }: { value: number }) {
+  const clamped = Math.min(Math.max(value, 0), 1);
+  return <span className={styles.ring} data-complete={clamped === 1 ? "" : undefined} role="img" aria-label={`${Math.round(clamped * 100)}% complete`}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle className={styles.ringTrack} cx="12" cy="12" r="9" />
+      <circle className={styles.ringValue} cx="12" cy="12" r="9" pathLength={100} strokeDasharray={100} strokeDashoffset={100 - clamped * 100} />
+      <path className={styles.ringTick} d="M8 12.5l2.8 2.8L16.2 9.6" pathLength={1} />
+    </svg>
+  </span>;
 }
 
 /**
@@ -48,7 +64,7 @@ function RollingText({ text, reduced }: { text: string; reduced: boolean }) {
   </span>;
 }
 
-export function ExpandableCard({ title, description, children, defaultExpanded = false, width, expandedWidth, className, style, onKeyDown, ...rest }: ExpandableCardProps) {
+export function ExpandableCard({ title, description, children, defaultExpanded = false, width, expandedWidth, icon, progress, className, style, onKeyDown, ...rest }: ExpandableCardProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   // The room the card can use, measured from its centering track. Until it is known, CSS caps the width.
   const [room, setRoom] = useState<number | null>(null);
@@ -105,8 +121,10 @@ export function ExpandableCard({ title, description, children, defaultExpanded =
       onKeyDown={handleKeyDown}
     >
       <button ref={triggerRef} type="button" className={styles.trigger} aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(!expanded)}>
+        {icon && <span className={styles.tile} aria-hidden="true">{icon}</span>}
         <span className={styles.copy}><strong>{title}</strong>{description && <span className={styles.description}><RollingText text={description} reduced={reduceMotion} /></span>}</span>
-        <motion.span className={styles.arrow} initial={false} animate={{ rotate: expanded ? 180 : 0 }} transition={reduceMotion ? still : morph}><Icon icon={ArrowDown01Icon} size={18} /></motion.span>
+        {progress !== undefined && <Ring value={progress} />}
+        <motion.span className={styles.arrow} initial={false} animate={{ rotate: expanded ? 180 : 0 }} transition={reduceMotion ? still : morph}><Icon icon={ArrowDown01Icon} size={iconSize.lg} /></motion.span>
       </button>
       {/* The panel stays mounted so a second click mid-animation reverses from where it is; inert keeps closed details out of reach. */}
       <motion.div id={panelId} className={styles.panel} inert={!expanded} initial={false} animate={{ height: expanded ? "auto" : 0 }} transition={reduceMotion ? still : morph}>

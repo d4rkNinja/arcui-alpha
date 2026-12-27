@@ -1,0 +1,23 @@
+/* The editor wears the field recipe: a well with a header, a status bar and the focus edge. */
+.root { width: 100%; min-width: 0; overflow: hidden; border: var(--border-width) solid var(--field-border); border-radius: var(--radius-panel); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); color: var(--foreground); transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter); }
+@media (hover: hover) and (pointer: fine) { .root:hover:not(:has(.input:focus)) { border-color: var(--field-border-hover); } }
+.root:has(.input:focus) { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
+.head, .status { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); background: var(--frame-head); color: var(--text-muted); font-size: var(--text-xs); }
+.head { justify-content: space-between; border-bottom: var(--border-width) solid var(--border-subtle); }
+.status { flex-wrap: wrap; border-top: var(--border-width) solid var(--border-subtle); padding-block: var(--space-1-5); font-variant-numeric: tabular-nums; }
+.hint { margin-inline-start: auto; padding-inline-end: var(--space-2); }
+.language { font-weight: var(--weight-medium); color: var(--text-secondary); }
+.scroll { display: flex; max-height: calc(var(--unit) * 80); overflow: auto; }
+.gutter, .code, .input { margin: 0; padding: var(--space-3); font: var(--weight-regular) var(--text-sm) / var(--line-md) var(--font-mono); white-space: pre; tab-size: 2; }
+.gutter { display: grid; align-content: start; min-width: calc(var(--unit) * 10); padding-inline-end: var(--space-2); color: var(--text-muted); text-align: end; user-select: none; }
+.gutter span[data-active] { color: var(--foreground); font-weight: var(--weight-medium); }
+.pane { position: relative; flex: 1; min-width: max-content; }
+.activeLine { position: absolute; inset-inline: 0; top: var(--space-3); height: var(--line-md); background: var(--highlight); }
+.code { position: relative; }
+.keyword { color: var(--syntax-type); }
+.string { color: var(--syntax-string); }
+.number { color: var(--syntax-number); }
+.comment { color: var(--text-muted); }
+.input { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; border: 0; outline: 0; background: transparent; color: transparent; caret-color: var(--foreground); resize: none; }
+@media (pointer: coarse) { .hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .root { transition: none; } }

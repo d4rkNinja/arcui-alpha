@@ -9,6 +9,8 @@ description: When to use each @ui-system block and starter template, and what to
 
 This file is long. Search it for an item id or a category heading; do not read it from top to bottom. `ui-discovery` maps a job to ids, this file says whether an id fits.
 
+Once you have chosen an item, read `references/<id>.md` in this folder for its example, variants, props, composition, tokens, density, motion, accessibility and anti-patterns.
+
 ## AI blocks
 
 - `agent-approvals`: A person must sign off queued tool calls from several assistants, editing the details first or granting a standing permit. Avoid: Decisions are simulated without `onDecision`; for one run that pauses on a file change use `agent-session`.

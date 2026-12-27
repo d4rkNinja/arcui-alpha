@@ -12,6 +12,8 @@ description: Find the right component, chart, block or template in the @ui-syste
 - If two items fit, pick the one with fewer dependencies.
 - Start with the guide below. Then search for anything it does not cover.
 - Before installing, confirm the fit: search `ui-catalog-components` or `ui-catalog-blocks` for the item id. Each entry says when to use the item and what to pick instead. Trust it over the short registry description.
+- Then read `references/<id>.md` in that catalogue folder: example, variants, props, composition, tokens, density, motion, accessibility and anti-patterns, generated from the source.
+- Check reuse after writing: `ui-verify-reuse` lists hand-rolled parts and the item that replaces each one.
 
 # Choose by job
 
@@ -66,7 +68,7 @@ Rules for the system:
 
 ## Actions and command systems
 
-- One button: `button`. Frequent compact toolbar button: `action-button`. Related buttons in one surface: `button-group`; as a soft tray with a moving highlight: `floating-button-group`.
+- One button: `button` (variants `primary`, `secondary`, `soft`, `ghost`, `danger`; `status` reports loading, success and error on the button itself; `shortcut` shows a key hint). Frequent compact toolbar button: `action-button`. Related buttons in one surface: `button-group`; as a soft tray with a moving highlight: `floating-button-group`.
 - Primary action with nearby alternatives: `split-button`. A menu of actions: `dropdown-menu` (generic), `action-menu` (from an action list).
 - Copy a value: `copy-button`. Swap a label in place after a click: `action-swap`. Icon that changes state (menu to close, play to pause): `icon-morph`.
 - Light and dark appearance switch: `theme-switch`.
@@ -81,7 +83,7 @@ Rules for the system:
 ## Forms and inputs
 
 - Wrap any control with label, hint, error and count: `form-field`. Always use it for validated fields.
-- Text: `input` (one line), `textarea` (multiline), `input-group` (input with prefixes, suffixes, copy and clear buttons), `inline-edit` (rename in place).
+- Text: `input` (one line, with `leading`, `trailing`, `clearable`, `showCount` and `success`), `textarea` (multiline), `input-group` (input with prefixes, suffixes, copy and clear buttons), `inline-edit` (rename in place).
 - Search: `search-field` (always visible), `expanding-search` (icon that grows into a field).
 - Numbers: `number-field` (bounded, with steppers), `money-input` (currency, minor-unit output), `scrub-input` (drag the label to change), `quantity-stepper` (Add button that becomes a stepper).
 - Contact and identity: `phone-input` (country picker, E.164 output), `password-field` (reveal control), `password-strength` (meter for new passwords), `promo-code` (code becomes a removable chip).
@@ -119,7 +121,7 @@ Rules for the system:
 
 ## Overlays and disclosure
 
-- Decision that needs attention: `dialog`. Side work: `drawer`. Mobile resting sheet: `bottom-sheet`. Stack of sheets: `nested-sheets`.
+- Decision that needs attention: `dialog` (`icon`, `tone`, `footer`, `size`; a bottom sheet on phones). Side work: `drawer`. Mobile resting sheet: `bottom-sheet`. Stack of sheets: `nested-sheets`.
 - Anchored: `popover` (contextual info or controls), `tooltip` (short text for a control), `hover-card` (preview a person or link), `dropdown-menu` (actions), `context-menu` (right click and long press).
 - Account menu: `user-menu` (opens as a bottom sheet on phones).
 - Sharing: `share-panel` (button that opens copy link, access and channels), `access-panel` (invite people as chips and set roles).

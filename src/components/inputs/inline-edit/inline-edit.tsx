@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -306,9 +307,9 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
 
   const noun = label.toLowerCase();
   const message = error
-    ? { key: `error:${error}`, tone: "error" as const, node: <><Icon icon={AlertCircleIcon} size={14} className={styles.messageIcon} /><span>{error}</span></> }
+    ? { key: `error:${error}`, tone: "error" as const, node: <><Icon icon={AlertCircleIcon} size={iconSize.sm} className={styles.messageIcon} /><span>{error}</span></> }
     : failed && !editing
-      ? { key: `failed:${failed}`, tone: "failed" as const, node: <><Icon icon={AlertCircleIcon} size={14} className={styles.messageIcon} /><span>{`Couldn’t save ${noun}.`} <Button size="sm" variant="ghost" className={styles.retry} onClick={retry}>Try again</Button></span></> }
+      ? { key: `failed:${failed}`, tone: "failed" as const, node: <><Icon icon={AlertCircleIcon} size={iconSize.sm} className={styles.messageIcon} /><span>{`Couldn’t save ${noun}.`} <Button size="sm" variant="ghost" className={styles.retry} onClick={retry}>Try again</Button></span></> }
       : null;
   const slot = editing ? "edit" : phase;
   const describedBy = (hint: string) => [hint, message ? messageId : null].filter(Boolean).join(" ");
@@ -341,12 +342,12 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
             <AnimatePresence initial={false}>
               <motion.span key={slot} className={styles.slotItem} initial={reduced ? fadeIn : iconIn} animate={rest} exit={reduced ? fadeOut : iconOut} transition={reduced ? { duration: motionTokens.duration.fast } : iconEnter}>
                 {slot === "edit" ? <span className={styles.actions}>
-                  <Button size="sm" variant="primary" className={styles.save} aria-label={`Save ${noun}`} onPointerDown={event => event.preventDefault()} onClick={() => submit("button")}><Icon icon={Tick02Icon} size={16} /></Button>
-                  <Button size="sm" variant="secondary" className={styles.cancel} aria-label="Cancel editing" onPointerDown={event => event.preventDefault()} onClick={cancel}><Icon icon={Cancel01Icon} size={16} /></Button>
+                  <Button size="sm" variant="primary" className={styles.save} aria-label={`Save ${noun}`} onPointerDown={event => event.preventDefault()} onClick={() => submit("button")}><Icon icon={Tick02Icon} size={iconSize.md} /></Button>
+                  <Button size="sm" variant="secondary" className={styles.cancel} aria-label="Cancel editing" onPointerDown={event => event.preventDefault()} onClick={cancel}><Icon icon={Cancel01Icon} size={iconSize.md} /></Button>
                 </span>
                   : slot === "saving" ? <span className={styles.spinner} aria-hidden="true" />
                   : slot === "saved" ? <span className={styles.saved} aria-hidden="true"><DrawnCheck reduced={reduced} /></span>
-                  : slot === "failed" ? <Icon icon={AlertCircleIcon} size={16} className={styles.failedIcon} />
+                  : slot === "failed" ? <Icon icon={AlertCircleIcon} size={iconSize.md} className={styles.failedIcon} />
                   // The text itself is the keyboard stop; the pencil is a pointer shortcut, so Tab does not land twice.
                   : <Button variant="ghost" size="sm" className={styles.pencil} aria-label={`Edit ${noun}`} tabIndex={-1} onClick={() => startEdit(shown.length)}><Icon icon={PencilEdit02Icon} /></Button>}
               </motion.span>

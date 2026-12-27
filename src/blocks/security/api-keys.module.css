@@ -16,7 +16,7 @@
 .cell { display: grid; align-content: start; gap: var(--space-2); min-width: 0; padding: var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); }
 .cellTop { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; }
 .name { min-width: 0; font-weight: var(--weight-medium); overflow-wrap: anywhere; }
-.manage { display: inline-flex; flex: none; align-items: center; gap: var(--space-1); min-height: var(--control-height-xs); border: 0; border-radius: var(--radius-control); padding: 0 var(--space-2); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-xs); cursor: pointer; }
+.manage { flex: none; }
 .chev { transition: transform var(--duration-standard) var(--ease-standard); }
 .manage[aria-expanded='true'] .chev { transform: rotate(180deg); }
 .prefix { justify-self: start; max-width: 100%; border-radius: var(--radius-control); padding: 0 var(--space-2); background: var(--surface-muted); color: var(--text-secondary); font: var(--weight-regular) var(--text-xs) / var(--leading-loose) var(--font-mono); overflow-wrap: anywhere; }
@@ -47,7 +47,7 @@
 .secretRow code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: var(--text-xs); }
 
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); background: var(--frame-head); }
-.note { min-width: 0; flex: 1 1 14rem; margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }
+.note { min-width: 0; flex: 1 1 calc(var(--unit) * 56); margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }
 
 .hold { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; min-height: var(--control-height-sm); padding: 0 var(--space-4); border: var(--border-width) solid color-mix(in oklab, var(--danger) 40%, var(--surface)); border-radius: var(--frame-radius); background: var(--surface); color: var(--danger); font: var(--weight-medium) var(--text-sm) var(--font-body); cursor: pointer; touch-action: none; user-select: none; }
 .holdFill { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; background: color-mix(in oklab, var(--danger) 18%, transparent); pointer-events: none; transition: transform var(--duration-fast) var(--ease-standard); }
@@ -55,10 +55,6 @@
 .holdLabel { position: relative; }
 .empty { margin: 0; padding: var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); color: var(--text-secondary); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
-
-@media (hover: hover) and (pointer: fine) {
-  .manage:hover { background: var(--surface-muted); color: var(--foreground); }
-}
 
 @container (min-width: 600px) {
   .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -1,5 +1,5 @@
 /** Motion constants derived from the single token source. Arc-compatible API for vendored items. */
-import { blur, duration, durationV1, easing, spring, stagger } from '../tokens/tokens'
+import { blur, delay, distance, duration, durationV1, easing, scale, spring, stagger } from '../tokens/tokens'
 
 export const motionTokens = {
   duration: durationV1,
@@ -12,13 +12,16 @@ export const motionTokens = {
   },
   stagger,
   blur,
+  delay,
+  distance,
+  scale,
 } as const
 
 export const motionTokensV2 = {
   ...motionTokens,
   duration,
   spring,
-  press: { scale: 0.97, icon: 0.97, wide: 0.985 },
+  press: { scale: scale.press, icon: scale['press-icon'], wide: scale['press-wide'] },
 } as const
 
 /** A press scale a theme can lighten: Motion resolves the CSS variable when the press starts. */

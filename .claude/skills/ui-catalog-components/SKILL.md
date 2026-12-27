@@ -9,6 +9,8 @@ description: When to use each @ui-system component and chart, and what to pick i
 
 This file is long. Search it for an item id or a category heading; do not read it from top to bottom. `ui-discovery` maps a job to ids, this file says whether an id fits.
 
+Once you have chosen an item, read `references/<id>.md` in this folder for its example, variants, props, composition, tokens, density, motion, accessibility and anti-patterns.
+
 ## Charts
 
 - `activity-heatmap`: Daily rhythm over a long range, like contributions or workouts. Views where streaks and quiet weeks matter more than exact comparison. Avoid: Use bar-chart when the exact comparison is the point. Use calendar to pick dates.

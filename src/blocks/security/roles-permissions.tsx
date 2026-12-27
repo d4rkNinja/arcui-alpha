@@ -4,11 +4,12 @@ import { AnimatePresence, motion } from 'motion/react'
 import { BookOpen, ChevronDown, KeyRound, Minus, Check, Package, Receipt, Snowflake, MoreHorizontal, type LucideIcon } from 'lucide-react'
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { collapse, transitions } from '../../design-system/motion/presets'
-import { duration, stagger } from '../../design-system/tokens/tokens'
+import { iconSize, duration, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { Swap } from '../../components/kit/kit'
+import { Button } from '../../components/actions/button/button'
 import s from './roles-permissions.module.css'
 
 /** Granted permission keys per role id, as `group:permission`. */
@@ -180,8 +181,8 @@ export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallo
     >
       <span className={s.track}>
         <motion.span layout={!reduced} className={s.thumb} transition={thumbMove(delay)}>
-          {state === true && <Check size={10} strokeWidth={3} aria-hidden="true" />}
-          {state === 'mixed' && <Minus size={10} strokeWidth={3} aria-hidden="true" />}
+          {state === true && <Check size={iconSize.xs} strokeWidth={3} aria-hidden="true" />}
+          {state === 'mixed' && <Minus size={iconSize.xs} strokeWidth={3} aria-hidden="true" />}
         </motion.span>
       </span>
     </button>
@@ -199,11 +200,11 @@ export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallo
             {changes > 0 && (
               <motion.div key="review" className={s.actions} role="group" aria-label="Review changes" initial={reduced ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.spring}>
                 <span className={s.reviewText}><Swap id={changes}>{plural(changes, 'unsaved change', 'unsaved changes')}</Swap></span>
-                <button type="button" className={s.btn} onClick={discard} disabled={saving}>Discard</button>
-                <button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={save} disabled={saving}>
+                <Button type="button" variant="secondary" size="sm" className={s.btn} onClick={discard} disabled={saving}>Discard</Button>
+                <Button type="button" size="sm" onClick={save} disabled={saving}>
                   {saving && <span className={s.spinner} aria-hidden="true" />}
                   {saving ? 'Saving' : 'Save changes'}
-                </button>
+                </Button>
               </motion.div>
             )}
           </AnimatePresence>
@@ -219,14 +220,14 @@ export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallo
                 return (
                   <li key={r.id} className={s.roleItem} data-active={active || undefined}>
                     <button ref={(node) => { roleBtns.current[i] = node }} type="button" className={s.roleBtn} aria-current={active ? 'true' : undefined} tabIndex={active ? 0 : -1} onClick={() => setRoleId(r.id)} onKeyDown={(e) => onRoleKey(e, i)}>
-                      <span className={s.roleName}>{r.locked && <KeyRound size={14} aria-hidden="true" />}{r.name}</span>
+                      <span className={s.roleName}>{r.locked && <KeyRound size={iconSize.sm} aria-hidden="true" />}{r.name}</span>
                       <span className={s.people}>{r.people === 0 ? 'No people yet' : plural(r.people, 'person', 'people')}{n > 0 && <span className={s.changed}> · {n} changed</span>}</span>
                     </button>
                     <Dropdown.Root>
                       <Dropdown.Trigger asChild>
-                        <button type="button" className={s.optBtn} aria-label={`${r.name} role options`}>
-                          <MoreHorizontal size={16} aria-hidden="true" />
-                        </button>
+                        <Button type="button" variant="ghost" size="sm" iconOnly className={s.optBtn} aria-label={`${r.name} role options`}>
+                          <MoreHorizontal size={iconSize.md} aria-hidden="true" />
+                        </Button>
                       </Dropdown.Trigger>
                       <Dropdown.Portal>
                         <Dropdown.Content data-house className={s.menu} align="end" sideOffset={4}>
@@ -262,9 +263,9 @@ export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallo
                 <div key={g.id} className={s.group}>
                   <div className={s.groupHead}>
                     <button type="button" className={s.toggle} aria-expanded={open[g.id]} aria-label={`${open[g.id] ? 'Collapse' : 'Expand'} ${g.name}`} onClick={() => setOpen((o) => ({ ...o, [g.id]: !o[g.id] }))}>
-                      <ChevronDown size={14} aria-hidden="true" />
+                      <ChevronDown size={iconSize.sm} aria-hidden="true" />
                     </button>
-                    <Icon size={16} className={s.groupIcon} aria-hidden="true" />
+                    <Icon size={iconSize.md} className={s.groupIcon} aria-hidden="true" />
                     <span className={s.groupName}>{g.name}</span>
                     <span className={s.count}>{onCount} of {g.perms.length} on</span>
                     <span className={s.allLabel} aria-hidden="true">All</span>
@@ -301,7 +302,7 @@ export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallo
         </div>
 
         <div className={s.foot}>
-          <span><KeyRound size={14} aria-hidden="true" />The head churner always has every permission</span>
+          <span><KeyRound size={iconSize.sm} aria-hidden="true" />The head churner always has every permission</span>
           <span><span className={s.footDot} aria-hidden="true" />Not saved yet</span>
         </div>
         <span className={s.sr} role="status" aria-live="polite">{note}</span>

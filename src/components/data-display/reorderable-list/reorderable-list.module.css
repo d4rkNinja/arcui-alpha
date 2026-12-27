@@ -1,23 +1,21 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 .list { display: grid; gap: var(--space-2); width: 100%; margin: 0; padding: 0; list-style: none; }
-.row { position: relative; display: flex; min-width: 0; align-items: center; gap: var(--space-3); min-height: 56px; border: 1px solid var(--border); border-radius: var(--radius-control); padding: calc(var(--space-1-5) + var(--space-px)) var(--space-4) calc(var(--space-1-5) + var(--space-px)) calc(var(--space-1-5) + var(--space-px)); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); user-select: none; }
+.row { position: relative; display: flex; box-sizing: border-box; min-width: 0; align-items: center; gap: var(--space-2); min-height: calc(var(--row-height) + var(--space-3)); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); padding: var(--space-1-5) var(--space-4) var(--space-1-5) var(--space-1-5); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); user-select: none; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 /* The lifted shadow lives on its own layer and fades in, so the row never repaints a growing shadow while it moves. */
-.row::after { position: absolute; inset: -1px; border-radius: inherit; box-shadow: var(--shadow-floating); content: ""; opacity: 0; pointer-events: none; transition: opacity var(--duration-standard) var(--ease-standard); }
+.row::after { position: absolute; inset: calc(-1 * var(--border-width)); border-radius: inherit; box-shadow: var(--shadow-floating); content: ""; opacity: 0; pointer-events: none; transition: opacity var(--duration-standard) var(--ease-standard); }
 /* Reorder.Item writes z-index inline while dragging; a keyboard lift needs the same stacking. */
-.row[data-lifted] { z-index: var(--z-raised) !important; }
+.row[data-lifted] { z-index: var(--z-raised) !important; border-color: var(--accent-line); background: var(--accent-soft); }
 .row[data-lifted]::after { opacity: 1; transition-duration: var(--duration-fast); }
-button.handle { width: 44px; min-height: 44px; flex: none; cursor: grab; touch-action: none; }
-.row[data-lifted] .handle { cursor: grabbing; }
-.copy { display: grid; min-width: 0; gap: var(--space-0-5); }
-.copy strong { overflow: hidden; font-size: var(--text-sm); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
-.copy small { overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .row::after, .handle { transition: none; } }
-
-:root .row { padding: calc(var(--space-1-5) + var(--space-px)) var(--space-4) calc(var(--space-1-5) + var(--space-px)) calc(var(--space-1-5) + var(--space-px)); gap: var(--space-2); box-shadow: none; }
-:root .row[data-lifted] { background: var(--accent-soft); border-color: var(--accent); }
-:root .row::after { display: none; }
-/* The handle's hover fill sits inside the row with an even 7px inset on three sides, its radius concentric with the row (14 - 1 border - 7 inset ≈ 6). */
-:root .row .handle { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: calc(var(--radius-control) - var(--radius-md)); color: var(--text-muted); transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
-@media (hover: hover) and (pointer: fine) { :root .row .handle:hover { color: var(--foreground); } }
-:root .row[data-lifted] .handle { color: var(--foreground); }
-:root .copy :is(strong, small) { white-space: normal; overflow-wrap: anywhere; }
+.row button.handle { flex: none; width: var(--control-height-md); min-width: var(--control-height-md); height: var(--control-height-md); min-height: var(--control-height-md); padding: 0; border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--space-1-5))); color: var(--text-muted); cursor: grab; touch-action: none; }
+.row button.handle:hover { color: var(--foreground); }
+.row[data-lifted] button.handle { color: var(--foreground); cursor: grabbing; }
+.copy { display: grid; flex: 1; min-width: 0; gap: var(--space-0-5); }
+.copy strong { font-size: var(--text-sm); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.copy small { color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
+/* The position is the point of the list, so each row says where it is. */
+.position { display: inline-grid; flex: none; place-items: center; box-sizing: border-box; min-width: var(--chip-height); height: var(--chip-height); padding: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); color: var(--text-muted); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.row:first-child .position { background: var(--accent); box-shadow: var(--shadow-accent); color: var(--accent-foreground); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (pointer: coarse) { .row button.handle { width: var(--touch-target); height: var(--touch-target); min-height: var(--touch-target); } }
+@media (prefers-reduced-motion: reduce) { .row, .row::after, .handle, .position { transition: none; } }
+.position > span { color: inherit; font: inherit; letter-spacing: 0; }

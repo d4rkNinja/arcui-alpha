@@ -5,19 +5,57 @@ description: Build any interface with this repository's UI ecosystem. Use for "/
 
 # UI system orchestrator
 
-The person only invokes this skill. You load the supporting skills yourself when a step needs them. Do not ask the person to run them.
+The person invokes only this skill, or none at all. You choose and read the supporting skills yourself. Never ask the person to run one.
+
+## How to load a subskill
+
+Each subskill is a folder beside this one: `../<name>/SKILL.md`. If your tool has a skill loader, use it. If not, open the file and follow it. Scripts inside those folders are plain Node and run in any shell. Nothing here depends on a particular model, agent or editor.
+
+## Pick subskills from the request
+
+Read every row that matches. Do not read the others.
+
+| The request involves | Read |
+| --- | --- |
+| anything new | `ui-discovery`, then the matching catalogue: `ui-catalog-components` or `ui-catalog-blocks` |
+| colour, spacing, type, radius, shadow, theme, brand, density, "make it look right" | `ui-design-system` |
+| animation, transition, hover, press, selection, loading, overlay, gesture | `ui-animation` |
+| data display as a chart or metric | `ui-charts` |
+| a page, app shell, dashboard or multi-section layout | `ui-templates` |
+| any layout | `ui-responsive` |
+| any interactive control, form or overlay | `ui-accessibility` |
+| finishing any change | the verification skills below |
 
 ## Steps
 
-1. **Analyse** the request: the user's job, the data, the actions, every state (loading, empty, error, success) and the target devices.
-2. **Inspect** the project: framework, `components.json`, existing `components/ui-system/`, routing, data layer. If the registry is not set up, run `npx github:d4rkNinja/arcui-alpha init`.
-3. **Discover** items with `ui-discovery`. Prefer, in order: template, block, component. Write a new component only when nothing fits, and say why. Start with the "Choose by job" guide in `ui-discovery`, which maps each need to item ids. Then confirm each pick against its entry in `ui-catalog-components` or `ui-catalog-blocks`.
-4. **Select** the smallest set that covers the request.
-5. **Install** missing items: `npx shadcn@latest add @ui-system/<name>` (or `ui-system add <name>`). Dependencies, tokens and motion come with them, each once.
-6. **Apply tokens** with `ui-design-system`. No raw colours, radii, durations or font sizes.
-7. **Apply motion** with `ui-animation` (and `ui-charts` for data).
-8. **Compose** with `ui-templates`. One page container, one `h1`, one primary action per surface.
-9. **Verify** layout with `ui-responsive` and behaviour with `ui-accessibility`.
-10. **Check** with `ui-visual-review`: type check, build, tests, then look at screenshots at 375 and 1440 in light and dark.
+1. **Understand.** The person's job, the data, the actions, every state (loading, empty, error, success) and the target devices. State your assumptions in one line each.
+2. **Inspect.** Framework, `components.json`, the installed `components/ui-system/` folder, routing, data layer. If the registry is not set up: `npx github:d4rkNinja/arcui-alpha init`.
+3. **Discover before you write.** Prefer, in order: template, block, component, composition of components. Search `ui-discovery` by job, then confirm each pick in the catalogue entry, which lists props, variants and anti-patterns.
+4. **Write a new component only when nothing fits.** Say in one sentence what you searched and why each candidate failed. Build it from tokens, the motion presets and the existing primitives.
+5. **Install.** `npx shadcn@latest add @ui-system/<name>` or `ui-system add <name>`. Dependencies, tokens and motion come with each, once.
+6. **Compose.** One page container, one `h1`, one primary action per surface. Every data region has loading, empty, error and success states.
+7. **Style** with tokens only (`ui-design-system`) and **animate** with the presets (`ui-animation`).
+8. **Verify** (below). Fix what it finds and run it again.
+9. **Report** what you installed, what you wrote and why, what you verified with which command, and what is still sample data.
 
-Report what you installed, what you wrote, what you verified and what remains sample data.
+## Verification
+
+Run all that apply. A change is not done while one fails.
+
+| Check | Skill | Command (paths relative to the skills folder) |
+| --- | --- | --- |
+| Token compliance | `ui-verify-tokens` | `node ui-verify-tokens/scripts/check-tokens.mjs src` |
+| Component reuse | `ui-verify-reuse` | `node ui-verify-reuse/scripts/check-reuse.mjs src` |
+| Animation quality | `ui-verify-motion` | `node ui-verify-motion/scripts/check-motion.mjs src` |
+| Visual consistency | `ui-visual-review` | `node ui-visual-review/scripts/visual.mjs --base <url> --paths /` |
+| Responsiveness | `ui-responsive` | `node ui-responsive/scripts/responsive.mjs --base <url> --paths /` |
+| Accessibility | `ui-accessibility` | `node ui-accessibility/scripts/accessibility.mjs --base <url> --paths /` |
+
+The browser checks need a running dev server and Playwright in the project. If you cannot run a check, say so; never report a check you did not run.
+
+## Definition of done
+
+- Every visual value is a token. No literal colours, sizes, radii, shadows, durations or easings.
+- Works in light and dark, in compact, default and comfortable density, from 320px up.
+- Keyboard path for every pointer gesture; visible focus; reduced motion keeps the same states.
+- The main action was exercised with the mouse and the keyboard, and someone (you) looked at the screenshots.

@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { Check } from 'lucide-react'
 import { useId, useState } from 'react'
@@ -106,7 +107,7 @@ export function PricingCalculator({ plans = samplePlans, initialSeats = 14, seat
                           disabled={!fit}
                           onChange={() => setChosen(p.id)}
                         />
-                        <span className={s.dot} aria-hidden="true">{selected && <Check size={12} />}</span>
+                        <span className={s.dot} aria-hidden="true">{selected && <Check size={iconSize.xs} />}</span>
                         <img className={s.art} src={puppetArt(KINDS[index % KINDS.length])} alt="" width={32} height={32} />
                         <span className={s.ident}>
                           <span className={s.planName}>{p.name}</span>
@@ -132,7 +133,7 @@ export function PricingCalculator({ plans = samplePlans, initialSeats = 14, seat
               <h4 id={`${uid}-covers`} className={s.coversHead}>Included with {active.name}</h4>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.ul key={active.id} className={s.features} aria-label={`${active.name} inclusions`} {...fade}>
-                  {active.features.map((f) => <li key={f}><Check size={14} aria-hidden="true" />{f}</li>)}
+                  {active.features.map((f) => <li key={f}><Check size={iconSize.sm} aria-hidden="true" />{f}</li>)}
                 </motion.ul>
               </AnimatePresence>
             </section>
@@ -152,7 +153,7 @@ export function PricingCalculator({ plans = samplePlans, initialSeats = 14, seat
             <AnimatePresence initial={false}>
               {yearly && saved > 0 && (
                 <motion.p className={s.saved} role="status" {...fade}>
-                  <Check size={14} aria-hidden="true" />Yearly billing takes {money(saved)} off the year
+                  <Check size={iconSize.sm} aria-hidden="true" />Yearly billing takes {money(saved)} off the year
                 </motion.p>
               )}
             </AnimatePresence>

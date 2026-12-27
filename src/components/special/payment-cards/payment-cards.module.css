@@ -1,5 +1,5 @@
 .root {
-  width: min(100%, 40rem);
+  width: min(100%, calc(var(--unit) * 160));
   overflow: hidden;
   border: var(--frame-border);
   border-radius: var(--frame-radius);
@@ -50,7 +50,7 @@
 
 .back:focus-visible,
 .card:focus-visible {
-  outline: var(--focus-ring-width, 2px) solid var(--accent);
+  outline: var(--focus-ring-width, var(--border-width-thick)) solid var(--accent);
   outline-offset: var(--space-1);
 }
 
@@ -69,7 +69,7 @@
 }
 
 .bodySide {
-  grid-template-columns: calc(18.5rem + var(--space-4) * 2) minmax(0, 1fr);
+  grid-template-columns: calc(calc(var(--unit) * 74) + var(--space-4) * 2) minmax(0, 1fr);
 }
 
 .stackCell {
@@ -83,7 +83,7 @@
 
 .stage {
   position: relative;
-  max-width: 18.5rem;
+  max-width: calc(var(--unit) * 74);
   perspective: 60rem;
   overflow-x: visible;
   overflow-y: clip;

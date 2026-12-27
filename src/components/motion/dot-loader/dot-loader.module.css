@@ -3,10 +3,10 @@
 .svg[data-state="success"] { color: var(--dot-matrix-success, var(--success)); }
 .svg[data-state="error"] { color: var(--dot-matrix-error, var(--danger)); }
 .svg[data-reduced]:not([data-state="success"]):not([data-state="error"]) { animation: breathe calc(var(--duration-ambient) * 2) var(--ease-in-out) infinite alternate; }
-@keyframes breathe { from { opacity: 0.55; } to { opacity: 1; } }
+@keyframes breathe { from { opacity: var(--opacity-disabled); } to { opacity: 1; } }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.demo { display: flex; flex-direction: column; width: 100%; max-width: 30rem; margin-inline: auto; min-width: 0; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-base) / var(--leading-body) var(--font-body); overflow: hidden; }
+.demo { display: flex; flex-direction: column; width: 100%; max-width: calc(var(--unit) * 120); margin-inline: auto; min-width: 0; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-base) / var(--leading-body) var(--font-body); overflow: hidden; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border-subtle); }
 .title { margin: 0; font: var(--weight-medium) var(--text-base) / var(--leading-body) var(--font-body); }
 .replay { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--space-8); padding: 0 var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / 1 var(--font-body); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }

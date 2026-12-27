@@ -6,6 +6,8 @@ import type { KeyboardEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { scale } from "../../../design-system/tokens/tokens";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import styles from "./stepper.module.css";
 
 export type StepperOrientation = "horizontal" | "vertical";
@@ -19,6 +21,10 @@ export interface StepperStep {
   description?: string;
   /** Marks the step as failed: the marker morphs into an alert and this message replaces the description. */
   error?: string;
+  /** A glyph shown in the marker instead of the step number. */
+  icon?: ReactNode;
+  /** Says beside the label that the step can be skipped. */
+  optional?: boolean;
 }
 
 /**
@@ -42,6 +48,8 @@ export interface StepperProps {
   label?: string;
   /** Announced, and shown in the compact caption, once every step is complete. */
   completeLabel?: string;
+  /** 0 to 1 of the current step's own work, such as fields filled. It fills the connector leaving that step. */
+  progress?: number;
   className?: string;
 }
 
@@ -86,7 +94,7 @@ function SwapText({ text, className, reduced }: { text?: string; className?: str
 }
 
 /** The number, check, and alert share one spot: the outgoing glyph shrinks away while the next one pops in and draws its stroke. */
-function Glyph({ kind, number, reduced }: { kind: GlyphKind; number: number; reduced: boolean }) {
+function Glyph({ kind, number, reduced }: { kind: GlyphKind; number: ReactNode; reduced: boolean }) {
   const pop = reduced ? still : { scale: { ...motionTokens.spring.snappy }, opacity: { duration: motionTokens.duration.fast }, filter: { duration: motionTokens.duration.fast } };
   const exit = { ...glyphFrom, transition: reduced ? still : leave };
   const draw = reduced ? still : { duration: motionTokens.duration.standard, ease: motionTokens.ease.enter };
@@ -96,18 +104,14 @@ function Glyph({ kind, number, reduced }: { kind: GlyphKind; number: number; red
       ? <motion.path d="M5.5 12.5l4.25 4.25L18.5 8" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={draw} />
       : <>
         <motion.path d="M12 6.75v6.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={draw} />
-        <motion.circle cx={12} cy={17.4} r={1.4} fill="currentColor" stroke="none" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={reduced ? still : { ...motionTokens.spring.snappy }} />
+        <motion.circle cx={12} cy={17.4} r={1.4} fill="currentColor" stroke="none" initial={{ scale: scale.enter, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={reduced ? still : { ...motionTokens.spring.snappy }} />
       </>}
   </motion.svg>;
 }
 
-/** The active ring and connectors update together. */
-function Marker({ number, kind, current, reduced }: { number: number; kind: GlyphKind; current: boolean; reduced: boolean }) {
-  return <span className={styles.marker} aria-hidden="true">
-    <AnimatePresence initial={false}>
-      {current ? <motion.span key="ring" className={styles.ring} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .9, transition: reduced ? still : leave }}
-        transition={reduced ? still : { scale: { ...motionTokens.spring.snappy }, opacity: { duration: motionTokens.duration.fast } }} /> : null}
-    </AnimatePresence>
+/** The disc carries the state; the halo that marks the current step is one shared element that travels between discs. */
+function Marker({ number, kind, reduced }: { number: ReactNode; kind: GlyphKind; reduced: boolean }) {
+  return <span className={styles.marker} data-marker="" aria-hidden="true">
     <span className={styles.disc}>
       <AnimatePresence initial={false}><Glyph key={kind} kind={kind} number={number} reduced={reduced} /></AnimatePresence>
     </span>
@@ -116,7 +120,7 @@ function Marker({ number, kind, current, reduced }: { number: number; kind: Glyp
 
 const statusText: Record<StepperStatus, string> = { complete: "Completed", current: "", upcoming: "Not started", error: "Error" };
 
-export function Stepper({ steps, current, orientation = "horizontal", onStepSelect, details = "all", compact = false, label = "Progress", completeLabel = "All steps complete", className }: StepperProps) {
+export function Stepper({ steps, current, orientation = "horizontal", onStepSelect, details = "all", compact = false, label = "Progress", completeLabel = "All steps complete", progress, className }: StepperProps) {
   const reduced = useReducedMotion() ?? false;
   const count = steps.length;
   const active = Math.min(Math.max(Math.round(current), 0), count);
@@ -124,6 +128,8 @@ export function Stepper({ steps, current, orientation = "horizontal", onStepSele
   const vertical = orientation === "vertical";
   const done = active >= count;
   const now = done ? undefined : steps[active];
+  const partial = Math.min(Math.max(progress ?? 0, 0), 1);
+  const fillOf = (index: number) => index < active ? 1 : index === active ? partial : 0;
 
   /** Arrow keys move between the steps you can reach; Home and End jump to the first and the current one. */
   function onKeyDown(event: KeyboardEvent<HTMLOListElement>) {
@@ -141,6 +147,8 @@ export function Stepper({ steps, current, orientation = "horizontal", onStepSele
   const Root = interactive ? "nav" : "div";
   const classes = [styles.root, vertical ? styles.vertical : styles.horizontal, compact ? styles.compact : "", className].filter(Boolean).join(" ");
   return <Root className={classes} aria-label={label} role={interactive ? undefined : "group"}>
+    <div className={styles.rail}>
+    <GlideHighlight selector={'[aria-current="step"] [data-marker]'} className={styles.halo} />
     <ol className={styles.list} style={vertical ? undefined : { gridTemplateColumns: count > 1 ? `repeat(${count - 1}, minmax(0, 1fr)) auto` : "auto" }} onKeyDown={interactive ? onKeyDown : undefined}>
       {steps.map((step, index) => {
         const isCurrent = index === active;
@@ -149,16 +157,16 @@ export function Stepper({ steps, current, orientation = "horizontal", onStepSele
         const detail = step.error ?? (details === "all" || isCurrent ? step.description : undefined);
         const kind: GlyphKind = step.error ? "error" : index < active ? "check" : "number";
         const content: ReactNode = <>
-          <Marker number={index + 1} kind={kind} current={isCurrent} reduced={reduced} />
+          <Marker number={step.icon ?? index + 1} kind={kind} reduced={reduced} />
           <span className={styles.text}>
-            <span className={styles.label}>{step.label}</span>
+            <span className={styles.label}>{step.label}{step.optional ? <span className={styles.optional}> Optional</span> : null}</span>
             {statusText[status] ? <span className={styles.srOnly}>, {statusText[status]}</span> : null}
             <SwapText text={detail} className={step.error ? styles.error : styles.description} reduced={reduced} />
           </span>
         </>;
         return <li key={step.id} className={styles.item} data-status={status}>
           {index < count - 1 ? <span className={styles.connector} aria-hidden="true">
-            <motion.span key={orientation} className={styles.fill} initial={false} animate={vertical ? { scaleY: index < active ? 1 : 0 } : { scaleX: index < active ? 1 : 0 }} transition={reduced ? still : { ...motionTokens.spring.smooth }} />
+            <motion.span key={orientation} className={styles.fill} initial={false} animate={vertical ? { scaleY: fillOf(index) } : { scaleX: fillOf(index) }} transition={reduced ? still : { ...motionTokens.spring.smooth }} />
           </span> : null}
           {interactive
             ? <button type="button" className={styles.head} data-clickable={clickable || undefined} data-reachable={index <= active || undefined} aria-current={isCurrent ? "step" : undefined} aria-disabled={clickable ? undefined : true} tabIndex={clickable ? undefined : -1} onClick={clickable ? () => onStepSelect?.(index) : undefined}>{content}</button>
@@ -166,6 +174,7 @@ export function Stepper({ steps, current, orientation = "horizontal", onStepSele
         </li>;
       })}
     </ol>
+    </div>
     {vertical ? null : <span className={styles.caption} aria-hidden="true">
       <SwapText text={now?.label ?? completeLabel} className={styles.captionLabel} reduced={reduced} />
       <SwapText text={now?.error ?? now?.description} className={now?.error ? styles.error : styles.description} reduced={reduced} />

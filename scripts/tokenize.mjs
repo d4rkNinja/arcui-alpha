@@ -59,6 +59,16 @@ const layer = (value) => value.replace(/^(\s*)(\d+)(?=\s*(?:!important)?\s*$)/, 
   return `${lead}${z === base ? `var(--z-${key})` : `calc(var(--z-${key}) + ${z - base})`}`
 })
 
+/* Fixed geometry snaps to the 4px grid: the value is unchanged, and the grid is what a theme can retune. */
+const grid = (value) => lengths(value, (size) => (size <= 1 ? null : size === 44 ? 'var(--touch-target)' : `calc(var(--unit) * ${+(size / 4).toFixed(3)})`))
+const lineWidths = { 1: 'var(--border-width)', 1.5: 'var(--border-width-medium)', 2: 'var(--border-width-thick)', 3: 'var(--border-width-heavy)' }
+const stroke = (value) => value.replace(/(?<![\w.#-])(1|1\.5|2|3)px\b/g, (literal, n) => lineWidths[n] ?? literal)
+const opacitySteps = [[0.08, 'wash'], [0.16, 'faint'], [0.32, 'soft'], [0.48, 'disabled'], [0.64, 'muted'], [0.84, 'strong'], [0.92, 'near']]
+const fade = (value) => value.replace(/^(\s*)(0?\.\d+)(?=\s*(?:!important)?\s*$)/, (all, lead, number) => {
+  const [, key] = opacitySteps.reduce((best, step) => (Math.abs(step[0] - number) < Math.abs(best[0] - number) ? step : best))
+  return Number(number) < 0.04 ? all : `${lead}var(--opacity-${key})`
+})
+const moved = (value) => value.replace(/(translate[XYZ]?|translate3d)\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g, (all, fn, args) => `${fn}(${grid(args)})`)
 const properties = [
   [/^(?:padding|margin)(?:-[a-z]+){0,2}$|^(?:row-|column-)?gap$/, space],
   [/^border(?:-[a-z]+){0,2}-radius$/, radius],
@@ -67,11 +77,15 @@ const properties = [
   [/^line-height$/, lineHeight],
   [/^letter-spacing$/, tracking],
   [/^z-index$/, layer],
+  [/^(?:min-|max-)?(?:width|height|inline-size|block-size)$|^flex(?:-basis)?$|^(?:top|right|bottom|left|inset(?:-[a-z]+){0,2})$|^grid(?:-[a-z]+)*$|^(?:box-shadow|translate|outline-offset|scroll-margin(?:-[a-z]+)*|scroll-padding(?:-[a-z]+)*|background-size|background-position)$|^--[\w-]+$/, grid],
+  [/^(?:border(?:-[a-z]+){0,2}|outline)(?:-width)?$/, stroke],
+  [/^opacity$/, fade],
+  [/^transform$/, moved],
 ]
 
 export function tokenizeCss(css) {
-  // Comments are matched first so that nothing inside them is rewritten.
-  return css.replace(/(\/\*[\s\S]*?\*\/)|(?<=^|[;{\s])([a-z-]+)(\s*:)([^;{}]*)(?=[;}])/g, (all, comment, property, colon, value) => {
+  // Comments and at-rule preludes are matched first: nothing inside them is rewritten, and variables do not work in media queries.
+  return css.replace(/(\/\*[\s\S]*?\*\/|@(?:media|container|supports)[^{;]*(?=\{))|(?<=^|[;{\s])([a-z-]+)(\s*:)([^;{}]*)(?=[;}])/g, (all, comment, property, colon, value) => {
     if (comment) return all
     const rule = properties.find(([pattern]) => pattern.test(property))
     return rule ? property + colon + rule[1](value) : all

@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, WifiOff } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
@@ -66,7 +67,7 @@ export function SaveStatus({ status = 'saved', savedAt, onRetry, settleAfter = 1
   }, [label])
 
   const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: reduced ? { duration: 0 } : transitions.instant }
-  const rise = reduced ? fade : { ...fade, initial: { opacity: 0, y: 6 }, exit: { opacity: 0, y: -6 }, transition: transitions.enter }
+  const rise = reduced ? fade : { ...fade, initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -6 }, transition: transitions.enter }
 
   return (
     <span className={cx(s.root, status === 'error' && s.error, className)} style={style}>
@@ -87,12 +88,12 @@ export function SaveStatus({ status = 'saved', savedAt, onRetry, settleAfter = 1
             )}
             {status === 'offline' && (
               <motion.span key="offline" className={cx(s.iconFace, s.warn)} {...fade}>
-                <WifiOff size={15} />
+                <WifiOff size={iconSize.md} />
               </motion.span>
             )}
             {status === 'error' && (
               <motion.span key="error" className={s.iconFace} {...fade}>
-                <AlertCircle size={15} />
+                <AlertCircle size={iconSize.md} />
               </motion.span>
             )}
           </AnimatePresence>

@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { BadgeCheck, MapPin, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
@@ -227,8 +228,8 @@ export function ActivityPopups({
                 <span className={styles.copy}>
                   <span className={styles.line}><strong className={styles.name}>{t.name}</strong> {t.action}</span>
                   <span className={styles.meta}>
-                    {t.meta ? <span className={styles.metaText}><MapPin size={12} aria-hidden="true" />{t.meta}</span> : null}
-                    {t.verified ? <span className={styles.verified}><BadgeCheck size={12} aria-hidden="true" />{verifiedLabel}</span> : null}
+                    {t.meta ? <span className={styles.metaText}><MapPin size={iconSize.xs} aria-hidden="true" />{t.meta}</span> : null}
+                    {t.verified ? <span className={styles.verified}><BadgeCheck size={iconSize.xs} aria-hidden="true" />{verifiedLabel}</span> : null}
                   </span>
                 </span>
               </>
@@ -256,7 +257,7 @@ export function ActivityPopups({
                   <span className={styles.aside}>
                     {when ? <span className={styles.when}>{when}</span> : null}
                     <button type="button" data-dismiss className={styles.dismiss} aria-label={`Dismiss: ${t.name} ${t.action}`} tabIndex={covered || hidden ? -1 : 0} onClick={() => { refocus.current = true; dismiss(toast) }}>
-                      <X size={14} aria-hidden="true" />
+                      <X size={iconSize.sm} aria-hidden="true" />
                     </button>
                   </span>
                 </div>

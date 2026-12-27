@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent, ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion, useAnimate, useIsPresent } from "motion/react";
@@ -214,7 +215,7 @@ function ContactForm({ topics, onSubmit, reduced }: { topics: string[]; onSubmit
   return <MorphPanel faceKey={phase === "sent" ? "sent" : "form"} direction={phase === "sent" ? 1 : -1} reduced={reduced} className={styles.formCard}>
     {phase === "sent"
       ? <div className={styles.success} aria-live="polite">
-          <Icon icon={Tick02Icon} size={20} className={styles.successMark} />
+          <Icon icon={Tick02Icon} size={iconSize.lg} className={styles.successMark} />
           <h3 ref={successRef} tabIndex={-1} className={styles.successTitle}>Thanks, {sentTo.name}</h3>
           <p className={styles.successText}>{onSubmit ? `We’ll reply to ${sentTo.email} within one business day.` : "Demo complete. No email was sent."}</p>
           <Button variant="secondary" onClick={reset}>Send another message</Button>
@@ -250,7 +251,7 @@ function ConfirmAction({ idle, busy, done, note }: { idle: string; busy?: boolea
       if (state !== "idle") { setState("idle"); return; }
       if (busy) { setState("busy"); timer.current = window.setTimeout(() => setState("done"), 800); } else setState("done");
     }}>
-      {state === "done" ? <><Icon icon={Tick02Icon} size={14} />{done}</> : idle}
+      {state === "done" ? <><Icon icon={Tick02Icon} size={iconSize.sm} />{done}</> : idle}
     </Button>
     <div aria-live="polite">
       <AnimatePresence initial={false}>
@@ -262,7 +263,7 @@ function ConfirmAction({ idle, busy, done, note }: { idle: string; busy?: boolea
 
 export const contactExampleChannels: ContactChannel[] = [
   {
-    value: "chat", label: "Chat with support", meta: "Replies in about 4 minutes", icon: <Icon icon={BubbleChatIcon} size={18} />,
+    value: "chat", label: "Chat with support", meta: "Replies in about 4 minutes", icon: <Icon icon={BubbleChatIcon} size={iconSize.lg} />,
     detail: <>
       <h3>Chat with support</h3>
       <p>Ask Hannah or Jordan about setup, themes or components.</p>
@@ -270,7 +271,7 @@ export const contactExampleChannels: ContactChannel[] = [
     </>,
   },
   {
-    value: "email", label: "Email support", meta: "Replies within a business day", icon: <Icon icon={Mail01Icon} size={18} />,
+    value: "email", label: "Email support", meta: "Replies within a business day", icon: <Icon icon={Mail01Icon} size={iconSize.lg} />,
     detail: <>
       <h3>Email support</h3>
       <p>Include screenshots, links or steps to reproduce the issue.</p>
@@ -278,7 +279,7 @@ export const contactExampleChannels: ContactChannel[] = [
     </>,
   },
   {
-    value: "sales", label: "Talk to sales", meta: "Weekdays, 9am to 6pm PT", icon: <Icon icon={CallIcon} size={18} />,
+    value: "sales", label: "Talk to sales", meta: "Weekdays, 9am to 6pm PT", icon: <Icon icon={CallIcon} size={iconSize.lg} />,
     detail: <>
       <h3>Talk to sales</h3>
       <p>Discuss team licensing, invoicing or a security review with Tyler.</p>
@@ -287,7 +288,7 @@ export const contactExampleChannels: ContactChannel[] = [
     </>,
   },
   {
-    value: "community", label: "Ask the community", meta: "4,200 members", icon: <Icon icon={UserGroupIcon} size={18} />,
+    value: "community", label: "Ask the community", meta: "4,200 members", icon: <Icon icon={UserGroupIcon} size={iconSize.lg} />,
     detail: <>
       <h3>Ask the community</h3>
       <p>Get advice from designers and engineers who use Arc.</p>
@@ -333,7 +334,7 @@ function Offices({ offices }: { offices: ContactOffice[] }) {
       return <li key={office.city} className={styles.office}>
         <div className={styles.officeHead}>
           <h3>{office.city}</h3>
-          <span className={styles.officeTime}><Icon icon={Clock01Icon} size={14} /><span className={styles.tabular}>{time}</span></span>
+          <span className={styles.officeTime}><Icon icon={Clock01Icon} size={iconSize.sm} /><span className={styles.tabular}>{time}</span></span>
         </div>
         <span className="v2-badge" data-tone={open ? "green" : "neutral"}>{open === null ? "Checking hours" : open ? `Open until ${hourLabel((office.hours ?? [9, 18])[1])}` : "Closed now"}
         </span>

@@ -5,7 +5,7 @@ import { Check, CircleAlert, Clock, Globe, Loader, TriangleAlert, X } from 'luci
 import { Button } from '../../components/actions/button/button'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
 import { collapse, fade, transitions } from '../../design-system/motion/presets'
-import { duration, easing, stagger } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
@@ -114,10 +114,10 @@ function Status({ status }: { status: RowStatus }) {
   const reduced = useReducedMotion()
   const label = { idle: 'Not checked', checking: 'Verifying', valid: 'Matches', missing: 'Not visible yet', invalid: 'Needs a fix' }[status]
   const icon: ReactNode =
-    status === 'checking' ? <Loader size={14} className={reduced ? undefined : s.spinner} aria-hidden="true" />
-    : status === 'valid' ? <Check size={14} aria-hidden="true" />
-    : status === 'missing' ? <Clock size={14} aria-hidden="true" />
-    : status === 'invalid' ? <TriangleAlert size={14} aria-hidden="true" />
+    status === 'checking' ? <Loader size={iconSize.sm} className={reduced ? undefined : s.spinner} aria-hidden="true" />
+    : status === 'valid' ? <Check size={iconSize.sm} aria-hidden="true" />
+    : status === 'missing' ? <Clock size={iconSize.sm} aria-hidden="true" />
+    : status === 'invalid' ? <TriangleAlert size={iconSize.sm} aria-hidden="true" />
     : null
   return (
     <span className={s.statusCell} data-status={status}>
@@ -386,7 +386,7 @@ export function DomainVerify({ defaultDomain = 'climate.brightfen.farm', title =
               <span className={s.railMark}>
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span key={rail[i] === 'done' ? 'done' : 'num'} className={s.railMarkInner} {...fade} transition={instant ?? fade.transition}>
-                    {rail[i] === 'done' ? <Check size={12} aria-hidden="true" /> : i + 1}
+                    {rail[i] === 'done' ? <Check size={iconSize.xs} aria-hidden="true" /> : i + 1}
                   </motion.span>
                 </AnimatePresence>
               </span>
@@ -406,7 +406,7 @@ export function DomainVerify({ defaultDomain = 'climate.brightfen.farm', title =
             <AnimatePresence mode="popLayout" initial={false}>
               {phase === 'enter' ? (
                 <motion.form key="form" className={s.domainBox} data-form="true" onSubmit={add} noValidate {...fade} transition={instant ?? fade.transition}>
-                  <Globe size={16} className={s.globe} aria-hidden="true" />
+                  <Globe size={iconSize.md} className={s.globe} aria-hidden="true" />
                   <input
                     id={inputId}
                     className={s.input}
@@ -424,7 +424,7 @@ export function DomainVerify({ defaultDomain = 'climate.brightfen.farm', title =
                 </motion.form>
               ) : (
                 <motion.div key="added" className={s.domainBox} {...fade} transition={instant ?? fade.transition}>
-                  <Globe size={16} className={s.globe} aria-hidden="true" />
+                  <Globe size={iconSize.md} className={s.globe} aria-hidden="true" />
                   <div className={s.domainText}>
                     <span className={s.domainName} title={domain}>{domain}</span>
                     {provider && phase !== 'verified' ? (
@@ -435,15 +435,15 @@ export function DomainVerify({ defaultDomain = 'climate.brightfen.farm', title =
                       </span>
                     ) : phase === 'verified' ? (
                       <span className={s.domainMeta}>
-                        <Check size={14} aria-hidden="true" />
+                        <Check size={iconSize.sm} aria-hidden="true" />
                         <span className={s.metaLong}>Live, certificate by {cert?.issuer}, renews {cert?.renews}</span>
                         <span className={s.metaShort}>Certificate by {cert?.issuer}</span>
                       </span>
                     ) : null}
                   </div>
-                  <button type="button" className={s.iconBtn} aria-label="Remove domain" onClick={() => remove(false)}>
-                    <X size={16} aria-hidden="true" />
-                  </button>
+                  <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-label="Remove domain" onClick={() => remove(false)}>
+                    <X size={iconSize.md} aria-hidden="true" />
+                  </Button>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -485,7 +485,7 @@ export function DomainVerify({ defaultDomain = 'climate.brightfen.farm', title =
                         {row.status === 'invalid' && (row.found || row.fix) && (
                           <motion.div className={s.hint} {...collapse} transition={instant ?? transitions.collapse}>
                             <p className={s.hintInner}>
-                              {row.found && <span><CircleAlert size={14} className={s.hintIcon} aria-hidden="true" />Found: {row.found}</span>}
+                              {row.found && <span><CircleAlert size={iconSize.sm} className={s.hintIcon} aria-hidden="true" />Found: {row.found}</span>}
                               {row.fix && <strong>{row.fix}</strong>}
                             </p>
                           </motion.div>

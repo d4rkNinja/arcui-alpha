@@ -2,11 +2,13 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, Flag, Loader, Play, RotateCcw, Square } from 'lucide-react'
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { ModelMark, type PickerMark } from './model-picker'
+import { Button } from '../../components/actions/button/button'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './model-compare.module.css'
 
 export interface ArenaModel {
@@ -173,7 +175,7 @@ function Lane({ letter, model, words, count, think, tick, reveal, first, id, pha
           </Swap>
         </span>
         <span className={s.status} data-tone={state === 'first' ? 'first' : state === 'done' ? 'done' : undefined}>
-          {working ? <Loader size={13} aria-hidden className={s.spin} /> : state === 'first' ? <Flag size={13} aria-hidden /> : state === 'done' ? <Check size={13} aria-hidden /> : null}
+          {working ? <Loader size={iconSize.sm} aria-hidden className={s.spin} /> : state === 'first' ? <Flag size={iconSize.sm} aria-hidden /> : state === 'done' ? <Check size={iconSize.sm} aria-hidden /> : null}
           <Swap id={state}>{laneLabel[state]}</Swap>
         </span>
         <dl className={s.metrics}>
@@ -333,9 +335,10 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
             <section aria-label="Sample briefs" className={s.block}>
               <h4 className={s.blockTitle}>Briefs</h4>
               <ul className={s.briefs}>
+                <GlideHighlight hover="[data-glide-row]" className={s.glide} />
                 {prompts.map((p, i) => (
                   <li key={p.id}>
-                    <button type="button" className={s.brief} aria-pressed={promptIdx === i} onClick={() => { setText(p.text); start(i, p.text) }}>{p.label}</button>
+                    <button type="button" data-glide-row="" className={s.brief} aria-pressed={promptIdx === i} onClick={() => { setText(p.text); start(i, p.text) }}>{p.label}</button>
                   </li>
                 ))}
               </ul>
@@ -367,9 +370,9 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
           <div className={s.main}>
             <form className={s.promptRow} onSubmit={(e) => { e.preventDefault(); if (running) stop(); else run() }}>
               <input className={s.input} aria-label="Prompt" value={text} onChange={(e) => setText(e.target.value)} />
-              <button type="submit" className={s.run} aria-keyshortcuts="Control+Enter Meta+Enter">
-                <Swap id={running ? 'stop' : 'run'}>{running ? <><Square size={13} aria-hidden fill="currentColor" />Call it</> : <><Play size={13} aria-hidden />Start heat</>}</Swap>
-              </button>
+              <Button variant="primary" size="sm" type="submit" className={s.run} aria-keyshortcuts="Control+Enter Meta+Enter">
+                <Swap id={running ? 'stop' : 'run'}>{running ? <><Square size={iconSize.sm} aria-hidden fill="currentColor" />Call it</> : <><Play size={iconSize.sm} aria-hidden />Start heat</>}</Swap>
+              </Button>
             </form>
 
             <div className={s.lanes}>
@@ -382,16 +385,16 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
                 {phase === 'revealed' ? (
                   <motion.div key="result" className={s.voteRow} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>
                     <p className={s.voteText}>{result}</p>
-                    <button type="button" className={s.btn} onClick={next} autoFocus><RotateCcw size={14} aria-hidden />Next heat</button>
+                    <Button type="button" variant="secondary" size="sm" className={s.btn} onClick={next} autoFocus><RotateCcw size={iconSize.sm} aria-hidden />Next heat</Button>
                   </motion.div>
                 ) : (
                   <motion.div key="vote" className={s.voteRow} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>
                     <p className={s.voteText}>{voting ? 'Which draft would you air?' : running ? 'Both engines are drafting' : 'Run a brief to compare'}</p>
                     <div className={s.votes} role="group" aria-label="Verdict">
-                      <button type="button" className={s.btn} disabled={!voting} onClick={() => vote('a')}>Lane A wins</button>
-                      <button type="button" className={s.btn} disabled={!voting} onClick={() => vote('tie')}>Draw</button>
-                      <button type="button" className={s.btn} disabled={!voting} onClick={() => vote('b')}>Lane B wins</button>
-                      <button type="button" className={s.btn} disabled={!voting} onClick={() => vote('bad')}>Neither fits</button>
+                      <Button type="button" variant="secondary" size="sm" className={s.btn} disabled={!voting} onClick={() => vote('a')}>Lane A wins</Button>
+                      <Button type="button" variant="secondary" size="sm" className={s.btn} disabled={!voting} onClick={() => vote('tie')}>Draw</Button>
+                      <Button type="button" variant="secondary" size="sm" className={s.btn} disabled={!voting} onClick={() => vote('b')}>Lane B wins</Button>
+                      <Button type="button" variant="secondary" size="sm" className={s.btn} disabled={!voting} onClick={() => vote('bad')}>Neither fits</Button>
                     </div>
                   </motion.div>
                 )}

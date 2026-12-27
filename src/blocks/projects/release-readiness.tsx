@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
@@ -28,11 +29,11 @@ export interface ReleaseCheck {
 }
 
 const sampleChecks: ReleaseCheck[] = [
-  { id: 'polarity', title: 'Polarity confirmed on each string', detail: 'Three readings written on the job sheet', icon: <Zap size={16} /> },
-  { id: 'insulation', title: 'Cable insulation tested', detail: 'Result above the limit on the long run to the shed', icon: <Gauge size={16} /> },
-  { id: 'lockout', title: 'Isolator lock and label fitted', detail: 'Photo of the padlock saved to the job file', icon: <Lock size={16} /> },
-  { id: 'photos', title: 'Array photographed from the gate', detail: 'One wide shot and one close up of the rail', icon: <Camera size={16} />, done: true },
-  { id: 'owner', title: 'Farm owner shown the shutdown', detail: 'Walked from the meter box to the inverter screen', icon: <Users size={16} /> },
+  { id: 'polarity', title: 'Polarity confirmed on each string', detail: 'Three readings written on the job sheet', icon: <Zap size={iconSize.md} /> },
+  { id: 'insulation', title: 'Cable insulation tested', detail: 'Result above the limit on the long run to the shed', icon: <Gauge size={iconSize.md} /> },
+  { id: 'lockout', title: 'Isolator lock and label fitted', detail: 'Photo of the padlock saved to the job file', icon: <Lock size={iconSize.md} /> },
+  { id: 'photos', title: 'Array photographed from the gate', detail: 'One wide shot and one close up of the rail', icon: <Camera size={iconSize.md} />, done: true },
+  { id: 'owner', title: 'Farm owner shown the shutdown', detail: 'Walked from the meter box to the inverter screen', icon: <Users size={iconSize.md} /> },
 ]
 
 const crew = [
@@ -202,7 +203,7 @@ export function ReleaseReadiness({
           loading={action.state === 'pending'}
           onClick={() => void action.run()}
         >
-          {action.state === 'done' ? <>Released <Check size={16} aria-hidden="true" /></> : <>Ship release <ArrowRight size={16} aria-hidden="true" /></>}
+          {action.state === 'done' ? <>Released <Check size={iconSize.md} aria-hidden="true" /></> : <>Ship release <ArrowRight size={iconSize.md} aria-hidden="true" /></>}
         </Button>
       </footer>
     </section>

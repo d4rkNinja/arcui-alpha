@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, MapPin, MessageCircle, Phone, PhoneOff, X } from 'lucide-react'
 import { useId, useState } from 'react'
@@ -92,7 +93,7 @@ function VetContact({ open, onOpen, onClose }: { open: boolean; onOpen: () => vo
               <p className={styles.itemName}>Dr. Tamsin Orlov</p>
               <p className={styles.itemNote}>Your vet, simulated chat</p>
             </div>
-            <Button size="sm" variant="ghost" iconOnly aria-label="Close message panel" onClick={onClose}><X size={16} /></Button>
+            <Button size="sm" variant="ghost" iconOnly aria-label="Close message panel" onClick={onClose}><X size={iconSize.md} /></Button>
           </div>
           <div className={styles.panelBody}>
             {lines.length > 0 && (
@@ -108,8 +109,8 @@ function VetContact({ open, onOpen, onClose }: { open: boolean; onOpen: () => vo
             </div>
             <div className={styles.callRow}>
               {call === 'idle'
-                ? <Button size="sm" variant="secondary" onClick={() => setCall('ringing')}><Phone size={14} /> Call Dr. Orlov</Button>
-                : <Button size="sm" variant="danger" onClick={() => { setCall('idle'); setSeconds(0) }}><PhoneOff size={14} /> End call</Button>}
+                ? <Button size="sm" variant="secondary" onClick={() => setCall('ringing')}><Phone size={iconSize.sm} /> Call Dr. Orlov</Button>
+                : <Button size="sm" variant="danger" onClick={() => { setCall('idle'); setSeconds(0) }}><PhoneOff size={iconSize.sm} /> End call</Button>}
               <span className={styles.itemNote} role="status" aria-live="polite">{callText}</span>
             </div>
           </div>
@@ -118,7 +119,7 @@ function VetContact({ open, onOpen, onClose }: { open: boolean; onOpen: () => vo
         <motion.button layoutId={`${id}-contact`} layout transition={layout} type="button" className={styles.contact} style={{ borderRadius: 'var(--radius-pill)' }} onClick={onOpen}>
           <Avatar name="Tamsin Orlov" src={v2Avatar('Tamsin Orlov')} size="sm" />
           <span>Message Dr. Orlov</span>
-          <MessageCircle size={16} aria-hidden="true" />
+          <MessageCircle size={iconSize.md} aria-hidden="true" />
         </motion.button>
       )}
     </div>
@@ -149,7 +150,7 @@ export function DeliveryTracker({ className, defaultStage = 1 }: {
             <span className={styles.etaLabel}>{done ? 'Arrived' : 'Arrival'}</span>
             <RollingTime value={stage.eta} label={done ? `Arrived at ${stage.eta}` : `Estimated arrival ${stage.eta}`} />
             <Button size="sm" onClick={() => { if (done) { setAt(0); setContact(false) } else setAt(at + 1) }}>
-              {done ? <><Check size={16} /> Restart demo</> : 'Next update'}
+              {done ? <><Check size={iconSize.md} /> Restart demo</> : 'Next update'}
             </Button>
           </div>
         </header>
@@ -222,7 +223,7 @@ export function DeliveryTracker({ className, defaultStage = 1 }: {
                   </li>
                 ))}
               </ul>
-              <p className={styles.address}><MapPin size={16} aria-hidden="true" />14 Marlow Lane, Oakbrook</p>
+              <p className={styles.address}><MapPin size={iconSize.md} aria-hidden="true" />14 Marlow Lane, Oakbrook</p>
             </div>
           </div>
         </div>

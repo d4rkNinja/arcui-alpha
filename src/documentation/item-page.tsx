@@ -71,7 +71,7 @@ function ItemView({ item }: { item: Item }) {
           {variantDemos[item.name] && <SegmentedControl label="Preview" value={view} onValueChange={setView} options={[{ value: 'demo', label: 'Demo' }, { value: 'variants', label: 'Variants and sizes' }]} />}
           <SegmentedControl label="Viewport width" value={width} onValueChange={setWidth} options={widths.map((w) => ({ value: w, label: w === '375' ? '375 mobile' : w === 'fit' ? 'Fit' : w }))} />
           <SegmentedControl label="Appearance" value={mode} onValueChange={setMode} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
-          <SegmentedControl label="Density" value={density} onValueChange={setDensity} options={['compact', 'comfortable', 'spacious'].map((d) => ({ value: d, label: d }))} />
+          <SegmentedControl label="Density" value={density} onValueChange={setDensity} options={['compact', 'default', 'comfortable'].map((d) => ({ value: d, label: d }))} />
           <Switch label="Reduced motion" checked={reduced} onCheckedChange={setReduced} />
           <Button variant="secondary" size="sm" onClick={() => setReplay(replay + 1)}>Replay animation</Button>
           <a href={`#/preview/${item.name}?${query}`} target="_blank" rel="noreferrer">Open full screen</a>

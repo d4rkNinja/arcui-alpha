@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
@@ -34,7 +35,7 @@ type Drag = { pointer: number; grab: number; press: boolean; started: boolean; x
 
 const { spring } = motionTokens;
 /** Motion drops velocity on time-defined springs, so hand-offs run the same springs written as stiffness and damping, settling far below a pixel. */
-const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta: .002, restSpeed: .02 }; };
+const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta: .002, restSpeed: .02 }; }; // motion-ok: derived from the named springs
 const moveSpring = physical(spring.snappy);
 const turnSpring = physical(spring.morph);
 const kickSpring = physical(spring.morph);
@@ -269,8 +270,8 @@ export function ImageCompare({ before, after, position, defaultPosition = 50, on
           aria-valuemin={0} aria-valuemax={100} aria-valuenow={afterShare} aria-valuetext={`${afterShare}% after`}
           initial={false} animate={capsule} transition={reduced ? { duration: 0 } : spring.morph} onKeyDown={onKeyDown} onBlur={() => setQuiet(false)}>
           <motion.span className={styles.chevrons} style={{ rotate: theta }} aria-hidden="true">
-            <motion.span className={styles.chevron} initial={false} animate={{ x: dragging ? -4 : 0 }} transition={reduced ? { duration: 0 } : spring.morph}><Icon icon={ArrowLeft01Icon} size={16} /></motion.span>
-            <motion.span className={styles.chevron} initial={false} animate={{ x: dragging ? 4 : 0 }} transition={reduced ? { duration: 0 } : spring.morph}><Icon icon={ArrowRight01Icon} size={16} /></motion.span>
+            <motion.span className={styles.chevron} initial={false} animate={{ x: dragging ? -4 : 0 }} transition={reduced ? { duration: 0 } : spring.morph}><Icon icon={ArrowLeft01Icon} size={iconSize.md} /></motion.span>
+            <motion.span className={styles.chevron} initial={false} animate={{ x: dragging ? 4 : 0 }} transition={reduced ? { duration: 0 } : spring.morph}><Icon icon={ArrowRight01Icon} size={iconSize.md} /></motion.span>
           </motion.span>
         </motion.div>
       </motion.span>

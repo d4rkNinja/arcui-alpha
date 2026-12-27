@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/geist'
 import { ThemeProvider, type ThemeState } from './design-system/themes/theme-provider'
+import { defaultAccent, defaultDensity } from './design-system/tokens/tokens'
 import { App } from './documentation/app'
 import './documentation/global.css'
 
@@ -13,8 +14,8 @@ const preview = route.startsWith('#/preview/')
 const fromUrl = preview
   ? ({
       appearance: params.get('theme') ?? 'system',
-      accent: params.get('accent') ?? 'blue',
-      density: params.get('density') ?? 'compact',
+      accent: params.get('accent') ?? defaultAccent,
+      density: params.get('density') ?? defaultDensity,
       brand: params.get('brand') ?? 'default',
       reducedMotion: params.get('motion') === 'reduced',
     } as Partial<ThemeState>)

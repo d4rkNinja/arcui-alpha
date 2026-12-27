@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { Check, CircleAlert, Redo2, Square, Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
@@ -7,6 +8,8 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { seedPacket, sproutMark } from './inline-ai-edit-art'
+import { Button } from '../../components/actions/button/button'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './inline-ai-edit.module.css'
 
 /** Where the floating rewrite toolbar sits, in the scroll space of the page. */
@@ -566,8 +569,8 @@ export function InlineAiEdit({
               {d === 'accepted' ? <ins className={s.ins}>{g.ins}</ins> : d === 'rejected' ? <span>{g.del}</span> : <>{g.del && <del className={s.del}>{g.del}</del>}{g.del && g.ins && ' '}{g.ins && <ins className={s.ins}>{g.ins}</ins>}</>}
               {session?.mode === 'review' && !d && (
                 <span className={s.tools}>
-                  <button type="button" tabIndex={-1} aria-label="Keep change" onClick={() => decide(g.n, 'accepted')}><Check size={12} aria-hidden="true" /></button>
-                  <button type="button" tabIndex={-1} aria-label="Drop change" onClick={() => decide(g.n, 'rejected')}><X size={12} aria-hidden="true" /></button>
+                  <button type="button" tabIndex={-1} aria-label="Keep change" onClick={() => decide(g.n, 'accepted')}><Check size={iconSize.xs} aria-hidden="true" /></button>
+                  <button type="button" tabIndex={-1} aria-label="Drop change" onClick={() => decide(g.n, 'rejected')}><X size={iconSize.xs} aria-hidden="true" /></button>
                 </span>
               )}{' '}
             </span>
@@ -587,8 +590,8 @@ export function InlineAiEdit({
         <header className={s.head}>
           <img className={s.avatar} src={author.photo ?? v2Avatar(author.name)} alt="" />
           <div className={s.who}><span className={s.name}>{author.name}</span><span className={s.saved}>{saved ? 'Draft kept' : 'Keeping draft'}</span></div>
-          <button type="button" className={s.iconBtn} aria-label="Undo" disabled={undone} onClick={undo}><Undo2 size={16} aria-hidden="true" /></button>
-          <button type="button" className={s.iconBtn} aria-label="Redo" disabled={future.length === 0} onClick={redo}><Redo2 size={16} aria-hidden="true" /></button>
+          <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-label="Undo" disabled={undone} onClick={undo}><Undo2 size={iconSize.md} aria-hidden="true" /></Button>
+          <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-label="Redo" disabled={future.length === 0} onClick={redo}><Redo2 size={iconSize.md} aria-hidden="true" /></Button>
         </header>
 
         <div className={s.body}>
@@ -625,9 +628,9 @@ export function InlineAiEdit({
                           <input autoFocus className={s.promptInput} role="combobox" aria-expanded aria-controls={`${uid}-list`} aria-activedescendant={options[active] ? `${uid}-o${active}` : undefined} aria-label="Instruction for the rewrite" placeholder="Say what to change"
                             value={query} onChange={(e) => { setQuery(e.target.value); setActive(0) }} onKeyDown={promptKey} />
                           <ul id={`${uid}-list`} role="listbox" aria-label="Quick rewrites" className={s.options}>
+                            <GlideHighlight selector='[aria-selected="true"]' className={s.optHl} />
                             {options.map((o, i) => (
                               <li key={o.id} id={`${uid}-o${i}`} role="option" aria-selected={i === active} className={s.option} onMouseMove={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(i)}>
-                                {i === active && <motion.span layoutId={`${uid}-hl`} className={s.optHl} transition={transitions.press} />}
                                 <span className={s.optText}>{o.free ? <><span className={s.artSm} aria-hidden="true" dangerouslySetInnerHTML={{ __html: sproutMark }} /> {o.label}</> : o.label}</span>
                               </li>
                             ))}
@@ -636,20 +639,20 @@ export function InlineAiEdit({
                         </>
                       )}
                       {session.mode === 'streaming' && (
-                        <div className={s.bar} role="status"><span className={s.spinner} aria-hidden="true" />Writing<button type="button" autoFocus className={s.barBtn} onClick={stop}><Square size={12} aria-hidden="true" />Stop</button></div>
+                        <div className={s.bar} role="status"><span className={s.spinner} aria-hidden="true" />Writing<Button type="button" variant="ghost" size="sm" autoFocus className={s.barBtn} onClick={stop}><Square size={iconSize.xs} aria-hidden="true" />Stop</Button></div>
                       )}
                       {session.mode === 'review' && (
                         <div className={s.bar}>
                           <span role="status">{hunks.length ? `${left} of ${hunks.length} ${hunks.length === 1 ? 'edit' : 'edits'} to check` : 'Nothing changed'}</span>
-                          <button type="button" className={s.barBtn} onClick={() => finalize(decisions, 'rejected')}>Drop all</button>
-                          <button type="button" data-keep-all className={s.barPrimary} onClick={() => finalize(decisions, 'accepted')}>Keep all</button>
+                          <Button type="button" variant="ghost" size="sm" className={s.barBtn} onClick={() => finalize(decisions, 'rejected')}>Drop all</Button>
+                          <Button type="button" variant="primary" size="sm" data-keep-all className={s.barPrimary} onClick={() => finalize(decisions, 'accepted')}>Keep all</Button>
                         </div>
                       )}
                       {session.mode === 'applied' && (
-                        <div className={s.bar} role="status"><Check size={14} aria-hidden="true" />Kept {session.applied} {session.applied === 1 ? 'edit' : 'edits'}<button type="button" className={s.barBtn} onClick={() => { undo(); setSession(null) }}>Undo</button></div>
+                        <div className={s.bar} role="status"><Check size={iconSize.sm} aria-hidden="true" />Kept {session.applied} {session.applied === 1 ? 'edit' : 'edits'}<Button type="button" variant="ghost" size="sm" className={s.barBtn} onClick={() => { undo(); setSession(null) }}>Undo</Button></div>
                       )}
                       {session.mode === 'error' && (
-                        <div className={s.bar} role="alert"><CircleAlert size={14} aria-hidden="true" />{errorMsg}<button type="button" className={s.barBtn} onClick={() => void run(session.instruction, session.action)}>Try again</button><button type="button" className={s.iconBtn} aria-label="Close" onClick={() => closeSession()}><X size={14} aria-hidden="true" /></button></div>
+                        <div className={s.bar} role="alert"><CircleAlert size={iconSize.sm} aria-hidden="true" />{errorMsg}<Button type="button" variant="ghost" size="sm" className={s.barBtn} onClick={() => void run(session.instruction, session.action)}>Try again</Button><Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-label="Close" onClick={() => closeSession()}><X size={iconSize.sm} aria-hidden="true" /></Button></div>
                       )}
                     </motion.div>
                   </AnimatePresence>

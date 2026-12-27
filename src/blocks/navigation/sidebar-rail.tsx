@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import * as Dialog from '@radix-ui/react-dialog'
 import { AnimatePresence, motion, type PanInfo } from 'motion/react'
 import { CalendarDays, ChevronRight, FileText, FlaskConical, House, Inbox, MessageCircle, PanelLeft, Route, Settings, type LucideIcon } from 'lucide-react'
@@ -118,7 +119,7 @@ export function SidebarRail({ className, defaultCollapsed = true, onCollapsedCha
         const here = page === e.id || e.children?.some((c) => c.id === page)
         const body = (
           <button type="button" className={styles.tab} data-active={here || undefined} aria-current={!e.children && page === e.id ? 'page' : undefined} aria-label={icons ? e.label : undefined} onClick={() => go(e.children ? e.children[0].id : e.id)}>
-            <span className={styles.icon}><Icon size={18} aria-hidden="true" />{e.dot && icons && <span className={styles.badge} aria-hidden="true" />}</span>
+            <span className={styles.icon}><Icon size={iconSize.lg} aria-hidden="true" />{e.dot && icons && <span className={styles.badge} aria-hidden="true" />}</span>
             {!icons && <span className={styles.label}>{e.label}</span>}
             {!icons && e.dot && <span className={styles.pill}>3</span>}
           </button>
@@ -136,10 +137,10 @@ export function SidebarRail({ className, defaultCollapsed = true, onCollapsedCha
         return (
           <div key={e.id}>
             <button type="button" className={styles.link} data-active={here || undefined} aria-current={!e.children && page === e.id ? 'page' : undefined} aria-expanded={e.children ? group : undefined} onClick={() => { if (e.children) setGroup(!group); else go(e.id) }}>
-              <span className={styles.icon}><Icon size={18} aria-hidden="true" /></span>
+              <span className={styles.icon}><Icon size={iconSize.lg} aria-hidden="true" /></span>
               <span className={styles.label}>{e.label}</span>
               {e.dot && <span className={styles.pill}>3</span>}
-              {e.children && <ChevronRight size={14} className={cx(styles.chev, group && styles.chevOpen)} aria-hidden="true" />}
+              {e.children && <ChevronRight size={iconSize.sm} className={cx(styles.chev, group && styles.chevOpen)} aria-hidden="true" />}
             </button>
             {e.children && (
               <AnimatePresence initial={false}>
@@ -164,8 +165,8 @@ export function SidebarRail({ className, defaultCollapsed = true, onCollapsedCha
         <div className={styles.brand}><Logo /><span className={styles.brandName}>Fernhill desk</span></div>
         {!narrow && tabs}
         <div className={styles.tools}>
-          <button type="button" className={styles.fold} aria-label={narrow ? 'Open navigation' : icons ? 'Show tab labels' : 'Hide tab labels'} aria-expanded={narrow ? sheet : !icons} aria-keyshortcuts="[" onClick={fold}><PanelLeft size={18} /></button>
-          {!narrow && <Tooltip content="Settings" side="bottom"><button type="button" className={styles.fold} aria-label="Settings" onClick={openSettings}><Settings size={18} /></button></Tooltip>}
+          <button type="button" className={styles.fold} aria-label={narrow ? 'Open navigation' : icons ? 'Show tab labels' : 'Hide tab labels'} aria-expanded={narrow ? sheet : !icons} aria-keyshortcuts="[" onClick={fold}><PanelLeft size={iconSize.lg} /></button>
+          {!narrow && <Tooltip content="Settings" side="bottom"><button type="button" className={styles.fold} aria-label="Settings" onClick={openSettings}><Settings size={iconSize.lg} /></button></Tooltip>}
           <Avatar name="Tamsin Orlov" src={v2Avatar('Tamsin Orlov')} size="sm" status="online" />
         </div>
       </header>
@@ -222,7 +223,7 @@ export function SidebarRail({ className, defaultCollapsed = true, onCollapsedCha
             <motion.div data-sheet="" className={styles.sheetBody} drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={{ left: 0.4, right: 0 }} onDragEnd={(_, info: PanInfo) => { if (info.offset.x < -80 || info.velocity.x < -500) setSheet(false) }} initial={reduced ? false : { x: '-100%' }} animate={{ x: 0 }} transition={reduced ? transitions.instant : transitions.spring}>
               <div className={styles.sheetHead}><Logo /><Dialog.Title className={styles.brandName}>Fernhill desk</Dialog.Title></div>
               {sideNav}
-              <button type="button" className={styles.link} onClick={openSettings}><span className={styles.icon}><Settings size={18} aria-hidden="true" /></span><span className={styles.label}>Settings</span></button>
+              <button type="button" className={styles.link} onClick={openSettings}><span className={styles.icon}><Settings size={iconSize.lg} aria-hidden="true" /></span><span className={styles.label}>Settings</span></button>
             </motion.div>
           </Dialog.Content>
         </Dialog.Portal>

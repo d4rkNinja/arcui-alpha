@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../design-system/tokens/tokens'
 import { Store, ShoppingBag, Truck } from 'lucide-react'
 import { TemplateShell, type TemplateProps } from './template-shell'
 import { ProductViewer } from '../components/special/product-viewer/product-viewer'
@@ -10,8 +11,8 @@ import { Panel } from '../components/kit/kit'
 
 export function CommercePlatform({ brand }: TemplateProps) {
   return <TemplateShell brand={{ name: 'Corner Shop', accent: 'coral', ...brand }} pages={[
-    { id: 'shop', label: 'Shop', icon: <Store size={16} />, content: <Panel title="Sample carafe"><ProductViewer /><AddToCart product="Sample carafe" /></Panel> },
-    { id: 'checkout', label: 'Checkout', icon: <ShoppingBag size={16} />, content: <OrderSummary /> },
-    { id: 'orders', label: 'Orders', icon: <Truck size={16} />, content: <><DeliveryTracker /><SeatMap /></> },
+    { id: 'shop', label: 'Shop', description: 'The product as a shopper sees it.', icon: <Store size={iconSize.md} />, content: <Panel title="Sample carafe"><ProductViewer /><AddToCart product="Sample carafe" /></Panel> },
+    { id: 'checkout', label: 'Checkout', description: 'Items, discounts and the total to pay.', icon: <ShoppingBag size={iconSize.md} />, content: <OrderSummary /> },
+    { id: 'orders', label: 'Orders', description: 'Delivery progress and seating for collection.', icon: <Truck size={iconSize.md} />, content: <><DeliveryTracker /><SeatMap /></> },
   ]} />
 }

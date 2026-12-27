@@ -10,7 +10,7 @@
 .shop {
   container-type: inline-size;
   width: 100%;
-  max-width: 36rem;
+  max-width: calc(var(--unit) * 144);
   margin-inline: auto;
   background: var(--surface);
   border: var(--frame-border);
@@ -36,7 +36,7 @@
 
 .shopFooter {
   background: var(--frame-head);
-  border-top: var(--border-width) solid var(--border-subtle);
+  border-top: var(--border-width) solid var(--border);
 }
 
 .shopTitle {
@@ -108,56 +108,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-.add {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: var(--control-height-md);
-  padding: 0 var(--space-4);
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--foreground);
-  font: inherit;
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard);
-}
+.buy .add { min-width: calc(var(--unit) * 24); }
+.add[data-added]:not(:disabled) { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-strong); }
+.faces { display: grid; place-items: center; }
 
-.buy .add {
-  width: auto;
-  min-width: 6rem;
-}
-
-.add:hover:not(:disabled) {
-  background: var(--surface-muted);
-}
-
-.add:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
-}
-
-.add[data-added] {
-  background: var(--surface-muted);
-  border-color: var(--border-strong);
-}
-
-.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-foreground);
-}
-
-.primary:hover:not(:disabled),
-.primary[data-added] {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
-}
+/* The crate drawer: what is in it, above the total. */
+.crate { overflow: hidden; border-top: var(--border-width) solid var(--border); background: var(--surface-sunken); }
+.lines { margin: 0; padding: var(--space-1) 0; list-style: none; }
+.line { display: flex; align-items: center; gap: var(--space-3); min-height: var(--row-height); padding: 0 var(--space-3) 0 var(--space-5); font-size: var(--text-sm); }
+.qty { min-width: 3ch; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.lineName { flex: 1; min-width: 0; }
+.empty { margin: 0; padding: var(--space-3) var(--space-5); color: var(--text-muted); font-size: var(--text-sm); }
+.total { display: inline-flex; align-items: baseline; gap: var(--space-2); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 
 .face {
   grid-area: 1 / 1;
@@ -203,16 +165,10 @@
   --cart-fly-ring: var(--frame-head);
 }
 
-.cartButton {
-  padding: var(--space-1) var(--space-2);
-  margin: 0 calc(var(--space-2) * -1);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  font: inherit;
-  font-size: var(--text-base);
-  cursor: pointer;
-}
+/* The rolling counter takes the type and colour of where it sits, not its headline default. */
+.badge > span, .total > span { color: inherit; font-family: inherit; font-size: inherit; letter-spacing: inherit; }
+
+.cartButton { margin-inline-end: calc(-1 * var(--space-3)); }
 
 .bagWrap {
   position: relative;
@@ -267,7 +223,7 @@
 
 .inlineButton {
   display: inline-block;
-  min-width: 8rem;
+  min-width: calc(var(--unit) * 32);
 }
 
 @container (max-width: 420px) {

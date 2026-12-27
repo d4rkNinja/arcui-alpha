@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, LayoutGroup, motion, useInView } from 'motion/react'
 import { AlertTriangle, Check, ChevronDown, Mail } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
@@ -234,7 +235,7 @@ export function SpendAlert({
   }
 
   const channelRows: { key: SpendAlertChannel; name: string; detail: string; fires: string; icon: ReactNode }[] = [
-    { key: 'email', name: 'Email', detail: dest.email, fires: `${threshold}%`, icon: <Mail size={16} aria-hidden="true" /> },
+    { key: 'email', name: 'Email', detail: dest.email, fires: `${threshold}%`, icon: <Mail size={iconSize.md} aria-hidden="true" /> },
     { key: 'slack', name: 'Depot chat', detail: dest.slack, fires: `${threshold}%`, icon: <img src={signalLampMark} alt="" width="16" height="16" /> },
     { key: 'pagerduty', name: 'Duty phone', detail: dest.pagerduty, fires: '100%', icon: <img src={dutyPhoneMark} alt="" width="16" height="16" /> },
   ]
@@ -256,7 +257,7 @@ export function SpendAlert({
         </div>
         <span className={s.pill} data-tone={status.tone}>
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={status.label} className={s.pillInner} {...fade}><status.Icon size={12} aria-hidden="true" />{status.label}</motion.span>
+            <motion.span key={status.label} className={s.pillInner} {...fade}><status.Icon size={iconSize.xs} aria-hidden="true" />{status.label}</motion.span>
           </AnimatePresence>
         </span>
       </header>
@@ -265,7 +266,7 @@ export function SpendAlert({
         <div className={s.leadHead}>
           <h4 className={s.sectionTitle} id={`${uid}-msg`}>What the line control will read</h4>
           <button type="button" className={s.disclose} aria-expanded={previewOpen} aria-controls={`${uid}-preview`} onClick={() => setPreviewOpen((o) => !o)}>
-            <ChevronDown className={s.chevron} size={16} aria-hidden="true" />
+            <ChevronDown className={s.chevron} size={iconSize.md} aria-hidden="true" />
             {previewOpen ? 'Hide the message' : 'Show the message'}
           </button>
         </div>

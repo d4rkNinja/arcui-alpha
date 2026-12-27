@@ -1,4 +1,5 @@
 /** Demos for the vendored input components. */
+import { iconSize } from '../design-system/tokens/tokens'
 import { useRef, useState, type ComponentType, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlignCenter, AlignLeft, AlignRight, Bold, Code2, Eye, EyeOff, Italic, KeyRound, Megaphone, Package, Pencil, RefreshCw, Search, Store, Truck, Underline, Volume1, Volume2, X, Zap } from 'lucide-react'
@@ -112,7 +113,7 @@ function ChipDemo() {
 }
 
 const owners = ['Emma Collins', 'Marcus Johnson', 'Ava Mitchell', 'Sofia Ramirez', 'Daniel Kim'].map((n) => ({ value: n, label: n, icon: person(n) }))
-const teams = [{ value: 'design', label: 'Design', icon: <Pencil size={14} /> }, { value: 'eng', label: 'Engineering', icon: <Code2 size={14} /> }, { value: 'growth', label: 'Growth', icon: <Megaphone size={14} /> }]
+const teams = [{ value: 'design', label: 'Design', icon: <Pencil size={iconSize.sm} /> }, { value: 'eng', label: 'Engineering', icon: <Code2 size={iconSize.sm} /> }, { value: 'growth', label: 'Growth', icon: <Megaphone size={iconSize.sm} /> }]
 
 function RangeDemo() {
   const [range, setRange] = useState<DateRange | null>(() => ({ start: new Date(2026, 8, 20), end: new Date(2026, 8, 26) }))
@@ -146,7 +147,7 @@ function ElasticDemo() {
   const [v, set] = useState(64)
   return (
     <Column>
-      <ElasticSlider label="Volume" value={v} onValueChange={set} format={(n) => `${n}%`} startIcon={<Volume1 size={16} />} endIcon={<Volume2 size={16} />} marks={[0, 50, 100]} />
+      <ElasticSlider label="Volume" value={v} onValueChange={set} format={(n) => `${n}%`} startIcon={<Volume1 size={iconSize.md} />} endIcon={<Volume2 size={iconSize.md} />} marks={[0, 50, 100]} />
     </Column>
   )
 }
@@ -266,10 +267,10 @@ function InputGroupDemo() {
       <div className={d.field}>
         <label className={d.label} htmlFor="ig-search">Search docs</label>
         <InputGroup>
-          <InputGroupAddon><Search size={16} aria-hidden="true" /></InputGroupAddon>
+          <InputGroupAddon><Search size={iconSize.md} aria-hidden="true" /></InputGroupAddon>
           <InputGroupInput id="ig-search" ref={searchRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Components, blocks and tokens" />
           {query
-            ? <InputGroupButton iconOnly aria-label="Clear search" onClick={() => { setQuery(''); searchRef.current?.focus() }}><X size={14} /></InputGroupButton>
+            ? <InputGroupButton iconOnly aria-label="Clear search" onClick={() => { setQuery(''); searchRef.current?.focus() }}><X size={iconSize.sm} /></InputGroupButton>
             : <InputGroupAddon><InputGroupKbd>Ctrl K</InputGroupKbd></InputGroupAddon>}
         </InputGroup>
         <p className={d.hint}>Press Ctrl K from any field here to jump to search</p>
@@ -277,10 +278,10 @@ function InputGroupDemo() {
       <div className={d.field}>
         <label className={d.label} htmlFor="ig-key">Secret key</label>
         <InputGroup>
-          <InputGroupAddon><KeyRound size={16} aria-hidden="true" /></InputGroupAddon>
+          <InputGroupAddon><KeyRound size={iconSize.md} aria-hidden="true" /></InputGroupAddon>
           <InputGroupInput id="ig-key" className={d.mono} readOnly value={revealed ? SAMPLE_KEY : masked} />
           <InputGroupButton iconOnly aria-label={revealed ? 'Hide key' : 'Reveal key'} aria-pressed={revealed} onClick={() => setRevealed((r) => !r)}>
-            {revealed ? <EyeOff size={16} /> : <Eye size={16} />}
+            {revealed ? <EyeOff size={iconSize.md} /> : <Eye size={iconSize.md} />}
           </InputGroupButton>
           <InputGroupCopyButton value={() => SAMPLE_KEY} />
         </InputGroup>
@@ -432,7 +433,7 @@ function ScrubDemo() {
         {field('r', 'Angle', -180, 180, 'deg')}
         {field('c', 'Radius', 0, 80)}
       </div>
-      <Row between><Muted>Drag a label to adjust</Muted><Button size="sm" variant="ghost" onClick={() => set(base)}><RefreshCw size={14} /> Reset</Button></Row>
+      <Row between><Muted>Drag a label to adjust</Muted><Button size="sm" variant="ghost" onClick={() => set(base)}><RefreshCw size={iconSize.sm} /> Reset</Button></Row>
     </Surface>
   )
 }
@@ -501,14 +502,14 @@ function ToggleDemo() {
     <Column width="lg">
       <Row>
         <ToggleGroup type="multiple" value={styles} onValueChange={setStyles} label="Text style">
-          <ToggleGroupItem value="bold" label="Bold"><Bold size={16} /></ToggleGroupItem>
-          <ToggleGroupItem value="italic" label="Italic"><Italic size={16} /></ToggleGroupItem>
-          <ToggleGroupItem value="underline" label="Underline"><Underline size={16} /></ToggleGroupItem>
+          <ToggleGroupItem value="bold" label="Bold"><Bold size={iconSize.md} /></ToggleGroupItem>
+          <ToggleGroupItem value="italic" label="Italic"><Italic size={iconSize.md} /></ToggleGroupItem>
+          <ToggleGroupItem value="underline" label="Underline"><Underline size={iconSize.md} /></ToggleGroupItem>
         </ToggleGroup>
         <ToggleGroup type="single" value={align} onValueChange={(v) => v && setAlign(v)} label="Alignment">
-          <ToggleGroupItem value="left" label="Align left"><AlignLeft size={16} /></ToggleGroupItem>
-          <ToggleGroupItem value="center" label="Align center"><AlignCenter size={16} /></ToggleGroupItem>
-          <ToggleGroupItem value="right" label="Align right"><AlignRight size={16} /></ToggleGroupItem>
+          <ToggleGroupItem value="left" label="Align left"><AlignLeft size={iconSize.md} /></ToggleGroupItem>
+          <ToggleGroupItem value="center" label="Align center"><AlignCenter size={iconSize.md} /></ToggleGroupItem>
+          <ToggleGroupItem value="right" label="Align right"><AlignRight size={iconSize.md} /></ToggleGroupItem>
         </ToggleGroup>
       </Row>
       <Surface width="lg">
@@ -547,10 +548,10 @@ export const inputDemos: Record<string, ComponentType> = {
   'radio-cards': () => (
     <Column width="lg">
       <RadioCards aria-label="Delivery method" layout="grid" defaultValue="standard" options={[
-        { value: 'standard', label: 'Standard', description: '5 to 7 business days', meta: 'Free', icon: <Package size={16} /> },
-        { value: 'express', label: 'Express', description: '2 business days', meta: '$12', icon: <Truck size={16} /> },
-        { value: 'overnight', label: 'Overnight', description: 'Tomorrow by 10 am', meta: '$29', icon: <Zap size={16} /> },
-        { value: 'pickup', label: 'Pickup', description: 'Unavailable nearby', meta: 'Free', icon: <Store size={16} />, disabled: true },
+        { value: 'standard', label: 'Standard', description: '5 to 7 business days', meta: 'Free', icon: <Package size={iconSize.md} /> },
+        { value: 'express', label: 'Express', description: '2 business days', meta: '$12', icon: <Truck size={iconSize.md} /> },
+        { value: 'overnight', label: 'Overnight', description: 'Tomorrow by 10 am', meta: '$29', icon: <Zap size={iconSize.md} /> },
+        { value: 'pickup', label: 'Pickup', description: 'Unavailable nearby', meta: 'Free', icon: <Store size={iconSize.md} />, disabled: true },
       ]} />
     </Column>
   ),

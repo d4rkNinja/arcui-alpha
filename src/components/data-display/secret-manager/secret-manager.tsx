@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, Copy, Eye, EyeOff, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import { Collapse } from '../../kit/kit'
@@ -405,29 +405,29 @@ export function SecretManager({
           <span className={styles.actions}>
             {unset ? (
               <button type="button" className={styles.tool} data-trigger={provider} aria-label={`Add key for ${meta.name}`} aria-expanded={isOpen} onClick={() => (isOpen ? closeForm() : openForm(provider, 'add'))}>
-                <Plus size={16} aria-hidden="true" />
+                <Plus size={iconSize.md} aria-hidden="true" />
                 Add key
               </button>
             ) : (
               <>
                 <button type="button" className={styles.tool} aria-label={`${shown ? 'Hide' : 'Reveal'} the ${meta.name} key`} aria-pressed={!!shown} disabled={!key.value} onClick={() => reveal(key)}>
-                  {shown ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                  {shown ? <EyeOff size={iconSize.md} aria-hidden="true" /> : <Eye size={iconSize.md} aria-hidden="true" />}
                   {shown ? 'Hide' : 'Reveal'}
                 </button>
                 <button type="button" className={styles.tool} aria-label={`${copied === provider ? 'Copied' : 'Copy'} the ${meta.name} key`} disabled={!key.value} onClick={() => copy(key)}>
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.span key={copied === provider ? 'done' : 'copy'} className={styles.swap} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: duration.fast, ease: easing.standard }}>
-                      {copied === provider ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                      {copied === provider ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
                       {copied === provider ? 'Copied' : 'Copy'}
                     </motion.span>
                   </AnimatePresence>
                 </button>
                 <button type="button" className={styles.tool} data-trigger={provider} aria-label={`Rotate the ${meta.name} key`} aria-expanded={isOpen} onClick={() => (isOpen ? closeForm() : openForm(provider, 'rotate'))}>
-                  <RefreshCw size={16} aria-hidden="true" />
+                  <RefreshCw size={iconSize.md} aria-hidden="true" />
                   Rotate
                 </button>
                 <button type="button" className={styles.tool} aria-label={`Remove the ${meta.name} key`} onClick={() => remove(key)}>
-                  <Trash2 size={16} aria-hidden="true" />
+                  <Trash2 size={iconSize.md} aria-hidden="true" />
                   Remove
                 </button>
               </>
@@ -449,7 +449,7 @@ export function SecretManager({
           {description && <p className={styles.muted}>{description}</p>}
         </div>
         <button type="button" className={styles.add} disabled={!firstFree || loading} onClick={() => firstFree && openForm(firstFree, 'add')}>
-          <Plus size={16} aria-hidden="true" />
+          <Plus size={iconSize.md} aria-hidden="true" />
           Add key
         </button>
       </header>

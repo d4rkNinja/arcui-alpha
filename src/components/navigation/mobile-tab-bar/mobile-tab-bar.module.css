@@ -11,9 +11,10 @@
   height: var(--touch-target);
   max-width: calc(100% - var(--border-width) * 2);
   overflow: hidden;
-  border: var(--frame-border);
-  border-radius: var(--frame-radius);
+  border: 0;
+  border-radius: var(--radius-control);
   background: var(--surface);
+  box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-raised);
   touch-action: pan-y;
   user-select: none;
 }
@@ -23,8 +24,16 @@
   top: 0;
   left: 0;
   height: 100%;
-  background: var(--accent);
   pointer-events: none;
+}
+
+/* The block is inset from its cell, so its corners sit concentric with the bar. */
+.lens span {
+  position: absolute;
+  inset: var(--space-1);
+  border-radius: var(--indicator-radius);
+  background: var(--accent);
+  box-shadow: var(--shadow-accent);
 }
 
 .overlay {
@@ -59,16 +68,11 @@
 
 .tab {
   cursor: pointer;
-  border-inline-end: var(--border-width) solid var(--border);
   -webkit-tap-highlight-color: transparent;
 }
 
-.tab:last-of-type {
-  border-inline-end: 0;
-}
-
 .tab:focus-visible {
-  outline: var(--focus-ring-width, 2px) solid var(--accent);
+  outline: var(--focus-ring-width, var(--border-width-thick)) solid var(--accent);
   outline-offset: calc(var(--space-1) * -1);
 }
 
@@ -127,7 +131,7 @@
 
 .demo {
   display: grid;
-  width: min(100%, 28rem);
+  width: min(100%, calc(var(--unit) * 112));
   overflow: hidden;
   border: var(--frame-border);
   border-radius: var(--frame-radius);
@@ -170,8 +174,3 @@
   background: var(--surface);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lens {
-    cursor: default;
-  }
-}

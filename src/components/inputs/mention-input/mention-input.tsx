@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { v2Avatar } from "../../../utilities/arc/v2-avatars";
 import { forwardRef, useCallback, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode, UIEvent } from "react";
@@ -93,7 +94,7 @@ const enter = [...ease.enter] as [number, number, number, number];
 const standard = [...ease.standard] as [number, number, number, number];
 const physical = (visualDuration: number, bounce: number): Transition => {
   const root = 2 * Math.PI / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
+  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }; // motion-ok: stiffness form of a named token spring, so velocity carries through
 };
 const GLIDE = physical(spring.morph.visualDuration, 0), GROW = physical(spring.smooth.visualDuration, 0);
 /** First placements. A jump made in the commit that mounts its element never reaches the DOM; an instant animation lands on the first frame. */
@@ -508,7 +509,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
                 ? <span className={styles.avatar} aria-hidden="true">
                   {/* oxlint-disable-next-line next/no-img-element -- registry components stay framework agnostic */}
                   <img src={suggestion.item.avatar || v2Avatar(suggestion.item.id)} alt="" width={24} height={24} loading="lazy" /></span>
-                : <span className={styles.glyph} aria-hidden="true"><Icon icon={Hash} size={16} /></span>}
+                : <span className={styles.glyph} aria-hidden="true"><Icon icon={Hash} size={iconSize.md} /></span>}
               <span className={styles.optionText}>
                 <span className={styles.optionLabel}><Highlight text={suggestion.item.name} query={trigger?.query.trim() ?? ""} /></span>
                 {suggestion.kind === "person"

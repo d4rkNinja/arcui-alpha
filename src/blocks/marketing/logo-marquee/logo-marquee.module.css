@@ -4,7 +4,7 @@
   width: 100%;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: var(--border-width) solid var(--border);
   border-radius: var(--radius-surface);
   background: var(--surface);
   color: var(--foreground);
@@ -23,7 +23,7 @@
 }
 
 .intro h2 {
-  max-width: 540px;
+  max-width: calc(var(--unit) * 135);
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-3xl);
@@ -45,8 +45,8 @@
 .marquee {
   position: relative;
   overflow: hidden;
-  border-top: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
+  border-top: var(--border-width) solid var(--border-subtle);
+  border-bottom: var(--border-width) solid var(--border-subtle);
   padding-block: var(--space-10);
   mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
@@ -89,8 +89,8 @@
 
 .brandMark {
   display: block;
-  width: 22px;
-  height: 22px;
+  width: calc(var(--unit) * 5.5);
+  height: calc(var(--unit) * 5.5);
   flex: none;
   background: currentColor;
   mask-position: center;
@@ -146,7 +146,7 @@ img.brandMark { background: none; object-fit: contain; }
   .marquee { padding-block: var(--space-8); }
   .brandList { gap: var(--space-12); padding-right: var(--space-12); }
   .brandName { font-size: var(--text-base); }
-  .brandMark { width: 20px; height: 20px; }
+  .brandMark { width: calc(var(--unit) * 5); height: calc(var(--unit) * 5); }
   .footer { padding-inline: var(--space-3); }
 }
 
@@ -165,4 +165,4 @@ img.brandMark { background: none; object-fit: contain; }
 :root .intro h2 { font-size: var(--v2-text-title); font-weight: var(--weight-medium); }
 :root .intro p { font-size: var(--v2-text-body); }
 :root .brandName { font-size: var(--v2-text-heading); }
-:root .motionButton { min-width: 94px; }
+:root .motionButton { min-width: calc(var(--unit) * 23.5); }

@@ -1,0 +1,9 @@
+.rows { display: grid; min-width: 0; }
+.row { display: grid; grid-template-columns: calc(var(--unit) * 16) minmax(0, 1fr) calc(var(--unit) * 10); align-items: center; gap: var(--space-2); min-height: var(--control-height-md); border-radius: var(--radius-control); }
+.row:hover { background: var(--highlight); }
+.name { overflow: hidden; padding-inline-start: var(--space-2); color: var(--text-secondary); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.plot { display: block; width: 100%; height: var(--control-height-sm); border-radius: var(--radius-xs); background: var(--surface-muted); touch-action: pan-y; }
+.read { padding-inline-end: var(--space-2); font-size: var(--text-xs); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; text-align: end; }
+.cursor { position: absolute; inset-block: 0; width: var(--border-width); background: var(--foreground); opacity: var(--opacity-muted); pointer-events: none; }
+.track { position: absolute; inset: 0 calc(var(--unit) * 10 + var(--space-2)) 0 calc(var(--unit) * 16 + var(--space-2)); pointer-events: none; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }

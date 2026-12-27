@@ -9,6 +9,9 @@ import { cx } from '../../utilities/cx'
 import { Roll, Shimmer, type Provider } from './agent-approvals-marks'
 import { pieceFor } from './agent-approvals-art'
 import { boardMark, emptyDesk } from './task-queue-art'
+import { Button } from '../../components/actions/button/button'
+import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
+import { Select } from '../../components/inputs/select/select'
 import s from './task-queue.module.css'
 
 export type AgentTaskStatus = 'queued' | 'setting-up' | 'running' | 'ready' | 'merged' | 'failed' | 'cancelled'
@@ -369,21 +372,21 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={`${t.status}-${t.pullRequest ?? 0}-${pending}`} className={s.actionGroup} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
               {t.status === 'ready' && !t.pullRequest && (
-                <button type="button" className={s.primary} disabled={pending} onClick={() => void createPr(t)}>
+                <Button type="button" variant="primary" size="sm" className={s.primary} disabled={pending} onClick={() => void createPr(t)}>
                   {pending ? <LoaderCircle className={s.spin} aria-hidden="true" /> : <Send aria-hidden="true" />}
                   {pending ? 'Sending' : 'Send for review'}
-                </button>
+                </Button>
               )}
               {(t.status === 'ready' || t.status === 'merged') && t.pullRequest && (
                 <span className={s.ticket}>Ticket {t.pullRequest}{t.status === 'ready' ? ' open' : ' closed'}</span>
               )}
               {(t.status === 'failed' || t.status === 'cancelled') && (
-                <button type="button" className={s.outline} onClick={() => retry(t)}><RotateCw aria-hidden="true" />Retry</button>
+                <Button type="button" variant="secondary" size="sm" className={s.outline} onClick={() => retry(t)}><RotateCw aria-hidden="true" />Retry</Button>
               )}
-              {isActive(t) && <button type="button" className={s.outline} onClick={() => cancel(t)}><X aria-hidden="true" />Cancel</button>}
+              {isActive(t) && <Button type="button" variant="secondary" size="sm" className={s.outline} onClick={() => cancel(t)}><X aria-hidden="true" />Cancel</Button>}
             </motion.span>
           </AnimatePresence>
-          {finished && <button type="button" className={s.outline} aria-label={`Archive ${t.title}`} onClick={() => archive(t)}><Archive aria-hidden="true" />Archive</button>}
+          {finished && <Button type="button" variant="secondary" size="sm" className={s.outline} aria-label={`Archive ${t.title}`} onClick={() => archive(t)}><Archive aria-hidden="true" />Archive</Button>}
         </div>
 
         <div className={s.col}>
@@ -420,9 +423,9 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
       <header className={s.head}>
         <h3 className={s.heading}>Pairing desk</h3>
         <div className={s.filters} role="radiogroup" aria-label="Filter jobs">
+          <ElasticIndicator selector='[aria-checked="true"]' className={s.filterMark} />
           {filters.map((f) => (
             <button key={f.id} type="button" role="radio" aria-checked={filter === f.id} tabIndex={filter === f.id ? 0 : -1} className={s.filter} data-active={filter === f.id} onClick={() => setFilter(f.id)} onKeyDown={moveFilter}>
-              {filter === f.id && <motion.span layoutId={`${uid}-mark`} className={s.filterMark} transition={reduced ? transitions.instant : transitions.morph} />}
               <span className={s.filterLabel}>{f.label}</span>
               <span className={s.count}><Roll value={counts[f.id]} /></span>
             </button>
@@ -434,13 +437,14 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
       <div className={s.body}>
         <div className={s.main}>
           <ul className={s.list} ref={list} aria-label="Jobs">
+            <GlideHighlight hover="[data-glide-row]" className={s.glide} />
             <AnimatePresence initial={false}>
               {visible.map((t) => {
                 const m = modelOf(t.model)
                 const picked = sel?.id === t.id
                 return (
                   <motion.li key={t.id} className={cx(s.item, fresh === t.id && s.fresh)} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
-                    <button type="button" data-row className={s.pick} data-picked={picked} aria-current={picked ? 'true' : undefined} aria-controls={`${uid}-insp`} onClick={() => setOpen(t.id)} onKeyDown={moveRow}>
+                    <button type="button" data-row data-glide-row="" className={s.pick} data-picked={picked} aria-current={picked ? 'true' : undefined} aria-controls={`${uid}-insp`} onClick={() => setOpen(t.id)} onKeyDown={moveRow}>
                       <span className={s.title}>{t.title}</span>
                       <span className={s.meta}>
                         <span className={s.metaItem}><Art svg={boardMark} className={s.glyph} /><span className={s.truncate}>{t.repo}</span></span>
@@ -467,7 +471,7 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
             </div>
           )}
           {undo && (
-            <p className={s.undo}>Archived. <button type="button" className={s.link} onClick={restore}>Undo</button></p>
+            <p className={s.undo}>Archived. <Button type="button" variant="ghost" size="xs" className={s.link} onClick={restore}>Undo</Button></p>
           )}
         </div>
 
@@ -488,27 +492,18 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
         <label className={s.composerLabel} htmlFor={`${uid}-prompt`}>New job</label>
         <textarea id={`${uid}-prompt`} className={s.prompt} placeholder="Describe the job, for example: draw round 7 for the juniors section" rows={2} value={prompt} onChange={(e) => { setPrompt(e.target.value); if (error) setError('') }} onKeyDown={onKey} />
         <div className={s.fields}>
-          <label className={s.field}>
-            <span className={s.fieldLabel}>Tournament</span>
-            <select className={s.select} value={repoName} onChange={(e) => { setRepoName(e.target.value); setBranch(repositories.find((r) => r.name === e.target.value)?.defaultBranch ?? 'Main event') }}>
-              {repositories.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
-            </select>
-          </label>
-          <label className={s.field}>
-            <span className={s.fieldLabel}>Section</span>
-            <select className={s.select} value={branch} onChange={(e) => setBranch(e.target.value)}>
-              {(repo?.branches ?? ['Main event']).map((b) => <option key={b} value={b}>{b}</option>)}
-            </select>
-          </label>
-          <label className={s.field}>
-            <span className={s.fieldLabel}>Assistant</span>
-            <select className={s.select} value={model} onChange={(e) => setModel(e.target.value)}>
-              {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-            </select>
-          </label>
+          <div className={s.field}>
+            <Select label="Tournament" value={repoName} onValueChange={(next) => { setRepoName(next); setBranch(repositories.find((r) => r.name === next)?.defaultBranch ?? 'Main event') }} options={repositories.map((r) => ({ value: r.name, label: r.name }))} />
+          </div>
+          <div className={s.field}>
+            <Select label="Section" value={branch} onValueChange={setBranch} options={(repo?.branches ?? ['Main event']).map((b) => ({ value: b, label: b }))} />
+          </div>
+          <div className={s.field}>
+            <Select label="Assistant" value={model} onValueChange={setModel} options={models.map((m) => ({ value: m.id, label: m.name }))} />
+          </div>
           <div className={s.composerEnd}>
             <span className={s.hint} aria-hidden="true"><kbd>Control</kbd><kbd>Return</kbd></span>
-            <button type="submit" className={s.start} disabled={!prompt.trim()}>Queue job</button>
+            <Button variant="primary" size="sm" type="submit" className={s.start} disabled={!prompt.trim()}>Queue job</Button>
           </div>
         </div>
         {error && <p className={s.error} role="alert">{error}</p>}

@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { RollingTextDigits } from "../../data-display/animated-counter/animated-counter";
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
@@ -154,7 +155,7 @@ function MessageLine({ id, tone, text, reduced }: { id?: string; tone: "error" |
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 3, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
           transition={reduced ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease }}>
-          {tone === "error" ? <Icon icon={AlertCircleIcon} size={14} /> : tone === "success" ? <Icon icon={Tick02Icon} size={14} /> : null}
+          {tone === "error" ? <Icon icon={AlertCircleIcon} size={iconSize.sm} /> : tone === "success" ? <Icon icon={Tick02Icon} size={iconSize.sm} /> : null}
           <span>{text}</span>
         </motion.p> : null}
       </AnimatePresence>

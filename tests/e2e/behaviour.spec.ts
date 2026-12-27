@@ -57,7 +57,7 @@ test('density and accent themes change rendered values', async ({ page }) => {
     })
   }
   const base = await read('theme=light&density=compact&accent=blue')
-  const other = await read('theme=dark&density=spacious&accent=rose')
+  const other = await read('theme=dark&density=comfortable&accent=rose')
   expect(other[0]).not.toBe(base[0])
   expect(other[1]).not.toBe(base[1])
   expect(other[2]).not.toBe(base[2])

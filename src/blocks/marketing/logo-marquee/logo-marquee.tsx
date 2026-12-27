@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { useId, useState } from "react";
 import { PauseIcon as Pause, PlayIcon as Play } from "@hugeicons/core-free-icons";
 import { Icon as Glyph } from "../../../utilities/arc/icons";
@@ -97,7 +98,7 @@ export function LogoMarquee({
           aria-label={paused ? "Play logo motion" : "Pause logo motion"}
           onClick={() => setPaused((value) => !value)}
         >
-          {paused ? <><Glyph icon={Play} size={16} />Play</> : <><Glyph icon={Pause} size={16} />Pause</>}
+          {paused ? <><Glyph icon={Play} size={iconSize.md} />Play</> : <><Glyph icon={Pause} size={iconSize.md} />Pause</>}
         </Button>
         <span className={styles.motionStatus} aria-live="polite">
           {paused ? "Motion paused" : ""}

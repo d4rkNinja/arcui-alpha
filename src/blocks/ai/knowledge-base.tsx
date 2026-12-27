@@ -9,6 +9,9 @@ import { cx } from '../../utilities/cx'
 import { Switch } from '../../components/inputs/switch/switch'
 import { Roll, Shimmer } from './agent-approvals-marks'
 import { notebookStack, sourceArt } from './knowledge-base-art'
+import { Button } from '../../components/actions/button/button'
+import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
+import { Select } from '../../components/inputs/select/select'
 import s from './knowledge-base.module.css'
 
 export type SourceKind = 'pdf' | 'notion' | 'drive' | 'web' | 'file'
@@ -393,7 +396,7 @@ export function KnowledgeBase({ title = 'Dye studio notebook', sources: initial 
         <p className={s.meta}>
           <Roll value={sources.length} /> sources <span aria-hidden="true">/</span> <Roll value={chunkTotal} /> chunks <span aria-hidden="true">/</span> {modelLabel}
         </p>
-        <button ref={opener} type="button" className={s.addButton} aria-expanded={adding} aria-controls={`${uid}-add`} onClick={() => setAdding((v) => !v)}><Plus aria-hidden="true" />Add document</button>
+        <Button variant="secondary" size="sm" ref={opener} type="button" className={s.addButton} aria-expanded={adding} aria-controls={`${uid}-add`} onClick={() => setAdding((v) => !v)}><Plus aria-hidden="true" />Add document</Button>
       </header>
       <Reveal open={adding} id={`${uid}-add`} label="Add a document">
         <div className={s.addStrip}>
@@ -409,9 +412,9 @@ export function KnowledgeBase({ title = 'Dye studio notebook', sources: initial 
       <div className={s.body}>
         <div className={s.rail}>
           <div className={s.tabs} role="tablist" aria-label="Notebook views" aria-orientation="vertical">
+            <ElasticIndicator selector='[aria-selected="true"]' className={s.tabBg} />
             {views.map((t) => (
               <button key={t.id} type="button" role="tab" id={`${uid}-tab-${t.id}`} aria-selected={view === t.id} aria-controls={`${uid}-panel`} tabIndex={view === t.id ? 0 : -1} className={s.tab} onClick={() => setView(t.id)} onKeyDown={viewKey}>
-                {view === t.id && <motion.span layoutId={`${uid}-tabbg`} className={s.tabBg} transition={reduced ? transitions.instant : transitions.morph} />}
                 <span className={s.tabLabel}>{t.label}{t.count !== undefined && <span className={s.tabCount}> <Roll value={t.count} /></span>}</span>
               </button>
             ))}
@@ -449,7 +452,7 @@ export function KnowledgeBase({ title = 'Dye studio notebook', sources: initial 
                             </div>
                             <div className={s.sourceEnd}>
                               {src.status === 'indexed' ? <Check className={s.okIcon} aria-label="Indexed" /> :
-                                src.status === 'failed' ? <button type="button" className={s.retry} onClick={() => (unsupported ? remove(src) : retry(src))}>{unsupported ? 'Remove' : 'Retry'}</button> : null}
+                                src.status === 'failed' ? <Button type="button" variant="secondary" size="xs" className={s.retry} onClick={() => (unsupported ? remove(src) : retry(src))}>{unsupported ? 'Remove' : 'Retry'}</Button> : null}
                             </div>
                           </div>
                         </motion.li>
@@ -473,14 +476,14 @@ export function KnowledgeBase({ title = 'Dye studio notebook', sources: initial 
                     <Search aria-hidden="true" />
                     <span className={s.srOnly}>Test a question</span>
                     <input type="text" value={query} placeholder="Ask something the helper should know" onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); clearQuery() } }} />
-                    {query && <button type="button" className={s.clear} aria-label="Clear question" onClick={clearQuery}><X aria-hidden="true" /></button>}
+                    {query && <Button type="button" variant="ghost" size="xs" iconOnly className={s.clear} aria-label="Clear question" onClick={clearQuery}><X aria-hidden="true" /></Button>}
                   </label>
-                  <button type="submit" className={s.primary} disabled={!query.trim()}>Search</button>
+                  <Button variant="primary" size="sm" type="submit" className={s.primary} disabled={!query.trim()}>Search</Button>
                 </form>
                 {phase === 'idle' && (
                   <div className={s.suggestions}>
                     <p className={s.hint}>Questions to try</p>
-                    {chips.length ? <ul className={s.suggestList}>{chips.map((q) => <li key={q}><button type="button" className={s.suggestion} onClick={() => void search(q)}>{q}</button></li>)}</ul> : <p className={s.hint}>Index a source to get suggestions.</p>}
+                    {chips.length ? <ul className={s.suggestList}>{chips.map((q) => <li key={q}><Button type="button" variant="secondary" size="xs" className={s.suggestion} onClick={() => void search(q)}>{q}</Button></li>)}</ul> : <p className={s.hint}>Index a source to get suggestions.</p>}
                   </div>
                 )}
                 {phase === 'loading' && <div className={s.skeletons} aria-hidden="true">{[0, 1, 2].map((i) => <span key={i} className={s.skeleton} />)}</div>}
@@ -493,13 +496,14 @@ export function KnowledgeBase({ title = 'Dye studio notebook', sources: initial 
                     </div>
                     {!shown.length && <span className={s.emptyArt} aria-hidden="true" dangerouslySetInnerHTML={{ __html: notebookStack }} />}
                     <ul className={s.results} aria-label="Retrieved passages">
+                      <GlideHighlight hover="[data-glide-row]" className={s.glide} />
                       {shown.map(({ c, i, was }) => {
                         const score = applied ? c.relevance ?? c.similarity : c.similarity
                         const moved = was - i
                         const isOpen = openResult === c.id
                         return (
                           <motion.li key={c.id} layout={reduced ? false : 'position'} className={s.result} transition={transitions.layout}>
-                            <button type="button" className={s.resultButton} aria-expanded={isOpen} aria-controls={`${uid}-${c.id}`} aria-label={`${i + 1}. ${sourceName(c.sourceId)}${c.location ? `, ${c.location}` : ''}. ${applied ? 'Reranker score' : 'Similarity'} ${score.toFixed(2)}${applied && moved ? `. ${moved > 0 ? `Up ${moved}` : `Down ${-moved}`} after reranking, was ${was + 1}` : ''}`} onClick={() => setOpenResult(isOpen ? null : c.id)}>
+                            <button type="button" data-glide-row="" className={s.resultButton} aria-expanded={isOpen} aria-controls={`${uid}-${c.id}`} aria-label={`${i + 1}. ${sourceName(c.sourceId)}${c.location ? `, ${c.location}` : ''}. ${applied ? 'Reranker score' : 'Similarity'} ${score.toFixed(2)}${applied && moved ? `. ${moved > 0 ? `Up ${moved}` : `Down ${-moved}`} after reranking, was ${was + 1}` : ''}`} onClick={() => setOpenResult(isOpen ? null : c.id)}>
                               <span className={s.rankNum}>{i + 1}</span>
                               <span className={s.resultBody}>
                                 <span className={cx(s.resultText, !isOpen && s.clamp)}><Highlight text={c.text} query={asked} /></span>
@@ -534,15 +538,11 @@ export function KnowledgeBase({ title = 'Dye studio notebook', sources: initial 
                 <Slider label="Passages to return" value={settings.topK} min={1} max={8} step={1} onChange={(v) => update({ topK: v })} />
                 <div className={s.setRow}><Switch label="Search by keyword and meaning" checked={settings.hybrid} onCheckedChange={(v) => update({ hybrid: v })} /></div>
                 <div className={s.setRow}><Switch label="Rerank the passages" checked={settings.rerank} onCheckedChange={(v) => update({ rerank: v })} /></div>
-                <label className={s.selectLabel}>Vector model
-                  <select className={s.select} value={settings.embeddingModel} onChange={(e) => update({ embeddingModel: e.target.value })}>
-                    {embeddingModels.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-                  </select>
-                </label>
+                <Select label="Vector model" value={settings.embeddingModel} onValueChange={(next) => update({ embeddingModel: next })} options={embeddingModels.map((m) => ({ value: m.value, label: m.label }))} />
                 {stale && (
                   <div className={s.stale}>
                     <span>The cutting changed. Re-index to apply it.</span>
-                    <button type="button" className={s.primarySmall} onClick={reindex}>Re-index</button>
+                    <Button type="button" variant="primary" size="xs" className={s.primarySmall} onClick={reindex}>Re-index</Button>
                   </div>
                 )}
               </motion.div>

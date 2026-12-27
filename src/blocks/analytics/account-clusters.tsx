@@ -1,11 +1,15 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { motion } from 'motion/react'
 import { ArrowLeft, Hammer, ShieldCheck, TriangleAlert, Wrench, type LucideIcon } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { InlineCounter } from '../../components/kit/kit'
+import { Button } from '../../components/actions/button/button'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { Select } from '../../components/inputs/select/select'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import { cx, seeded } from '../../utilities/cx'
 import styles from './account-clusters.module.css'
 
@@ -139,7 +143,6 @@ export interface AccountClustersProps {
 /** A treemap of a sample trail upkeep backlog: each block is a group of drain dips, culverts, stone steps and plank bridges, sized by repair hours or asset count and tinted by condition. Regroup it, switch the size measure and open a block to fill the frame. Sample data. */
 export function AccountClusters({ count = BASE, defaultGroup = 'all', className }: AccountClustersProps) {
   const reduced = useReducedMotion()
-  const uid = useId()
   const assets = useMemo(() => makeAssets(count), [count])
   const [dim, setDim] = useState<Dim>(defaultGroup)
   const [sel, setSel] = useState<number | null>(null)
@@ -248,14 +251,16 @@ export function AccountClusters({ count = BASE, defaultGroup = 'all', className 
       <header className={styles.head}>
         <h3 className={styles.title}>Trail upkeep backlog</h3>
         <div className={styles.pickers}>
-          <label className={styles.field} htmlFor={`${uid}-group`}>
-            <span>Group blocks by</span>
-            <select id={`${uid}-group`} className={styles.select} value={dim} onChange={(event) => changeDim(event.target.value as Dim)}>
-              {INDEX.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
-          </label>
+          <div className={styles.field}>
+            <span aria-hidden="true">Group blocks by</span>
+            <Select
+              label="Group blocks by"
+              variant="inline"
+              value={dim}
+              onValueChange={(value) => changeDim(value as Dim)}
+              options={INDEX.map((o) => ({ value: o.value, label: o.label }))}
+            />
+          </div>
           <SegmentedControl
             label="Block size shows"
             value={metric}
@@ -273,10 +278,10 @@ export function AccountClusters({ count = BASE, defaultGroup = 'all', className 
           <div className={styles.railHead}>
             <h4 className={styles.railTitle}>{scopeName}</h4>
             {sel !== null && (
-              <button type="button" className={styles.back} onClick={() => choose(null)}>
-                <ArrowLeft size={14} aria-hidden="true" />
+              <Button variant="secondary" size="xs" onClick={() => choose(null)}>
+                <ArrowLeft size={iconSize.sm} aria-hidden="true" />
                 All blocks
-              </button>
+              </Button>
             )}
           </div>
           <dl className={styles.facts}>
@@ -404,7 +409,9 @@ export function AccountClusters({ count = BASE, defaultGroup = 'all', className 
           </div>
           <p className={styles.hint}>Select a block to open it. Escape steps back.</p>
 
-          <table className={styles.table}>
+          <div className={styles.tableWrap}>
+            <GlideHighlight hover={`${styles.table} tbody tr`} className={styles.glide} />
+            <table className={styles.table}>
             <caption className={styles.caption}>Backlog by {WORD[flat ? 'health' : dim]}</caption>
             <thead>
               <tr>
@@ -421,7 +428,7 @@ export function AccountClusters({ count = BASE, defaultGroup = 'all', className 
                   <tr key={g.name} data-on={sel === g.gi || undefined} data-health={toneOf(g)}>
                     <th scope="row">
                       <button type="button" className={styles.rowBtn} aria-pressed={sel === g.gi} onClick={() => choose(sel === g.gi ? null : g.gi)}>
-                        {Icon ? <Icon size={16} aria-hidden="true" /> : null}
+                        {Icon ? <Icon size={iconSize.md} aria-hidden="true" /> : null}
                         {g.name}
                       </button>
                     </th>
@@ -436,7 +443,8 @@ export function AccountClusters({ count = BASE, defaultGroup = 'all', className 
                 )
               })}
             </tbody>
-          </table>
+            </table>
+          </div>
         </div>
       </div>
       <span className={styles.srOnly} role="status">

@@ -20,7 +20,7 @@
 .shape:not([data-step='start']) { box-shadow: var(--shadow-floating); }
 .face { position: absolute; bottom: 0; left: 0; }
 .measure { width: max-content; max-width: calc(100cqw - var(--space-1)); box-sizing: border-box; }
-.card { width: min(28rem, calc(100cqw - var(--space-1))); }
+.card { width: min(calc(var(--unit) * 112), calc(100cqw - var(--space-1))); }
 
 .pill {
   display: inline-flex;
@@ -39,7 +39,7 @@
   cursor: pointer;
 }
 .pill:hover { background: var(--surface-muted); }
-.pill:focus-visible, .action:focus-visible, .square:focus-visible, .strip:focus-visible, .time:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pill:focus-visible, .action:focus-visible, .square:focus-visible, .strip:focus-visible, .time:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(-1 * calc(var(--unit) * 0.5)); }
 .pillIcon { color: var(--accent); }
 
 .sheet { display: grid; }
@@ -93,7 +93,7 @@
 }
 .foot > :only-child { margin-inline-start: auto; }
 .action {
-  min-height: var(--touch-target, 2.5rem);
+  min-height: var(--touch-target, calc(var(--unit) * 10));
   padding: var(--space-2) var(--space-4);
   font: inherit;
   font-size: var(--text-sm);
@@ -108,7 +108,7 @@
 .action:hover { background: var(--surface-muted); }
 .accent { color: var(--accent-foreground); background: var(--accent); border-color: var(--accent); }
 .accent:hover { background: var(--accent-strong); }
-.action[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+.action[aria-disabled='true'] { opacity: var(--opacity-disabled); cursor: default; }
 
 .seatRow { display: grid; gap: var(--space-3); }
 .counterRow { display: flex; align-items: center; gap: var(--space-2); }
@@ -116,8 +116,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: var(--touch-target, 2.5rem);
-  height: var(--touch-target, 2.5rem);
+  width: var(--touch-target, calc(var(--unit) * 10));
+  height: var(--touch-target, calc(var(--unit) * 10));
   padding: 0;
   color: var(--foreground);
   background: transparent;
@@ -127,7 +127,7 @@
   transition: background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard);
 }
 .square:hover { background: var(--surface-muted); }
-.square[aria-disabled='true'] { opacity: 0.4; cursor: default; }
+.square[aria-disabled='true'] { opacity: var(--opacity-disabled); cursor: default; }
 .square[aria-disabled='true']:hover { background: transparent; }
 .party {
   display: inline-flex;
@@ -143,7 +143,7 @@
 .dayBlock, .slotBlock, .summary { display: grid; gap: var(--space-3); }
 .strip {
   position: relative;
-  height: 3.5rem;
+  height: calc(var(--unit) * 14);
   overflow: hidden;
   touch-action: pan-y;
   cursor: grab;
@@ -158,8 +158,8 @@
   place-items: center;
   align-content: center;
   flex: none;
-  width: 48px;
-  height: 3.5rem;
+  width: calc(var(--unit) * 12);
+  height: calc(var(--unit) * 14);
   color: var(--text-secondary);
   border-inline-end: var(--border-width) solid var(--border);
   user-select: none;
@@ -176,7 +176,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  min-height: var(--touch-target, 2.5rem);
+  min-height: var(--touch-target, calc(var(--unit) * 10));
   padding: 0 var(--space-3);
   font: inherit;
   font-size: var(--text-sm);
@@ -208,7 +208,7 @@
 .done { display: flex; align-items: center; gap: var(--space-3); }
 .badge { display: grid; place-items: center; flex: none; width: var(--space-10); height: var(--space-10); color: var(--success); background: color-mix(in oklab, var(--success) 14%, transparent); border-radius: 50%; }
 
-.stage { display: flex; align-items: flex-end; width: 100%; min-height: 30rem; padding-bottom: var(--space-12); box-sizing: border-box; }
+.stage { display: flex; align-items: flex-end; width: 100%; min-height: calc(var(--unit) * 120); padding-bottom: var(--space-12); box-sizing: border-box; }
 .stage > * { flex: 1; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, ArrowUp, Check, Mic, MicOff, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
@@ -528,7 +528,7 @@ export function VoiceInput({
             {face === 'mic' && (
               <motion.span key="mic" className={styles.face} {...faceMotion}>
                 <button ref={micButton} type="button" className={styles.mic} aria-label="Dictate" title="Dictate" disabled={disabled || sending} onClick={() => begin(true)}>
-                  <Mic size={16} aria-hidden="true" />
+                  <Mic size={iconSize.md} aria-hidden="true" />
                 </button>
               </motion.span>
             )}
@@ -547,7 +547,7 @@ export function VoiceInput({
             )}
             {face === 'error' && (
               <motion.span key="error" className={styles.face} {...faceMotion}>
-                <span className={styles.blockedIcon}>{status === 'denied' ? <MicOff size={16} aria-hidden="true" /> : <AlertCircle size={16} aria-hidden="true" />}</span>
+                <span className={styles.blockedIcon}>{status === 'denied' ? <MicOff size={iconSize.md} aria-hidden="true" /> : <AlertCircle size={iconSize.md} aria-hidden="true" />}</span>
               </motion.span>
             )}
           </AnimatePresence>
@@ -597,17 +597,17 @@ export function VoiceInput({
           {recording && (
             <>
               <button type="button" className={styles.text} onClick={dictation.cancel}>
-                <X size={14} aria-hidden="true" />
+                <X size={iconSize.sm} aria-hidden="true" />
                 <span>Cancel</span>
               </button>
               <button ref={insertButton} type="button" className={`${styles.text} ${styles.insert}`} disabled={!listening} onClick={dictation.confirm}>
-                <Check size={14} aria-hidden="true" />
+                <Check size={iconSize.sm} aria-hidden="true" />
                 <span>Insert</span>
               </button>
             </>
           )}
           <motion.button type="button" className={styles.send} aria-label={sending ? 'Sending' : 'Send'} disabled={disabled || sending || listening || !text.trim()} whileTap={reduced ? undefined : { scale: 0.94 }} transition={transitions.press} onClick={send}>
-            {sending ? <span className={styles.spinSm} aria-hidden="true" /> : <ArrowUp size={16} aria-hidden="true" />}
+            {sending ? <span className={styles.spinSm} aria-hidden="true" /> : <ArrowUp size={iconSize.md} aria-hidden="true" />}
           </motion.button>
         </div>
       </div>

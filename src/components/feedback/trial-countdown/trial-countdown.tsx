@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlarmClock, Bell, BookOpen, Check, ChevronDown, Loader2, Lock, Map as MapIcon, Users, X, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
@@ -177,7 +178,7 @@ export function TrialCountdown({
   if (phase === 'error') sub = 'The card step did not finish. Nothing was charged.'
   const pillText = upgraded ? `${plan} active` : expired ? 'Trial ended' : `${plural(left)} left`
   const unitText = upgraded ? 'active' : expired ? 'ended' : left === 1 ? 'day' : 'days'
-  const countContent: ReactNode = upgraded ? <Check size={20} aria-hidden="true" /> : expired ? <Lock size={18} aria-hidden="true" /> : left
+  const countContent: ReactNode = upgraded ? <Check size={iconSize.lg} aria-hidden="true" /> : expired ? <Lock size={iconSize.lg} aria-hidden="true" /> : left
 
   const addPayment = useCallback(async () => {
     if (phase === 'pending') return
@@ -244,7 +245,7 @@ export function TrialCountdown({
   ) : (
     <button ref={primaryRef} type="button" className={styles.primary} onClick={() => void addPayment()} aria-busy={phase === 'pending'}>
       <Fade id={primaryLabel}>
-        {phase === 'pending' ? <Loader2 size={14} className={styles.spin} aria-hidden="true" /> : null}
+        {phase === 'pending' ? <Loader2 size={iconSize.sm} className={styles.spin} aria-hidden="true" /> : null}
         {primaryLabel}
       </Fade>
     </button>
@@ -255,14 +256,14 @@ export function TrialCountdown({
   const snoozeToggle = (text: boolean) =>
     snoozable && !upgraded ? (
       <button ref={snoozeRef} type="button" className={text ? styles.textTool : styles.iconButton} aria-label="Snooze trial reminder" aria-expanded={snoozing} aria-controls={snoozeId} onClick={() => setSnoozing((v) => !v)}>
-        <AlarmClock size={16} aria-hidden="true" />
+        <AlarmClock size={iconSize.md} aria-hidden="true" />
         {text ? 'Snooze' : null}
       </button>
     ) : null
   const dismissButton = (text: boolean) =>
     dismissible ? (
       <button type="button" className={text ? styles.textTool : styles.iconButton} aria-label="Dismiss trial banner" onClick={dismiss}>
-        <X size={16} aria-hidden="true" />
+        <X size={iconSize.md} aria-hidden="true" />
         {text ? 'Dismiss' : null}
       </button>
     ) : null
@@ -283,11 +284,11 @@ export function TrialCountdown({
   const pillId = `${uid}-card`
   const pill = (asToggle: boolean) => (
     <button ref={pillRef} type="button" className={cx(styles.pill, styles[tone])} onClick={asToggle ? () => setOpen((v) => !v) : reopen} aria-expanded={asToggle ? open : undefined} aria-controls={asToggle ? pillId : undefined} aria-label={`${plan} trial: ${pillText}${asToggle ? '' : '. Show banner'}`}>
-      <span className={styles.pillCount} aria-hidden="true">{upgraded ? <Check size={11} /> : expired ? <Lock size={10} /> : left}</span>
+      <span className={styles.pillCount} aria-hidden="true">{upgraded ? <Check size={iconSize.xs} /> : expired ? <Lock size={iconSize.xs} /> : left}</span>
       <Fade id={pillText}>{pillText}</Fade>
       {asToggle ? (
         <motion.span className={styles.chevron} initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduced ? transitions.instant : transitions.press} aria-hidden="true">
-          <ChevronDown size={14} />
+          <ChevronDown size={iconSize.sm} />
         </motion.span>
       ) : null}
     </button>
@@ -318,7 +319,7 @@ export function TrialCountdown({
               const Icon = f.icon ?? Check
               return (
                 <li key={f.id} className={cx(styles.feature, expired && styles.featureLost)}>
-                  <Icon size={14} aria-hidden="true" />
+                  <Icon size={iconSize.sm} aria-hidden="true" />
                   <span className={styles.featureLabel}>{f.label}</span>
                   {f.detail ? <span className={styles.featureDetail}>{f.detail}</span> : null}
                 </li>

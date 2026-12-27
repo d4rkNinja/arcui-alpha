@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Bell, Building2, CalendarDays, Check, ChevronDown, Clock, CreditCard, Globe, KeyRound, LayoutGrid, Link2, Mail, Palette, Search, Shield, SlidersHorizontal, Type, Users, Zap, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
@@ -166,7 +167,7 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
           {showDock && (
             <motion.div className={s.dock} role="region" aria-label="Unsaved changes" data-state={save === 'saved' ? 'saved' : 'dirty'} {...fade}>
               {save === 'saved' ? (
-                <span className={s.dockText}><Check size={14} aria-hidden="true" />Tasting room settings saved</span>
+                <span className={s.dockText}><Check size={iconSize.sm} aria-hidden="true" />Tasting room settings saved</span>
               ) : (
                 <>
                   <span className={s.dockText}>
@@ -185,7 +186,7 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
         {!open && (
           <motion.div layoutId={`${uid}-search`} className={s.searchWrap} transition={reduced ? transitions.instant : transitions.layout}>
             <button ref={trigger} type="button" className={s.search} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-              <Search size={14} aria-hidden="true" /><span className={s.searchText}>Search settings</span><kbd className={s.kbd}>⌘K</kbd>
+              <Search size={iconSize.sm} aria-hidden="true" /><span className={s.searchText}>Search settings</span><kbd className={s.kbd}>⌘K</kbd>
             </button>
           </motion.div>
         )}
@@ -199,7 +200,7 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
             return (
               <button key={sec.id} type="button" className={s.railItem} aria-current={section === sec.id ? 'true' : undefined} onClick={() => goSection(sec.id)}>
                 {section === sec.id && <motion.span layoutId={`${uid}-rail`} className={s.railMark} transition={reduced ? transitions.instant : transitions.layout} />}
-                <Icon size={14} aria-hidden="true" />
+                <Icon size={iconSize.sm} aria-hidden="true" />
                 <span className={s.railText}>{sec.label}</span>
                 {count > 0 && <><i className={s.dot} aria-hidden="true" /><span className={s.srOnly}>{count} edited</span></>}
               </button>
@@ -243,7 +244,7 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
           <motion.div className={s.overlay} {...fade}>
             <motion.div layoutId={`${uid}-search`} className={s.palette} role="dialog" aria-modal="true" aria-label="Search settings" onKeyDown={onPaletteKey} transition={reduced ? transitions.instant : transitions.layout}>
               <div className={s.paletteInput}>
-                <Search size={16} aria-hidden="true" />
+                <Search size={iconSize.md} aria-hidden="true" />
                 <input
                   autoFocus
                   role="combobox"
@@ -264,7 +265,7 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
                   const Icon = icons[d.icon]
                   return (
                     <li key={d.id} id={`${uid}-opt-${d.id}`} role="option" aria-selected={i === current} className={s.result} data-active={i === current ? '' : undefined} onMouseEnter={() => setActive(i)} onClick={() => pick(d.id)}>
-                      <Icon size={16} aria-hidden="true" /><span className={s.resultLabel}>{d.label}</span><span className={s.resultSection}>{sectionName(d.section)}</span>
+                      <Icon size={iconSize.md} aria-hidden="true" /><span className={s.resultLabel}>{d.label}</span><span className={s.resultSection}>{sectionName(d.section)}</span>
                     </li>
                   )
                 })}
@@ -336,11 +337,11 @@ function Control({ def, value, onChange, ids, name, invalid }: { def: SettingDef
   if (def.kind === 'select') {
     return (
       <label className={s.select}>
-        <Icon size={14} aria-hidden="true" />
+        <Icon size={iconSize.sm} aria-hidden="true" />
         <select data-control="" aria-labelledby={ids.label} aria-describedby={ids.desc} value={String(value)} onChange={(e) => onChange(e.target.value)}>
           {(def.options ?? []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
-        <ChevronDown size={14} aria-hidden="true" />
+        <ChevronDown size={iconSize.sm} aria-hidden="true" />
       </label>
     )
   }

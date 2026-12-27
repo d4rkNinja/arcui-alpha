@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { AlertTriangle, Check, ChevronRight, ExternalLink, Mail } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -209,7 +210,7 @@ export function MagicLink({
           <ol className={s.progress} aria-label="Sign in progress">
             {PROGRESS.map((label, i) => (
               <li key={label} className={s.stage} data-state={i < current ? 'done' : i === current ? 'current' : 'todo'} aria-current={i === current ? 'step' : undefined}>
-                <span className={s.index}>{i < current ? <Check size={12} aria-hidden="true" /> : i + 1}</span>
+                <span className={s.index}>{i < current ? <Check size={iconSize.xs} aria-hidden="true" /> : i + 1}</span>
                 <span>{label}</span>
               </li>
             ))}
@@ -247,7 +248,7 @@ export function MagicLink({
                 </div>
                 <div className={s.message} id={hintId}>
                   {error ? (
-                    <span key="error" className={cx(s.note, s.noteError)} role="alert"><AlertTriangle size={14} aria-hidden="true" />{error}</span>
+                    <span key="error" className={cx(s.note, s.noteError)} role="alert"><AlertTriangle size={iconSize.sm} aria-hidden="true" />{error}</span>
                   ) : showFix ? (
                     <button key="fix" type="button" className={cx(s.note, s.fix)} onClick={() => { setEmail(fix); setWarned('') }}>
                       Did you mean <strong>{fix}</strong>?
@@ -264,7 +265,7 @@ export function MagicLink({
                         <button type="button" className={s.rowBtn} aria-busy={busy === p || undefined} disabled={anyBusy && busy !== p} onClick={() => void provider(p)}>
                           <Art svg={providerGlyph[p]} className={s.glyph} />
                           <span className={s.rowLabel}>{providerLabel[p]}</span>
-                          <span className={s.rowEnd}>{busy === p ? 'Opening' : <ChevronRight size={16} aria-hidden="true" />}</span>
+                          <span className={s.rowEnd}>{busy === p ? 'Opening' : <ChevronRight size={iconSize.md} aria-hidden="true" />}</span>
                         </button>
                       </li>
                     ))}
@@ -292,9 +293,9 @@ export function MagicLink({
                   {mailApps.map((app) => (
                     <li key={app}>
                       <button type="button" className={s.rowBtn} onClick={() => openMail(app)}>
-                        <Mail size={16} aria-hidden="true" />
+                        <Mail size={iconSize.md} aria-hidden="true" />
                         <span className={s.rowLabel}>Open {mailLabel[app]}</span>
-                        <span className={s.rowEnd}><ExternalLink size={14} aria-hidden="true" /></span>
+                        <span className={s.rowEnd}><ExternalLink size={iconSize.sm} aria-hidden="true" /></span>
                       </button>
                     </li>
                   ))}
@@ -319,7 +320,7 @@ export function MagicLink({
                   </Button>
                 </div>
                 <div className={s.message}>
-                  {resendError && <span className={cx(s.note, s.noteError)} role="alert"><AlertTriangle size={14} aria-hidden="true" />The new link did not go out.</span>}
+                  {resendError && <span className={cx(s.note, s.noteError)} role="alert"><AlertTriangle size={iconSize.sm} aria-hidden="true" />The new link did not go out.</span>}
                 </div>
               </div>
             </div>

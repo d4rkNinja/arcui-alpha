@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
@@ -235,8 +236,8 @@ function StackCard({ id, depth, decision, returnFrom, interactive, zIndex, label
         {children}
         <motion.span className={styles.shade} style={{ opacity: shade }} aria-hidden="true" />
       </div>
-      <motion.span className={styles.stamp} data-side="right" style={{ opacity: keep }} aria-hidden="true"><Icon icon={Tick02Icon} size={16} />{labels.right}</motion.span>
-      <motion.span className={styles.stamp} data-side="left" style={{ opacity: pass }} aria-hidden="true"><Icon icon={Cancel01Icon} size={16} />{labels.left}</motion.span>
+      <motion.span className={styles.stamp} data-side="right" style={{ opacity: keep }} aria-hidden="true"><Icon icon={Tick02Icon} size={iconSize.md} />{labels.right}</motion.span>
+      <motion.span className={styles.stamp} data-side="left" style={{ opacity: pass }} aria-hidden="true"><Icon icon={Cancel01Icon} size={iconSize.md} />{labels.left}</motion.span>
     </motion.div>
   </motion.div>;
 }
@@ -357,15 +358,15 @@ export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, on
         {empty && <motion.div key="empty" className={styles.empty} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }} transition={reduced ? reducedFade : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>
           {renderEmpty ? <EmptySlot render={renderEmpty} onReset={reset} /> : <>
             <p className={styles.emptyTitle}>All cards reviewed</p>
-            <Button variant="secondary" size="sm" type="button" className={styles.control} onClick={reset}><Icon icon={RotateCcwIcon} size={16} />Start over</Button>
+            <Button variant="secondary" size="sm" type="button" className={styles.control} onClick={reset}><Icon icon={RotateCcwIcon} size={iconSize.md} />Start over</Button>
           </>}
         </motion.div>}
       </AnimatePresence>
     </div>
     <div className={styles.controls}>
-      <Control onClick={() => decide("left")} disabled={!top}><Icon icon={Cancel01Icon} size={16} />{labels.left}</Control>
-      <Control onClick={undo} disabled={!history.length} tone="quiet"><Icon icon={RotateCcwIcon} size={16} /><span className={styles.controlLabel}>Undo</span></Control>
-      <Control onClick={() => decide("right")} disabled={!top} tone="primary"><Icon icon={Tick02Icon} size={16} />{labels.right}</Control>
+      <Control onClick={() => decide("left")} disabled={!top}><Icon icon={Cancel01Icon} size={iconSize.md} />{labels.left}</Control>
+      <Control onClick={undo} disabled={!history.length} tone="quiet"><Icon icon={RotateCcwIcon} size={iconSize.md} /><span className={styles.controlLabel}>Undo</span></Control>
+      <Control onClick={() => decide("right")} disabled={!top} tone="primary"><Icon icon={Tick02Icon} size={iconSize.md} />{labels.right}</Control>
     </div>
     <p id={hintId} className={styles.srOnly}>Drag the top card, or use the left and right arrow keys to {labels.left.toLowerCase()} or {labels.right.toLowerCase()} it. Backspace undoes the last decision.</p>
     <p className={styles.srOnly} role="status" aria-live="polite">{message}</p>

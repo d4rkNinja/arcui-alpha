@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, PointerEvent, ReactNode } from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
@@ -8,6 +9,7 @@ import { AnimatePresence, motion, animate, useMotionValue } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { Check, ChevronDown, Copy, X } from "lucide-react";
 import { motionTokens } from "../../../design-system/motion/motion-tokens";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import styles from "./input-group.module.css";
 import { writeClipboard } from "../../../utilities/arc/use-copy-feedback";
 
@@ -113,7 +115,7 @@ export function InputGroupCopyButton({ value, label = "Copy", copiedLabel = "Cop
   const width = widths[state];
   const icon = state === "copied"
     ? <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><motion.path d="M4 12l5 5L20 6" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: motionTokens.duration.standard, ease: copyEase, delay: .04 }} /></svg>
-    : state === "failed" ? <X size={16} strokeWidth={1.75} /> : <Copy size={16} strokeWidth={1.75} />;
+    : state === "failed" ? <X size={iconSize.md} strokeWidth={1.75} /> : <Copy size={iconSize.md} strokeWidth={1.75} />;
   const fitWidth = useFitWidth(width, reduced);
   return <InputGroupButton {...props} iconOnly={!label} className={join(styles.copy, className)} data-state={state} onClick={copy} aria-label={label ? undefined : state === "copied" ? copiedLabel : state === "failed" ? "Copy failed" : "Copy"}>
     <span className={styles.copyIcon} aria-hidden="true">
@@ -165,15 +167,16 @@ export function InputGroupSelect({ options, value, defaultValue, onValueChange, 
             initial="enter" animate="center" exit="exit" transition={reduced ? { duration: 0 } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{shown?.short ?? shown?.label}</motion.span>
         </AnimatePresence>
       </span>
-      <SelectPrimitive.Icon className={styles.selectChevron}><ChevronDown size={14} strokeWidth={1.75} aria-hidden="true" /></SelectPrimitive.Icon>
+      <SelectPrimitive.Icon className={styles.selectChevron}><ChevronDown size={iconSize.sm} strokeWidth={1.75} aria-hidden="true" /></SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content className={styles.menu} position="popper" sideOffset={6} align="start" collisionPadding={12}>
-        <SelectPrimitive.Viewport>
+        <SelectPrimitive.Viewport className={styles.viewport}>
+          <GlideHighlight className={styles.glide} />
           {options.map(option => <SelectPrimitive.Item key={option.value} value={option.value} className={styles.item}>
             <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
             {option.short && option.short !== option.label ? <span className={styles.itemShort} aria-hidden="true">{option.short}</span> : null}
-            <SelectPrimitive.ItemIndicator className={styles.indicator}><Check size={15} strokeWidth={2} aria-hidden="true" /></SelectPrimitive.ItemIndicator>
+            <SelectPrimitive.ItemIndicator className={styles.indicator}><Check size={iconSize.md} strokeWidth={2} aria-hidden="true" /></SelectPrimitive.ItemIndicator>
           </SelectPrimitive.Item>)}
         </SelectPrimitive.Viewport>
       </SelectPrimitive.Content>

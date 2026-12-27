@@ -1,4 +1,5 @@
 'use client'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion, useDragControls, type PanInfo, type Transition } from 'motion/react'
 import { Bell, Camera, Check, ChevronLeft, ChevronRight, ClipboardList, RotateCcw, X } from 'lucide-react'
 import {
@@ -266,12 +267,12 @@ export function Sheet({ id, title, description, children, footer, backLabel, dis
               {!dialog && <span className={styles.grab} aria-hidden="true" />}
               {index > 0 && (
                 <button type="button" data-sheet-chrome className={styles.back} onClick={pop} aria-label={`Back to ${parent?.backLabel ?? parent?.title ?? 'previous'}`}>
-                  <ChevronLeft size={16} aria-hidden="true" />Back
+                  <ChevronLeft size={iconSize.md} aria-hidden="true" />Back
                 </button>
               )}
               <h2 id={`${uid}-title`} className={styles.title}>{title}</h2>
               <button type="button" data-sheet-chrome className={styles.chrome} onClick={close} aria-label={stack.length > 1 ? 'Close all' : 'Close'}>
-                <X size={16} aria-hidden="true" />
+                <X size={iconSize.md} aria-hidden="true" />
               </button>
             </div>
             {description && <p id={`${uid}-desc`} className={styles.description}>{description}</p>}
@@ -320,7 +321,7 @@ export function NestedSheets({ defaultMode = 'auto', name = 'Tobias Wren' }: Nes
     <div className={styles.demo} data-house>
       <div className={styles.bar}>
         <SegmentedControl label="Presentation" value={mode} onValueChange={setMode} options={[{ value: 'auto', label: 'By width' }, { value: 'sheet', label: 'Bottom sheets' }, { value: 'dialog', label: 'Centered' }]} />
-        <button type="button" className={styles.reset} onClick={reset}><RotateCcw size={14} aria-hidden="true" />Reset</button>
+        <button type="button" className={styles.reset} onClick={reset}><RotateCcw size={iconSize.sm} aria-hidden="true" />Reset</button>
       </div>
       <div className={styles.stage}>
         <SheetStack contained stack={stack} onStackChange={setStack} mode={mode as Mode}>
@@ -333,7 +334,7 @@ export function NestedSheets({ defaultMode = 'auto', name = 'Tobias Wren' }: Nes
             <div className={styles.main}>
               <div className={styles.ticketHead}>
                 <h3 className={styles.ticketTitle}>Ticket 2041</h3>
-                <SheetTrigger sheet="ticket" className={styles.primary}><ClipboardList size={16} aria-hidden="true" />Edit ticket</SheetTrigger>
+                <SheetTrigger sheet="ticket" className={styles.primary}><ClipboardList size={iconSize.md} aria-hidden="true" />Edit ticket</SheetTrigger>
               </div>
               <dl className={styles.facts}>
                 <div className={styles.fact}><dt>Item</dt><dd>Ladder back chair</dd></div>
@@ -349,14 +350,14 @@ export function NestedSheets({ defaultMode = 'auto', name = 'Tobias Wren' }: Nes
               <SheetTrigger sheet="customer" className={styles.rowButton}>
                 <img className={styles.rowAvatar} src={avatar} alt="" width={36} height={36} />
                 <span className={styles.rowText}><span className={styles.name}>{name}</span><span className={styles.role}>Customer</span></span>
-                <ChevronRight size={16} className={styles.chev} aria-hidden="true" />
+                <ChevronRight size={iconSize.md} className={styles.chev} aria-hidden="true" />
               </SheetTrigger>
               <div className={styles.item}>
-                <Bell size={16} aria-hidden="true" /><span className={styles.itemLabel}>Text me when it is ready</span>
+                <Bell size={iconSize.md} aria-hidden="true" /><span className={styles.itemLabel}>Text me when it is ready</span>
                 <Switch aria-label="Text me when it is ready" checked={ready} onCheckedChange={setReady} />
               </div>
               <div className={styles.item}>
-                <Camera size={16} aria-hidden="true" /><span className={styles.itemLabel}>Weekly progress photos</span>
+                <Camera size={iconSize.md} aria-hidden="true" /><span className={styles.itemLabel}>Weekly progress photos</span>
                 <Switch aria-label="Weekly progress photos" checked={photos} onCheckedChange={setPhotos} />
               </div>
             </div>
@@ -369,7 +370,7 @@ export function NestedSheets({ defaultMode = 'auto', name = 'Tobias Wren' }: Nes
             </label>
             <SheetTrigger sheet="repair" className={cx(styles.rowButton, styles.boxed)}>
               <span className={styles.rowText}><span className={styles.fieldLabel}>Repair type</span><span className={styles.name}>{repair}</span></span>
-              <ChevronRight size={16} className={styles.chev} aria-hidden="true" />
+              <ChevronRight size={iconSize.md} className={styles.chev} aria-hidden="true" />
             </SheetTrigger>
           </Sheet>
 
@@ -378,7 +379,7 @@ export function NestedSheets({ defaultMode = 'auto', name = 'Tobias Wren' }: Nes
               {REPAIRS.map((r, i) => (
                 <button key={r} type="button" role="radio" aria-checked={repair === r} tabIndex={repair === r ? 0 : -1} className={cx(styles.item, styles.choice)} onClick={() => setRepair(r)} onKeyDown={(e) => onRepairKey(e, i)}>
                   <span className={styles.itemLabel}>{r}</span>
-                  <Check size={16} className={cx(styles.tick, repair === r && styles.tickOn)} aria-hidden="true" />
+                  <Check size={iconSize.md} className={cx(styles.tick, repair === r && styles.tickOn)} aria-hidden="true" />
                 </button>
               ))}
             </div>

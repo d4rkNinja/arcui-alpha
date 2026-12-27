@@ -2,13 +2,15 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertTriangle, ArrowRight, Check, Crosshair, FileText, Maximize2, Pencil, ScanLine, Square, ZoomIn, ZoomOut } from 'lucide-react'
 import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { InlineCounter } from '../../components/kit/kit'
 import { ModelMark } from './model-picker'
 import { crestPaths } from './document-extract-art'
+import { Button } from '../../components/actions/button/button'
+import { ElasticIndicator } from '../../design-system/motion/indicator'
 import s from './document-extract.module.css'
 
 export type FieldType = 'string' | 'date' | 'money' | 'currency' | 'iban'
@@ -309,21 +311,21 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
           <AnimatePresence initial={false}>
             {parsed?.error ? (
               <motion.p id={`${uid}-${f.key}-err`} className={s.error} initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduce ? transitions.instant : transitions.collapse}>
-                <AlertTriangle size={13} aria-hidden />
+                <AlertTriangle size={iconSize.sm} aria-hidden />
                 <span>{parsed.error}</span>
               </motion.p>
             ) : null}
           </AnimatePresence>
         </div>
         <span className={s.mark}>
-          {v?.status === 'accepted' || v?.status === 'checked' ? <span className={s.markDone}><Check size={14} aria-hidden />Checked</span> : v?.status === 'edited' ? <span className={s.markDone}><Pencil size={13} aria-hidden />Edited</span> : v ? (
+          {v?.status === 'accepted' || v?.status === 'checked' ? <span className={s.markDone}><Check size={iconSize.sm} aria-hidden />Checked</span> : v?.status === 'edited' ? <span className={s.markDone}><Pencil size={iconSize.sm} aria-hidden />Edited</span> : v ? (
             <span className={s.confWrap}>
               <span className={s.conf} role="img" aria-label={`Confidence ${pct} percent`} data-low={low || undefined}><span className={s.confFill} style={{ width: `${pct}%` }} /></span>
               <span className={s.pct} aria-hidden>{pct}%</span>
             </span>
           ) : null}
         </span>
-        {v ? <button type="button" className={s.find} aria-label={`Find ${f.label} on the slip`} title="Find on the slip" onClick={() => find(f.key)}><Crosshair size={15} aria-hidden /></button> : <span className={s.findSpace} aria-hidden />}
+        {v ? <Button type="button" variant="ghost" size="xs" iconOnly className={s.find} aria-label={`Find ${f.label} on the slip`} title="Find on the slip" onClick={() => find(f.key)}><Crosshair size={iconSize.md} aria-hidden /></Button> : <span className={s.findSpace} aria-hidden />}
       </div>
     )
   }
@@ -349,41 +351,41 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
     <div ref={root} className={`${s.root} ${className ?? ''}`} data-house onKeyDown={(e) => { if (e.key === 'Escape') { if (running) stop(); else { setActive(null); setLit(null) } } }}>
       <header className={s.head}>
         <h3 className={s.title}>{schema.title} desk</h3>
-        <span className={s.file}><FileText size={14} aria-hidden />bh-slip-4072.pdf</span>
+        <span className={s.file}><FileText size={iconSize.sm} aria-hidden />bh-slip-4072.pdf</span>
       </header>
 
       <div className={s.body}>
         <ol className={s.steps} aria-label="Intake steps">
           <li className={s.stepItem} data-state={readState}>
-            <span className={s.stepMark} aria-hidden>{readState === 'done' ? <Check size={13} /> : 1}</span>
+            <span className={s.stepMark} aria-hidden>{readState === 'done' ? <Check size={iconSize.sm} /> : 1}</span>
             <div className={s.stepBody}>
               <p className={s.stepTitle}>Read the slip</p>
               <p className={s.stepNote}><Swap id={filled ? 'n' : '0'}>{filled ? `${filled} of ${total} values read` : 'Nothing read yet'}</Swap></p>
-              <button type="button" className={s.extract} onClick={running ? stop : start}>
+              <Button type="button" variant="primary" size="sm" className={s.extract} onClick={running ? stop : start}>
                 <Swap id={running ? 'stop' : phase === 'idle' ? 'go' : 'again'}>
-                  {running ? <><Square size={13} fill="currentColor" aria-hidden />Stop</> : <><ScanLine size={16} aria-hidden />{phase === 'idle' ? 'Read slip' : 'Read again'}</>}
+                  {running ? <><Square size={iconSize.sm} fill="currentColor" aria-hidden />Stop</> : <><ScanLine size={iconSize.md} aria-hidden />{phase === 'idle' ? 'Read slip' : 'Read again'}</>}
                 </Swap>
-              </button>
+              </Button>
               <div className={s.track} aria-hidden>
                 <motion.span className={s.trackFill} data-done={accepted || undefined} initial={false} animate={{ scaleX: filled / total }} transition={reduce ? transitions.instant : transitions.spring} />
               </div>
             </div>
           </li>
           <li className={s.stepItem} data-state={checkState}>
-            <span className={s.stepMark} aria-hidden>{checkState === 'done' ? <Check size={13} /> : 2}</span>
+            <span className={s.stepMark} aria-hidden>{checkState === 'done' ? <Check size={iconSize.sm} /> : 2}</span>
             <div className={s.stepBody}>
               <p className={s.stepTitle}>Check doubtful values</p>
               <p className={s.stepNote}><Swap id={statusText}>{statusText}</Swap></p>
-              <button type="button" className={s.next} disabled={!flagged} onClick={goNext}>Next to check<ArrowRight size={14} aria-hidden /></button>
+              <Button type="button" variant="secondary" size="sm" className={s.next} disabled={!flagged} onClick={goNext}>Next to check<ArrowRight size={iconSize.sm} aria-hidden /></Button>
             </div>
           </li>
           <li className={s.stepItem} data-state={handState}>
-            <span className={s.stepMark} aria-hidden>{handState === 'done' ? <Check size={13} /> : 3}</span>
+            <span className={s.stepMark} aria-hidden>{handState === 'done' ? <Check size={iconSize.sm} /> : 3}</span>
             <div className={s.stepBody}>
               <p className={s.stepTitle}>Hand over</p>
-              <button type="button" className={s.accept} disabled={!filled || running || accepted} onClick={accept}>
-                <Swap id={accepted ? 'ok' : 'all'}>{accepted ? <><Check size={15} aria-hidden />Handed over</> : 'Hand over data'}</Swap>
-              </button>
+              <Button type="button" variant="secondary" size="sm" className={s.accept} disabled={!filled || running || accepted} onClick={accept}>
+                <Swap id={accepted ? 'ok' : 'all'}>{accepted ? <><Check size={iconSize.md} aria-hidden />Handed over</> : 'Hand over data'}</Swap>
+              </Button>
             </div>
           </li>
           <li className={s.readout}>
@@ -396,9 +398,9 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
 
         <div className={s.main}>
           <div className={s.tabs} role="tablist" aria-label="Desk views">
+            <ElasticIndicator selector='[aria-selected="true"]' className={s.tabBg} />
             {tabs.map((t) => (
               <button key={t.id} type="button" role="tab" id={`${uid}-tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`${uid}-panel`} tabIndex={tab === t.id ? 0 : -1} className={s.tab} onClick={() => setTab(t.id)} onKeyDown={moveTab}>
-                {tab === t.id && <motion.span layoutId={`${uid}-tab`} className={s.tabBg} transition={reduce ? transitions.instant : transitions.spring} />}
                 <span className={s.tabText}>{t.label}</span>
               </button>
             ))}
@@ -416,8 +418,8 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
                           {needs.map((f) => (
                             <li key={f.key} className={s.reviewItem}>
                               <p className={s.reviewHead}><span className={s.reviewLabel}>{f.label}</span><span className={s.reviewValue}>{values[f.key].text}</span></p>
-                              <p id={`${uid}-${f.key}-note`} className={s.reviewNote}><AlertTriangle size={13} aria-hidden /><span>{values[f.key].note}</span></p>
-                              <button type="button" className={s.looks} onClick={() => check(f.key)}>Looks right</button>
+                              <p id={`${uid}-${f.key}-note`} className={s.reviewNote}><AlertTriangle size={iconSize.sm} aria-hidden /><span>{values[f.key].note}</span></p>
+                              <Button type="button" variant="soft" size="xs" className={s.looks} onClick={() => check(f.key)}>Looks right</Button>
                             </li>
                           ))}
                         </ul>
@@ -443,7 +445,7 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
                                           <input className={s.cell} aria-label={`${schema.table.columns[ci]}, lot ${ri + 1}`} value={c} onChange={(e) => setRows((all) => all.map((x, k) => (k === ri ? { ...x, cells: x.cells.map((y, m) => (m === ci ? e.target.value : y)) } : x)))} />
                                         </td>
                                       ))}
-                                      <td className={s.findCell}>{ri === 0 ? <button type="button" className={s.find} aria-label={`Find ${schema.table.label} on the slip`} title="Find on the slip" onClick={() => find(schema.table.key)}><Crosshair size={15} aria-hidden /></button> : null}</td>
+                                      <td className={s.findCell}>{ri === 0 ? <Button type="button" variant="ghost" size="xs" iconOnly className={s.find} aria-label={`Find ${schema.table.label} on the slip`} title="Find on the slip" onClick={() => find(schema.table.key)}><Crosshair size={iconSize.md} aria-hidden /></Button> : null}</td>
                                     </motion.tr>
                                   ))
                                 )}
@@ -464,10 +466,10 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
                   <div className={s.toolbar}>
                     <span className={s.hintLine}>{lit ? `Showing: ${sourceName[litSource ?? ''] ?? 'the source'}` : 'Use Find on a value to light its source here.'}</span>
                     <div className={s.zoomTools} role="group" aria-label="Page zoom">
-                      <button type="button" className={s.tool} aria-label="Shrink page" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.25).toFixed(2)))}><ZoomOut size={16} aria-hidden /></button>
+                      <Button type="button" variant="ghost" size="sm" iconOnly className={s.tool} aria-label="Shrink page" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.25).toFixed(2)))}><ZoomOut size={iconSize.md} aria-hidden /></Button>
                       <span className={s.zoom} role="status">{Math.round(zoom * 100)}%</span>
-                      <button type="button" className={s.tool} aria-label="Enlarge page" onClick={() => setZoom((z) => Math.min(3, +(z + 0.25).toFixed(2)))}><ZoomIn size={16} aria-hidden /></button>
-                      <button type="button" className={s.tool} aria-label="Fit page to width" aria-pressed={zoom === 1} onClick={() => setZoom(1)}><Maximize2 size={15} aria-hidden /></button>
+                      <Button type="button" variant="ghost" size="sm" iconOnly className={s.tool} aria-label="Enlarge page" onClick={() => setZoom((z) => Math.min(3, +(z + 0.25).toFixed(2)))}><ZoomIn size={iconSize.md} aria-hidden /></Button>
+                      <Button type="button" variant="ghost" size="sm" iconOnly className={s.tool} aria-label="Fit page to width" aria-pressed={zoom === 1} onClick={() => setZoom(1)}><Maximize2 size={iconSize.md} aria-hidden /></Button>
                     </div>
                   </div>
                   <div
