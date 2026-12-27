@@ -1,7 +1,7 @@
 'use client'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUp, Asterisk, Bug, Check, ChevronDown, FileText, Gem, GitBranch, Globe, Hexagon, HardDrive, Image as ImageIcon, Mic, PenLine, Plus, RotateCcw, Square, Upload, X, Brain } from 'lucide-react'
+import { Archive, Camera, Check, ChevronDown, ChevronRight, Compass, CornerDownLeft, FileText, FlaskConical, Leaf, Mic, PenLine, Plus, RotateCcw, SlidersHorizontal, Square, Stethoscope, Upload, Wind, X } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Tooltip } from '../../components/overlays/tooltip/tooltip'
 import { TextMorph } from '../../components/typography/text-morph/text-morph'
@@ -21,7 +21,7 @@ export interface ComposerModel {
   short: string
   /** One line description in the menu. */
   note: string
-  /** Generic glyph family for the model. */
+  /** Glyph family for the model. */
   mark: 'claude' | 'openai' | 'gemini'
   defaultEffort: ComposerEffort
 }
@@ -50,31 +50,32 @@ export interface ComposerMessage {
 }
 
 export const sampleModels: ComposerModel[] = [
-  { id: 'opus', name: 'Opus 5.5', short: 'Opus 5.5', note: 'Most capable for hard problems', mark: 'claude', defaultEffort: 'Medium' },
-  { id: 'sonnet', name: 'Sonnet 5.5', short: 'Sonnet 5.5', note: 'Balanced speed and quality', mark: 'claude', defaultEffort: 'Medium' },
-  { id: 'haiku', name: 'Haiku 5.5', short: 'Haiku 5.5', note: 'Fastest for quick answers', mark: 'claude', defaultEffort: 'Low' },
-  { id: 'sol', name: 'Sol 6.1', short: 'Sol 6.1', note: 'General purpose reasoning', mark: 'openai', defaultEffort: 'Medium' },
-  { id: 'argon', name: 'Argon 4', short: 'Argon 4', note: 'Long documents and images', mark: 'gemini', defaultEffort: 'Medium' },
+  { id: 'fenwick-large', name: 'Fenwick Large', short: 'Fenwick L', note: 'Best for complex case reviews', mark: 'claude', defaultEffort: 'Medium' },
+  { id: 'fenwick-mid', name: 'Fenwick Mid', short: 'Fenwick M', note: 'Balanced for daily notes', mark: 'claude', defaultEffort: 'Medium' },
+  { id: 'fenwick-quick', name: 'Fenwick Quick', short: 'Fenwick Q', note: 'Fast for short lookups', mark: 'claude', defaultEffort: 'Low' },
+  { id: 'tarn-2', name: 'Tarn 2', short: 'Tarn 2', note: 'Careful step by step reasoning', mark: 'openai', defaultEffort: 'Medium' },
+  { id: 'orrery-4', name: 'Orrery 4', short: 'Orrery 4', note: 'Long records and photos', mark: 'gemini', defaultEffort: 'Medium' },
 ]
 
 export const sampleSuggestions: Suggestion[] = [
-  { id: 'plan', label: 'Summarize the Q4 launch plan', prompt: 'Summarize the Q4 launch plan in five bullets.', icon: 'summary' },
-  { id: 'reply', label: 'Draft a reply to Priya', prompt: 'Draft a reply to Priya about the revised schedule.', icon: 'draft' },
-  { id: 'bug', label: 'Explain the checkout retry bug', prompt: 'Explain the checkout retry bug and suggest a fix.', icon: 'bug' },
+  { id: 'history', label: 'Check which of Biscuit\u2019s vaccines are overdue', prompt: 'Check which of Biscuit\u2019s vaccines are overdue and list the due dates.', icon: 'summary' },
+  { id: 'aftercare', label: 'Write an aftercare card for Ilario Pesce', prompt: 'Write a short aftercare card for Ilario Pesce about his cat\u2019s dental cleaning.', icon: 'draft' },
+  { id: 'limp', label: 'Work out why Tuesday\u2019s calf is lame', prompt: 'Work out the likely causes of the lame calf from Tuesday\u2019s farm call and suggest next steps.', icon: 'bug' },
 ]
 
 const efforts: ComposerEffort[] = ['Low', 'Medium', 'High']
+const effortText: Record<ComposerEffort, string> = { Low: 'Brief', Medium: 'Standard', High: 'Thorough' }
 const commands = [
-  { value: '/summarize', note: 'Summarize the text or a file' },
-  { value: '/translate', note: 'Translate into another language' },
-  { value: '/explain', note: 'Explain step by step' },
-  { value: '/fix', note: 'Find and fix a problem' },
+  { value: '/recap', note: 'Condense a record or file' },
+  { value: '/handout', note: 'Write a card for the owner' },
+  { value: '/walkthrough', note: 'Step through a finding' },
+  { value: '/dose', note: 'Check a dose range' },
 ]
 const mentionGroups = [
-  { group: 'Files', options: [{ value: '@checkout-flow.fig', note: 'Design file' }, { value: '@retry-policy.md', note: 'Markdown' }] },
-  { group: 'Docs', options: [{ value: '@launch-plan', note: 'Q4 launch plan' }, { value: '@api-reference', note: 'API reference' }] },
+  { group: 'Patient records', options: [{ value: '@biscuit-chart', note: 'Beagle, 6 years' }, { value: '@rabies-schedule.pdf', note: 'Vaccine PDF' }] },
+  { group: 'Reference sheets', options: [{ value: '@route-sheet-tue', note: 'Tuesday route' }, { value: '@formulary', note: 'Clinic formulary' }] },
 ]
-const reply = 'This is a simulated reply, so nothing was sent to a model. Pass onSend and return an async iterable of text to stream a real answer into this thread. Stop aborts the signal you receive, and the same block handles progress and errors.'
+const reply = 'This reply is a simulation, so nothing left your browser. Pass onSend and return an async iterable of text to stream a real answer into this thread. Stop cancels the signal you receive, and progress and errors are handled for you.'
 
 type Phase = 'idle' | 'thinking' | 'streaming' | 'done' | 'stopped' | 'error'
 type Upload = ComposerAttachment & { id: number; progress: number }
@@ -93,11 +94,11 @@ function wait(ms: number, signal: AbortSignal) {
 }
 
 function ModelMark({ mark }: { mark: ComposerModel['mark'] }) {
-  const Icon = mark === 'claude' ? Asterisk : mark === 'openai' ? Hexagon : Gem
+  const Icon = mark === 'claude' ? Leaf : mark === 'openai' ? Compass : Wind
   return <Icon className={styles.mark} data-mark={mark} size={16} strokeWidth={2.25} aria-hidden="true" />
 }
 
-const suggestionIcon = { summary: FileText, draft: PenLine, bug: Bug } as const
+const suggestionIcon = { summary: FileText, draft: PenLine, bug: Stethoscope } as const
 
 function Ring({ value, className }: { value: number; className?: string }) {
   const r = 15
@@ -110,22 +111,22 @@ function Ring({ value, className }: { value: number; className?: string }) {
   )
 }
 
-/** The prompt box of an AI app on a minimal chat stage: tools, model menu, commands, mentions, attachments and a streaming reply. Simulated unless onSend streams. */
+/** The practice assistant prompt box: one mode menu beside the add and dictate buttons, an inline command list, attachments, starter chips and a streaming reply in a ruled thread. Simulated unless onSend streams. */
 export function PromptComposer({
   onSend,
-  greeting = 'How can I help?',
+  greeting = 'What do you need before the next visit?',
   suggestions = sampleSuggestions,
   models = sampleModels,
   defaultModel,
-  placeholder = 'Ask anything, / commands, @ context',
+  placeholder = 'Ask about a patient, / for commands, @ for records',
   maxLength = 4000,
   className,
 }: {
   /** Called with every sent message. Return an async iterable of text deltas to stream a real reply. Stop aborts the signal. */
   onSend?: (message: ComposerMessage, options: { signal: AbortSignal }) => void | Promise<void> | AsyncIterable<string>
-  /** Heading of the new chat state. */
+  /** Heading shown before the first message. */
   greeting?: string
-  /** Up to three starters shown under the composer. */
+  /** Up to three starter chips shown under the composer. */
   suggestions?: Suggestion[]
   /** Models in the model menu. */
   models?: ComposerModel[]
@@ -207,7 +208,7 @@ export function PromptComposer({
     setChunks([])
     setProgress(0)
     setPhase('thinking')
-    setStatus('Message sent. The reply is simulated unless onSend streams one.')
+    setStatus('Question sent. The reply is simulated unless onSend streams one.')
     try {
       const result = onSend?.(message, { signal: ctrl.signal })
       if (isAsyncIterable(result)) {
@@ -233,17 +234,17 @@ export function PromptComposer({
       if (ctrl.signal.aborted) throw new DOMException('Aborted', 'AbortError')
       setProgress(1)
       setPhase('done')
-      setStatus('Reply finished.')
+      setStatus('Answer complete.')
     } catch (error) {
-      if (ctrl.signal.aborted) { setPhase('stopped'); setStatus('Reply stopped.') }
-      else { setPhase('error'); setStatus(`The reply failed: ${error instanceof Error ? error.message : 'unknown error'}`) }
+      if (ctrl.signal.aborted) { setPhase('stopped'); setStatus('Answer stopped.') }
+      else { setPhase('error'); setStatus(`The answer failed: ${error instanceof Error ? error.message : 'unknown error'}`) }
     }
   }
 
   function send() {
     if (busy) { abort.current?.abort(); return }
     if (!ready) {
-      setStatus(uploading ? 'Wait for uploads to finish.' : over ? 'The message is over the limit.' : 'Type a message to send.')
+      setStatus(uploading ? 'Wait for the attachments to finish.' : over ? 'The question is over the length limit.' : 'Write a question first.')
       return
     }
     const tokens = text.match(/(?:^|\s)([/@]\S+)/g)?.map((t) => t.trim()) ?? []
@@ -272,7 +273,7 @@ export function PromptComposer({
     if (pasted.length > 600) {
       e.preventDefault()
       addUpload('Pasted text', 'paste', 1)
-      setStatus('Long paste added as an attachment.')
+      setStatus('The long paste was added as an attachment.')
     }
   }
 
@@ -281,65 +282,59 @@ export function PromptComposer({
     if (!next) return
     setModelId(id)
     setEffort(next.defaultEffort)
-    setStatus(`Model ${next.name}, ${next.defaultEffort} effort.`)
+    setStatus(`Model ${next.name}, ${effortText[next.defaultEffort]} effort.`)
   }
 
   const ratio = text.length / maxLength
   const thread = sent !== null
+  const still = reduced ? transitions.instant : undefined
   const summary: ReactNode = (() => {
     if (!sent) return null
-    if (phase === 'thinking') return <span className={styles.shimmer}>{sent.webSearch ? 'Searching the web' : 'Thinking'}</span>
+    if (phase === 'thinking') return <span className={styles.shimmer}>{sent.webSearch ? 'Cross-checking records' : 'Thinking it through'}</span>
     return (
       <>
-        {sent.webSearch && <span className={styles.step}>Searched 6 sites</span>}
-        {sent.thinking && <span className={styles.step}>Thought for 1s</span>}
+        {sent.webSearch && <span className={styles.step}>Cross-checked 6 records</span>}
+        {sent.thinking && <span className={styles.step}>Showed its working</span>}
       </>
     )
   })()
 
   return (
-    <div className={cx(styles.root, thread && styles.thread, className)}>
+    <div className={cx(styles.root, thread && styles.thread, className)} data-house="">
       <div className={styles.stage}>
         {thread ? (
           <div className={styles.messages} aria-label="Conversation">
-            <motion.div className={styles.bubble} initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? { duration: 0 } : transitions.press}>
-              {sent.text}
-              {sent.attachments.length > 0 && <span className={styles.bubbleFiles}>{sent.attachments.map((a) => a.name).join(', ')}</span>}
+            <motion.div className={styles.turn} initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={still ?? transitions.press}>
+              <span className={styles.who}>You</span>
+              <div className={styles.bubble}>
+                {sent.text}
+                {sent.attachments.length > 0 && <span className={styles.bubbleFiles}>{sent.attachments.map((a) => a.name).join(', ')}</span>}
+              </div>
             </motion.div>
-            <div className={styles.answer}>
-              <div className={styles.steps}>{summary}</div>
-              {chunks.length > 0 && <p className={styles.reply}>{chunks.map((c, i) => <span key={i} className={styles.chunk}>{c}</span>)}</p>}
-              {phase === 'stopped' && <p className={styles.note}>Stopped.</p>}
-              {phase === 'error' && <p className={styles.error}>The reply failed.</p>}
-              {(phase === 'done' || phase === 'stopped' || phase === 'error') && sent && (
-                <button type="button" className={styles.retry} onClick={() => void run(sent)}><RotateCcw size={14} aria-hidden="true" /> Retry</button>
-              )}
+            <div className={styles.turn}>
+              <span className={styles.who}>Assistant</span>
+              <div className={styles.answer}>
+                <div className={styles.steps}>{summary}</div>
+                {chunks.length > 0 && <p className={styles.reply}>{chunks.map((c, i) => <span key={i} className={styles.chunk}>{c}</span>)}</p>}
+                {phase === 'stopped' && <p className={styles.note}>You stopped this answer.</p>}
+                {phase === 'error' && <p className={styles.error}>The answer failed.</p>}
+                {(phase === 'done' || phase === 'stopped' || phase === 'error') && sent && (
+                  <button type="button" className={styles.retry} onClick={() => void run(sent)}><RotateCcw size={14} aria-hidden="true" /> Ask again</button>
+                )}
+              </div>
             </div>
           </div>
         ) : (
           <h2 className={styles.greeting}>{greeting}</h2>
         )}
 
-        <motion.div layout="position" transition={reduced ? { duration: 0 } : transitions.spring} className={styles.dock}>
+        <motion.div layout="position" transition={still ?? transitions.spring} className={styles.dock}>
           <div className={styles.composer}>
-            {listOpen && (
-              <ul className={styles.list} role="listbox" id={`${uid}-list`} aria-label={trigger.startsWith('/') ? 'Commands' : 'Files and docs'}>
-                {options.map((o, i) => (
-                  <li key={o.value} role="presentation">
-                    {o.group && options[i - 1]?.group !== o.group && <span className={styles.group}>{o.group}</span>}
-                    <button type="button" tabIndex={-1} role="option" id={`${uid}-o${i}`} aria-selected={i === activeIndex} data-active={i === activeIndex || undefined} className={styles.option} onMouseDown={(e) => e.preventDefault()} onClick={() => insert(o.value)}>
-                      <span>{o.value}</span><span className={styles.optionNote}>{o.note}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-
             {uploads.length > 0 && (
               <ul className={styles.chips} aria-label="Attachments">
                 <AnimatePresence initial={false}>
                   {uploads.map((u) => (
-                    <motion.li key={u.id} layout="position" className={styles.attach} initial={reduced ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95, transition: transitions.exit }} transition={reduced ? { duration: 0 } : transitions.press}>
+                    <motion.li key={u.id} layout="position" className={styles.attach} initial={reduced ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95, transition: reduced ? transitions.instant : transitions.exit }} transition={still ?? transitions.press}>
                       <span className={styles.attachIcon}>{u.progress < 1 ? <Ring value={u.progress} className={styles.attachRing} /> : <Check size={14} aria-hidden="true" />}</span>
                       <span className={styles.attachName}>{u.name}</span>
                       <button type="button" className={styles.attachRemove} aria-label={u.progress < 1 ? `Cancel upload of ${u.name}` : `Remove ${u.name}`} onClick={() => setUploads((l) => l.filter((x) => x.id !== u.id))}><X size={12} /></button>
@@ -353,7 +348,7 @@ export function PromptComposer({
               ref={area}
               className={styles.input}
               rows={1}
-              aria-label="Message"
+              aria-label="Your question"
               aria-describedby={`${uid}-hint`}
               aria-controls={listOpen ? `${uid}-list` : undefined}
               aria-activedescendant={listOpen ? `${uid}-o${activeIndex}` : undefined}
@@ -367,7 +362,20 @@ export function PromptComposer({
               onKeyDown={onKeyDown}
               onPaste={onPaste}
             />
-            <span id={`${uid}-hint`} className={styles.srOnly}>Enter sends. Shift Enter adds a line. Type / for commands or @ for files and docs.</span>
+            <span id={`${uid}-hint`} className={styles.srOnly}>Enter asks. Shift Enter adds a line. Type / for commands or @ for patient records and reference sheets.</span>
+
+            {listOpen && (
+              <ul className={styles.list} role="listbox" id={`${uid}-list`} aria-label={trigger.startsWith('/') ? 'Commands' : 'Records and reference sheets'}>
+                {options.map((o, i) => (
+                  <li key={o.value} role="presentation">
+                    {o.group && options[i - 1]?.group !== o.group && <span className={styles.group}>{o.group}</span>}
+                    <button type="button" tabIndex={-1} role="option" id={`${uid}-o${i}`} aria-selected={i === activeIndex} data-active={i === activeIndex || undefined} className={styles.option} onMouseDown={(e) => e.preventDefault()} onClick={() => insert(o.value)}>
+                      <span>{o.value}</span><span className={styles.optionNote}>{o.note}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
 
             <div className={styles.toolbar}>
               <Menu.Root>
@@ -375,38 +383,30 @@ export function PromptComposer({
                   <Menu.Trigger asChild><button type="button" className={styles.icon} aria-label="Add to message"><Plus size={18} /></button></Menu.Trigger>
                 </Tooltip>
                 <Menu.Portal>
-                  <Menu.Content className={styles.menu} align="start" sideOffset={8} onCloseAutoFocus={(e) => { e.preventDefault(); area.current?.focus() }}>
-                    <Menu.Item className={styles.menuItem} onSelect={() => files.current?.click()}><Upload size={16} /> Upload files</Menu.Item>
-                    <Menu.Item className={styles.menuItem} onSelect={() => { addUpload('quarterly-notes.gdoc', 'drive'); setStatus('Google Drive is simulated in this preview.') }}><HardDrive size={16} /> Add from Google Drive</Menu.Item>
-                    <Menu.Item className={styles.menuItem} onSelect={() => { addUpload('checkout/retry.ts', 'github'); setStatus('GitHub is simulated in this preview.') }}><GitBranch size={16} /> Add from GitHub</Menu.Item>
-                    <Menu.Item className={styles.menuItem} onSelect={() => { addUpload('Screenshot.png', 'screenshot'); setStatus('Screenshots are simulated in this preview.') }}><ImageIcon size={16} /> Take a screenshot</Menu.Item>
+                  <Menu.Content data-house="" className={styles.menu} align="start" sideOffset={8} onCloseAutoFocus={(e) => { e.preventDefault(); area.current?.focus() }}>
+                    <Menu.Item className={styles.menuItem} onSelect={() => files.current?.click()}><Upload size={16} /> Attach files</Menu.Item>
+                    <Menu.Item className={styles.menuItem} onSelect={() => { addUpload('visit-notes.doc', 'drive'); setStatus('The clinic vault is simulated in this preview.') }}><Archive size={16} /> Pull from the clinic vault</Menu.Item>
+                    <Menu.Item className={styles.menuItem} onSelect={() => { addUpload('bloodwork-biscuit.csv', 'github'); setStatus('Lab results are simulated in this preview.') }}><FlaskConical size={16} /> Add lab results</Menu.Item>
+                    <Menu.Item className={styles.menuItem} onSelect={() => { addUpload('Paw photo.png', 'screenshot'); setStatus('Photos are simulated in this preview.') }}><Camera size={16} /> Snap a photo</Menu.Item>
                   </Menu.Content>
                 </Menu.Portal>
               </Menu.Root>
               <input ref={files} type="file" multiple className={styles.srOnly} tabIndex={-1} aria-label="Upload files" onChange={(e) => { [...(e.target.files ?? [])].forEach((f) => addUpload(f.name, 'file')); e.target.value = ''; setStatus('Uploading files.') }} />
 
-              <Tooltip content="Web search">
-                <button type="button" className={styles.tool} aria-pressed={web} aria-label="Web search" onClick={() => setWeb(!web)}><Globe size={16} /><span className={styles.toolLabel}>Web search</span></button>
-              </Tooltip>
-              <Tooltip content="Extended thinking">
-                <button type="button" className={styles.tool} aria-pressed={thinking} aria-label="Extended thinking" onClick={() => setThinking(!thinking)}><Brain size={16} /><span className={styles.toolLabel}>Extended thinking</span></button>
-              </Tooltip>
-
-              <span className={styles.spacer} />
-
               {model && (
                 <Menu.Root>
                   <Menu.Trigger asChild>
                     <button type="button" className={styles.model}>
-                      <ModelMark mark={model.mark} />
-                      <span className={styles.modelName}><TextMorph>{model.short}</TextMorph></span>
-                      <span className={styles.effort}>{effort}</span>
-                      <span className={styles.srOnly}>, change model and effort</span>
+                      <SlidersHorizontal size={16} aria-hidden="true" />
+                      <span className={styles.modelName}>Mode</span>
+                      <span className={styles.effort}><TextMorph>{`${model.short}, ${effortText[effort]}`}</TextMorph></span>
+                      {web || thinking ? <span className={styles.srOnly}>, extras on</span> : null}
                       <ChevronDown size={14} className={styles.chevron} aria-hidden="true" />
                     </button>
                   </Menu.Trigger>
                   <Menu.Portal>
-                    <Menu.Content className={styles.menu} align="end" sideOffset={8} onCloseAutoFocus={(e) => { e.preventDefault(); area.current?.focus() }}>
+                    <Menu.Content data-house="" className={styles.menu} align="start" sideOffset={8} onCloseAutoFocus={(e) => { e.preventDefault(); area.current?.focus() }}>
+                      <Menu.Label className={styles.menuLabel}>Engine</Menu.Label>
                       <Menu.RadioGroup value={model.id} onValueChange={chooseModel}>
                         {models.map((m) => (
                           <Menu.RadioItem key={m.id} value={m.id} className={cx(styles.menuItem, styles.modelItem)}>
@@ -417,34 +417,47 @@ export function PromptComposer({
                         ))}
                       </Menu.RadioGroup>
                       <Menu.Separator className={styles.separator} />
-                      <div className={styles.efforts} role="radiogroup" aria-label="Effort" onKeyDown={(e) => {
+                      <Menu.Label className={styles.menuLabel}>Depth of answer</Menu.Label>
+                      <div className={styles.efforts} role="radiogroup" aria-label="Depth of answer" onKeyDown={(e) => {
                         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
                         e.preventDefault(); e.stopPropagation()
                         const i = efforts.indexOf(effort)
                         setEffort(efforts[(i + (e.key === 'ArrowRight' ? 1 : efforts.length - 1)) % efforts.length])
                       }}>
                         {efforts.map((f) => (
-                          <Menu.Item key={f} role="radio" aria-checked={f === effort} className={styles.effortItem} data-on={f === effort || undefined} onSelect={(e) => { e.preventDefault(); setEffort(f); setStatus(`Effort ${f}.`) }}>{f}</Menu.Item>
+                          <Menu.Item key={f} role="radio" aria-checked={f === effort} className={styles.effortItem} data-on={f === effort || undefined} onSelect={(e) => { e.preventDefault(); setEffort(f); setStatus(`Depth ${effortText[f]}.`) }}>{effortText[f]}</Menu.Item>
                         ))}
                       </div>
+                      <Menu.Separator className={styles.separator} />
+                      <Menu.Label className={styles.menuLabel}>Extras</Menu.Label>
+                      <Menu.CheckboxItem className={cx(styles.menuItem, styles.modelItem)} checked={web} onCheckedChange={(v) => { setWeb(v); setStatus(v ? 'Cross-checking is on.' : 'Cross-checking is off.') }} onSelect={(e) => e.preventDefault()}>
+                        <span className={styles.modelText}><span>Cross-check records</span><span className={styles.optionNote}>Compare against the chart and formulary</span></span>
+                        <Menu.ItemIndicator className={styles.indicator}><Check size={14} /></Menu.ItemIndicator>
+                      </Menu.CheckboxItem>
+                      <Menu.CheckboxItem className={cx(styles.menuItem, styles.modelItem)} checked={thinking} onCheckedChange={(v) => { setThinking(v); setStatus(v ? 'Showing the working is on.' : 'Showing the working is off.') }} onSelect={(e) => e.preventDefault()}>
+                        <span className={styles.modelText}><span>Show the working</span><span className={styles.optionNote}>List the steps behind the answer</span></span>
+                        <Menu.ItemIndicator className={styles.indicator}><Check size={14} /></Menu.ItemIndicator>
+                      </Menu.CheckboxItem>
                     </Menu.Content>
                   </Menu.Portal>
                 </Menu.Root>
               )}
 
-              <Tooltip content={listening ? 'Stop dictation' : 'Dictate'}>
-                <button type="button" className={cx(styles.icon, listening && styles.listening)} aria-pressed={listening} aria-label="Dictate" onClick={() => { setListening(!listening); setStatus(listening ? 'Dictation stopped.' : 'Dictation is simulated in this preview.') }}>
-                  {listening ? <span className={styles.wave} aria-hidden="true"><i /><i /><i /><i /></span> : <Mic size={16} />}
-                </button>
-              </Tooltip>
+              <span className={styles.spacer} />
+
+              <button type="button" className={cx(styles.tool, listening && styles.listening)} aria-pressed={listening} aria-label="Dictate" onClick={() => { setListening(!listening); setStatus(listening ? 'Dictation stopped.' : 'Dictation is simulated in this preview.') }}>
+                {listening ? <span className={styles.wave} aria-hidden="true"><i /><i /><i /><i /></span> : <Mic size={16} aria-hidden="true" />}
+                <span className={styles.toolLabel}>Dictate</span>
+              </button>
 
               {ratio >= 0.8 && <span className={cx(styles.counter, ratio >= 0.95 && styles.warn)} role="img" aria-label={`${text.length} of ${maxLength} characters`}><Ring value={ratio} className={styles.counterRing} /></span>}
 
-              <button type="button" className={cx(styles.send, busy && styles.busy)} data-ready={ready || undefined} aria-disabled={!busy && !ready} aria-label={busy ? 'Stop generating' : over ? 'Send with the message over the limit' : uploading ? 'Send after uploads finish' : 'Send message'} onClick={send}>
-                {busy && <Ring value={progress} className={styles.progress} />}
+              <button type="button" className={cx(styles.send, busy && styles.busy)} data-ready={ready || undefined} aria-disabled={!busy && !ready} aria-label={busy ? 'Stop generating' : over ? 'Ask with the message over the limit' : uploading ? 'Ask after uploads finish' : 'Ask'} onClick={send}>
+                {busy && <span className={styles.sendTrack} aria-hidden="true"><motion.span className={styles.sendFill} initial={false} animate={{ scaleX: progress }} transition={still ?? transitions.spring} /></span>}
                 <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span key={busy ? 'stop' : 'send'} className={styles.glyph} initial={reduced ? false : { opacity: 0, scale: 0.8, y: busy ? 0 : 4 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: busy ? 0 : -4, transition: transitions.exit }} transition={reduced ? { duration: 0 } : transitions.morph}>
-                    {busy ? <Square size={12} fill="currentColor" /> : <ArrowUp size={16} />}
+                  <motion.span key={busy ? 'stop' : 'send'} className={styles.glyph} initial={reduced ? false : { opacity: 0, scale: 0.8, y: busy ? 0 : 4 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: transitions.instant } : { opacity: 0, y: busy ? 0 : -4, transition: transitions.exit }} transition={still ?? transitions.morph}>
+                    {busy ? <Square size={12} fill="currentColor" aria-hidden="true" /> : <CornerDownLeft size={16} aria-hidden="true" />}
+                    <span>{busy ? 'Stop' : 'Ask'}</span>
                   </motion.span>
                 </AnimatePresence>
               </button>
@@ -453,16 +466,19 @@ export function PromptComposer({
 
           <AnimatePresence initial={false}>
             {!thread && suggestions.length > 0 && (
-              <motion.ul key="suggestions" className={styles.suggestions} aria-label="Suggestions" exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: transitions.exit }}>
-                {suggestions.slice(0, 3).map((s) => {
-                  const Icon = suggestionIcon[s.icon ?? 'summary']
-                  return (
-                    <li key={s.id}>
-                      <button type="button" className={styles.suggestion} onClick={() => { setText(s.prompt); setCaret(s.prompt.length); area.current?.focus() }}><Icon size={16} aria-hidden="true" />{s.label}</button>
-                    </li>
-                  )
-                })}
-              </motion.ul>
+              <motion.section key="suggestions" className={styles.starters} aria-label="Starting points" exit={reduced ? { opacity: 0, transition: transitions.instant } : { opacity: 0, transition: transitions.exit }}>
+                <h3 className={styles.startersHead}>Try one of these</h3>
+                <ul className={styles.suggestions}>
+                  {suggestions.slice(0, 3).map((s) => {
+                    const Icon = suggestionIcon[s.icon ?? 'summary']
+                    return (
+                      <li key={s.id}>
+                        <button type="button" className={styles.suggestion} onClick={() => { setText(s.prompt); setCaret(s.prompt.length); area.current?.focus() }}><Icon size={16} aria-hidden="true" /><span className={styles.suggestionText}>{s.label}</span><ChevronRight size={14} className={styles.go} aria-hidden="true" /></button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </motion.section>
             )}
           </AnimatePresence>
         </motion.div>

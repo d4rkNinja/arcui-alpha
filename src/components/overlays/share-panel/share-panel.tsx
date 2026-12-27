@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
-import { Check, ChevronDown, ExternalLink, Globe, Link2, Lock, Mail, MessageSquare, X } from 'lucide-react'
+import { Check, ChevronDown, Globe, Link2, Lock, Pin, Radio, UserPlus, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 import { collapse, scrim, shake, sheet, transitions } from '../../../design-system/motion/presets'
 import { blur, spring } from '../../../design-system/tokens/tokens'
@@ -8,7 +8,6 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
-import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import styles from './share-panel.module.css'
 
 export type SharePerson = { id: string; name: string; /** Image URL. A generated avatar is used when omitted. */ avatar?: string }
@@ -16,49 +15,51 @@ export type ShareAccess = { value: string; label: string; description: string; i
 export type ShareChannel = { id: string; label: string; icon: ReactNode; /** Shown once onChannel resolves. Keep it about as long as the label. */ doneLabel: string }
 export type ShareSubmission = { people: SharePerson[]; access: string }
 export type SharePanelProps = {
-  /** Name of the thing being shared, shown in the panel title as Share "title". */
+  /** Name of the thing being shared. It appears in the panel heading in quotes. */
   title?: string
-  /** The URL shown in the link row and written to the clipboard by Copy. */
+  /** The address listed in the link row at the foot of the panel and written to the clipboard by Copy link. */
   link?: string
   /** Alias of link. */
   url?: string
-  /** Recent people. Picking one flies its avatar up into the Send to row. Plain names are accepted too. */
+  /** The roster. Picking a rider flies their avatar up into the Send to strip. Plain names are accepted too. */
   people?: (SharePerson | string)[]
-  /** Access levels, shown in a listbox under the link. */
+  /** Who may open the link. Listed in an inline listbox under the access row. */
   access?: ShareAccess[]
-  /** Channel buttons with in-place pending and done feedback. */
+  /** Extra places to post to. Each button shows its own pending, done and failed state. */
   channels?: ShareChannel[]
   /** Starting access value. Defaults to the first entry in access. */
   defaultAccess?: string
-  /** Receives the picked people and access. A returned promise holds the sending state, a rejection keeps the panel open with an error. */
+  /** Receives the picked riders and the access level. A returned promise holds the sending state, a rejection keeps the panel open with an error line. */
   onSend?: (submission: ShareSubmission) => void | Promise<unknown>
   /** Called with the channel id. A promise holds that button's pending state, a rejection shows Failed on it. */
   onChannel?: (channel: string) => void | Promise<unknown>
   /** Called after the link is copied, with the access level it was copied under. */
   onCopy?: (access: string) => void
-  /** Trigger button text. */
+  /** Text of the button that opens the panel. */
   label?: string
   /** Which edge of the button stays put while the panel grows. */
   align?: 'start' | 'end' | 'center'
-  /** Up to 520px wide the panel opens as a bottom sheet over a dimmed backdrop. */
+  /** At 520px wide and below the panel opens as a bottom sheet over a dimmed backdrop. */
   sheetOnPhones?: boolean
   /** Class on the root. */
   className?: string
 }
 
-const defaultPeople: SharePerson[] = ['Ana Ruiz', 'Sam Lee', 'Maya Chen', 'Leo Brandt', 'Ines Okafor'].map((name) => ({ id: name.split(' ')[0].toLowerCase(), name }))
+const defaultPeople: SharePerson[] = ['Odalys Verhaege', 'Tomasz Ndiaye', 'Brinley Okoye', 'Leif Santangelo', 'Ximena Castellan'].map((name) => ({ id: name.split(' ')[0].toLowerCase(), name }))
 const defaultAccess: ShareAccess[] = [
-  { value: 'team', label: 'Team', description: 'Anyone on the team can view', icon: <Lock size={16} aria-hidden="true" /> },
-  { value: 'comment', label: 'Team can comment', description: 'Teammates can view and comment', icon: <MessageSquare size={16} aria-hidden="true" /> },
-  { value: 'public', label: 'Anyone with the link', description: 'Can view and comment', icon: <Globe size={16} aria-hidden="true" /> },
+  { value: 'riders', label: 'Riders only', description: 'Co-op members who ride can read it', icon: <Lock size={16} aria-hidden="true" /> },
+  { value: 'desk', label: 'Riders and dispatch desk', description: 'Dispatchers can read it and add notes', icon: <Users size={16} aria-hidden="true" /> },
+  { value: 'public', label: 'Anyone with the link', description: 'Shop clients can read the route', icon: <Globe size={16} aria-hidden="true" /> },
 ]
 const defaultChannels: ShareChannel[] = [
-  { id: 'slack', label: 'Slack', doneLabel: 'Posted', icon: <MessageSquare size={16} aria-hidden="true" /> },
-  { id: 'email', label: 'Email', doneLabel: 'Sent', icon: <Mail size={16} aria-hidden="true" /> },
+  { id: 'board', label: 'Depot board', doneLabel: 'Pinned', icon: <Pin size={16} aria-hidden="true" /> },
+  { id: 'radio', label: 'Radio digest', doneLabel: 'Queued', icon: <Radio size={16} aria-hidden="true" /> },
 ]
 
 type Phase = 'closed' | 'panel' | 'sent'
 type Pending = 'idle' | 'pending' | 'done' | 'error'
+/** The surface border is drawn inside its box, so the box is this much larger than the face it holds. */
+const EDGE = 2
 const phoneQuery = '(max-width: 520px)'
 function usePhone() {
   return useSyncExternalStore(
@@ -110,9 +111,9 @@ function Face({ current, onSize, className, children }: { current: boolean; onSi
   )
 }
 
-/** A Share button that springs open into a panel with copy link, access level, channels and recent people, then folds into a sent confirmation. */
-export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp, access = defaultAccess, channels = defaultChannels, defaultAccess: startAccess, onSend, onChannel, onCopy, label = 'Share', align = 'end', sheetOnPhones = true, className }: SharePanelProps) {
-  const href = link ?? url ?? 'https://example.com/d/q3-roadmap'
+/** A Share route button that springs open into a ledger panel: riders to send to, who can open the link, extra channels and the copyable link. Sending folds it into a short confirmation. */
+export function SharePanel({ title = 'Saturday relay board', link, url, people: peopleProp, access = defaultAccess, channels = defaultChannels, defaultAccess: startAccess, onSend, onChannel, onCopy, label = 'Share route', align = 'end', sheetOnPhones = true, className }: SharePanelProps) {
+  const href = link ?? url ?? 'https://relay.kestrel-lane.example/r/saturday-board'
   const people: SharePerson[] = peopleProp ? peopleProp.map((p) => (typeof p === 'string' ? { id: p.toLowerCase().replace(/\s+/g, '-'), name: p } : p)) : defaultPeople
   const reduced = useReducedMotion()
   const phone = usePhone()
@@ -121,7 +122,7 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
   const copyLater = useTimeout()
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
-  const copyBtn = useRef<HTMLButtonElement>(null)
+  const firstRider = useRef<HTMLButtonElement>(null)
   const doneBtn = useRef<HTMLButtonElement>(null)
   const accessBtn = useRef<HTMLButtonElement>(null)
   const alive = useRef(true)
@@ -138,8 +139,8 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
   const [note, setNote] = useState('')
   const [sentTo, setSentTo] = useState<string[]>([])
   const [shakes, setShakes] = useState(0)
-  const [closed, setClosed] = useState({ w: 86, h: 32 })
-  const [size, setSize] = useState({ w: 86, h: 32 })
+  const [closed, setClosed] = useState({ w: 120, h: 36 })
+  const [size, setSize] = useState({ w: 120, h: 36 })
   const current = access.find((a) => a.value === accessValue) ?? access[0]
   const chosen = picked.map((id) => people.find((p) => p.id === id)).filter((p): p is SharePerson => !!p)
 
@@ -155,7 +156,7 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
   const open = () => { setPhase('panel'); setNote('') }
   useEffect(() => {
     if (phase === 'closed' && refocus.current) { refocus.current = false; trigger.current?.focus() }
-    if (phase === 'panel') copyBtn.current?.focus()
+    if (phase === 'panel') firstRider.current?.focus()
     if (phase === 'sent') doneBtn.current?.focus()
   }, [phase])
   const listWasOpen = useRef(false)
@@ -172,15 +173,15 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
   }, [phase, asSheet, closed])
 
   const copy = async () => {
-    try { await navigator.clipboard?.writeText(href) } catch { /* the link is still shown for manual copy */ }
+    try { await navigator.clipboard?.writeText(href) } catch { /* the link stays visible so it can be copied by hand */ }
     onCopy?.(accessValue)
-    setCopied(true); setNote('Link copied')
+    setCopied(true); setNote('Route link copied')
     copyLater(() => setCopied(false), 1800)
   }
-  const chooseAccess = (value: string) => { setAccessValue(value); setListOpen(false); setNote(`Access set to ${access.find((a) => a.value === value)?.label ?? value}`) }
+  const chooseAccess = (value: string) => { setAccessValue(value); setListOpen(false); setNote(`Access is now ${access.find((a) => a.value === value)?.label ?? value}`) }
   const togglePerson = (p: SharePerson) => {
     setPicked((ids) => (ids.includes(p.id) ? ids.filter((x) => x !== p.id) : [...ids, p.id]))
-    setNote(picked.includes(p.id) ? `Removed ${p.name}` : `Added ${p.name}`)
+    setNote(picked.includes(p.id) ? `Took ${p.name} off the list` : `Added ${p.name} to the list`)
   }
   const runChannel = async (c: ShareChannel) => {
     if (state[c.id] === 'pending') return
@@ -195,16 +196,16 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
   }
   const send = async () => {
     if (busy) return
-    if (!chosen.length) { setShakes((n) => n + 1); setNote('Pick at least one person'); return }
+    if (!chosen.length) { setShakes((n) => n + 1); setNote('Choose at least one rider first'); return }
     setBusy(true); setError('')
     try {
       await onSend?.({ people: chosen, access: accessValue })
       if (!alive.current) return
       const names = chosen.map((p) => p.name)
-      setSentTo(names); setNote(`Sent to ${list(names)}`)
+      setSentTo(names); setNote(`Route sent to ${list(names)}`)
       setBusy(false); setPicked([]); setPhase('sent'); setListOpen(false)
     } catch {
-      if (alive.current) { setBusy(false); setError('Could not send. Try again.') }
+      if (alive.current) { setBusy(false); setError('The route did not go out. Check the connection and send again.') }
     }
   }
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -224,61 +225,22 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
   }
 
   const panel = (
-    <div className={styles.panel} role="dialog" aria-modal={asSheet || undefined} aria-labelledby={`${uid}-title`} onKeyDown={onKeyDown}>
+    <div className={styles.panel} data-house role="dialog" aria-modal={asSheet || undefined} aria-labelledby={`${uid}-title`} onKeyDown={onKeyDown}>
       <div className={styles.head}>
         <h3 id={`${uid}-title`} className={styles.title}>Share &ldquo;{title}&rdquo;</h3>
-        <button type="button" className={styles.icon} aria-label="Close" onClick={close}><X size={16} aria-hidden="true" /></button>
-      </div>
-      <div className={styles.linkRow}>
-        <Link2 size={16} aria-hidden="true" className={styles.linkIcon} />
-        <span className={styles.url}>{href}</span>
-        <button ref={copyBtn} type="button" className={styles.copy} data-done={copied || undefined} onClick={copy}>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={copied ? 'copied' : 'copy'} className={styles.copyText} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }} transition={transitions.press}>
-              {copied ? <><Check size={14} aria-hidden="true" /> Copied</> : 'Copy'}
-            </motion.span>
-          </AnimatePresence>
-        </button>
-      </div>
-      {current && (
-        <div className={styles.accessBlock}>
-          <button ref={accessBtn} type="button" className={styles.access} aria-haspopup="listbox" aria-expanded={listOpen} aria-controls={`${uid}-list`} onClick={() => setListOpen((v) => !v)}>
-            <span className={styles.accessIcon}>{current.icon}</span>
-            <span className={styles.accessText}><span className={styles.accessLabel}>{current.label}</span><span className={styles.accessHint}>{current.description}</span></span>
-            <ChevronDown size={16} aria-hidden="true" className={styles.chevron} data-open={listOpen || undefined} />
+        <div className={styles.headActions}>
+          <button type="button" className={styles.send} disabled={busy} onClick={send}>
+            {busy ? <span className={styles.spinLight} aria-hidden="true" /> : null}
+            <span>Send</span>
+            {chosen.length > 0 && <CountRoll value={chosen.length} />}
           </button>
-          <AnimatePresence initial={false}>
-            {listOpen && (
-              <motion.div className={styles.listWrap} {...(reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : collapse)}>
-                <div id={`${uid}-list`} role="listbox" aria-label="Who has access" className={styles.list} onKeyDown={onListKey}>
-                  {access.map((a) => (
-                    <button key={a.value} type="button" role="option" aria-selected={a.value === accessValue} tabIndex={a.value === accessValue ? 0 : -1} className={styles.option} onClick={() => chooseAccess(a.value)}>
-                      <span className={styles.accessIcon}>{a.icon}</span>
-                      <span className={styles.accessText}><span className={styles.accessLabel}>{a.label}</span><span className={styles.accessHint}>{a.description}</span></span>
-                      {a.value === accessValue && <Check size={16} aria-hidden="true" className={styles.tick} />}
-                    </button>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <button type="button" className={styles.icon} aria-label="Close" onClick={close}><X size={16} aria-hidden="true" /></button>
         </div>
-      )}
-      {channels.length > 0 && (
-        <div className={styles.channels}>
-          {channels.map((c) => {
-            const s = state[c.id] ?? 'idle'
-            return (
-              <button key={c.id} type="button" className={styles.channel} data-state={s} aria-busy={s === 'pending' || undefined} onClick={() => runChannel(c)}>
-                <span className={styles.channelIcon} aria-hidden="true">{s === 'pending' ? <span className={styles.spin} /> : s === 'done' ? <Check size={16} /> : s === 'error' ? <X size={16} /> : c.icon}</span>
-                <span>{s === 'done' ? c.doneLabel : s === 'error' ? 'Failed' : c.label}</span>
-              </button>
-            )
-          })}
-        </div>
-      )}
-      <motion.div key={shakes} className={styles.sendTo} animate={shakes && !reduced ? shake.animate : undefined} transition={shake.transition} data-empty={chosen.length === 0 || undefined}>
-        <p className={styles.sendLabel} id={`${uid}-to`}>Send to</p>
+      </div>
+      {error && <p className={styles.error} role="alert">{error}</p>}
+
+      <motion.div key={shakes} className={cx(styles.sec, styles.strip)} animate={shakes && !reduced ? shake.animate : undefined} transition={shake.transition} data-empty={chosen.length === 0 || undefined}>
+        <p className={styles.secLabel} id={`${uid}-to`}>Send to</p>
         <div className={styles.chips} role="group" aria-labelledby={`${uid}-to`}>
           <AnimatePresence initial={false}>
             {chosen.map((p) => (
@@ -289,50 +251,114 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
               </motion.span>
             ))}
           </AnimatePresence>
-          {!chosen.length && <span className={styles.placeholder}>Pick someone below</span>}
-        </div>
-        <div className={styles.recent} role="group" aria-label="Recent people">
-          {people.map((p) => {
-            const on = picked.includes(p.id)
-            return (
-              <button key={p.id} type="button" className={styles.person} aria-pressed={on} onClick={() => togglePerson(p)}>
-                <span className={styles.avatarSlot}>{!on && <motion.img layoutId={reduced ? undefined : `${uid}-${p.id}`} src={avatarOf(p)} alt="" className={styles.avatar} transition={spring.morph} />}{on && <span className={styles.avatarGhost} aria-hidden="true"><Check size={14} /></span>}</span>
-                <span className={styles.personName}>{p.name.split(' ')[0]}</span>
-              </button>
-            )
-          })}
+          {!chosen.length && <span className={styles.placeholder}>No riders chosen yet</span>}
         </div>
       </motion.div>
-      <div className={styles.foot}>
-        <p className={styles.error} role={error ? 'alert' : undefined}>{error}</p>
-        <button type="button" className={styles.send} disabled={busy} onClick={send}>
-          {busy ? <span className={styles.spinLight} aria-hidden="true" /> : null}
-          <span>Send</span>
-          {chosen.length > 0 && <CountRoll value={chosen.length} />}
-        </button>
+
+      <div className={styles.sec}>
+        <p className={styles.secLabel} id={`${uid}-riders`}>Riders</p>
+        <ul className={styles.roster} aria-labelledby={`${uid}-riders`}>
+          {people.map((p, k) => {
+            const on = picked.includes(p.id)
+            return (
+              <li key={p.id}>
+                <button ref={k === 0 ? firstRider : undefined} type="button" className={styles.person} aria-pressed={on} onClick={() => togglePerson(p)}>
+                  <span className={styles.avatarSlot}>{!on && <motion.img layoutId={reduced ? undefined : `${uid}-${p.id}`} src={avatarOf(p)} alt="" className={styles.avatar} transition={spring.morph} />}{on && <span className={styles.avatarGhost} aria-hidden="true"><Check size={14} /></span>}</span>
+                  <span className={styles.personName}>{p.name}</span>
+                  <span className={styles.personState} aria-hidden="true">{on ? 'On the list' : 'Add'}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+
+      {current && (
+        <div className={styles.sec}>
+          <p className={styles.secLabel}>Access</p>
+          <div className={styles.accessBlock}>
+            <button ref={accessBtn} type="button" className={styles.access} aria-haspopup="listbox" aria-expanded={listOpen} aria-controls={`${uid}-list`} onClick={() => setListOpen((v) => !v)}>
+              <span className={styles.accessIcon}>{current.icon}</span>
+              <span className={styles.accessText}><span className={styles.accessLabel}>{current.label}</span><span className={styles.accessHint}>{current.description}</span></span>
+              <ChevronDown size={16} aria-hidden="true" className={styles.chevron} data-open={listOpen || undefined} />
+            </button>
+            <AnimatePresence initial={false}>
+              {listOpen && (
+                <motion.div className={styles.listWrap} {...(reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : collapse)}>
+                  <div id={`${uid}-list`} role="listbox" aria-label="Who can open the link" className={styles.list} onKeyDown={onListKey}>
+                    {access.map((a) => (
+                      <button key={a.value} type="button" role="option" aria-selected={a.value === accessValue} tabIndex={a.value === accessValue ? 0 : -1} className={styles.option} onClick={() => chooseAccess(a.value)}>
+                        <span className={styles.accessIcon}>{a.icon}</span>
+                        <span className={styles.accessText}><span className={styles.accessLabel}>{a.label}</span><span className={styles.accessHint}>{a.description}</span></span>
+                        {a.value === accessValue && <Check size={16} aria-hidden="true" className={styles.tick} />}
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      )}
+
+      {channels.length > 0 && (
+        <div className={styles.sec}>
+          <p className={styles.secLabel}>Also post to</p>
+          <div className={styles.channels}>
+            {channels.map((c) => {
+              const s = state[c.id] ?? 'idle'
+              return (
+                <button key={c.id} type="button" className={styles.channel} data-state={s} aria-busy={s === 'pending' || undefined} onClick={() => runChannel(c)}>
+                  <span className={styles.channelIcon} aria-hidden="true">{s === 'pending' ? <span className={styles.spin} /> : s === 'done' ? <Check size={16} /> : s === 'error' ? <X size={16} /> : c.icon}</span>
+                  <span>{s === 'done' ? c.doneLabel : s === 'error' ? 'Failed' : c.label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className={styles.sec}>
+        <p className={styles.secLabel}>Link</p>
+        <div className={styles.linkRow}>
+          <Link2 size={16} aria-hidden="true" className={styles.linkIcon} />
+          <span className={styles.url}>{href}</span>
+          <button type="button" className={styles.copy} data-done={copied || undefined} onClick={copy}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span key={copied ? 'copied' : 'copy'} className={styles.copyText} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }} transition={transitions.press}>
+                {copied ? <><Check size={14} aria-hidden="true" /> Copied</> : 'Copy link'}
+              </motion.span>
+            </AnimatePresence>
+          </button>
+        </div>
       </div>
     </div>
   )
   const sent = (
-    <div className={styles.sent} role="dialog" aria-modal={asSheet || undefined} aria-label="Shared" onKeyDown={onKeyDown}>
-      <span className={styles.sentCheck} aria-hidden="true"><Check size={20} strokeWidth={2.25} /></span>
-      <p className={styles.sentText}>Sent to {list(sentTo)}</p>
-      <button ref={doneBtn} type="button" className={styles.done} onClick={close}>Done</button>
+    <div className={styles.sent} data-house role="dialog" aria-modal={asSheet || undefined} aria-label="Route sent" onKeyDown={onKeyDown}>
+      <div className={styles.head}>
+        <h3 className={styles.title}>Route sent</h3>
+      </div>
+      <div className={styles.sentBody}>
+        <span className={styles.sentCheck} aria-hidden="true"><Check size={18} strokeWidth={2.25} /></span>
+        <p className={styles.sentText}>Sent to {list(sentTo)}</p>
+        <button ref={doneBtn} type="button" className={styles.done} onClick={close}>Done</button>
+      </div>
     </div>
   )
 
-  const radius = phase === 'closed' ? closed.h / 2 : 24
   const anchor = align === 'start' ? { left: 0 } : align === 'center' ? { left: '50%', translate: '-50% 0' } : { right: 0 }
+  const folded = asSheet && phase !== 'closed'
   return (
-    <div ref={root} className={cx(styles.root, className)} data-align={align} style={{ width: closed.w, height: closed.h }}>
+    <div ref={root} data-house className={cx(styles.root, className)} data-align={align} style={{ width: closed.w + EDGE, height: closed.h + EDGE }}>
       <motion.div className={styles.surface} data-phase={phase} style={anchor} initial={false}
-        animate={{ width: asSheet && phase !== 'closed' ? closed.w : size.w, height: asSheet && phase !== 'closed' ? closed.h : size.h, borderRadius: asSheet && phase !== 'closed' ? closed.h / 2 : radius }}
+        animate={{ width: (folded ? closed.w : size.w) + EDGE, height: (folded ? closed.h : size.h) + EDGE }}
         transition={reduced ? transitions.instant : spring.morph}>
         <AnimatePresence initial={false}>
           {(phase === 'closed' || asSheet) && (
             <Face key="closed" current={phase === 'closed' || asSheet} onSize={sizeClosed}>
               <button ref={trigger} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={phase !== 'closed'} onClick={open}>
-                <ExternalLink size={16} aria-hidden="true" /><span>{label}</span>
+                <UserPlus size={16} aria-hidden="true" /><span>{label}</span>
               </button>
             </Face>
           )}
@@ -342,7 +368,7 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
       </motion.div>
       <AnimatePresence>
         {asSheet && phase !== 'closed' && (
-          <div className={styles.sheetLayer}>
+          <div className={styles.sheetLayer} data-house>
             <motion.div className={styles.scrim} {...scrim} onClick={close} aria-hidden="true" />
             <motion.div className={styles.sheet} {...sheet('bottom')} drag="y" dragControls={controls} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.5 }}
               onDragEnd={(_, info) => { if (info.offset.y > 80 || info.velocity.y > 500) close() }}>
@@ -357,19 +383,32 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
   )
 }
 
-/** The Share button centred in a roomy stage, with a switch that makes sends and channel posts succeed or fail. */
+/** A small route card with the Share route button in its header and a checkbox in the card that makes sends and channel posts fail. */
 export function SharePanelDemo() {
-  const [outcome, setOutcome] = useState('success')
-  const settle = (ms: number) => new Promise<void>((resolve, reject) => window.setTimeout(() => (outcome === 'failure' ? reject(new Error('Simulated failure')) : resolve()), ms))
+  const [fail, setFail] = useState(false)
+  const checkId = useId()
+  const settle = (ms: number) => new Promise<void>((resolve, reject) => window.setTimeout(() => (fail ? reject(new Error('Test failure')) : resolve()), ms))
   return (
     <div className={styles.demo}>
-      <div className={styles.stage}>
-        <SharePanel title="Q3 roadmap" align="center" onSend={() => settle(700)} onChannel={() => settle(900)} />
-      </div>
-      <div className={styles.simulate}>
-        <span className={styles.simulateLabel}>Simulate</span>
-        <SegmentedControl label="Simulated result" value={outcome} onValueChange={setOutcome} options={[{ value: 'success', label: 'Success' }, { value: 'failure', label: 'Failure' }]} />
-      </div>
+      <section className={styles.card} aria-labelledby={`${checkId}-card`}>
+        <header className={styles.cardHead}>
+          <div className={styles.cardTitleBlock}>
+            <h2 id={`${checkId}-card`} className={styles.cardTitle}>Saturday relay board</h2>
+            <p className={styles.cardMeta}>Sample route, 4 stops</p>
+          </div>
+          <SharePanel title="Saturday relay board" align="end" onSend={() => settle(700)} onChannel={() => settle(900)} />
+        </header>
+        <ol className={styles.stops}>
+          <li><time>07:30</time><span>Kestrel Lane depot</span><span className={styles.stopNote}>Load 12 crates</span></li>
+          <li><time>08:05</time><span>Orchard Row bakery</span><span className={styles.stopNote}>Drop 6 crates</span></li>
+          <li><time>08:40</time><span>Tannery Wharf cafe</span><span className={styles.stopNote}>Drop 4 crates</span></li>
+          <li><time>09:15</time><span>Kestrel Lane depot</span><span className={styles.stopNote}>Return empties</span></li>
+        </ol>
+        <div className={styles.cardFoot}>
+          <input id={checkId} type="checkbox" className={styles.check} checked={fail} onChange={(e) => setFail(e.target.checked)} />
+          <label htmlFor={checkId}>Make sending and posting fail</label>
+        </div>
+      </section>
     </div>
   )
 }

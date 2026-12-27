@@ -1,31 +1,32 @@
 'use client'
-import * as Menu from '@radix-ui/react-dropdown-menu'
-import { AlertCircle, Archive, Check, ChevronDown, Clock, GitBranch, GitMerge, GitPullRequest, LoaderCircle, RotateCw, ShieldCheck, X, FilePen, FilePlus2 } from 'lucide-react'
+import { AlertCircle, Archive, Check, Clock, FilePen, FilePlus2, LoaderCircle, RotateCw, Send, ShieldCheck, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
-import { BrandMark, ProviderMark, Roll, Shimmer, type Provider } from './agent-approvals-marks'
+import { Roll, Shimmer, type Provider } from './agent-approvals-marks'
+import { pieceFor } from './agent-approvals-art'
+import { boardMark, emptyDesk } from './task-queue-art'
 import s from './task-queue.module.css'
 
 export type AgentTaskStatus = 'queued' | 'setting-up' | 'running' | 'ready' | 'merged' | 'failed' | 'cancelled'
 export type TaskFilter = 'all' | 'running' | 'review' | 'merged'
 
 export interface AgentTaskFile {
-  /** Repository path. The directory is muted and the file name emphasised. */
+  /** Record path. The folder is muted and the file name emphasised. */
   path: string
-  /** Lines added. */
+  /** Rows added. */
   add: number
-  /** Lines removed. */
+  /** Rows removed. */
   del: number
   /** True when the file is new. */
   created?: boolean
 }
 
 export interface AgentTaskStep {
-  /** What the agent did. */
+  /** What the assistant did. */
   text: string
   /** How long it took, in seconds. */
   seconds: number
@@ -34,14 +35,16 @@ export interface AgentTaskStep {
 export interface AgentTask {
   id: string
   title: string
+  /** The tournament or list the job belongs to. */
   repo: string
+  /** The section or list version inside it. */
   branch: string
   /** An id from `models`. */
   model: string
   status: AgentTaskStatus
-  /** Seconds since the task started. */
+  /** Seconds since the job started. */
   elapsed: number
-  /** The live step while the agent works. */
+  /** The live step while the assistant works. */
   step?: string
   steps?: AgentTaskStep[]
   files?: AgentTaskFile[]
@@ -50,6 +53,7 @@ export interface AgentTask {
   del?: number
   fileCount?: number
   checks?: boolean
+  /** The review ticket number once the job has been sent to an arbiter. */
   pullRequest?: number
   error?: string
 }
@@ -74,45 +78,44 @@ export interface StartRequest {
 }
 
 export const sampleModels: AgentModel[] = [
-  { id: 'opus-5-5', name: 'Opus 5.5', provider: 'anthropic' },
-  { id: 'sonnet-5-5', name: 'Sonnet 5.5', provider: 'anthropic' },
-  { id: 'gpt-6-1-sol', name: 'GPT-6.1 Sol', provider: 'openai' },
-  { id: 'gemini-4-argon', name: 'Gemini 4 Argon', provider: 'google' },
+  { id: 'tempo-3', name: 'Tempo 3', provider: 'other' },
+  { id: 'castlewright-2', name: 'Castlewright 2', provider: 'other' },
+  { id: 'fianchetto-mini', name: 'Fianchetto Mini', provider: 'other' },
+  { id: 'zwischenzug-s', name: 'Zwischenzug S', provider: 'other' },
 ]
 
 export const sampleRepositories: Repository[] = [
-  { name: 'arc-ui/web', branches: ['main', 'develop'], defaultBranch: 'main' },
-  { name: 'arc-ui/api', branches: ['main', 'staging'], defaultBranch: 'main' },
-  { name: 'arc-ui/billing', branches: ['main'], defaultBranch: 'main' },
+  { name: 'Harbour City Open', branches: ['Open section', 'Under 1800', 'Under 1200'], defaultBranch: 'Open section' },
+  { name: 'Larch Valley Rapid', branches: ['Main event', 'Juniors'], defaultBranch: 'Main event' },
+  { name: 'Federation ratings', branches: ['Monthly list', 'Draft list'], defaultBranch: 'Monthly list' },
 ]
 
-const flakySteps: AgentTaskStep[] = [
-  { text: 'Cloned arc-ui/web at main', seconds: 4 },
-  { text: 'Installed dependencies with pnpm', seconds: 38 },
-  { text: 'Searched for waitForPayment', seconds: 2 },
-  { text: 'Read src/checkout/payment.ts', seconds: 6 },
-  { text: 'Read src/checkout/payment.test.ts', seconds: 1 },
-  { text: 'Replaced the fixed timeout with a polled assertion', seconds: 2 },
-  { text: 'Ran the checkout tests 20 times, all passed', seconds: 1 },
-  { text: 'Ran pnpm lint and typecheck', seconds: 2 },
+const roundSixSteps: AgentTaskStep[] = [
+  { text: 'Loaded 48 entries and the round 5 results', seconds: 3 },
+  { text: 'Gave a half point bye to one player', seconds: 1 },
+  { text: 'Sorted players into score groups', seconds: 5 },
+  { text: 'Drew pairings in the top four score groups', seconds: 29 },
+  { text: 'Checked colour balance and repeat pairings', seconds: 3 },
+  { text: 'Compared the draw with the arbiter rules', seconds: 2 },
+  { text: 'Wrote the pairing sheet', seconds: 1 },
 ]
 
-const flakyFiles: AgentTaskFile[] = [
-  { path: 'src/checkout/payment.test.ts', add: 14, del: 9 },
-  { path: 'src/test/wait-for.ts', add: 19, del: 0, created: true },
-  { path: 'vitest.config.ts', add: 1, del: 1 },
+const roundSixFiles: AgentTaskFile[] = [
+  { path: 'rounds/06/u1800-pairings.csv', add: 9, del: 3 },
+  { path: 'rounds/06/board-assignments.csv', add: 17, del: 0, created: true },
+  { path: 'rounds/06/byes.csv', add: 5, del: 5 },
 ]
 
-/** Sample tasks that render the reference state: three ready, one failed and one merged. */
+/** Sample jobs for the pairing desk: three ready, one failed and one published. */
 export const sampleTasks: AgentTask[] = [
-  { id: 'task-1', title: 'Fix the flaky checkout test in CI', repo: 'arc-ui/web', branch: 'fix/flaky-checkout-test', model: 'opus-5-5', status: 'ready', elapsed: 117, steps: flakySteps, files: flakyFiles, add: 34, del: 10, fileCount: 3, checks: true },
-  { id: 'task-2', title: 'Add rate limiting to the public API', repo: 'arc-ui/api', branch: 'feat/api-rate-limit', model: 'sonnet-5-5', status: 'ready', elapsed: 400, add: 125, del: 18, fileCount: 7, checks: true },
-  { id: 'task-3', title: 'Upgrade zod to v4 and fix the schema types', repo: 'arc-ui/web', branch: 'chore/zod-v4', model: 'gpt-6-1-sol', status: 'ready', elapsed: 860, add: 218, del: 222, fileCount: 8, checks: true, pullRequest: 479 },
-  { id: 'task-4', title: 'Retry failed webhook deliveries with backoff', repo: 'arc-ui/billing', branch: 'feat/webhook-backoff', model: 'gemini-4-argon', status: 'failed', elapsed: 410, error: '2 of 148 tests failed in packages/webhooks' },
-  { id: 'task-5', title: 'Remove the deprecated invoices v1 endpoint', repo: 'arc-ui/api', branch: 'chore/remove-invoices-v1', model: 'opus-5-5', status: 'merged', elapsed: 540, add: 12, del: 627, fileCount: 5, checks: true, pullRequest: 476 },
+  { id: 'task-1', title: 'Draw round 6 pairings for the under 1800 section', repo: 'Harbour City Open', branch: 'Under 1800', model: 'tempo-3', status: 'ready', elapsed: 118, steps: roundSixSteps, files: roundSixFiles, add: 31, del: 8, fileCount: 3, checks: true },
+  { id: 'task-2', title: 'Recalculate ratings after the juniors rapid', repo: 'Larch Valley Rapid', branch: 'Juniors', model: 'castlewright-2', status: 'ready', elapsed: 412, add: 58, del: 12, fileCount: 4, checks: true },
+  { id: 'task-3', title: 'Merge duplicate player records before the list closes', repo: 'Federation ratings', branch: 'Monthly list', model: 'fianchetto-mini', status: 'ready', elapsed: 734, add: 204, del: 87, fileCount: 7, checks: true, pullRequest: 538 },
+  { id: 'task-4', title: 'Send withdrawal notices to waitlisted players', repo: 'Harbour City Open', branch: 'Under 1200', model: 'zwischenzug-s', status: 'failed', elapsed: 189, error: '4 of 93 notices bounced: invalid addresses' },
+  { id: 'task-5', title: 'Retire the paper score sheet export', repo: 'Larch Valley Rapid', branch: 'Main event', model: 'tempo-3', status: 'merged', elapsed: 655, add: 14, del: 233, fileCount: 3, checks: true, pullRequest: 531 },
 ]
 
-const script = ['Cloned the repository', 'Installed dependencies', 'Read the relevant files', 'Edited the code', 'Ran the tests']
+const script = ['Loaded the entry list', 'Read the previous round results', 'Drew the pairings', 'Checked colour balance', 'Compared the draw with the rules']
 const isActive = (t: AgentTask) => t.status === 'queued' || t.status === 'setting-up' || t.status === 'running'
 const isDone = (t: AgentTask) => !isActive(t)
 const clock = (seconds: number) => {
@@ -125,7 +128,7 @@ const spoken = (seconds: number) => {
   const r = seconds % 60
   return [m ? `${m} minute${m === 1 ? '' : 's'}` : '', r ? `${r} second${r === 1 ? '' : 's'}` : ''].filter(Boolean).join(' ')
 }
-const statusLabel: Record<AgentTaskStatus, string> = { queued: 'Queued', 'setting-up': 'Setting up', running: 'Running', ready: 'Ready', merged: 'Merged', failed: 'Failed', cancelled: 'Cancelled' }
+const statusLabel: Record<AgentTaskStatus, string> = { queued: 'Waiting', 'setting-up': 'Preparing', running: 'Working', ready: 'Ready for review', merged: 'Published', failed: 'Failed', cancelled: 'Cancelled' }
 
 function totals(t: AgentTask) {
   const files = t.files
@@ -137,56 +140,18 @@ function totals(t: AgentTask) {
 }
 
 function fallbackSteps(t: AgentTask): AgentTaskStep[] {
-  return script.map((text, i) => ({ text: i === 0 ? `Cloned ${t.repo} at main` : text, seconds: 2 + i * 3 }))
+  return script.map((text, i) => ({ text: i === 0 ? `Loaded the entry list for ${t.repo}` : text, seconds: 2 + i * 3 }))
 }
 
-function Reveal({ open, id, children }: { open: boolean; id: string; children: ReactNode }) {
-  const reduced = useReducedMotion()
-  return (
-    <AnimatePresence initial={false}>
-      {open && (
-        <motion.div id={id} className={s.reveal} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
-          {children}
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
-}
-
-type ChipProps = { label: string; icon: ReactNode; value: string; options: { value: string; label: string; icon?: ReactNode }[]; onChange: (value: string) => void }
-
-/** A rounded chip that opens a radio menu. */
-function Chip({ label, icon, value, options, onChange }: ChipProps) {
-  const current = options.find((o) => o.value === value)
-  return (
-    <Menu.Root>
-      <Menu.Trigger className={s.chip} aria-label={`${label}: ${current?.label ?? value}`}>
-        {icon}
-        <span className={s.chipText}>{current?.label ?? value}</span>
-        <ChevronDown className={s.chev} aria-hidden="true" />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Content className={s.menu} align="start" sideOffset={6}>
-          <Menu.RadioGroup value={value} onValueChange={onChange}>
-            {options.map((o) => (
-              <Menu.RadioItem key={o.value} value={o.value} className={s.menuItem}>
-                {o.icon}
-                <span className={s.menuText}>{o.label}</span>
-                <Menu.ItemIndicator className={s.menuCheck}><Check aria-hidden="true" /></Menu.ItemIndicator>
-              </Menu.RadioItem>
-            ))}
-          </Menu.RadioGroup>
-        </Menu.Content>
-      </Menu.Portal>
-    </Menu.Root>
-  )
+function Art({ svg, className }: { svg: string; className?: string }) {
+  return <span className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
 }
 
 function StatusChip({ status }: { status: AgentTaskStatus }) {
   const icon =
     status === 'ready' ? <Check aria-hidden="true" /> :
     status === 'failed' ? <X aria-hidden="true" /> :
-    status === 'merged' ? <GitMerge aria-hidden="true" /> :
+    status === 'merged' ? <ShieldCheck aria-hidden="true" /> :
     status === 'cancelled' ? <X aria-hidden="true" /> :
     status === 'queued' ? <Clock aria-hidden="true" /> :
     <LoaderCircle className={s.spin} aria-hidden="true" />
@@ -214,47 +179,48 @@ function PathLabel({ path }: { path: string }) {
 }
 
 export interface TaskQueueProps {
-  /** The tasks to start with, newest first. The block simulates their progress. */
+  /** The jobs to start with, newest first. The block simulates their progress. */
   tasks?: AgentTask[]
-  /** Repositories offered in the composer. Picking one resets the branch to its default. */
+  /** Tournaments and lists offered in the form. Picking one resets the section to its default. */
   repositories?: Repository[]
-  /** Models offered in the composer. The first is the default. */
+  /** Pairing assistants offered in the form. The first is the default. */
   models?: AgentModel[]
-  /** Called when a task starts. Reject to keep the prompt and show an error. */
+  /** Called when a job is queued. Reject to keep the text and show an error. */
   onStart?: (request: StartRequest) => void | Promise<void>
-  /** Called to open a pull request. Resolve with its number. Without it the preview simulates PR #482 onwards. */
+  /** Called to send a ready job to an arbiter. Resolve with the ticket number. Without it the preview simulates ticket 539 onwards. */
   onCreatePullRequest?: (task: AgentTask) => { number: number } | Promise<{ number: number }>
-  /** Called when a running task is cancelled. */
+  /** Called when an active job is cancelled. */
   onCancel?: (task: AgentTask) => void
-  /** Called when a failed or cancelled task is retried. */
+  /** Called when a failed or cancelled job is retried. */
   onRetry?: (task: AgentTask) => void
-  /** Called when a finished task is archived. */
+  /** Called when a finished job is archived. */
   onArchive?: (task: AgentTask) => void
-  /** The filter shown first. */
+  /** The view shown first. */
   defaultFilter?: TaskFilter
   /** Class on the root element. */
   className?: string
 }
 
-/** Background coding tasks: start one on a repository and branch, watch it move from queued to ready, open a pull request. Simulated unless callbacks are given. */
+/** The federation's pairing desk: a compact job list with an inspector beside it. Queue a job for a tournament section, watch it move from waiting to ready, then send it to an arbiter. Simulated unless callbacks are given. */
 export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleRepositories, models = sampleModels, onStart, onCreatePullRequest, onCancel, onRetry, onArchive, defaultFilter = 'all', className }: TaskQueueProps) {
   const reduced = useReducedMotion()
   const uid = useId()
+  const list = useRef<HTMLUListElement>(null)
   const [tasks, setTasks] = useState<AgentTask[]>(initial)
   const [filter, setFilter] = useState<TaskFilter>(defaultFilter)
   const [open, setOpen] = useState<string | null>(null)
   const [prompt, setPrompt] = useState('')
   const [repoName, setRepoName] = useState(repositories[0]?.name ?? '')
   const repo = repositories.find((r) => r.name === repoName) ?? repositories[0]
-  const [branch, setBranch] = useState(repo?.defaultBranch ?? 'main')
+  const [branch, setBranch] = useState(repo?.defaultBranch ?? 'Main event')
   const [model, setModel] = useState(models[0]?.id ?? '')
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
   const [fresh, setFresh] = useState<string | null>(null)
-  const [creating, setCreating] = useState<string[]>([]) 
+  const [creating, setCreating] = useState<string[]>([])
   const [undo, setUndo] = useState<{ task: AgentTask; index: number } | null>(null)
   const nextId = useRef(initial.length + 1)
-  const nextPr = useRef(482)
+  const nextPr = useRef(539)
   const timers = useRef<number[]>([])
   const later = useCallback((fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)) }, [])
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), [])
@@ -263,7 +229,7 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
 
   const anyActive = tasks.some(isActive)
   useInterval(() => {
-    setTasks((list) => list.map((t) => {
+    setTasks((all) => all.map((t) => {
       if (!isActive(t)) return t
       const elapsed = t.elapsed + 1
       const tick = t.steps ? t.steps.length : 0
@@ -286,6 +252,7 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
     merged: tasks.filter((t) => t.status === 'merged').length,
   }
   const visible = tasks.filter((t) => (filter === 'all' ? true : filter === 'running' ? isActive(t) : filter === 'review' ? t.status === 'ready' : t.status === 'merged'))
+  const sel = visible.find((t) => t.id === open) ?? visible[0]
   const modelOf = (id: string) => models.find((m) => m.id === id)
 
   const start = async () => {
@@ -295,33 +262,33 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
     try {
       await onStart?.({ prompt: text, repo: repoName, branch, model })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The task could not be started.')
+      setError(e instanceof Error ? e.message : 'The job could not be queued.')
       return
     }
     const id = `task-${nextId.current++}`
-    const slug = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24)
-    setTasks((list) => [{ id, title: text, repo: repoName, branch: `feat/${slug || 'task'}`, model, status: 'queued', elapsed: 0 }, ...list])
+    setTasks((all) => [{ id, title: text, repo: repoName, branch, model, status: 'queued', elapsed: 0 }, ...all])
     setFresh(id)
+    setOpen(id)
     later(() => setFresh((f) => (f === id ? null : f)), 1400)
     setPrompt('')
     setFilter((f) => (f === 'merged' ? 'all' : f))
-    setNote(`Started: ${text}. The preview simulates this run.`)
+    setNote(`Queued: ${text}. The preview simulates this job.`)
   }
 
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void start() }
   }
 
-  const patch = (id: string, p: Partial<AgentTask>) => setTasks((list) => list.map((t) => (t.id === id ? { ...t, ...p } : t)))
+  const patch = (id: string, p: Partial<AgentTask>) => setTasks((all) => all.map((t) => (t.id === id ? { ...t, ...p } : t)))
 
   const createPr = async (t: AgentTask) => {
     setCreating((c) => [...c, t.id])
     try {
       const result = onCreatePullRequest ? await onCreatePullRequest(t) : await new Promise<{ number: number }>((resolve) => later(() => resolve({ number: nextPr.current++ }), 900))
       patch(t.id, { pullRequest: result.number })
-      setNote(`Pull request ${result.number} opened for ${t.title}. The preview simulates this.`)
+      setNote(`Review ticket ${result.number} opened for ${t.title}. The preview simulates this.`)
     } catch {
-      setNote(`Could not open a pull request for ${t.title}. Try again.`)
+      setNote(`Could not send ${t.title} for review. Try again.`)
     } finally {
       setCreating((c) => c.filter((x) => x !== t.id))
     }
@@ -332,7 +299,7 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
   const archive = (t: AgentTask) => {
     const index = tasks.findIndex((x) => x.id === t.id)
     onArchive?.(t)
-    setTasks((list) => list.filter((x) => x.id !== t.id))
+    setTasks((all) => all.filter((x) => x.id !== t.id))
     setUndo({ task: t, index })
     setNote(`Archived ${t.title}`)
     window.clearTimeout(undoTimer.current)
@@ -341,152 +308,211 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
   const restore = () => {
     if (!undo) return
     const { task, index } = undo
-    setTasks((list) => [...list.slice(0, index), task, ...list.slice(index)])
+    setTasks((all) => [...all.slice(0, index), task, ...all.slice(index)])
     setUndo(null)
     setNote(`Restored ${task.title}`)
   }
 
-  const filters: { id: TaskFilter; label: string }[] = [{ id: 'all', label: 'All' }, { id: 'running', label: 'Running' }, { id: 'review', label: 'Review' }, { id: 'merged', label: 'Merged' }]
+  const filters: { id: TaskFilter; label: string }[] = [{ id: 'all', label: 'All jobs' }, { id: 'running', label: 'Active' }, { id: 'review', label: 'To review' }, { id: 'merged', label: 'Published' }]
   const moveFilter = (e: KeyboardEvent<HTMLButtonElement>) => {
     const at = filters.findIndex((f) => f.id === filter)
-    const to = e.key === 'ArrowRight' ? (at + 1) % filters.length : e.key === 'ArrowLeft' ? (at + filters.length - 1) % filters.length : e.key === 'Home' ? 0 : e.key === 'End' ? filters.length - 1 : -1
+    const next = e.key === 'ArrowRight' || e.key === 'ArrowDown'
+    const prev = e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+    const to = next ? (at + 1) % filters.length : prev ? (at + filters.length - 1) % filters.length : e.key === 'Home' ? 0 : e.key === 'End' ? filters.length - 1 : -1
     if (to < 0) return
     e.preventDefault()
     setFilter(filters[to].id)
     const buttons = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button')
     buttons?.[to]?.focus()
   }
+  const moveRow = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const dir = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+    if (!dir) return
+    e.preventDefault()
+    const rows = Array.from(list.current?.querySelectorAll<HTMLButtonElement>('button[data-row]') ?? [])
+    const at = rows.indexOf(e.currentTarget)
+    rows[Math.min(rows.length - 1, Math.max(0, at + dir))]?.focus()
+  }
+
+  const inspector = (t: AgentTask) => {
+    const m = modelOf(t.model)
+    const stat = totals(t)
+    const steps = t.steps ?? (isDone(t) && t.status !== 'failed' && t.status !== 'cancelled' ? fallbackSteps(t) : [])
+    const files: AgentTaskFile[] = t.files ?? (stat.count ? Array.from({ length: Math.min(stat.count, 3) }, (_, i): AgentTaskFile => ({ path: ['rounds/', 'ratings/', 'notes/'][i] + ['pairings.csv', 'results.csv', 'arbiter-notes.md'][i], add: Math.round((stat.add ?? 0) / 3), del: Math.round((stat.del ?? 0) / 3) })) : [])
+    const pending = creating.includes(t.id)
+    const finished = isDone(t)
+    const succeeded = finished && t.status !== 'failed' && t.status !== 'cancelled'
+    return (
+      <>
+        <header className={s.inspHead}>
+          <h4 className={s.inspTitle}>{t.title}</h4>
+          <div className={s.inspMeta}>
+            <StatusChip status={t.status} />
+            <span className={s.time} aria-label={isActive(t) ? `Running for ${spoken(t.elapsed)}` : spoken(t.elapsed)}><span aria-hidden="true">{clock(t.elapsed)}</span></span>
+            {m && <span className={s.metaItem}><Art svg={pieceFor(m.id)} className={s.glyph} />{m.name}</span>}
+          </div>
+          {t.status === 'failed' && <p className={s.fact}>{t.error}</p>}
+          {t.status === 'cancelled' && <p className={s.fact}>Cancelled before it finished</p>}
+          {isActive(t) && <p className={s.live}><Shimmer>{t.step ?? (t.status === 'queued' ? 'Waiting for a free assistant' : 'Preparing the entry list')}</Shimmer></p>}
+          {stat.add !== undefined && stat.del !== undefined && succeeded && (
+            <p className={s.stat} role="img" aria-label={`${stat.add} rows added, ${stat.del} removed, ${stat.count ?? 0} files changed${t.checks ? ', checks passed' : ''}`}>
+              <span className={s.add} aria-hidden="true">+{stat.add}</span>
+              <span className={s.del} aria-hidden="true">−{stat.del}</span>
+              <DiffBar add={stat.add} del={stat.del} />
+              <span className={s.fact} aria-hidden="true">{stat.count} files</span>
+              {t.checks && <span className={s.checks} aria-hidden="true"><ShieldCheck />Rules passed</span>}
+            </p>
+          )}
+        </header>
+
+        <div className={s.actions}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={`${t.status}-${t.pullRequest ?? 0}-${pending}`} className={s.actionGroup} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
+              {t.status === 'ready' && !t.pullRequest && (
+                <button type="button" className={s.primary} disabled={pending} onClick={() => void createPr(t)}>
+                  {pending ? <LoaderCircle className={s.spin} aria-hidden="true" /> : <Send aria-hidden="true" />}
+                  {pending ? 'Sending' : 'Send for review'}
+                </button>
+              )}
+              {(t.status === 'ready' || t.status === 'merged') && t.pullRequest && (
+                <span className={s.ticket}>Ticket {t.pullRequest}{t.status === 'ready' ? ' open' : ' closed'}</span>
+              )}
+              {(t.status === 'failed' || t.status === 'cancelled') && (
+                <button type="button" className={s.outline} onClick={() => retry(t)}><RotateCw aria-hidden="true" />Retry</button>
+              )}
+              {isActive(t) && <button type="button" className={s.outline} onClick={() => cancel(t)}><X aria-hidden="true" />Cancel</button>}
+            </motion.span>
+          </AnimatePresence>
+          {finished && <button type="button" className={s.outline} aria-label={`Archive ${t.title}`} onClick={() => archive(t)}><Archive aria-hidden="true" />Archive</button>}
+        </div>
+
+        <div className={s.col}>
+          <h5 className={s.colTitle}>Steps taken</h5>
+          {steps.length || t.step ? (
+            <ol className={s.steps}>
+              {steps.map((st, i) => (
+                <li key={i} className={s.step}><Check className={s.stepIcon} aria-hidden="true" /><span className={s.stepText}><span className={s.srOnly}>Done: </span>{st.text}</span><span className={s.stepTime}>{st.seconds}s</span></li>
+              ))}
+              {isActive(t) && t.step && <li className={s.step} aria-current="step"><LoaderCircle className={cx(s.stepIcon, s.spin)} aria-hidden="true" /><span className={s.stepText}><Shimmer>{t.step}</Shimmer></span></li>}
+            </ol>
+          ) : <p className={s.fact}>{t.status === 'failed' ? (t.error ?? 'The job failed.') : 'No steps yet.'}</p>}
+        </div>
+        <div className={s.col}>
+          <h5 className={s.colTitle}>Changed records {files.length ? <span className={s.fact}>{stat.count ?? files.length}</span> : null}</h5>
+          {files.length ? (
+            <ul className={s.files}>
+              {files.map((f) => (
+                <li key={f.path} className={s.fileRow}>
+                  {f.created ? <FilePlus2 className={s.fileIcon} data-created="true" aria-hidden="true" /> : <FilePen className={s.fileIcon} aria-hidden="true" />}
+                  <PathLabel path={f.path} />
+                  <span className={s.fileStat}><span className={s.add}>+{f.add}</span> <span className={s.del}>−{f.del}</span></span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className={s.fact}>No records changed yet.</p>}
+        </div>
+      </>
+    )
+  }
 
   return (
-    <section className={cx(s.root, className)} aria-label="Agent tasks">
+    <section className={cx(s.root, className)} data-house aria-label="Pairing desk jobs">
+      <header className={s.head}>
+        <h3 className={s.heading}>Pairing desk</h3>
+        <div className={s.filters} role="radiogroup" aria-label="Filter jobs">
+          {filters.map((f) => (
+            <button key={f.id} type="button" role="radio" aria-checked={filter === f.id} tabIndex={filter === f.id ? 0 : -1} className={s.filter} data-active={filter === f.id} onClick={() => setFilter(f.id)} onKeyDown={moveFilter}>
+              {filter === f.id && <motion.span layoutId={`${uid}-mark`} className={s.filterMark} transition={reduced ? transitions.instant : transitions.morph} />}
+              <span className={s.filterLabel}>{f.label}</span>
+              <span className={s.count}><Roll value={counts[f.id]} /></span>
+            </button>
+          ))}
+        </div>
+        <span className={s.headNote}>Sample jobs, simulated</span>
+      </header>
+
+      <div className={s.body}>
+        <div className={s.main}>
+          <ul className={s.list} ref={list} aria-label="Jobs">
+            <AnimatePresence initial={false}>
+              {visible.map((t) => {
+                const m = modelOf(t.model)
+                const picked = sel?.id === t.id
+                return (
+                  <motion.li key={t.id} className={cx(s.item, fresh === t.id && s.fresh)} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
+                    <button type="button" data-row className={s.pick} data-picked={picked} aria-current={picked ? 'true' : undefined} aria-controls={`${uid}-insp`} onClick={() => setOpen(t.id)} onKeyDown={moveRow}>
+                      <span className={s.title}>{t.title}</span>
+                      <span className={s.meta}>
+                        <span className={s.metaItem}><Art svg={boardMark} className={s.glyph} /><span className={s.truncate}>{t.repo}</span></span>
+                        <span className={s.metaItem}><span className={s.truncate}>{t.branch}</span></span>
+                        {m && <span className={s.metaItem}>{m.name}</span>}
+                      </span>
+                      <span className={s.rowState}>
+                        <StatusChip status={t.status} />
+                        <span className={s.time}>{clock(t.elapsed)}</span>
+                        {isActive(t) && <span className={s.live}><Shimmer>{t.step ?? (t.status === 'queued' ? 'Waiting for a free assistant' : 'Preparing the entry list')}</Shimmer></span>}
+                        {t.status === 'failed' && <span className={s.fact}>{t.error}</span>}
+                        {t.pullRequest && <span className={s.fact}>Ticket {t.pullRequest}</span>}
+                      </span>
+                    </button>
+                  </motion.li>
+                )
+              })}
+            </AnimatePresence>
+          </ul>
+          {!visible.length && (
+            <div className={s.empty}>
+              <Art svg={emptyDesk} className={s.emptyArt} />
+              <p className={s.emptyText}><AlertCircle aria-hidden="true" />No jobs in this view.</p>
+            </div>
+          )}
+          {undo && (
+            <p className={s.undo}>Archived. <button type="button" className={s.link} onClick={restore}>Undo</button></p>
+          )}
+        </div>
+
+        <aside id={`${uid}-insp`} className={s.inspector} aria-label="Job details">
+          <AnimatePresence mode="wait" initial={false}>
+            {sel ? (
+              <motion.div key={sel.id} className={s.inspBody} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
+                {inspector(sel)}
+              </motion.div>
+            ) : (
+              <motion.p key="none" className={s.fact} initial={false} animate={{ opacity: 1 }}>Pick a job to see its steps and changes.</motion.p>
+            )}
+          </AnimatePresence>
+        </aside>
+      </div>
+
       <form className={s.composer} onSubmit={(e) => { e.preventDefault(); void start() }}>
-        <textarea className={s.prompt} aria-label="Describe a task" placeholder="Describe a task" rows={1} value={prompt} onChange={(e) => { setPrompt(e.target.value); if (error) setError('') }} onKeyDown={onKey} />
-        <div className={s.composerRow}>
-          <div className={s.chips}>
-            <Chip label="Repository" icon={<BrandMark brand="github" size="md" />} value={repoName} options={repositories.map((r) => ({ value: r.name, label: r.name }))} onChange={(v) => { setRepoName(v); setBranch(repositories.find((r) => r.name === v)?.defaultBranch ?? 'main') }} />
-            <Chip label="Branch" icon={<GitBranch className={s.chipIcon} aria-hidden="true" />} value={branch} options={(repo?.branches ?? ['main']).map((b) => ({ value: b, label: b }))} onChange={setBranch} />
-            <Chip label="Model" icon={<ProviderMark provider={modelOf(model)?.provider ?? 'other'} />} value={model} options={models.map((m) => ({ value: m.id, label: m.name, icon: <ProviderMark provider={m.provider} /> }))} onChange={setModel} />
-          </div>
+        <label className={s.composerLabel} htmlFor={`${uid}-prompt`}>New job</label>
+        <textarea id={`${uid}-prompt`} className={s.prompt} placeholder="Describe the job, for example: draw round 7 for the juniors section" rows={2} value={prompt} onChange={(e) => { setPrompt(e.target.value); if (error) setError('') }} onKeyDown={onKey} />
+        <div className={s.fields}>
+          <label className={s.field}>
+            <span className={s.fieldLabel}>Tournament</span>
+            <select className={s.select} value={repoName} onChange={(e) => { setRepoName(e.target.value); setBranch(repositories.find((r) => r.name === e.target.value)?.defaultBranch ?? 'Main event') }}>
+              {repositories.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
+            </select>
+          </label>
+          <label className={s.field}>
+            <span className={s.fieldLabel}>Section</span>
+            <select className={s.select} value={branch} onChange={(e) => setBranch(e.target.value)}>
+              {(repo?.branches ?? ['Main event']).map((b) => <option key={b} value={b}>{b}</option>)}
+            </select>
+          </label>
+          <label className={s.field}>
+            <span className={s.fieldLabel}>Assistant</span>
+            <select className={s.select} value={model} onChange={(e) => setModel(e.target.value)}>
+              {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </select>
+          </label>
           <div className={s.composerEnd}>
-            <span className={s.hint} aria-hidden="true"><kbd>Ctrl</kbd><kbd>Enter</kbd></span>
-            <button type="submit" className={s.start} disabled={!prompt.trim()}>Start</button>
+            <span className={s.hint} aria-hidden="true"><kbd>Control</kbd><kbd>Return</kbd></span>
+            <button type="submit" className={s.start} disabled={!prompt.trim()}>Queue job</button>
           </div>
         </div>
         {error && <p className={s.error} role="alert">{error}</p>}
       </form>
-
-      <div className={s.tabs} role="radiogroup" aria-label="Filter tasks">
-        {filters.map((f) => (
-          <button key={f.id} type="button" role="radio" aria-checked={filter === f.id} tabIndex={filter === f.id ? 0 : -1} className={s.tab} data-active={filter === f.id} onClick={() => setFilter(f.id)} onKeyDown={moveFilter}>
-            {filter === f.id && <motion.span layoutId={`${uid}-tab`} className={s.tabBg} transition={reduced ? transitions.instant : transitions.morph} />}
-            <span className={s.tabLabel}>{f.label}</span>
-            <span className={s.count}><Roll value={counts[f.id]} /></span>
-          </button>
-        ))}
-      </div>
-
-      <ul className={s.list}>
-        <AnimatePresence initial={false}>
-          {visible.map((t) => {
-            const m = modelOf(t.model)
-            const stat = totals(t)
-            const isOpen = open === t.id
-            const detailId = `${uid}-${t.id}`
-            const steps = t.steps ?? (isDone(t) && t.status !== 'failed' && t.status !== 'cancelled' ? fallbackSteps(t) : [])
-            const files: AgentTaskFile[] = t.files ?? (stat.count ? Array.from({ length: Math.min(stat.count, 3) }, (_, i): AgentTaskFile => ({ path: ['src/', 'src/lib/', 'tests/'][i] + ['index.ts', 'helpers.ts', 'index.test.ts'][i], add: Math.round((stat.add ?? 0) / 3), del: Math.round((stat.del ?? 0) / 3) })) : [])
-            const pending = creating.includes(t.id)
-            const finished = isDone(t)
-            return (
-              <motion.li key={t.id} className={cx(s.item, fresh === t.id && s.fresh)} data-open={isOpen} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
-                <div className={s.card}>
-                  <button type="button" className={s.titleRow} aria-expanded={isOpen} aria-controls={detailId} onClick={() => setOpen(isOpen ? null : t.id)}>
-                    <span className={s.title}>{t.title}</span>
-                    <span className={s.time} aria-label={isActive(t) ? `Running for ${spoken(t.elapsed)}` : spoken(t.elapsed)}>
-                      <span aria-hidden="true">{clock(t.elapsed)}</span>
-                      <ChevronDown className={s.timeChev} data-open={isOpen} aria-hidden="true" />
-                    </span>
-                  </button>
-                  <div className={s.meta}>
-                    <span className={s.metaItem}><BrandMark brand="github" size="sm" />{t.repo}</span>
-                    <span className={cx(s.metaItem, s.branch)}><GitBranch className={s.metaIcon} aria-hidden="true" /><span className={s.truncate}>{t.branch}</span></span>
-                    {m && <span className={s.metaItem}><ProviderMark provider={m.provider} size="sm" />{m.name}</span>}
-                  </div>
-                  <div className={s.state}>
-                    <StatusChip status={t.status} />
-                    {isActive(t) && <span className={s.live}><Shimmer>{t.step ?? (t.status === 'queued' ? 'Waiting for a runner' : 'Setting up the environment')}</Shimmer></span>}
-                    {t.status === 'failed' && <span className={s.fact}>{t.error}</span>}
-                    {t.status === 'cancelled' && <span className={s.fact}>Cancelled before it finished</span>}
-                    {stat.add !== undefined && stat.del !== undefined && finished && t.status !== 'failed' && t.status !== 'cancelled' && (
-                      <>
-                        <span className={s.stat} role="img" aria-label={`${stat.add} lines added, ${stat.del} removed, ${stat.count ?? 0} files changed`}>
-                          <span className={s.add} aria-hidden="true">+{stat.add}</span>
-                          <span className={s.del} aria-hidden="true">−{stat.del}</span>
-                          <DiffBar add={stat.add} del={stat.del} />
-                          <span className={s.fact} aria-hidden="true">{stat.count} files</span>
-                        </span>
-                        {t.checks && <span className={s.checks}><ShieldCheck aria-hidden="true" />Checks passed</span>}
-                      </>
-                    )}
-                    <div className={s.actions}>
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        <motion.span key={`${t.status}-${t.pullRequest ?? 0}-${pending}`} className={s.actionGroup} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-                          {t.status === 'ready' && !t.pullRequest && (
-                            <button type="button" className={s.primary} disabled={pending} onClick={() => void createPr(t)}>
-                              {pending ? <LoaderCircle className={s.spin} aria-hidden="true" /> : <GitPullRequest aria-hidden="true" />}
-                              {pending ? 'Creating' : 'Create pull request'}
-                            </button>
-                          )}
-                          {(t.status === 'ready' || t.status === 'merged') && t.pullRequest && (
-                            <span className={s.pr}><BrandMark brand="github" size="md" />PR #{t.pullRequest}{t.status === 'ready' ? ' open' : ''}</span>
-                          )}
-                          {(t.status === 'failed' || t.status === 'cancelled') && (
-                            <button type="button" className={s.outline} onClick={() => retry(t)}><RotateCw aria-hidden="true" />Retry</button>
-                          )}
-                          {isActive(t) && <button type="button" className={s.outline} onClick={() => cancel(t)}><X aria-hidden="true" />Cancel</button>}
-                        </motion.span>
-                      </AnimatePresence>
-                      {finished && <button type="button" className={s.icon} aria-label={`Archive ${t.title}`} onClick={() => archive(t)}><Archive aria-hidden="true" /></button>}
-                    </div>
-                  </div>
-                  <Reveal open={isOpen} id={detailId}>
-                    <div className={s.details}>
-                      <div className={s.col}>
-                        <h4 className={s.colTitle}>Steps</h4>
-                        {steps.length || t.step ? (
-                          <ol className={s.steps}>
-                            {steps.map((st, i) => (
-                              <li key={i} className={s.step}><Check className={s.stepIcon} aria-hidden="true" /><span className={s.stepText}><span className={s.srOnly}>Done: </span>{st.text}</span><span className={s.stepTime}>{st.seconds}s</span></li>
-                            ))}
-                            {isActive(t) && t.step && <li className={s.step} aria-current="step"><LoaderCircle className={cx(s.stepIcon, s.spin)} aria-hidden="true" /><span className={s.stepText}><Shimmer>{t.step}</Shimmer></span></li>}
-                          </ol>
-                        ) : <p className={s.fact}>{t.status === 'failed' ? (t.error ?? 'The run failed.') : 'No steps yet.'}</p>}
-                      </div>
-                      <div className={s.col}>
-                        <h4 className={s.colTitle}>Changed files <span className={s.fact}>{files.length ? stat.count ?? files.length : ''}</span></h4>
-                        {files.length ? (
-                          <ul className={s.files}>
-                            {files.map((f) => (
-                              <li key={f.path} className={s.fileRow}>
-                                {f.created ? <FilePlus2 className={s.fileIcon} data-created="true" aria-hidden="true" /> : <FilePen className={s.fileIcon} aria-hidden="true" />}
-                                <PathLabel path={f.path} />
-                                <span className={s.fileStat}><span className={s.add}>+{f.add}</span> <span className={s.del}>−{f.del}</span></span>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : <p className={s.fact}>No files changed yet.</p>}
-                      </div>
-                    </div>
-                  </Reveal>
-                </div>
-              </motion.li>
-            )
-          })}
-        </AnimatePresence>
-      </ul>
-      {!visible.length && <p className={s.empty}><AlertCircle aria-hidden="true" />No tasks in this view.</p>}
-      {undo && (
-        <p className={s.undo}>Archived. <button type="button" className={s.link} onClick={restore}>Undo</button></p>
-      )}
       <span className={s.srOnly} role="status" aria-live="polite">{note}</span>
     </section>
   )

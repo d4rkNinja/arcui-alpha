@@ -1,19 +1,18 @@
 'use client'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion/react'
-import { ArrowDown, ArrowUp, Check, Columns3, Copy, Download, Redo2, Rows3, Search, SlidersHorizontal, Trash2, Undo2, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, Copy, CornerUpLeft, CornerUpRight, Download, Eye, FileDown, ListFilter, Search, StretchHorizontal, Trash2, X } from 'lucide-react'
 import { memo, useEffect, useId, useMemo, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { enter, transitions } from '../../../design-system/motion/presets'
 import { spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, seeded } from '../../../utilities/cx'
-import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import styles from './record-table-grid.module.css'
 
-/** A cell value. Empty number cells store null. */
+/** A cell value. Empty number cells hold null. */
 export type GridValue = string | number | null
-/** A row. The id must be unique and stable. */
+/** One row. The id must be unique and stable. */
 export type GridRow = { id: string; [key: string]: GridValue }
 export type GridColumnType = 'text' | 'number' | 'currency' | 'percent' | 'select' | 'date'
 export type GridDensity = 'compact' | 'standard' | 'comfortable'
@@ -21,37 +20,37 @@ export type GridSort = { key: string; dir: 'asc' | 'desc' }
 export type GridColumn = {
   /** Row field this column reads and writes. */
   key: string
-  /** Header text, also used in CSV and copied text. */
+  /** Header text. Also used in CSV files and copied text. */
   label: string
   /** Starting width in px. */
   width?: number
-  /** Number, currency and percent align right, parse typed numbers and total in the footer. */
+  /** Number, currency and percent columns align right, parse typed numbers and get a figure in the totals row at the bottom. */
   type?: GridColumnType
-  /** Decimal places when formatting numbers. */
+  /** Decimal places shown for numbers. */
   decimals?: number
-  /** False makes the column read only. Edits, pastes, fills and clears skip it. */
+  /** False locks the column. Edits, pastes, fills and clears skip it. */
   editable?: boolean
   /** Choices of a select column. */
   options?: string[]
-  /** Pinned columns are drawn first and stay on the left edge while scrolling. */
+  /** Pinned columns are drawn first and stay on the left edge while the grid scrolls sideways. */
   pinned?: boolean
-  /** Shows a generated avatar before the text. */
+  /** Shows the person's initials in a small square marker before the text. */
   avatar?: boolean
-  /** What the totals row shows. Defaults to sum for number and currency, average for percent. */
+  /** What the totals row shows. Sum for number and currency and average for percent when omitted. */
   aggregate?: 'sum' | 'average' | 'count' | 'none'
 }
 export type DataGridProps = {
-  /** Accessible name of the grid. Also names the exported CSV file. */
+  /** Accessible name of the grid, shown as its title. Also names the exported CSV file. */
   label?: string
-  /** Column definitions in definition order. */
+  /** Column definitions in the order they are given. */
   columns?: GridColumn[]
-  /** Starting rows. Ten thousand sample rows when omitted. */
+  /** Rows the grid starts with. Ten thousand sample tide stations when omitted. */
   defaultRows?: GridRow[]
-  /** Called with the full row list after every edit, fill, paste, clear, delete, undo or redo. */
+  /** Called with the whole row list after every edit, fill, paste, clear, delete, undo or redo. */
   onRowsChange?: (rows: GridRow[]) => void
   /** Tallest the grid grows before it scrolls, in px. */
   maxHeight?: number
-  /** Starting row density: 32, 40 or 48px rows. */
+  /** Starting row height: 32, 40 or 48px. */
   defaultDensity?: GridDensity
   /** Shows six placeholder rows. */
   loading?: boolean
@@ -67,17 +66,17 @@ const BUFFER = 6
 const rowHeights: Record<GridDensity, number> = { compact: 32, standard: 40, comfortable: 48 }
 const isNumeric = (t?: GridColumnType) => t === 'number' || t === 'currency' || t === 'percent'
 
-const owners = ['Owen Park', 'Tyler Hayes', 'Marcus Johnson', 'Daniel Kim', 'Noah Bennett', 'Priya Nair', 'Sofia Rossi', 'Lena Fischer']
-const regions = ['Latin America', 'Europe', 'Asia Pacific', 'North America', 'Middle East']
-const stages = ['Discovery', 'Proposal', 'Committed', 'Closed won', 'Closed lost']
-const words = ['Northwind', 'Lumen', 'Cedar', 'Brightline', 'Harbor', 'Pinecrest', 'Atlas', 'Granite', 'Juniper', 'Summit', 'Quartz', 'Meridian', 'Willow', 'Copperfield', 'Aster', 'Nimbus', 'Fable', 'Tidewater', 'Orchard', 'Keystone', 'Bluefin', 'Alder', 'Redwood', 'Silverline']
+const stewards = ['Brynja Halvorsen', 'Cormac Teague', 'Yusra Qadri', 'Leif Armitage', 'Odalys Ferreira', 'Piet Vandermeer', 'Tamsin Rooke', 'Kwabena Asante']
+const basins = ['Estuary', 'Open coast', 'Deep water', 'Lagoon', 'Tidal river']
+const statuses = ['In service', 'Drifting', 'Offline', 'Calibrating', 'Retired']
+const places = ['Pilchard Steps', 'Anchor Rock', 'Sedge Bank', 'Wrasse Point', 'Tar Quay', 'Samphire Flat', 'Skua Ledge', 'Pebble Gut', 'Beacon Head', 'Limpet Bay', 'Flotsam', 'Puffin Isle', 'Barnacle Shelf', 'Spray Gate', 'Slack Cove', 'Eel Run', 'Thrift', 'Kelpie Line', 'Plumb', 'Capstan', 'Shoal', 'Cobble', 'Lead Line', 'Marsh Mouth']
 const head: [string, string, string, string][] = [
-  ['Northwind', 'Owen Park', 'Latin America', 'Closed won'], ['Lumen', 'Tyler Hayes', 'Europe', 'Closed won'], ['Cedar', 'Tyler Hayes', 'Latin America', 'Proposal'],
-  ['Brightline', 'Marcus Johnson', 'Asia Pacific', 'Proposal'], ['Harbor', 'Daniel Kim', 'Latin America', 'Committed'], ['Pinecrest', 'Marcus Johnson', 'Europe', 'Closed won'],
-  ['Atlas', 'Noah Bennett', 'Latin America', 'Discovery'],
+  ['Pilchard Steps', 'Brynja Halvorsen', 'Estuary', 'In service'], ['Anchor Rock', 'Cormac Teague', 'Open coast', 'In service'], ['Sedge Bank', 'Cormac Teague', 'Estuary', 'Calibrating'],
+  ['Wrasse Point', 'Leif Armitage', 'Deep water', 'Calibrating'], ['Tar Quay', 'Yusra Qadri', 'Estuary', 'Offline'], ['Samphire Flat', 'Leif Armitage', 'Lagoon', 'In service'],
+  ['Skua Ledge', 'Odalys Ferreira', 'Estuary', 'Drifting'],
 ]
 
-/** Sample renewals: deterministic, so the first render never changes. */
+/** Sample tide station readings: deterministic, so the first render never changes. */
 export function sampleRows(count = 10000): GridRow[] {
   const r = seeded(7)
   const pick = <T,>(list: T[]) => list[Math.floor(r() * list.length)]
@@ -86,20 +85,20 @@ export function sampleRows(count = 10000): GridRow[] {
     const day = new Date(Date.UTC(2026, 0, 1) + Math.floor(r() * 540) * 86400000).toISOString().slice(0, 10)
     return {
       id: `r${i + 1}`,
-      client: h ? h[0] : `${words[i % words.length]}${i >= words.length ? ` ${Math.floor(i / words.length) + 1}` : ''}`,
-      owner: h ? h[1] : pick(owners), region: h ? h[2] : pick(regions), stage: h ? h[3] : pick(stages),
-      arr: Math.round(8 + r() * 180) * 1000, health: Math.round(40 + r() * 58), renewal: day,
+      station: h ? h[0] : `${places[i % places.length]}${i >= places.length ? ` ${Math.floor(i / places.length) + 1}` : ''}`,
+      steward: h ? h[1] : pick(stewards), basin: h ? h[2] : pick(basins), status: h ? h[3] : pick(statuses),
+      level: Math.round((0.2 + r() * 4.6) * 100) / 100, battery: Math.round(40 + r() * 58), seen: day,
     }
   })
 }
 const sampleColumns: GridColumn[] = [
-  { key: 'client', label: 'Client', width: 188, pinned: true },
-  { key: 'owner', label: 'Owner', width: 172, type: 'select', options: owners, avatar: true },
-  { key: 'region', label: 'Region', width: 144, type: 'select', options: regions },
-  { key: 'stage', label: 'Stage', width: 148, type: 'select', options: stages },
-  { key: 'arr', label: 'ARR', width: 120, type: 'currency' },
-  { key: 'health', label: 'Health', width: 110, type: 'percent' },
-  { key: 'renewal', label: 'Renewal', width: 140, type: 'date' },
+  { key: 'station', label: 'Station', width: 196, pinned: true },
+  { key: 'steward', label: 'Steward', width: 188, type: 'select', options: stewards, avatar: true },
+  { key: 'basin', label: 'Basin', width: 136, type: 'select', options: basins },
+  { key: 'status', label: 'Status', width: 148, type: 'select', options: statuses },
+  { key: 'level', label: 'Level in m', width: 128, type: 'number', decimals: 2, aggregate: 'average' },
+  { key: 'battery', label: 'Battery', width: 112, type: 'percent' },
+  { key: 'seen', label: 'Last reading', width: 148, type: 'date' },
 ]
 
 /* ---------- pure helpers ---------- */
@@ -312,7 +311,7 @@ const BodyRow = memo(function BodyRow(p: RowProps) {
             style={{ width: widths[ci], left: ci < pinned ? lefts[ci] : undefined, flexGrow: ci === cols.length - 1 ? 1 : 0 }}>
             {editing ? p.editNode : (
               <span className={styles.value}>
-                {col.avatar && text && <img className={styles.avatar} src={v2Avatar(text)} alt="" />}
+                {col.avatar && text && <span className={styles.initials} aria-hidden="true">{initialsOf(text)}</span>}
                 <span className={styles.text}>{text}</span>
               </span>
             )}
@@ -326,9 +325,10 @@ const BodyRow = memo(function BodyRow(p: RowProps) {
 })
 
 const emptyFilters: Record<string, string> = {}
+const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
 
-/** A spreadsheet grid: range selection, inline editing, fill handle, clipboard, undo, sort, filters and totals over thousands of rows. */
-export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultRows, onRowsChange, maxHeight = 440, defaultDensity = 'comfortable', loading = false, emptyMessage = 'No rows yet' }: DataGridProps) {
+/** A spreadsheet style grid of tide stations: range selection, inline editing, fill handle, clipboard, undo, sort, filters and a totals row over thousands of rows. Search has its own row under the title, the icon tools sit at the right of the title band, and the cell reference, counts and undo controls live in a status bar at the foot. */
+export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultRows, onRowsChange, maxHeight = 440, defaultDensity = 'comfortable', loading = false, emptyMessage = 'No stations listed yet' }: DataGridProps) {
   const gid = useId()
   const reduced = useReducedMotion()
   const later = useTimeout()
@@ -360,7 +360,7 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
   const pinnedWidth = GUTTER + widths.slice(0, pinned).reduce((a, b) => a + b, 0)
   const [order, setOrder] = useState<number[]>(() => buildOrder(rows, cols, sort, filters, search))
   const h = rowHeights[density]
-  const headH = HEAD + (showFilters ? FILTER : 0)
+  const headH = HEAD + (showFilters ? FILTER : 0) + TOTAL
   const view = (next: Partial<{ rows: GridRow[]; sort: GridSort[]; filters: Record<string, string>; search: string; cols: GridColumn[] }>) =>
     setOrder(buildOrder(next.rows ?? rows, next.cols ?? cols, next.sort ?? sort, next.filters ?? filters, next.search ?? search))
   const announce = (message: string) => { setStatus(message); later(() => setStatus(''), 3200) }
@@ -397,7 +397,7 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
       next[idx] = row
       done.push([ch.r, ch.c])
     }
-    if (!copies.size) { announce('Read only'); return false }
+    if (!copies.size) { announce('This column is locked'); return false }
     commit(next, message, flashIt ? done : [])
     return true
   }
@@ -407,7 +407,7 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
     setHistory({ past: history.past.slice(0, -1), future: [rows, ...history.future] })
     setRows(prev); onRowsChange?.(prev)
     if (prev.length !== rows.length) view({ rows: prev })
-    announce('Undo')
+    announce('Last change undone')
   }
   const redo = () => {
     const next = history.future[0]
@@ -415,13 +415,13 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
     setHistory({ past: [...history.past, rows], future: history.future.slice(1) })
     setRows(next); onRowsChange?.(next)
     if (next.length !== rows.length) view({ rows: next })
-    announce('Redo')
+    announce('Change restored')
   }
   const valueAt = (r: number, c: number): GridValue => rows[order[r]]?.[cols[c]?.key] ?? null
   const clearRange = () => {
     const changes: { r: number; c: number; value: GridValue }[] = []
     for (let r = range.r0; r <= range.r1; r++) for (let c = range.c0; c <= range.c1; c++) changes.push({ r, c, value: cols[c]?.type === 'text' || !cols[c]?.type ? '' : null })
-    patch(changes, 'Cleared')
+    patch(changes, 'Cells emptied')
   }
   const fillRange = (toRow: number) => {
     const changes: { r: number; c: number; value: GridValue }[] = []
@@ -430,13 +430,13 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
       for (let r = range.r0; r <= range.r1; r++) source.push(valueAt(r, c))
       extend(source, toRow - range.r1).forEach((value, i) => changes.push({ r: range.r1 + 1 + i, c, value }))
     }
-    if (changes.length && patch(changes, `Filled ${changes.length} cells`, true)) setSel((s) => ({ ...s, fr: toRow, ar: Math.min(s.ar, range.r0), fc: s.fc }))
+    if (changes.length && patch(changes, `Filled ${changes.length} cells downward`, true)) setSel((s) => ({ ...s, fr: toRow, ar: Math.min(s.ar, range.r0), fc: s.fc }))
   }
   const fillDown = () => {
     if (range.r1 === range.r0) return
     const changes: { r: number; c: number; value: GridValue }[] = []
     for (let c = range.c0; c <= range.c1; c++) for (let r = range.r0 + 1; r <= range.r1; r++) changes.push({ r, c, value: valueAt(range.r0, c) })
-    patch(changes, 'Filled down', true)
+    patch(changes, 'First value copied down', true)
   }
   const matrix = () => {
     const m: string[][] = []
@@ -467,7 +467,7 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
       const parsed = parseCell(m[i % hh][j % w] ?? '', cols[c])
       if (parsed.ok) changes.push({ r, c, value: parsed.value }); else skipped++
     }
-    if (changes.length && patch(changes, `Pasted ${changes.length} cells${skipped ? `, skipped ${skipped}` : ''}`, true)) setSel({ ar: range.r0, ac: range.c0, fr: Math.min(maxR, range.r0 + rowsToFill - 1), fc: Math.min(maxC, range.c0 + colsToFill - 1) })
+    if (changes.length && patch(changes, `Pasted ${changes.length} cells${skipped ? `, ${skipped} did not fit` : ''}`, true)) setSel({ ar: range.r0, ac: range.c0, fr: Math.min(maxR, range.r0 + rowsToFill - 1), fc: Math.min(maxC, range.c0 + colsToFill - 1) })
     else if (skipped) announce(`Skipped ${skipped} values that did not fit`)
   }
 
@@ -497,7 +497,7 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
   const checkedRows = rows.filter((r) => checkedSet.has(r.id))
   const deleteChecked = () => {
     const next = rows.filter((r) => !checkedSet.has(r.id))
-    commit(next, `Deleted ${checked.length} rows`)
+    commit(next, `Removed ${checked.length} rows`)
     setChecked([])
     view({ rows: next })
   }
@@ -512,14 +512,14 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
   }
   const copyChecked = () => {
     const text = toTsv([cols.map((c) => c.label), ...checkedRows.map((r) => cols.map((c) => formatCell(r[c.key], c)))])
-    void navigator.clipboard?.writeText(text).then(() => announce(`Copied ${checkedRows.length} rows`), () => announce('Copy failed'))
+    void navigator.clipboard?.writeText(text).then(() => announce(`Copied ${checkedRows.length} rows`), () => announce('Could not copy to the clipboard'))
   }
 
   /* ----- editing ----- */
   const startEdit = (typed: string | null, at = sel) => {
     const col = cols[at.ac]
     if (!col || !order.length) return
-    if (col.editable === false) { announce('Read only'); return }
+    if (col.editable === false) { announce('This column is locked'); return }
     setEdit({ r: at.ar, c: at.ac, typed })
   }
   const commitEdit = (text: string, dr: number, dc: number, refocus: boolean): boolean => {
@@ -528,7 +528,7 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
     const parsed = parseCell(text, col)
     if (!parsed.ok) return false
     const old = valueAt(edit.r, edit.c)
-    if (parsed.value !== old && !(empty(parsed.value) && empty(old))) patch([{ r: edit.r, c: edit.c, value: parsed.value }], `${col.label} updated`)
+    if (parsed.value !== old && !(empty(parsed.value) && empty(old))) patch([{ r: edit.r, c: edit.c, value: parsed.value }], `${col.label} changed`)
     setEdit(null)
     if (dr || dc) { const r = clamp(edit.r + dr, 0, maxR), c = clamp(edit.c + dc, 0, maxC); setSel({ ar: r, ac: c, fr: r, fc: c }) }
     if (refocus) focusGrid()
@@ -564,7 +564,7 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
     }
     if (k === 'Home') { e.preventDefault(); go(sel.ar, 0, e.shiftKey); return }
     if (k === 'End') { e.preventDefault(); go(sel.ar, maxC, e.shiftKey); return }
-    if (k === 'PageDown' || k === 'PageUp') { e.preventDefault(); const page = Math.max(1, Math.floor((maxHeight - headH - TOTAL) / h)); go(sel.fr + (k === 'PageDown' ? page : -page), sel.fc, e.shiftKey); return }
+    if (k === 'PageDown' || k === 'PageUp') { e.preventDefault(); const page = Math.max(1, Math.floor((maxHeight - headH) / h)); go(sel.fr + (k === 'PageDown' ? page : -page), sel.fc, e.shiftKey); return }
     if (k === 'Tab') { const nc = sel.ac + (e.shiftKey ? -1 : 1); if (nc >= 0 && nc <= maxC) { e.preventDefault(); go(sel.ar, nc, false) } return }
     if (k === 'Enter' || k === 'F2') { e.preventDefault(); startEdit(null); return }
     if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); clearRange(); return }
@@ -629,7 +629,7 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
     const el = scroller.current
     if (!el) return
     const top = sel.fr * h, bottom = top + h
-    const visible = el.clientHeight - headH - TOTAL
+    const visible = el.clientHeight - headH
     if (top < el.scrollTop) el.scrollTop = top
     else if (visible > 0 && bottom > el.scrollTop + visible) el.scrollTop = bottom - visible
     if (sel.fc >= pinned && lefts[sel.fc] !== undefined) {
@@ -641,7 +641,7 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
   }, [sel.fr, sel.fc])
 
   /* ----- derived display ----- */
-  const viewRows = Math.ceil((maxHeight - headH - TOTAL) / h)
+  const viewRows = Math.ceil((maxHeight - headH) / h)
   const start = Math.max(0, first - BUFFER)
   const end = Math.min(order.length, first + viewRows + BUFFER + 1)
   const totals = useMemo(() => cols.map((c) => {
@@ -665,8 +665,9 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
   const rngFor = (ri: number) => (ri >= range.r0 && ri <= range.r1 ? `${range.r0},${range.r1},${range.c0},${range.c1}` : '')
   const fillFor = (ri: number) => (fillTo !== null && ri > range.r1 && ri <= fillTo ? `${range.c0},${range.c1}` : '')
   const bulk = checked.length > 0
+  const swap = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : enter
   const filtered = order.length !== rows.length
-  const fmtRows = (n: number) => `${Math.round(n).toLocaleString('en-US')} rows`
+  const fmtRows = (n: number) => `${Math.round(n).toLocaleString('en-US')} stations`
 
   const body: ReactNode[] = []
   for (let ri = start; ri < end; ri++) {
@@ -690,11 +691,49 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
   )
 
   return (
-    <div className={styles.root} data-density={density}>
+    <div className={styles.root} data-house="" data-density={density}>
+      <div className={styles.titleBand}>
+        <h3 className={styles.title}>{label}</h3>
+        <span className={styles.rowCount}><Roll value={order.length} format={fmtRows} /></span>
+        {filtered && <button type="button" className={styles.link} onClick={clearFilters}>Show every row</button>}
+        <span className={styles.spacer} />
+        <span className={styles.tools}>
+          {toolButton('Download CSV', <FileDown size={16} aria-hidden="true" />, () => exportCsv(order.map((i) => rows[i])))}
+          <Menu.Root>
+            <Menu.Trigger asChild>{toolButton('Row height', <StretchHorizontal size={16} aria-hidden="true" />)}</Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Content className={styles.menu} data-house="" align="end" sideOffset={6}>
+                <Menu.Label className={styles.menuLabel}>Row height</Menu.Label>
+                <Menu.RadioGroup value={density} onValueChange={(v) => setDensity(v as GridDensity)}>
+                  {(['compact', 'standard', 'comfortable'] as const).map((d) => (
+                    <Menu.RadioItem key={d} value={d} className={styles.menuItem}>
+                      <span className={styles.menuCheck}><Menu.ItemIndicator><Check size={14} aria-hidden="true" /></Menu.ItemIndicator></span>{d[0].toUpperCase() + d.slice(1)}
+                    </Menu.RadioItem>
+                  ))}
+                </Menu.RadioGroup>
+              </Menu.Content>
+            </Menu.Portal>
+          </Menu.Root>
+          <Menu.Root>
+            <Menu.Trigger asChild>{toolButton('Fields', <Eye size={16} aria-hidden="true" />)}</Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Content className={styles.menu} data-house="" align="end" sideOffset={6}>
+                <Menu.Label className={styles.menuLabel}>Show columns</Menu.Label>
+                {ordered.map((c) => (
+                  <Menu.CheckboxItem key={c.key} className={styles.menuItem} checked={!hidden.includes(c.key)} onSelect={(e) => e.preventDefault()} onCheckedChange={() => toggleColumn(c.key)}>
+                    <span className={styles.menuCheck}><Menu.ItemIndicator><Check size={14} aria-hidden="true" /></Menu.ItemIndicator></span>{c.label}
+                  </Menu.CheckboxItem>
+                ))}
+              </Menu.Content>
+            </Menu.Portal>
+          </Menu.Root>
+          {toolButton('Narrow down', <ListFilter size={16} aria-hidden="true" />, () => setShowFilters((v) => !v), { pressed: showFilters })}
+        </span>
+      </div>
       <div className={styles.toolbar}>
         <AnimatePresence mode="popLayout" initial={false}>
           {bulk ? (
-            <motion.div key="bulk" className={styles.toolbarRow} role="toolbar" aria-label="Checked rows" {...enter}>
+            <motion.div key="bulk" className={styles.toolbarRow} role="toolbar" aria-label="Checked rows" {...swap}>
               <span className={styles.count}><Roll value={checked.length} format={(n) => `${Math.round(n)} selected`} /></span>
               <button type="button" className={styles.pillBtn} onClick={copyChecked}><Copy size={14} aria-hidden="true" /><span>Copy</span></button>
               <button type="button" className={styles.pillBtn} onClick={() => exportCsv(checkedRows)}><Download size={14} aria-hidden="true" /><span>Export</span></button>
@@ -702,50 +741,13 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
               <button type="button" className={styles.pillBtn} onClick={() => setChecked([])}><X size={14} aria-hidden="true" /><span>Clear</span></button>
             </motion.div>
           ) : (
-            <motion.div key="tools" className={styles.toolbarRow} {...enter}>
+            <motion.div key="tools" className={styles.toolbarRow} {...swap}>
               <label className={styles.search}>
                 <Search size={16} aria-hidden="true" />
-                <input type="search" placeholder="Search" aria-label={`Search ${label.toLowerCase()}`} value={search}
+                <input type="search" placeholder={`Find in ${label.toLowerCase()}`} aria-label={`Find in ${label.toLowerCase()}`} value={search}
                   onChange={(e) => { setSearch(e.target.value); view({ search: e.target.value }) }}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); focusGrid() } else if (e.key === 'Escape') { if (search) { setSearch(''); view({ search: '' }) } else focusGrid() } }} />
               </label>
-              <span className={styles.rowCount} data-hide-narrow=""><Roll value={order.length} format={fmtRows} /></span>
-              <span className={styles.spacer} />
-              <span className={styles.undoPair} data-hide-narrow="">
-                {toolButton('Undo', <Undo2 size={16} aria-hidden="true" />, undo, { disabled: !history.past.length })}
-                {toolButton('Redo', <Redo2 size={16} aria-hidden="true" />, redo, { disabled: !history.future.length })}
-              </span>
-              <span className={styles.divider} aria-hidden="true" />
-              {toolButton('Filters', <SlidersHorizontal size={16} aria-hidden="true" />, () => setShowFilters((v) => !v), { pressed: showFilters })}
-              <Menu.Root>
-                <Menu.Trigger asChild>{toolButton('Columns', <Columns3 size={16} aria-hidden="true" />)}</Menu.Trigger>
-                <Menu.Portal>
-                  <Menu.Content className={styles.menu} align="end" sideOffset={6}>
-                    <Menu.Label className={styles.menuLabel}>Columns</Menu.Label>
-                    {ordered.map((c) => (
-                      <Menu.CheckboxItem key={c.key} className={styles.menuItem} checked={!hidden.includes(c.key)} onSelect={(e) => e.preventDefault()} onCheckedChange={() => toggleColumn(c.key)}>
-                        <span className={styles.menuCheck}><Menu.ItemIndicator><Check size={14} aria-hidden="true" /></Menu.ItemIndicator></span>{c.label}
-                      </Menu.CheckboxItem>
-                    ))}
-                  </Menu.Content>
-                </Menu.Portal>
-              </Menu.Root>
-              <Menu.Root>
-                <Menu.Trigger asChild>{toolButton('Density', <Rows3 size={16} aria-hidden="true" />)}</Menu.Trigger>
-                <Menu.Portal>
-                  <Menu.Content className={styles.menu} align="end" sideOffset={6}>
-                    <Menu.Label className={styles.menuLabel}>Row density</Menu.Label>
-                    <Menu.RadioGroup value={density} onValueChange={(v) => setDensity(v as GridDensity)}>
-                      {(['compact', 'standard', 'comfortable'] as const).map((d) => (
-                        <Menu.RadioItem key={d} value={d} className={styles.menuItem}>
-                          <span className={styles.menuCheck}><Menu.ItemIndicator><Check size={14} aria-hidden="true" /></Menu.ItemIndicator></span>{d[0].toUpperCase() + d.slice(1)}
-                        </Menu.RadioItem>
-                      ))}
-                    </Menu.RadioGroup>
-                  </Menu.Content>
-                </Menu.Portal>
-              </Menu.Root>
-              {toolButton('Export CSV', <Download size={16} aria-hidden="true" />, () => exportCsv(order.map((i) => rows[i])))}
             </motion.div>
           )}
         </AnimatePresence>
@@ -759,7 +761,7 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
         <div className={styles.sizer} style={{ minWidth: total }}>
           <div role="row" aria-rowindex={1} className={styles.head}>
             <div role="columnheader" className={styles.hcell} data-gutter="" data-pinned="" style={{ width: GUTTER, left: 0 }}>
-              <Box checked={allChecked} mixed={!allChecked && checked.length > 0} label="Select all rows" onChange={toggleAll} tab />
+              <Box checked={allChecked} mixed={!allChecked && checked.length > 0} label="Check every station" onChange={toggleAll} tab />
             </div>
             {cols.map((c, ci) => {
               const s = sortOf(c.key)
@@ -787,7 +789,7 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
                 const bad = isNumeric(c.type) && numberFilterInvalid(filters[c.key] ?? '')
                 return (
                   <div key={c.key} role="gridcell" className={styles.hcell} data-pinned={ci < pinned || undefined} style={{ width: widths[ci], left: ci < pinned ? lefts[ci] : undefined, flexGrow: ci === cols.length - 1 ? 1 : 0 }}>
-                    <input className={styles.filterInput} placeholder="Filter" aria-label={`Filter ${c.label}`} aria-invalid={bad || undefined} title={isNumeric(c.type) ? 'Use >100, <=5, =12 or 10..50' : 'Text to match. Prefix = for exact, ! to exclude'}
+                    <input className={styles.filterInput} placeholder="Match" aria-label={`Filter ${c.label}`} aria-invalid={bad || undefined} title={isNumeric(c.type) ? 'Use >100, <=5, =12 or 10..50' : 'Text to match. Start with = for an exact match or ! to leave matches out'}
                       value={filters[c.key] ?? ''} onChange={(e) => setFilter(c.key, e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); focusGrid() } else if (e.key === 'Escape') { if (filters[c.key]) setFilter(c.key, ''); else focusGrid() } }} />
                   </div>
@@ -799,12 +801,12 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
             {loading ? Array.from({ length: 6 }, (_, i) => <div key={i} className={styles.skeleton} style={{ top: i * h, height: h }}><span /></div>) : body}
             {!loading && !order.length && (
               <p className={styles.empty} role="status">
-                {rows.length ? 'No rows match' : emptyMessage}
+                {rows.length ? 'No stations match these filters' : emptyMessage}
                 {rows.length > 0 && <button type="button" className={styles.link} onClick={clearFilters}>Clear filters</button>}
               </p>
             )}
           </div>
-          <div role="row" className={styles.totals} aria-rowindex={order.length + 3}>
+          <div role="row" className={styles.totals} aria-rowindex={order.length + 2}>
             <div className={styles.hcell} data-gutter="" data-pinned="" style={{ width: GUTTER, left: 0 }} />
             {cols.map((c, ci) => {
               const t = totals[ci]
@@ -821,16 +823,23 @@ export function DataGrid({ label = 'Renewals', columns = sampleColumns, defaultR
         </div>
       </div>
 
-      <div className={styles.status}>
-        <span className={styles.address}>{address}</span>
-        <span className={styles.stat} data-hide-narrow="">Count <b><Roll value={stats.count} format={(n) => String(Math.round(n))} /></b></span>
-        {stats.nums > 1 && <span className={styles.stat} data-hide-narrow="">Sum <b><Roll value={stats.sum} format={(n) => Math.round(n).toLocaleString('en-US')} /></b></span>}
-        {stats.nums > 1 && <span className={styles.stat} data-hide-narrow="">Average <b><Roll value={stats.sum / stats.nums} format={(n) => Math.round(n).toLocaleString('en-US')} /></b></span>}
+      <div className={styles.foot}>
+        <span className={styles.address} title="Selected cell">{address}</span>
+        <span className={styles.stat}>Cells with data <b><Roll value={stats.count} format={(n) => String(Math.round(n))} /></b></span>
+        {stats.nums > 1 && <span className={styles.stat}>Sum <b><Roll value={stats.sum} format={(n) => Math.round(n).toLocaleString('en-US')} /></b></span>}
+        {stats.nums > 1 && <span className={styles.stat}>Mean <b><Roll value={stats.sum / stats.nums} format={(n) => Math.round(n).toLocaleString('en-US')} /></b></span>}
         <span className={styles.spacer} />
-        <AnimatePresence mode="popLayout" initial={false}>
-          {status && <motion.span key={status} className={styles.message} {...enter}>{status}</motion.span>}
-        </AnimatePresence>
-        {filtered && !status && <button type="button" className={styles.link} onClick={clearFilters}>Clear filters</button>}
+        <span className={styles.history}>
+          <button type="button" className={styles.textBtn} disabled={!history.past.length} onClick={undo}><CornerUpLeft size={14} aria-hidden="true" />Undo</button>
+          <button type="button" className={styles.textBtn} disabled={!history.future.length} onClick={redo}><CornerUpRight size={14} aria-hidden="true" />Redo</button>
+        </span>
+        <span className={styles.msgWrap}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            {status
+              ? <motion.span key={status} className={styles.message} {...swap}>{status}</motion.span>
+              : <motion.span key="hint" className={styles.hint} {...swap}>Press Enter to edit a cell. Alt with the arrow keys resizes a column.</motion.span>}
+          </AnimatePresence>
+        </span>
       </div>
       <span className={styles.sr} role="status" aria-live="polite">{status || `${order.length} rows`}</span>
     </div>

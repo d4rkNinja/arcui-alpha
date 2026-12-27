@@ -3,7 +3,31 @@
   width: 100%;
   margin: 0;
   overflow: clip;
-  border-radius: var(--radius-surface);
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-width) solid var(--border);
+  background: var(--frame-head);
+}
+
+.title {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.count {
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .canvas {
@@ -23,7 +47,8 @@
 .path {
   fill: none;
   stroke: var(--border-strong);
-  stroke-width: 1;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
   transition: stroke var(--duration-standard) var(--ease-standard), opacity var(--duration-standard) var(--ease-standard);
 }
 
@@ -57,6 +82,7 @@
   stroke: var(--text-muted);
   stroke-width: 1.5;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .done {
@@ -68,11 +94,12 @@
   stroke: color-mix(in oklab, var(--accent) 55%, transparent);
   stroke-width: 1.5;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .coreBody {
-  fill: var(--surface);
-  stroke: var(--border);
+  fill: var(--frame-head);
+  stroke: var(--border-strong);
   stroke-width: 1;
   pointer-events: all;
 }
@@ -89,17 +116,10 @@
 }
 
 .coreDash {
-  fill: none;
   stroke: var(--text-muted);
-  stroke-width: 1;
-  stroke-dasharray: 2 4;
-  opacity: 0.6;
-}
-
-.coreDot {
-  fill: color-mix(in oklab, var(--accent) 40%, var(--surface));
-  stroke: var(--accent);
   stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+  opacity: 0.6;
 }
 
 .node {
@@ -108,24 +128,25 @@
   align-items: center;
   gap: var(--space-3);
   padding: 0 var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  box-shadow: var(--shadow-resting);
+  border-inline-start: 2px solid var(--border-strong);
+  background: transparent;
   min-width: 0;
-  transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+  transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+}
+
+.node[data-side='src'] {
+  border-inline-start: 0;
+  border-block-start: 2px solid var(--border-strong);
+}
+
+.node[data-side='dst'] {
+  border-inline-start: 2px solid var(--border-strong);
 }
 
 .node[data-active='true'],
 .node[data-hover='true'] {
-  border-color: color-mix(in oklab, var(--accent) 50%, var(--border));
-  box-shadow: var(--shadow-raised);
-}
-
-.nodeCompact {
-  justify-content: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-2);
+  border-color: var(--accent);
+  background: var(--accent-subtle);
 }
 
 .icon {
@@ -160,33 +181,10 @@
 
 .meta {
   overflow: hidden;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: var(--text-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.coreLabel {
-  position: absolute;
-  display: grid;
-  gap: calc(var(--space-1) / 2);
-  justify-items: center;
-  width: 10rem;
-  translate: -50% 0;
-  text-align: center;
-  pointer-events: none;
-}
-
-.coreName {
-  color: var(--foreground);
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-}
-
-.count {
-  color: var(--text-secondary);
-  font-size: var(--text-base);
-  font-variant-numeric: tabular-nums;
 }
 
 .tag {
@@ -202,11 +200,21 @@
   pointer-events: none;
 }
 
-.caption {
-  margin: var(--space-2) 0 0;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  text-align: center;
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+  background: var(--frame-head);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.note {
+  min-width: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

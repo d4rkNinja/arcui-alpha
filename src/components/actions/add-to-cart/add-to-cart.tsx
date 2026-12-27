@@ -1,6 +1,6 @@
 'use client'
 import { animate, AnimatePresence, motion, useAnimationControls } from 'motion/react'
-import { Plus, ShoppingBag } from 'lucide-react'
+import { Package, Plus, ShoppingBag } from 'lucide-react'
 import {
   createContext,
   useCallback,
@@ -19,9 +19,9 @@ import { transitions } from '../../../design-system/motion/presets'
 import { duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
-import { art } from '../../../utilities/art'
 import { cx } from '../../../utilities/cx'
 import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
+import { counterArt } from './add-to-cart-art'
 import s from './add-to-cart.module.css'
 
 /** What a press reports to the wrapper and to `onAdd`. */
@@ -106,6 +106,7 @@ function FlyingCopy({ flight, cart, onLand, onDone }: { flight: Flight; cart: HT
     <div
       ref={ref}
       className={s.flying}
+      data-house
       aria-hidden="true"
       style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height, ...(flight.src ? { backgroundImage: `url("${flight.src}")` } : { background: 'var(--accent)' }) }}
     />
@@ -188,7 +189,7 @@ export function CartFly({
 
   return (
     <CartFlyContext.Provider value={{ shown, announcement, cartRef, catchRef, add }}>
-      <div className={className} style={{ display: 'contents', ...style }}>
+      <div className={className} style={{ display: 'contents', ...style }} data-house>
         {children}
         <span className={s.srOnly} role="status">{announcement}</span>
         {typeof document !== 'undefined' && cartRef.current && flights.length > 0
@@ -209,11 +210,11 @@ export function CartFlyCart({
   ref,
   className,
 }: {
-  /** Visible text beside the icon, such as Bag. */
+  /** Visible text beside the icon, such as Crate. */
   label?: ReactNode
   /** Accessible name. Keep the count in it when you override it. */
   ariaLabel?: string
-  /** Icon at 20px. It squashes from near its base, so a bag or basket reads best. */
+  /** Icon at 20px. It squashes from near its base, so a crate or basket reads best. */
   icon?: ReactNode
   /** Makes the cart a button, for example to open a drawer. Without it the cart renders as content with role img. */
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void
@@ -360,7 +361,7 @@ export function CartFlyButton({
       style={style}
       data-added={on || undefined}
       disabled={disabled}
-      aria-label={name ? `${label} to cart, ${name}` : `${label} to cart`}
+      aria-label={name ? `${label}, ${name}` : label}
       whileTap={reduced ? undefined : { scale: 0.965 }}
       transition={transitions.press}
       onClick={press}
@@ -384,53 +385,59 @@ export function CartFlyButton({
 }
 
 const products = [
-  { id: 'lamp', name: 'Opal lamp', note: 'Opal glass', price: '$186', image: art.lamp, alt: 'Opal lamp on a walnut shelf' },
-  { id: 'carafe', name: 'Ribbed carafe', note: 'Blown glass, 1 L', price: '$64', image: art.vase, alt: 'Ribbed glass carafe with lemon' },
-  { id: 'cups', name: 'Blue cups', note: 'Set of two', price: '$48', image: art.chair, alt: 'Two blue stoneware cups' },
-  { id: 'throw', name: 'Linen throw', note: 'Stonewashed', price: '$118', image: art.throw, alt: 'Folded mustard linen throw' },
+  { id: 'tomme', name: 'Hillside tomme', note: 'Cut to order, 500 g', price: '$18', image: counterArt.tomme, alt: 'Wheel of hillside tomme with a wedge cut out' },
+  { id: 'goat', name: 'Ash goat log', note: 'Ash rind, 200 g', price: '$9', image: counterArt.goat, alt: 'Log of goat cheese with a grey ash rind' },
+  { id: 'butter', name: 'Cultured butter', note: 'Salted, 250 g', price: '$7', image: counterArt.butter, alt: 'Block of cultured butter with a slice cut off' },
+  { id: 'yogurt', name: 'Sheep yogurt', note: 'Set in the jar, 500 ml', price: '$6', image: counterArt.yogurt, alt: 'Jar of sheep yogurt with a blue band' },
 ]
 
-/** A shop card: a cart in the header and a product grid whose add buttons fly a copy of the photo into the bag. */
+/** A cheese counter ledger: product rows with an add button each, and a crate in the footer that catches a copy of the photo. */
 export function CartFlyShop({
-  title = 'Studio objects',
+  title = 'Cheese counter',
   items = products,
-  label = 'Bag',
+  label = 'Crate',
 }: {
-  /** Heading of the card. */
+  /** Heading in the header band. */
   title?: string
-  /** Sample products shown in the grid. */
+  /** Sample products shown as rows. */
   items?: { id: string; name: string; note: string; price: string; image: string; alt: string }[]
-  /** Visible text beside the cart icon. */
+  /** Visible text beside the crate icon. */
   label?: string
 }) {
   const [open, setOpen] = useState(false)
   return (
     <CartFly>
-      <section className={s.shop} aria-label={title}>
+      <section className={s.shop} data-house aria-label={title}>
         <header className={s.shopHeader}>
           <h3 className={s.shopTitle}>{title}</h3>
-          <CartFlyCart label={label} onClick={() => setOpen((v) => !v)} buttonProps={{ 'aria-pressed': open }} />
+          <span className={s.shopNote}>Sample stock</span>
         </header>
-        <ul className={s.grid}>
+        <ul className={s.list}>
           {items.map((p) => (
             <li key={p.id} className={s.product} data-cart-fly-item>
               <img data-cart-fly-source className={s.photo} src={p.image} alt={p.alt} />
               <div className={s.meta}>
                 <span className={s.name}>{p.name}</span>
-                <span className={s.price}>{p.price}</span>
                 <span className={s.note}>{p.note}</span>
               </div>
-              <CartFlyButton name={p.name} />
+              <div className={s.buy}>
+                <span className={s.price}>{p.price}</span>
+                <CartFlyButton name={p.name} />
+              </div>
             </li>
           ))}
         </ul>
+        <footer className={s.shopFooter}>
+          <span className={s.footNote}>Ready at the dairy door on Friday</span>
+          <CartFlyCart label={label} icon={<Package size={20} strokeWidth={1.6} />} onClick={() => setOpen((v) => !v)} buttonProps={{ 'aria-pressed': open }} />
+        </footer>
       </section>
     </CartFly>
   )
 }
 
-/** Simple add button with a counting bag, for places that only need one product. */
-export function AddToCart({ product = 'Ceramic mug', onAdd }: {
+/** One product with a counting crate beside it, for places that only need a single add button. */
+export function AddToCart({ product = 'Goat cheese log', onAdd }: {
   /** Product name used in the accessible name. */
   product?: string
   /** Called with the new count after each add. */
@@ -439,17 +446,17 @@ export function AddToCart({ product = 'Ceramic mug', onAdd }: {
   const count = useRef(0)
   return (
     <CartFly>
-      <div className={s.inline}>
+      <div className={s.inline} data-house>
         <span className={s.inlineButton}>
-          <CartFlyButton name={product} label="Add to bag" variant="primary" onAdd={() => onAdd?.(++count.current)} />
+          <CartFlyButton name={product} label="Add to crate" variant="primary" onAdd={() => onAdd?.(++count.current)} />
         </span>
-        <CartFlyCart label="Bag" />
+        <CartFlyCart label="Crate" icon={<Package size={20} strokeWidth={1.6} />} />
       </div>
     </CartFly>
   )
 }
 
-/** The reference state: a four product shop card with a bag in the header. */
+/** The reference state: a four product counter with the crate in the footer. */
 export function AddToCartDemo() {
   return <CartFlyShop />
 }

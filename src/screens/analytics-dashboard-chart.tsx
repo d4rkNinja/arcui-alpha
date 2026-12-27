@@ -45,7 +45,7 @@ function smooth(points: { x: number; y: number }[]): string {
 
 function tick(metric: MetricId, v: number): string {
   if (metric === 'bounce') return `${v}%`
-  if (metric === 'duration') return `${Math.round(v)}s`
+  if (metric === 'duration') return `${Math.round(v / 60)}m`
   return v === 0 ? '0' : compact(v)
 }
 
@@ -115,7 +115,7 @@ export function MetricChart({ days, before, start, metric, compare, onZoom }: Me
 
   const pct = active === null ? 0 : n < 2 ? 50 : (active / last) * 100
   const flip = pct > 70
-  const draw = reduced ? { duration: 0 } : transitions.chart
+  const draw = reduced ? transitions.instant : transitions.chart
 
   return (
     <div className={styles.wrap}>
@@ -128,7 +128,7 @@ export function MetricChart({ days, before, start, metric, compare, onZoom }: Me
         tabIndex={0}
         role="group"
         aria-roledescription="chart"
-        aria-label={`${meta.label} by day. Arrow keys inspect a day. Shift with arrows selects a span, Enter zooms.`}
+        aria-label={`${meta.label} for each day. Left and right arrows move between days. Hold Shift to mark a span, then press Enter to zoom in.`}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -151,13 +151,13 @@ export function MetricChart({ days, before, start, metric, compare, onZoom }: Me
             <span className={flip ? `${styles.tip} ${styles.tipLeft}` : styles.tip} style={{ left: `${pct}%` }} aria-hidden="true">
               <span className={styles.tipDay}>{dayLabel(start + active)}</span>
               <span className={styles.tipValue}>{formatMetric(metric, days[active])}</span>
-              {compare && before[active] !== undefined ? <span className={styles.tipPrior}>Before {formatMetric(metric, before[active])}</span> : null}
+              {compare && before[active] !== undefined ? <span className={styles.tipPrior}>Previous {formatMetric(metric, before[active])}</span> : null}
             </span>
           </>
         ) : null}
         <span className={styles.srOnly} role="status">
           {active === null ? '' : `${dayLabel(start + active)}: ${formatMetric(metric, days[active])}`}
-          {span && span.from !== span.to ? `. Selected ${dayLabel(start + lo)} to ${dayLabel(start + hi)}. Press Enter to zoom.` : ''}
+          {span && span.from !== span.to ? `. Marked ${dayLabel(start + lo)} to ${dayLabel(start + hi)}. Press Enter to zoom in.` : ''}
         </span>
       </div>
       <div className={styles.dates} aria-hidden="true">

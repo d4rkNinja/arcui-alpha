@@ -6,24 +6,25 @@ import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { Switch } from '../../components/inputs/switch/switch'
 import { enter, fade, transitions } from '../../design-system/motion/presets'
-import { duration } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { clamp } from '../../utilities/cx'
-import { added, churn, COUNT, domain, expansion, kpis, LAST, monthLong, monthName, monthOf, net, presets, smooth, stack, yearOf, type Win } from './revenue-explorer-data'
+import { added, churn, COUNT, domain, expansion, kpis, LAST, monthLong, monthName, monthOf, net, presets, smooth, stack, total, yearOf, type Win } from './revenue-explorer-data'
 import s from './revenue-explorer.module.css'
 
 const H = 236
-const PAD = { l: 52, r: 14, t: 12, b: 30 }
+const PAD = { l: 56, r: 14, t: 12, b: 30 }
 const PLOT_H = H - PAD.t - PAD.b
-const TICKS = [-50, -25, 0, 25, 50, 75, 100, 125, 150]
+const TICKS = [-400, -200, 0, 200, 400, 600, 800, 1000, 1200]
+const FADE_BAND = 60
 const series = [
-  { key: 'added', label: 'New', swatch: 'var(--series-1)' },
-  { key: 'expansion', label: 'Expansion', swatch: 'color-mix(in oklab, var(--series-1) 45%, transparent)' },
-  { key: 'churn', label: 'Churn', swatch: 'var(--danger)' },
+  { key: 'added', label: 'New patrons', swatch: 'var(--series-1)' },
+  { key: 'expansion', label: 'Raised pledges', swatch: 'color-mix(in oklab, var(--series-1) 45%, transparent)' },
+  { key: 'churn', label: 'Lapsed pledges', swatch: 'var(--danger)' },
 ] as const
 type Key = (typeof series)[number]['key']
+const lists: Record<Key, number[]> = { added, expansion, churn }
 
-const k = (v: number) => (v === 0 ? '$0' : `${v < 0 ? '\u2212' : ''}$${Math.abs(Math.round(v))}k`)
+const k = (v: number) => (v === 0 ? '$0' : `${v < 0 ? '\u2212' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`)
 const signed = (v: number, digits: number) => `${v < 0 ? '\u2212' : '+'}${Math.abs(v).toFixed(digits)}`
 
 interface Frame { newArea: string; newLine: string; expArea: string; expLine: string; churnArea: string; churnLine: string; prevNew: string; prevExp: string; prevChurn: string }
@@ -55,7 +56,7 @@ function build(A: number, B: number, top: number, bottom: number, W: number, shi
   }
 }
 
-const sparkY = (v: number) => 3 + ((110 - v) / 150) * 34
+const sparkY = (v: number) => 3 + ((1100 - v) / 1500) * 34
 
 function useFrameKey(frame: MotionValue<Frame>, key: keyof Frame) {
   return useTransform(frame, (f) => f[key])
@@ -63,7 +64,7 @@ function useFrameKey(frame: MotionValue<Frame>, key: keyof Frame) {
 
 function YTick({ v, top, bottom, width }: { v: number; top: MotionValue<number>; bottom: MotionValue<number>; width: number }) {
   const y = useTransform([top, bottom], ([t, b]: number[]) => PAD.t + ((t - v) / Math.max(0.0001, t - b)) * PLOT_H)
-  const opacity = useTransform([top, bottom], ([t, b]: number[]) => clamp(Math.min(t - v, v - b) / 6, 0, 1))
+  const opacity = useTransform([top, bottom], ([t, b]: number[]) => clamp(Math.min(t - v, v - b) / FADE_BAND, 0, 1))
   return (
     <motion.g style={{ y, opacity }}>
       <line className={v === 0 ? s.zero : s.grid} x1={PAD.l} x2={width - PAD.r} y1={0} y2={0} />
@@ -160,7 +161,7 @@ function Brush({ win, onChange, a, b }: { win: Win; onChange: (next: Win) => voi
           style={{ left, width }}
           role="slider"
           tabIndex={0}
-          aria-label="Visible range"
+          aria-label="Months shown"
           aria-valuemin={0}
           aria-valuemax={LAST - span}
           aria-valuenow={win.a}
@@ -171,8 +172,8 @@ function Brush({ win, onChange, a, b }: { win: Win; onChange: (next: Win) => voi
           onPointerCancel={end}
           onKeyDown={keys('move')}
         />
-        <motion.div className={s.handle} data-side="a" style={{ left: handleA, translateX: '-50%', marginLeft: 0 }} role="slider" tabIndex={0} aria-label="Range start" aria-valuemin={0} aria-valuemax={win.b - 1} aria-valuenow={win.a} aria-valuetext={monthLong(win.a)} onPointerDown={begin('a')} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onKeyDown={keys('a')} />
-        <motion.div className={s.handle} data-side="b" style={{ left: handleB, translateX: '-50%', right: 'auto' }} role="slider" tabIndex={0} aria-label="Range end" aria-valuemin={win.a + 1} aria-valuemax={LAST} aria-valuenow={win.b} aria-valuetext={monthLong(win.b)} onPointerDown={begin('b')} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onKeyDown={keys('b')} />
+        <motion.div className={s.handle} data-side="a" style={{ left: handleA, translateX: '-50%', marginLeft: 0 }} role="slider" tabIndex={0} aria-label="First month" aria-valuemin={0} aria-valuemax={win.b - 1} aria-valuenow={win.a} aria-valuetext={monthLong(win.a)} onPointerDown={begin('a')} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onKeyDown={keys('a')} />
+        <motion.div className={s.handle} data-side="b" style={{ left: handleB, translateX: '-50%', right: 'auto' }} role="slider" tabIndex={0} aria-label="Last month" aria-valuemin={win.a + 1} aria-valuemax={LAST} aria-valuenow={win.b} aria-valuetext={monthLong(win.b)} onPointerDown={begin('b')} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onKeyDown={keys('b')} />
       </div>
       <div className={s.years} aria-hidden="true">
         {Array.from({ length: COUNT }, (_, i) => i).filter((i) => monthOf(i) === 0).map((i) => <span key={i} className={s.year} style={{ left: `${(i / LAST) * 100}%` }}>{yearOf(i)}</span>)}
@@ -181,7 +182,7 @@ function Brush({ win, onChange, a, b }: { win: Win; onChange: (next: Win) => voi
   )
 }
 
-/** Monthly recurring revenue with series toggles, a compare mode, a hover scrubber and an overview brush that zooms the range. Figures come from sample data. */
+/** Monthly patron pledges for a choir friends scheme, with series toggles in a side ledger, an earlier period overlay, a hover scrubber and an overview strip that zooms the range. Figures are sample data. */
 export function RevenueExplorer() {
   const reduced = useReducedMotion()
   const uid = useId()
@@ -195,8 +196,8 @@ export function RevenueExplorer() {
 
   const a = useMotionValue(win.a)
   const b = useMotionValue(win.b)
-  const top = useMotionValue(100)
-  const bottom = useMotionValue(-36)
+  const top = useMotionValue(1000)
+  const bottom = useMotionValue(-360)
   const wmv = useMotionValue(560)
   const shift = useMotionValue(12)
   const cmp = useMotionValue(0)
@@ -219,13 +220,15 @@ export function RevenueExplorer() {
   const months = win.b - win.a + 1
 
   useEffect(() => {
-    const tr = reduced ? { duration: 0 } : transitions.chart
-    const fadeTr = { duration: reduced ? 0 : duration.standard }
-    const runs = [
-      animate(a, win.a, tr), animate(b, win.b, tr), animate(top, dom.top, tr), animate(bottom, dom.bottom, tr),
-      animate(cmp, compare ? 1 : 0, fadeTr), animate(visAdded, on.added ? 1 : 0, fadeTr), animate(visExp, on.expansion ? 1 : 0, fadeTr), animate(visChurn, on.churn ? 1 : 0, fadeTr),
-    ]
+    const moves: Array<[MotionValue<number>, number]> = [[a, win.a], [b, win.b], [top, dom.top], [bottom, dom.bottom]]
+    const fades: Array<[MotionValue<number>, number]> = [[cmp, compare ? 1 : 0], [visAdded, on.added ? 1 : 0], [visExp, on.expansion ? 1 : 0], [visChurn, on.churn ? 1 : 0]]
     shift.set(months)
+    if (reduced) {
+      const all = [...moves, ...fades]
+      all.forEach(([mv, v]) => mv.jump(v))
+      return undefined
+    }
+    const runs = [...moves.map(([mv, v]) => animate(mv, v, transitions.chart)), ...fades.map(([mv, v]) => animate(mv, v, transitions.enter))]
     return () => runs.forEach((r) => r.stop())
   }, [win, dom, compare, on, reduced, months, a, b, top, bottom, cmp, visAdded, visExp, visChurn, shift])
 
@@ -259,102 +262,109 @@ export function RevenueExplorer() {
     else if (e.key === 'End') { e.preventDefault(); setHover(win.b) }
   }
   const summary = hover === null
-    ? `Recurring revenue from ${monthLong(win.a)} to ${monthLong(win.b)}. Focus the chart and use the arrow keys to read a month.`
-    : `${monthLong(hover)}: new ${k(added[hover])}, expansion ${k(expansion[hover])}, churn ${k(churn[hover])}, net ${k(net[hover])}.`
+    ? `Patron pledges from ${monthLong(win.a)} to ${monthLong(win.b)}. Focus the chart and use the arrow keys to read a month.`
+    : `${monthLong(hover)}: new patrons ${k(added[hover])}, raised pledges ${k(expansion[hover])}, lapsed pledges ${k(churn[hover])}, net ${k(net[hover])}.`
   const rangeText = `${monthLong(win.a)} \u2013 ${monthLong(win.b)}`
   const tipX = hover === null ? 0 : sx(hover)
   const flip = tipX > width * 0.55 ? 'left' : 'right'
-  const prevLabel = figures.netDelta === null ? `average over ${figures.months} months` : `vs previous ${figures.months} months`
+  const prevLabel = figures.netDelta === null ? `average over ${figures.months} months` : `against the ${figures.months} months before`
 
   return (
-    <section className={s.root} aria-labelledby={`${uid}-t`}>
-      <div className={s.head}>
+    <section className={s.root} aria-labelledby={`${uid}-t`} data-house>
+      <header className={s.head}>
         <div>
-          <h3 id={`${uid}-t`} className={s.title}>Recurring revenue</h3>
+          <h3 id={`${uid}-t`} className={s.title}>Friends scheme pledges</h3>
           <p className={s.range}><AnimatePresence mode="popLayout" initial={false}><motion.span key={rangeText} className={s.swap} {...(reduced ? fade : enter)}>{rangeText}</motion.span></AnimatePresence></p>
         </div>
-        <SegmentedControl label="Range" value={preset} onValueChange={(v) => { const p = presets.find((x) => x.value === v); if (p) setWin(p.win) }} options={presets.map((p) => ({ value: p.value, label: p.label }))} />
-      </div>
+        <SegmentedControl label="Period" value={preset} onValueChange={(v) => { const p = presets.find((x) => x.value === v); if (p) setWin(p.win) }} options={presets.map((p) => ({ value: p.value, label: p.label }))} />
+      </header>
 
-      <div className={s.kpis}>
-        <div className={s.kpi}>
-          <div className={s.kpiLabel}>MRR</div>
-          <div className={s.kpiValue}><InlineCounter value={figures.mrr / 1_000_000} decimals={2} prefix="$" suffix="M" /></div>
-          <Delta inline good={figures.mrrDelta >= 0} text={`${signed(figures.mrrDelta, 1)}%`} note={`since ${figures.since}`} />
-        </div>
-        <div className={s.kpi}>
-          <div className={s.kpiLabel}>Net new per month</div>
-          <div className={s.kpiValue}><InlineCounter value={figures.netAvg} decimals={1} prefix="$" suffix="k" /></div>
-          {figures.netDelta === null ? <div className={s.deltaNote}>{prevLabel}</div> : <Delta good={figures.netDelta >= 0} text={`${signed(figures.netDelta, 1)}%`} note={prevLabel} />}
-        </div>
-        <div className={s.kpi}>
-          <div className={s.kpiLabel}>Churn rate</div>
-          <div className={s.kpiValue}><InlineCounter value={figures.churnRate} decimals={2} suffix="%" /></div>
-          {figures.churnDelta === null ? <div className={s.deltaNote}>average over {figures.months} months</div> : <Delta good={figures.churnDelta <= 0} text={`${signed(figures.churnDelta, 2)} pts`} note={prevLabel} />}
+      <div className={s.body}>
+        <aside className={s.margin} aria-label="Pledge figures">
+          <div className={s.kpis}>
+            <div className={s.kpi}>
+              <div className={s.kpiLabel}>Standing pledges per month</div>
+              <div className={s.kpiValue}><InlineCounter value={figures.mrr} prefix="$" /></div>
+              <Delta inline good={figures.mrrDelta >= 0} text={`${signed(figures.mrrDelta, 1)}%`} note={`from ${figures.since}`} />
+            </div>
+            <div className={s.kpi}>
+              <div className={s.kpiLabel}>Net change per month</div>
+              <div className={s.kpiValue}><InlineCounter value={figures.netAvg} prefix="$" /></div>
+              {figures.netDelta === null ? <div className={s.deltaNote}>{prevLabel}</div> : <Delta good={figures.netDelta >= 0} text={`${signed(figures.netDelta, 1)}%`} note={prevLabel} />}
+            </div>
+            <div className={s.kpi}>
+              <div className={s.kpiLabel}>Lapse rate</div>
+              <div className={s.kpiValue}><InlineCounter value={figures.churnRate} decimals={2} suffix="%" /></div>
+              {figures.churnDelta === null ? <div className={s.deltaNote}>average over {figures.months} months</div> : <Delta good={figures.churnDelta <= 0} text={`${signed(figures.churnDelta, 2)} pts`} note={prevLabel} />}
+            </div>
+          </div>
+
+          <div className={s.tools}>
+            <p className={s.toolsHead}>Shown in the chart, total for the range</p>
+            <div className={s.legend} role="group" aria-label="Lines shown">
+              {series.map((x) => (
+                <button key={x.key} type="button" className={s.chip} aria-pressed={on[x.key]} style={{ '--swatch': x.swatch } as CSSProperties} onClick={() => setOn((cur) => ({ ...cur, [x.key]: !cur[x.key] }))}>
+                  <span className={s.swatch} aria-hidden="true" /><span>{x.label}</span><span className={s.chipSum}>{k(total(lists[x.key], win))}</span>
+                </button>
+              ))}
+            </div>
+            <span className={s.compare}><Switch label="Compare with earlier months" checked={compare} onCheckedChange={setCompare} /></span>
+          </div>
+        </aside>
+
+        <div className={s.main}>
+          <div
+            ref={plot}
+            className={s.plot}
+            role="img"
+            tabIndex={0}
+            aria-label="Patron pledges by month"
+            aria-describedby={`${uid}-sum`}
+            onPointerMove={pointer}
+            onPointerLeave={() => setHover(null)}
+            onKeyDown={plotKeys}
+            onBlur={() => setHover(null)}
+          >
+            <svg className={s.svg} viewBox={`0 0 ${width} ${H}`} width={width} height={H} aria-hidden="true">
+              <defs><clipPath id={clip}><rect x={PAD.l - 2} y={0} width={plotW + 4} height={H} /></clipPath></defs>
+              {TICKS.map((v) => <YTick key={v} v={v} top={top} bottom={bottom} width={width} />)}
+              <g clipPath={`url(#${clip})`}>
+                <motion.g style={{ opacity: cmp }}>
+                  <motion.g style={{ opacity: visExp }}><motion.path className={`${s.prev} ${s.prevExp}`} d={dPrevExp} /></motion.g>
+                  <motion.g style={{ opacity: visAdded }}><motion.path className={`${s.prev} ${s.prevNew}`} d={dPrevNew} /></motion.g>
+                  <motion.g style={{ opacity: visChurn }}><motion.path className={`${s.prev} ${s.prevChurn}`} d={dPrevChurn} /></motion.g>
+                </motion.g>
+                <motion.g style={{ opacity: visExp }}><motion.path className={s.fillExp} d={dExpArea} /><motion.path className={`${s.line} ${s.strokeExp}`} d={dExpLine} /></motion.g>
+                <motion.g style={{ opacity: visAdded }}><motion.path className={s.fillNew} d={dNewArea} /><motion.path className={`${s.line} ${s.strokeNew}`} d={dNewLine} /></motion.g>
+                <motion.g style={{ opacity: visChurn }}><motion.path className={s.fillChurn} d={dChurnArea} /><motion.path className={`${s.line} ${s.strokeChurn}`} d={dChurnLine} /></motion.g>
+              </g>
+              {Array.from({ length: COUNT }, (_, i) => <XLabel key={i} i={i} a={a} b={b} w={wmv} show={(win.b - i) % step === 0 && i >= win.a && i <= win.b} />)}
+              {hover !== null && (
+                <g>
+                  <line className={s.scrub} x1={tipX} x2={tipX} y1={PAD.t} y2={H - PAD.b} />
+                  {on.expansion && <circle className={s.dot} cx={tipX} cy={sy(stack[hover])} r={4} style={{ fill: 'color-mix(in oklab, var(--series-1) 60%, var(--surface))' }} />}
+                  {on.added && <circle className={s.dot} cx={tipX} cy={sy(added[hover])} r={4} style={{ fill: 'var(--series-1)' }} />}
+                  {on.churn && <circle className={s.dot} cx={tipX} cy={sy(churn[hover])} r={4} style={{ fill: 'var(--danger)' }} />}
+                </g>
+              )}
+            </svg>
+            <AnimatePresence>
+              {hover !== null && (
+                <motion.div className={s.tip} data-flip={flip} style={{ left: tipX }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
+                  <div className={s.tipHead}>{monthLong(hover)}</div>
+                  {on.added && <div className={s.tipRow}><span><i className={s.swatch} style={{ '--swatch': series[0].swatch } as CSSProperties} />New patrons</span><b>{k(added[hover])}</b></div>}
+                  {on.expansion && <div className={s.tipRow}><span><i className={s.swatch} style={{ '--swatch': series[1].swatch } as CSSProperties} />Raised pledges</span><b>{k(expansion[hover])}</b></div>}
+                  {on.churn && <div className={s.tipRow}><span><i className={s.swatch} style={{ '--swatch': series[2].swatch } as CSSProperties} />Lapsed pledges</span><b>{k(churn[hover])}</b></div>}
+                  <div className={`${s.tipRow} ${s.tipNet}`}><span>Net change</span><b>{k(net[hover])}</b></div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+          <p id={`${uid}-sum`} className={s.sr} role="status" aria-live="polite">{summary}</p>
+
+          <Brush win={win} onChange={setWin} a={a} b={b} />
         </div>
       </div>
-
-      <div className={s.tools}>
-        <div className={s.legend} role="group" aria-label="Series">
-          {series.map((x) => (
-            <button key={x.key} type="button" className={s.chip} aria-pressed={on[x.key]} style={{ '--swatch': x.swatch } as CSSProperties} onClick={() => setOn((cur) => ({ ...cur, [x.key]: !cur[x.key] }))}>
-              <span className={s.swatch} aria-hidden="true" />{x.label}
-            </button>
-          ))}
-        </div>
-        <span className={s.compare}><Switch label="Compare periods" checked={compare} onCheckedChange={setCompare} /></span>
-      </div>
-
-      <div
-        ref={plot}
-        className={s.plot}
-        role="img"
-        tabIndex={0}
-        aria-label="Recurring revenue by month"
-        aria-describedby={`${uid}-sum`}
-        onPointerMove={pointer}
-        onPointerLeave={() => setHover(null)}
-        onKeyDown={plotKeys}
-        onBlur={() => setHover(null)}
-      >
-        <svg className={s.svg} viewBox={`0 0 ${width} ${H}`} width={width} height={H} aria-hidden="true">
-          <defs><clipPath id={clip}><rect x={PAD.l - 2} y={0} width={plotW + 4} height={H} /></clipPath></defs>
-          {TICKS.map((v) => <YTick key={v} v={v} top={top} bottom={bottom} width={width} />)}
-          <g clipPath={`url(#${clip})`}>
-            <motion.g style={{ opacity: cmp }}>
-              <motion.g style={{ opacity: visExp }}><motion.path className={`${s.prev} ${s.prevExp}`} d={dPrevExp} /></motion.g>
-              <motion.g style={{ opacity: visAdded }}><motion.path className={`${s.prev} ${s.prevNew}`} d={dPrevNew} /></motion.g>
-              <motion.g style={{ opacity: visChurn }}><motion.path className={`${s.prev} ${s.prevChurn}`} d={dPrevChurn} /></motion.g>
-            </motion.g>
-            <motion.g style={{ opacity: visExp }}><motion.path className={s.fillExp} d={dExpArea} /><motion.path className={`${s.line} ${s.strokeExp}`} d={dExpLine} /></motion.g>
-            <motion.g style={{ opacity: visAdded }}><motion.path className={s.fillNew} d={dNewArea} /><motion.path className={`${s.line} ${s.strokeNew}`} d={dNewLine} /></motion.g>
-            <motion.g style={{ opacity: visChurn }}><motion.path className={s.fillChurn} d={dChurnArea} /><motion.path className={`${s.line} ${s.strokeChurn}`} d={dChurnLine} /></motion.g>
-          </g>
-          {Array.from({ length: COUNT }, (_, i) => <XLabel key={i} i={i} a={a} b={b} w={wmv} show={(win.b - i) % step === 0 && i >= win.a && i <= win.b} />)}
-          {hover !== null && (
-            <g>
-              <line className={s.scrub} x1={tipX} x2={tipX} y1={PAD.t} y2={H - PAD.b} />
-              {on.expansion && <circle className={s.dot} cx={tipX} cy={sy(stack[hover])} r={4} style={{ fill: 'color-mix(in oklab, var(--series-1) 60%, var(--surface))' }} />}
-              {on.added && <circle className={s.dot} cx={tipX} cy={sy(added[hover])} r={4} style={{ fill: 'var(--series-1)' }} />}
-              {on.churn && <circle className={s.dot} cx={tipX} cy={sy(churn[hover])} r={4} style={{ fill: 'var(--danger)' }} />}
-            </g>
-          )}
-        </svg>
-        <AnimatePresence>
-          {hover !== null && (
-            <motion.div className={s.tip} data-flip={flip} style={{ left: tipX }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.instant}>
-              <div className={s.tipHead}>{monthLong(hover)}</div>
-              {on.added && <div className={s.tipRow}><span><i className={s.swatch} style={{ '--swatch': series[0].swatch } as CSSProperties} />New</span><b>{k(added[hover])}</b></div>}
-              {on.expansion && <div className={s.tipRow}><span><i className={s.swatch} style={{ '--swatch': series[1].swatch } as CSSProperties} />Expansion</span><b>{k(expansion[hover])}</b></div>}
-              {on.churn && <div className={s.tipRow}><span><i className={s.swatch} style={{ '--swatch': series[2].swatch } as CSSProperties} />Churn</span><b>{k(churn[hover])}</b></div>}
-              <div className={`${s.tipRow} ${s.tipNet}`}><span>Net new</span><b>{k(net[hover])}</b></div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-      <p id={`${uid}-sum`} className={s.sr} role="status" aria-live="polite">{summary}</p>
-
-      <Brush win={win} onChange={setWin} a={a} b={b} />
     </section>
   )
 }

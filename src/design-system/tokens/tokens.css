@@ -84,6 +84,9 @@
   --radius-panel: 1.25rem;
   --radius-surface: 1.5rem;
   --radius-pill: 9999px;
+  --frame-radius: var(--radius-control);
+  --frame-border: var(--border-width) solid var(--border-strong);
+  --frame-head: var(--surface-muted);
   --control-height-xs: 1.75rem;
   --control-height-sm: 2rem;
   --control-height-md: 2.375rem;
@@ -471,6 +474,50 @@
   --series-3: oklch(from var(--accent) clamp(.485, l * sign(max(c - .02, 0)) + 0.73 * (1 - sign(max(c - .02, 0))) + 0.02, .665) 0.21 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 175));
   --series-4: oklch(from var(--accent) clamp(.485, l * sign(max(c - .02, 0)) + 0.73 * (1 - sign(max(c - .02, 0))) - 0.1, .665) 0.18 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 270));
   }
+}
+:root:where(:not([data-accent]), [data-accent="blue"]) [data-house] {
+  --accent: oklch(46% .09 185);
+  --accent-strong: oklch(38% .08 185);
+  --accent-subtle: color-mix(in oklab, oklch(46% .09 185) 12%, transparent);
+  --accent-foreground: oklch(100% 0 0);
+  --control-on: oklch(46% .09 185);
+  --control-fill: oklch(46% .09 185);
+  --control-on-subtle: color-mix(in oklab, var(--control-on) 10%, transparent);
+  --control-thumb-on: oklch(100% 0 0);
+  --control-glyph: oklch(100% 0 0);
+  --link-accent: oklch(46% .09 185);
+  --v2-blue: var(--link-accent);
+  --info: var(--v2-blue);
+  --accent-soft: color-mix(in oklab, var(--link-accent) 8%, var(--surface));
+  --accent-soft-hover: color-mix(in oklab, var(--link-accent) 13%, var(--surface));
+  --accent-soft-lit: linear-gradient(180deg, color-mix(in oklab, var(--link-accent) 5%, var(--surface)), color-mix(in oklab, var(--link-accent) 10%, var(--surface)));
+  --accent-soft-ring: inset 0 1px 0 rgb(255 255 255 / .7), inset 0 0 0 1px color-mix(in oklab, var(--link-accent) 14%, transparent), 0 1px 1px color-mix(in oklab, var(--link-accent) 10%, transparent);
+  --series-1: oklch(from var(--accent) calc(l * sign(max(c - .02, 0)) + 0.58 * (1 - sign(max(c - .02, 0)))) calc(c * sign(max(c - .02, 0)) + .15 * (1 - sign(max(c - .02, 0)))) calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0)))));
+  --series-2: oklch(from var(--accent) clamp(.45, l * sign(max(c - .02, 0)) + 0.58 * (1 - sign(max(c - .02, 0))) - 0.25, .76) 0.19 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 57));
+  --series-3: oklch(from var(--accent) clamp(.45, l * sign(max(c - .02, 0)) + 0.58 * (1 - sign(max(c - .02, 0))) + 0.14, .76) 0.18 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 184));
+  --series-4: oklch(from var(--accent) clamp(.45, l * sign(max(c - .02, 0)) + 0.58 * (1 - sign(max(c - .02, 0))), .76) 0.21 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 292));
+}
+:root[data-theme="dark"]:where(:not([data-accent]), [data-accent="blue"]) [data-house] {
+  --accent: oklch(76% .11 180);
+  --accent-strong: oklch(85% .09 180);
+  --accent-subtle: color-mix(in oklab, oklch(76% .11 180) 20%, transparent);
+  --accent-foreground: oklch(17% .03 185);
+  --control-on: oklch(76% .11 180);
+  --control-fill: oklch(76% .11 180);
+  --control-on-subtle: color-mix(in oklab, var(--control-on) 10%, transparent);
+  --control-thumb-on: oklch(17% .03 185);
+  --control-glyph: oklch(17% .03 185);
+  --link-accent: oklch(76% .11 180);
+  --v2-blue: var(--link-accent);
+  --info: var(--v2-blue);
+  --accent-soft: color-mix(in oklab, var(--link-accent) 14%, var(--surface));
+  --accent-soft-hover: color-mix(in oklab, var(--link-accent) 20%, var(--surface));
+  --accent-soft-lit: linear-gradient(180deg, color-mix(in oklab, var(--link-accent) 16%, var(--surface)), color-mix(in oklab, var(--link-accent) 11%, var(--surface)));
+  --accent-soft-ring: inset 0 1px 0 rgb(255 255 255 / .06), inset 0 0 0 1px color-mix(in oklab, var(--link-accent) 18%, transparent), 0 1px 1px rgb(0 0 0 / .4);
+  --series-1: oklch(from var(--accent) calc(l * sign(max(c - .02, 0)) + 0.73 * (1 - sign(max(c - .02, 0)))) calc(c * sign(max(c - .02, 0)) + .15 * (1 - sign(max(c - .02, 0)))) calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0)))));
+  --series-2: oklch(from var(--accent) clamp(.485, l * sign(max(c - .02, 0)) + 0.73 * (1 - sign(max(c - .02, 0))) - 0.19, .665) 0.21 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 66));
+  --series-3: oklch(from var(--accent) clamp(.485, l * sign(max(c - .02, 0)) + 0.73 * (1 - sign(max(c - .02, 0))) + 0.02, .665) 0.21 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 175));
+  --series-4: oklch(from var(--accent) clamp(.485, l * sign(max(c - .02, 0)) + 0.73 * (1 - sign(max(c - .02, 0))) - 0.1, .665) 0.18 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 270));
 }
 :root[data-density="comfortable"], [data-density="comfortable"] {
   --text-sm: .875rem;

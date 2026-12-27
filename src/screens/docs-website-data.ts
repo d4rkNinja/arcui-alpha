@@ -1,4 +1,4 @@
-/** Sample content for the docs site: a fictional payments API called Ferry. Replace it with your own pages. */
+/** Sample content for the docs site: the booking API of the fictional Hollowbrook Tramway Museum. Replace it with your own pages. */
 
 export type DocsMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 export type DocsLanguage = 'curl' | 'typescript' | 'python' | 'json' | 'bash'
@@ -57,92 +57,92 @@ export interface DocsProduct {
   status?: string
 }
 
-const updatedBy = { name: 'Maya Chen' }
+const updatedBy = { name: 'Tove Lindqvist' }
 
 const simple = (id: string, title: string, description: string, body: string[], extra: Partial<DocsPage> = {}): DocsPage => {
   const { blocks: more = [], ...rest } = extra
   return {
-    id, title, description, updated: '2026-11-04', updatedBy, source: `docs/${id}.mdx`,
+    id, title, description, updated: '2026-11-04', updatedBy, source: `handbook/${id}.mdx`,
     blocks: [{ type: 'heading', id: 'overview', text: 'Overview' }, ...body.map((text) => ({ type: 'paragraph' as const, text })), ...more],
     ...rest,
   }
 }
 
 const endpoint = (id: string, title: string, navLabel: string, method: DocsMethod, path: string, description: string, extra: Partial<DocsPage> = {}): DocsPage =>
-  simple(id, title, description, [`This endpoint ${description.charAt(0).toLowerCase()}${description.slice(1)}`], {
+  simple(id, title, description, [`This call ${description.charAt(0).toLowerCase()}${description.slice(1)}`], {
     navLabel,
-    endpoint: { method, path, rateLimit: '100 per second', auth: 'Secret or restricted key' },
+    endpoint: { method, path, rateLimit: 'Up to 20 calls a second', auth: 'Line key, full or limited' },
     ...extra,
   })
 
 export const sampleVersions: DocsVersion[] = [
-  { id: '2026-09-01', label: '2026-09-01', detail: 'Latest' },
-  { id: '2025-04-15', label: '2025-04-15' },
-  { id: '2024-11-20', label: '2024-11-20' },
+  { id: '2026-10', label: 'Autumn 2026', detail: 'Current' },
+  { id: '2025-05', label: 'Spring 2025' },
+  { id: '2024-12', label: 'Winter 2024' },
 ]
 
 export const sampleProduct: DocsProduct = {
-  name: 'Ferry',
-  baseUrl: 'https://api.ferry.dev',
-  repo: 'https://github.com/ferry-dev/docs',
-  status: 'All systems operational',
+  name: 'Hollowbrook Line',
+  baseUrl: 'https://api.hollowbrook-trams.example',
+  repo: 'https://handbook.hollowbrook-trams.example/source',
+  status: 'Timetable feed is up to date',
 }
 
-const createPayment: DocsPage = {
-  id: 'create-payment',
-  title: 'Create a payment',
+const createBooking: DocsPage = {
+  id: 'create-booking',
+  title: 'Create a booking',
   navLabel: 'Create',
-  description: "Charges a customer's saved payment method or a token from Ferry Elements.",
+  description: 'Reserves seats for a group on one scheduled run of the heritage line.',
   updated: '2026-11-04',
   updatedBy,
-  source: 'docs/api/payments/create.mdx',
-  endpoint: { method: 'POST', path: '/v1/payments', rateLimit: '100 per second', idempotent: true, auth: 'Secret or restricted key' },
+  source: 'handbook/api/bookings/create.mdx',
+  endpoint: { method: 'POST', path: '/v1/bookings', rateLimit: 'Up to 20 calls a second', idempotent: true, auth: 'Line key, full or limited' },
   blocks: [
     { type: 'heading', id: 'request', text: 'Request' },
     {
       type: 'code',
-      highlight: { curl: [5, 6], typescript: [4], python: [4] },
+      highlight: { curl: [5, 6], typescript: [5], python: [6] },
       samples: {
-        curl: 'curl https://api.ferry.dev/v1/payments \\\n  -u sk_test_ferry_8Hq2nV0xK4mZ: \\\n  -H "Ferry-Version: {{version}}" \\\n  -H "Idempotency-Key: 7f3c1e2a-order-4821" \\\n  -d amount=4200 \\\n  -d currency=eur \\\n  -d customer=cus_Q8nV2kPz \\\n  -d "description=Order 4821"',
-        typescript: "import Ferry from '@ferry/node'\n\nconst ferry = new Ferry(process.env.FERRY_SECRET_KEY, { version: '{{version}}' })\nconst payment = await ferry.payments.create(\n  { amount: 4200, currency: 'eur', customer: 'cus_Q8nV2kPz', description: 'Order 4821' },\n  { idempotencyKey: '7f3c1e2a-order-4821' },\n)\n\nconsole.log(payment.status)",
-        python: "import os\nimport ferry\n\nclient = ferry.Client(os.environ['FERRY_SECRET_KEY'], version='{{version}}')\npayment = client.payments.create(\n    amount=4200, currency='eur', customer='cus_Q8nV2kPz', description='Order 4821',\n    idempotency_key='7f3c1e2a-order-4821',\n)\n\nprint(payment.status)",
+        curl: 'curl https://api.hollowbrook-trams.example/v1/bookings \\\n  -u hk_test_Lq7vR2mZ: \\\n  -H "Hollowbrook-Revision: {{version}}" \\\n  -H "Repeat-Token: rt-choir-1128" \\\n  -d run=run_winter_1128 \\\n  -d seats=8 \\\n  -d "contact=office@marlowe-choir.example"',
+        typescript: "import { Hollowbrook } from '@hollowbrook/client'\n\nconst line = new Hollowbrook(process.env.HOLLOWBROOK_KEY, { revision: '{{version}}' })\nconst booking = await line.bookings.create(\n  { run: 'run_winter_1128', seats: 8, contact: 'office@marlowe-choir.example' },\n  { repeatToken: 'rt-choir-1128' },\n)\n\nconsole.log(booking.status)",
+        python: "import os\nimport hollowbrook\n\nline = hollowbrook.Client(os.environ['HOLLOWBROOK_KEY'], revision='{{version}}')\nbooking = line.bookings.create(\n    run='run_winter_1128', seats=8, contact='office@marlowe-choir.example',\n    repeat_token='rt-choir-1128',\n)\n\nprint(booking.status)",
       },
     },
-    { type: 'callout', tone: 'note', text: 'Reuse the same `Idempotency-Key` when [retrying a request](idempotent-requests#retries).' },
+    { type: 'callout', tone: 'note', text: 'Resend the same `Repeat-Token` when you [try a booking again](safe-retries#retries) so the choir is never seated twice.' },
     { type: 'heading', id: 'parameters', text: 'Parameters' },
     {
       type: 'params',
       items: [
-        { name: 'amount', type: 'integer', required: true, description: 'Amount in the smallest currency unit, such as `4200` for €42.00. Minimum `50`.' },
-        { name: 'currency', type: 'string', required: true, description: 'Three letter ISO code in lowercase, such as `eur` or `usd`.' },
-        { name: 'customer', type: 'string', description: 'The customer to charge. Required unless you pass `source`.' },
-        { name: 'source', type: 'string', description: 'A token from Ferry Elements. Use it for a payment method that is not saved yet.' },
-        { name: 'description', type: 'string', description: 'Shown on the receipt and in the dashboard. Up to 200 characters.' },
-        { name: 'metadata', type: 'object', description: 'Up to 20 key value pairs for your own records. Ferry never reads them.' },
+        { name: 'run', type: 'string', required: true, description: 'The scheduled run to board, such as `run_winter_1128`. List runs with [the runs call](list-runs).' },
+        { name: 'seats', type: 'integer', required: true, description: 'Seats to hold, from `1` to `12`. Larger groups book a charter instead.' },
+        { name: 'contact', type: 'string', required: true, description: 'Where the confirmation goes. Use the organiser, not each traveller.' },
+        { name: 'pass', type: 'string', description: 'A pass code that discounts the fare. The booking fails if the pass has expired.' },
+        { name: 'note', type: 'string', description: 'Shown to the conductor on the day. Up to 200 characters.' },
+        { name: 'metadata', type: 'object', description: 'Up to 20 key value pairs for your own records. The line never reads them.' },
       ],
     },
     { type: 'heading', id: 'response', text: 'Response' },
-    { type: 'paragraph', text: 'A successful call returns the payment with `status` set to `succeeded`, or `requires_action` when the bank asks for extra checks.' },
+    { type: 'paragraph', text: 'A successful call returns the booking with `status` set to `held`, or `waitlisted` when the run is full.' },
     {
       type: 'code',
-      samples: { json: '{\n  "id": "pay_1QxA9Zk2",\n  "object": "payment",\n  "amount": 4200,\n  "currency": "eur",\n  "customer": "cus_Q8nV2kPz",\n  "status": "succeeded",\n  "created": 1793193600\n}' },
+      samples: { json: '{\n  "id": "bk_4Rt9Lw02",\n  "object": "booking",\n  "run": "run_winter_1128",\n  "seats": 8,\n  "contact": "office@marlowe-choir.example",\n  "status": "held",\n  "created": 1795824000\n}' },
     },
   ],
 }
 
-const retrievePayment = endpoint('retrieve-payment', 'Retrieve a payment', 'Retrieve', 'GET', '/v1/payments/{id}', 'Returns a payment you created earlier.')
-const refundPayment = endpoint('refund-payment', 'Refund a payment', 'Refund', 'POST', '/v1/payments/{id}/refund', 'Returns all or part of a payment to the customer.', { addedIn: '2026-09-01' })
+const retrieveBooking = endpoint('retrieve-booking', 'Retrieve a booking', 'Retrieve', 'GET', '/v1/bookings/{id}', 'Returns a booking you created earlier.')
+const releaseBooking = endpoint('release-booking', 'Release a booking', 'Release', 'POST', '/v1/bookings/{id}/release', 'Gives some or all of the held seats back to the run.', { addedIn: '2026-10' })
 
 export const sampleSections: DocsSection[] = [
   {
     id: 'getting-started',
     label: 'Getting started',
     pages: [
-      simple('introduction', 'Introduction', 'What Ferry is and how its API is organised.', ['Ferry is a payments API for teams that charge customers in more than one currency. Every request is a JSON call over HTTPS and every write can be retried safely.', 'This site is sample documentation for a fictional product, built to show the docs layout.']),
-      simple('quickstart', 'Quickstart', 'Charge a test card in five minutes.', ['Create a test key in the dashboard, then send the request from [Create a payment](create-payment#request). Test keys never move real money.']),
-      simple('authentication', 'Authentication', 'Authenticate with a secret or restricted key.', ['Send your key as the basic auth username, with an empty password. Restricted keys limit what a key can do, so use one per service.']),
-      simple('errors', 'Errors', 'How Ferry reports failures.', ['Errors use standard HTTP status codes and a JSON body with a `code` and a human readable `message`.'], {
-        blocks: [{ type: 'list', items: ['`400` means a parameter is missing or invalid.', '`401` means the key is wrong or revoked.', '`429` means you sent too many requests. Back off and retry.'] }],
+      simple('introduction', 'Introduction', 'What the Hollowbrook Line API does and how it is laid out.', ['The Hollowbrook Line API lets schools, clubs and tour operators hold seats on the museum tram. Every request is a JSON call over HTTPS and every write can be retried safely.', 'This site is sample documentation for a fictional museum, built to show the docs layout.']),
+      simple('quickstart', 'Quickstart', 'Hold your first seats in five minutes.', ['Create a test key in the organiser portal, then send the request from [Create a booking](create-booking#request). Test keys never hold real seats.']),
+      simple('authentication', 'Authentication', 'Prove who is calling with a server key.', ['Send your key as the basic auth username and leave the password empty. A scoped key can only do what you allow, so give each service its own.']),
+      simple('errors', 'Errors', 'How the line reports a failed call.', ['Errors use standard HTTP status codes and a JSON body with a `code` and a plain `message`.'], {
+        blocks: [{ type: 'list', items: ['`400` means a parameter is missing or invalid.', '`401` means the key is wrong or has been withdrawn.', '`429` means you sent calls too quickly. Wait and try again.'] }],
       }),
     ],
   },
@@ -150,18 +150,18 @@ export const sampleSections: DocsSection[] = [
     id: 'guides',
     label: 'Guides',
     pages: [
-      simple('accept-payment', 'Accept a payment', 'Take a card payment from checkout to receipt.', ['Collect the card with Ferry Elements, send the token to your server, then call [Create a payment](create-payment).']),
+      simple('group-visit', 'Plan a group visit', 'Take a school party from first enquiry to the platform.', ['Check the runs for your date, hold the seats, then confirm with the organiser. See [Create a booking](create-booking) for the call.']),
       {
-        ...simple('webhooks', 'Webhooks', 'Receive events when something changes.', ['Ferry sends a signed POST request to your endpoint for every event. Respond with a `2xx` status within 10 seconds.']),
+        ...simple('run-notices', 'Run notices', 'Hear about delays and cancellations as they happen.', ['The line sends a signed POST request to your address for every notice. Answer with a `2xx` status within 10 seconds.']),
         children: [
-          simple('webhook-signatures', 'Verify signatures', 'Check that an event came from Ferry.', ['Compute an HMAC of the raw body with your signing secret and compare it with the `Ferry-Signature` header.']),
-          simple('webhook-retries', 'Retries and ordering', 'What happens when your endpoint is down.', ['Failed deliveries retry for three days with growing gaps. Events can arrive out of order, so read the `created` field.']),
+          simple('notice-signatures', 'Check a signature', 'Confirm that a notice came from the depot.', ['Compute an HMAC of the raw body with your signing secret and compare it with the `Hollowbrook-Signature` header.']),
+          simple('notice-retries', 'Retries and order', 'What happens when your address is down.', ['Failed notices are retried for three days with growing gaps. Notices can arrive out of order, so read the `created` field.']),
         ],
       },
-      simple('idempotent-requests', 'Idempotent requests', 'Retry writes without charging twice.', ['Send an `Idempotency-Key` header with any POST request. Ferry stores the first result for 24 hours and returns it for repeats.'], {
-        blocks: [{ type: 'heading', id: 'retries', text: 'Retries' }, { type: 'paragraph', text: 'Retry network errors and `5xx` responses with the same key. Do not reuse a key with different parameters.' }],
+      simple('safe-retries', 'Safe retries', 'Try a booking again without holding seats twice.', ['Send a `Repeat-Token` header with any POST request. The line stores the first result for 24 hours and returns it for repeats.'], {
+        blocks: [{ type: 'heading', id: 'retries', text: 'Retries' }, { type: 'paragraph', text: 'Retry network errors and `5xx` responses with the same key. Never reuse a key with different parameters.' }],
       }),
-      simple('testing', 'Testing', 'Test cards, test clocks and failure modes.', ['Use `4242 4242 4242 4242` for a payment that succeeds and `4000 0000 0000 0002` for one that is declined.']),
+      simple('test-mode', 'Test mode', 'Practice runs, test passes and failure modes.', ['Use run `run_test_open` for a booking that succeeds and `run_test_full` for one that is waitlisted.']),
     ],
   },
   {
@@ -169,19 +169,19 @@ export const sampleSections: DocsSection[] = [
     label: 'API reference',
     pages: [
       {
-        ...simple('payments', 'Payments', 'Create, retrieve and refund payments.', ['A payment charges a customer once. Refunds are separate objects that point back to the payment.']),
-        children: [createPayment, retrievePayment, refundPayment],
+        ...simple('bookings', 'Bookings', 'Create, retrieve and release bookings.', ['A booking holds seats for one group on one run. Releasing seats is a separate call that points back to the booking.']),
+        children: [createBooking, retrieveBooking, releaseBooking],
       },
-      { ...simple('payouts', 'Payouts', 'Move your balance to a bank account.', ['Payouts run on your schedule. Each one lists the payments it settles.']), children: [endpoint('list-payouts', 'List payouts', 'List', 'GET', '/v1/payouts', 'Returns your payouts, newest first.')] },
-      { ...simple('events', 'Events', 'Everything that happened in your account.', ['Events are the record behind webhooks. Keep them for 30 days.']), children: [endpoint('list-events', 'List events', 'List', 'GET', '/v1/events', 'Returns events from the last 30 days.')] },
+      { ...simple('runs', 'Runs', 'See what is scheduled and how full it is.', ['Each run is one trip along the line. A run lists its departure, its capacity and the seats left.']), children: [endpoint('list-runs', 'List runs', 'List', 'GET', '/v1/runs', 'Returns upcoming runs, soonest first.')] },
+      { ...simple('passes', 'Passes', 'Season and group passes that discount a fare.', ['Passes are issued by the museum office. Keep them for the term they cover.']), children: [endpoint('list-passes', 'List passes', 'List', 'GET', '/v1/passes', 'Returns the passes on your account.')] },
     ],
   },
   {
-    id: 'sdks',
-    label: 'SDKs',
+    id: 'clients',
+    label: 'Clients',
     pages: [
-      simple('node-sdk', 'Node.js', 'The official Node.js library.', ['Install with `npm install @ferry/node`. The library works in Node 20 and later and in edge runtimes.']),
-      simple('python-sdk', 'Python', 'The official Python library.', ['Install with `pip install ferry`. Both a sync and an async client are included.']),
+      simple('script-client', 'TypeScript client', 'The official TypeScript library.', ['Install the `@hollowbrook/client` package. It runs on a server and in edge workers, and it ships with its own types.']),
+      simple('python-client', 'Python client', 'The official Python library.', ['Install the `hollowbrook` package. A sync and an async client are both included.']),
     ],
   },
 ]

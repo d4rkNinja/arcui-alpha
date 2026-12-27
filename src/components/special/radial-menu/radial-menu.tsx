@@ -1,14 +1,13 @@
 'use client'
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
-import { Check, Download, FolderPlus, Heart, MoreHorizontal, RotateCcw, Share2, Trash2, X } from 'lucide-react'
+import { Bell, Check, MoreHorizontal, Pause, RotateCcw, Share2, TriangleAlert, Warehouse, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { duration, stagger } from '../../../design-system/tokens/tokens'
+import { stagger } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
-import { v2Avatar } from '../../../utilities/arc/v2-avatars'
-import { hutArt } from './radial-menu-art'
+import { cabinArt } from './radial-menu-art'
 import styles from './radial-menu.module.css'
 
 /** One action on the arc. */
@@ -17,7 +16,7 @@ export interface OrbitAction {
   id: string
   /** Accessible name and the text shown while targeted. */
   label: string
-  /** Icon drawn in the round action button. */
+  /** Icon drawn in the action button. */
   icon: ReactNode
   /** Short confirmation shown after firing. Defaults to the label. */
   done?: string
@@ -26,11 +25,11 @@ export interface OrbitAction {
 }
 
 const sample: OrbitAction[] = [
-  { id: 'like', label: 'Like', icon: <Heart size={18} />, done: 'Liked' },
-  { id: 'save', label: 'Save to collection', icon: <FolderPlus size={18} />, done: 'Saved' },
-  { id: 'share', label: 'Share', icon: <Share2 size={18} />, done: 'Link copied' },
-  { id: 'download', label: 'Download', icon: <Download size={18} />, done: 'Downloading' },
-  { id: 'delete', label: 'Delete', icon: <Trash2 size={18} />, done: 'Deleted', tone: 'danger' },
+  { id: 'hold', label: 'Hold at station', icon: <Pause size={18} />, done: 'Held at station' },
+  { id: 'attendant', label: 'Call attendant', icon: <Bell size={18} />, done: 'Attendant called' },
+  { id: 'shed', label: 'Send to shed', icon: <Warehouse size={18} />, done: 'Sent to shed' },
+  { id: 'share', label: 'Share status', icon: <Share2 size={18} />, done: 'Status link copied' },
+  { id: 'fault', label: 'Report fault', icon: <TriangleAlert size={18} />, done: 'Fault reported', tone: 'danger' },
 ]
 
 export interface RadialMenuProps {
@@ -82,12 +81,12 @@ function ActionItem({ action, index, count, angle, radius, open, reduced, px, py
   useEffect(() => {
     if (reduced) {
       p.set(open ? 1 : 0)
-      const fade = animate(o, open ? 1 : 0, { duration: duration.instant })
+      const fade = animate(o, open ? 1 : 0, transitions.instant)
       return () => fade.stop()
     }
     const delay = open ? index * stagger.item : (count - 1 - index) * stagger.item
     const a = animate(p, open ? 1 : 0, { ...transitions.gesture, delay })
-    const b = animate(o, open ? 1 : 0, { duration: duration.fast, delay })
+    const b = animate(o, open ? 1 : 0, { ...transitions.enter, delay })
     return () => {
       a.stop()
       b.stop()
@@ -143,11 +142,11 @@ function PillText({ text, onWidth, reduced }: { text: string; onWidth: (w: numbe
   )
 }
 
-/** A round button that bursts into an arc of actions. Press, drag onto an action and release to fire it, or tap to keep the arc open and tap again to close it. */
+/** A square button that bursts into an arc of actions. Press, drag onto an action and release to fire it, or tap to keep the arc open and tap again to close it. */
 export function RadialMenu({
   actions = sample,
   onAction,
-  label = 'Photo actions',
+  label = 'Cabin actions',
   radius = 104,
   spread = 150,
   direction = -90,
@@ -338,7 +337,7 @@ export function RadialMenu({
   const lens = target !== null ? angles[target] : undefined
 
   return (
-    <div ref={root} className={cx(styles.root, className)} onKeyDown={onKeyDown} onBlur={onBlur}>
+    <div ref={root} data-house className={cx(styles.root, className)} onKeyDown={onKeyDown} onBlur={onBlur}>
       <div className={styles.layer}>
         <svg className={styles.arc} width="1" height="1" aria-hidden="true" data-open={open || undefined} style={{ overflow: 'visible' }}>
           {count > 1 && <path d={`M${arcPoint(first)}A${radius} ${radius} 0 ${spread > 180 ? 1 : 0} 1 ${arcPoint(last)}`} />}
@@ -348,7 +347,7 @@ export function RadialMenu({
           aria-hidden="true"
           initial={false}
           animate={lens === undefined ? { opacity: 0, x: 0, y: 0 } : { opacity: 1, x: Math.cos(rad(lens)) * radius, y: Math.sin(rad(lens)) * radius }}
-          transition={reduced ? { duration: 0 } : transitions.gesture}
+          transition={reduced ? transitions.instant : transitions.gesture}
         />
         <div id={`${id}-menu`} role="menu" aria-label={label} className={styles.menu} inert={!open}>
           {actions.map((action, i) => (
@@ -416,41 +415,40 @@ export function RadialMenu({
   )
 }
 
-/** Preview: the menu on a photo card, with the hint and Reset the reference shows. */
+/** Preview: the menu on a cabin board panel. The ledger dims while the arc is open, and Reset sits in the header. */
 export function RadialMenuDemo() {
   const [run, setRun] = useState(0)
-  const [likes, setLikes] = useState(128)
+  const [holds, setHolds] = useState(2)
   const [open, setOpen] = useState(false)
   return (
-    <div className={styles.demo}>
-      <div className={styles.stage}>
-        <article className={styles.card} data-dim={open || undefined}>
-          <img className={styles.photo} src={hutArt} alt="A red A-frame hut on a ridge above a misty valley" />
-          <div className={styles.cardBody}>
-            <img className={styles.cardAvatar} src={v2Avatar('Olivia Bennett')} alt="" />
-            <div>
-              <h3 className={styles.cardTitle}>Hut below Śnieżka</h3>
-              <p className={styles.cardMeta}>Olivia Bennett · Poland</p>
-            </div>
-          </div>
-          <p className={styles.likes}>{likes} likes</p>
-        </article>
-        <RadialMenu key={run} onOpenChange={setOpen} onAction={(a) => a === 'like' && setLikes((n) => n + 1)} />
-      </div>
-      <div className={styles.foot}>
-        <p className={styles.hint}>Tap or drag to choose an action.</p>
+    <section data-house className={styles.demo} aria-label="Cabin board">
+      <header className={styles.head}>
+        <h2 className={styles.heading}>Cabin 14, line 2</h2>
         <button
           type="button"
           className={styles.reset}
           onClick={() => {
             setRun((n) => n + 1)
-            setLikes(128)
+            setHolds(2)
             setOpen(false)
           }}
         >
           <RotateCcw size={14} aria-hidden="true" /> Reset
         </button>
+      </header>
+      <div className={styles.body} data-dim={open || undefined}>
+        <img className={styles.photo} src={cabinArt} alt="A grey cabin docked at the valley platform at dusk, with the cable rising to the right" />
+        <dl className={styles.ledger}>
+          <div><dt>Location</dt><dd>Valley platform</dd></div>
+          <div><dt>Passengers</dt><dd>6 of 8</dd></div>
+          <div><dt>Door sensor</dt><dd>Fault logged</dd></div>
+          <div><dt>Holds today</dt><dd>{holds}</dd></div>
+        </dl>
       </div>
-    </div>
+      <footer className={styles.foot}>
+        <p className={styles.hint}>Press the button for actions, or drag to one and release.</p>
+        <RadialMenu key={run} direction={-135} spread={100} radius={124} onOpenChange={setOpen} onAction={(a) => a === 'hold' && setHolds((n) => n + 1)} />
+      </footer>
+    </section>
   )
 }

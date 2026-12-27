@@ -1,16 +1,17 @@
 'use client'
-import { AnimatePresence, animate, motion, useMotionValue, type MotionValue } from 'motion/react'
+import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Check, CircleAlert, RotateCcw, Sparkles, Square, Undo2 } from 'lucide-react'
+import { Check, CircleAlert, PenLine, RotateCcw, Square, Undo2 } from 'lucide-react'
 import { duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { cx } from '../../../utilities/cx'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { InkDrop, PressPointer } from './collab-cursors-art'
 import s from './collab-cursors.module.css'
 
-/** One block of the shared document. */
+/** One block of the shared notice draft. */
 export type DocBlock = { id: string; kind: 'title' | 'heading' | 'paragraph'; text: string }
 /** An edit the agent plays: rewrite a block, insert a block after another, or fix one word. */
 export type AgentEdit =
@@ -20,49 +21,49 @@ export type AgentEdit =
 export type AgentCursorPhase = 'idle' | 'thinking' | 'editing' | 'review' | 'accepted' | 'reverted' | 'stopped' | 'empty' | 'error'
 
 export type CollabCursorsProps = {
-  /** The document as title, heading and paragraph blocks with stable ids. */
+  /** The notice as title, heading and paragraph blocks with stable ids. */
   blocks?: DocBlock[]
   /** A muted line under the title. */
   meta?: string
   /** Edits to play in order. Ignored when run is set. */
   edits?: AgentEdit[]
-  /** Fetches edits from your agent. The signal aborts on Stop. A rejection shows the error state with Retry. */
+  /** Fetches edits from your assistant. The signal aborts on Stop. A rejection shows the error state with Retry. */
   run?: (signal: AbortSignal) => Promise<AgentEdit[]>
-  /** The agent's name, 24 by 24 currentColor mark and cursor color. */
+  /** The assistant's name, 24 by 24 currentColor mark and cursor color. */
   agent?: { name: string; mark?: ReactNode; color?: string }
-  /** A human in the document, drawn as a second cursor. Null hides it. */
+  /** A person on the sheet, drawn as a second cursor. Null hides it. */
   collaborator?: { name: string; avatar?: string; color?: string } | null
-  /** Start a run as soon as the card is on screen. */
+  /** Start a run as soon as the sheet is on screen. */
   autoPlay?: boolean
-  /** Replay the run: the collaborator accepts after a pause, then the document resets. */
+  /** Replay the run: the collaborator accepts after a pause, then the sheet resets. */
   loop?: boolean
   /** Playback speed multiplier. */
   speed?: number
-  /** Called with the edited document when someone accepts. */
+  /** Called with the edited draft when someone accepts. */
   onAccept?: (blocks: DocBlock[]) => void
-  /** Called with the restored document when someone undoes. */
+  /** Called with the restored draft when someone undoes. */
   onUndo?: (blocks: DocBlock[]) => void
   /** Fires on every phase change. */
   onPhaseChange?: (phase: AgentCursorPhase) => void
   /** Adds "Simulated, nothing was saved" to the screen reader status. */
   simulated?: boolean
-  /** Extra class on the card. */
+  /** Extra class on the root. */
   className?: string
 }
 
 const sampleBlocks: DocBlock[] = [
-  { id: 'title', kind: 'title', text: 'Usage-based billing launch' },
-  { id: 'intro', kind: 'paragraph', text: 'Team plans move to metered billing on November 18.' },
-  { id: 'goals-h', kind: 'heading', text: 'Goals' },
-  { id: 'goals', kind: 'paragraph', text: 'Track usage by workspace and warn admins when they get close to a limit.' },
-  { id: 'rollout', kind: 'paragraph', text: 'Start with 5% of workspces. Expand to all teams on December 2.' },
+  { id: 'title', kind: 'title', text: 'Winter ferry changes at Skerrow Quay' },
+  { id: 'intro', kind: 'paragraph', text: 'From 3 February the island crossing runs four times a day. Notices go up at both piers on Friday.' },
+  { id: 'goals-h', kind: 'heading', text: 'Crew rota' },
+  { id: 'goals', kind: 'paragraph', text: 'Sundays are thin, so ask Tamsin who is rostered.' },
+  { id: 'rollout', kind: 'paragraph', text: 'Log every cancelation in the harbour book. Text the pier warden before the next sailing leaves.' },
 ]
 const sampleEdits: AgentEdit[] = [
-  { type: 'rewrite', id: 'goals', text: 'Show live usage and send alerts before teams hit their budget.' },
-  { type: 'insert', after: 'goals', block: { id: 'rollout-h', kind: 'heading', text: 'Rollout' } },
-  { type: 'fix', id: 'rollout', from: 'workspces', to: 'workspaces' },
+  { type: 'rewrite', id: 'goals', text: 'Sunday sailings need two deckhands. Tamsin Orr keeps the rota and confirms names by Thursday noon.' },
+  { type: 'insert', after: 'goals', block: { id: 'rollout-h', kind: 'heading', text: 'Rough weather' } },
+  { type: 'fix', id: 'rollout', from: 'cancelation', to: 'cancellation' },
 ]
-const sampleMeta = 'Emma Collins · Target Nov 18, 2026'
+const sampleMeta = 'Hesketh Marlow · Takes effect 3 Feb 2027'
 const chunkSizes = [4, 3, 5, 6, 3, 4, 5]
 
 type Pt = { x: number; y: number }
@@ -77,32 +78,34 @@ const sleep = (ms: number, signal: AbortSignal) =>
     signal.addEventListener('abort', onAbort, { once: true })
   })
 
-/** The agent's default mark: eight round-capped rays. */
-function Rays({ size = 16 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-      {Array.from({ length: 8 }, (_, i) => <line key={i} x1="12" y1="3.2" x2="12" y2="8.6" transform={`rotate(${i * 45} 12 12)`} />)}
-    </svg>
-  )
-}
-
 function Arrow() {
-  return <svg className={s.arrow} width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M1.5 1.2v13l3.4-3.2 2.5 5.6 2.3-1-2.5-5.5H12z" /></svg>
+  return <PressPointer className={s.arrow} />
 }
 
-function Cursor({ x, y, on, flip, tone, children }: { x: MotionValue<number>; y: MotionValue<number>; on: boolean; flip: boolean; tone: 'agent' | 'collab'; children: ReactNode }) {
+const tagHalf = 16
+const tagStep = 36
+
+/**
+ * A cursor in two parts: the pointer follows the caret, and its name tag sits in the right gutter on the same row.
+ * Tags never cross the text. The second tag steps down when both would share a row.
+ */
+function Cursor({ x, y, on, tone, tagY, children }: { x: MotionValue<number>; y: MotionValue<number>; on: boolean; tone: 'agent' | 'collab'; tagY: MotionValue<number>; children: ReactNode }) {
   const reduced = useReducedMotion()
+  const fade = { duration: reduced ? 0 : duration.standard, ease: easing.standard }
+  const vars = { '--c': tone === 'agent' ? 'var(--agent)' : 'var(--collab)' } as CSSProperties
   return (
-    <motion.div aria-hidden="true" className={s.cursor} style={{ x, y, '--c': tone === 'agent' ? 'var(--agent)' : 'var(--collab)' } as never} initial={false} animate={{ opacity: on ? 1 : 0 }} transition={{ duration: reduced ? 0 : duration.standard, ease: [...easing.standard] }}>
-      <Arrow />
-      <span className={s.tag} data-flip={flip}>{children}</span>
-    </motion.div>
+    <>
+      <motion.div aria-hidden="true" className={s.cursor} style={{ x, y, ...vars }} initial={false} animate={{ opacity: on ? 1 : 0 }} transition={fade}>
+        <Arrow />
+      </motion.div>
+      <motion.span aria-hidden="true" className={s.tag} style={{ y: tagY, ...vars }} initial={false} animate={{ opacity: on ? 1 : 0 }} transition={fade}>{children}</motion.span>
+    </>
   )
 }
 
-/** A live document where a labelled agent cursor edits beside a collaborator, then hands changes over for review. */
+/** A shared notice draft where a labelled assistant cursor edits beside a colleague, then hands its changes over for review. */
 export function CollabCursors({
-  blocks, meta, edits, run, agent = { name: 'Claude' }, collaborator = { name: 'Emma Collins' }, autoPlay = true, loop, speed = 1, onAccept, onUndo, onPhaseChange, simulated, className,
+  blocks, meta, edits, run, agent = { name: 'Tidemark' }, collaborator = { name: 'Hesketh Marlow' }, autoPlay = true, loop, speed = 1, onAccept, onUndo, onPhaseChange, simulated, className,
 }: CollabCursorsProps) {
   const reduced = useReducedMotion()
   const isSample = !blocks && !edits && !run
@@ -133,8 +136,6 @@ export function CollabCursors({
   const [fresh, setFresh] = useState<{ id: string; word: string } | null>(null)
   const [sel, setSel] = useState<Rect[]>([])
   const [agentOn, setAgentOn] = useState(false)
-  const [agentFlip, setAgentFlip] = useState(false)
-  const [collabFlip, setCollabFlip] = useState(false)
   const [visible, setVisible] = useState(false)
 
   const rootRef = useRef<HTMLDivElement>(null)
@@ -153,6 +154,8 @@ export function CollabCursors({
   const ay = useMotionValue(0)
   const ex = useMotionValue(0)
   const ey = useMotionValue(0)
+  const agentTagY = useTransform(ay, (v) => v - tagHalf)
+  const collabTagY = useTransform([ey, ay], ([e, a]: number[]) => (Math.abs(e - a) < tagStep ? a + tagStep - tagHalf : e - tagHalf))
 
   useEffect(() => { onPhaseChange?.(phase) }, [phase, onPhaseChange])
 
@@ -185,8 +188,6 @@ export function CollabCursors({
     const l = lineRects(el).at(-1)
     return l ? { x: l.x + l.w + 2, y: l.y + l.h * 0.7 } : null
   }, [lineRects])
-  const width = () => rootRef.current?.clientWidth ?? 0
-
   const place = useCallback((mx: MotionValue<number>, my: MotionValue<number>, p: Pt) => { mx.set(p.x); my.set(p.y) }, [])
   const glide = (mx: MotionValue<number>, my: MotionValue<number>, to: Pt, signal: AbortSignal) => {
     if (cfg.current.reduced) { place(mx, my, to); return Promise.resolve() }
@@ -217,9 +218,9 @@ export function CollabCursors({
     const wait = (ms: number) => sleep(cfg.current.reduced ? Math.min(ms, 40) : ms / cfg.current.speed, signal)
     const announce = (text: string) => setLive(cfg.current.simulated ? `${text}. Simulated, nothing was saved.` : text)
     const say = (text: string) => { setLabel(text); announce(text) }
-    const toAgent = (p: Pt) => { setAgentFlip(p.x > width() - 130); return glide(ax, ay, p, signal) }
+    const toAgent = (p: Pt) => glide(ax, ay, p, signal)
     const follow = (id: string) => { const p = endOf(id); if (p) place(ax, ay, p) }
-    const emmaNear = (id: string) => {
+    const colleagueNear = (id: string) => {
       const idx = docRef.current.findIndex((b) => b.id === id)
       const before = docRef.current.slice(0, Math.max(idx, 0)).reverse().find((b) => b.kind === 'paragraph')
       const anchor = before?.id ?? 'intro'
@@ -227,7 +228,6 @@ export function CollabCursors({
       if (!p || !cfg.current.who) return
       collabAnchor.current = anchor
       const target = { x: p.x + 12, y: p.y + 10 }
-      setCollabFlip(target.x > width() - 130)
       void glide(ex, ey, target, signal).catch(() => undefined)
     }
     const streamInto = async (id: string, text: string) => {
@@ -253,7 +253,7 @@ export function CollabCursors({
 
     try {
       baseRef.current = docRef.current
-      setPhase('thinking'); setAgentOn(false); say('Reading the doc')
+      setPhase('thinking'); setAgentOn(false); say('Reading the notice')
       const start = pointer()
       if (start) place(ax, ay, start)
       setAgentOn(true)
@@ -262,15 +262,15 @@ export function CollabCursors({
       await wait(700)
       let list = cfg.current.edits
       if (cfg.current.run) list = await cfg.current.run(signal)
-      if (!list.length) { setAgentOn(false); setPhase('empty'); say('Nothing to change'); return }
+      if (!list.length) { setAgentOn(false); setPhase('empty'); say('The notice needs no changes'); return }
       setPhase('editing')
 
       let done = 0
       for (const e of list) {
         const target = e.type === 'insert' ? e.after : e.id
-        emmaNear(target)
+        colleagueNear(target)
         if (e.type === 'rewrite') {
-          say('Rewriting a paragraph')
+          say('Reworking a paragraph')
           const el = blockEls.current.get(e.id)
           if (!el) continue
           const lines = lineRects(el)
@@ -284,7 +284,7 @@ export function CollabCursors({
           await streamInto(e.id, e.text)
           agentAnchor.current = e.id
         } else if (e.type === 'insert') {
-          say(e.block.kind === 'heading' ? 'Adding a heading' : 'Adding a paragraph')
+          say(e.block.kind === 'heading' ? 'Setting a new heading' : 'Setting a new paragraph')
           const end = endOf(e.after)
           if (end) await toAgent(end)
           const at = docRef.current.findIndex((b) => b.id === e.after)
@@ -298,7 +298,7 @@ export function CollabCursors({
           await streamInto(e.block.id, e.block.text)
           agentAnchor.current = e.block.id
         } else {
-          say('Fixing a typo')
+          say('Correcting a misspelling')
           setFlag({ id: e.id, word: e.from })
           await wait(80)
           const w = wordEl.current
@@ -323,13 +323,13 @@ export function CollabCursors({
         await wait(260)
       }
       setPhase('review')
-      const text = `${done} ${done === 1 ? 'change' : 'changes'} ready`
+      const text = `${done} ${done === 1 ? 'edit' : 'edits'} waiting for review`
       setLabel(text)
-      announce(`${text} to review`)
+      announce(text)
     } catch (err) {
       if (signal.aborted) return
       setAgentOn(false); setPhase('error')
-      const msg = err instanceof Error && err.message ? err.message : `Couldn't reach ${cfg.current.agent}`
+      const msg = err instanceof Error && err.message ? err.message : `${cfg.current.agent} did not answer`
       setLabel(msg)
       setLive(`Error. ${msg}`)
     }
@@ -361,8 +361,8 @@ export function CollabCursors({
     baseRef.current = docRef.current
     changedRef.current = []; setChanged([]); setFresh(null)
     setAgentOn(false)
-    setPhase('accepted'); setLabel('Changes accepted')
-    setLive(cfg.current.simulated ? 'Changes accepted. Simulated, nothing was saved.' : 'Changes accepted')
+    setPhase('accepted'); setLabel('Edits kept')
+    setLive(cfg.current.simulated ? 'Edits kept. Simulated, nothing was saved.' : 'Edits kept')
     cfg.current.onAccept?.(docRef.current)
   }
   const undo = () => {
@@ -372,8 +372,8 @@ export function CollabCursors({
     setDoc(base)
     resetView()
     setAgentOn(false)
-    setPhase('reverted'); setLabel('Changes undone')
-    setLive(cfg.current.simulated ? 'Changes undone. Simulated, nothing was saved.' : 'Changes undone')
+    setPhase('reverted'); setLabel('Edits discarded')
+    setLive(cfg.current.simulated ? 'Edits discarded. Simulated, nothing was saved.' : 'Edits discarded')
     cfg.current.onUndo?.(base)
   }
   const autoAccept = async () => {
@@ -446,9 +446,9 @@ export function CollabCursors({
   const rootStyle = { ...(color ? { '--agent': color } : null), ...(collaborator?.color ? { '--collab': collaborator.color } : null) } as CSSProperties
   const collabFirst = collaborator?.name.split(' ')[0] ?? ''
   const collabSrc = collaborator ? collaborator.avatar ?? v2Avatar(collaborator.name) : ''
-  const statusText = label || (autoPlay ? ' ' : `Ask ${agent.name} to edit`)
+  const statusText = label || (autoPlay ? ' ' : `Ask ${agent.name} to proof the notice`)
   const tone = phase === 'error' ? 'danger' : phase === 'accepted' ? 'success' : undefined
-  const markNode = agent.mark ?? <Rays size={16} />
+  const markNode = agent.mark ?? <InkDrop size={16} />
   const dur = reduced ? 0 : duration.standard
 
   const renderText = (b: DocBlock): ReactNode => {
@@ -463,6 +463,7 @@ export function CollabCursors({
     <div
       ref={rootRef}
       className={cx(s.root, className)}
+      data-house=""
       style={rootStyle}
       onPointerEnter={() => { held.current = true }}
       onPointerLeave={() => { held.current = false }}
@@ -470,50 +471,55 @@ export function CollabCursors({
       onBlurCapture={() => { held.current = false }}
     >
       <header className={s.head}>
-        <div className={s.marks} aria-hidden="true">
-          <span ref={avatarRef} className={s.agentAvatar}>{markNode}</span>
-          {collaborator && <img className={s.collabAvatar} src={collabSrc} alt="" width={24} height={24} />}
-        </div>
-        <div className={s.status} data-tone={tone} data-busy={busy}>
-          {phase === 'error' && <CircleAlert size={14} aria-hidden="true" />}
-          {phase === 'accepted' && <Check size={14} aria-hidden="true" />}
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span key={statusText} initial={{ opacity: 0, y: reduced ? 0 : 2 }} animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0 : duration.standard, ease: [...easing.enter] } }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.exit } }}>{statusText}</motion.span>
-          </AnimatePresence>
-        </div>
+        <span className={s.title}>Draft notice</span>
         {busy ? (
           <button type="button" className={s.ghost} onClick={stop}><Square size={12} aria-hidden="true" />Stop</button>
         ) : phase === 'idle' && !autoPlay ? (
-          <button type="button" className={s.ghost} onClick={start}><Sparkles size={14} aria-hidden="true" />Ask {agent.name}</button>
+          <button type="button" className={s.ghost} onClick={start}><PenLine size={14} aria-hidden="true" />Ask {agent.name}</button>
         ) : phase !== 'idle' ? (
           <button type="button" className={s.ghost} onClick={start}><RotateCcw size={14} aria-hidden="true" />{phase === 'error' ? 'Retry' : 'Run again'}</button>
         ) : null}
       </header>
 
-      <div className={s.doc} aria-busy={busy}>
-        <AnimatePresence initial={false}>
-          {doc.map((b) => (
-            <motion.div
-              key={b.id}
-              className={s.block}
-              data-kind={b.kind}
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1, transition: { height: { type: 'spring', visualDuration: reduced ? 0 : duration.spring, bounce: 0 }, opacity: { duration: dur, delay: reduced ? 0 : duration.fast } } }}
-              exit={{ height: 0, opacity: 0, transition: { duration: reduced ? 0 : duration.exit } }}
-            >
-              {b.kind === 'title' ? (
-                <>
-                  <span ref={(el) => { if (el) blockEls.current.set(b.id, el); else blockEls.current.delete(b.id) }} className={s.text}>{renderText(b)}</span>
-                  {metaText && <p className={s.meta}>{metaText}</p>}
-                </>
-              ) : (
-                <span ref={(el) => { if (el) blockEls.current.set(b.id, el); else blockEls.current.delete(b.id) }} className={s.text} data-faded={faded === b.id}>
-                  <span className={changed.includes(b.id) ? s.changed : undefined}>{renderText(b)}</span>
-                </span>
-              )}
-            </motion.div>
-          ))}
-        </AnimatePresence>
+      <div className={s.body}>
+        <ul className={s.margin} aria-label="Editors">
+          <li className={s.editor}>
+            <span ref={avatarRef} className={s.agentAvatar} aria-hidden="true">{markNode}</span>
+            <span className={s.editorName}>{agent.name}</span>
+          </li>
+          {collaborator && (
+            <li className={s.editor}>
+              <img className={s.collabAvatar} src={collabSrc} alt="" width={24} height={24} />
+              <span className={s.editorName}>{collaborator.name}</span>
+            </li>
+          )}
+        </ul>
+
+        <div className={s.doc} aria-busy={busy}>
+          <AnimatePresence initial={false}>
+            {doc.map((b) => (
+              <motion.div
+                key={b.id}
+                className={s.block}
+                data-kind={b.kind}
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1, transition: { height: { type: 'spring', visualDuration: reduced ? 0 : duration.spring, bounce: 0 }, opacity: { duration: dur, delay: reduced ? 0 : duration.fast } } }}
+                exit={{ height: 0, opacity: 0, transition: { duration: reduced ? 0 : duration.exit } }}
+              >
+                {b.kind === 'title' ? (
+                  <>
+                    <span ref={(el) => { if (el) blockEls.current.set(b.id, el); else blockEls.current.delete(b.id) }} className={s.text}>{renderText(b)}</span>
+                    {metaText && <p className={s.meta}>{metaText}</p>}
+                  </>
+                ) : (
+                  <span ref={(el) => { if (el) blockEls.current.set(b.id, el); else blockEls.current.delete(b.id) }} className={s.text} data-faded={faded === b.id}>
+                    <span className={changed.includes(b.id) ? s.changed : undefined}>{renderText(b)}</span>
+                  </span>
+                )}
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
       </div>
 
       <div className={s.layer} aria-hidden="true">
@@ -523,25 +529,33 @@ export function CollabCursors({
       </div>
 
       {collaborator && (
-        <Cursor x={ex} y={ey} on tone="collab" flip={collabFlip}>
-          <img className={s.tagAvatar} src={collabSrc} alt="" width={20} height={20} />{collabFirst}
+        <Cursor x={ex} y={ey} on tone="collab" tagY={collabTagY}>
+          <img className={s.tagAvatar} src={collabSrc} alt="" width={20} height={20} /><span className={s.tagName}>{collabFirst}</span>
         </Cursor>
       )}
-      <Cursor x={ax} y={ay} on={agentOn} tone="agent" flip={agentFlip}>
-        <span className={s.tagMark}>{agent.mark ?? <Rays size={14} />}</span>{agent.name}
+      <Cursor x={ax} y={ay} on={agentOn} tone="agent" tagY={agentTagY}>
+        <span className={s.tagMark}>{agent.mark ?? <InkDrop size={14} />}</span><span className={s.tagName}>{agent.name}</span>
       </Cursor>
 
-      <AnimatePresence>
-        {showBar && (
-          <div className={s.barWrap}>
-            <motion.div className={s.bar} role="group" aria-label="Review changes" initial={{ opacity: 0, y: reduced ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : 8 }} transition={{ duration: reduced ? 0 : duration.spring, ease: [...easing.enter] }}>
-              <span className={s.count}>{applied} {applied === 1 ? 'change' : 'changes'}<span className={s.by}> by {agent.name}</span></span>
-              <button type="button" className={s.ghost} onClick={undo}><Undo2 size={14} aria-hidden="true" />Undo</button>
-              <button ref={acceptRef} type="button" className={s.primary} onClick={accept}><Check size={14} aria-hidden="true" />Accept changes</button>
+      <footer className={s.foot}>
+        <div className={s.status} data-tone={tone} data-busy={busy}>
+          {busy && <span className={s.ink} aria-hidden="true" />}
+          {phase === 'error' && <CircleAlert size={14} aria-hidden="true" />}
+          {phase === 'accepted' && <Check size={14} aria-hidden="true" />}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span key={statusText} className={s.statusText} initial={{ opacity: 0, y: reduced ? 0 : 2 }} animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0 : duration.standard, ease: [...easing.enter] } }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.exit } }}>{statusText}</motion.span>
+          </AnimatePresence>
+        </div>
+        <AnimatePresence initial={false}>
+          {showBar && (
+            <motion.div className={s.bar} role="group" aria-label="Review edits" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.standard, ease: [...easing.enter] }}>
+              <span className={s.count}>{applied} {applied === 1 ? 'edit' : 'edits'}<span className={s.by}> by {agent.name}</span></span>
+              <button type="button" className={s.ghost} onClick={undo}><Undo2 size={14} aria-hidden="true" />Discard</button>
+              <button ref={acceptRef} type="button" className={s.primary} onClick={accept}><Check size={14} aria-hidden="true" />Keep edits</button>
             </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
+      </footer>
 
       <div className={s.sr} role="status" aria-live="polite">{live}</div>
     </div>
@@ -550,12 +564,12 @@ export function CollabCursors({
 
 export { CollabCursors as AgentCursor }
 
-/** The preview: the sample run with a switch to try the connection error. */
+/** The preview: the sample run with a switch to try the dropped link. */
 export function CollabCursorsDemo(props: CollabCursorsProps) {
   const [mode, setMode] = useState('success')
   const fail = useCallback(
     (signal: AbortSignal) => new Promise<AgentEdit[]>((_, reject) => {
-      const id = window.setTimeout(() => reject(new Error('Connection lost. Try again.')), 900)
+      const id = window.setTimeout(() => reject(new Error('The line to the assistant dropped. Try again.')), 900)
       signal.addEventListener('abort', () => window.clearTimeout(id), { once: true })
     }),
     [],
@@ -563,7 +577,7 @@ export function CollabCursorsDemo(props: CollabCursorsProps) {
   return (
     <div className={s.demo}>
       <CollabCursors key={mode} {...props} run={mode === 'error' ? fail : props.run} loop={mode === 'error' ? false : props.loop} />
-      <SegmentedControl label="Scenario" value={mode} onValueChange={setMode} options={[{ value: 'success', label: 'Success' }, { value: 'error', label: 'Connection error' }]} />
+      <SegmentedControl label="Scenario" value={mode} onValueChange={setMode} options={[{ value: 'success', label: 'Success' }, { value: 'error', label: 'Dropped link' }]} />
     </div>
   )
 }

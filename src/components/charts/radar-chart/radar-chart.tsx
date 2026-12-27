@@ -13,18 +13,18 @@ export type RadarAxis = { key: string; label: string; max?: number }
 export type RadarSeries = { key: string; label: string; values: number[] }
 
 const sampleAxes: RadarAxis[] = [
-  { key: 'talent', label: 'Talent pool' },
-  { key: 'afford', label: 'Affordability' },
-  { key: 'transit', label: 'Transit' },
-  { key: 'timezone', label: 'Time zone fit' },
-  { key: 'life', label: 'Quality of life' },
-  { key: 'tax', label: 'Tax climate' },
+  { key: 'intonation', label: 'Intonation' },
+  { key: 'rhythm', label: 'Rhythm' },
+  { key: 'dynamics', label: 'Dynamics' },
+  { key: 'sight', label: 'Sight-reading' },
+  { key: 'attendance', label: 'Attendance' },
+  { key: 'balance', label: 'Balance' },
 ]
-const sampleSeries: RadarSeries[] = [{ key: 'lisbon', label: 'Lisbon', values: [66, 79, 71, 89, 88, 69] }]
+const sampleSeries: RadarSeries[] = [{ key: 'strings', label: 'Strings', values: [72, 81, 68, 64, 92, 77] }]
 const sampleRivals: RadarSeries[] = [
-  { key: 'berlin', label: 'Berlin', values: [89, 59, 93, 81, 80, 49] },
-  { key: 'toronto', label: 'Toronto', values: [70, 62, 82, 86, 78, 58] },
-  { key: 'austin', label: 'Austin', values: [80, 52, 45, 70, 74, 66] },
+  { key: 'woodwinds', label: 'Woodwinds', values: [78, 70, 74, 81, 85, 69] },
+  { key: 'brass', label: 'Brass', values: [60, 76, 83, 58, 88, 72] },
+  { key: 'percussion', label: 'Percussion', values: [66, 90, 71, 69, 95, 64] },
 ]
 
 const GLIDE = (duration.considered * 1000) / 3
@@ -78,9 +78,9 @@ export type RadarChartProps = {
   axes?: RadarAxis[]
   /** Profiles that are always shown. They take the series hues in order. */
   series?: RadarSeries[]
-  /** Profiles to compare against. A picker chooses one; swapping it morphs its shape. */
+  /** Profiles to compare against. A picker in the footer band chooses one; swapping it morphs its shape. */
   rivals?: RadarSeries[]
-  /** Heading above the picker. */
+  /** Heading in the header band. */
   title?: string
   /** What is compared. Names the chart for assistive technology and the table. */
   label?: string
@@ -90,7 +90,7 @@ export type RadarChartProps = {
   rings?: number
   /** Largest web diameter in pixels. It shrinks to fit narrow containers. */
   size?: number
-  /** Formats values in the tooltip and table. */
+  /** Formats values in the tooltip, score ledger and table. */
   formatValue?: (value: number, axis: RadarAxis) => string
   /** Controlled key of the chosen rival. */
   rival?: string
@@ -102,7 +102,7 @@ export type RadarChartProps = {
   activeAxis?: string | null
   /** Called as the axis in focus changes. */
   onActiveAxisChange?: (key: string | null) => void
-  /** Profile names with a line key. Hovering or pressing one brings its shape forward. */
+  /** Side column with the profile keys and a score ledger. Pointing at or pressing a key brings its shape forward, and a ledger row picks its axis. */
   legend?: boolean
   /** Message with fewer than three axes or no series. */
   emptyLabel?: string
@@ -110,13 +110,13 @@ export type RadarChartProps = {
   className?: string
 }
 
-/** Two or three profiles on one web: shapes morph when you swap a profile, and a sweep across the axes compares values in place. */
+/** Section profiles on one web: shapes morph when you swap the comparison, and a side ledger lists the same scores axis by axis. */
 export function RadarChart({
   axes = sampleAxes,
   series = sampleSeries,
   rivals = series === sampleSeries ? sampleRivals : [],
-  title = series === sampleSeries ? 'Compare Lisbon with' : 'Compare',
-  label = 'Office locations',
+  title = series === sampleSeries ? 'Strings against another section' : 'Compare',
+  label = 'Section readiness',
   max = 100,
   rings = 4,
   size = 320,
@@ -127,7 +127,7 @@ export function RadarChart({
   activeAxis: activeProp,
   onActiveAxisChange,
   legend = true,
-  emptyLabel = 'No data',
+  emptyLabel = 'No scores yet',
   className,
 }: RadarChartProps) {
   const reduced = useReducedMotion()
@@ -206,13 +206,148 @@ export function RadarChart({
   }
 
   return (
-    <div className={[s.root, className].filter(Boolean).join(' ')}>
+    <div className={[s.root, className].filter(Boolean).join(' ')} data-house>
       <figure className={s.card}>
         <figcaption className={s.head}>
           <h3 className={s.title}>{title}</h3>
-          {rivals.length > 1 && (
+        </figcaption>
+
+        <div className={s.layout}>
+          {legend && !empty && (
+            <div className={s.side}>
+              <ul className={s.legend} aria-label="Profiles">
+                {profiles.map((p, pi) => (
+                  <li key={p.key}>
+                    <button
+                      type="button"
+                      className={s.key}
+                      aria-pressed={pinned === p.key}
+                      onPointerEnter={() => setRaised(p.key)}
+                      onPointerLeave={() => setRaised(null)}
+                      onFocus={() => setRaised(p.key)}
+                      onBlur={() => setRaised(null)}
+                      onClick={() => setPinned((cur) => (cur === p.key ? null : p.key))}
+                    >
+                      <span className={s.line} style={{ '--hue': seriesColor(pi) } as CSSProperties} aria-hidden="true" />
+                      {p.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <ul className={s.scores} aria-label="Scores by measure">
+                {axes.map((a, i) => (
+                  <li key={a.key}>
+                    <button
+                      type="button"
+                      className={[s.score, active === i ? s.scoreOn : ''].filter(Boolean).join(' ')}
+                      onPointerEnter={() => setActive(i)}
+                      onPointerLeave={() => setActive(null)}
+                      onFocus={() => setActive(i)}
+                      onBlur={() => setActive(null)}
+                    >
+                      <span className={s.scoreName}>{a.label}</span>
+                      {profiles.map((p, pi) => (
+                        <span key={p.key} className={s.scoreValue} style={{ '--hue': seriesColor(pi) } as CSSProperties}>
+                          {formatValue(p.values[i] ?? 0, a)}
+                        </span>
+                      ))}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {empty ? (
+            <div className={s.empty}>{emptyLabel}</div>
+          ) : (
+            <div className={s.stage} ref={stageRef} style={{ height: H }}>
+              <div
+                className={s.plot}
+                role="group"
+                tabIndex={0}
+                aria-label={label}
+                aria-roledescription="radar chart"
+                aria-describedby={hintId}
+                style={{ width: W, height: H }}
+                onKeyDown={onKey}
+                onFocus={(e) => e.target === e.currentTarget && active < 0 && setActive(0)}
+                onBlur={(e) => e.target === e.currentTarget && setActive(null)}
+                onPointerMove={at}
+                onPointerDown={at}
+                onPointerLeave={() => setActive(null)}
+              >
+                <span id={hintId} className={s.live}>Arrow keys step around the measures. Home and End jump to the first or last measure. Escape clears.</span>
+                <svg ref={svgRef} className={s.svg} width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+                  {Array.from({ length: rings }, (_, k) => (
+                    <path key={k} className={s.ring} d={poly(axes.map(() => (R * (k + 1)) / rings))} />
+                  ))}
+                  {axes.map((a, i) => {
+                    const [x, y] = pt(i, R)
+                    return <line key={a.key} className={[s.spoke, active === i ? s.spokeOn : ''].filter(Boolean).join(' ')} x1={cx} y1={cy} x2={x} y2={y} />
+                  })}
+                  {order.map((p) => {
+                    const profile = profiles[p]
+                    if (!profile) return null
+                    const color = seriesColor(p)
+                    const dim = focusKey !== null && focusKey !== profile.key
+                    return <path key={`shape-${p}`} className={s.shape} d={shapeAt(p)} fill={color} fillOpacity={0.12} stroke={color} style={{ opacity: dim ? 0.35 : 1 }} />
+                  })}
+                  {active >= 0 &&
+                    profiles.map((p, pi) => {
+                      const [x, y] = pt(active, (vec[pi * n + active] ?? 0) * R)
+                      return <circle key={p.key} className={s.marker} cx={x} cy={y} r={4.5} fill={seriesColor(pi)} />
+                    })}
+                  {axes.map((a, i) => {
+                    const t = i / n
+                    const [x, y] = polar(cx, cy, R + 14, t)
+                    const sin = Math.sin(t * 2 * Math.PI)
+                    const anchor = Math.abs(sin) < 0.2 ? 'middle' : sin > 0 ? 'start' : 'end'
+                    const lines = wrap(a.label, maxLabel)
+                    const cos = Math.cos(t * 2 * Math.PI)
+                    const lift = cos > 0.5 ? -(lines.length - 1) : cos < -0.5 ? 0 : -(lines.length - 1) / 2
+                    return (
+                      <text key={a.key} className={[s.axis, active === i ? s.axisOn : ''].filter(Boolean).join(' ')} x={x} y={y} textAnchor={anchor} dominantBaseline="middle">
+                        {lines.map((line, li) => (
+                          <tspan key={li} x={x} dy={li === 0 ? `${lift * 1.25}em` : '1.25em'}>{line}</tspan>
+                        ))}
+                      </text>
+                    )
+                  })}
+                </svg>
+                <AnimatePresence>
+                  {active >= 0 && axes[active] && (
+                    <motion.div
+                      key="tip"
+                      className={s.tip}
+                      initial={reduced ? false : { opacity: 0, left: tipPos.x, top: tipPos.y }}
+                      animate={{ opacity: 1, left: tipPos.x, top: tipPos.y }}
+                      exit={{ opacity: 0 }}
+                      transition={reduced ? transitions.instant : transitions.press}
+                      aria-hidden="true"
+                    >
+                      <div className={s.tipTitle}>{axes[active].label}</div>
+                      {profiles.map((p, pi) => (
+                        <div key={p.key} className={s.tipRow}>
+                          <span className={s.tipName}>
+                            <span className={s.line} style={{ '--hue': seriesColor(pi) } as CSSProperties} />
+                            {p.label}
+                          </span>
+                          <b>{formatValue(p.values[active] ?? 0, axes[active])}</b>
+                        </div>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {rivals.length > 1 && (
+          <div className={s.foot}>
             <SegmentedControl
-              label="Compare with"
+              label="Overlay profiles"
               options={rivals.map((r) => ({ value: r.key, label: r.label }))}
               value={rivalSeries?.key ?? ''}
               onValueChange={(v) => {
@@ -220,120 +355,13 @@ export function RadarChart({
                 onRivalChange?.(v)
               }}
             />
-          )}
-        </figcaption>
-
-        {empty ? (
-          <div className={s.empty}>{emptyLabel}</div>
-        ) : (
-          <div className={s.stage} ref={stageRef} style={{ height: H }}>
-            <div
-              className={s.plot}
-              role="group"
-              tabIndex={0}
-              aria-label={label}
-              aria-roledescription="radar chart"
-              aria-describedby={hintId}
-              style={{ width: W, height: H }}
-              onKeyDown={onKey}
-              onFocus={(e) => e.target === e.currentTarget && active < 0 && setActive(0)}
-              onBlur={(e) => e.target === e.currentTarget && setActive(null)}
-              onPointerMove={at}
-              onPointerDown={at}
-              onPointerLeave={() => setActive(null)}
-            >
-              <span id={hintId} className={s.live}>Arrow keys move between axes. Home and End jump to the first or last axis. Escape clears.</span>
-              <svg ref={svgRef} className={s.svg} width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-                {Array.from({ length: rings }, (_, k) => (
-                  <path key={k} className={s.ring} d={poly(axes.map(() => (R * (k + 1)) / rings))} />
-                ))}
-                {axes.map((a, i) => {
-                  const [x, y] = pt(i, R)
-                  return <line key={a.key} className={[s.spoke, active === i ? s.spokeOn : ''].filter(Boolean).join(' ')} x1={cx} y1={cy} x2={x} y2={y} />
-                })}
-                {order.map((p) => {
-                  const profile = profiles[p]
-                  if (!profile) return null
-                  const color = seriesColor(p)
-                  const dim = focusKey !== null && focusKey !== profile.key
-                  return <path key={`shape-${p}`} className={s.shape} d={shapeAt(p)} fill={color} fillOpacity={0.12} stroke={color} style={{ opacity: dim ? 0.35 : 1 }} />
-                })}
-                {active >= 0 &&
-                  profiles.map((p, pi) => {
-                    const [x, y] = pt(active, (vec[pi * n + active] ?? 0) * R)
-                    return <circle key={p.key} className={s.marker} cx={x} cy={y} r={4.5} fill={seriesColor(pi)} />
-                  })}
-                {axes.map((a, i) => {
-                  const t = i / n
-                  const [x, y] = polar(cx, cy, R + 14, t)
-                  const sin = Math.sin(t * 2 * Math.PI)
-                  const anchor = Math.abs(sin) < 0.2 ? 'middle' : sin > 0 ? 'start' : 'end'
-                  const lines = wrap(a.label, maxLabel)
-                  const cos = Math.cos(t * 2 * Math.PI)
-                  const lift = cos > 0.5 ? -(lines.length - 1) : cos < -0.5 ? 0 : -(lines.length - 1) / 2
-                  return (
-                    <text key={a.key} className={[s.axis, active === i ? s.axisOn : ''].filter(Boolean).join(' ')} x={x} y={y} textAnchor={anchor} dominantBaseline="middle">
-                      {lines.map((line, li) => (
-                        <tspan key={li} x={x} dy={li === 0 ? `${lift * 1.25}em` : '1.25em'}>{line}</tspan>
-                      ))}
-                    </text>
-                  )
-                })}
-              </svg>
-              <AnimatePresence>
-                {active >= 0 && axes[active] && (
-                  <motion.div
-                    key="tip"
-                    className={s.tip}
-                    initial={reduced ? false : { opacity: 0, left: tipPos.x, top: tipPos.y }}
-                    animate={{ opacity: 1, left: tipPos.x, top: tipPos.y }}
-                    exit={{ opacity: 0 }}
-                    transition={reduced ? transitions.instant : transitions.press}
-                    aria-hidden="true"
-                  >
-                    <div className={s.tipTitle}>{axes[active].label}</div>
-                    {profiles.map((p, pi) => (
-                      <div key={p.key} className={s.tipRow}>
-                        <span className={s.tipName}>
-                          <span className={s.line} style={{ '--hue': seriesColor(pi) } as CSSProperties} />
-                          {p.label}
-                        </span>
-                        <b>{formatValue(p.values[active] ?? 0, axes[active])}</b>
-                      </div>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
           </div>
-        )}
-
-        {legend && !empty && (
-          <ul className={s.legend} aria-label="Profiles">
-            {profiles.map((p, pi) => (
-              <li key={p.key}>
-                <button
-                  type="button"
-                  className={s.key}
-                  aria-pressed={pinned === p.key}
-                  onPointerEnter={() => setRaised(p.key)}
-                  onPointerLeave={() => setRaised(null)}
-                  onFocus={() => setRaised(p.key)}
-                  onBlur={() => setRaised(null)}
-                  onClick={() => setPinned((cur) => (cur === p.key ? null : p.key))}
-                >
-                  <span className={s.line} style={{ '--hue': seriesColor(pi) } as CSSProperties} aria-hidden="true" />
-                  {p.label}
-                </button>
-              </li>
-            ))}
-          </ul>
         )}
 
         <div className={s.live} role="status" aria-live="polite">
           {announce}
         </div>
-        <DataTable caption={label} head={['Measure', ...profiles.map((p) => p.label)]} rows={axes.map((a, i) => [a.label, ...profiles.map((p) => formatValue(p.values[i] ?? 0, a))])} />
+        <DataTable caption={label} head={['Axis', ...profiles.map((p) => p.label)]} rows={axes.map((a, i) => [a.label, ...profiles.map((p) => formatValue(p.values[i] ?? 0, a))])} />
       </figure>
     </div>
   )

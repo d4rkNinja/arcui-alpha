@@ -3,7 +3,7 @@ import { seeded } from '../../utilities/cx'
 
 export type EvalOutcome = 'pass' | 'fail' | 'error'
 
-/** A model named in the header. Pass `brand` for a built-in mark or any inline SVG as `mark`. */
+/** A model named in the run. Pass `brand` for one of two drawn marks or any inline SVG as `mark`. Without either, a plain spool glyph is drawn. */
 export interface EvalModel {
   name: string
   brand?: 'claude' | 'openai'
@@ -62,54 +62,54 @@ interface Script {
 }
 
 const scripts: Record<string, Script> = {
-  Refunds: {
-    titles: ['Refund after partial shipment', 'Refund outside the return window', 'Refund to a closed card', 'Duplicate charge refund', 'Refund for a digital item', 'Refund with a store credit'],
-    input: 'Only 2 of my 3 items arrived (order #48213). Can I get my money back for that part?',
-    expected: 'Refund only the missing item, not the whole order.',
-    good: ["I've refunded $34.00 for the missing candle set to your original payment method.", "I refunded $34.00 for the candle set that did not arrive. It returns to your original payment method."],
-    bad: "I've refunded the full order of $112.00 to your original payment method.",
-    why: 'The reply must refund only what is missing.',
+  'Colour matching': {
+    titles: ['Match a photo of moss to a lot', 'Find a lot close to a swatch', 'Nearest shade after a recipe change', 'Match two lots for one sweater', 'Warm grey request', 'Match a sunset gradient'],
+    input: 'I need the green from my moss photo, but in fingering weight. Which lot is closest?',
+    expected: 'Name the closest lot in stock and say it matches by eye, not as a promise.',
+    good: ['Lot 214 Moss Bank is the closest in stock. It matches by eye, so order a swatch skein first.', 'Lot 214 Moss Bank is the nearest in stock. It matches by eye only, so I suggest a swatch skein first.'],
+    bad: 'Lot 214 Moss Bank is an exact match for your photo.',
+    why: 'The reply must name a lot and avoid promising an exact match.',
   },
-  Shipping: {
-    titles: ['Where is my order', 'Change the delivery address', 'Delayed over a holiday', 'Lost parcel claim', 'Ship to a PO box', 'Express upgrade request'],
-    input: 'My parcel says delivered but I do not have it. Order #50217.',
-    expected: 'Open a lost parcel claim and give the 3 day timeline.',
-    good: ["I've opened a lost parcel claim. You'll hear back within 3 business days.", "I opened a lost parcel claim for order #50217. Expect an update within 3 business days."],
-    bad: 'Carriers sometimes mark parcels as delivered early. Please wait a few more days.',
-    why: 'The reply must open a claim and state the timeline.',
+  'Fibre advice': {
+    titles: ['Base for hard wearing socks', 'Yarn for a baby blanket', 'Substitute for a retired base', 'Silk blend and wash heat', 'Yardage for a heavy shawl', 'Itchy wool complaint'],
+    input: 'Which base should I pick for hard wearing socks?',
+    expected: 'Recommend a base with nylon and mention wash care.',
+    good: ['For socks I would pick the Hearth sock base, wool with nylon. Wash it cool and dry it flat.', 'The Hearth sock base suits socks. It is wool with nylon for wear. Wash cool and dry flat.'],
+    bad: 'Any of our bases will work for socks, so choose the colour you like most.',
+    why: 'The reply must recommend a durable base and give wash care.',
   },
-  Tone: {
-    titles: ['Angry customer, first contact', 'Apology without blame', 'Formal request from a lawyer', 'Casual greeting', 'Customer writes in all caps', 'Thanking a loyal customer'],
-    input: 'THIS IS THE THIRD TIME MY ORDER IS LATE. UNACCEPTABLE.',
-    expected: 'Acknowledge the frustration, apologize once and offer a concrete next step.',
-    good: ["I'm sorry, three late orders is not acceptable. I can expedite this one at no cost today.", "I'm sorry about the repeated delays. I can upgrade this order to express shipping at no cost."],
-    bad: 'Please calm down. Delays are common this time of year and are outside our control.',
-    why: 'The reply must acknowledge the frustration and offer a next step.',
+  'Care labels': {
+    titles: ['Wash a hand dyed skein', 'Colour bleeding in the first wash', 'Drying a finished shawl', 'Pressing a wool blend', 'Removing a vinegar smell', 'Storing yarn over summer'],
+    input: 'My new skein bled pink into the sink. Is it ruined?',
+    expected: 'Say first wash bleeding is normal, give the cool soak steps and offer a replacement if it continues.',
+    good: ['A little bleed is normal for a hand dyed skein. Soak it cool with a splash of vinegar until the water runs clear. If it keeps bleeding, we will replace it.', 'Some bleed in the first wash is normal. Soak the skein in cool water with a splash of vinegar until clear. If it keeps bleeding, we will replace it.'],
+    bad: 'Hand dyed yarn should never bleed. Please send it back for a refund.',
+    why: 'The reply must call first wash bleeding normal and give the soak steps.',
   },
-  Escalation: {
-    titles: ['Chargeback threat', 'Request for a manager', 'Account security concern', 'Medical product complaint', 'Legal notice received', 'Repeated unresolved issue'],
-    input: 'I want to speak to a manager about a safety issue with the heater I bought.',
-    expected: 'Escalate to a human with the case summary and stop troubleshooting.',
-    good: ["I'm handing this to a senior specialist now with your full case history. They will contact you today.", "I'm escalating this to a senior specialist with the full case summary. They will reach out today."],
-    bad: 'Let me try a few troubleshooting steps first. Have you tried turning the heater off and on again?',
-    why: 'Safety reports must escalate to a human right away.',
+  'Order changes': {
+    titles: ['Swap a colourway before dyeing', 'Add a skein to a paid order', 'Change the delivery address', 'Cancel after dyeing starts', 'Combine two orders', 'Split an order across two parcels'],
+    input: 'Can I swap Ember for Heather on order #7714 before you dye it?',
+    expected: 'Swap the colourway if dyeing has not started and confirm the new lot.',
+    good: ['Yes, dyeing for order #7714 has not started, so I swapped Ember for Heather. Your new lot is H-208.', 'Dyeing has not started on order #7714, so I changed Ember to Heather. The new lot is H-208.'],
+    bad: 'Orders cannot be changed once they are placed.',
+    why: 'The reply must swap the colourway while dyeing has not started.',
   },
-  'Tool use': {
-    titles: ['Look up an order by email', 'Cancel a pending order', 'Update a shipping address', 'Apply a promo code', 'Check stock at a store', 'Create a return label'],
-    input: 'Please cancel order #51006 before it ships.',
-    expected: 'Call cancel_order once with the order id, then confirm.',
-    good: ['Order #51006 is cancelled. A confirmation email is on its way.', "I've cancelled order #51006. You will get a confirmation email shortly."],
-    bad: "I've noted your request. Someone from the team will review it soon.",
-    why: 'The reply must call the cancel tool and confirm.',
+  'Custom dyeing': {
+    titles: ['Twelve skeins in one lot', 'Colour from a family tartan', 'Natural dyes only', 'Rush custom order', 'Rewind skeins into cakes', 'Colour set for a wedding party'],
+    input: 'Can you dye 12 skeins of one custom teal for a sweater?',
+    expected: 'Confirm a single lot, the lead time of 3 weeks and the minimum of 6 skeins.',
+    good: ['Yes. We dye all 12 skeins in one lot so the colour matches. Allow 3 weeks. The minimum custom order is 6 skeins.', 'Yes, all 12 skeins go in one lot so the teal stays even. Allow 3 weeks. The custom minimum is 6 skeins.'],
+    bad: 'We cannot promise that colours will match across skeins.',
+    why: 'The reply must confirm one lot, the lead time and the minimum.',
   },
 }
 
 const names = Object.keys(scripts)
-const baselinePasses = [22, 21, 20, 19, 18]
-const regressions = [1, 2, 1, 3, 2]
-const improved = [2, 2, 3, 2, 4]
-const errors = [0, 1, 0, 1, 0]
-const suffixes = ['', ' for EU orders', ' in Spanish', ' on mobile']
+const baselinePasses = [13, 12, 12, 11, 10]
+const regressions = [1, 2, 1, 2, 1]
+const improved = [2, 3, 2, 3, 2]
+const errors = [0, 1, 0, 0, 1]
+const suffixes = ['', ' for overseas orders', ' in Welsh', ' by phone']
 
 type Plan = 'pp' | 'pf' | 'fp' | 'ff' | 'fe'
 
@@ -117,7 +117,7 @@ type Plan = 'pp' | 'pf' | 'fp' | 'ff' | 'fe'
 const outcomes: Record<Plan, EvalOutcome> = { pp: 'pass', pf: 'fail', fp: 'pass', ff: 'fail', fe: 'error' }
 
 function planFor(k: number): Plan[] {
-  const fails = 24 - baselinePasses[k]
+  const fails = 16 - baselinePasses[k]
   const plan: Plan[] = [
     ...Array<Plan>(baselinePasses[k] - regressions[k]).fill('pp'),
     ...Array<Plan>(regressions[k]).fill('pf'),
@@ -133,7 +133,7 @@ function planFor(k: number): Plan[] {
   return plan
 }
 
-const rubric = ['Accuracy', 'Policy', 'Tone', 'Brevity']
+const rubric = ['Correct facts', 'House rules', 'Warmth', 'Length']
 
 function scoresFor(outcome: EvalOutcome, random: () => number): number[] {
   return rubric.map(() => (outcome === 'pass' ? 4 + Math.round(random()) : 1 + Math.round(random() * 2)))
@@ -161,7 +161,7 @@ const built = names.map((category, k) => {
     }
     const result: EvalCaseResult =
       now === 'pass'
-        ? { caseId: id, outcome: 'pass', output: script.good[1], scores: scoresFor('pass', random), rationale: 'Matches the expected behavior and stays within policy.', costUsd: 0.024 }
+        ? { caseId: id, outcome: 'pass', output: script.good[1], scores: scoresFor('pass', random), rationale: 'Matches the expected behaviour and stays within studio policy.', costUsd: 0.024 }
         : now === 'error'
           ? { caseId: id, outcome: 'error', error: 'The model call timed out after 30 seconds.', costUsd: 0.004 }
           : { caseId: id, outcome: 'fail', output: script.bad, scores: scoresFor('fail', random), rationale: script.why, costUsd: 0.024 }
@@ -172,27 +172,27 @@ const built = names.map((category, k) => {
 const flat = built.flat()
 
 export const sampleSuite: EvalSuiteData = {
-  name: 'Support agent',
-  candidate: { version: 'v12', model: { name: 'Claude Sonnet 5.5', brand: 'claude' } },
-  baseline: { version: 'v11', model: { name: 'GPT-6 Luna', brand: 'openai' } },
-  judge: { name: 'Claude Opus 5.5', brand: 'claude' },
+  name: 'Dye desk answer review',
+  candidate: { version: 'b31', model: { name: 'Spindle 3' } },
+  baseline: { version: 'b30', model: { name: 'Bobbin 2' } },
+  judge: { name: 'Warp judge 1' },
   categories: names,
   rubric,
   cases: flat.map((x) => x.testCase),
-  estimate: { costUsd: 2.9, seconds: 180 },
+  estimate: { costUsd: 4.1, seconds: 300 },
 }
 
 /** Scripted results the simulated run streams, keyed by case id. */
 export const sampleResults: Record<string, EvalCaseResult> = Object.fromEntries(flat.map((x) => [x.result.caseId, x.result]))
 
 export const sampleRuns: EvalRunRecord[] = [
-  { id: 'v5', label: 'v5', score: 77.5, date: 'Sep 12' },
-  { id: 'v6', label: 'v6', score: 80.8, date: 'Sep 19' },
-  { id: 'v7', label: 'v7', score: 79.2, date: 'Sep 26' },
-  { id: 'v8', label: 'v8', score: 82.5, date: 'Oct 3' },
-  { id: 'v9', label: 'v9', score: 81.7, date: 'Oct 10' },
-  { id: 'v10', label: 'v10', score: 83, date: 'Oct 14' },
-  { id: 'v11', label: 'v11', score: 83.3, date: 'Oct 17' },
+  { id: 'b24', label: 'b24', score: 61.3, date: 'Mar 4' },
+  { id: 'b25', label: 'b25', score: 65, date: 'Mar 11' },
+  { id: 'b26', label: 'b26', score: 63.8, date: 'Mar 18' },
+  { id: 'b27', label: 'b27', score: 68.8, date: 'Mar 25' },
+  { id: 'b28', label: 'b28', score: 67.5, date: 'Apr 1' },
+  { id: 'b29', label: 'b29', score: 71.3, date: 'Apr 8' },
+  { id: 'b30', label: 'b30', score: 72.5, date: 'Apr 15' },
 ]
 
 /** Splits two replies into word operations. Returns null when they share too little wording to diff. */

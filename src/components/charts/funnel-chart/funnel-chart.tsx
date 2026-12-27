@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -15,15 +15,15 @@ export type FunnelStage = { key: string; label: string; value?: number; values?:
 export type FunnelSegment = { key: string; label: string }
 
 const sampleStages: FunnelStage[] = [
-  { key: 'visits', label: 'Visits', values: { mobile: 68420, desktop: 31580 } },
-  { key: 'views', label: 'Product views', values: { mobile: 36500, desktop: 24700 } },
-  { key: 'cart', label: 'Cart', values: { mobile: 9140, desktop: 7260 } },
-  { key: 'checkout', label: 'Checkout', values: { mobile: 4300, desktop: 4100 } },
-  { key: 'orders', label: 'Orders', values: { mobile: 1540, desktop: 2060 } },
+  { key: 'programme', label: 'Programme views', values: { returning: 4200, first: 7800 } },
+  { key: 'seatmap', label: 'Seat map opened', values: { returning: 2900, first: 3600 } },
+  { key: 'held', label: 'Seats held', values: { returning: 1500, first: 1100 } },
+  { key: 'form', label: 'Booking form', values: { returning: 1210, first: 640 } },
+  { key: 'booked', label: 'Tickets booked', values: { returning: 980, first: 410 } },
 ]
 const sampleSegments: FunnelSegment[] = [
-  { key: 'mobile', label: 'Mobile' },
-  { key: 'desktop', label: 'Desktop' },
+  { key: 'returning', label: 'Returning families' },
+  { key: 'first', label: 'First-time visitors' },
 ]
 
 const GLIDE = (duration.considered * 1000) / 3
@@ -71,11 +71,11 @@ function useGlide(target: number[], instant: boolean, initial: number[]) {
 export type FunnelChartProps = {
   /** Ordered steps: { key, label, value?, values? }. Use value without segments, values keyed by segment with them. */
   stages?: FunnelStage[]
-  /** Parts of every step, such as devices: { key, label }. Leave it out for one total per step. */
+  /** Parts of every step, such as audience groups: { key, label }. Leave it out for one total per step. */
   segments?: FunnelSegment[]
   /** What is counted. Names the chart, the summary and the table. */
   label?: string
-  /** Noun after counts in the tooltip and table, such as "sessions". */
+  /** Noun after counts in the tooltip and table, such as "visits". */
   unit?: string
   /** "total" draws one band, "split" stacks every segment with a gap, a segment key isolates it. Controlled. */
   view?: string
@@ -83,7 +83,7 @@ export type FunnelChartProps = {
   defaultView?: string
   /** Called when the view changes. */
   onViewChange?: (view: string) => void
-  /** Dots that stream through the band, with the real drop-off falling out at each step. Controlled. */
+  /** Dots that stream through the band, with the real drop-off falling away at each step. Controlled. */
   flow?: boolean
   /** Initial flow state when uncontrolled. */
   defaultFlow?: boolean
@@ -93,13 +93,13 @@ export type FunnelChartProps = {
   orientation?: 'auto' | 'horizontal' | 'vertical'
   /** Band area thickness in pixels when horizontal. */
   height?: number
-  /** Formats counts in headings. Defaults to compact numbers. */
+  /** Formats counts in the ledger. Defaults to compact numbers. */
   formatValue?: (value: number) => string
   /** Controlled step in focus. */
   activeIndex?: number | null
   /** Called as the step in focus changes. */
   onActiveChange?: (index: number | null) => void
-  /** Shows the segment picker and the Split and Flow switches. */
+  /** Shows the toolbar with the segment picker and the Split and Flow switches. */
   controls?: boolean
   /** Message when the first step is zero. */
   emptyLabel?: string
@@ -107,12 +107,12 @@ export type FunnelChartProps = {
   className?: string
 }
 
-/** A tapered conversion funnel with drop-off at every step, a device split that morphs the band, and dots that stream through it. */
+/** A tapered booking funnel with a ledger of counts and losses under the band, an audience split that morphs the band, and dots that stream through it. */
 export function FunnelChart({
   stages = sampleStages,
   segments = stages === sampleStages ? sampleSegments : undefined,
-  label = 'Checkout funnel',
-  unit = 'sessions',
+  label = 'Spring concert bookings',
+  unit = 'visits',
   view: viewProp,
   defaultView = 'total',
   onViewChange,
@@ -120,12 +120,12 @@ export function FunnelChart({
   defaultFlow = true,
   onFlowChange,
   orientation = 'auto',
-  height = 200,
+  height = 150,
   formatValue = compact,
   activeIndex: activeProp,
   onActiveChange,
   controls = true,
-  emptyLabel = 'No data',
+  emptyLabel = 'No visits recorded',
   className,
 }: FunnelChartProps) {
   const reduced = useReducedMotion()
@@ -330,7 +330,7 @@ export function FunnelChart({
   const drop = (i: number) => Math.round((1 - kept(i)) * 100)
   const conversion = (totals[0] ?? 0) > 0 ? (totals[n - 1] ?? 0) / (totals[0] ?? 1) : 0
 
-  const describe = (i: number) => `${stages[i]?.label}, ${full(mainVals[i] ?? 0)} ${unit}${i > 0 ? `, ${pct(kept(i))}% of the previous step` : ''}, ${pct((mainVals[i] ?? 0) / base)}% of the first step`
+  const describe = (i: number) => `${stages[i]?.label}: ${full(mainVals[i] ?? 0)} ${unit}${i > 0 ? `, ${pct(kept(i))}% carried on from the step before` : ''}, ${pct((mainVals[i] ?? 0) / base)}% of the first step`
   const announce = active !== null && stages[active] ? describe(active) : ''
 
   const onKey = (e: KeyboardEvent) => {
@@ -376,7 +376,7 @@ export function FunnelChart({
             <br />
             {full(mainVals[active] ?? 0)} {unit}
             <br />
-            {active > 0 ? `${pct(kept(active))}% kept, ` : ''}
+            {active > 0 ? `${pct(kept(active))}% carried on, ` : ''}
             {pct((mainVals[active] ?? 0) / base)}% of first
           </motion.div>
         )}
@@ -384,59 +384,79 @@ export function FunnelChart({
     </div>
   )
 
+  /** Upright layout: one block per step beside the band. */
   const heads = (
-    <div className={s.heads} style={{ '--n': n } as CSSProperties} aria-hidden="true">
+    <div className={s.heads} aria-hidden="true">
       {stages.map((st, i) => (
-        <div key={st.key} className={[s.stage, active === i ? s.stageOn : ''].filter(Boolean).join(' ')} style={vertical ? ({ '--row': `${SLOT_V}px` } as CSSProperties) : undefined} onPointerEnter={() => setActive(i)}>
+        <div key={st.key} className={[s.stage, active === i ? s.stageOn : ''].filter(Boolean).join(' ')} style={{ '--row': `${SLOT_V}px` } as CSSProperties} onPointerEnter={() => setActive(i)}>
           <span className={s.stageName}>{st.label}</span>
           <span className={s.stageValue}>{formatValue(vec[valuesAt + i] ?? 0)}</span>
           <span className={s.stageSub}>
-            {i === 0 ? 'Start' : `${pct((mainVals[i] ?? 0) / base)}% of start`}
-            {vertical && i > 0 ? `, \u2193 ${drop(i)}%` : ''}
+            {i === 0 ? 'Entry' : `${pct((mainVals[i] ?? 0) / base)}% of start`}
+            {i > 0 ? `, ${drop(i)}% lost` : ''}
           </span>
         </div>
       ))}
     </div>
   )
 
+  /** Wide layout: aligned rows under the band, with the row names in a margin column. */
+  const ledgerRows: { key: string; name: string; head?: boolean; cell: (i: number) => ReactNode }[] = [
+    { key: 'step', name: 'Step', head: true, cell: (i) => stages[i]?.label },
+    { key: 'count', name: 'Count', cell: (i) => formatValue(vec[valuesAt + i] ?? 0) },
+    { key: 'lost', name: 'Lost', cell: (i) => (i === 0 ? 'Entry' : `${drop(i)}%`) },
+    { key: 'share', name: 'Of first', cell: (i) => `${pct((mainVals[i] ?? 0) / base)}%` },
+  ]
+  const ledger = ledgerRows.map((row) => (
+    <div key={row.key} className={s.ledgerRow} aria-hidden="true">
+      <span className={s.rowName}>{row.name}</span>
+      <div className={s.cells} style={{ '--n': n } as CSSProperties}>
+        {stages.map((st, i) => (
+          <span key={st.key} className={[s.cell, row.head ? s.cellHead : '', active === i ? s.cellOn : ''].filter(Boolean).join(' ')} onPointerEnter={() => setActive(i)}>
+            {row.cell(i)}
+          </span>
+        ))}
+      </div>
+    </div>
+  ))
+
   return (
-    <div ref={rootRef} className={[s.root, className].filter(Boolean).join(' ')}>
+    <div ref={rootRef} className={[s.root, className].filter(Boolean).join(' ')} data-house>
       <figure className={s.card}>
         <figcaption className={s.head}>
-          <div>
-            <h3 className={s.title}>{label}</h3>
-            <p className={s.subtitle}>{pct(conversion)}% conversion</p>
-          </div>
-          {controls && (
-            <div className={s.controls}>
-              {segs.length > 0 && (
-                <SegmentedControl
-                  label="Segment"
-                  value={segValue}
-                  options={[{ value: 'total', label: 'All' }, ...segs.map((g) => ({ value: g.key, label: g.label }))]}
-                  onValueChange={(v) => {
-                    setLastSeg(v)
-                    setView(v)
-                  }}
-                />
-              )}
-              {segs.length > 1 && (
-                <Switch
-                  label="Split"
-                  checked={split}
-                  onCheckedChange={(on) => {
-                    if (on) setLastSeg(isolated ?? 'total')
-                    setView(on ? 'split' : lastSeg)
-                  }}
-                />
-              )}
-              {!reduced && <Switch label="Flow" checked={flowOn} onCheckedChange={(on) => {
-                if (flowProp === undefined) setInnerFlow(on)
-                onFlowChange?.(on)
-              }} />}
-            </div>
-          )}
+          <h3 className={s.title}>{label}</h3>
+          <p className={s.subtitle}>{pct(conversion)}% of visits ended in a booking</p>
         </figcaption>
+
+        {controls && (
+          <div className={s.toolbar}>
+            {segs.length > 0 && (
+              <SegmentedControl
+                label="Audience"
+                value={segValue}
+                options={[{ value: 'total', label: 'Everyone' }, ...segs.map((g) => ({ value: g.key, label: g.label }))]}
+                onValueChange={(v) => {
+                  setLastSeg(v)
+                  setView(v)
+                }}
+              />
+            )}
+            {segs.length > 1 && (
+              <Switch
+                label="By audience"
+                checked={split}
+                onCheckedChange={(on) => {
+                  if (on) setLastSeg(isolated ?? 'total')
+                  setView(on ? 'split' : lastSeg)
+                }}
+              />
+            )}
+            {!reduced && <Switch label="Animated bands" checked={flowOn} onCheckedChange={(on) => {
+              if (flowProp === undefined) setInnerFlow(on)
+              onFlowChange?.(on)
+            }} />}
+          </div>
+        )}
 
         {empty ? (
           <div className={s.empty}>{emptyLabel}</div>
@@ -454,24 +474,22 @@ export function FunnelChart({
             onPointerLeave={() => setActive(null)}
           >
             <span id={hintId} className={s.live}>Arrow keys move between steps. Home and End jump to the first or last step. Escape clears.</span>
-            <div className={vertical ? s.vertical : undefined}>
-              {heads}
-              {area}
-              {!vertical && (
-                <div className={s.drops} aria-hidden="true">
-                  {stages.slice(1).map((st, j) => (
-                    <span key={st.key} className={s.drop} style={{ left: (j + 1) * slot }}>
-                      {'\u2193'} {drop(j + 1)}%
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
+            {vertical ? (
+              <div className={s.vertical}>
+                {area}
+                {heads}
+              </div>
+            ) : (
+              <div className={s.horizontal}>
+                <div className={s.bandRow}>{area}</div>
+                {ledger}
+              </div>
+            )}
           </div>
         )}
 
         {split && (
-          <ul className={s.legend} aria-label="Segments">
+          <ul className={s.legend} aria-label="Audiences">
             {segs.map((g, k) => (
               <li key={g.key}>
                 <span className={s.swatch} style={{ '--hue': colors(k) } as CSSProperties} aria-hidden="true" />
@@ -486,7 +504,7 @@ export function FunnelChart({
         </div>
         <DataTable
           caption={`${label}: ${unit} per step`}
-          head={['Step', 'Total', ...segs.map((g) => g.label), 'Kept from previous', 'Share of first']}
+          head={['Stage', 'Total', ...segs.map((g) => g.label), 'Carried on from previous', 'Share of first']}
           rows={stages.map((st, i) => [st.label, full(totals[i] ?? 0), ...segs.map((g) => full(valueOf(st, g.key))), i > 0 ? `${pct((totals[i] ?? 0) / (totals[i - 1] || 1))}%` : '', `${pct((totals[i] ?? 0) / (totals[0] || 1))}%`])}
         />
       </figure>

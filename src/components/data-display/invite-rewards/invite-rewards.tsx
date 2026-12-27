@@ -1,16 +1,18 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Check, Copy, Loader2, Mail, RotateCcw, UserCheck, X } from 'lucide-react'
-import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { cx } from '../../../utilities/cx'
 import { InlineCounter } from '../../kit/kit'
+import { channelArt } from './invite-rewards-art'
 import styles from './invite-rewards.module.css'
 
 export type ReferralStage = 'invited' | 'signed-up' | 'earned'
+/** x is the club noticeboard, linkedin is the district network. The ids are kept so existing callers keep working. */
 export type ReferralChannel = 'x' | 'linkedin' | 'email'
 
 export interface Referral {
@@ -30,9 +32,9 @@ export interface ReferralMilestone {
 }
 
 export interface InviteRewardsProps {
-  /** The person's invite link. The domain shows muted and the code in full color. */
+  /** The member's invite link. The domain shows muted and the code in full color. */
   link?: string
-  /** Credit each side gets, in whole currency units. */
+  /** Dues credit each side gets, in whole currency units. */
   reward?: number
   /** ISO currency code used to format the reward and the total. */
   currency?: string
@@ -42,7 +44,7 @@ export interface InviteRewardsProps {
   description?: string
   /** Everyone invited, newest first. Counts, the milestone and the list derive from it. */
   referrals?: Referral[]
-  /** Paid referrals needed, the reward, and a line shown once unlocked. */
+  /** Credited referrals needed, the reward, and a line shown once unlocked. */
   milestone?: ReferralMilestone
   /** Text that goes with the link when sharing. */
   shareMessage?: string
@@ -56,7 +58,7 @@ export interface InviteRewardsProps {
   onShare?: (channel: ReferralChannel, url: string) => void
   /** Sends the invites. Return a promise to keep Send loading; a rejection shows the message. */
   onInvite?: (emails: string[], options: { signal: AbortSignal }) => void | Promise<unknown>
-  /** Called once when paid referrals reach the goal. */
+  /** Called once when credited referrals reach the goal. */
   onMilestone?: (milestone: ReferralMilestone) => void
   /** Class on the root element. */
   className?: string
@@ -65,38 +67,32 @@ export interface InviteRewardsProps {
 /** Builds the share URL for a channel, the same one onShare receives. */
 export function referralShareUrl(channel: ReferralChannel, link: string, message = ''): string {
   const text = message ? `${message} ${link}` : link
-  if (channel === 'x') return `https://twitter.com/intent/tweet?text=${encodeURIComponent(message)}&url=${encodeURIComponent(link)}`
-  if (channel === 'linkedin') return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`
-  return `mailto:?subject=${encodeURIComponent('An invite for you')}&body=${encodeURIComponent(text)}`
+  if (channel === 'x') return `https://hiveboard.example/post?text=${encodeURIComponent(message)}&url=${encodeURIComponent(link)}`
+  if (channel === 'linkedin') return `https://beenet.example/share?url=${encodeURIComponent(link)}`
+  return `mailto:?subject=${encodeURIComponent('Join our beekeeping club')}&body=${encodeURIComponent(text)}`
 }
 
 const sample: Referral[] = [
-  { id: 'r1', name: 'Ryan Sullivan', email: 'ryan@ledgerly.com', stage: 'earned', invitedAt: '2026-10-26T12:00:00Z' },
-  { id: 'r2', name: 'Chloe Nguyen', email: 'chloe@parcel.so', stage: 'earned', invitedAt: '2026-10-23T12:00:00Z' },
-  { id: 'r3', name: 'Priya Shah', email: 'priya@hexwork.io', stage: 'invited', invitedAt: '2026-10-21T12:00:00Z' },
-  { id: 'r4', name: 'Jordan Reyes', email: 'jordan@fieldnote.co', stage: 'earned', invitedAt: '2026-10-18T12:00:00Z' },
-  { id: 'r5', name: 'Mateo Alvarez', email: 'mateo@brightloop.dev', stage: 'earned', invitedAt: '2026-10-14T12:00:00Z' },
-  { id: 'r6', name: 'Hannah Walsh', email: 'hannah@tallyfox.com', stage: 'earned', invitedAt: '2026-10-09T12:00:00Z' },
+  { id: 'r1', name: 'Tobias Whitlock', email: 'tobias@clover-lane.example', stage: 'earned', invitedAt: '2026-07-19T12:00:00Z' },
+  { id: 'r2', name: 'Marguerite Oduya', email: 'marguerite@heathfield.example', stage: 'earned', invitedAt: '2026-07-15T12:00:00Z' },
+  { id: 'r3', name: 'Henrik Salo', email: 'henrik@lindenmill.example', stage: 'invited', invitedAt: '2026-07-11T12:00:00Z' },
+  { id: 'r4', name: 'Ines Calloway', email: 'ines@wrenfield.example', stage: 'earned', invitedAt: '2026-07-06T12:00:00Z' },
+  { id: 'r5', name: 'Peregrine Vale', email: 'peregrine@thistledown.example', stage: 'earned', invitedAt: '2026-06-30T12:00:00Z' },
+  { id: 'r6', name: 'Odalys Frost', email: 'odalys@mossbank.example', stage: 'earned', invitedAt: '2026-06-24T12:00:00Z' },
 ]
 const startList = sample.slice(2)
-const defaultMilestone: ReferralMilestone = { goal: 5, reward: '3 months free', detail: 'Applied to your next invoice' }
-const stageLabel: Record<ReferralStage, string> = { invited: 'Invited', 'signed-up': 'Signed up', earned: 'Earned' }
+const defaultMilestone: ReferralMilestone = { goal: 5, reward: 'a free hive tool kit', detail: 'Collect it at the next club meeting' }
+const stageLabel: Record<ReferralStage, string> = { invited: 'Asked', 'signed-up': 'Joined', earned: 'Credited' }
 const emailPattern = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/
 
-const formatDate = (iso: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(iso))
+const formatDate = (iso: string) => new Intl.DateTimeFormat('en-GB', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(iso))
 
-function XMark() {
+function ChannelMark({ kind }: { kind: 'board' | 'network' }) {
+  const art = channelArt[kind]
   return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-      <path d="M5 4.5h3.6l10.4 15H15.4zM18.6 4.5l-5.9 6.7M5.4 19.5l5.9-6.7" />
-    </svg>
-  )
-}
-function InMark() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <rect x="2" y="2" width="20" height="20" rx="4" fill="var(--link-accent)" />
-      <path d="M7 10v7M7 7v.01M11 17v-7M11 13a3 3 0 0 1 6 0v4" fill="none" stroke="var(--surface)" strokeWidth="2" strokeLinecap="round" />
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      {art.paths.map((d) => <path key={d} d={d} />)}
+      {art.dots.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2" />)}
     </svg>
   )
 }
@@ -105,31 +101,32 @@ function InMark() {
 function Fade({ id, children }: { id: string; children: ReactNode }) {
   const reduced = useReducedMotion()
   return (
-    <motion.span key={id} className={styles.fade} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} transition={transitions.enter}>
+    <motion.span key={id} className={styles.fade} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
       {children}
     </motion.span>
   )
 }
 
-function Segment({ filled, done }: { filled: boolean; done: boolean }) {
+/** One cell of the progress track. Fills from the left with transform only. */
+function Cell({ filled, done }: { filled: boolean; done: boolean }) {
   const reduced = useReducedMotion()
   return (
-    <span className={styles.segment}>
-      <motion.span className={cx(styles.segmentFill, done && styles.segmentDone)} initial={false} animate={{ scaleX: filled ? 1 : 0 }} transition={reduced ? { duration: 0 } : transitions.enter} />
+    <span className={styles.cell}>
+      <motion.span className={cx(styles.cellFill, done && styles.cellDone)} initial={false} animate={{ scaleX: filled ? 1 : 0 }} transition={reduced ? transitions.instant : transitions.enter} />
     </span>
   )
 }
 
-/** A give and get referral card: share the link, invite by email chips and watch invites turn into credit toward a milestone. */
+/** A referral ledger for a beekeeping club: share the link, invite neighbours by email, and watch invites turn into dues credit toward a reward. */
 export function InviteRewards({
-  link = 'https://northwind.app/r/emma20',
-  reward = 20,
-  currency = 'USD',
+  link = 'https://fenbees.example/join/wren27',
+  reward = 5,
+  currency = 'GBP',
   title,
   description,
   referrals,
   milestone = defaultMilestone,
-  shareMessage = 'Try Northwind with my invite link.',
+  shareMessage = 'Come and keep bees with our club. Use my invite link.',
   maxInvites = 10,
   simulate = false,
   onCopy,
@@ -139,7 +136,9 @@ export function InviteRewards({
   className,
 }: InviteRewardsProps) {
   const reduced = useReducedMotion()
-  const money = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n)
+  const uid = useId()
+  const hintId = `${uid}-hint`
+  const money = (n: number) => new Intl.NumberFormat('en-GB', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n)
   const initial = referrals ?? (simulate ? startList : sample)
   const [list, setList] = useState<Referral[]>(initial)
   const [source, setSource] = useState(referrals)
@@ -169,7 +168,7 @@ export function InviteRewards({
     }
   }, [])
 
-  // The sample program: Chloe and Ryan subscribe one after another until the milestone unlocks.
+  // The sample program: Marguerite and Tobias join one after another until the reward unlocks.
   useEffect(() => {
     if (!simulate || referrals) return
     const speed = reduced ? 0.5 : 1
@@ -298,151 +297,158 @@ export function InviteRewards({
     }
   }
 
-  const heading = title ?? `Give ${money(reward)}, get ${money(reward)}`
-  const sub = description ?? `You both earn ${money(reward)} when a friend subscribes.`
-  const hintText = error || hint || 'Enter adds an address'
+  const heading = title ?? `Both of you get ${money(reward)} off`
+  const sub = description ?? `You and a new member each take ${money(reward)} off next year's dues once they join.`
+  const hintText = error || hint || 'Press Enter after each address'
   const remaining = goal - paid
-  const progressText = `${Math.min(paid, goal)} of ${goal} paid referrals`
+  const progressText = `${Math.min(paid, goal)} of ${goal} credited referrals`
+  const channels: Array<{ id: ReferralChannel; label: string; icon: ReactNode }> = [
+    { id: 'x', label: 'Post to the Hive Board', icon: <ChannelMark kind="board" /> },
+    { id: 'linkedin', label: 'Share on Beenet', icon: <ChannelMark kind="network" /> },
+    { id: 'email', label: 'Pass it on by mail', icon: <Mail size={16} aria-hidden="true" /> },
+  ]
 
   return (
-    <section className={cx(styles.card, className)} aria-label="Referral program">
-      <h3 className={styles.title}>{heading}</h3>
-      <p className={styles.sub}>{sub}</p>
-
-      <div className={styles.shareRow}>
-        <div className={styles.linkField}>
-          <span className={styles.linkText}>
-            <span className={styles.host}>{host}</span>
-            <span className={styles.code}>{code}</span>
-          </span>
-          <button type="button" className={styles.copy} onClick={() => void copy()}>
-            <span className={styles.stack}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span key={copied ? 'ok' : 'copy'} className={styles.inline} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                  {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                  {copied ? 'Copied' : 'Copy'}
-                </motion.span>
-              </AnimatePresence>
-            </span>
-          </button>
-        </div>
-        <div className={styles.channels}>
-          {(
-            [
-              ['x', 'Post on X', <XMark key="x" />],
-              ['linkedin', 'Share on LinkedIn', <InMark key="in" />],
-              ['email', 'Share by email', <Mail key="m" size={16} aria-hidden="true" />],
-            ] as const
-          ).map(([channel, label, icon]) => (
-            <button key={channel} type="button" className={styles.iconButton} aria-label={label} title={label} onClick={() => share(channel)}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span key={shared === channel ? 'ok' : 'icon'} className={styles.inline} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                  {shared === channel ? <Check size={16} aria-hidden="true" /> : icon}
-                </motion.span>
-              </AnimatePresence>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className={styles.inviteRow}>
-        <label className={cx(styles.field, error && styles.fieldError)}>
-          <span className={styles.srOnly}>Invite by email</span>
-          <span className={styles.chips}>
-            {chips.map((c) => (
-              <span key={c} className={styles.chip}>
-                <span className={styles.chipText}>{c}</span>
-                <button type="button" className={styles.chipRemove} aria-label={`Remove ${c}`} onClick={() => setChips(chips.filter((x) => x !== c))}>
-                  <X size={12} aria-hidden="true" />
-                </button>
-              </span>
-            ))}
-            <input
-              ref={input}
-              className={styles.input}
-              type="text"
-              inputMode="email"
-              autoComplete="off"
-              placeholder={chips.length ? '' : 'Invite by email'}
-              value={draft}
-              readOnly={sending}
-              aria-invalid={error ? true : undefined}
-              aria-describedby="referral-hint"
-              onChange={(e) => {
-                setDraft(e.target.value)
-                if (error) setError('')
-                if (hint) setHint('')
-              }}
-              onKeyDown={onKey}
-              onPaste={onPaste}
-            />
-          </span>
-        </label>
-        <button type="button" className={styles.send} onClick={() => void send()} aria-busy={sending}>
+    <section data-house="" className={cx(styles.card, className)} aria-label="Referral program">
+      <header className={styles.head}>
+        <h3 className={styles.title}>{heading}</h3>
+        <button type="button" className={styles.copy} onClick={() => void copy()}>
           <span className={styles.stack}>
             <AnimatePresence mode="wait" initial={false}>
-              <motion.span key={sending ? 'busy' : 'send'} className={styles.inline} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                {sending ? <Loader2 size={14} className={styles.spin} aria-hidden="true" /> : null}
-                {sending ? 'Sending' : 'Send'}
+              <motion.span key={copied ? 'ok' : 'copy'} className={styles.inline} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.instant}>
+                {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                {copied ? 'Copied' : 'Copy link'}
               </motion.span>
             </AnimatePresence>
           </span>
         </button>
-      </div>
-      <p id="referral-hint" className={cx(styles.hint, error && styles.hintError)} role="status">
-        {error ? <AlertCircle size={13} aria-hidden="true" /> : null}
-        <Fade id={hintText}>{hintText}</Fade>
+      </header>
+      <p className={styles.linkLine}>
+        <span className={styles.host}>{host}</span>
+        <span className={styles.code}>{code}</span>
       </p>
 
-      <dl className={styles.funnel}>
-        <div className={styles.stat}>
-          <dt>Invited</dt>
-          <dd><InlineCounter value={invited} /></dd>
-        </div>
-        <div className={styles.stat}>
-          <dt>Signed up</dt>
-          <dd><InlineCounter value={signedUp} /></dd>
-        </div>
-        <div className={styles.stat}>
-          <dt>Earned</dt>
-          <dd><InlineCounter value={paid * reward} prefix={money(0).replace(/[\d.,\s]/g, '')} /></dd>
-        </div>
-      </dl>
+      <div className={styles.grid}>
+        <div className={styles.give}>
+          <p className={styles.sub}>{sub}</p>
 
-      <div className={styles.milestone}>
-        <div className={styles.milestoneLine}>
-          <span className={cx(styles.milestoneText, unlocked && styles.unlocked)}>
-            <Fade id={unlocked ? 'on' : 'off'}>
-              {unlocked ? <Check size={14} aria-hidden="true" /> : null}
-              {unlocked ? `${milestone.reward} unlocked` : `${remaining} more paid ${remaining === 1 ? 'referral' : 'referrals'} for ${milestone.reward}`}
-            </Fade>
-          </span>
-          <span className={styles.count}>{Math.min(paid, goal)} of {goal}</span>
+          <ul className={styles.channels} aria-label="Share the link">
+            {channels.map((c) => (
+              <li key={c.id}>
+                <button type="button" className={styles.channel} onClick={() => share(c.id)}>
+                  <span className={styles.channelIcon}>{c.icon}</span>
+                  <span className={styles.channelLabel}>{c.label}</span>
+                  <span className={styles.channelState}>
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span key={shared === c.id ? 'ok' : 'idle'} className={styles.inline} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.instant}>
+                        {shared === c.id ? <Check size={14} aria-hidden="true" /> : null}
+                      </motion.span>
+                    </AnimatePresence>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <div className={styles.inviteRow}>
+            <label className={cx(styles.field, error && styles.fieldError)}>
+              <span className={styles.srOnly}>Email addresses to invite</span>
+              <span className={styles.chips}>
+                {chips.map((c) => (
+                  <span key={c} className={styles.chip}>
+                    <span className={styles.chipText}>{c}</span>
+                    <button type="button" className={styles.chipRemove} aria-label={`Remove ${c}`} onClick={() => setChips(chips.filter((x) => x !== c))}>
+                      <X size={12} aria-hidden="true" />
+                    </button>
+                  </span>
+                ))}
+                <input
+                  ref={input}
+                  className={styles.input}
+                  type="text"
+                  inputMode="email"
+                  autoComplete="off"
+                  placeholder={chips.length ? '' : 'Email a neighbour'}
+                  value={draft}
+                  readOnly={sending}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={hintId}
+                  onChange={(e) => {
+                    setDraft(e.target.value)
+                    if (error) setError('')
+                    if (hint) setHint('')
+                  }}
+                  onKeyDown={onKey}
+                  onPaste={onPaste}
+                />
+              </span>
+            </label>
+            <button type="button" className={styles.send} onClick={() => void send()} aria-busy={sending}>
+              <span className={styles.stack}>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span key={sending ? 'busy' : 'send'} className={styles.inline} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
+                    {sending ? <Loader2 size={14} className={styles.spin} aria-hidden="true" /> : null}
+                    {sending ? 'Sending' : 'Send'}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+            </button>
+          </div>
+          <p id={hintId} className={cx(styles.hint, error && styles.hintError)} role="status">
+            {error ? <AlertCircle size={13} aria-hidden="true" /> : null}
+            <Fade id={hintText}>{hintText}</Fade>
+          </p>
         </div>
-        <div className={styles.bar} role="progressbar" aria-label={`Progress to ${milestone.reward}`} aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(paid, goal)} aria-valuetext={progressText}>
-          {Array.from({ length: segments }, (_, i) => (
-            <Segment key={i} filled={i < filled} done={unlocked} />
-          ))}
+
+        <div className={styles.progress}>
+          <dl className={styles.funnel}>
+            <div className={styles.stat}>
+              <dt>Asked</dt>
+              <dd><InlineCounter value={invited} /></dd>
+            </div>
+            <div className={styles.stat}>
+              <dt>Joined</dt>
+              <dd><InlineCounter value={signedUp} /></dd>
+            </div>
+            <div className={styles.stat}>
+              <dt>Dues credit</dt>
+              <dd><InlineCounter value={paid * reward} prefix={money(0).replace(/[\d.,\s]/g, '')} /></dd>
+            </div>
+          </dl>
+
+          <div className={styles.milestone}>
+            <div className={styles.bar} role="progressbar" aria-label={`Progress to ${milestone.reward}`} aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(paid, goal)} aria-valuetext={progressText}>
+              {Array.from({ length: segments }, (_, i) => (
+                <Cell key={i} filled={i < filled} done={unlocked} />
+              ))}
+            </div>
+            <div className={styles.milestoneText}>
+              <span className={cx(styles.goalLine, unlocked && styles.unlocked)}>
+                <Fade id={unlocked ? 'on' : 'off'}>
+                  {unlocked ? <Check size={14} aria-hidden="true" /> : null}
+                  {unlocked ? `You earned ${milestone.reward}` : `${remaining} more ${remaining === 1 ? 'member' : 'members'} for ${milestone.reward}`}
+                </Fade>
+              </span>
+              <span className={styles.count}>{Math.min(paid, goal)} of {goal} credited</span>
+              {unlocked && milestone.detail ? <span className={styles.detail}>{milestone.detail}</span> : null}
+            </div>
+          </div>
         </div>
-        {unlocked && milestone.detail ? <p className={styles.detail}>{milestone.detail}</p> : null}
       </div>
 
-      <ul className={styles.people} tabIndex={0} aria-label="People you invited">
+      <ul className={styles.people} aria-label="People you invited">
         <AnimatePresence initial={false}>
           {list.map((r) => {
             const name = r.name ?? r.email.split('@')[0]
             return (
-              <motion.li key={r.id} className={styles.personWrap} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.collapse}>
+              <motion.li key={r.id} className={styles.personWrap} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
                 <div className={styles.person}>
                   <img className={styles.avatar} src={r.avatar ?? v2Avatar(name)} alt="" width={24} height={24} />
                   <div className={styles.who}>
                     <span className={styles.name}>{name}</span>
-                    <span className={styles.meta}>
-                      <span className={styles.email}>{r.email}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className={styles.date}>{formatDate(r.invitedAt)}</span>
-                    </span>
+                    <span className={styles.email}>{r.email}</span>
                   </div>
+                  <span className={styles.date}>{formatDate(r.invitedAt)}</span>
                   <span className={cx(styles.stage, styles[`stage_${r.stage.replace('-', '')}`])}>
                     <Fade id={r.stage}>
                       {r.stage === 'earned' ? <Check size={12} aria-hidden="true" /> : r.stage === 'signed-up' ? <UserCheck size={12} aria-hidden="true" /> : <Mail size={12} aria-hidden="true" />}
@@ -460,7 +466,7 @@ export function InviteRewards({
   )
 }
 
-/** The referral card with a Replay control that plays the sample program from the start. */
+/** The referral ledger with a Replay control that plays the sample program from the start. */
 export function InviteRewardsDemo(props: InviteRewardsProps) {
   const [run, setRun] = useState(0)
   return (

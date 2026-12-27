@@ -1,78 +1,86 @@
 'use client'
-import { motion, useMotionValue, useSpring } from 'motion/react'
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { Pause, Play, Radio, RotateCw } from 'lucide-react'
+import { animate, motion, useMotionValue, useSpring } from 'motion/react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { Maximize2, Minus, Pause, Play, Plus, Radio, RotateCw } from 'lucide-react'
 import { transitions } from '../../design-system/motion/presets'
 import { spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
-import { clamp, money, seeded } from '../../utilities/cx'
+import { clamp, seeded } from '../../utilities/cx'
 import { InlineCounter } from '../../components/kit/kit'
-import { DAY_MINUTES, GLOBE_CITIES, GLOBE_TX, HQ, LIVE_MINUTE, globeDots } from './payments-globe-data'
+import { DAY_MINUTES, GLOBE_CITIES, GLOBE_TX, HQ, LAND, LIVE_MINUTE } from './payments-globe-data'
 import s from './payments-globe.module.css'
 
 export interface PaymentsGlobeProps {
-  /** Heading of the card. */
+  /** Heading of the panel. */
   title?: string
-  /** Let the globe drift slowly while nobody is dragging it. Ignored under reduced motion. */
+  /** Let the camera glide to frame the newest route every few seconds while nobody is steering it. Ignored under reduced motion. */
   autoRotate?: boolean
-  /** Simulate a new payment every moment while the clock is live. Sample data only. */
+  /** Simulate a new cone batch every moment while the clock follows the latest. Sample data only. */
   livePayments?: boolean
 }
 
 type Mode = 'live' | 'replay' | 'scrub'
-interface Pulse { city: number; born: number }
-interface Sim { t: number; mode: Mode; paused: boolean; selected: number | null; reduced: boolean; auto: boolean; pulses: Pulse[]; hover: number | null }
-interface View { lon: number; lat: number; dragging: boolean; moved: number; px: number; py: number; target: { lon: number; lat: number } | null }
+interface Pulse { id: number; city: number }
+interface View { k: number; x: number; y: number }
 
-const RAD = Math.PI / 180
-/** Arcs stay on the globe this many sample minutes after the payment. */
+/** Map units. Longitude runs 0 to 360 and latitude is stretched a little so the map fills a wide frame. */
+const W = 360
+const H = 200
+const MAX_K = 6
+const FIT: View = { k: 1, x: 0, y: 0 }
+const mapX = (lon: number) => lon + 180
+const mapY = (lat: number) => (80 - lat) * 1.35
+/** Routes stay on the map this many sample minutes after a batch is logged. */
 const ARC_WINDOW = 14
 /** Sample minutes the replay covers per second. */
 const REPLAY_SPEED = 80
-const LAT_LIMIT = 55
-const BUCKETS = 96
-const PULSE_DRAW = 900
-const PULSE_HOLD = 6000
+const FOLLOW_MS = 7000
+const HOURS = Array.from({ length: 24 }, (_, h) => h)
+const TABLE_ROWS = 8
 
-const project = (lat: number, lon: number, view: { lon: number; lat: number }, r = 1) => {
-  const p = lat * RAD, dl = (lon - view.lon) * RAD, p0 = view.lat * RAD, cp = Math.cos(p)
-  return {
-    x: r * cp * Math.sin(dl),
-    y: r * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * cp * Math.cos(dl)),
-    z: r * (Math.sin(p0) * Math.sin(p) + Math.cos(p0) * cp * Math.cos(dl)),
-  }
+const bound = (v: View): View => {
+  const k = clamp(v.k, 1, MAX_K)
+  return { k, x: clamp(v.x, W - W * k, 0), y: clamp(v.y, H - H * k, 0) }
 }
-const unit = (lat: number, lon: number) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)]
+const centerOn = (px: number, py: number, k: number): View => bound({ k, x: W / 2 - px * k, y: H / 2 - py * k })
+
+const pad = (v: number) => String(v).padStart(2, '0')
 const clock = (seconds: number) => {
   const n = Math.max(0, Math.floor(seconds))
-  const p = (v: number) => String(v).padStart(2, '0')
-  return `${p(Math.floor(n / 3600) % 24)}:${p(Math.floor(n / 60) % 60)}:${p(n % 60)}`
+  return `${pad(Math.floor(n / 3600) % 24)}:${pad(Math.floor(n / 60) % 60)}:${pad(n % 60)}`
 }
-/** Past the latitude limit the drag gets heavier, like a rubber band. */
-const soften = (lat: number) => (Math.abs(lat) <= LAT_LIMIT ? lat : Math.sign(lat) * (LAT_LIMIT + (Math.abs(lat) - LAT_LIMIT) * 0.25))
 
-const bucketValues = (() => {
-  const v = Array.from({ length: BUCKETS }, () => 0)
-  GLOBE_TX.forEach((t) => { v[Math.min(BUCKETS - 1, Math.floor(t.minute / (DAY_MINUTES / BUCKETS)))] += t.amount })
-  const max = Math.max(...v)
-  return v.map((x, i) => (i * (DAY_MINUTES / BUCKETS) < LIVE_MINUTE ? Math.max(0.16, x / max) : 0))
-})()
-
-const Bars = memo(function Bars() {
-  return (
-    <div className={s.bars} aria-hidden="true">
-      {bucketValues.map((h, i) => (h ? <span key={i} className={s.bar} style={{ height: `${h * 100}%` }} /> : <span key={i} />))}
-    </div>
-  )
+const LAND_PATH = LAND.map((ring) => `M${ring.map(([lon, lat]) => `${mapX(lon).toFixed(1)} ${mapY(lat).toFixed(1)}`).join('L')}Z`).join('')
+const GRID_PATH = [
+  ...[-120, -60, 0, 60, 120].map((lon) => `M${mapX(lon)} 0V${H}`),
+  ...[60, 30, 0, -30].map((lat) => `M0 ${mapY(lat).toFixed(1)}H${W}`),
+].join('')
+/** One curved route per district, ending at the seed bank. */
+const ROUTES = GLOBE_CITIES.map((c) => {
+  const x1 = mapX(c.lon)
+  const y1 = mapY(c.lat)
+  const x2 = mapX(GLOBE_CITIES[HQ].lon)
+  const y2 = mapY(GLOBE_CITIES[HQ].lat)
+  const lift = Math.hypot(x2 - x1, y2 - y1) * 0.3
+  return `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${((x1 + x2) / 2).toFixed(1)} ${((y1 + y2) / 2 - lift).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`
 })
 
+const hourValues = (() => {
+  const v = HOURS.map(() => 0)
+  GLOBE_TX.forEach((t) => { v[Math.min(23, Math.floor(t.minute / 60))] += t.amount })
+  const max = Math.max(...v)
+  return v.map((x, h) => (h * 60 < LIVE_MINUTE ? Math.max(0.06, x / max) : 0))
+})()
+
+const kilos = (value: number) => `${Math.round(value).toLocaleString('en-US')} kg`
+
 function Figure({ value, rolling }: { value: number; rolling: boolean }) {
-  return rolling ? <InlineCounter value={value} prefix="$" /> : <>{money(value)}</>
+  return rolling ? <InlineCounter value={Math.round(value)} suffix=" kg" /> : <>{kilos(value)}</>
 }
 
-/** A dotted globe where simulated payments arc home to headquarters, with a replayable day and a scrubbable timeline. */
-export function PaymentsGlobe({ title = 'Payments today', autoRotate = true, livePayments = true }: PaymentsGlobeProps) {
+/** A flat map where simulated cone batches curve in to one seed bank. Pan and zoom the map, pick a district from the table below it, and step through the day on the hour column beside it. */
+export function PaymentsGlobe({ title = 'Cone deliveries today', autoRotate = true, livePayments = true }: PaymentsGlobeProps) {
   const reduced = useReducedMotion()
   const [t, setT] = useState(LIVE_MINUTE)
   const [mode, setMode] = useState<Mode>('live')
@@ -82,55 +90,84 @@ export function PaymentsGlobe({ title = 'Payments today', autoRotate = true, liv
   const [extra, setExtra] = useState<{ total: number; byCity: number[] }>({ total: 0, byCity: GLOBE_CITIES.map(() => 0) })
   const [status, setStatus] = useState('')
   const [hover, setHover] = useState<number | null>(null)
+  const [view, setView] = useState<View>(FIT)
+  const [pulses, setPulses] = useState<Pulse[]>([])
   const pulseCount = useRef(0)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const stageRef = useRef<HTMLDivElement>(null)
-  const trackRef = useRef<HTMLDivElement>(null)
-  const sim = useRef<Sim>({ t, mode, paused, selected, reduced, auto: autoRotate, pulses: [], hover: null })
-  const view = useRef<View>({ lon: -63, lat: 25, dragging: false, moved: 0, px: 0, py: 0, target: null })
+  const lastCity = useRef<number | null>(null)
+  const userSteered = useRef(false)
+  const viewRef = useRef<View>(FIT)
+  const glideRef = useRef<{ stop(): void } | null>(null)
+  const tRef = useRef(t)
+  const mapRef = useRef<HTMLDivElement>(null)
+  const hoursRef = useRef<HTMLDivElement>(null)
+  const drag = useRef({ on: false, x: 0, y: 0, moved: 0, captured: false })
+  const scrubbing = useRef(false)
   const tipX = useMotionValue(0)
   const tipY = useMotionValue(0)
   const sx = useSpring(tipX, { stiffness: spring.responsive.stiffness, damping: spring.responsive.damping })
   const sy = useSpring(tipY, { stiffness: spring.responsive.stiffness, damping: spring.responsive.damping })
 
-  useEffect(() => {
-    sim.current = { ...sim.current, t, mode, paused, selected, reduced, auto: autoRotate }
-  }, [t, mode, paused, selected, reduced, autoRotate])
-
   const setTime = useCallback((value: number) => {
-    sim.current.t = value
+    tRef.current = value
     setT(value)
   }, [])
+  const applyView = useCallback((v: View) => {
+    viewRef.current = v
+    setView(v)
+  }, [])
+  const glide = useCallback((to: View) => {
+    glideRef.current?.stop()
+    const from = viewRef.current
+    if (reduced) { applyView(to); return }
+    glideRef.current = animate(0, 1, {
+      ...transitions.layout,
+      onUpdate: (p) => applyView(bound({ k: from.k + (to.k - from.k) * p, x: from.x + (to.x - from.x) * p, y: from.y + (to.y - from.y) * p })),
+    })
+  }, [applyView, reduced])
+  useEffect(() => () => glideRef.current?.stop(), [])
+
   const goLive = useCallback(() => {
     setMode('live')
     setPaused(false)
     setTime(LIVE_MINUTE)
-    setStatus('Showing live payments')
+    setStatus('Following batches as they are logged')
   }, [setTime])
 
-  // Live clock and simulated payments.
+  // Live clock and simulated batches.
   useInterval(() => setLiveSec((n) => n + 1), mode === 'live' && !paused && !reduced ? 1000 : null)
   useInterval(() => {
     const n = ++pulseCount.current
     const rand = seeded(n * 7919)
     const city = 1 + Math.floor(rand() * (GLOBE_CITIES.length - 1))
-    const amount = Math.round(90 + rand() * 2300)
-    sim.current.pulses = [...sim.current.pulses.slice(-11), { city, born: performance.now() }]
+    const amount = Math.round(6 + rand() * 38)
+    lastCity.current = city
+    setPulses((p) => [...p.slice(-7), { id: n, city }])
     setExtra((e) => ({ total: e.total + amount, byCity: e.byCity.map((v, i) => (i === city ? v + amount : v)) }))
   }, livePayments && mode === 'live' && !paused && !reduced ? 1500 : null)
 
-  // Replay today: the clock runs from midnight to now.
+  // Camera drift: frame the route of the newest batch until the reader steers.
+  useInterval(() => {
+    const city = lastCity.current
+    if (city === null || userSteered.current || selected !== null) return
+    const c = GLOBE_CITIES[city]
+    const h = GLOBE_CITIES[HQ]
+    const x1 = mapX(c.lon), y1 = mapY(c.lat), x2 = mapX(h.lon), y2 = mapY(h.lat)
+    const k = clamp(Math.min(W / (Math.abs(x1 - x2) + 70), H / (Math.abs(y1 - y2) + 50)), 1, 2.6)
+    glide(centerOn((x1 + x2) / 2, (y1 + y2) / 2, k))
+  }, autoRotate && livePayments && mode === 'live' && !paused && !reduced ? FOLLOW_MS : null)
+
+  // Run the day: the clock goes from midnight to now.
   useEffect(() => {
     if (mode !== 'replay' || paused) return
     let raf = 0
     let last = performance.now()
     const tick = (now: number) => {
-      const next = sim.current.t + ((now - last) / 1000) * REPLAY_SPEED
+      const next = tRef.current + ((now - last) / 1000) * REPLAY_SPEED
       last = now
       if (next >= LIVE_MINUTE) {
         setMode('live')
         setTime(LIVE_MINUTE)
-        setStatus('Replay finished, showing live payments')
+        setStatus('Run finished, following batches as they are logged')
         return
       }
       setTime(next)
@@ -140,11 +177,11 @@ export function PaymentsGlobe({ title = 'Payments today', autoRotate = true, liv
     return () => cancelAnimationFrame(raf)
   }, [mode, paused, setTime])
 
-  const startReplay = () => {
+  const startRun = () => {
     setMode('replay')
     setPaused(false)
     setTime(0)
-    setStatus('Replaying today')
+    setStatus('Running the collection day from midnight')
   }
 
   // Totals at the current time.
@@ -162,351 +199,285 @@ export function PaymentsGlobe({ title = 'Payments today', autoRotate = true, liv
   const live = mode === 'live'
   const byCity = totals.byCity.map((v, i) => v + (live ? extra.byCity[i] : 0))
   const revenue = totals.total + (live ? extra.total : 0)
-  const top = byCity.map((v, i) => ({ i, v })).sort((a, b) => b.v - a.v).slice(0, 3)
+  const top = byCity.map((v, i) => ({ i, v })).sort((a, b) => b.v - a.v).slice(0, TABLE_ROWS)
+  const topMax = Math.max(1, ...top.map((x) => x.v))
   const rolling = mode !== 'replay'
   const shown = selected === null ? revenue : byCity[selected]
   const seconds = live ? Math.floor(LIVE_MINUTE * 60) + liveSec : Math.floor(t * 60)
+  const now = live ? LIVE_MINUTE : t
 
-  // Canvas loop.
-  useEffect(() => {
-    const canvas = canvasRef.current
-    const ctx = canvas?.getContext('2d')
-    if (!canvas || !ctx) return
-    const dots = globeDots()
-    let raf = 0
-    let visible = true
-    let frame = 0
-    let last = performance.now()
-    let w = 0
-    let h = 0
-    let curView = { lon: 0, lat: 0 }
-    let ink = { accent: '', land: '', sea: '', text: '', surface: '' }
-    const read = () => {
-      const probe = (v: string) => { canvas.style.color = v; return getComputedStyle(canvas).color }
-      ink = { accent: probe('var(--link-accent)'), land: probe('var(--text-muted)'), sea: probe('var(--border-strong)'), text: probe('var(--foreground)'), surface: probe('var(--surface)') }
-      canvas.style.color = ''
-    }
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const box = canvas.getBoundingClientRect()
-      w = box.width
-      h = box.height
-      canvas.width = Math.max(1, Math.round(w * dpr))
-      canvas.height = Math.max(1, Math.round(h * dpr))
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    }
-    read()
-    resize()
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize)
-    ro?.observe(canvas)
-    const io = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([e]) => { visible = e.isIntersecting })
-    io?.observe(canvas)
-
-    const arc = (from: number, progress: number, alpha: number, R: number, cx: number, cy: number) => {
-      const a = unit(GLOBE_CITIES[from].lat, GLOBE_CITIES[from].lon)
-      const b = unit(GLOBE_CITIES[HQ].lat, GLOBE_CITIES[HQ].lon)
-      const omega = Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1))
-      if (omega < 0.02) return
-      const steps = 36
-      ctx.globalAlpha = alpha
-      ctx.beginPath()
-      let pen = false
-      for (let k = 0; k <= steps * progress; k++) {
-        const f = k / steps
-        const wa = Math.sin((1 - f) * omega) / Math.sin(omega), wb = Math.sin(f * omega) / Math.sin(omega)
-        const v = [a[0] * wa + b[0] * wb, a[1] * wa + b[1] * wb, a[2] * wa + b[2] * wb]
-        const lat = Math.asin(clamp(v[2], -1, 1)) / RAD, lon = Math.atan2(v[1], v[0]) / RAD
-        const p = project(lat, lon, curView, 1 + 0.12 * Math.sin(Math.PI * f) * Math.min(1, omega / 1.6))
-        if (p.z > 0 || p.x * p.x + p.y * p.y > 1) {
-          const x = cx + p.x * R, y = cy - p.y * R
-          if (pen) ctx.lineTo(x, y)
-          else ctx.moveTo(x, y)
-          pen = true
-        } else pen = false
-      }
-      ctx.stroke()
-    }
-
-    const draw = (now: number) => {
-      const st = sim.current
-      const v = view.current
-      const dt = Math.min(0.05, (now - last) / 1000)
-      last = now
-      // View physics: drift, fly-to and the rubber band back from the latitude limit.
-      if (!v.dragging) {
-        if (v.target) {
-          const dl = ((v.target.lon - v.lon + 540) % 360) - 180
-          const k = st.reduced ? 1 : 1 - Math.exp(-dt * 6)
-          v.lon += dl * k
-          v.lat += (v.target.lat - v.lat) * k
-          if (Math.abs(dl) < 0.2 && Math.abs(v.target.lat - v.lat) < 0.2) v.target = null
-        } else if (st.auto && !st.reduced && !st.paused && st.selected === null && st.hover === null) v.lon -= 3 * dt
-        if (Math.abs(v.lat) > LAT_LIMIT - 5) v.lat += (Math.sign(v.lat) * (LAT_LIMIT - 5) - v.lat) * (1 - Math.exp(-dt * 8))
-      }
-      if (frame++ % 45 === 0) read()
-      ctx.clearRect(0, 0, w, h)
-      const R = Math.min(w, h) * 0.4
-      const cx = w / 2, cy = h / 2
-      const cur = { lon: v.lon, lat: soften(v.lat) }
-      curView = cur
-      // Sphere edge.
-      ctx.globalAlpha = 0.5
-      ctx.strokeStyle = ink.sea
-      ctx.lineWidth = 1
-      ctx.beginPath()
-      ctx.arc(cx, cy, R, 0, Math.PI * 2)
-      ctx.stroke()
-      // Dots, ocean first.
-      const unitSize = R / 190
-      for (const land of [false, true]) {
-        ctx.globalAlpha = land ? 0.78 : 0.55
-        ctx.fillStyle = land ? ink.land : ink.sea
-        ctx.beginPath()
-        const base = (land ? 1.6 : 0.8) * unitSize
-        for (const d of dots) {
-          if (d.land !== land) continue
-          const p = project(d.lat, d.lon, cur)
-          if (p.z <= 0.03) continue
-          const x = cx + p.x * R, y = cy - p.y * R, r = base * (0.55 + 0.45 * p.z)
-          ctx.moveTo(x + r, y)
-          ctx.arc(x, y, r, 0, Math.PI * 2)
-        }
-        ctx.fill()
-      }
-      // Arcs to headquarters.
-      ctx.strokeStyle = ink.accent
-      ctx.lineWidth = 1.5 * Math.max(0.7, unitSize)
-      ctx.lineCap = 'round'
-      const dim = (city: number) => (st.selected !== null && st.selected !== city ? 0.2 : 1)
-      for (const tx of GLOBE_TX) {
-        if (tx.minute > st.t) break
-        const age = st.t - tx.minute
-        if (age > ARC_WINDOW || tx.city === HQ) continue
-        const prog = st.mode === 'replay' && !st.reduced ? clamp(age / 1.4, 0.05, 1) : 1
-        arc(tx.city, prog, (1 - (age / ARC_WINDOW) * 0.75) * dim(tx.city), R, cx, cy)
-      }
-      if (st.mode === 'live') {
-        st.pulses = st.pulses.filter((p) => now - p.born < PULSE_DRAW + PULSE_HOLD)
-        for (const p of st.pulses) {
-          const age = now - p.born
-          arc(p.city, clamp(age / PULSE_DRAW, 0.05, 1), Math.max(0, 1 - Math.max(0, age - PULSE_DRAW) / PULSE_HOLD) * dim(p.city), R, cx, cy)
-        }
-      }
-      // Cities.
-      ctx.globalAlpha = 1
-      GLOBE_CITIES.forEach((c, i) => {
-        const p = project(c.lat, c.lon, cur)
-        if (p.z <= 0.05) return
-        const x = cx + p.x * R, y = cy - p.y * R
-        const hq = i === HQ
-        const active = st.selected === i || st.hover === i
-        ctx.globalAlpha = st.selected !== null && st.selected !== i && !hq ? 0.45 : 0.85
-        ctx.fillStyle = hq ? ink.accent : ink.text
-        ctx.beginPath()
-        ctx.arc(x, y, (hq ? 4.5 : active ? 4 : 2.6) * Math.max(0.7, unitSize), 0, Math.PI * 2)
-        ctx.fill()
-        if (hq || active) {
-          const pulse = st.reduced ? 0 : (now % 2400) / 2400
-          ctx.globalAlpha = hq ? 0.9 - pulse * 0.7 : 0.9
-          ctx.strokeStyle = ink.accent
-          ctx.lineWidth = 1.5
-          ctx.beginPath()
-          ctx.arc(x, y, (hq ? 7 + pulse * 7 : 8) * Math.max(0.7, unitSize), 0, Math.PI * 2)
-          ctx.stroke()
-          ctx.lineWidth = 1.5 * Math.max(0.7, unitSize)
-        }
-        if (hq || st.selected === i) {
-          ctx.globalAlpha = 1
-          ctx.font = `${Math.round(12 * Math.max(0.8, unitSize))}px system-ui, sans-serif`
-          ctx.lineWidth = 3
-          ctx.strokeStyle = ink.surface
-          ctx.strokeText(c.name, x + 10, y + 4)
-          ctx.fillStyle = ink.land
-          ctx.fillText(c.name, x + 10, y + 4)
-          ctx.lineWidth = 1.5
-        }
-      })
-      ctx.globalAlpha = 1
-    }
-    const loop = (now: number) => {
-      raf = requestAnimationFrame(loop)
-      if (!visible || document.hidden) { last = now; return }
-      draw(now)
-    }
-    raf = requestAnimationFrame(loop)
-    return () => {
-      cancelAnimationFrame(raf)
-      ro?.disconnect()
-      io?.disconnect()
-    }
-  }, [])
-
-  // Pointer: drag to spin, click a city to select it, hover for a tooltip that follows on a spring.
-  const nearest = (e: { clientX: number; clientY: number }) => {
-    const box = canvasRef.current?.getBoundingClientRect()
-    if (!box) return null
-    const R = Math.min(box.width, box.height) * 0.4
-    const view2 = { lon: view.current.lon, lat: soften(view.current.lat) }
-    let best = null as number | null
-    let bestD = 14
-    GLOBE_CITIES.forEach((c, i) => {
-      const p = project(c.lat, c.lon, view2)
-      if (p.z <= 0.05) return
-      const d = Math.hypot(box.left + box.width / 2 + p.x * R - e.clientX, box.top + box.height / 2 - p.y * R - e.clientY)
-      if (d < bestD) { best = i; bestD = d }
-    })
-    return best
-  }
   const select = (city: number | null) => {
     setSelected(city)
-    if (city === null) { view.current.target = null; setStatus('Selection cleared'); return }
-    const c = GLOBE_CITIES[city]
-    view.current.target = { lon: c.lon, lat: clamp(c.lat * 0.7, -40, 50) }
-    setStatus(`${c.name} selected`)
-  }
-  const down = (e: ReactPointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId)
-    Object.assign(view.current, { dragging: true, moved: 0, px: e.clientX, py: e.clientY, target: null })
-  }
-  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const v = view.current
-    const box = stageRef.current?.getBoundingClientRect()
-    if (box) { tipX.set(e.clientX - box.left + 14); tipY.set(e.clientY - box.top + 14) }
-    if (v.dragging) {
-      const dx = e.clientX - v.px, dy = e.clientY - v.py
-      v.px = e.clientX
-      v.py = e.clientY
-      v.moved += Math.abs(dx) + Math.abs(dy)
-      v.lon -= dx * 0.4
-      v.lat += dy * (Math.abs(v.lat) > LAT_LIMIT ? 0.12 : 0.3)
-      v.lat = clamp(v.lat, -85, 85)
+    glideRef.current?.stop()
+    if (city === null) {
+      userSteered.current = false
+      glide(FIT)
+      setStatus('Showing every district again')
       return
     }
-    const n = nearest(e)
-    sim.current.hover = n
-    setHover(n)
+    userSteered.current = true
+    const c = GLOBE_CITIES[city]
+    glide(centerOn(mapX(c.lon), mapY(c.lat), 2.4))
+    setStatus(`Focused on ${c.name}`)
   }
-  const up = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const v = view.current
-    v.dragging = false
-    if (v.moved < 4) select(nearest(e) === selected ? null : nearest(e))
+  const zoomBy = (factor: number) => {
+    userSteered.current = true
+    const v = viewRef.current
+    const k = clamp(v.k * factor, 1, MAX_K)
+    const r = k / v.k
+    glide(bound({ k, x: W / 2 - (W / 2 - v.x) * r, y: H / 2 - (H / 2 - v.y) * r }))
   }
-  const leave = () => { sim.current.hover = null; setHover(null) }
-  const stageKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const v = view.current
-    const step = 12
-    if (e.key === 'ArrowLeft') v.lon -= step
-    else if (e.key === 'ArrowRight') v.lon += step
-    else if (e.key === 'ArrowUp') v.lat = clamp(v.lat + step, -LAT_LIMIT, LAT_LIMIT)
-    else if (e.key === 'ArrowDown') v.lat = clamp(v.lat - step, -LAT_LIMIT, LAT_LIMIT)
+  const fit = () => {
+    userSteered.current = false
+    glide(FIT)
+  }
+
+  // Pointer on the map: drag to pan, hover for a tooltip that follows on a spring.
+  const down = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('[data-ui]')) return
+    glideRef.current?.stop()
+    drag.current = { on: true, x: e.clientX, y: e.clientY, moved: 0, captured: false }
+  }
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const box = mapRef.current?.getBoundingClientRect()
+    if (!box) return
+    tipX.set(e.clientX - box.left + 14)
+    tipY.set(e.clientY - box.top + 14)
+    const d = drag.current
+    if (!d.on) return
+    const dx = e.clientX - d.x
+    const dy = e.clientY - d.y
+    d.x = e.clientX
+    d.y = e.clientY
+    d.moved += Math.abs(dx) + Math.abs(dy)
+    if (d.moved < 4) return
+    if (!d.captured) {
+      e.currentTarget.setPointerCapture(e.pointerId)
+      d.captured = true
+      userSteered.current = true
+      setHover(null)
+    }
+    const v = viewRef.current
+    applyView(bound({ k: v.k, x: v.x + (dx * W) / box.width, y: v.y + (dy * H) / box.height }))
+  }
+  const up = () => { drag.current.on = false }
+  const mapKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = 24
+    const v = viewRef.current
+    if (e.key === 'ArrowLeft') { userSteered.current = true; glide(bound({ ...v, x: v.x + step })) }
+    else if (e.key === 'ArrowRight') { userSteered.current = true; glide(bound({ ...v, x: v.x - step })) }
+    else if (e.key === 'ArrowUp') { userSteered.current = true; glide(bound({ ...v, y: v.y + step })) }
+    else if (e.key === 'ArrowDown') { userSteered.current = true; glide(bound({ ...v, y: v.y - step })) }
+    else if (e.key === '+' || e.key === '=') zoomBy(1.5)
+    else if (e.key === '-' || e.key === '_') zoomBy(1 / 1.5)
+    else if (e.key === '0') fit()
     else if (e.key === 'Escape') select(null)
     else return
-    v.target = null
     e.preventDefault()
   }
 
-  // Timeline scrubbing.
-  const scrubTo = (clientX: number) => {
-    const box = trackRef.current?.getBoundingClientRect()
+  // Hour column scrubbing.
+  const scrubTo = (clientY: number) => {
+    const box = hoursRef.current?.getBoundingClientRect()
     if (!box) return
     setMode('scrub')
-    setTime(clamp(((clientX - box.left) / box.width) * DAY_MINUTES, 0, LIVE_MINUTE))
+    setTime(clamp(((clientY - box.top) / box.height) * DAY_MINUTES, 0, LIVE_MINUTE))
   }
   const scrubKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const by = e.shiftKey ? 60 : 5
-    const at = sim.current.t
+    const at = tRef.current
     let next = at
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = at - by
-    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = at + by
-    else if (e.key === 'PageDown') next = at - 60
-    else if (e.key === 'PageUp') next = at + 60
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = at - by
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = at + by
+    else if (e.key === 'PageUp') next = at - 60
+    else if (e.key === 'PageDown') next = at + 60
     else if (e.key === 'Home') next = 0
     else if (e.key === 'End') { e.preventDefault(); goLive(); return }
     else return
     e.preventDefault()
+    const to = clamp(next, 0, LIVE_MINUTE)
     setMode('scrub')
-    setTime(clamp(next, 0, LIVE_MINUTE))
-    setStatus(`Showing ${clock(clamp(next, 0, LIVE_MINUTE) * 60).slice(0, 5)} UTC`)
+    setTime(to)
+    setStatus(`Showing the day up to ${clock(to * 60).slice(0, 5)}`)
   }
-  const drag = useRef(false)
 
-  const p = clamp((live ? LIVE_MINUTE : t) / DAY_MINUTES, 0, 1)
+  // Routes drawn for the current time, plus the batches that just arrived.
+  const dim = (city: number) => (selected !== null && selected !== city ? 0.2 : 1)
+  const arcs: Array<{ key: string; city: number; prog: number; alpha: number }> = []
+  for (const tx of GLOBE_TX) {
+    if (tx.minute > now) break
+    const age = now - tx.minute
+    if (age > ARC_WINDOW || tx.city === HQ) continue
+    arcs.push({ key: `b${tx.id}`, city: tx.city, prog: mode === 'replay' && !reduced ? clamp(age / 1.4, 0.05, 1) : 1, alpha: (1 - (age / ARC_WINDOW) * 0.75) * dim(tx.city) })
+  }
+
+  const p = clamp(now / DAY_MINUTES, 0, 1)
   const tipCity = hover === null ? null : GLOBE_CITIES[hover]
+  const line = 1.2 / view.k
+  const heading = selected === null ? 'All districts' : GLOBE_CITIES[selected].name
 
   return (
-    <section className={s.card} aria-labelledby="payments-globe-title">
-      <div className={s.head}><h3 id="payments-globe-title" className={s.title}>{title}</h3></div>
-      <div
-        ref={stageRef}
-        className={s.stage}
-        role="group"
-        aria-roledescription="interactive globe"
-        aria-label={`Globe of payments arriving at ${GLOBE_CITIES[HQ].name}. Drag or use the arrow keys to spin it, Escape clears the selected city. ${money(revenue)} so far today.`}
-        tabIndex={0}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={() => { view.current.dragging = false }}
-        onPointerLeave={leave}
-        onKeyDown={stageKey}
-      >
-        <canvas ref={canvasRef} className={s.canvas} aria-hidden="true" />
-        {tipCity && hover !== null && (
-          <motion.div className={s.tip} style={{ x: sx, y: sy }} aria-hidden="true">
-            <span className={s.tipName}>{tipCity.name}</span>
-            <span className={s.tipValue}>{money(byCity[hover])} today</span>
-          </motion.div>
+    <section className={s.card} data-house="" aria-labelledby="payments-globe-title">
+      <header className={s.head}>
+        <h3 id="payments-globe-title" className={s.title}>{title}</h3>
+        {selected === null ? (
+          <p className={s.scope}>Showing all districts</p>
+        ) : (
+          <button type="button" className={s.scopeBtn} onClick={() => select(null)}>Show all districts</button>
         )}
-      </div>
-      <div className={s.controls}>
-        {!reduced && (
-          <>
-            <button type="button" className={s.pill} onClick={startReplay}><RotateCw size={14} className={mode === 'replay' && !paused ? s.spin : undefined} aria-hidden="true" />Replay today</button>
-            <button type="button" className={`${s.pill} ${s.iconPill}`} aria-label={paused ? 'Resume' : 'Pause'} onClick={() => setPaused((x) => !x)}>{paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}</button>
-          </>
-        )}
-        <span className={s.spacer} />
-        <span className={s.clock}>{clock(seconds)} <span>UTC</span></span>
-        <button type="button" className={s.pill} aria-pressed={live} onClick={goLive}><Radio size={14} aria-hidden="true" />{reduced && live ? 'Now' : 'Live'}</button>
-      </div>
-      <div
-        ref={trackRef}
-        className={s.timeline}
-        role="slider"
-        tabIndex={0}
-        aria-label="Time of day"
-        aria-valuemin={0}
-        aria-valuemax={Math.floor(LIVE_MINUTE)}
-        aria-valuenow={Math.floor(live ? LIVE_MINUTE : t)}
-        aria-valuetext={`${clock((live ? LIVE_MINUTE : t) * 60).slice(0, 5)} UTC`}
-        onKeyDown={scrubKey}
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = true; scrubTo(e.clientX) }}
-        onPointerMove={(e) => { if (drag.current) scrubTo(e.clientX) }}
-        onPointerUp={() => { drag.current = false; setStatus(`Showing ${clock(sim.current.t * 60).slice(0, 5)} UTC`) }}
-        onPointerCancel={() => { drag.current = false }}
-      >
-        <Bars />
-        <div className={s.clip} aria-hidden="true"><div className={s.shift} style={{ '--p': p } as CSSProperties}><div className={s.dim} /></div></div>
-        <div className={s.cursor} aria-hidden="true"><div className={s.shift} style={{ '--p': p } as CSSProperties}><i className={s.line} /><i className={s.dot} /></div></div>
-      </div>
-      <div className={s.body}>
-        <div>
-          <p className={s.label}>{selected === null ? 'Revenue today' : `${GLOBE_CITIES[selected].name} today`}</p>
-          <div className={s.total}><Figure value={shown} rolling={rolling} /></div>
+      </header>
+      <div className={s.layout}>
+        <div
+          ref={mapRef}
+          className={s.map}
+          data-zoomed={view.k > 1.01}
+          role="group"
+          aria-roledescription="flat map"
+          aria-label={`Flat map of cone batches arriving at ${GLOBE_CITIES[HQ].name}. Drag or use the arrow keys to pan once zoomed in, plus and minus zoom, 0 shows the whole map, Escape clears the focused district. ${kilos(revenue)} banked so far today.`}
+          tabIndex={0}
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+          onPointerLeave={() => setHover(null)}
+          onKeyDown={mapKey}
+        >
+          <svg className={s.svg} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+            <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
+              <path className={s.grid} d={GRID_PATH} strokeWidth={line * 0.6} />
+              <path className={s.land} d={LAND_PATH} strokeWidth={line} />
+              {arcs.map((a) => (
+                <path key={a.key} className={s.route} d={ROUTES[a.city]} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - a.prog} strokeWidth={line} style={{ opacity: a.alpha }} />
+              ))}
+              {!reduced && pulses.map((pl) => (
+                <path key={pl.id} className={s.pulse} d={ROUTES[pl.city]} pathLength={1} strokeWidth={line * 1.4} />
+              ))}
+            </g>
+          </svg>
+          {GLOBE_CITIES.map((c, i) => {
+            const px = ((mapX(c.lon) * view.k + view.x) / W) * 100
+            const py = ((mapY(c.lat) * view.k + view.y) / H) * 100
+            const out = px < -1 || px > 101 || py < -1 || py > 101
+            const hq = i === HQ
+            return (
+              <button
+                key={c.code}
+                type="button"
+                tabIndex={-1}
+                className={s.node}
+                data-hq={hq || undefined}
+                data-on={selected === i || hover === i || undefined}
+                data-dim={selected !== null && selected !== i && !hq ? true : undefined}
+                style={{ left: `${px}%`, top: `${py}%`, visibility: out ? 'hidden' : undefined }}
+                aria-pressed={selected === i}
+                aria-label={`${c.name}, ${kilos(byCity[i])} today`}
+                onClick={() => { if (drag.current.moved < 4) select(selected === i ? null : i) }}
+                onPointerEnter={() => { if (!drag.current.on) setHover(i) }}
+                onPointerLeave={() => setHover(null)}
+              >
+                <span className={s.dot} aria-hidden="true" />
+                {(hq || selected === i) && <span className={s.nodeLabel} aria-hidden="true">{c.name}</span>}
+              </button>
+            )
+          })}
+          <div className={s.rail} data-ui role="group" aria-label="Map zoom">
+            <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.5)}><Plus size={16} aria-hidden="true" /></button>
+            <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.5)}><Minus size={16} aria-hidden="true" /></button>
+            <button type="button" aria-label="Whole map" onClick={fit}><Maximize2 size={16} aria-hidden="true" /></button>
+          </div>
+          {tipCity && hover !== null && (
+            <motion.div className={s.tip} style={{ x: sx, y: sy }} aria-hidden="true">
+              <span className={s.tipName}>{tipCity.name}</span>
+              <span className={s.tipValue}>{kilos(byCity[hover])} today</span>
+            </motion.div>
+          )}
         </div>
-        <div>
-          <h4 className={s.sub}>Top cities</h4>
-          <ul className={s.cities}>
-            {top.map(({ i, v }) => (
-              <motion.li key={i} layout={reduced ? false : 'position'} transition={transitions.layout}>
-                <button type="button" className={s.city} aria-pressed={selected === i} onClick={() => select(selected === i ? null : i)}>
-                  <span className={s.cityName}>{GLOBE_CITIES[i].name}</span>
-                  <span className={s.code}>{GLOBE_CITIES[i].code}</span>
-                  <span className={s.amount}><Figure value={v} rolling={rolling} /></span>
-                </button>
-              </motion.li>
-            ))}
-          </ul>
+
+        <aside className={s.day} aria-label="Collection day">
+          <div className={s.dayHead}>
+            <h4 className={s.sub}>Hour by hour</h4>
+            <p className={s.stamp}><span className={s.clock}>{clock(seconds)}</span> depot time</p>
+          </div>
+          <div className={s.controls} role="group" aria-label="Day playback">
+            <button type="button" className={s.btn} aria-pressed={live} onClick={goLive}><Radio size={14} aria-hidden="true" />{reduced ? 'Latest' : 'Follow latest'}</button>
+            {!reduced && (
+              <>
+                <button type="button" className={s.btn} onClick={startRun}><RotateCw size={14} className={mode === 'replay' && !paused ? s.spin : undefined} aria-hidden="true" />Run from midnight</button>
+                <button type="button" className={s.btn} onClick={() => setPaused((x) => !x)}>{paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}{paused ? 'Continue' : 'Hold'}</button>
+              </>
+            )}
+          </div>
+          <div
+            ref={hoursRef}
+            className={s.hours}
+            role="slider"
+            tabIndex={0}
+            aria-orientation="vertical"
+            aria-label="Hour of the collection day"
+            aria-valuemin={0}
+            aria-valuemax={Math.floor(LIVE_MINUTE)}
+            aria-valuenow={Math.floor(now)}
+            aria-valuetext={`${clock(now * 60).slice(0, 5)} depot time`}
+            onKeyDown={scrubKey}
+            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); scrubbing.current = true; scrubTo(e.clientY) }}
+            onPointerMove={(e) => { if (scrubbing.current) scrubTo(e.clientY) }}
+            onPointerUp={() => { scrubbing.current = false; setStatus(`Showing the day up to ${clock(tRef.current * 60).slice(0, 5)}`) }}
+            onPointerCancel={() => { scrubbing.current = false }}
+          >
+            <ol className={s.hourList} aria-hidden="true">
+              {HOURS.map((h) => (
+                <li key={h} data-state={(h + 1) * 60 <= now ? 'done' : h * 60 <= now ? 'now' : 'later'}>
+                  <span className={s.hourLabel}>{h % 3 === 0 ? pad(h) : ''}</span>
+                  <span className={s.hourBar} style={{ '--w': hourValues[h] } as CSSProperties} />
+                </li>
+              ))}
+            </ol>
+            <div className={s.cursor} aria-hidden="true">
+              <div className={s.shift} style={{ '--p': p } as CSSProperties}>
+                <i className={s.rule} />
+                <b className={s.tag}>{clock(now * 60).slice(0, 5)}</b>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div className={s.ledger}>
+          <table className={s.table}>
+            <caption className={s.caption}>Sample batches. Pick a district to bring it into view, pick it again to show all.</caption>
+            <thead>
+              <tr>
+                <th scope="col">District</th>
+                <th scope="col" className={s.num}>Weight today</th>
+                <th scope="col" className={s.shareCol}>Against the leader</th>
+              </tr>
+            </thead>
+            <tbody>
+              {top.map(({ i, v }, rank) => (
+                <motion.tr key={i} layout={reduced ? false : 'position'} transition={transitions.layout} data-on={selected === i || undefined}>
+                  <td>
+                    <button type="button" className={s.pick} aria-pressed={selected === i} onClick={() => select(selected === i ? null : i)}>
+                      <span className={s.rank} aria-hidden="true">{rank + 1}</span>
+                      <span className={s.pickName}>{GLOBE_CITIES[i].name}</span>
+                      <span className={s.code}>{GLOBE_CITIES[i].code}</span>
+                    </button>
+                  </td>
+                  <td className={s.num}><Figure value={v} rolling={rolling} /></td>
+                  <td className={s.shareCol}>
+                    <span className={s.meter} aria-hidden="true">
+                      <motion.span className={s.fill} initial={false} animate={{ scaleX: v / topMax }} transition={reduced ? transitions.instant : transitions.spring} />
+                    </span>
+                  </td>
+                </motion.tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">{selected === null ? 'Banked today, all districts' : `Banked today, ${heading}`}</th>
+                <td className={s.num}><Figure value={shown} rolling={rolling} /></td>
+                <td className={s.shareCol} />
+              </tr>
+            </tfoot>
+          </table>
         </div>
       </div>
       <span className={s.srOnly} role="status" aria-live="polite">{status}</span>

@@ -1,9 +1,9 @@
 'use client'
 import { motion, useAnimationFrame, useMotionValue, useTransform, type MotionValue } from 'motion/react'
-import { Activity, CreditCard, Database, Globe, Mail, Package, Server, ShieldCheck, ShoppingCart } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp as clampRange, cx } from '../../../utilities/cx'
+import { FALLBACK_PATH, PARCEL_PATH, SERVICE_PATHS } from './trace-waterfall-art'
 import styles from './trace-waterfall.module.css'
 
 const clamp = (value: number, min = 0, max = 1) => clampRange(value, min, max)
@@ -13,7 +13,7 @@ const clamp = (value: number, min = 0, max = 1) => clampRange(value, min, max)
 export interface TraceSpan {
   /** Stable id used for parents. */
   id: string
-  /** Operation name drawn in the waterfall. */
+  /** Operation name drawn above its bar. */
   name: string
   /** Id of the service that ran the span. */
   service: string
@@ -23,7 +23,7 @@ export interface TraceSpan {
   start: number
   /** Length of the span in milliseconds. */
   ms: number
-  /** True, or a short badge text such as "503", when the span failed. */
+  /** True, or a short code such as "408", when the span failed. It is drawn as a marker on the bar. */
   error?: boolean | string
   /** Marks the span to highlight. Otherwise the span with the most time of its own is picked. */
   slow?: boolean
@@ -35,7 +35,7 @@ export type Span = TraceSpan
 export interface TraceService {
   /** Matches TraceSpan.service. */
   id: string
-  /** Name drawn under the node. */
+  /** Name drawn at the start of the lane. */
   label?: string
   /** SVG path data on a 24 by 24 viewBox, an image URL, or any ReactNode. */
   icon?: string | ReactNode
@@ -48,19 +48,19 @@ export interface TraceService {
 export interface TraceWaterfallProps {
   /** The spans of one trace. */
   spans?: TraceSpan[]
-  /** Names and marks for the service map. */
+  /** Names and marks for the lanes. */
   services?: TraceService[]
   /** Name of the traced request in the header. Defaults to the root span name. */
   title?: string
-  /** Words for the slow chip, the error badge and the header counts. */
+  /** Words for the slow chip, the failure marker, and the summary line under the lanes. */
   labels?: { slow?: string; error?: string; spans?: string; services?: string }
   /** Multiplies the pace. 0 holds still. */
   speed?: number
   /** Holds the diagram still where it is. */
   paused?: boolean
-  /** Color of the playhead, running spans, packets and the slow span. Defaults to the accent token. */
+  /** Color of the playhead, running spans, hand-off lines and the slow span. Defaults to the accent token. */
   accent?: string
-  /** Hides the service map and gives the waterfall the full width. */
+  /** Hides the hand-off lines between lanes and the "after" line under each service name. */
   hideMap?: boolean
   /** Accessible description of the diagram. Built from the spans when left out. */
   label?: string
@@ -73,22 +73,22 @@ export interface TraceWaterfallProps {
 }
 
 const SAMPLE: TraceSpan[] = [
-  { id: 'root', name: 'GET /checkout', service: 'gateway', start: 0, ms: 842 },
-  { id: 'auth', name: 'auth.verify', service: 'auth', parent: 'root', start: 24, ms: 46 },
-  { id: 'order', name: 'checkout.create', service: 'checkout', parent: 'root', start: 60, ms: 762 },
-  { id: 'stock', name: 'inventory.reserve', service: 'inventory', parent: 'order', start: 110, ms: 108 },
-  { id: 'query', name: 'SELECT stock', service: 'postgres', parent: 'stock', start: 124, ms: 64 },
-  { id: 'charge', name: 'payments.charge', service: 'payments', parent: 'order', start: 202, ms: 520 },
-  { id: 'email', name: 'email.send', service: 'email', parent: 'order', start: 736, ms: 78, error: '503' },
+  { id: 'root', name: 'POST /parcel-intake', service: 'gate', start: 0, ms: 820 },
+  { id: 'tag', name: 'tag.scan', service: 'scanner', parent: 'root', start: 16, ms: 46 },
+  { id: 'route', name: 'route.plan', service: 'router', parent: 'root', start: 70, ms: 700 },
+  { id: 'shelf', name: 'shelf.claim', service: 'shelves', parent: 'route', start: 108, ms: 118 },
+  { id: 'look', name: 'manifest.lookup', service: 'manifest', parent: 'shelf', start: 122, ms: 62 },
+  { id: 'cold', name: 'cold.reserve', service: 'coldroom', parent: 'route', start: 236, ms: 410 },
+  { id: 'dock', name: 'dock.label', service: 'labeler', parent: 'route', start: 656, ms: 84, error: '408' },
 ]
 const SAMPLE_SERVICES: TraceService[] = [
-  { id: 'gateway', label: 'Gateway' },
-  { id: 'auth', label: 'Auth' },
-  { id: 'checkout', label: 'Checkout' },
-  { id: 'inventory', label: 'Inventory' },
-  { id: 'postgres', label: 'Postgres' },
-  { id: 'payments', label: 'Payments' },
-  { id: 'email', label: 'Email' },
+  { id: 'gate', label: 'Gatehouse' },
+  { id: 'scanner', label: 'Tag scanner' },
+  { id: 'router', label: 'Route planner' },
+  { id: 'shelves', label: 'Shelf allocator' },
+  { id: 'manifest', label: 'Manifest store' },
+  { id: 'coldroom', label: 'Cold room' },
+  { id: 'labeler', label: 'Dock labeler' },
 ]
 
 /* ---------- timeline ---------- */
@@ -133,49 +133,54 @@ interface Edge {
   startMs: number
 }
 
-const GAP = 55
-const PAD_X = 37
-const PAD_Y = 38
-const NODE = 26
-
-function layoutMap(ids: string[], edges: Edge[]) {
-  const parentOf = new Map(edges.map((e) => [e.child, e.parent]))
-  const kids = new Map<string, string[]>()
-  for (const e of edges) kids.set(e.parent, [...(kids.get(e.parent) ?? []), e.child])
-  const pos = new Map<string, { x: number; y: number }>()
-  let slot = 0
-  let deepest = 0
-  const place = (id: string, depth: number): number => {
-    deepest = Math.max(deepest, depth)
-    const children = kids.get(id) ?? []
-    let y: number
-    if (children.length === 0) {
-      y = slot * 56
-      slot += 1
-    } else {
-      const ys = children.map((c) => place(c, depth + 1))
-      y = (ys[0] + ys[ys.length - 1]) / 2
-    }
-    pos.set(id, { x: depth * GAP + PAD_X, y: y + PAD_Y })
-    return y
-  }
-  for (const id of ids) if (!parentOf.has(id)) place(id, 0)
-  return { pos, parentOf, w: deepest * GAP + PAD_X * 2, h: Math.max(slot - 1, 0) * 56 + PAD_Y + 62 }
+interface LaneItem {
+  span: TraceSpan
+  /** 0 for the first bar at a moment, higher when bars of one service overlap. */
+  slot: number
 }
 
-const ICONS: { [id: string]: ReactNode } = {
-  gateway: <Globe size={14} aria-hidden="true" />,
-  auth: <ShieldCheck size={14} aria-hidden="true" />,
-  checkout: <ShoppingCart size={14} aria-hidden="true" />,
-  inventory: <Package size={14} aria-hidden="true" />,
-  postgres: <Database size={14} aria-hidden="true" />,
-  payments: <CreditCard size={14} aria-hidden="true" />,
-  email: <Mail size={14} aria-hidden="true" />,
+interface Lane {
+  id: string
+  index: number
+  first: number
+  last: number
+  /** Time the service spent on its own top level spans. */
+  ms: number
+  items: LaneItem[]
+}
+
+function buildLanes(rows: Row[]): Lane[] {
+  const order: string[] = []
+  for (const r of rows) if (!order.includes(r.span.service)) order.push(r.span.service)
+  return order.map((id, index) => {
+    const mine = rows.map((r) => r.span).filter((s) => s.service === id).sort((a, b) => a.start - b.start)
+    const ends: number[] = []
+    const items = mine.map((span) => {
+      let slot = ends.findIndex((e) => e <= span.start)
+      if (slot === -1) slot = ends.length
+      ends[slot] = span.start + span.ms
+      return { span, slot }
+    })
+    return {
+      id,
+      index,
+      first: mine[0].start,
+      last: Math.max(...mine.map((s) => s.start + s.ms)),
+      ms: items.filter((i) => i.slot === 0).reduce((n, i) => n + i.span.ms, 0),
+      items,
+    }
+  })
 }
 
 function ServiceIcon({ service }: { service: TraceService }) {
   const icon = service.icon
-  if (icon === undefined) return <>{ICONS[service.id] ?? <Server size={14} aria-hidden="true" />}</>
+  if (icon === undefined) {
+    return (
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d={SERVICE_PATHS[service.id] ?? FALLBACK_PATH} />
+      </svg>
+    )
+  }
   if (typeof icon !== 'string') return <>{icon}</>
   if (/^(https?:|\/|data:)/.test(icon)) return <img src={icon} alt="" width={14} height={14} />
   return (
@@ -185,77 +190,55 @@ function ServiceIcon({ service }: { service: TraceService }) {
   )
 }
 
-const cubic = (a: number, b: number, c: number, d: number, s: number) => (1 - s) ** 3 * a + 3 * (1 - s) ** 2 * s * b + 3 * (1 - s) * s * s * c + s ** 3 * d
-
 /* ---------- pieces driven by the clock ---------- */
 
-function EdgeLine({ from, to, startMs, window, head, clock, hot }: { from: { x: number; y: number }; to: { x: number; y: number }; startMs: number; window: number; head: MotionValue<number>; clock: MotionValue<number>; hot: boolean }) {
-  const x0 = from.x + NODE / 2
-  const x1 = to.x - NODE / 2
-  const mid = (x0 + x1) / 2
-  const d = `M${x0} ${from.y} C${mid} ${from.y} ${mid} ${to.y} ${x1} ${to.y}`
-  const progress = useTransform(head, (h) => clamp((h - (startMs - window)) / window))
-  const accent = useTransform(clock, (t) => (t < SWEEP ? 1 : (1 - blendAt(t)) + (hot ? blendAt(t) : 0)) * (1 - exitAt(t)))
-  const neutral = useTransform(clock, (t) => 1 - exitAt(t))
-  const px = useTransform(progress, (p) => cubic(x0, mid, mid, x1, p))
-  const py = useTransform(progress, (p) => cubic(from.y, from.y, to.y, to.y, p))
-  const packet = useTransform(progress, (p) => (p > 0 && p < 1 ? 1 : 0))
+interface LinkProps {
+  edge: Edge
+  from: number
+  to: number
+  scale: number
+  total: number
+  head: MotionValue<number>
+  clock: MotionValue<number>
+  hot: boolean
+}
+
+/** A hand-off line dropped from the calling lane to the called lane at the moment of the call. */
+function Link({ edge, from, to, scale, total, head, clock, hot }: LinkProps) {
+  const down = to >= from
+  const grow = useTransform(head, (h) => clamp((h - edge.startMs) / (total * 0.05)))
+  const lit = useTransform(clock, (t) => (t < SWEEP ? 1 : 1 - blendAt(t) + (hot ? blendAt(t) : 0)) * (1 - exitAt(t)))
+  const base = useTransform(clock, (t) => 1 - exitAt(t))
+  const left = `${(edge.startMs / scale) * 100}%`
   return (
-    <g>
-      <path className={styles.edge} d={d} />
-      <motion.path className={styles.edgeDrawn} d={d} style={{ pathLength: progress, opacity: neutral }} />
-      <motion.path className={styles.edgeLit} d={d} style={{ pathLength: progress, opacity: accent }} />
-      <motion.circle className={styles.packet} r={3} cx={px} cy={py} style={{ opacity: packet }} />
-    </g>
+    <>
+      <motion.span
+        className={styles.link}
+        style={{ left, top: `calc(${Math.min(from, to)} * var(--lane-h) + var(--bar-y))`, height: `calc(${Math.abs(to - from)} * var(--lane-h))`, scaleY: grow, originY: down ? 0 : 1 }}
+      >
+        <motion.span className={styles.linkBase} style={{ opacity: base }} />
+        <motion.span className={styles.linkLit} style={{ opacity: lit }} />
+      </motion.span>
+      <motion.span className={styles.joint} style={{ left, top: `calc(${to} * var(--lane-h) + var(--bar-y))`, opacity: grow }} />
+    </>
   )
 }
 
-function ServiceNode({ service, at, w, h, firstStart, window, head, clock, hot, error, tag, onHover }: { service: TraceService; at: { x: number; y: number }; w: number; h: number; firstStart: number; window: number; head: MotionValue<number>; clock: MotionValue<number>; hot: boolean; error: boolean; tag: string | null; onHover: (on: boolean) => void }) {
-  const lit = useTransform([head, clock], ([hd, t]: number[]) => {
-    const ramp = clamp((hd - firstStart) / (window * 0.4))
-    const f = blendAt(t)
-    return (ramp * (1 - f) + (hot ? 1 : 0) * f) * (1 - exitAt(t))
-  })
-  const dot = useTransform([head, clock], ([hd, t]: number[]) => (hd >= firstStart ? 1 : 0) * (1 - exitAt(t)))
-  return (
-    <div
-      className={styles.service}
-      style={{ left: `${(at.x / w) * 100}%`, top: `${(at.y / h) * 100}%` }}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && onHover(true)}
-      onPointerLeave={() => onHover(false)}
-    >
-      <span className={styles.circle}>
-        <motion.span className={styles.circleLit} style={{ opacity: lit }} />
-        <span className={styles.circleIcon}><ServiceIcon service={service} /></span>
-        {error ? <motion.span className={styles.errorDot} style={{ opacity: dot }} /> : null}
-      </span>
-      <span className={styles.serviceName}>{service.label ?? service.id}</span>
-      {tag ? <span className={styles.tag}>{tag}</span> : null}
-    </div>
-  )
-}
-
-interface RowProps {
-  row: Row
+interface BarProps {
+  item: LaneItem
   total: number
   scale: number
   head: MotionValue<number>
   clock: MotionValue<number>
   slow: boolean
-  hot: boolean
-  slowWord: string
   errorWord: string
-  onHover: (on: boolean) => void
 }
 
-function WaterfallRow({ row, total, scale, head, clock, slow, hot, slowWord, errorWord, onHover }: RowProps) {
-  const { span, depth, index } = row
+function SpanBar({ item, total, scale, head, clock, slow, errorWord }: BarProps) {
+  const { span, slot } = item
   const end = span.start + span.ms
-  const inAmount = useTransform(head, (h) => clamp((h - span.start) / (total * 0.05)))
-  const leaving = useTransform(clock, (t) => clamp((t - EXIT - index * 0.1) / 0.35))
-  const opacity = useTransform([inAmount, leaving], ([a, b]: number[]) => a * (1 - b))
-  const x = useTransform([inAmount, leaving], ([a, b]: number[]) => (1 - a) * -10 + b * -10)
   const grow = useTransform(head, (h) => clamp((h - span.start) / span.ms))
+  const labelOp = useTransform(head, (h) => clamp((h - span.start) / (total * 0.05)))
   const accentOp = useTransform([head, clock], ([h, t]: number[]) => {
     const p = (h - span.start) / span.ms
     if (p <= 0) return 0
@@ -264,48 +247,99 @@ function WaterfallRow({ row, total, scale, head, clock, slow, hot, slowWord, err
     return Math.max(settle, 1 - clamp((h - end) / (total * 0.04)))
   })
   const doneOp = useTransform(head, (h) => clamp((h - end) / (total * 0.03)))
-  const slowChip = useTransform(clock, (t) => (slow ? blendAt(t) : 0))
+  const failed = Boolean(span.error)
+  const code = typeof span.error === 'string' ? span.error : errorWord
+  const startAt = (span.start / scale) * 100
+  const endAt = (end / scale) * 100
+  const late = startAt > 55
+  return (
+    <>
+      <motion.span className={styles.bar} data-slot={Math.min(slot, 2)} style={{ left: `${startAt}%`, width: `${(span.ms / scale) * 100}%`, scaleX: grow }}>
+        <span className={styles.barBase} data-error={failed || undefined} />
+        {failed ? null : <motion.span className={styles.barAccent} style={{ opacity: accentOp }} />}
+      </motion.span>
+      {slot === 0 ? (
+        <motion.span className={styles.spanName} style={late ? { right: `${100 - endAt}%`, opacity: labelOp } : { left: `${startAt}%`, opacity: labelOp }}>
+          {span.name}
+        </motion.span>
+      ) : null}
+      {failed ? (
+        <motion.span className={styles.marker} style={{ left: `${endAt}%`, opacity: doneOp }}>
+          <span className={styles.markerDot} aria-hidden="true" />
+          {code}
+        </motion.span>
+      ) : null}
+    </>
+  )
+}
+
+interface LaneRowProps {
+  lane: Lane
+  service: TraceService
+  after: string | null
+  scale: number
+  total: number
+  head: MotionValue<number>
+  clock: MotionValue<number>
+  hot: boolean
+  tag: string | null
+  slowId: string | undefined
+  slowWord: string
+  errorWord: string
+  onHover: (on: boolean) => void
+}
+
+function LaneRow({ lane, service, after, scale, total, head, clock, hot, tag, slowId, slowWord, errorWord, onHover }: LaneRowProps) {
+  const inAmount = useTransform(head, (h) => clamp((h - lane.first) / (total * 0.05)))
+  const leaving = useTransform(clock, (t) => clamp((t - EXIT - lane.index * 0.1) / 0.35))
+  const opacity = useTransform([inAmount, leaving], ([a, b]: number[]) => a * (1 - b))
+  const x = useTransform([inAmount, leaving], ([a, b]: number[]) => (1 - a) * -10 + b * -10)
+  const window = Math.max(total * 0.07, 30)
+  const lit = useTransform([head, clock], ([hd, t]: number[]) => {
+    const ramp = clamp((hd - lane.first) / (window * 0.4))
+    const f = blendAt(t)
+    return (ramp * (1 - f) + (hot ? 1 : 0) * f) * (1 - exitAt(t))
+  })
+  const doneOp = useTransform(head, (h) => clamp((h - lane.last) / (total * 0.03)))
+  const hasSlow = lane.items.some((i) => i.span.id === slowId)
+  const slowMs = lane.items.find((i) => i.span.id === slowId)?.span.ms ?? 0
+  const slowChip = useTransform(clock, (t) => (hasSlow ? blendAt(t) : 0))
   const plain = useTransform([doneOp, slowChip], ([a, b]: number[]) => a * (1 - b))
   const chip = useTransform([doneOp, slowChip], ([a, b]: number[]) => a * b)
-  const failed = Boolean(span.error)
-  const badge = typeof span.error === 'string' ? span.error : errorWord
-  const left = `${(span.start / scale) * 100}%`
-  const after = `calc(${(end / scale) * 100}% + var(--space-2))`
   return (
     <motion.li
-      className={styles.row}
+      className={styles.lane}
       data-hot={hot || undefined}
       style={{ opacity, x }}
       onPointerEnter={(e) => e.pointerType === 'mouse' && onHover(true)}
       onPointerLeave={() => onHover(false)}
     >
-      <span className={styles.name} style={{ paddingInlineStart: `calc(${depth} * var(--space-4))` }}>
-        <span className={styles.elbow} data-root={depth === 0 || undefined} aria-hidden="true" />
-        <span className={styles.nameText}>{span.name}</span>
+      <span className={styles.who}>
+        <span className={styles.circle}>
+          <motion.span className={styles.circleLit} style={{ opacity: lit }} />
+          <span className={styles.circleIcon}><ServiceIcon service={service} /></span>
+        </span>
+        <span className={styles.whoText}>
+          <span className={styles.serviceName}>{service.label ?? service.id}</span>
+          {after ? <span className={styles.after}>after {after}</span> : null}
+        </span>
       </span>
       <span className={styles.track}>
-        <motion.span className={styles.bar} style={{ left, width: `${(span.ms / scale) * 100}%`, scaleX: grow }}>
-          <span className={styles.barBase} data-error={failed || undefined} />
-          {failed ? null : <motion.span className={styles.barAccent} style={{ opacity: accentOp }} />}
-        </motion.span>
-        {failed ? (
-          <motion.span className={styles.badge} style={{ left: after, opacity: doneOp }}>
-            <span className={styles.badgeDot} aria-hidden="true" />
-            {badge}
-          </motion.span>
-        ) : (
-          <>
-            <motion.span className={styles.duration} style={{ left: after, opacity: plain }}>
-              {span.ms} ms
-            </motion.span>
-            {slow ? (
-              <motion.span className={styles.slow} style={{ left: after, opacity: chip }}>
-                {slowWord} {span.ms} ms
-              </motion.span>
-            ) : null}
-          </>
-        )}
+        {lane.items.map((item) => (
+          <SpanBar key={item.span.id} item={item} total={total} scale={scale} head={head} clock={clock} slow={item.span.id === slowId} errorWord={errorWord} />
+        ))}
       </span>
+      <span className={styles.time}>
+        <motion.span className={styles.duration} style={{ opacity: plain }}>
+          {lane.ms} ms
+        </motion.span>
+        {hasSlow ? (
+          <motion.span className={styles.slow} style={{ opacity: chip }}>
+            {slowWord} {slowMs} ms
+          </motion.span>
+        ) : null}
+      </span>
+      {tag ? <span className={styles.tag}>{tag}</span> : null}
     </motion.li>
   )
 }
@@ -315,7 +349,7 @@ const niceStep = (raw: number) => {
   return pool.find((n) => n >= raw) ?? pool[pool.length - 1]
 }
 
-/** An animated distributed trace: a playhead builds the waterfall span by span while a service map lights up. */
+/** An animated trace of one parcel intake: a lane for each service, a playhead that draws its spans in order, and hand-off lines that drop between lanes at each call. */
 export function TraceWaterfall({
   spans = SAMPLE,
   services = SAMPLE_SERVICES,
@@ -330,11 +364,12 @@ export function TraceWaterfall({
   className,
   style,
 }: TraceWaterfallProps) {
-  const words = { slow: 'Slow', error: 'Error', spans: 'spans', services: 'services', ...labels }
+  const words = { slow: 'Slowest', error: 'Failed', spans: 'calls', services: 'stations', ...labels }
   const reduced = useReducedMotion()
   const rows = useMemo(() => buildRows(spans), [spans])
+  const lanes = useMemo(() => buildLanes(rows), [rows])
   const total = Math.max(1, ...spans.map((s) => s.start + s.ms))
-  const scale = total * 1.34
+  const scale = total * 1.1
   const slowSpan = useMemo(() => {
     const flagged = spans.find((s) => s.slow)
     if (flagged) return flagged
@@ -351,47 +386,43 @@ export function TraceWaterfall({
     return best
   }, [spans])
 
-  const model = useMemo(() => {
+  const edges = useMemo(() => {
     const byId = new Map(spans.map((s) => [s.id, s]))
-    const ids: string[] = []
-    for (const r of rows) if (!ids.includes(r.span.service)) ids.push(r.span.service)
-    const edges: Edge[] = []
+    const out: Edge[] = []
     for (const r of rows) {
       const parent = r.span.parent ? byId.get(r.span.parent) : undefined
-      if (parent && parent.service !== r.span.service && !edges.some((e) => e.child === r.span.service)) {
-        edges.push({ parent: parent.service, child: r.span.service, startMs: r.span.start })
+      if (parent && parent.service !== r.span.service && !out.some((e) => e.child === r.span.service)) {
+        out.push({ parent: parent.service, child: r.span.service, startMs: r.span.start })
       }
     }
-    const first = new Map<string, number>()
-    for (const r of rows) first.set(r.span.service, Math.min(first.get(r.span.service) ?? Infinity, r.span.start))
-    return { ids, edges, first, map: layoutMap(ids, edges) }
+    return out
   }, [rows, spans])
+  const parentOf = useMemo(() => new Map(edges.map((e) => [e.child, e.parent])), [edges])
+  const laneOf = useMemo(() => new Map(lanes.map((l) => [l.id, l.index])), [lanes])
 
   const info = (id: string): TraceService => services.find((s) => s.id === id) ?? { id }
-  const [hoverSpan, setHoverSpan] = useState<string | null>(null)
+  const nameOf = (id: string) => info(id).label ?? id
   const [hoverService, setHoverService] = useState<string | null>(null)
-  const hoveredId = hoverSpan ? (spans.find((s) => s.id === hoverSpan)?.service ?? null) : hoverService
 
   const chain = (id: string | null | undefined) => {
     const out = new Set<string>()
     let at = id ?? undefined
     while (at && !out.has(at)) {
       out.add(at)
-      at = model.map.parentOf.get(at)
+      at = parentOf.get(at)
     }
     return out
   }
-  const hot = new Set([...chain(slowSpan?.service), ...chain(hoveredId)])
+  const hot = new Set([...chain(slowSpan?.service), ...chain(hoverService)])
 
-  const startClock = SETTLED
-  const clock = useMotionValue(startClock)
+  const clock = useMotionValue(SETTLED)
   const rate = useRef(paused || reduced ? 0 : 1)
   const hover = useRef(false)
   const visible = useRef(true)
   const figure = useRef<HTMLElement>(null)
   useEffect(() => {
-    hover.current = hoveredId !== null
-  }, [hoveredId])
+    hover.current = hoverService !== null
+  }, [hoverService])
   useEffect(() => {
     if (reduced) clock.set(SETTLED)
   }, [reduced, clock])
@@ -418,7 +449,6 @@ export function TraceWaterfall({
   const headPercent = useTransform(head, (h) => `${(h / scale) * 100}%`)
   const headOpacity = useTransform(clock, (t) => (t < START ? 0 : 1 - clamp((t - SWEEP) / 0.4)))
   const count = useTransform(head, (h) => `${Math.round(h)} ms`)
-  const window = Math.max(total * 0.07, 30)
 
   const step = niceStep(total / 4)
   const ticks: number[] = []
@@ -428,34 +458,70 @@ export function TraceWaterfall({
   const failedSpan = spans.find((s) => s.error)
   const description =
     label ??
-    `Trace of ${title ?? rootName} across ${model.ids.length} ${words.services}, ${total} ms in total.` +
-      (slowSpan ? ` The slow span is ${slowSpan.name}, ${slowSpan.ms} ms.` : '') +
+    `Trace of ${title ?? rootName} across ${lanes.length} ${words.services}, ${total} ms in total.` +
+      (slowSpan ? ` The slowest span is ${slowSpan.name}, ${slowSpan.ms} ms.` : '') +
       (failedSpan ? ` ${failedSpan.name} failed${typeof failedSpan.error === 'string' ? ` with ${failedSpan.error}` : ''}.` : '')
 
   const tagFor = (id: string) => {
     const mine = spans.filter((s) => s.service === id)
     const ms = mine.reduce((n, s) => n + s.ms, 0)
-    return info(id).detail ?? `${info(id).label ?? id}, ${mine.length} span${mine.length === 1 ? '' : 's'}, ${ms} ms`
+    return info(id).detail ?? `${nameOf(id)}: ${mine.length} span${mine.length === 1 ? '' : 's'}, ${ms} ms`
   }
-  const errorServices = new Set(spans.filter((s) => s.error).map((s) => s.service))
 
   return (
     <figure
       ref={figure}
+      data-house=""
       className={cx(styles.root, className)}
       style={{ ...(accent ? ({ '--trace-accent': accent } as CSSProperties) : null), ...style }}
     >
-      <div className={styles.card}>
+      <div className={styles.panel}>
         <div className={styles.head}>
-          <Activity size={14} className={styles.headIcon} aria-hidden="true" />
+          <svg className={styles.headIcon} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d={PARCEL_PATH} />
+          </svg>
           <span className={styles.title}>{title ?? rootName}</span>
-          <span className={styles.counts}>
-            {spans.length} {words.spans}, {model.ids.length} {words.services}
-          </span>
           <motion.span className={styles.total}>{count}</motion.span>
         </div>
         <div className={styles.body} role="img" aria-label={description}>
-          <div className={styles.waterfall}>
+          <div className={styles.chart}>
+            <div className={styles.plane} aria-hidden="true">
+              {ticks.map((v) => (
+                <span key={v} className={styles.grid} style={{ left: `${(v / scale) * 100}%` }} />
+              ))}
+              {hideMap
+                ? null
+                : edges.map((e) => {
+                    const from = laneOf.get(e.parent)
+                    const to = laneOf.get(e.child)
+                    if (from === undefined || to === undefined) return null
+                    return <Link key={e.child} edge={e} from={from} to={to} scale={scale} total={total} head={head} clock={clock} hot={hot.has(e.child)} />
+                  })}
+              <motion.span className={styles.playhead} style={{ left: headPercent, opacity: headOpacity }} />
+            </div>
+            <ul className={styles.list}>
+              {lanes.map((lane) => {
+                const caller = parentOf.get(lane.id)
+                return (
+                  <LaneRow
+                    key={lane.id}
+                    lane={lane}
+                    service={info(lane.id)}
+                    after={!hideMap && caller ? nameOf(caller) : null}
+                    scale={scale}
+                    total={total}
+                    head={head}
+                    clock={clock}
+                    hot={hot.has(lane.id)}
+                    tag={hoverService === lane.id ? tagFor(lane.id) : null}
+                    slowId={slowSpan?.id}
+                    slowWord={words.slow}
+                    errorWord={words.error}
+                    onHover={(on) => setHoverService(on ? lane.id : null)}
+                  />
+                )
+              })}
+            </ul>
             <div className={styles.axis} aria-hidden="true">
               <span />
               <span className={styles.axisTrack}>
@@ -465,68 +531,13 @@ export function TraceWaterfall({
                   </span>
                 ))}
               </span>
-            </div>
-            <div className={styles.rows}>
-              <div className={styles.plane} aria-hidden="true">
-                {ticks.map((v) => (
-                  <span key={v} className={styles.grid} style={{ left: `${(v / scale) * 100}%` }} />
-                ))}
-                <motion.span className={styles.playhead} style={{ left: headPercent, opacity: headOpacity }} />
-              </div>
-              <ul className={styles.list}>
-                {rows.map((row) => (
-                  <WaterfallRow
-                    key={row.span.id}
-                    row={row}
-                    total={total}
-                    scale={scale}
-                    head={head}
-                    clock={clock}
-                    slow={row.span.id === slowSpan?.id}
-                    hot={hoverSpan === row.span.id || (hoveredId !== null && row.span.service === hoveredId)}
-                    slowWord={words.slow}
-                    errorWord={words.error}
-                    onHover={(on) => setHoverSpan(on ? row.span.id : null)}
-                  />
-                ))}
-              </ul>
+              <span />
             </div>
           </div>
-          {hideMap ? null : (
-            <div className={styles.mapWrap}>
-              <div className={styles.map} style={{ width: model.map.w, aspectRatio: `${model.map.w} / ${model.map.h}` }}>
-                <svg className={styles.mapSvg} viewBox={`0 0 ${model.map.w} ${model.map.h}`} aria-hidden="true">
-                  {model.edges.map((e) => {
-                    const a = model.map.pos.get(e.parent)
-                    const b = model.map.pos.get(e.child)
-                    if (!a || !b) return null
-                    return <EdgeLine key={e.child} from={a} to={b} startMs={e.startMs} window={window} head={head} clock={clock} hot={hot.has(e.child)} />
-                  })}
-                </svg>
-                {model.ids.map((id) => {
-                  const at = model.map.pos.get(id)
-                  if (!at) return null
-                  return (
-                    <ServiceNode
-                      key={id}
-                      service={info(id)}
-                      at={at}
-                      w={model.map.w}
-                      h={model.map.h}
-                      firstStart={model.first.get(id) ?? 0}
-                      window={window}
-                      head={head}
-                      clock={clock}
-                      hot={hot.has(id)}
-                      error={errorServices.has(id)}
-                      tag={hoveredId === id ? tagFor(id) : null}
-                      onHover={(on) => setHoverService(on ? id : null)}
-                    />
-                  )
-                })}
-              </div>
-            </div>
-          )}
+          <p className={styles.summary} aria-hidden="true">
+            {lanes.length} {words.services} took {spans.length} {words.spans} to clear this parcel.
+            {failedSpan ? ` ${failedSpan.name} did not finish.` : ''}
+          </p>
         </div>
       </div>
       {caption ? <figcaption className={styles.caption}>{caption}</figcaption> : null}

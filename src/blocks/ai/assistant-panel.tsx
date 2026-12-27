@@ -1,11 +1,12 @@
 'use client'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { ArrowUp, Check, CircleAlert, PanelRightClose, PanelRightOpen, RotateCcw, Sparkles, Square, Undo2, X } from 'lucide-react'
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { ArrowUp, Check, CircleAlert, CornerDownRight, RotateCcw, Square, Undo2, X } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { duration } from '../../design-system/tokens/tokens'
 import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
+import { flameMark, kilnSketch } from './assistant-panel-art'
 import s from './assistant-panel.module.css'
 
 export type PanelBlock =
@@ -42,22 +43,24 @@ export interface AppliedChange extends PanelChange {
 }
 
 const samplePage: PanelPage = {
-  title: 'Team workspaces',
-  meta: 'Product spec · Updated Sep 24',
+  title: 'Kiln room rebuild',
+  meta: 'Quote summary for the Ashgrove pottery studio, updated 3 March',
   blocks: [
-    { id: 'intro', kind: 'paragraph', label: 'Intro', text: 'With team workspaces, people can share files, manage projects and handle billing together without sending separate invites for every project.' },
-    { id: 'goals-h', kind: 'heading', text: 'Goals' },
-    { id: 'goals', kind: 'paragraph', label: 'Goals', text: 'Cut invite time from six minutes to one. Move 30% of paid solo accounts to team plans by March 2027.' },
-    { id: 'pricing-h', kind: 'heading', text: 'Pricing' },
-    { id: 'pricing', kind: 'paragraph', label: 'Pricing', text: 'Monthly, per seat. We prorate changes on the next invoice.' },
-    { id: 'plans', kind: 'table', label: 'Plans', columns: ['Plan', 'Seats', 'Monthly'], rows: [['Starter', 'Up to 5', '$12'], ['Team', 'Up to 50', '$24'], ['Business', 'Unlimited', '$36']] },
+    { id: 'brief', kind: 'paragraph', label: 'Brief', text: 'The Ashgrove studio is replacing its old electric kiln with a gas kiln and moving the firing room to the back of the building. The new room needs a vented hood, a concrete floor and a locked gas cabinet before the first firing can happen.' },
+    { id: 'time-h', kind: 'heading', text: 'Timetable' },
+    { id: 'time', kind: 'paragraph', label: 'Weeks', text: 'Demolition takes the first week of March. The floor is poured in week two and cures for ten days. The kiln arrives in week six, and a test firing is planned for the end of April.' },
+    { id: 'equip-h', kind: 'heading', text: 'Equipment' },
+    { id: 'equip', kind: 'table', label: 'Order list', columns: ['Item', 'Qty', 'Lead time', 'Cost'], rows: [['Gas kiln, 60 litre', '1', '9 weeks', '£4,200'], ['Shelf and prop set', '2', '2 weeks', '£310'], ['Extraction hood', '1', '5 weeks', '£1,150']] },
+    { id: 'risk-h', kind: 'heading', text: 'Risks' },
+    { id: 'risk', kind: 'paragraph', label: 'Watch', text: 'The gas safety inspection cannot be booked until the hood is fitted, so any delay to the hood moves the first firing.' },
   ],
 }
-const sampleSuggestions = ['Summarize this page', 'Tighten the intro', 'Add an annual price column']
+const sampleSuggestions = ['Which order goes in first?', 'Make the brief shorter', 'Add a deposit column']
 const CHUNK_MS = 34
 
 const flat = (b: PanelBlock) => (b.kind === 'table' ? [b.columns.join(' | '), ...b.rows.map((r) => r.join(' | '))].join(' / ') : b.text)
 const labelOf = (b: PanelBlock) => (b.kind === 'heading' ? b.text : b.label ?? 'Block')
+const money = (n: number) => `£${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`
 
 function diffWords(a: string, b: string) {
   const x = a.split(/\s+/).filter(Boolean)
@@ -89,7 +92,7 @@ interface Message {
 }
 
 export interface AssistantPanelProps {
-  /** The page the assistant reads and edits. Passing a new object resets the panel's copy. */
+  /** The page the assistant reads and edits. Passing a new object resets the assistant's copy. */
   page?: PanelPage
   /** Answers a prompt. Abort work when the signal fires. Throw to show the error state with Retry. */
   respond?: (request: PanelRequest) => PanelReply | Promise<PanelReply>
@@ -97,17 +100,17 @@ export interface AssistantPanelProps {
   onApply?: (change: AppliedChange, page: PanelPage) => void
   /** Called after Undo with the reverted change and the restored page. */
   onUndo?: (change: AppliedChange, page: PanelPage) => void
-  /** Whether the panel starts open. */
+  /** Whether the floating assistant starts open. */
   defaultOpen?: boolean
-  /** Suggestion chips in the empty thread. Unused ones follow each finished answer. */
+  /** Suggested prompts in the empty thread. Unused ones return after each finished answer. */
   suggestions?: string[]
-  /** Identity shown in the panel header and the reopen button. */
+  /** Name and model shown in the assistant header, and the mark beside them. */
   assistant?: { name?: string; model?: string; mark?: ReactNode }
   /** Extra class on the root. */
   className?: string
 }
 
-/** An assistant docked beside a page that reads the page and proposes reviewable edits. */
+/** A quote summary page with a floating assistant in its corner. A launcher opens a small chat card over the page. Answers stream in, and proposed edits to the page wait for Apply, Discard or Undo. */
 export function AssistantPanel({
   page: pageProp = samplePage,
   respond,
@@ -120,9 +123,9 @@ export function AssistantPanel({
 }: AssistantPanelProps) {
   const reduced = useReducedMotion()
   const uid = useId()
-  const name = assistant?.name ?? 'Assistant'
-  const model = assistant?.model ?? 'Claude Sonnet 5.5'
-  const mark = assistant?.mark ?? <Sparkles size={14} aria-hidden="true" />
+  const name = assistant?.name ?? 'Tern'
+  const model = assistant?.model ?? 'Skerry 2 lite'
+  const mark = assistant?.mark ?? <span className={s.art} aria-hidden="true" dangerouslySetInnerHTML={{ __html: flameMark }} />
   const [src, setSrc] = useState(pageProp)
   const [page, setPage] = useState(pageProp)
   if (src !== pageProp) {
@@ -137,51 +140,43 @@ export function AssistantPanel({
   const [used, setUsed] = useState<string[]>([])
   const [undo, setUndo] = useState<{ applied: AppliedChange; messageId: string } | null>(null)
   const [sweep, setSweep] = useState<{ id: string; n: number } | null>(null)
-  const [sheet, setSheet] = useState(false)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
   const thread = useRef<HTMLDivElement>(null)
   const composer = useRef<HTMLTextAreaElement>(null)
-  const reopen = useRef<HTMLButtonElement>(null)
+  const launcher = useRef<HTMLButtonElement>(null)
   const undoBtn = useRef<HTMLButtonElement>(null)
   const abort = useRef<AbortController | null>(null)
   const stream = useRef<{ id: string; pending: string; finished: boolean; change?: PanelChange } | null>(null)
   const failedOnce = useRef(false)
   const seq = useRef(0)
+  const sweepSeq = useRef(0)
   const focusApply = useRef<string | null>(null)
-
-  useLayoutEffect(() => {
-    const node = root.current
-    if (!node || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(([e]) => setSheet(e.contentRect.width < 640))
-    ro.observe(node)
-    return () => ro.disconnect()
-  }, [])
 
   const scripted = (req: PanelRequest): PanelReply => {
     const p = req.prompt.toLowerCase()
     const blocks = req.page.blocks
-    if (p.includes('summar')) return { text: 'Team workspaces let people share files, manage projects and handle billing together. The goals are to cut invite time from six minutes to one and to move 30% of paid solo accounts to team plans by March 2027. Pricing is monthly per seat across three plans, from $12 to $36.' }
-    if (p.includes('tighten') || p.includes('intro')) {
-      const b = blocks.find((x) => x.id === 'intro')
-      if (b && b.kind === 'paragraph') return { text: 'I shortened the intro and kept every claim. Review the change before applying it.', change: { blockId: b.id, after: { ...b, text: 'Team workspaces let people share files, manage projects and handle billing together, with no separate invite for every project.' } } }
-    }
-    if (p.includes('annual') || p.includes('price column')) {
+    if (p.includes('deposit')) {
       const b = blocks.find((x) => x.kind === 'table')
-      if (b && b.kind === 'table' && !b.columns.includes('Annual')) {
-        const rows = b.rows.map((r) => [...r, `$${Number(r[2].replace(/\D/g, '')) * 10}`])
-        return { text: 'I added an Annual column that bills ten months for twelve. Review the table before applying it.', change: { blockId: b.id, after: { ...b, columns: [...b.columns, 'Annual'], rows } } }
+      if (b && b.kind === 'table' && !b.columns.includes('Deposit')) {
+        const rows = b.rows.map((r) => [...r, money(Math.round(Number(r[r.length - 1].replace(/\D/g, '')) * 0.3))])
+        return { text: 'I added a Deposit column at thirty percent of each cost. Check the table before you apply it.', change: { blockId: b.id, after: { ...b, columns: [...b.columns, 'Deposit'], rows } } }
       }
-      return { text: 'The table already has an annual column.' }
+      return { text: 'The order list already has a deposit column.' }
     }
-    if (req.selection) return { text: `I read the selected text from ${req.selection.label}. Ask me to tighten it, summarize it or change a number.` }
+    if (p.includes('short') || p.includes('brief')) {
+      const b = blocks.find((x) => x.id === 'brief')
+      if (b && b.kind === 'paragraph') return { text: 'I trimmed the brief and kept every requirement. Check the edit before you apply it.', change: { blockId: b.id, after: { ...b, text: 'The Ashgrove studio is swapping its electric kiln for a gas kiln in a new firing room at the back. The room needs a vented hood, a concrete floor and a locked gas cabinet before the first firing.' } } }
+    }
+    if (p.includes('first') || p.includes('order')) return { text: 'Order the kiln first, because it takes nine weeks. The extraction hood takes five weeks, and the gas inspection cannot be booked until it is fitted, so place that order the same day.' }
+    if (req.selection) return { text: `I read the passage you picked from ${req.selection.label}. Ask me to shorten it, explain it or change a figure.` }
     if (!failedOnce.current) {
       failedOnce.current = true
-      throw new Error('The assistant did not respond.')
+      throw new Error('No answer came back.')
     }
-    return { text: 'I can summarize the page, tighten the intro or add an annual price column. Try one of the suggestions.' }
+    return { text: 'I can say which order goes in first, shorten the brief or add a deposit column. Pick one of the suggested prompts.' }
   }
 
   const patchMsg = (id: string, change: Partial<Message> | ((m: Message) => Partial<Message>)) =>
@@ -193,7 +188,7 @@ export function AssistantPanel({
     setBusy(false)
     const before = change ? page.blocks.find((b) => b.id === change.blockId) : undefined
     patchMsg(id, { status: 'done', card: change && before ? { change, before, state: 'pending' } : undefined })
-    setNote(change && before ? `Answer ready. The change touches ${labelOf(before)}.` : 'Answer ready.')
+    setNote(change && before ? `Answer ready. It proposes an edit to ${labelOf(before)}.` : 'Answer ready.')
   }
 
   useInterval(() => {
@@ -220,7 +215,7 @@ export function AssistantPanel({
     setContext(null)
     setUsed((u) => (suggestions.includes(text) ? [...u, text] : u))
     setBusy(true)
-    setNote('Reading the page.')
+    setNote('Looking through the quote.')
     const ctl = new AbortController()
     abort.current = ctl
     stream.current = { id: aid, pending: '', finished: false }
@@ -242,7 +237,7 @@ export function AssistantPanel({
       abort.current = null
       setBusy(false)
       patchMsg(aid, { status: 'error', text: '' })
-      setNote(`${name} did not respond.`)
+      setNote(`${name} could not answer.`)
     }
   }
 
@@ -264,9 +259,9 @@ export function AssistantPanel({
     setPage(next)
     patchMsg(m.id, { card: { ...m.card, state: 'applied' } })
     setUndo({ applied, messageId: m.id })
-    setSweep({ id: change.blockId, n: Date.now() % 100000 })
+    setSweep({ id: change.blockId, n: ++sweepSeq.current })
     onApply?.(applied, next)
-    setNote('Applied to the page. Undo is available.')
+    setNote('Edit applied to the page. You can undo it.')
     window.requestAnimationFrame(() => undoBtn.current?.focus())
   }
   const doUndo = () => {
@@ -276,15 +271,15 @@ export function AssistantPanel({
     setPage(next)
     setMessages((cur) => cur.map((m) => (m.id === messageId && m.card ? { ...m, card: { ...m.card, state: 'undone' as CardState } } : m)))
     setUndo(null)
-    setSweep({ id: applied.blockId, n: Date.now() % 100000 })
+    setSweep({ id: applied.blockId, n: ++sweepSeq.current })
     onUndo?.(applied, next)
-    setNote('Undone.')
+    setNote('Edit undone.')
     focusApply.current = messageId
   }
   const discard = (m: Message) => {
     if (!m.card) return
     patchMsg(m.id, { card: { ...m.card, state: 'discarded' } })
-    setNote('Discarded.')
+    setNote('Edit discarded.')
     composer.current?.focus()
   }
 
@@ -301,7 +296,7 @@ export function AssistantPanel({
   }, [sweep])
   useEffect(() => {
     thread.current?.scrollTo({ top: thread.current.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
-  }, [messages, reduced])
+  }, [messages, reduced, open])
   useEffect(() => () => abort.current?.abort(), [])
 
   const readSelection = () => {
@@ -314,7 +309,7 @@ export function AssistantPanel({
     const r = sel.getRangeAt(0).getBoundingClientRect()
     const h = host.getBoundingClientRect()
     const block = page.blocks.find((b) => b.id === el.dataset.block)
-    setPickedSel({ blockId: el.dataset.block ?? '', label: block ? labelOf(block) : 'Selection', text, top: r.bottom - h.top + host.scrollTop + 6, left: Math.max(0, r.left - h.left) })
+    setPickedSel({ blockId: el.dataset.block ?? '', label: block ? labelOf(block) : 'Selection', text, top: r.bottom - h.top + host.scrollTop + 6, left: Math.max(0, Math.min(r.left - h.left, host.clientWidth - 160)) })
   }
   const askSelection = () => {
     if (!pickedSel) return
@@ -325,9 +320,13 @@ export function AssistantPanel({
     window.requestAnimationFrame(() => composer.current?.focus())
   }
 
+  const openCard = () => {
+    setOpen(true)
+    window.requestAnimationFrame(() => composer.current?.focus())
+  }
   const close = () => {
     setOpen(false)
-    window.requestAnimationFrame(() => reopen.current?.focus())
+    window.requestAnimationFrame(() => launcher.current?.focus())
   }
   const onKey = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === 'Escape' && open) { e.stopPropagation(); close() }
@@ -341,108 +340,51 @@ export function AssistantPanel({
   const offered = suggestions.filter((x) => !used.includes(x))
   const showSuggest = idle && offered.length > 0 && (!last || last.status !== 'error')
   const panelId = `${uid}-panel`
+  const askLabel = `Message ${name}`
 
-  const panel = (
-    <div className={s.panelInner} onKeyDown={onKey}>
-      <header className={s.panelHead}>
-        <span className={s.mark} aria-hidden="true">{mark}</span>
-        <span className={s.who}><span className={s.name}>{name}</span><span className={s.model}>{model}</span></span>
-        <button type="button" className={s.iconBtn} aria-label="Close assistant" aria-expanded={open} aria-controls={panelId} onClick={close}>{sheet ? <X size={16} aria-hidden="true" /> : <PanelRightClose size={16} aria-hidden="true" />}</button>
-      </header>
-      <div ref={thread} className={s.thread} data-empty={!messages.length || undefined}>
-        {!messages.length && (
-          <div className={s.empty}>
-            <p className={s.askTitle}>Ask about {page.title}</p>
-            <p className={s.muted}>Simulated replies. Review edits before applying.</p>
-          </div>
-        )}
-        {messages.map((m) => (
-          <motion.div key={m.id} className={s.msg} data-role={m.role} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={transitions.enter}>
-            {m.role === 'user' ? (
-              <div className={s.userBubble}>{m.context && <span className={s.ctxTag}>{m.context.label}</span>}{m.text}</div>
-            ) : (
-              <>
-                {(m.text || m.status === 'streaming') && (
-                  <p className={s.answer}>
-                    {m.text}
-                    {m.status === 'streaming' && !m.text && <span className={s.muted}>Reading the page<span className={s.dots} aria-hidden="true" /></span>}
-                  </p>
-                )}
-                {m.status === 'stopped' && <p className={s.status}><Square size={12} aria-hidden="true" />Stopped</p>}
-                {m.status === 'error' && (
-                  <div className={s.errorRow} role="group" aria-label="Error">
-                    <span className={s.status} data-tone="danger"><CircleAlert size={14} aria-hidden="true" />{name} did not respond</span>
-                    <button type="button" className={s.chipBtn} onClick={() => void send(m.prompt ?? '', m.id)}><RotateCcw size={12} aria-hidden="true" />Retry</button>
-                  </div>
-                )}
-                {m.card && <ChangeCard m={m} onApply={() => apply(m)} onDiscard={() => discard(m)} />}
-              </>
-            )}
-          </motion.div>
-        ))}
-        {showSuggest && (
-          <div className={s.chips} role="group" aria-label="Suggestions">
-            {offered.map((x) => <button key={x} type="button" className={s.chipBtn} onClick={() => void send(x)}>{x}</button>)}
-          </div>
-        )}
-      </div>
-      <AnimatePresence>
-        {undo && (
-          <motion.div key="undo" className={s.undoRow} {...collapse}>
-            <button ref={undoBtn} type="button" className={s.undoPill} onClick={doUndo}><Undo2 size={12} aria-hidden="true" />Undo change to {labelOf(undo.applied.after)}</button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <form className={s.composer} onSubmit={(e) => { e.preventDefault(); void send(draft) }}>
-        {context && (
-          <span className={s.ctx} title={context.text}>
-            <span className={s.ctxText}>{context.label}: {context.text}</span>
-            <button type="button" className={s.ctxX} aria-label="Remove selection" onClick={() => setContext(null)}><X size={12} aria-hidden="true" /></button>
-          </span>
-        )}
-        <div className={s.inputRow}>
-          <textarea ref={composer} rows={1} className={s.input} aria-label="Ask about this page" placeholder="Ask about this page" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onComposerKey} />
-          {busy ? (
-            <button type="button" className={s.send} aria-label="Stop" onClick={stop}><Square size={12} aria-hidden="true" /></button>
-          ) : (
-            <button type="submit" className={s.send} aria-label="Send" disabled={!draft.trim()}><ArrowUp size={16} aria-hidden="true" /></button>
-          )}
-        </div>
-      </form>
-    </div>
+  const suggestList = showSuggest && (
+    <ul className={s.prompts} aria-label="Suggested prompts">
+      {offered.map((x) => (
+        <li key={x}>
+          <button type="button" className={s.promptBtn} onClick={() => void send(x)}><CornerDownRight size={14} aria-hidden="true" />{x}</button>
+        </li>
+      ))}
+    </ul>
   )
 
   return (
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
-      <div ref={root} className={`${s.root} ${className ?? ''}`} data-sheet={sheet || undefined}>
-        <div className={s.pageWrap} inert={sheet && open ? true : undefined}>
+      <div ref={root} data-house="" className={`${s.root} ${className ?? ''}`}>
+        <div className={s.pageWrap}>
+          <header className={s.pageHead}>
+            <div className={s.titles}>
+              <h1 className={s.h1}>{page.title}</h1>
+              {page.meta && <p className={s.muted}>{page.meta}</p>}
+            </div>
+            <AnimatePresence initial={false}>
+              {undo && (
+                <motion.div key="undo" className={s.undoWrap} {...collapse}>
+                  <button ref={undoBtn} type="button" className={s.textBtn} onClick={doUndo}><Undo2 size={12} aria-hidden="true" />Undo edit to {labelOf(undo.applied.after)}</button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </header>
           <div ref={pageRef} className={s.page} onMouseUp={readSelection} onKeyUp={readSelection}>
             <div className={s.pageCol}>
-              <div className={s.pageHead}>
-                <div>
-                  <h1 className={s.h1}>{page.title}</h1>
-                  {page.meta && <p className={s.muted}>{page.meta}</p>}
-                </div>
-                <AnimatePresence initial={false}>
-                  {!open && (
-                    <motion.button ref={reopen} type="button" className={s.reopen} aria-expanded={false} aria-controls={panelId} aria-label={`Open ${name}`} onClick={() => setOpen(true)}
-                      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-                      <span className={s.mark} aria-hidden="true">{mark}</span><PanelRightOpen size={14} aria-hidden="true" />
-                    </motion.button>
-                  )}
-                </AnimatePresence>
-              </div>
               {page.blocks.map((b) => (
-                <motion.div key={b.id} layout={reduced ? false : 'position'} className={s.block} data-block={b.id} transition={transitions.collapse}>
+                <motion.div key={b.id} layout={reduced ? false : 'position'} className={s.block} data-kind={b.kind} data-block={b.id} transition={transitions.collapse}>
+                  {b.kind !== 'heading' && b.label && <span className={s.caption}>{b.label}</span>}
                   <AnimatePresence mode="wait" initial={false}>
-                    <motion.div key={flat(b)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
+                    <motion.div key={flat(b)} className={s.blockBody} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
                       {b.kind === 'heading' && <h2 className={s.h2}>{b.text}</h2>}
                       {b.kind === 'paragraph' && <p className={s.p}>{b.text}</p>}
                       {b.kind === 'table' && (
-                        <table className={s.table}>
-                          <thead><tr>{b.columns.map((c, i) => <th key={c} scope="col" data-end={i === b.columns.length - 1 || undefined}>{c}</th>)}</tr></thead>
-                          <tbody>{b.rows.map((r) => <tr key={r[0]}>{r.map((cell, i) => i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i} data-end={i === r.length - 1 || undefined}>{cell}</td>)}</tr>)}</tbody>
-                        </table>
+                        <div className={s.tableWrap}>
+                          <table className={s.table}>
+                            <thead><tr>{b.columns.map((c, i) => <th key={c} scope="col" data-end={i === b.columns.length - 1 || undefined}>{c}</th>)}</tr></thead>
+                            <tbody>{b.rows.map((r) => <tr key={r[0]}>{r.map((cell, i) => i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i} data-end={i === r.length - 1 || undefined}>{cell}</td>)}</tr>)}</tbody>
+                          </table>
+                        </div>
                       )}
                     </motion.div>
                   </AnimatePresence>
@@ -450,34 +392,92 @@ export function AssistantPanel({
                     <motion.span key={sweep.n} className={s.sweep} aria-hidden="true"
                       initial={reduced ? { opacity: 0.8 } : { scaleX: 0, opacity: 0.8 }}
                       animate={reduced ? { opacity: 0 } : { scaleX: 1, opacity: 0 }}
-                      transition={{ duration: duration.considered * 2, ease: easing.enter, opacity: { duration: duration.considered * 2, ease: easing.standard, delay: reduced ? 0 : duration.considered } }} />
+                      transition={reduced ? transitions.instant : transitions.page} />
                   )}
                 </motion.div>
               ))}
             </div>
             {pickedSel && (
-              <button type="button" className={s.askSel} style={{ top: pickedSel.top, left: pickedSel.left }} onMouseDown={(e) => e.preventDefault()} onClick={askSelection}><Sparkles size={12} aria-hidden="true" />Ask about selection</button>
+              <button type="button" className={s.askSel} style={{ top: pickedSel.top, left: pickedSel.left }} onMouseDown={(e) => e.preventDefault()} onClick={askSelection}><span className={s.artSm} aria-hidden="true" dangerouslySetInnerHTML={{ __html: flameMark }} />Ask about this passage</button>
             )}
           </div>
         </div>
 
-        {sheet && (
-          <AnimatePresence>
-            {open && <motion.div key="scrim" className={s.scrim} onClick={close} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter} />}
-          </AnimatePresence>
-        )}
-        <motion.aside
-          id={panelId}
-          className={s.dock}
-          aria-label={`${name} panel`}
-          aria-hidden={!open || undefined}
-          inert={!open ? true : undefined}
-          initial={false}
-          animate={sheet ? { y: open ? 0 : '105%' } : { width: open ? '22.5rem' : 0 }}
-          transition={transitions.collapse}
-        >
-          {panel}
-        </motion.aside>
+        <AnimatePresence initial={false}>
+          {!open && (
+            <motion.button key="launcher" ref={launcher} type="button" className={s.launcher} aria-expanded={false} aria-label={`Open ${name}`} onClick={openCard}
+              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
+              <span className={s.mark} aria-hidden="true">{mark}</span>{name}
+            </motion.button>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.aside key="float" id={panelId} data-house="" className={s.float} aria-label={`${name} assistant`} onKeyDown={onKey}
+              initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={transitions.enter}>
+              <header className={s.panelHead}>
+                <span className={s.mark} aria-hidden="true">{mark}</span>
+                <span className={s.who}><span className={s.name}>{name}</span><span className={s.model}>{model}</span></span>
+                <button type="button" className={s.iconBtn} aria-label="Close assistant" aria-expanded={open} aria-controls={panelId} onClick={close}><X size={16} aria-hidden="true" /></button>
+              </header>
+              <div ref={thread} className={s.thread} data-empty={!messages.length || undefined}>
+                {!messages.length && (
+                  <div className={s.empty}>
+                    <span className={s.sketch} aria-hidden="true" dangerouslySetInnerHTML={{ __html: kilnSketch }} />
+                    <p className={s.askTitle}>What do you need from {page.title}?</p>
+                    <p className={s.muted}>Answers are simulated. Check every edit before you apply it.</p>
+                  </div>
+                )}
+                {messages.map((m) => (
+                  <motion.div key={m.id} className={s.msg} data-role={m.role} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={transitions.enter}>
+                    <span className={s.speaker}>{m.role === 'user' ? 'You' : name}</span>
+                    <div className={s.msgBody}>
+                      {m.role === 'user' ? (
+                        <p className={s.said}>{m.context && <span className={s.ctxTag}>{m.context.label}</span>}{m.text}</p>
+                      ) : (
+                        <>
+                          {(m.text || m.status === 'streaming') && (
+                            <p className={s.answer}>
+                              {m.text}
+                              {m.status === 'streaming' && !m.text && <span className={s.muted}>Looking through the quote<span className={s.dots} aria-hidden="true" /></span>}
+                            </p>
+                          )}
+                          {m.status === 'stopped' && <p className={s.status}><Square size={12} aria-hidden="true" />Stopped</p>}
+                          {m.status === 'error' && (
+                            <div className={s.errorRow} role="group" aria-label="Problem">
+                              <span className={s.status} data-tone="danger"><CircleAlert size={14} aria-hidden="true" />{name} could not answer</span>
+                              <button type="button" className={s.textBtn} onClick={() => void send(m.prompt ?? '', m.id)}><RotateCcw size={12} aria-hidden="true" />Retry</button>
+                            </div>
+                          )}
+                          {m.card && <ChangeCard m={m} onApply={() => apply(m)} onDiscard={() => discard(m)} />}
+                        </>
+                      )}
+                    </div>
+                  </motion.div>
+                ))}
+                {suggestList}
+              </div>
+              <form className={s.composer} onSubmit={(e) => { e.preventDefault(); void send(draft) }}>
+                {context && (
+                  <span className={s.ctx} title={context.text}>
+                    <span className={s.ctxText}>{context.label}: {context.text}</span>
+                    <button type="button" className={s.ctxX} aria-label="Remove picked passage" onClick={() => setContext(null)}><X size={12} aria-hidden="true" /></button>
+                  </span>
+                )}
+                <textarea ref={composer} rows={2} className={s.input} aria-label={askLabel} placeholder={askLabel} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onComposerKey} />
+                <div className={s.composerFoot}>
+                  <span className={s.hint}>Enter sends. Shift and Enter starts a new line.</span>
+                  {busy ? (
+                    <button type="button" className={s.send} aria-label="Stop" onClick={stop}><Square size={12} aria-hidden="true" /></button>
+                  ) : (
+                    <button type="submit" className={s.send} aria-label="Send" disabled={!draft.trim()}><ArrowUp size={16} aria-hidden="true" /></button>
+                  )}
+                </div>
+              </form>
+            </motion.aside>
+          )}
+        </AnimatePresence>
         <p className={s.srOnly} role="status" aria-live="polite">{note}</p>
       </div>
     </MotionConfig>
@@ -491,7 +491,9 @@ function ChangeCard({ m, onApply, onDiscard }: { m: Message; onApply: () => void
   const state = card.state
   return (
     <div className={s.change} data-state={state}>
-      <p className={s.changeLabel}>{labelOf(card.before)}</p>
+      <div className={s.changeHead}>
+        <span className={s.changeLabel}>Proposed edit to {labelOf(card.before)}</span>
+      </div>
       <p className={s.diff}>
         {diff.map((d, i) => d.k === 'del' ? <del key={i}>{d.w} </del> : d.k === 'ins' ? <ins key={i}>{d.w} </ins> : <span key={i}>{d.w} </span>)}
       </p>
@@ -499,13 +501,13 @@ function ChangeCard({ m, onApply, onDiscard }: { m: Message; onApply: () => void
         {state === 'pending' ? (
           <>
             <button type="button" className={s.applyBtn} data-apply={m.id} onClick={onApply}>Apply</button>
-            <button type="button" className={s.ghostBtn} onClick={onDiscard}>Discard</button>
+            <button type="button" className={s.textBtn} onClick={onDiscard}>Discard</button>
           </>
         ) : (
           <span className={s.status}>
             {state === 'applied' ? <Check size={14} aria-hidden="true" /> : state === 'undone' ? <Undo2 size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
             {state === 'applied' ? 'Applied to the page' : state === 'undone' ? 'Undone' : 'Discarded'}
-            {state === 'undone' && <button type="button" className={s.ghostBtn} data-apply={m.id} onClick={onApply}>Apply</button>}
+            {state === 'undone' && <button type="button" className={s.textBtn} data-apply={m.id} onClick={onApply}>Apply</button>}
           </span>
         )}
       </div>

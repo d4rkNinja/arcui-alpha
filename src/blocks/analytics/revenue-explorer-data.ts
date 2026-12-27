@@ -1,29 +1,29 @@
-/** Sample monthly revenue (in thousands of dollars) for the revenue explorer: 24 months, Sep 2024 to Aug 2026. */
+/** Sample monthly patron pledges (in dollars) for the Lantern Hill Chamber Choir friends scheme: 24 months, Nov 2024 to Oct 2026. */
 export const COUNT = 24
 export const LAST = COUNT - 1
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-/** New business revenue added each month. */
-export const added = [43, 45, 46, 40, 48, 50, 52, 51, 53, 56, 57, 59, 68, 64, 62, 47, 67, 69, 73, 72, 71, 72, 66, 64]
-/** Expansion revenue from existing customers. */
-export const expansion = [14, 16, 17, 15, 18, 19, 20, 21, 22, 22, 23, 23, 20, 27, 30, 31, 33, 26, 31, 31, 30, 31, 30, 33]
-/** Churned revenue, as negative values. */
-export const churn = [-22, -23, -24, -23, -25, -24, -26, -26, -27, -27, -28, -28, -27, -29, -28, -29, -31, -30, -35, -37, -37, -33, -38, -34]
+/** Pledges from patrons who joined that month. They peak when the season opens and at the winter concerts. */
+export const added = [520, 480, 450, 640, 410, 390, 430, 440, 420, 310, 260, 280, 560, 500, 470, 690, 450, 430, 480, 490, 470, 340, 290, 300]
+/** Extra monthly giving from existing patrons who raised their pledge. */
+export const expansion = [140, 150, 160, 260, 140, 130, 150, 160, 150, 120, 110, 110, 170, 180, 190, 330, 170, 160, 180, 190, 180, 140, 130, 140]
+/** Pledges that lapsed, as negative values. They rise over the summer break. */
+export const churn = [-210, -220, -230, -250, -240, -230, -220, -230, -240, -270, -310, -330, -240, -250, -260, -280, -260, -250, -240, -250, -270, -300, -340, -350]
 
 export const net = added.map((v, i) => v + expansion[i] + churn[i])
 export const stack = added.map((v, i) => v + expansion[i])
 
-/** Monthly recurring revenue at the end of Aug 2025, in dollars. */
-const MRR_AUG_2025 = 1_798_500
-const mrrCache: number[] = new Array<number>(COUNT).fill(MRR_AUG_2025)
-// Walk outward from Aug 2025 (index 11): earlier months subtract later net change, later months add their own.
-for (let i = 10; i >= 0; i--) mrrCache[i] = mrrCache[i + 1] - net[i + 1] * 1000
-for (let i = 12; i < COUNT; i++) mrrCache[i] = mrrCache[i - 1] + net[i] * 1000
-/** MRR at the end of month `i`. Index -1 is the month before the data starts. */
-export const mrrAt = (i: number) => (i < 0 ? mrrCache[0] - net[0] * 1000 : mrrCache[i])
+/** Total monthly pledges standing at the end of Oct 2025, in dollars. */
+const PLEDGES_AUG_2025 = 17_985
+const pledgeCache: number[] = new Array<number>(COUNT).fill(PLEDGES_AUG_2025)
+// Walk outward from Oct 2025 (index 11): earlier months subtract later net change, later months add their own.
+for (let i = 10; i >= 0; i--) pledgeCache[i] = pledgeCache[i + 1] - net[i + 1]
+for (let i = 12; i < COUNT; i++) pledgeCache[i] = pledgeCache[i - 1] + net[i]
+/** Standing monthly pledges at the end of month `i`. Index -1 is the month before the data starts. */
+export const mrrAt = (i: number) => (i < 0 ? pledgeCache[0] - net[0] : pledgeCache[i])
 
-export const monthOf = (i: number) => (8 + i + 120) % 12
-export const yearOf = (i: number) => 2024 + Math.floor((8 + i) / 12)
+export const monthOf = (i: number) => (10 + i) % 12
+export const yearOf = (i: number) => 2024 + Math.floor((10 + i) / 12)
 export const monthName = (i: number) => monthNames[monthOf(i)]
 export const monthLong = (i: number) => `${monthName(i)} ${yearOf(i)}`
 
@@ -37,6 +37,9 @@ export const presets: Array<{ value: string; label: string; win: Win }> = [
 
 const avg = (list: number[]) => list.reduce((x, y) => x + y, 0) / Math.max(1, list.length)
 const slice = (list: number[], a: number, b: number) => list.slice(a, b + 1)
+
+/** Sum of one series across a month window. */
+export const total = (list: number[], { a, b }: Win) => slice(list, a, b).reduce((x, y) => x + y, 0)
 
 export interface Kpis {
   mrr: number
@@ -52,7 +55,7 @@ export interface Kpis {
 /** Figures for a month window, compared with the window of the same length right before it when there is one. */
 export function kpis({ a, b }: Win): Kpis {
   const months = b - a + 1
-  const rate = (from: number, to: number) => avg(Array.from({ length: to - from + 1 }, (_, k) => (Math.abs(churn[from + k]) * 1000) / mrrAt(from + k - 1) * 100))
+  const rate = (from: number, to: number) => avg(Array.from({ length: to - from + 1 }, (_, k) => (Math.abs(churn[from + k]) / mrrAt(from + k - 1)) * 100))
   const netAvg = avg(slice(net, a, b))
   const hasPrev = a - months >= 0
   const churnRate = rate(a, b)
@@ -68,7 +71,7 @@ export function kpis({ a, b }: Win): Kpis {
   }
 }
 
-/** The range of values the chart needs for a window, given which series are visible and whether last period is drawn. */
+/** The range of values the chart needs for a window, given which series are visible and whether the earlier period is drawn. */
 export function domain({ a, b }: Win, on: { added: boolean; expansion: boolean; churn: boolean }, compare: boolean) {
   const from = Math.max(0, Math.floor(a))
   const to = Math.min(LAST, Math.ceil(b))
@@ -82,7 +85,7 @@ export function domain({ a, b }: Win, on: { added: boolean; expansion: boolean; 
     top = Math.max(top, ...tops)
     if (on.churn) bottom = Math.min(bottom, churn[i])
   }
-  if (top <= 0) top = 100
+  if (top <= 0) top = 1000
   return { top: top * 1.04, bottom: bottom * 1.04 }
 }
 

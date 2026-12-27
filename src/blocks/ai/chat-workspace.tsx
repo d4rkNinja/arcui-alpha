@@ -1,10 +1,11 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUp, Asterisk, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Globe, Paperclip, Pencil, Plus, RefreshCw, Search, Square, ThumbsDown, ThumbsUp, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Copy, Paperclip, Pencil, Plus, RefreshCw, Square, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { collapse, fade, pop, enter, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
+import { leafMark, scoopMark, steamMark } from './chat-workspace-art'
 import { Inline, Markdown } from './chat-workspace-markdown'
 import {
   models as sampleModels, sampleHistory, sampleQuestion, sampleReply, scriptedReply, suggestions as sampleSuggestions,
@@ -32,7 +33,7 @@ function reveal(full: string, words: number) {
 
 const firstChat: Chat = {
   id: 'main',
-  title: 'Add a column to a large table',
+  title: 'Water for the Assam flush',
   turns: [
     { id: 't1', role: 'user', current: 0, versions: [{ text: sampleQuestion }] },
     { id: 't2', role: 'assistant', current: 0, versions: [sampleReply] },
@@ -40,9 +41,9 @@ const firstChat: Chat = {
 }
 
 export interface ChatWorkspaceProps {
-  /** Conversations in the title menu. The first one opens. */
+  /** Conversations in the left rail. The first one opens. */
   chats?: Chat[]
-  /** Models in the header menu. */
+  /** Models offered in the choice above the composer. */
   models?: ChatModel[]
   /** Heading of the empty state. */
   greeting?: string
@@ -52,8 +53,8 @@ export interface ChatWorkspaceProps {
   suggestions?: { label: string; prompt: string }[]
 }
 
-/** A chat card with several conversations, a model menu, streaming replies with reasoning, tool chips and citations, versions on edit or retry, and Stop. Replies are scripted samples. */
-export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], models = sampleModels, greeting = 'What are we working on?', placeholder = 'Ask anything', suggestions = sampleSuggestions }: ChatWorkspaceProps) {
+/** A tea desk chat: a rail of conversations beside a transcript with the speaker in a margin column, a model choice above the composer, streaming replies with reasoning, tool lines and citations, versions on edit or retry, and Stop. Replies are scripted samples. */
+export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], models = sampleModels, greeting = 'What are we pouring today?', placeholder = 'Ask about a tea, a pour or a booking', suggestions = sampleSuggestions }: ChatWorkspaceProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const thread = useRef<HTMLDivElement>(null)
@@ -135,10 +136,17 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
   const newChat = () => {
     if (streaming) stop()
     const id = `c${nextId.current++}`
-    setChats((all) => [{ id, title: 'New chat', turns: [] }, ...all])
+    setChats((all) => [{ id, title: 'New conversation', turns: [] }, ...all])
     setActiveId(id)
-    say('New chat')
+    say('New conversation')
     box.current?.focus()
+  }
+  const openChat = (id: string) => {
+    if (id === chat.id) return
+    if (streaming) stop()
+    setActiveId(id)
+    stuck.current = true
+    say(`Opened ${chats.find((c) => c.id === id)?.title ?? ''}`)
   }
   const copy = (text: string, note = 'Copied') => {
     void navigator.clipboard?.writeText(text).catch(() => undefined)
@@ -182,123 +190,163 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
   const phaseOf = (turn: ChatTurn): 'thinking' | 'tools' | 'text' | 'idle' => (run && run.turn === turn.id ? (run.tick < THINK ? 'thinking' : run.tick < TOOLS ? 'tools' : 'text') : 'idle')
 
   return (
-    <section className={s.card} aria-label="AI chat">
-      <header className={s.header}>
-        <Menu
-          label="Conversations"
-          items={chats.map((c) => ({ id: c.id, label: c.title }))}
-          selected={chat.id}
-          onPick={(id) => { if (streaming) stop(); setActiveId(id); stuck.current = true; say(`Opened ${chats.find((c) => c.id === id)?.title ?? ''}`) }}
-          trigger={<span className={s.title}>{chat.title}</span>}
-        />
-        <span className={s.spacer} />
-        <Menu
-          label="Model"
-          items={models.map((m) => ({ id: m.id, label: m.name, note: m.note }))}
-          selected={modelId}
-          onPick={(id) => { setModelId(id); say(`Model changed to ${models.find((m) => m.id === id)?.name ?? ''}`) }}
-          trigger={<span className={s.modelChip}><Asterisk size={14} aria-hidden="true" />{model.name}</span>}
-          align="end"
-        />
-        <button type="button" className={s.newChat} onClick={newChat}><Plus size={14} aria-hidden="true" /><span className={s.hideNarrow}>New chat</span></button>
-      </header>
+    <section data-house className={s.root} aria-label="Tea desk chat">
+      <div className={s.shell}>
+      <aside className={s.rail}>
+        <div className={s.railHead}>
+          <h3 className={s.railTitle}>Conversations</h3>
+          <button type="button" className={s.newChat} onClick={newChat}><Plus size={14} aria-hidden="true" />Begin thread</button>
+        </div>
+        <nav aria-label="Conversations" className={s.railNav}>
+          <ul className={s.railList}>
+            {chats.map((c) => (
+              <li key={c.id}>
+                <button type="button" className={s.railItem} aria-current={c.id === chat.id ? 'true' : undefined} onClick={() => openChat(c.id)}>
+                  {c.id === chat.id && <motion.span layoutId={`${uid}-rail`} className={s.railMark} transition={reduced ? transitions.instant : transitions.layout} />}
+                  <span className={s.railText}>{c.title}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
 
-      <div className={s.threadWrap}>
-        <div ref={thread} className={s.thread} onScroll={onScroll} tabIndex={0} aria-label="Conversation">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={chat.id} className={s.column} {...(reduced ? fade : enter)}>
-              {chat.turns.length === 0 ? (
-                <div className={s.empty}>
-                  <h3 className={s.greeting}>{greeting}</h3>
-                  <ul className={s.suggestions}>
-                    {suggestions.slice(0, 3).map((x) => <li key={x.label}><button type="button" className={s.suggestion} onClick={() => send(x.prompt)}><Search size={14} aria-hidden="true" />{x.label}</button></li>)}
-                  </ul>
-                </div>
-              ) : chat.turns.map((turn) => {
-                const v = turn.versions[turn.current]
-                const phase = phaseOf(turn)
-                const sources = v.sources ?? []
-                if (turn.role === 'user') {
-                  const isEditing = editing !== null && editing.turn === turn.id
+      <div className={s.main}>
+        <header className={s.header}>
+          <div className={s.headText}>
+            <h3 className={s.title}>{chat.title}</h3>
+            <span id={`${uid}-model-note`} className={s.dim}>{model.note}</span>
+          </div>
+          <label className={s.modelPick}>
+            <span className={s.srOnly}>Model</span>
+            <select className={s.modelSelect} aria-describedby={`${uid}-model-note`} value={modelId} onChange={(e) => { setModelId(e.target.value); say(`Model changed to ${models.find((m) => m.id === e.target.value)?.name ?? ''}`) }}>
+              {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </select>
+            <ChevronDown size={14} aria-hidden="true" />
+          </label>
+        </header>
+
+        <div className={s.threadWrap}>
+          <div ref={thread} className={s.thread} onScroll={onScroll} tabIndex={0} aria-label="Conversation">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={chat.id} className={s.column} {...(reduced ? fade : enter)}>
+                {chat.turns.length === 0 ? (
+                  <div className={s.empty}>
+                    <h3 className={s.greeting}>{greeting}</h3>
+                    <ul className={s.suggestions}>
+                      {suggestions.slice(0, 3).map((x) => <li key={x.label}><button type="button" className={s.suggestion} onClick={() => send(x.prompt)}><ChevronRight size={14} aria-hidden="true" />{x.label}</button></li>)}
+                    </ul>
+                  </div>
+                ) : chat.turns.map((turn) => {
+                  const v = turn.versions[turn.current]
+                  const phase = phaseOf(turn)
+                  const sources = v.sources ?? []
+                  if (turn.role === 'user') {
+                    const isEditing = editing !== null && editing.turn === turn.id
+                    return (
+                      <article key={turn.id} className={s.turn} aria-label="You">
+                        <div className={s.speaker}><span className={s.speakerName}>You</span></div>
+                        <div className={s.turnBody}>
+                          {editing && isEditing ? (
+                            <div className={s.editBox}>
+                              <textarea className={s.editField} aria-label="Edit message" autoFocus value={editing.text} onChange={(e) => setEditing({ turn: turn.id, text: e.target.value })}
+                                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendEdit(turn, editing.text) } else if (e.key === 'Escape') setEditing(null) }} />
+                              <div className={s.editActions}>
+                                <button type="button" className={s.textButton} onClick={() => setEditing(null)}>Cancel</button>
+                                <button type="button" className={s.sendSmall} onClick={() => sendEdit(turn, editing.text)}>Send</button>
+                              </div>
+                            </div>
+                          ) : (
+                            <p className={s.ask}><Inline text={v.text} sources={[]} /></p>
+                          )}
+                          {!isEditing && (
+                            <div className={s.actions}>
+                              <Versions turn={turn} onStep={(d) => setVersion(turn, d)} />
+                              <IconButton label="Copy message" onClick={() => copy(v.text, 'Message copied')}><Copy size={14} aria-hidden="true" /></IconButton>
+                              <IconButton label="Edit message" onClick={() => setEditing({ turn: turn.id, text: v.text })}><Pencil size={14} aria-hidden="true" /></IconButton>
+                            </div>
+                          )}
+                        </div>
+                      </article>
+                    )
+                  }
+                  const live = phase !== 'idle'
+                  const shownText = phase === 'text' && run ? reveal(v.text, (run.tick - TOOLS) * 3) : phase === 'idle' ? v.text : ''
+                  const author = models.find((m) => m.id === v.model)?.name ?? model.name
                   return (
-                    <article key={turn.id} className={s.userTurn} aria-label="You">
-                      {editing && isEditing ? (
-                        <div className={s.editBox}>
-                          <textarea className={s.editField} aria-label="Edit message" autoFocus value={editing.text} onChange={(e) => setEditing({ turn: turn.id, text: e.target.value })}
-                            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendEdit(turn, editing.text) } else if (e.key === 'Escape') setEditing(null) }} />
-                          <div className={s.editActions}>
-                            <button type="button" className={s.textButton} onClick={() => setEditing(null)}>Cancel</button>
-                            <button type="button" className={s.sendSmall} onClick={() => sendEdit(turn, editing.text)}>Send</button>
+                    <article key={turn.id} className={s.turn} data-bot="" aria-label="Assistant" aria-busy={live || undefined}>
+                      <div className={s.speaker}>
+                        <img className={s.leaf} src={leafMark} alt="" width="20" height="20" />
+                        <span className={s.speakerName}>{author}</span>
+                      </div>
+                      <div className={s.answer}>
+                        <div className={s.answerHead}>
+                          <span className={s.answerLabel}>Answer</span>
+                          {!live && (
+                            <div className={s.reactions}>
+                              <IconButton label="Helpful reply" pressed={v.rating === 'up'} onClick={() => rate(turn, 'up')}><ThumbsUp size={14} aria-hidden="true" /></IconButton>
+                              <IconButton label="Unhelpful reply" pressed={v.rating === 'down'} onClick={() => rate(turn, 'down')}><ThumbsDown size={14} aria-hidden="true" /></IconButton>
+                            </div>
+                          )}
+                        </div>
+                        <div className={s.answerBody}>
+                          {phase === 'thinking' && <p className={s.status}><img src={steamMark} alt="" width="16" height="16" /><span data-shimmer="">Working it out</span></p>}
+                          {phase === 'tools' && v.tools?.map((tool) => <p key={tool.id} className={s.status}><img src={scoopMark} alt="" width="14" height="14" /><span data-shimmer="">{tool.running}</span></p>)}
+                          {shownText && <Markdown text={shownText} sources={sources} onCopied={say} />}
+                          {v.status === 'stopped' && <p className={s.stopped}>Stopped</p>}
+                        </div>
+                        {!live && (
+                          <div className={s.answerFoot}>
+                            <Reasoning v={v} reduced={reduced} uid={`${uid}-${turn.id}`} />
+                            {v.tools?.map((tool) => <ToolChip key={tool.id} tool={tool} sources={sources} reduced={reduced} uid={`${uid}-${turn.id}-${tool.id}`} />)}
+                            <div className={s.footActions}>
+                              <Versions turn={turn} onStep={(d) => setVersion(turn, d)} />
+                              <IconButton label="Copy reply" onClick={() => copy(v.text, 'Reply copied')}><Copy size={14} aria-hidden="true" /></IconButton>
+                              <IconButton label="Retry" onClick={() => retry(turn)} disabled={streaming}><RefreshCw size={14} aria-hidden="true" /></IconButton>
+                            </div>
                           </div>
-                        </div>
-                      ) : (
-                        <div className={s.bubble}><Inline text={v.text} sources={[]} /></div>
-                      )}
-                      {!isEditing && (
-                        <div className={s.actions}>
-                          <Versions turn={turn} onStep={(d) => setVersion(turn, d)} />
-                          <IconButton label="Copy message" onClick={() => copy(v.text, 'Message copied')}><Copy size={14} aria-hidden="true" /></IconButton>
-                          <IconButton label="Edit message" onClick={() => setEditing({ turn: turn.id, text: v.text })}><Pencil size={14} aria-hidden="true" /></IconButton>
-                        </div>
-                      )}
+                        )}
+                      </div>
                     </article>
                   )
-                }
-                const live = phase !== 'idle'
-                const shownText = phase === 'text' && run ? reveal(v.text, (run.tick - TOOLS) * 3) : phase === 'idle' ? v.text : ''
-                return (
-                  <article key={turn.id} className={s.botTurn} aria-label="Assistant" aria-busy={live || undefined}>
-                    <Reasoning v={v} phase={phase} reduced={reduced} uid={`${uid}-${turn.id}`} />
-                    {v.tools?.map((tool) => (phase === 'thinking' ? null : <ToolChip key={tool.id} tool={tool} sources={sources} running={phase === 'tools'} reduced={reduced} uid={`${uid}-${turn.id}-${tool.id}`} />))}
-                    {shownText && <Markdown text={shownText} sources={sources} onCopied={say} />}
-                    {v.status === 'stopped' && <p className={s.stopped}>Stopped</p>}
-                    {!live && (
-                      <div className={s.actions} data-visible="">
-                        <IconButton label="Copy reply" onClick={() => copy(v.text, 'Reply copied')}><Copy size={14} aria-hidden="true" /></IconButton>
-                        <IconButton label="Retry" onClick={() => retry(turn)} disabled={streaming}><RefreshCw size={14} aria-hidden="true" /></IconButton>
-                        <IconButton label="Good response" pressed={v.rating === 'up'} onClick={() => rate(turn, 'up')}><ThumbsUp size={14} aria-hidden="true" /></IconButton>
-                        <IconButton label="Bad response" pressed={v.rating === 'down'} onClick={() => rate(turn, 'down')}><ThumbsDown size={14} aria-hidden="true" /></IconButton>
-                        <Versions turn={turn} onStep={(d) => setVersion(turn, d)} />
-                      </div>
-                    )}
-                  </article>
-                )
-              })}
-            </motion.div>
+                })}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          <AnimatePresence>
+            {!atBottom && (
+              <motion.button type="button" className={s.jump} {...(reduced ? fade : pop)} onClick={() => { stuck.current = true; thread.current?.scrollTo({ top: thread.current.scrollHeight, behavior: reduced ? 'auto' : 'smooth' }) }}>
+                <ArrowDown size={14} aria-hidden="true" />Jump to latest
+              </motion.button>
+            )}
           </AnimatePresence>
         </div>
-        <AnimatePresence>
-          {!atBottom && (
-            <motion.button type="button" className={s.jump} {...(reduced ? fade : pop)} onClick={() => { stuck.current = true; thread.current?.scrollTo({ top: thread.current.scrollHeight, behavior: reduced ? 'auto' : 'smooth' }) }}>
-              <ArrowUp size={14} aria-hidden="true" style={{ transform: 'rotate(180deg)' }} />Jump to latest
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </div>
 
-      <form className={s.composer} onSubmit={(e) => { e.preventDefault(); if (streaming) stop(); else send() }}>
-        <AnimatePresence initial={false}>
-          {attached.length > 0 && (
-            <motion.ul className={s.files} aria-label="Attachments" {...(reduced ? fade : collapse)}>
-              {attached.map((f) => (
-                <li key={f} className={s.file}>{f}<button type="button" aria-label={`Remove ${f}`} onClick={() => setAttached(attached.filter((x) => x !== f))}><X size={12} aria-hidden="true" /></button></li>
-              ))}
-            </motion.ul>
-          )}
-        </AnimatePresence>
-        <div className={s.field}>
-          <input ref={files} type="file" multiple hidden onChange={(e) => { setAttached([...attached, ...[...(e.target.files ?? [])].map((f) => f.name)]); e.target.value = '' }} />
-          <button type="button" className={s.attach} aria-label="Attach files" onClick={() => files.current?.click()}><Paperclip size={16} aria-hidden="true" /></button>
-          <textarea ref={box} className={s.input} rows={1} aria-label="Message" placeholder={placeholder} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onKey} />
-          <button type="submit" className={s.send} aria-label={streaming ? 'Stop reply' : 'Send message'} aria-disabled={!streaming && !canSend ? true : undefined} data-idle={!streaming && !canSend ? '' : undefined}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={streaming ? 'stop' : 'send'} className={s.sendIcon} initial={reduced ? false : { opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.press}>
-                {streaming ? <Square size={12} fill="currentColor" aria-hidden="true" /> : <ArrowUp size={16} aria-hidden="true" />}
-              </motion.span>
-            </AnimatePresence>
-          </button>
-        </div>
-      </form>
+        <form className={s.composer} onSubmit={(e) => { e.preventDefault(); if (streaming) stop(); else send() }}>
+          <AnimatePresence initial={false}>
+            {attached.length > 0 && (
+              <motion.ul className={s.files} aria-label="Attachments" {...(reduced ? fade : collapse)}>
+                {attached.map((f) => (
+                  <li key={f} className={s.file}>{f}<button type="button" aria-label={`Remove ${f}`} onClick={() => setAttached(attached.filter((x) => x !== f))}><X size={12} aria-hidden="true" /></button></li>
+                ))}
+              </motion.ul>
+            )}
+          </AnimatePresence>
+          <div className={s.dock}>
+            <input ref={files} type="file" multiple hidden onChange={(e) => { setAttached([...attached, ...[...(e.target.files ?? [])].map((f) => f.name)]); e.target.value = '' }} />
+            <button type="button" className={s.attach} aria-label="Add documents" onClick={() => files.current?.click()}><Paperclip size={16} aria-hidden="true" /></button>
+            <textarea ref={box} className={s.input} rows={1} aria-label="Your question" placeholder={placeholder} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onKey} />
+            <button type="submit" className={s.send} aria-label={streaming ? 'Stop reply' : 'Send message'} aria-disabled={!streaming && !canSend ? true : undefined} data-idle={!streaming && !canSend ? '' : undefined}>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span key={streaming ? 'stop' : 'send'} className={s.sendIcon} initial={reduced ? false : { opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.press}>
+                  {streaming ? <Square size={12} fill="currentColor" aria-hidden="true" /> : <ArrowUp size={16} aria-hidden="true" />}
+                </motion.span>
+              </AnimatePresence>
+            </button>
+          </div>
+        </form>
+      </div>
+      </div>
       <p className={s.srOnly} role="status" aria-live="polite">{message}</p>
     </section>
   )
@@ -319,22 +367,14 @@ function Versions({ turn, onStep }: { turn: ChatTurn; onStep: (delta: number) =>
   )
 }
 
-function Reasoning({ v, phase, reduced, uid }: { v: ChatVariant; phase: string; reduced: boolean; uid: string }) {
+function Reasoning({ v, reduced, uid }: { v: ChatVariant; reduced: boolean; uid: string }) {
   const [open, setOpen] = useState(false)
   if (!v.reasoning) return null
-  const thinking = phase === 'thinking'
   return (
     <div className={s.reasoning}>
-      <button type="button" className={s.thought} aria-expanded={open} aria-controls={uid} disabled={thinking} onClick={() => setOpen(!open)}>
-        <Asterisk size={16} className={s.mark} aria-hidden="true" />
-        <span className={s.thoughtLabel} data-shimmer={thinking ? '' : undefined}>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={thinking ? 'thinking' : 'done'} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.enter}>
-              {thinking ? 'Thinking' : `Thought for ${v.seconds ?? 4}s`}
-            </motion.span>
-          </AnimatePresence>
-        </span>
-        {!thinking && <ChevronRight size={14} className={s.chev} data-open={open ? '' : undefined} aria-hidden="true" />}
+      <button type="button" className={s.textToggle} aria-expanded={open} aria-controls={uid} onClick={() => setOpen(!open)}>
+        <ChevronRight size={14} className={s.chev} data-open={open ? '' : undefined} aria-hidden="true" />
+        Why this answer
       </button>
       <AnimatePresence initial={false}>
         {open && <motion.p id={uid} className={s.reasoningText} {...(reduced ? fade : collapse)}>{v.reasoning}</motion.p>}
@@ -343,64 +383,19 @@ function Reasoning({ v, phase, reduced, uid }: { v: ChatVariant; phase: string; 
   )
 }
 
-function ToolChip({ tool, sources, running, reduced, uid }: { tool: { running: string; done: string; summary: string }; sources: { title: string; domain: string; url: string }[]; running: boolean; reduced: boolean; uid: string }) {
+function ToolChip({ tool, sources, reduced, uid }: { tool: { running: string; done: string; summary: string }; sources: { title: string; domain: string; url: string }[]; reduced: boolean; uid: string }) {
   const [open, setOpen] = useState(false)
   return (
     <div className={s.tool}>
-      <button type="button" className={s.toolChip} aria-expanded={open} aria-controls={uid} disabled={running} onClick={() => setOpen(!open)}>
-        <Search size={14} aria-hidden="true" />
-        <span data-shimmer={running ? '' : undefined}>{running ? tool.running : tool.done}</span>
-        {!running && <><span className={s.glyphs} aria-hidden="true"><Globe size={12} /></span><span className={s.dim}>{tool.summary}</span></>}
+      <button type="button" className={s.textToggle} aria-expanded={open} aria-controls={uid} onClick={() => setOpen(!open)}>
+        <ChevronRight size={14} className={s.chev} data-open={open ? '' : undefined} aria-hidden="true" />
+        {tool.done}, {tool.summary}
       </button>
       <AnimatePresence initial={false}>
         {open && (
           <motion.ul id={uid} className={s.sourceList} {...(reduced ? fade : collapse)}>
             {sources.map((src, i) => <li key={src.url + i}><a href={src.url} target="_blank" rel="noreferrer"><span className={s.sourceNum}>{i + 1}</span><span className={s.sourceTitle}>{src.title}</span><span className={s.dim}>{src.domain}</span></a></li>)}
           </motion.ul>
-        )}
-      </AnimatePresence>
-    </div>
-  )
-}
-
-interface MenuItem { id: string; label: string; note?: string }
-
-function Menu({ label, items, selected, onPick, trigger, align }: { label: string; items: MenuItem[]; selected: string; onPick: (id: string) => void; trigger: ReactNode; align?: 'end' }) {
-  const id = useId()
-  const wrap = useRef<HTMLDivElement>(null)
-  const button = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    if (!open) return undefined
-    const close = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false) }
-    document.addEventListener('pointerdown', close)
-    wrap.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
-    return () => document.removeEventListener('pointerdown', close)
-  }, [open])
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const list = [...(wrap.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])]
-    const at = list.indexOf(document.activeElement as HTMLElement)
-    if (e.key === 'ArrowDown') list[(at + 1) % list.length]?.focus()
-    else if (e.key === 'ArrowUp') list[(at - 1 + list.length) % list.length]?.focus()
-    else if (e.key === 'Escape') { setOpen(false); button.current?.focus() }
-    else return
-    e.preventDefault()
-  }
-  return (
-    <div ref={wrap} className={s.menuWrap}>
-      <button ref={button} type="button" className={s.menuTrigger} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)} onKeyDown={(e) => { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); setOpen(true) } }}>
-        <span className={s.srOnly}>{label}: </span>{trigger}<ChevronDown size={14} aria-hidden="true" />
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div id={id} role="menu" aria-label={label} className={s.menu} data-align={align} onKeyDown={onKey} {...pop}>
-            {items.map((item) => (
-              <button key={item.id} type="button" role="menuitemradio" aria-checked={item.id === selected} className={s.menuItem} onClick={() => { onPick(item.id); setOpen(false); button.current?.focus() }}>
-                <span className={s.menuLabel}>{item.label}</span>{item.note && <span className={s.dim}>{item.note}</span>}
-                {item.id === selected && <Check size={14} aria-hidden="true" className={s.menuCheck} />}
-              </button>
-            ))}
-          </motion.div>
         )}
       </AnimatePresence>
     </div>

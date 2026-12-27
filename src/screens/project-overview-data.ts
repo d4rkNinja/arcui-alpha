@@ -1,6 +1,6 @@
-/** Sample workspace for the fictional company Tidewater. Replace with your own records. */
-export type Stage = 'Planned' | 'In progress' | 'Review' | 'Done'
-export type Health = 'On track' | 'At risk' | 'Off track'
+/** Sample jobs for the fictional installer Sunmoor. Replace with your own records. */
+export type Stage = 'To do' | 'In hand' | 'Checking' | 'Closed'
+export type Health = 'On track' | 'Behind' | 'Blocked'
 
 export interface ProjectTask {
   /** Stable id. */
@@ -27,7 +27,7 @@ export interface ProjectMilestone {
 }
 
 export interface ProjectRecord {
-  /** Stable id: checkout, mobile, api or brand. */
+  /** Stable id: barn, school, terrace or yard. */
   id: string
   /** Display name. */
   name: string
@@ -35,9 +35,9 @@ export interface ProjectRecord {
   summary: string
   /** Starting health. */
   health: Health
-  /** Launch date as shown. */
+  /** Switch-on date as shown. */
   launch: string
-  /** Everyone on the project. */
+  /** Everyone on the job. */
   members: string[]
   /** Milestones in order. */
   milestones: ProjectMilestone[]
@@ -58,8 +58,8 @@ export interface ActivityEntry {
   kind: 'task' | 'comment' | 'status'
 }
 
-/** The date the sample data is set on: Thursday 12 November 2026, as month * 100 + day. */
-export const today = 1112
+/** The date the sample data is set on: Thursday 19 November 2026, as month * 100 + day. */
+export const today = 1119
 
 const t = (id: string, title: string, milestone: string, stage: Stage, due: string, assignee: string): ProjectTask => {
   const [month, day] = due.split(' ')
@@ -69,71 +69,72 @@ const t = (id: string, title: string, milestone: string, stage: Stage, due: stri
 
 export const projectRecords: ProjectRecord[] = [
   {
-    id: 'checkout', name: 'Checkout redesign', summary: 'Saved cards, wallets and faster address entry.', health: 'On track', launch: 'Dec 12',
-    members: ['Emma Collins', 'Marcus Johnson', 'Jasmine Brooks', 'Nathan Cole', 'Olivia Bennett', 'Daniel Kim'],
-    milestones: [{ id: 'cards', name: 'Saved cards' }, { id: 'wallets', name: 'Wallets' }, { id: 'address', name: 'Address autocomplete' }], focus: 'address',
+    id: 'barn', name: 'Wickham Dairy roof', summary: 'Eleven kilowatts over the milking parlour, with a store for the evening milking.', health: 'On track', launch: 'Dec 14',
+    members: ['Ottilie Brandt', 'Fenn Achterberg', 'Calla Dunmore', 'Yusuf Marlowe', 'Ingrid Osei', 'Bastian Kerr'],
+    milestones: [{ id: 'survey', name: 'Survey' }, { id: 'mounting', name: 'Mounting' }, { id: 'cabling', name: 'Cabling' }, { id: 'handover', name: 'Handover' }], focus: 'cabling',
   },
   {
-    id: 'mobile', name: 'Mobile app 3.0', summary: 'Offline mode and a faster launch on older phones.', health: 'At risk', launch: 'Jan 20',
-    members: ['Mateo Alvarez', 'Sofia Ramirez', 'Emma Collins'], milestones: [{ id: 'offline', name: 'Offline mode' }], focus: 'offline',
+    id: 'school', name: 'Torrance Primary carport', summary: 'A canopy over the staff car park with four charge points.', health: 'Behind', launch: 'Jan 25',
+    members: ['Leopold Vance', 'Marisol Teague', 'Ottilie Brandt'], milestones: [{ id: 'footings', name: 'Footings' }, { id: 'canopy', name: 'Canopy' }], focus: 'footings',
   },
   {
-    id: 'api', name: 'Partner API', summary: 'Webhooks and scoped keys for integration partners.', health: 'On track', launch: 'Dec 4',
-    members: ['Daniel Kim', 'Ryan Sullivan', 'Emma Collins'], milestones: [{ id: 'hooks', name: 'Webhooks' }], focus: 'hooks',
+    id: 'terrace', name: 'Fallow Row battery', summary: 'One battery shared by six cottages on a single cable.', health: 'On track', launch: 'Dec 5',
+    members: ['Bastian Kerr', 'Wendeline Pryor', 'Ottilie Brandt'], milestones: [{ id: 'pad', name: 'Pad and cabinet' }, { id: 'links', name: 'Cottage links' }], focus: 'pad',
   },
   {
-    id: 'brand', name: 'Brand refresh', summary: 'A calmer identity across product and marketing.', health: 'Off track', launch: 'Feb 3',
-    members: ['Jasmine Brooks', 'Chloe Nguyen', 'Sofia Ramirez'], milestones: [{ id: 'identity', name: 'Identity' }], focus: 'identity',
+    id: 'yard', name: 'Quarry Lane depot roof', summary: 'Panels on our own depot to run the van charging bay.', health: 'Blocked', launch: 'Feb 8',
+    members: ['Calla Dunmore', 'Dov Haraldsen', 'Marisol Teague'], milestones: [{ id: 'planning', name: 'Planning' }], focus: 'planning',
   },
 ]
 
 export const projectTasks: ProjectTask[] = [
-  t('a1', 'Design states for unmatched addresses', 'address', 'In progress', 'Nov 12', 'Emma Collins'),
-  t('a2', 'Autocomplete field with keyboard support', 'address', 'In progress', 'Nov 14', 'Marcus Johnson'),
-  t('a3', 'Address lookup service behind a feature flag', 'address', 'Review', 'Nov 13', 'Daniel Kim'),
-  t('a4', 'Copy for address errors and hints', 'address', 'Review', 'Nov 10', 'Jasmine Brooks'),
-  t('a5', 'Validate postcodes for the UK, Germany and Switzerland', 'address', 'Planned', 'Nov 18', 'Nathan Cole'),
-  t('a6', 'Track the autocomplete accept rate', 'address', 'Planned', 'Nov 19', 'Olivia Bennett'),
-  t('a7', 'Pick an address data provider', 'address', 'Done', 'Nov 3', 'Daniel Kim'),
-  t('a8', 'Write the address entry brief', 'address', 'Done', 'Nov 2', 'Emma Collins'),
-  t('c1', 'Card vault migration plan', 'cards', 'Done', 'Oct 20', 'Nathan Cole'),
-  t('c2', 'Saved card list design', 'cards', 'Done', 'Oct 24', 'Jasmine Brooks'),
-  t('c3', 'Remove card confirmation', 'cards', 'Done', 'Oct 29', 'Marcus Johnson'),
-  t('c4', 'Default card selection', 'cards', 'Done', 'Nov 1', 'Marcus Johnson'),
-  t('c5', 'Expired card reminders', 'cards', 'Done', 'Nov 4', 'Daniel Kim'),
-  t('c6', 'Card nickname field', 'cards', 'In progress', 'Nov 16', 'Emma Collins'),
-  t('w1', 'Wallet button placement test', 'wallets', 'Done', 'Nov 5', 'Jasmine Brooks'),
-  t('w2', 'Wallet payment sheet integration', 'wallets', 'In progress', 'Nov 20', 'Marcus Johnson'),
-  t('w3', 'Fallback when a wallet is unavailable', 'wallets', 'Planned', 'Nov 23', 'Daniel Kim'),
-  t('w4', 'Wallet receipts', 'wallets', 'Planned', 'Nov 25', 'Olivia Bennett'),
-  t('w5', 'Wallet analytics events', 'wallets', 'Planned', 'Nov 26', 'Nathan Cole'),
-  t('w6', 'Wallet accessibility review', 'wallets', 'Planned', 'Dec 1', 'Emma Collins'),
-  t('m1', 'Cache the last sync on device', 'offline', 'Done', 'Nov 6', 'Mateo Alvarez'),
-  t('m2', 'Queue edits while offline', 'offline', 'In progress', 'Nov 17', 'Mateo Alvarez'),
-  t('m3', 'Conflict messages', 'offline', 'Planned', 'Nov 24', 'Sofia Ramirez'),
-  t('m4', 'Offline banner', 'offline', 'Planned', 'Nov 27', 'Emma Collins'),
-  t('p1', 'Signing key rotation', 'hooks', 'Done', 'Nov 3', 'Daniel Kim'),
-  t('p2', 'Delivery retries', 'hooks', 'Done', 'Nov 9', 'Daniel Kim'),
-  t('p3', 'Webhook log screen', 'hooks', 'Review', 'Nov 13', 'Ryan Sullivan'),
-  t('p4', 'Partner onboarding guide', 'hooks', 'Planned', 'Nov 21', 'Emma Collins'),
-  t('b1', 'Logo exploration', 'identity', 'Planned', 'Nov 30', 'Jasmine Brooks'),
-  t('b2', 'Colour and type direction', 'identity', 'Planned', 'Dec 7', 'Sofia Ramirez'),
-  t('b3', 'Brand voice notes', 'identity', 'Planned', 'Dec 10', 'Chloe Nguyen'),
+  t('s1', 'Measure the milking parlour roof', 'survey', 'Closed', 'Oct 26', 'Yusuf Marlowe'),
+  t('s2', 'Check the barn trusses with the farm engineer', 'survey', 'Closed', 'Oct 28', 'Ingrid Osei'),
+  t('s3', 'Photograph the meter room', 'survey', 'Closed', 'Oct 29', 'Ottilie Brandt'),
+  t('m1', 'Fit hooks along the east slope', 'mounting', 'Closed', 'Nov 5', 'Fenn Achterberg'),
+  t('m2', 'Fit hooks along the west slope', 'mounting', 'Closed', 'Nov 9', 'Fenn Achterberg'),
+  t('m3', 'Lift and clamp the first twelve panels', 'mounting', 'Checking', 'Nov 17', 'Calla Dunmore'),
+  t('m4', 'Lift and clamp the remaining panels', 'mounting', 'In hand', 'Nov 21', 'Calla Dunmore'),
+  t('m5', 'Replace the cracked slates by the gutter', 'mounting', 'To do', 'Nov 24', 'Yusuf Marlowe'),
+  t('c1', 'Pull cable through the parlour conduit', 'cabling', 'In hand', 'Nov 19', 'Fenn Achterberg'),
+  t('c2', 'Label every string at the combiner', 'cabling', 'In hand', 'Nov 20', 'Ottilie Brandt'),
+  t('c3', 'Test the long cable run', 'cabling', 'Checking', 'Nov 18', 'Bastian Kerr'),
+  t('c4', 'Write the earth bond notes', 'cabling', 'Checking', 'Nov 16', 'Ingrid Osei'),
+  t('c5', 'Fit the isolator on the gable wall', 'cabling', 'To do', 'Nov 25', 'Yusuf Marlowe'),
+  t('c6', 'Mount the inverter in the plant room', 'cabling', 'To do', 'Nov 26', 'Bastian Kerr'),
+  t('c7', 'Choose the monitoring unit position', 'cabling', 'Closed', 'Nov 10', 'Bastian Kerr'),
+  t('h1', 'Send the export limit form', 'handover', 'In hand', 'Nov 27', 'Bastian Kerr'),
+  t('h2', 'Print the commissioning pack', 'handover', 'To do', 'Dec 2', 'Yusuf Marlowe'),
+  t('h3', 'Show the farm office the app', 'handover', 'To do', 'Dec 11', 'Ottilie Brandt'),
+  t('h4', 'Post the warranty cards', 'handover', 'To do', 'Dec 12', 'Ingrid Osei'),
+  t('f1', 'Dig six footing pits', 'footings', 'Closed', 'Nov 11', 'Leopold Vance'),
+  t('f2', 'Pour the first three footings', 'footings', 'In hand', 'Nov 22', 'Leopold Vance'),
+  t('f3', 'Agree the half term access plan', 'footings', 'To do', 'Nov 30', 'Ottilie Brandt'),
+  t('k1', 'Order the canopy steel', 'canopy', 'To do', 'Dec 3', 'Marisol Teague'),
+  t('k2', 'Order the charge point cable', 'canopy', 'To do', 'Dec 6', 'Marisol Teague'),
+  t('p1', 'Level the cabinet pad', 'pad', 'Closed', 'Nov 8', 'Wendeline Pryor'),
+  t('p2', 'Set the cabinet on the pad', 'pad', 'Checking', 'Nov 19', 'Wendeline Pryor'),
+  t('p3', 'Fire rating note for the cabinet', 'pad', 'In hand', 'Nov 23', 'Bastian Kerr'),
+  t('l1', 'Run cable to cottages one to three', 'links', 'To do', 'Dec 1', 'Wendeline Pryor'),
+  t('l2', 'Run cable to cottages four to six', 'links', 'To do', 'Dec 4', 'Wendeline Pryor'),
+  t('l3', 'Write to the six households', 'links', 'To do', 'Nov 27', 'Ottilie Brandt'),
+  t('q1', 'Measure the depot roof', 'planning', 'To do', 'Dec 8', 'Calla Dunmore'),
+  t('q2', 'Ask the council about the listed wall', 'planning', 'To do', 'Dec 15', 'Dov Haraldsen'),
 ]
 
 export const projectActivity: ActivityEntry[] = [
-  { id: 'e1', who: 'Marcus Johnson', text: 'moved Autocomplete field with keyboard support to In progress', when: 'Today', kind: 'task' },
-  { id: 'e2', who: 'Jasmine Brooks', text: 'commented on Copy for address errors and hints', when: 'Today', kind: 'comment' },
-  { id: 'e3', who: 'Daniel Kim', text: 'sent Address lookup service behind a feature flag to Review', when: 'Yesterday', kind: 'task' },
-  { id: 'e4', who: 'Emma Collins', text: 'set the project to On track', when: 'Nov 9', kind: 'status' },
-  { id: 'e5', who: 'Nathan Cole', text: 'commented on Wallet payment sheet integration', when: 'Nov 8', kind: 'comment' },
-  { id: 'e6', who: 'Daniel Kim', text: 'completed Pick an address data provider', when: 'Nov 3', kind: 'task' },
+  { id: 'e1', who: 'Fenn Achterberg', text: 'moved Pull cable through the parlour conduit to In hand', when: 'Today', kind: 'task' },
+  { id: 'e2', who: 'Ingrid Osei', text: 'commented on Write the earth bond notes', when: 'Today', kind: 'comment' },
+  { id: 'e3', who: 'Bastian Kerr', text: 'sent Test the long cable run to Checking', when: 'Yesterday', kind: 'task' },
+  { id: 'e4', who: 'Ottilie Brandt', text: 'set the job to On track', when: 'Nov 14', kind: 'status' },
+  { id: 'e5', who: 'Yusuf Marlowe', text: 'commented on Fit the isolator on the gable wall', when: 'Nov 13', kind: 'comment' },
+  { id: 'e6', who: 'Bastian Kerr', text: 'closed Choose the monitoring unit position', when: 'Nov 10', kind: 'task' },
 ]
 
 export const inboxItems = [
-  { id: 'i1', text: 'Jasmine Brooks mentioned you in Copy for address errors and hints', when: '2h' },
-  { id: 'i2', text: 'Daniel Kim sent Address lookup service behind a feature flag to Review', when: '5h' },
-  { id: 'i3', text: 'Launch date for Checkout redesign is Dec 12', when: 'Yesterday' },
+  { id: 'i1', text: 'Ingrid Osei mentioned you in Write the earth bond notes', when: '3h' },
+  { id: 'i2', text: 'Bastian Kerr sent Test the long cable run to Checking', when: '1d' },
+  { id: 'i3', text: 'Switch-on for Wickham Dairy roof is booked for Dec 14', when: '2d' },
 ]
 
-export const stages: Stage[] = ['Planned', 'In progress', 'Review', 'Done']
+export const stages: Stage[] = ['To do', 'In hand', 'Checking', 'Closed']

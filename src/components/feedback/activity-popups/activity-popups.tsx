@@ -1,29 +1,30 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { BadgeCheck, X } from 'lucide-react'
+import { BadgeCheck, MapPin, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
+import { crewMarkPaths } from './activity-popups-art'
 import styles from './activity-popups.module.css'
 
 export interface SocialProofEvent {
   /** Stable id, used for keys and callbacks. */
   id: string
-  /** A first name or a company, shown in medium weight. */
+  /** A first name or a crew, shown in medium weight. */
   name: string
-  /** What they did, read after the name: "started a Pro trial". */
+  /** What they did, read after the name: "booked a setting shift". */
   action: string
-  /** Short context before the time, such as a city or a seat count. */
+  /** Short context under the line, such as a wall or a shift. */
   meta?: string
-  /** When it happened. Dates and timestamps render as relative time; a string renders as is. */
+  /** When it happened. Dates and timestamps render as relative time in the time chip; a string renders as is. */
   time?: Date | number | string
   /** Portrait URL for a person. */
   avatar?: string
-  /** A company mark drawn in currentColor, rendered at 18px when there is no avatar. */
+  /** A crew mark drawn in currentColor, rendered at 18px when there is no avatar. */
   logo?: ReactNode
-  /** Shows a check badge with a label. True reads Verified. */
+  /** Shows a check badge with a label. True reads Staff confirmed. */
   verified?: boolean | string
 }
 
@@ -32,29 +33,29 @@ export type ActivityPosition = 'inline' | 'bottom-left' | 'bottom-right' | 'top-
 export interface ActivityPopupsProps {
   /** The feed, oldest first. */
   events?: SocialProofEvent[]
-  /** Milliseconds between toasts. The countdown keeps its remaining time across pauses. */
+  /** Milliseconds between notes. The countdown keeps its remaining time across pauses. */
   interval?: number
-  /** Milliseconds before the first toast when nothing is prefilled. */
+  /** Milliseconds before the first note when nothing is prefilled. */
   initialDelay?: number
-  /** How many toasts stack at once. */
+  /** How many notes stack at once. */
   maxVisible?: number
-  /** How many toasts already show on mount, without an entrance. */
+  /** How many notes already show on mount, without an entrance. */
   prefill?: number
   /** Inline sits in the layout. The corners pin the stack to the viewport. */
   position?: ActivityPosition
-  /** Fans the stack out while it is hovered or holds focus. */
+  /** Fans the pile out while it is hovered or holds focus. */
   expandOnHover?: boolean
   /** Starts the feed over when it ends. */
   loop?: boolean
-  /** Stops after this many toasts in a session. */
+  /** Stops after this many notes in a session. */
   limit?: number
-  /** Pauses the cycle from outside, for example while a modal is open. */
+  /** Pauses the cycle from outside, for example while a dialog is open. */
   paused?: boolean
-  /** Called each time a toast appears. */
+  /** Called each time a note appears. */
   onShow?: (event: SocialProofEvent) => void
-  /** Called when a visitor dismisses a toast. */
+  /** Called when a visitor dismisses a note. */
   onDismiss?: (event: SocialProofEvent) => void
-  /** Makes each toast a button, for example to open pricing. */
+  /** Makes each note a button, for example to open the shift board. */
   onSelect?: (event: SocialProofEvent) => void
   /** Accessible name of the region. */
   label?: string
@@ -62,14 +63,20 @@ export interface ActivityPopupsProps {
   className?: string
 }
 
+const CrewMark = () => (
+  <svg viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    {crewMarkPaths.map((d) => <path key={d} d={d} />)}
+  </svg>
+)
+
 export const sampleSocialProofEvents: SocialProofEvent[] = [
-  { id: 'e1', name: 'Marcus', action: 'started a Team trial', meta: 'Austin', time: '2 h ago', avatar: v2Avatar('Marcus Johnson') },
-  { id: 'e2', name: 'Sofia', action: 'started a Pro trial', meta: 'Madrid', time: '2 min ago', avatar: v2Avatar('Sofia Ramirez') },
-  { id: 'e3', name: 'Daniel', action: 'subscribed to Pro yearly', meta: 'Seoul', time: '7 min ago', avatar: v2Avatar('Daniel Kim'), verified: true },
-  { id: 'e4', name: 'Hannah', action: 'upgraded to Business', meta: 'Dublin', time: '11 min ago', avatar: v2Avatar('Hannah Walsh') },
-  { id: 'e5', name: 'Orbit Labs', action: 'added 48 seats', meta: 'Toronto', time: '14 min ago', verified: 'Verified by billing' },
-  { id: 'e6', name: 'Andre', action: 'subscribed to Pro monthly', meta: 'Lagos', time: '19 min ago', avatar: v2Avatar('Andre Williams') },
-  { id: 'e7', name: 'Olivia', action: 'started a Pro trial', meta: 'Leeds', time: '23 min ago', avatar: v2Avatar('Olivia Bennett') },
+  { id: 'e1', name: 'Tomasz', action: 'claimed the blue project on the slab', meta: 'Slab wall', time: '2 h ago', avatar: v2Avatar('Tomasz Wren') },
+  { id: 'e2', name: 'Ilse', action: 'booked a setting shift', meta: 'Tuesday evening', time: '3 min ago', avatar: v2Avatar('Ilse Varga') },
+  { id: 'e3', name: 'Kofi', action: 'graded the new roof problems', meta: 'Roof cave', time: '8 min ago', avatar: v2Avatar('Kofi Adeyemi'), verified: true },
+  { id: 'e4', name: 'Rhea', action: 'logged a first lead climb', meta: 'Lead wall', time: '11 min ago', avatar: v2Avatar('Rhea Castellan') },
+  { id: 'e5', name: 'Granite Yard crew', action: 'stripped the cave for a reset', meta: 'Roof cave', time: '14 min ago', logo: <CrewMark />, verified: 'Confirmed by the head setter' },
+  { id: 'e6', name: 'Bram', action: 'sent the new arete', meta: 'Arete corner', time: '19 min ago', avatar: v2Avatar('Bram Oyelaran') },
+  { id: 'e7', name: 'Noor', action: 'booked a kids night', meta: 'Kids wall', time: '23 min ago', avatar: v2Avatar('Noor Hadley') },
 ]
 
 interface Toast { key: string; event: SocialProofEvent }
@@ -84,7 +91,7 @@ const relative = (time: Date | number, now: number) => {
 }
 const initials = (name: string) => name.split(/\s+/).map((p) => p.charAt(0)).join('').slice(0, 2).toUpperCase()
 
-/** Stacked social proof notifications that cycle on an interval, pause and fan out on hover or focus, and can be dismissed. Label the feed honestly: real events only. */
+/** A pile of gym notes that hangs from the top edge; bottom corners grow upward. Each note has a portrait tile, a two line message, and a time chip above a dismiss button. Notes cycle on an interval, pause and fan out on hover or focus. Label the feed honestly: real events only. */
 export function ActivityPopups({
   events = sampleSocialProofEvents,
   interval = 4000,
@@ -99,7 +106,7 @@ export function ActivityPopups({
   onShow,
   onDismiss,
   onSelect,
-  label = 'Recent activity',
+  label = 'Latest at the gym',
   className,
 }: ActivityPopupsProps) {
   const reduced = useReducedMotion()
@@ -120,7 +127,7 @@ export function ActivityPopups({
   const remaining = useRef(pre > 0 ? interval : initialDelay)
   const fired = useRef(false)
 
-  const top = position.startsWith('top')
+  const top = !position.startsWith('bottom')
   const sign = top ? 1 : -1
   const expanded = expandOnHover && engaged
   const done = count === 0 || (!loop && cursor >= count) || (limit !== undefined && shownCount >= limit)
@@ -191,13 +198,10 @@ export function ActivityPopups({
   const stepY = expanded ? CARD + 8 : GAP
   const reserve = `calc(${CARD / 16}rem + ${maxVisible - 1} * ${GAP / 16}rem)`
 
-  const text = (t: SocialProofEvent) => {
-    const timeText = t.time === undefined ? '' : typeof t.time === 'string' ? t.time : now === null ? '' : relative(t.time, now)
-    return [t.meta, timeText].filter(Boolean).join(' · ')
-  }
+  const whenText = (t: SocialProofEvent) => (t.time === undefined ? '' : typeof t.time === 'string' ? t.time : now === null ? '' : relative(t.time, now))
 
   return (
-    <div ref={root} className={cx(styles.root, position !== 'inline' && styles.fixed, styles[position.replace('-', '_')], className)} role="region" aria-label={label}>
+    <div ref={root} data-house className={cx(styles.root, position !== 'inline' && styles.fixed, styles[position.replace('-', '_')], className)} role="region" aria-label={label}>
       <ul
         ref={list}
         className={styles.stack}
@@ -213,22 +217,18 @@ export function ActivityPopups({
             const t = toast.event
             const hidden = d >= maxVisible
             const covered = d > 0 && !expanded
-            const verifiedLabel = typeof t.verified === 'string' ? t.verified : 'Verified'
+            const verifiedLabel = typeof t.verified === 'string' ? t.verified : 'Staff confirmed'
+            const when = whenText(t)
             const body = (
               <>
-                <span className={styles.avatar}>
-                  {t.avatar ? <img src={t.avatar} alt="" width={36} height={36} /> : t.logo ? <span className={styles.logo}>{t.logo}</span> : <span className={styles.initials} aria-hidden="true">{initials(t.name)}</span>}
+                <span className={cx(styles.avatar, !t.avatar && t.logo ? styles.avatarSquare : undefined)}>
+                  {t.avatar ? <img src={t.avatar} alt="" width={40} height={40} /> : t.logo ? <span className={styles.logo}>{t.logo}</span> : <span className={styles.initials} aria-hidden="true">{initials(t.name)}</span>}
                 </span>
                 <span className={styles.copy}>
                   <span className={styles.line}><strong className={styles.name}>{t.name}</strong> {t.action}</span>
                   <span className={styles.meta}>
-                    <span className={styles.metaText}>{text(t)}</span>
-                    {t.verified ? (
-                      <>
-                        {text(t) ? <span aria-hidden="true">·</span> : null}
-                        <span className={styles.verified}><BadgeCheck size={14} aria-hidden="true" />{verifiedLabel}</span>
-                      </>
-                    ) : null}
+                    {t.meta ? <span className={styles.metaText}><MapPin size={12} aria-hidden="true" />{t.meta}</span> : null}
+                    {t.verified ? <span className={styles.verified}><BadgeCheck size={12} aria-hidden="true" />{verifiedLabel}</span> : null}
                   </span>
                 </span>
               </>
@@ -242,9 +242,9 @@ export function ActivityPopups({
                 style={{ zIndex: Math.max(0, maxVisible - d), [top ? 'top' : 'bottom']: 0, transformOrigin: top ? 'top center' : 'bottom center' }}
                 aria-hidden={covered || hidden ? true : undefined}
                 inert={hidden}
-                initial={reduced ? { opacity: 0 } : { opacity: 0, y: -sign * 16 }}
-                animate={{ opacity: hidden ? 0 : 1, y: reduced && !expanded ? sign * d * GAP : sign * d * stepY, scale: reduced || expanded ? 1 : 1 - d * 0.05 }}
-                exit={reduced ? { opacity: 0, transition: transitions.exit } : { opacity: 0, scale: 0.95, transition: transitions.exit }}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, x: 16, y: -sign * 8 }}
+                animate={{ opacity: hidden ? 0 : 1, x: 0, y: reduced && !expanded ? sign * d * GAP : sign * d * stepY }}
+                exit={reduced ? { opacity: 0, transition: transitions.exit } : { opacity: 0, x: -16, transition: transitions.exit }}
                 transition={reduced ? transitions.instant : transitions.layout}
               >
                 <div className={cx(styles.card, covered && styles.covered)}>
@@ -253,9 +253,12 @@ export function ActivityPopups({
                   ) : (
                     <div className={styles.select}>{body}</div>
                   )}
-                  <button type="button" data-dismiss className={styles.dismiss} aria-label={`Dismiss: ${t.name} ${t.action}`} tabIndex={covered || hidden ? -1 : 0} onClick={() => { refocus.current = true; dismiss(toast) }}>
-                    <X size={14} aria-hidden="true" />
-                  </button>
+                  <span className={styles.aside}>
+                    {when ? <span className={styles.when}>{when}</span> : null}
+                    <button type="button" data-dismiss className={styles.dismiss} aria-label={`Dismiss: ${t.name} ${t.action}`} tabIndex={covered || hidden ? -1 : 0} onClick={() => { refocus.current = true; dismiss(toast) }}>
+                      <X size={14} aria-hidden="true" />
+                    </button>
+                  </span>
                 </div>
               </motion.li>
             )

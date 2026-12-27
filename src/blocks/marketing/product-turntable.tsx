@@ -7,12 +7,13 @@ import { transitions } from '../../design-system/motion/presets'
 import { duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
+import { finishTones, SHADE_TONES } from './product-turntable-art'
 import styles from './product-turntable.module.css'
 
 export interface TurntableMaterial {
   /** Stable id passed to the callbacks. */
   id: string
-  /** Label shown in the finish picker. */
+  /** Label shown in the finish list. */
   name: string
   /** Describes the object in this finish for assistive tech. */
   alt: string
@@ -23,27 +24,27 @@ export interface TurntableProduct {
   name: string
   /** Price as formatted text. */
   price: string
-  /** One line of copy under the name. */
+  /** A short paragraph about the product. */
   description: string
-  /** Up to three short specs shown in a row. */
+  /** Up to three short specs listed as rows. */
   specs?: { label: string; value: string }[]
 }
 
 const defaultProduct: TurntableProduct = {
-  name: 'Halden One',
-  price: '$690',
-  description: 'Hand-blown glass speaker with a machined aluminium base.',
+  name: 'Tarn path lantern',
+  price: '$240',
+  description: 'A hand-set stone lantern for the walk down to the upper bath. It holds one candle and has four paper-screened windows.',
   specs: [
-    { label: 'Output', value: '120 W' },
-    { label: 'Height', value: '32 cm' },
-    { label: 'Weight', value: '4.2 kg' },
+    { label: 'Height', value: '54 cm' },
+    { label: 'Weight', value: '9 kg' },
+    { label: 'Candle burn', value: '14 h' },
   ],
 }
 
 const defaultMaterials: TurntableMaterial[] = [
-  { id: 'frosted', name: 'Frosted', alt: 'Halden One in frosted glass' },
-  { id: 'clear', name: 'Clear', alt: 'Halden One in clear glass' },
-  { id: 'smoked', name: 'Smoked', alt: 'Halden One in smoked glass' },
+  { id: 'basalt', name: 'Basalt', alt: 'Tarn path lantern in dark basalt' },
+  { id: 'pumice', name: 'Pumice', alt: 'Tarn path lantern in pale pumice' },
+  { id: 'moss', name: 'Mossed stone', alt: 'Tarn path lantern in green mossed stone' },
 ]
 
 /** One view every 7.5 degrees, like a 48 frame turntable. */
@@ -64,7 +65,7 @@ const label = (deg: number) => {
 export interface ProductTurntableProps {
   /** Name, price, copy and specs. */
   product?: TurntableProduct
-  /** Finishes offered in the picker. */
+  /** Finishes offered in the list. */
   materials?: TurntableMaterial[]
   /** Controlled finish id. */
   material?: string
@@ -72,23 +73,23 @@ export interface ProductTurntableProps {
   defaultMaterial?: string
   /** Called when a finish is picked. */
   onMaterialChange?: (id: string) => void
-  /** Plays one slow turn the first time the card scrolls into view. */
+  /** Plays one slow turn the first time the lantern scrolls into view. */
   intro?: boolean
-  /** Called with the finish id when Add to bag is pressed. */
+  /** Called with the finish id when Add to order is pressed. */
   onAddToBag?: (id: string) => void
   /** Extra class on the outer wrapper. */
   className?: string
 }
 
-/** A box built from four vertical faces so it can turn in CSS 3D. */
-function Block({ part, w, d, h, children }: { part: string; w: number; d: number; h: number; children?: ReactNode }) {
-  const size = { '--w': `${w}px`, '--d': `${d}px`, '--h': `${h}px` } as CSSProperties
+/** A box built from four vertical faces so it can turn in CSS 3D. Each face carries the same children, such as a window. */
+function Block({ part, w, d, h, bottom, children }: { part: string; w: number; d: number; h: number; bottom: number; children?: ReactNode }) {
+  const size = { '--w': `${w}px`, '--d': `${d}px`, '--h': `${h}px`, '--bt': `${bottom}px` } as CSSProperties
   return (
     <div className={cx(styles.block, styles[part])} style={size} aria-hidden="true">
       <span className={cx(styles.face, styles.front)}>{children}</span>
-      <span className={cx(styles.face, styles.back)} />
-      <span className={cx(styles.face, styles.side, styles.right)} />
-      <span className={cx(styles.face, styles.side, styles.left)} />
+      <span className={cx(styles.face, styles.back)}>{children}</span>
+      <span className={cx(styles.face, styles.side, styles.right)}>{children}</span>
+      <span className={cx(styles.face, styles.side, styles.left)}>{children}</span>
     </div>
   )
 }
@@ -113,7 +114,7 @@ function Cylinder({ part, r, h, bottom, n = 28 }: { part: string; r: number; h: 
   )
 }
 
-/** Drag, swipe or use the arrow keys to turn a glass speaker drawn in CSS 3D, then pick a finish at the same angle. */
+/** Drag, swipe or use the arrow keys to turn a stone lantern drawn in CSS 3D, then choose its stone from a list. */
 export function ProductTurntable({
   product = defaultProduct,
   materials = defaultMaterials,
@@ -186,7 +187,7 @@ export function ProductTurntable({
       angle.set(Math.round(now / STEP) * STEP)
       return
     }
-    // Image sequence physics: coast on exponential friction (about 340ms), then settle on the nearest view.
+    // Coast on exponential friction, then settle on the nearest view.
     const reach = Math.max(-240, Math.min(240, d.v * 170))
     const target = Math.round((now + reach) / STEP) * STEP
     run.current = animate(angle, target, { duration: duration.considered * 1.2, ease: easing.standard })
@@ -213,115 +214,133 @@ export function ProductTurntable({
   const specs = (product.specs ?? []).slice(0, 3)
   const isAdded = added.includes(current)
   const glide = reduced || byKey ? { duration: 0 } : transitions.morph
+  const labelId = `${group}-finish`
+  const panelTones = { ...SHADE_TONES, ...finishTones(current) } as CSSProperties
+  const turnStyle = { '--turn': `${(deg / 360) * 100}%` } as CSSProperties
 
   return (
-    <div className={cx(styles.wrap, className)}>
-      <article className={styles.card} data-finish={current}>
-        <div
-          ref={stage}
-          className={styles.stage}
-          role="slider"
-          tabIndex={0}
-          aria-label={product.name}
-          aria-description="Drag, swipe or use the arrow keys to turn the product"
-          aria-valuemin={0}
-          aria-valuemax={359}
-          aria-valuenow={deg}
-          aria-valuetext={`${deg} degrees, ${sideName(deg)}`}
-          onKeyDown={onKey}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-        >
-          <span className={styles.shadow} aria-hidden="true" />
-          <div className={styles.scene} role="img" aria-label={active?.alt}>
-            <motion.div className={styles.turn} style={{ rotateY: angle }}>
-              <Cylinder part="base" r={78} h={26} bottom={0} n={36} />
-              <Cylinder part="rim" r={74} h={6} bottom={26} n={36} />
-              <Block part="body" w={80} d={34} h={122}>
-                <i className={styles.tweeter} />
-                <i className={styles.woofer} />
-              </Block>
-              <Cylinder part="glass" r={64} h={170} bottom={30} />
-              <Cylinder part="glass" r={58} h={8} bottom={200} />
-              <Cylinder part="glass" r={46} h={7} bottom={208} />
-              <Cylinder part="glass" r={30} h={6} bottom={215} n={20} />
-              <Cylinder part="cap" r={11} h={14} bottom={219} n={16} />
-            </motion.div>
-          </div>
-          <div className={styles.hintCell} aria-hidden="true">
-            <motion.span className={styles.hint} animate={{ opacity: touched ? 0 : 1 }} transition={reduced ? { duration: 0 } : transitions.enter}>
-              <ChevronLeft size={12} />
-              <ChevronRight size={12} />
-              Drag to turn
-            </motion.span>
-            <motion.span className={styles.hint} initial={false} animate={{ opacity: touched ? 1 : 0 }} transition={reduced ? { duration: 0 } : transitions.enter}>
-              {label(deg)}, {deg}°
-            </motion.span>
-          </div>
-        </div>
-
-        <div className={styles.info}>
-          <div className={styles.head}>
+    <div className={cx(styles.wrap, className)} data-house>
+      <article className={styles.panel} style={panelTones}>
+        <header className={styles.band}>
+          <div className={styles.titleGroup}>
             <h3 className={styles.name}>{product.name}</h3>
-            <span className={styles.price}>{product.price}</span>
+            <span className={styles.chip}>Lodge shop sample</span>
           </div>
-          <p className={styles.copy}>{product.description}</p>
+          <div className={styles.buy}>
+            <span className={styles.price}>{product.price}</span>
+            <Button
+              size="sm"
+              className={styles.add}
+              onClick={() => {
+                setAdded((a) => (a.includes(current) ? a : [...a, current]))
+                onAddToBag?.(current)
+              }}
+            >
+              {isAdded ? (
+                <>
+                  <Check size={14} aria-hidden="true" /> Added to order
+                </>
+              ) : (
+                'Add to order'
+              )}
+            </Button>
+          </div>
+        </header>
+
+        <div className={styles.body}>
+          <div
+            ref={stage}
+            className={styles.stage}
+            role="slider"
+            tabIndex={0}
+            aria-label={product.name}
+            aria-description="Drag, swipe or use the arrow keys to walk around the lantern"
+            aria-valuemin={0}
+            aria-valuemax={359}
+            aria-valuenow={deg}
+            aria-valuetext={`${deg} degrees, ${sideName(deg)}`}
+            onKeyDown={onKey}
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+          >
+            <span className={styles.shadow} aria-hidden="true" />
+            <div className={styles.scene} role="img" aria-label={active?.alt}>
+              <motion.div className={styles.turn} style={{ rotateX: -8, rotateY: angle }}>
+                <Cylinder part="base" r={70} h={14} bottom={0} n={36} />
+                <Cylinder part="pillar" r={13} h={70} bottom={14} n={16} />
+                <Cylinder part="plinth" r={38} h={10} bottom={84} n={32} />
+                <Block part="lamp" w={62} d={62} h={64} bottom={94}>
+                  <i className={styles.window} />
+                </Block>
+                <Cylinder part="roof" r={54} h={8} bottom={158} n={36} />
+                <Cylinder part="roof" r={38} h={8} bottom={166} n={32} />
+                <Cylinder part="roof" r={22} h={8} bottom={174} n={24} />
+                <Cylinder part="roof" r={7} h={12} bottom={182} n={12} />
+              </motion.div>
+            </div>
+            <div className={styles.track} style={turnStyle} aria-hidden="true">
+              <span className={styles.notch} />
+            </div>
+            <div className={styles.hintCell} aria-hidden="true">
+              <motion.span className={styles.hint} animate={{ opacity: touched ? 0 : 1 }} transition={reduced ? { duration: 0 } : transitions.enter}>
+                <ChevronLeft size={12} />
+                <ChevronRight size={12} />
+                Drag to walk around
+              </motion.span>
+              <motion.span className={styles.hint} initial={false} animate={{ opacity: touched ? 1 : 0 }} transition={reduced ? { duration: 0 } : transitions.enter}>
+                {label(deg)}, {deg}°
+              </motion.span>
+            </div>
+          </div>
+
+          <div className={styles.aside}>
+            <p className={styles.copy}>{product.description}</p>
+
+            {specs.length > 0 && (
+              <dl className={styles.specs}>
+                {specs.map((s) => (
+                  <div key={s.label}>
+                    <dt>{s.label}</dt>
+                    <dd>{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            <p className={styles.groupLabel} id={labelId}>
+              Stone finish
+            </p>
+            <div className={styles.picker} role="radiogroup" aria-labelledby={labelId}>
+              {materials.map((m) => {
+                const on = m.id === current
+                return (
+                  <label key={m.id} className={styles.option} data-on={on || undefined}>
+                    <input
+                      className={styles.radio}
+                      type="radio"
+                      name={group}
+                      value={m.id}
+                      checked={on}
+                      onKeyDown={() => setByKey(true)}
+                      onPointerDown={() => setByKey(false)}
+                      onChange={() => pick(m.id)}
+                    />
+                    {on && <motion.span layoutId={`${group}-glide`} className={styles.glide} transition={glide} />}
+                    <span className={styles.swatch} style={finishTones(m.id) as CSSProperties} aria-hidden="true" />
+                    <span className={styles.optionName}>{m.name}</span>
+                    <span className={styles.mark} aria-hidden="true">
+                      {on && <Check size={14} />}
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          </div>
         </div>
-
-        {specs.length > 0 && (
-          <dl className={styles.specs}>
-            {specs.map((s) => (
-              <div key={s.label}>
-                <dt>{s.label}</dt>
-                <dd>{s.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-
-        <div className={styles.picker} role="radiogroup" aria-label="Finish">
-          {materials.map((m) => {
-            const on = m.id === current
-            return (
-              <label key={m.id} className={styles.option} data-on={on || undefined} data-finish={m.id}>
-                <input
-                  className={styles.radio}
-                  type="radio"
-                  name={group}
-                  value={m.id}
-                  checked={on}
-                  onKeyDown={() => setByKey(true)}
-                  onPointerDown={() => setByKey(false)}
-                  onChange={() => pick(m.id)}
-                />
-                {on && <motion.span layoutId={`${group}-glide`} className={styles.glide} transition={glide} />}
-                <span className={styles.swatch} aria-hidden="true" />
-                <span className={styles.optionName}>{m.name}</span>
-              </label>
-            )
-          })}
-        </div>
-
-        <Button
-          size="lg"
-          className={styles.add}
-          onClick={() => {
-            setAdded((a) => (a.includes(current) ? a : [...a, current]))
-            onAddToBag?.(current)
-          }}
-        >
-          {isAdded ? (
-            <>
-              <Check size={16} aria-hidden="true" /> Added to bag
-            </>
-          ) : (
-            'Add to bag'
-          )}
-        </Button>
         <span className={styles.sr} role="status">
-          {isAdded ? `${product.name}, ${active?.name}, added to bag (demo)` : ''}
+          {isAdded ? `${product.name}, ${active?.name}, added to order (sample)` : ''}
         </span>
       </article>
     </div>

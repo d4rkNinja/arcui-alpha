@@ -2,37 +2,37 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { art } from '../../../utilities/art'
 import { clamp, cx } from '../../../utilities/cx'
+import { plateArt } from './pointer-gallery-art'
 import styles from './pointer-gallery.module.css'
 
 export interface TrailImage {
   /** Image address. */
   src: string
-  /** Description. Trail photos are decorative, so this is optional. */
+  /** Description. Trail plates are decorative, so this is optional. */
   alt?: string
 }
 
 export interface PointerGalleryProps {
-  /** Photos shown in order along the trail. Plain strings are accepted; a CSS variable such as var(--series-1) paints a swatch. */
+  /** Plates laid down in order along the trail. Plain strings are accepted; a CSS variable such as var(--series-1) paints a swatch. */
   images?: Array<TrailImage | string>
-  /** Content laid over the trail, such as a headline. Links and buttons inside stay clickable. */
+  /** Content laid over the chart table, such as a caption. Links and buttons inside stay clickable. */
   children?: ReactNode
-  /** Pointer travel between photos, in px. */
+  /** Pointer travel between plates, in px. */
   spacing?: number
-  /** How long a photo stays before it fades, in ms. */
+  /** How long a plate stays before it fades, in ms. */
   lifetime?: number
-  /** Photo width in px. */
+  /** Plate width in px. */
   size?: number
-  /** Photo width divided by height. */
+  /** Plate width divided by height. */
   aspectRatio?: number
   /** Largest lean in degrees at full pointer speed. */
   maxTilt?: number
-  /** How many photos can be on screen at once. */
+  /** How many plates can be on the table at once. */
   poolSize?: number
-  /** Plays one short S-curve sweep of photos the first time the area scrolls into view. */
+  /** Lays down one short curved row of plates the first time the table scrolls into view. */
   intro?: boolean
-  /** Stops new photos and gives touch scrolling back to the page. */
+  /** Stops new plates and gives touch scrolling back to the page. */
   disabled?: boolean
   /** Extra class on the root. Give the root a height. */
   className?: string
@@ -40,17 +40,25 @@ export interface PointerGalleryProps {
   style?: CSSProperties
 }
 
-const sample: TrailImage[] = [art.chair, art.lamp, art.coast, art.throw, art.dusk, art.vase, art.mountains, art.desk, art.stone].map((src) => ({ src }))
+const sample: TrailImage[] = Object.values(plateArt).map((src) => ({ src }))
 const enterEase = `cubic-bezier(${easing.enter.join(',')})`
 const MIN_GAP_MS = 40
+/** Where the resting plates sit on the table, as percentages of its width and height, with a lean in degrees. */
+const restingSpots = [
+  { x: 22, y: 38, r: -7 },
+  { x: 50, y: 30, r: 4 },
+  { x: 78, y: 42, r: 9 },
+  { x: 62, y: 62, r: -4 },
+]
 
-/** An area that leaves a trail of photos behind the pointer. Photos pop in, lean into the direction of travel, drift on and fade. */
+/** A chart table that lays down sky plates behind the pointer. Plates pop in, lean into the direction of travel, drift on and fade. */
 export function PointerGallery({
-  images = sample, children = <p className={styles.hint}>Drag to reveal photos</p>, spacing = 90, lifetime = 700, size = 168,
+  images = sample, children = <p className={styles.hint}>Sweep across the table to lay out the night plates.</p>, spacing = 90, lifetime = 700, size = 168,
   aspectRatio = 4 / 5, maxTilt = 10, poolSize = 14, intro = false, disabled = false, className, style,
 }: PointerGalleryProps) {
   const reduced = useReducedMotion()
-  const rootRef = useRef<HTMLDivElement>(null)
+  const fieldRef = useRef<HTMLDivElement>(null)
+  const counter = useRef<HTMLSpanElement>(null)
   const nodes = useRef<Array<HTMLDivElement | null>>([])
   const cursor = useRef(0)
   const shown = useRef(0)
@@ -70,6 +78,7 @@ export function PointerGallery({
     const image = list[shown.current % list.length]
     shown.current += 1
     cursor.current += 1
+    if (counter.current) counter.current.textContent = `Plate ${((shown.current - 1) % list.length) + 1} of ${list.length}`
     el.getAnimations().forEach((a) => a.cancel())
     const face = el.firstElementChild as HTMLElement | null
     if (face) {
@@ -80,7 +89,7 @@ export function PointerGallery({
     const base = `translate(${x}px, ${y}px) translate(-50%, -50%)`
     el.style.opacity = '0'
     if (reduced) {
-      el.animate([{ transform: base, opacity: 0 }, { transform: base, opacity: 1, offset: 0.2 }, { transform: base, opacity: 0 }], { duration: lifetime, easing: 'linear' })
+      el.animate([{ transform: base, opacity: 0 }, { transform: base, opacity: 1, offset: 0.2 }, { transform: base, opacity: 0 }], lifetime)
       return
     }
     const drift = clamp(speed, 0, 3) * 18
@@ -92,7 +101,7 @@ export function PointerGallery({
         { transform: `${base} scale(1) rotate(${tilt}deg)`, opacity: 1, offset: 0.2 },
         { transform: `translate(${x + nx * drift}px, ${y + ny * drift}px) translate(-50%, -50%) scale(0.85) rotate(${tilt}deg)`, opacity: 0 },
       ],
-      { duration: lifetime, easing: 'linear' },
+      lifetime,
     )
   }
 
@@ -113,14 +122,14 @@ export function PointerGallery({
   }
 
   useEffect(() => {
-    const root = rootRef.current
-    if (!intro || reduced || disabled || !root || typeof IntersectionObserver === 'undefined') return
+    const field = fieldRef.current
+    if (!intro || reduced || disabled || !field || typeof IntersectionObserver === 'undefined') return
     const timers: number[] = []
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((en) => en.isIntersecting) || touched.current) return
       io.disconnect()
-      const w = root.clientWidth
-      const h = root.clientHeight
+      const w = field.clientWidth
+      const h = field.clientHeight
       for (let i = 0; i < 6; i += 1) {
         const p = i / 5
         timers.push(window.setTimeout(() => {
@@ -129,21 +138,42 @@ export function PointerGallery({
         }, i * 140))
       }
     }, { threshold: 0.6 })
-    io.observe(root)
+    io.observe(field)
     return () => { io.disconnect(); timers.forEach((t) => window.clearTimeout(t)) }
   }, [intro, reduced, disabled])
 
-  const rootStyle = { '--photo-w': `${size}px`, '--photo-ratio': aspectRatio, touchAction: disabled ? 'auto' : 'none', ...style } as CSSProperties
+  const rootStyle = { '--photo-w': `${size}px`, '--photo-ratio': aspectRatio, ...style } as CSSProperties
   return (
-    <div ref={rootRef} className={cx(styles.root, className)} style={rootStyle} onPointerMove={onMove} onPointerLeave={() => { last.current = null }}>
-      <div className={styles.pool} aria-hidden="true">
-        {Array.from({ length: poolSize }, (_, i) => (
-          <div key={i} ref={(n) => { nodes.current[i] = n }} className={styles.photo}>
-            <span className={styles.face} />
-          </div>
-        ))}
+    <div className={cx(styles.root, className)} style={rootStyle} data-house="">
+      <div className={styles.head}>
+        <span className={styles.title}>Night plates</span>
+        <span ref={counter} className={styles.count} aria-hidden="true">No plates laid out</span>
       </div>
-      <div className={styles.content}>{children}</div>
+      <div
+        ref={fieldRef}
+        className={styles.field}
+        style={{ touchAction: disabled ? 'auto' : 'none' }}
+        onPointerMove={onMove}
+        onPointerLeave={() => { last.current = null }}
+      >
+        <div className={styles.resting} aria-hidden="true">
+          {list.slice(0, restingSpots.length).map((img, i) => (
+            <span
+              key={i}
+              className={styles.placed}
+              style={{ left: `${restingSpots[i].x}%`, top: `${restingSpots[i].y}%`, transform: `translate(-50%, -50%) rotate(${restingSpots[i].r}deg)`, background: img.src.startsWith('var(') ? img.src : `center / cover url("${img.src}")` }}
+            />
+          ))}
+        </div>
+        <div className={styles.pool} aria-hidden="true">
+          {Array.from({ length: poolSize }, (_, i) => (
+            <div key={i} ref={(n) => { nodes.current[i] = n }} className={styles.photo}>
+              <span className={styles.face} />
+            </div>
+          ))}
+        </div>
+        <div className={styles.content}>{children}</div>
+      </div>
     </div>
   )
 }

@@ -1,12 +1,11 @@
 'use client'
-import { AtSign, Bell, BellOff, CalendarClock, Check, ClipboardList, Hash, Inbox, Mail, Minus, MessageCircle, Newspaper, ShieldAlert, Smartphone, UserRound, Undo2, type LucideIcon } from 'lucide-react'
+import { AtSign, Bell, BellOff, CalendarClock, Check, ChevronDown, ClipboardList, Inbox, Mail, MessageCircle, Minus, Newspaper, Radio, ShieldAlert, SlidersHorizontal, Smartphone, Undo2, UserRound, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { collapse, draw, enter, fade, pop, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
-import { Dialog, DialogContent } from '../../components/overlays/dialog/dialog'
 import {
   categories as defaultCategories, channels as defaultChannels, defaultOverrides, defaultRecipient, defaultRouting, projects as defaultProjects,
   type Channel, type ChannelId, type EventCategory, type NotificationEvent, type NotificationPreferencesState, type Overrides, type Project, type Recipient, type Routing,
@@ -20,21 +19,21 @@ export type NotificationPreferencesProps = {
   title?: string
   /** Line under the heading. Pass an empty string to hide it. */
   description?: string
-  /** Event groups in display order, each event with its preview copy for every channel. */
+  /** Event groups in display order, each event with its sample message for every channel. */
   categories?: EventCategory[]
-  /** Channel columns. Ids are email, push, slack and inApp. */
+  /** Channels. Ids are email, push, slack and inApp. */
   channels?: Channel[]
-  /** Initial workspace default: which channels each event goes to. */
+  /** Starting routing for the whole team: which channels each event uses. */
   routing?: Routing
-  /** Event ids that start muted. A muted event keeps its channel choices but sends nothing. */
+  /** Event ids that start silenced. A silenced event keeps its channel choices but sends nothing. */
   muted?: string[]
-  /** Projects that can override the default. */
+  /** Units that can differ from the team routing. */
   projects?: Project[]
-  /** Initial per-project cells, keyed by project then event. Only cells that differ from the default count. */
+  /** Starting per-unit cells, keyed by unit then event. Only cells that differ from the team routing count. */
   overrides?: Overrides
-  /** Who the preview is addressed to. */
+  /** Who the sample messages are addressed to. */
   recipient?: Recipient
-  /** Event shown in the preview on first render. Defaults to the first event. */
+  /** Event that starts open. Defaults to the vehicle assignment event, or the first event. */
   defaultEvent?: string
   /** Called once changes settle, with the full state. Return a promise to report saving, saved and failure. */
   onChange?: (state: NotificationPreferencesState) => void | Promise<void>
@@ -42,30 +41,30 @@ export type NotificationPreferencesProps = {
   className?: string
 }
 
-const eventIcons: Record<NotificationEvent['icon'], LucideIcon> = { mention: AtSign, reply: MessageCircle, direct: Mail, assign: UserRound, due: CalendarClock, status: ClipboardList, security: ShieldAlert, digest: Newspaper }
-const channelIcons: Record<ChannelId, LucideIcon> = { email: Mail, push: Smartphone, slack: Hash, inApp: Inbox }
+const eventIcons: Record<NotificationEvent['icon'], LucideIcon> = { mention: AtSign, reply: MessageCircle, direct: Radio, assign: UserRound, due: CalendarClock, status: ClipboardList, security: ShieldAlert, digest: Newspaper }
+const channelIcons: Record<ChannelId, LucideIcon> = { email: Mail, push: Smartphone, slack: Radio, inApp: Inbox }
 const cellKey = (event: string, channel: ChannelId) => `${event}:${channel}`
 type Status = 'saving' | 'saved' | 'error'
-const statusText: Record<Status, string> = { saving: 'Saving', saved: 'Saved', error: "Couldn't save" }
+const statusText: Record<Status, string> = { saving: 'Saving', saved: 'All changes stored', error: "Couldn't save" }
 
-/** Generic app mark for push, Slack and in-app previews. */
-function AppMark() {
+/** Small ridge mark used where an alert has no person behind it. */
+function RidgeMark() {
   return (
     <svg viewBox="0 0 24 24" className={s.appMark} aria-hidden="true">
-      <path d="M4 12 12 5l8 7M4 19l8-7 8 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M2 19 9 7l4 7 3-4 6 9z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
 
-/** Check, mixed or empty mark used by the column headers. */
+/** Check, mixed or empty mark used by the channel master toggles. */
 function HeadMark({ state }: { state: boolean | 'mixed' }) {
   const reduced = useReducedMotion()
   return (
-    <span className={s.box} data-state={String(state)} aria-hidden="true">
+    <span className={s.headBoxMark} data-state={String(state)} aria-hidden="true">
       <AnimatePresence initial={false}>
         {state !== false && (
           <motion.span key="fill" className={s.fill} initial={reduced ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.press}>
-            {state === 'mixed' ? <Minus size={14} strokeWidth={3} /> : <Check size={14} strokeWidth={3} />}
+            {state === 'mixed' ? <Minus size={12} strokeWidth={3} /> : <Check size={12} strokeWidth={3} />}
           </motion.span>
         )}
       </AnimatePresence>
@@ -73,21 +72,20 @@ function HeadMark({ state }: { state: boolean | 'mixed' }) {
   )
 }
 
-/** A notification routing matrix: events by channel, a live preview, autosave with undo, and project overrides. Sample content is fictional. */
-export function NotificationPreferences({ title = 'Notifications', description = 'Choose how to receive each update.', categories = defaultCategories, channels = defaultChannels, routing = defaultRouting, muted = ['status'], projects = defaultProjects, overrides = defaultOverrides, recipient = defaultRecipient, defaultEvent, onChange, className }: NotificationPreferencesProps) {
+/** A callout alert routing block. Alerts are a list of expandable cards. Opening one shows a switch and a sample message for every channel, plus a silence control. A channel bar above the list switches a channel for every alert at once. A footer holds the saved state, undo and per unit overrides. Sample content is fictional. */
+export function NotificationPreferences({ title = 'Callout alerts', description = 'Choose how each kind of alert reaches you.', categories = defaultCategories, channels = defaultChannels, routing = defaultRouting, muted = ['summary'], projects = defaultProjects, overrides = defaultOverrides, recipient = defaultRecipient, defaultEvent, onChange, className }: NotificationPreferencesProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const events = categories.flatMap((c) => c.events)
   const [data, setData] = useState<NotificationPreferencesState>({ routing, muted, overrides })
-  const [selected, setSelected] = useState(defaultEvent ?? events[0]?.id ?? '')
+  const [openId, setOpenId] = useState(defaultEvent ?? events.find((e) => e.id === 'vehicle')?.id ?? events[0]?.id ?? '')
   const [status, setStatus] = useState<Status>('saved')
   const [ticks, setTicks] = useState<string[]>([])
   const [ripple, setRipple] = useState<Record<string, number>>({})
-  const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
+  const [strip, setStrip] = useState<{ id: number; text: string } | null>(null)
   const [announce, setAnnounce] = useState('')
-  const [drawer, setDrawer] = useState(false)
+  const [panel, setPanel] = useState(false)
   const [project, setProject] = useState(projects[0]?.id ?? '')
-  const [pos, setPos] = useState({ r: 1, c: 0 })
   const history = useRef<NotificationPreferencesState[]>([])
   const dirty = useRef<Set<string>>(new Set())
   const latest = useRef(data)
@@ -95,20 +93,19 @@ export function NotificationPreferences({ title = 'Notifications', description =
   const debounce = useTimeout()
   const simulate = useTimeout()
   const clearTicks = useTimeout()
-  const clearToast = useTimeout()
+  const clearStrip = useTimeout()
   const clearRipple = useTimeout()
   useEffect(() => { latest.current = data })
 
-  const byId = new Map(events.map((e) => [e.id, e]))
   const channelLabel = (id: ChannelId) => channels.find((c) => c.id === id)?.label ?? id
 
   const finish = (ok: boolean) => {
-    if (!ok) { setStatus('error'); setAnnounce("Couldn't save notification settings"); return }
+    if (!ok) { setStatus('error'); setAnnounce("Couldn't save alert settings"); return }
     setStatus('saved')
     setTicks([...dirty.current])
     dirty.current = new Set()
     clearTicks(() => setTicks([]), 1800)
-    setAnnounce('Notification settings saved')
+    setAnnounce('Alert settings saved')
   }
   const save = () => {
     setStatus('saving')
@@ -125,8 +122,8 @@ export function NotificationPreferences({ title = 'Notifications', description =
     setData(next)
     keys.forEach((k) => dirty.current.add(k))
     serial.current += 1
-    setToast({ id: serial.current, text })
-    clearToast(() => setToast(null), 6000)
+    setStrip({ id: serial.current, text })
+    clearStrip(() => setStrip(null), 6000)
     setAnnounce(text)
     if (order) { setRipple(order); clearRipple(() => setRipple({}), 1200) }
     schedule()
@@ -136,7 +133,7 @@ export function NotificationPreferences({ title = 'Notifications', description =
     if (!prev) return
     latest.current = prev
     setData(prev)
-    setToast(null)
+    setStrip(null)
     setAnnounce('Last change undone')
     schedule()
   }
@@ -151,8 +148,9 @@ export function NotificationPreferences({ title = 'Notifications', description =
     const value = !on(event.id, channel)
     commit({ ...data, routing: { ...data.routing, [event.id]: { ...data.routing[event.id], [channel]: value } } }, `${event.label} by ${channelLabel(channel)} turned ${value ? 'on' : 'off'}`, [cellKey(event.id, channel)])
   }
+  const columnCount = (channel: ChannelId) => events.filter((e) => on(e.id, channel) || lockedOf(e, channel)).length
   const columnState = (channel: ChannelId): boolean | 'mixed' => {
-    const count = events.filter((e) => on(e.id, channel) || lockedOf(e, channel)).length
+    const count = columnCount(channel)
     return count === events.length ? true : count === 0 ? false : 'mixed'
   }
   const setColumn = (channel: ChannelId) => {
@@ -172,10 +170,10 @@ export function NotificationPreferences({ title = 'Notifications', description =
   const toggleMute = (event: NotificationEvent) => {
     if (event.unmutable) return
     const isMuted = data.muted.includes(event.id)
-    commit({ ...data, muted: isMuted ? data.muted.filter((m) => m !== event.id) : [...data.muted, event.id] }, `${event.label} ${isMuted ? 'unmuted' : 'muted'}`, [])
+    commit({ ...data, muted: isMuted ? data.muted.filter((m) => m !== event.id) : [...data.muted, event.id] }, `${event.label} ${isMuted ? 'switched back on' : 'silenced'}`, [])
   }
 
-  // Overrides: only cells that differ from the default count.
+  // Overrides: only cells that differ from the team routing count.
   const overrideCount = Object.values(data.overrides).reduce((total, byEvent) => total + Object.entries(byEvent).reduce((n, [event, cells]) => n + Object.entries(cells).filter(([channel, v]) => v !== undefined && v !== on(event, channel as ChannelId)).length, 0), 0)
   const effective = (proj: string, event: string, channel: ChannelId) => data.overrides[proj]?.[event]?.[channel] ?? on(event, channel)
   const setOverride = (proj: string, event: NotificationEvent, channel: ChannelId, value: boolean | undefined) => {
@@ -183,215 +181,201 @@ export function NotificationPreferences({ title = 'Notifications', description =
     if (value === undefined || value === on(event.id, channel)) delete cells[channel]
     else cells[channel] = value
     const forProject = { ...data.overrides[proj], [event.id]: cells }
-    commit({ ...data, overrides: { ...data.overrides, [proj]: forProject } }, value === undefined ? `${event.label} by ${channelLabel(channel)} reset to default` : `${event.label} by ${channelLabel(channel)} ${value ? 'on' : 'off'} for this project`, [])
+    commit({ ...data, overrides: { ...data.overrides, [proj]: forProject } }, value === undefined ? `${event.label} by ${channelLabel(channel)} reset to the team setting` : `${event.label} by ${channelLabel(channel)} ${value ? 'on' : 'off'} for this unit`, [])
   }
-  const resetProject = (proj: string) => commit({ ...data, overrides: { ...data.overrides, [proj]: {} } }, 'Project overrides reset', [])
+  const resetProject = (proj: string) => commit({ ...data, overrides: { ...data.overrides, [proj]: {} } }, 'Unit overrides reset', [])
 
-  // Spreadsheet-style movement between event names, cells, mute buttons and column headers.
-  const nav = (e: KeyboardEvent<HTMLTableElement>) => {
+  // Arrow keys move between the card headers.
+  const nav = (e: KeyboardEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement
-    if (target.dataset.r === undefined) return
-    const r = Number(target.dataset.r), c = Number(target.dataset.c)
-    const find = (rr: number, cc: number) => e.currentTarget.querySelector<HTMLElement>(`[data-r="${rr}"][data-c="${cc}"]`)
-    const rowEls = (rr: number) => [...e.currentTarget.querySelectorAll<HTMLElement>(`[data-r="${rr}"]`)]
-    const all = [...e.currentTarget.querySelectorAll<HTMLElement>('[data-r]')]
-    let next: HTMLElement | null | undefined
-    if (e.key === 'ArrowRight') next = find(r, c + 1)
-    else if (e.key === 'ArrowLeft') next = find(r, c - 1)
-    else if (e.key === 'ArrowDown') next = find(r + 1, c) ?? find(r + 1, c - 1)
-    else if (e.key === 'ArrowUp') next = find(r - 1, c) ?? find(r - 1, c + 1)
-    else if (e.key === 'Home') next = e.ctrlKey || e.metaKey ? all[0] : rowEls(r)[0]
-    else if (e.key === 'End') next = e.ctrlKey || e.metaKey ? all[all.length - 1] : rowEls(r)[rowEls(r).length - 1]
-    else return
+    if (target.dataset.head === undefined) return
+    const heads = [...e.currentTarget.querySelectorAll<HTMLElement>('[data-head]')]
+    const i = heads.indexOf(target)
+    const next = e.key === 'ArrowDown' ? heads[i + 1] : e.key === 'ArrowUp' ? heads[i - 1] : e.key === 'Home' ? heads[0] : e.key === 'End' ? heads[heads.length - 1] : undefined
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
     e.preventDefault()
-    if (next) { setPos({ r: Number(next.dataset.r), c: Number(next.dataset.c) }); next.focus() }
+    next?.focus()
   }
-  const tab = (r: number, c: number) => (pos.r === r && pos.c === c ? 0 : -1)
 
-  const current = byId.get(selected) ?? events[0]
-  const isMuted = !!current && data.muted.includes(current.id)
-  const active = current ? channels.filter((c) => on(current.id, c.id)) : []
-  const sent = isMuted ? 0 : active.length
-  let rowIndex = 0
-
-  const previewCard = (ch: ChannelId) => {
-    if (!current) return null
-    const p = current.preview
-    const actor = current.actor
-    const mark = actor ? <img className={s.actor} src={v2Avatar(actor)} alt="" /> : <AppMark />
-    if (ch === 'email') return <div className={s.mail}><div className={s.mailTop}><span className={s.mailFrom}>{recipient.workspace}</span><span className={s.time}>09:41</span></div><p className={s.mailSubject}>{p.email.subject}</p><p className={s.mailBody}>{p.email.preheader}</p></div>
-    if (ch === 'push') return <div className={s.push}><span className={s.pushMark}><AppMark /></span><div className={s.pushText}><div className={s.mailTop}><span className={s.pushApp}>{recipient.workspace}</span><span className={s.time}>now</span></div><p className={s.mailSubject}>{p.push.title}</p><p className={s.mailBody}>{p.push.body}</p></div></div>
-    if (ch === 'slack') return <div className={s.push}><span className={s.pushMark}><AppMark /></span><div className={s.pushText}><div className={s.mailTop}><span className={s.mailFrom}>{recipient.workspace} <span className={s.appTag}>App</span></span><span className={s.time}>09:41</span></div><p className={s.mailSubject}>{p.slack.lead}</p><p className={s.mailBody}>{p.slack.detail}</p></div></div>
-    return <div className={s.push}><span className={s.pushMark}>{mark}</span><div className={s.pushText}><div className={s.mailTop}><span className={s.mailFrom}>{p.inApp.text}</span><span className={s.time}>now</span></div><p className={s.mailBody}>{p.inApp.context}</p></div></div>
+  const sample = (ev: NotificationEvent, ch: ChannelId) => {
+    const p = ev.preview
+    const mark = ev.actor ? <img className={s.actor} src={v2Avatar(ev.actor)} alt="" /> : <RidgeMark />
+    if (ch === 'email') return <><p className={s.sampleLead}>{p.email.subject}</p><p className={s.sampleBody}>{p.email.preheader}</p></>
+    if (ch === 'push') return <><p className={s.sampleLead}>{p.push.title}</p><p className={s.sampleBody}>{p.push.body}</p></>
+    if (ch === 'slack') return <><p className={s.sampleLead}>{p.slack.lead}</p><p className={s.sampleBody}>{p.slack.detail}</p></>
+    return <div className={s.sampleRow}>{mark}<div><p className={s.sampleLead}>{p.inApp.text}</p><p className={s.sampleBody}>{p.inApp.context}</p></div></div>
   }
-  const channelNote = (ch: ChannelId) => ch === 'email' ? recipient.email : ch === 'push' ? 'iPhone and Mac' : ch === 'slack' ? `Direct message from ${recipient.workspace}` : 'Notification center'
+  const channelNote = (ch: ChannelId) => ch === 'email' ? recipient.email : ch === 'push' ? 'Pager app on your phone' : ch === 'slack' ? `Radio relay of ${recipient.workspace}` : 'Board at the base hut'
 
   const projectName = projects.find((p) => p.id === project)?.name ?? ''
+  const projectLead = projects.find((p) => p.id === project)?.lead ?? ''
+  const panelAnim = reduced ? fade : collapse
 
-  return (
-    <section className={`${s.root} ${className ?? ''}`} aria-labelledby={`${uid}-t`} onKeyDown={undoKey}>
-      <header className={s.top}>
-        <div className={s.titles}>
-          <h2 id={`${uid}-t`} className={s.title}>{title}</h2>
-          {description && <p className={s.description}>{description}</p>}
-        </div>
-        <div className={s.topActions}>
-          <span className={s.status} data-status={status}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={status} className={s.statusText} {...(reduced ? fade : enter)}>
-                {status === 'saved' && <Check size={13} aria-hidden="true" />}{statusText[status]}
-                {status === 'error' && <button type="button" className={s.retry} onClick={save}>Retry</button>}
-              </motion.span>
-            </AnimatePresence>
-            <span className={s.statusSizer} aria-hidden="true">Couldn&apos;t save Retry</span>
-          </span>
-          <button type="button" className={s.overrides} aria-haspopup="dialog" onClick={() => setDrawer(true)}>
-            Project overrides <span className={s.count}>{overrideCount}</span>
+  const eventCard = (ev: NotificationEvent) => {
+    const Icon = eventIcons[ev.icon]
+    const isM = data.muted.includes(ev.id)
+    const isOpen = openId === ev.id
+    const live = channels.filter((c) => on(ev.id, c.id))
+    const saved = ticks.some((k) => k.startsWith(`${ev.id}:`))
+    return (
+      <li key={ev.id} className={s.card} data-open={isOpen || undefined} data-muted={isM || undefined}>
+        <h4 className={s.cardHeading}>
+          <button type="button" className={s.cardHead} data-head="" aria-expanded={isOpen} aria-controls={`${uid}-${ev.id}`} onClick={() => setOpenId(isOpen ? '' : ev.id)}>
+            <Icon size={16} aria-hidden="true" className={s.cardIcon} />
+            <span className={s.cardName}>{ev.label}</span>
+            {isM && <span className={s.mutedTag}>Silenced</span>}
+            <span className={s.pips} aria-hidden="true">
+              {channels.map((c) => { const Ch = channelIcons[c.id]; return <span key={c.id} className={s.pip} data-on={on(ev.id, c.id) || undefined}><Ch size={12} /></span> })}
+            </span>
+            <span className={s.srOnly}>{isM ? 'Nothing is sent. ' : ''}{live.length ? `On: ${live.map((c) => c.label).join(', ')}` : 'All channels off'}</span>
+            <AnimatePresence>{saved && <motion.span className={s.saved} aria-hidden="true" {...(reduced ? fade : pop)}><Check size={12} strokeWidth={3} /></motion.span>}</AnimatePresence>
+            <motion.span className={s.chev} aria-hidden="true" animate={{ rotate: isOpen ? 180 : 0 }} transition={reduced ? transitions.instant : transitions.press}><ChevronDown size={16} /></motion.span>
           </button>
-        </div>
-      </header>
-
-      <div className={s.layout}>
-        <div className={s.matrixWrap}>
-          <div className={s.scroll}>
-            <table className={s.table} role="grid" aria-label="Notification routing" onKeyDown={nav}>
-              <thead>
-                <tr role="row">
-                  <th scope="col" className={s.eventHead}>Event</th>
-                  {channels.map((c, i) => {
-                    const Icon = channelIcons[c.id]
-                    return (
-                      <th key={c.id} scope="col" role="columnheader" className={s.channelHead}>
-                        <span className={s.headInner}>
-                          <Icon size={16} aria-hidden="true" />
-                          <span className={s.headBox} data-r={0} data-c={i + 1} tabIndex={tab(0, i + 1)} role="checkbox" aria-checked={columnState(c.id)} aria-label={`${c.label} for all events`} onClick={() => setColumn(c.id)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setColumn(c.id) } }} onFocus={() => setPos({ r: 0, c: i + 1 })}>
-                            <HeadMark state={columnState(c.id)} />
-                            <span className={s.headLabel}>{c.short}</span>
+        </h4>
+        <AnimatePresence initial={false}>
+          {isOpen && (
+            <motion.div id={`${uid}-${ev.id}`} key="body" className={s.cardBody} style={{ overflow: 'hidden' }} {...panelAnim}>
+              <p className={s.cardNote}>{isM ? `Silenced, nothing goes out to ${recipient.name}.` : live.length ? `Goes out on ${live.length} of ${channels.length} channels.` : 'No channel is on, so nothing is sent.'}</p>
+              <ul className={s.channelList}>
+                {channels.map((c) => {
+                  const Ch = channelIcons[c.id]
+                  const lock = lockedOf(ev, c.id)
+                  const key = cellKey(ev.id, c.id)
+                  const checked = on(ev.id, c.id)
+                  return (
+                    <li key={c.id} className={s.channelRow} data-off={!checked || isM || undefined}>
+                      <div className={s.channelSide}>
+                        <span className={s.boxWrap}>
+                          <span className={s.cellBox} tabIndex={0} role="checkbox" aria-checked={checked} aria-disabled={!!lock || undefined} aria-label={`${ev.label} by ${c.label}${lock ? `. Always on: ${lock}` : ''}`} title={lock} onClick={() => setCell(ev, c.id)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setCell(ev, c.id) } }}>
+                            <CellVisual checked={checked} locked={!!lock} ripple={ripple[key]} />
                           </span>
                         </span>
-                      </th>
-                    )
-                  })}
-                  <th scope="col" className={s.muteHead}><span className={s.srOnly}>Mute</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {categories.map((cat) => (
-                  <FragmentRows key={cat.id} label={cat.label} span={channels.length + 2}>
-                    {cat.events.map((ev) => {
-                      rowIndex += 1
-                      const r = rowIndex
-                      const Icon = eventIcons[ev.icon]
-                      const isM = data.muted.includes(ev.id)
-                      return (
-                        <tr key={ev.id} role="row" className={s.eventRow} data-selected={selected === ev.id || undefined} data-muted={isM || undefined}>
-                          <th scope="row" className={s.eventCell}>
-                            {selected === ev.id && <motion.span layoutId={`${uid}-bar`} className={s.rail} transition={reduced ? { duration: 0 } : transitions.morph} aria-hidden="true" />}
-                            <button type="button" className={s.eventButton} data-r={r} data-c={0} tabIndex={tab(r, 0)} aria-pressed={selected === ev.id} onClick={() => setSelected(ev.id)} onFocus={() => setPos({ r, c: 0 })}>
-                              <Icon size={16} aria-hidden="true" />
-                              <span className={s.eventName}>{ev.label}</span>
-                              {isM && <span className={s.mutedTag}>Muted</span>}
-                            </button>
-                          </th>
-                          {channels.map((c, i) => {
-                            const lock = lockedOf(ev, c.id)
-                            const key = cellKey(ev.id, c.id)
-                            return (
-                              <td key={c.id} role="gridcell" className={s.cell} data-dim={isM || undefined}>
-                                <span className={s.boxWrap}>
-                                  <span className={s.cellBox} data-r={r} data-c={i + 1} tabIndex={tab(r, i + 1)} role="checkbox" aria-checked={on(ev.id, c.id)} aria-disabled={!!lock || undefined} aria-label={`${ev.label} by ${c.label}${lock ? `. Always on: ${lock}` : ''}`} title={lock} onClick={() => setCell(ev, c.id)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setCell(ev, c.id) } }} onFocus={() => setPos({ r, c: i + 1 })}>
-                                    <CellVisual checked={on(ev.id, c.id)} locked={!!lock} ripple={ripple[key]} />
-                                  </span>
-                                  <AnimatePresence>{ticks.includes(key) && <motion.span className={s.saved} aria-hidden="true" {...(reduced ? fade : pop)}><Check size={12} strokeWidth={3} /></motion.span>}</AnimatePresence>
-                                </span>
-                              </td>
-                            )
-                          })}
-                          <td role="gridcell" className={s.muteCell}>
-                            <button type="button" className={s.bell} data-r={r} data-c={channels.length + 1} tabIndex={tab(r, channels.length + 1)} aria-pressed={isM} aria-disabled={!!ev.unmutable || undefined} aria-label={ev.unmutable ?? `Mute ${ev.label}`} title={ev.unmutable} onClick={() => toggleMute(ev)} onFocus={() => setPos({ r, c: channels.length + 1 })}>
-                              {isM ? <BellOff size={16} aria-hidden="true" /> : <Bell size={16} aria-hidden="true" />}
-                            </button>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </FragmentRows>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <AnimatePresence>
-            {toast && (
-              <motion.div key={toast.id} className={s.toast} role="status" {...(reduced ? fade : enter)}>
-                <span className={s.toastText}>{toast.text}</span>
-                <button type="button" className={s.undo} onClick={undo}><Undo2 size={14} aria-hidden="true" />Undo</button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        <aside className={s.preview} aria-label="Preview">
-          <h3 className={s.previewTitle}>Preview</h3>
-          {current && (
-            <motion.div key={current.id} className={s.previewBody} {...(reduced ? fade : enter)}>
-              <p className={s.previewSub}>{current.label} · {isMuted ? 'Muted, nothing is sent' : `Sent to ${sent} of ${channels.length} channels`}</p>
-              <div className={s.stack}>
-                <AnimatePresence initial={false}>
-                  {!isMuted && channels.filter((c) => on(current.id, c.id)).map((c) => {
-                    const Icon = channelIcons[c.id]
-                    return (
-                      <motion.div key={c.id} className={s.channelBlock} style={{ overflow: 'hidden' }} {...(reduced ? fade : collapse)}>
-                        <div className={s.channelRow}>
-                          <div className={s.channelTop}><span className={s.channelName}><Icon size={14} aria-hidden="true" />{c.label}</span><span className={s.channelNote}>{channelNote(c.id)}</span></div>
-                          {previewCard(c.id)}
-                        </div>
-                      </motion.div>
-                    )
-                  })}
-                </AnimatePresence>
-                {!isMuted && active.length === 0 && <p className={s.previewEmpty}>No channel is on for this event, so nothing is sent.</p>}
+                        <span className={s.channelText}><span className={s.channelName}><Ch size={14} aria-hidden="true" />{c.label}</span><span className={s.channelNote}>{channelNote(c.id)}</span></span>
+                      </div>
+                      <div className={s.sampleBox}>{sample(ev, c.id)}</div>
+                    </li>
+                  )
+                })}
+              </ul>
+              <div className={s.silenceRow}>
+                <button type="button" className={s.silence} aria-pressed={isM} aria-disabled={!!ev.unmutable || undefined} title={ev.unmutable} onClick={() => toggleMute(ev)}>
+                  {isM ? <BellOff size={16} aria-hidden="true" /> : <Bell size={16} aria-hidden="true" />}
+                  {ev.unmutable ? 'Cannot be silenced' : isM ? 'Silenced, tap to resume' : 'Silence this alert'}
+                </button>
+                {ev.unmutable && <span className={s.channelNote}>{ev.unmutable}</span>}
               </div>
             </motion.div>
           )}
-        </aside>
+        </AnimatePresence>
+      </li>
+    )
+  }
+
+  return (
+    <section data-house="" className={`${s.root} ${className ?? ''}`} aria-labelledby={`${uid}-t`} onKeyDown={undoKey}>
+      <header className={s.top}>
+        <h2 id={`${uid}-t`} className={s.title}>{title}</h2>
+        {description && <p className={s.description}>{description}</p>}
+      </header>
+
+      <div className={s.channelBar} role="group" aria-label="All alerts by channel">
+        <span className={s.barLabel}>Switch a channel for every alert</span>
+        <div className={s.barItems}>
+          {channels.map((c) => {
+            const Icon = channelIcons[c.id]
+            return (
+              <span key={c.id} className={s.barItem} role="checkbox" tabIndex={0} aria-checked={columnState(c.id)} aria-label={`${c.label} for all events, ${columnCount(c.id)} of ${events.length}`} onClick={() => setColumn(c.id)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setColumn(c.id) } }}>
+                <HeadMark state={columnState(c.id)} />
+                <Icon size={14} aria-hidden="true" />
+                <span className={s.barName}>{c.short}</span>
+                <span className={s.barCount}>{columnCount(c.id)} of {events.length}</span>
+              </span>
+            )
+          })}
+        </div>
       </div>
 
-      <Dialog open={drawer} onOpenChange={setDrawer}>
-        <DialogContent title="Project overrides" description="Choose a project, then change where its events go. Cells that differ from the default are marked." className={s.drawer}>
-          <div onKeyDown={undoKey} className={s.drawerBody}>
-            <div className={s.projects} role="radiogroup" aria-label="Project">
-              {projects.map((p) => (
-                <button key={p.id} type="button" role="radio" aria-checked={project === p.id} className={s.projectButton} onClick={() => setProject(p.id)}>{p.name}</button>
-              ))}
+      <div className={s.list} onKeyDown={nav}>
+        {categories.map((cat) => (
+          <section key={cat.id} className={s.group} aria-label={cat.label}>
+            <h3 className={s.groupTitle}>{cat.label}</h3>
+            <ul className={s.cards}>{cat.events.map(eventCard)}</ul>
+          </section>
+        ))}
+      </div>
+
+      <AnimatePresence initial={false}>
+        {strip && (
+          <motion.div key={strip.id} className={s.strip} style={{ overflow: 'hidden' }} {...panelAnim}>
+            <div className={s.stripInner} role="status">
+              <span className={s.stripText}>{strip.text}</span>
+              <button type="button" className={s.undo} onClick={undo}><Undo2 size={14} aria-hidden="true" />Undo</button>
             </div>
-            <div className={s.overrideList} role="group" aria-label={`${projectName} routing`}>
-              {events.map((ev) => (
-                <div key={ev.id} className={s.overrideRow}>
-                  <span className={s.overrideName}>{ev.label}</span>
-                  <span className={s.overrideCells}>
-                    {channels.map((c) => {
-                      const overridden = data.overrides[project]?.[ev.id]?.[c.id] !== undefined && data.overrides[project]?.[ev.id]?.[c.id] !== on(ev.id, c.id)
-                      const lock = lockedOf(ev, c.id)
-                      return (
-                        <span key={c.id} className={s.overrideCell} data-overridden={overridden || undefined}>
-                          <button type="button" role="checkbox" aria-checked={effective(project, ev.id, c.id)} aria-disabled={!!lock || undefined} aria-label={`${ev.label} by ${c.label} in ${projectName}${overridden ? ', differs from default' : ''}`} className={s.miniBox} data-on={effective(project, ev.id, c.id) || undefined} onClick={() => { if (!lock) setOverride(project, ev, c.id, !effective(project, ev.id, c.id)) }}>
-                            {effective(project, ev.id, c.id) && <Check size={12} strokeWidth={3} aria-hidden="true" />}
-                          </button>
-                          {overridden && <button type="button" className={s.reset} aria-label={`Reset ${ev.label} by ${c.label} to default`} onClick={() => setOverride(project, ev, c.id, undefined)}><Undo2 size={12} aria-hidden="true" /></button>}
-                        </span>
-                      )
-                    })}
-                  </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {panel && (
+          <motion.div id={`${uid}-units`} key="units" className={s.units} style={{ overflow: 'hidden' }} onKeyDown={(e) => { if (e.key === 'Escape') setPanel(false) }} {...panelAnim}>
+            <div className={s.unitsGrid}>
+              <div className={s.unitIndex} role="radiogroup" aria-label="Unit">
+                {projects.map((p) => (
+                  <button key={p.id} type="button" role="radio" aria-checked={project === p.id} className={s.unitButton} onClick={() => setProject(p.id)}>
+                    <span>{p.name}</span>
+                    <span className={s.unitLead}>Led by {p.lead}</span>
+                  </button>
+                ))}
+              </div>
+              <div className={s.unitMain}>
+                <p className={s.unitHelp}>Change where this unit receives each alert. Switches that differ from the team setting are marked.</p>
+                <div className={s.overrideList} role="group" aria-label={`${projectName} routing`}>
+                  <div className={s.overrideHead} aria-hidden="true"><span>Alert</span><span className={s.overrideCells}>{channels.map((c) => <span key={c.id} className={s.overrideColumn}>{c.short}</span>)}</span></div>
+                  {events.map((ev) => (
+                    <div key={ev.id} className={s.overrideRow}>
+                      <span className={s.overrideName}>{ev.label}</span>
+                      <span className={s.overrideCells}>
+                        {channels.map((c) => {
+                          const overridden = data.overrides[project]?.[ev.id]?.[c.id] !== undefined && data.overrides[project]?.[ev.id]?.[c.id] !== on(ev.id, c.id)
+                          const lock = lockedOf(ev, c.id)
+                          const value = effective(project, ev.id, c.id)
+                          return (
+                            <span key={c.id} className={s.overrideCell} data-overridden={overridden || undefined}>
+                              <button type="button" role="checkbox" aria-checked={value} aria-disabled={!!lock || undefined} aria-label={`${ev.label} by ${c.label} in ${projectName}${overridden ? ', differs from team setting' : ''}`} className={s.miniBox} data-on={value || undefined} onClick={() => { if (!lock) setOverride(project, ev, c.id, !value) }}>
+                                {value && <Check size={12} strokeWidth={3} aria-hidden="true" />}
+                              </button>
+                              {overridden && <button type="button" className={s.reset} aria-label={`Reset ${ev.label} by ${c.label} to team setting`} onClick={() => setOverride(project, ev, c.id, undefined)}><Undo2 size={12} aria-hidden="true" /></button>}
+                            </span>
+                          )
+                        })}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-              ))}
+                <div className={s.unitFoot}>
+                  <span className={s.channelNote}>{projectName}, led by {projectLead}</span>
+                  <button type="button" className={s.outline} onClick={() => resetProject(project)} disabled={!Object.keys(data.overrides[project] ?? {}).length}>Reset unit</button>
+                </div>
+              </div>
             </div>
-            <div className={s.drawerFoot}>
-              <span className={s.channelNote}>{channels.map((c) => c.label).join(', ')}</span>
-              <button type="button" className={s.outline} onClick={() => resetProject(project)} disabled={!Object.keys(data.overrides[project] ?? {}).length}>Reset project</button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <footer className={s.foot}>
+        <span className={s.status} data-status={status}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={status} className={s.statusText} {...(reduced ? fade : enter)}>
+              {status === 'saved' && <Check size={13} aria-hidden="true" />}{statusText[status]}
+              {status === 'error' && <button type="button" className={s.retry} onClick={save}>Retry</button>}
+            </motion.span>
+          </AnimatePresence>
+          <span className={s.statusSizer} aria-hidden="true">Couldn&apos;t save Retry</span>
+        </span>
+        <button type="button" className={s.overrides} aria-expanded={panel} aria-controls={`${uid}-units`} onClick={() => setPanel(!panel)}>
+          <SlidersHorizontal size={14} aria-hidden="true" />Unit overrides <span className={s.count}>{overrideCount}</span>
+        </button>
+      </footer>
       <p className={s.srOnly} role="status" aria-live="polite">{announce}</p>
     </section>
   )
@@ -400,23 +384,16 @@ export function NotificationPreferences({ title = 'Notifications', description =
 function CellVisual({ checked, locked, ripple }: { checked: boolean; locked: boolean; ripple?: number }) {
   const reduced = useReducedMotion()
   return (
-    <span className={s.box} data-state={String(checked)} data-locked={locked || undefined} data-ripple={ripple !== undefined || undefined} style={ripple !== undefined ? ({ '--i': ripple } as CSSProperties) : undefined}>
-      <AnimatePresence initial={false}>
-        {checked && (
-          <motion.span key="fill" className={s.fill} initial={reduced ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.press}>
-            <svg viewBox="0 0 24 24" className={s.tick} aria-hidden="true"><motion.path d="M6 12.500l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" {...(reduced ? {} : draw)} /></svg>
-          </motion.span>
-        )}
-      </AnimatePresence>
+    <span className={s.track} data-state={String(checked)} data-locked={locked || undefined} data-ripple={ripple !== undefined || undefined} style={ripple !== undefined ? ({ '--i': ripple } as CSSProperties) : undefined}>
+      <span className={s.thumb}>
+        <AnimatePresence initial={false}>
+          {checked && (
+            <motion.svg key="tick" viewBox="0 0 24 24" className={s.tick} aria-hidden="true" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.press}>
+              <motion.path d="M6 12.500l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round" {...(reduced ? {} : draw)} />
+            </motion.svg>
+          )}
+        </AnimatePresence>
+      </span>
     </span>
-  )
-}
-
-function FragmentRows({ label, span, children }: { label: string; span: number; children: ReactNode }) {
-  return (
-    <>
-      <tr role="row" className={s.categoryRow}><th scope="colgroup" colSpan={span} className={s.category}>{label}</th></tr>
-      {children}
-    </>
   )
 }

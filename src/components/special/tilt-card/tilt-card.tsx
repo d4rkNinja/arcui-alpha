@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Keyb
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { duration, easing, spring } from '../../../design-system/tokens/tokens'
 import { cx } from '../../../utilities/cx'
-import { v2Avatar } from '../../../utilities/arc/v2-avatars'
+import { GLITTER_MASK, plotMap } from './tilt-card-art'
 import styles from './tilt-card.module.css'
 
 export interface HoloCardProps {
@@ -34,9 +34,7 @@ export interface HoloCardProps {
 
 interface OrientationCtor { requestPermission?: () => Promise<'granted' | 'denied'> }
 
-const GLITTER = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Ccircle cx='6' cy='9' r='1' fill='white'/%3E%3Ccircle cx='30' cy='5' r='.8' fill='white'/%3E%3Ccircle cx='19' cy='24' r='1.1' fill='white'/%3E%3Ccircle cx='41' cy='28' r='.9' fill='white'/%3E%3Ccircle cx='10' cy='41' r='.8' fill='white'/%3E%3Ccircle cx='33' cy='43' r='1' fill='white'/%3E%3C/svg%3E\")"
-
-/** A collectible style card that leans toward the pointer with a foil, a glitter layer and a glare that follow the angle. Click or press Enter to spin it to its back. */
+/** A two sided card that leans toward the pointer. A foil, a sparkle layer and a glare follow the angle. Click it, or press Enter or Space, to turn it over. */
 export function HoloCard({ front, back, flipped: flippedProp, defaultFlipped = false, onFlippedChange, maxTilt = 14, intensity = 1, gyroscope = true, label, className, style }: HoloCardProps) {
   const reduced = useReducedMotion()
   const [own, setOwn] = useState(defaultFlipped)
@@ -113,7 +111,7 @@ export function HoloCard({ front, back, flipped: flippedProp, defaultFlipped = f
   const interactive = back !== undefined
 
   return (
-    <div className={cx(styles.root, className)} style={style}>
+    <div className={cx(styles.root, className)} style={style} data-house>
       {!reduced && <motion.span className={styles.shadow} aria-hidden="true" style={{ x: shadowX, y: shadowY }} />}
       <div className={styles.perspective}>
         <motion.div
@@ -154,44 +152,44 @@ function Shine() {
   return (
     <>
       <span className={styles.foil} aria-hidden="true" />
-      <span className={styles.glitter} aria-hidden="true" style={{ backgroundImage: GLITTER }} />
+      <span className={styles.glitter} aria-hidden="true"><span className={styles.dots} style={{ maskImage: GLITTER_MASK, WebkitMaskImage: GLITTER_MASK }} /></span>
       <span className={styles.glare} aria-hidden="true" />
     </>
   )
 }
 
-/** Generic arch glyph used as the sample brand mark. */
+/** Small sprouting seedling used as the society mark. */
 function Mark({ size }: { size: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-      <path d="M4 20v-7a8 8 0 0 1 16 0v7" />
-      <path d="M8.5 20v-6.5a3.5 3.5 0 0 1 7 0V20" />
-      <path d="M12 20v-5" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 21v-9" />
+      <path d="M12 12c0-4 2.5-6.5 7-6.5 0 4-2.5 6.5-7 6.5Z" />
+      <path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5Z" />
     </svg>
   )
 }
 
-/** A member card that leans toward the pointer with a holographic foil and flips to its back. */
+/** A plot holder card for an allotment society. It leans toward the pointer with a foil sheen and turns over to show the plot rules. */
 export function TiltCard({
-  name = 'Jasmine Brooks',
-  tier = 'Design lead',
-  code = 'atelier.example/jasmine',
-  badge = 'Pro',
-  since = '2023',
-  shipped = '148',
+  name = 'Halvard Peeters',
+  tier = 'Bed steward, north terrace',
+  code = 'greenacre-row.example/plots/n14',
+  badge = 'Plot N14',
+  since = '2019',
+  shipped = '63',
   ...rest
 }: Omit<HoloCardProps, 'front' | 'back'> & {
-  /** Member name. */
+  /** Plot holder name. */
   name?: string
-  /** Line under the name. */
+  /** Role line under the name. */
   tier?: string
-  /** Address printed on the back. */
+  /** Address printed at the foot of the back. */
   code?: string
-  /** Text of the badge. */
+  /** Plot number shown in the chip. */
   badge?: string
-  /** Member since value. */
+  /** Year the holder took the plot. */
   since?: string
-  /** Shipped value. */
+  /** Number of harvest logs filed. */
   shipped?: string
 }) {
   return (
@@ -199,23 +197,35 @@ export function TiltCard({
       {...rest}
       front={
         <div className={styles.front}>
-          <div className={styles.top}><span className={styles.mark}><Mark size={22} /></span><span className={styles.badge}>{badge}</span></div>
-          <img className={styles.orb} src={v2Avatar(name, 192)} alt="" width={140} height={140} />
-          <div className={styles.identity}><span className={styles.name}>{name}</span><span className={styles.tier}>{tier}</span></div>
-          <dl className={styles.stats}>
-            <div><dt>Member since</dt><dd>{since}</dd></div>
-            <div><dt>Shipped</dt><dd>{shipped}</dd></div>
-          </dl>
+          <div className={styles.band}>
+            <span className={styles.society}><Mark size={18} />Greenacre Row</span>
+            <span className={styles.badge}>{badge}</span>
+          </div>
+          <div className={styles.body}>
+            <img className={styles.map} src={plotMap} alt="" width={200} height={110} />
+            <div className={styles.identity}><span className={styles.name}>{name}</span><span className={styles.tier}>{tier}</span></div>
+            <dl className={styles.ledger}>
+              <div><dt>Holder since</dt><dd>{since}</dd></div>
+              <div><dt>Harvest logs</dt><dd>{shipped}</dd></div>
+            </dl>
+          </div>
         </div>
       }
       back={
-        <div className={styles.rear}>
-          <span className={styles.bigMark}><Mark size={64} /></span>
-          <span className={styles.name}>Atelier Pro</span>
-          <span className={styles.tier}>Founding member, March 2023</span>
-          <span className={styles.url}>{code}</span>
+        <div className={styles.front}>
+          <div className={styles.band}><span className={styles.society}>Plot rules</span></div>
+          <div className={styles.body}>
+            <ol className={styles.rules}>
+              <li>Water butts are shared. Refill what you use.</li>
+              <li>Fires only on the first Saturday of the month.</li>
+              <li>Keep the paths wide enough for a barrow.</li>
+              <li>Label every compost bay you fill.</li>
+            </ol>
+            <span className={styles.url}>{code}</span>
+          </div>
         </div>
       }
     />
   )
 }
+

@@ -1,6 +1,7 @@
 'use client'
 import { animate, AnimatePresence, motion, useMotionValue, useMotionValueEvent, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { transitions } from '../../../design-system/motion/presets'
 import { duration, easing, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
@@ -16,7 +17,7 @@ export interface PrecisionPreset {
 }
 
 export interface PrecisionRangeProps {
-  /** Visible label above the scale. It names the group and, unless thumbLabels is set, the two thumbs. */
+  /** Visible name of the range. It labels the group and, unless thumbLabels is set, the two thumbs. */
   label?: string
   /** Controlled range. Pair with onValueChange. */
   value?: Range
@@ -36,15 +37,15 @@ export interface PrecisionRangeProps {
   largeStep?: number
   /** The closest the two values may sit, in steps. */
   minStepsBetweenThumbs?: number
-  /** Values with a soft detent, shown as stops on the track and labels under it. */
+  /** Values with a soft detent, drawn as dots on the track with named marks above the ruler. */
   presets?: readonly PrecisionPreset[]
   /** How far a preset reaches, in px. 0 turns the detents off. */
   magnet?: number
-  /** Formats the bubbles, the preset names and the spoken values. */
+  /** Formats the readouts, the mark names and the spoken values. */
   format?: (value: number) => string
   /** Accessible names of the two thumbs. */
   thumbLabels?: [string, string]
-  /** Submits the range with a form as two hidden inputs of this name, minimum first. */
+  /** Submits the range with a form as two hidden inputs of this name, lower value first. */
   name?: string
   /** Dims the control and ignores pointer, keys and presets. */
   disabled?: boolean
@@ -52,12 +53,13 @@ export interface PrecisionRangeProps {
   className?: string
 }
 
-const salaryPresets: PrecisionPreset[] = [
-  { value: 62000, label: 'Entry' },
-  { value: 82000, label: 'Median' },
-  { value: 104000, label: 'Top quarter' },
+const ageingPresets: PrecisionPreset[] = [
+  { value: 60, label: 'Young' },
+  { value: 150, label: 'Table' },
+  { value: 270, label: 'Reserve' },
 ]
-const kFormat = (v: number) => `€${Math.round(v / 1000)}k`
+const dayFormat = (v: number) => `${v} days`
+const weekFormat = (v: number) => `${Math.round(v / 7)} wk`
 const SIGMA = 28
 const HALF_BUBBLE = 30
 const TICK = 22
@@ -77,21 +79,21 @@ function Tick({ x0, p1, p2, lens }: { x0: number; p1: MotionValue<number>; p2: M
   return <motion.span className={s.tick} style={{ x, scaleY, background }} />
 }
 
-/** A two thumb range on a fine scale that magnifies under each thumb, with soft preset detents and value bubbles that fuse. */
+/** A two thumb range along a fine ruler that swells under each thumb. Named marks sit above the ruler and pull gently, and the readouts below it merge when the thumbs meet. */
 export function PrecisionRange({
-  label = 'Salary range',
+  label = 'Ageing window',
   value,
-  defaultValue = [74000, 96000],
+  defaultValue = [90, 210],
   onValueChange,
   onValueCommit,
-  min = 40000,
-  max = 160000,
-  step = 1000,
+  min = 30,
+  max = 360,
+  step = 5,
   largeStep,
   minStepsBetweenThumbs = 0,
-  presets = salaryPresets,
+  presets = ageingPresets,
   magnet = 16,
-  format = kFormat,
+  format = dayFormat,
   thumbLabels,
   name,
   disabled = false,
@@ -299,11 +301,11 @@ export function PrecisionRange({
   })()
 
   const names: [string, string] = thumbLabels ?? [`${label}, minimum`, `${label}, maximum`]
-  const fuse = reduced ? { duration: 0 } : { duration: duration.standard, ease: easing.standard }
+  const fuse = reduced ? transitions.instant : { duration: duration.standard, ease: easing.standard }
   const vars = { '--w': `${w}px` } as CSSProperties
 
   return (
-    <div className={cx(s.root, className)} role="group" aria-labelledby={`${uid}-label`} data-disabled={disabled || undefined} style={vars}>
+    <div className={cx(s.root, className)} role="group" aria-labelledby={`${uid}-label`} data-house data-disabled={disabled || undefined} style={vars}>
       <span id={`${uid}-label`} className={s.label}>{label}</span>
       <div
         className={s.scale}
@@ -372,27 +374,33 @@ export function PrecisionRange({
   )
 }
 
-/** Share of offers inside a band, from a bell curve centred on 84k. A stand in for real data. */
+/** Share of sample wheels that reach a given age inside a window, from a bell curve centred on 180 days. A stand in for real cave records. */
 const bell = (z: number) => 0.5 * (1 + Math.tanh(0.7978845608 * (z + 0.044715 * z ** 3)))
-const share = (a: number, b: number) => Math.round((bell((b - 84000) / 17000) - bell((a - 84000) / 17000)) * 100)
+const share = (a: number, b: number) => Math.round((bell((b - 180) / 70) - bell((a - 180) / 70)) * 100)
 
-/** The salary band card: pay period switch, the lens range, and the share of offers inside it. */
+/** The ageing window ledger: facts about the wheel on the left, the ruler and the share of cave 3 wheels it covers on the right. */
 export function PrecisionRangeDemo() {
-  const [period, setPeriod] = useState('yearly')
-  const [band, setBand] = useState<Range>([74000, 96000])
-  const monthly = period === 'monthly'
+  const [unit, setUnit] = useState('days')
+  const [band, setBand] = useState<Range>([90, 210])
+  const weeks = unit === 'weeks'
   return (
-    <section className={s.card} aria-label="Salary band">
+    <section className={s.card} data-house aria-label="Ageing window for a tomme">
       <header className={s.cardHead}>
-        <div className={s.cardTitle}>
-          <h3 className={s.role}>Senior product designer</h3>
-          <p className={s.where}>Berlin, full time</p>
-        </div>
-        <SegmentedControl label="Pay period" value={period} onValueChange={setPeriod} options={[{ value: 'yearly', label: 'Yearly' }, { value: 'monthly', label: 'Monthly' }]} />
+        <h3 className={s.title}>Ageing window</h3>
+        <SegmentedControl label="Unit" value={unit} onValueChange={setUnit} options={[{ value: 'days', label: 'Days' }, { value: 'weeks', label: 'Weeks' }]} />
       </header>
-      <PrecisionRange value={band} onValueChange={setBand} format={monthly ? (v) => `€${(v / 12000).toFixed(1)}k` : kFormat} thumbLabels={['Minimum salary', 'Maximum salary']} />
+      <div className={s.body}>
+        <dl className={s.ledger}>
+          <div className={s.entry}><dt>Cheese</dt><dd>Hillside tomme, 6 kg</dd></div>
+          <div className={s.entry}><dt>Cave</dt><dd>Cave 3, north gallery</dd></div>
+          <div className={s.entry}><dt>Turning</dt><dd>Twice a week</dd></div>
+        </dl>
+        <div className={s.control}>
+          <PrecisionRange label="Time in the cave" value={band} onValueChange={setBand} format={weeks ? weekFormat : dayFormat} thumbLabels={['Shortest ageing', 'Longest ageing']} />
+        </div>
+      </div>
       <p className={s.includes}>
-        Includes <span className={s.pct}><InlineCounter value={share(band[0], band[1])} suffix="%" label="Share of offers" /></span> of offers
+        Covers <span className={s.pct}><InlineCounter value={share(band[0], band[1])} suffix="%" label="Share of wheels" /></span> of the wheels in cave 3
       </p>
     </section>
   )

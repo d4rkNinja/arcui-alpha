@@ -1,31 +1,32 @@
 export type BudgetPeriod = 'month' | 'quarter' | 'ytd'
 export type BudgetLine = {
   name: string
-  /** Share of the department budget. Shares add up to 1. */
+  /** Share of the cost centre budget. Shares add up to 1. */
   share: number
   /** How far this line runs over (positive) or under (negative) its own budget before totals are matched. */
   drift: number
 }
 export type BudgetDepartment = {
   name: string
-  /** Budget for one month, in dollars. */
+  /** Budget for one month, in pounds. */
   monthlyBudget: number
   /** Actual spend as a fraction over (positive) or under (negative) budget, per period. */
   deviation: Record<BudgetPeriod, number>
   lines: BudgetLine[]
 }
 
-/** Months covered by each period. The sample year is at September. */
-export const periodMonths: Record<BudgetPeriod, number> = { month: 1, quarter: 3, ytd: 9 }
-export const periodLabels: Record<BudgetPeriod, string> = { month: 'September 2026', quarter: 'Q3 2026', ytd: 'January to September 2026' }
+/** Months covered by each period. The sample year is at November. */
+export const periodMonths: Record<BudgetPeriod, number> = { month: 1, quarter: 3, ytd: 11 }
+export const periodLabels: Record<BudgetPeriod, string> = { month: 'November 2026', quarter: 'September to November 2026', ytd: 'January to November 2026' }
 
-/** Sample departments with fictional figures. */
+/** Sample cost centres for a volunteer lifeboat station, with fictional figures. */
 export const sampleDepartments: BudgetDepartment[] = [
-  { name: 'Engineering', monthlyBudget: 1372400, deviation: { month: -3900 / 1372400, quarter: 0.012, ytd: 0.006 }, lines: [{ name: 'Salaries and benefits', share: 0.46, drift: -0.01 }, { name: 'Cloud and hosting', share: 0.34, drift: 0.03 }, { name: 'Contractors', share: 0.12, drift: 0.04 }, { name: 'Tools', share: 0.08, drift: -0.02 }] },
-  { name: 'Sales', monthlyBudget: 756000, deviation: { month: 77900 / 756000, quarter: 0.064, ytd: 0.081 }, lines: [{ name: 'Salaries and benefits', share: 0.44, drift: 0.08 }, { name: 'Commissions', share: 0.38, drift: 0.14 }, { name: 'Travel', share: 0.1, drift: 0.09 }, { name: 'Events', share: 0.08, drift: 0.12 }] },
-  { name: 'Marketing', monthlyBudget: 646000, deviation: { month: -44900 / 646000, quarter: -0.031, ytd: -0.052 }, lines: [{ name: 'Paid media', share: 0.52, drift: -0.09 }, { name: 'Content', share: 0.2, drift: -0.04 }, { name: 'Events', share: 0.18, drift: -0.08 }, { name: 'Tools', share: 0.1, drift: -0.03 }] },
-  { name: 'Customer success', monthlyBudget: 371000, deviation: { month: 24900 / 371000, quarter: 0.032, ytd: 0.046 }, lines: [{ name: 'Salaries and benefits', share: 0.7, drift: 0.05 }, { name: 'Support tools', share: 0.2, drift: 0.09 }, { name: 'Training', share: 0.1, drift: 0.07 }] },
-  { name: 'Product and design', monthlyBudget: 371000, deviation: { month: 820 / 371000, quarter: -0.009, ytd: 0.004 }, lines: [{ name: 'Salaries and benefits', share: 0.75, drift: 0 }, { name: 'Research', share: 0.15, drift: 0.01 }, { name: 'Tools', share: 0.1, drift: -0.01 }] },
+  { name: 'Boats and engines', monthlyBudget: 4600, deviation: { month: 0.142, quarter: 0.068, ytd: 0.039 }, lines: [{ name: 'Diesel and oil', share: 0.35, drift: 0.2 }, { name: 'Engine overhaul', share: 0.3, drift: 0.14 }, { name: 'Hull and slipway', share: 0.2, drift: 0.04 }, { name: 'Mooring fees', share: 0.15, drift: 0 }] },
+  { name: 'Crew survival gear', monthlyBudget: 2900, deviation: { month: -0.074, quarter: -0.038, ytd: -0.021 }, lines: [{ name: 'Dry suits', share: 0.4, drift: -0.09 }, { name: 'Lifejackets', share: 0.3, drift: -0.06 }, { name: 'Flares and beacons', share: 0.2, drift: -0.05 }, { name: 'Boots and gloves', share: 0.1, drift: -0.07 }] },
+  { name: 'First aid stock', monthlyBudget: 950, deviation: { month: 0.006, quarter: 0.018, ytd: -0.004 }, lines: [{ name: 'Dressings', share: 0.4, drift: 0.02 }, { name: 'Oxygen cylinders', share: 0.4, drift: 0.01 }, { name: 'Thermal blankets', share: 0.2, drift: -0.02 }] },
+  { name: 'Station house upkeep', monthlyBudget: 2250, deviation: { month: 0.061, quarter: 0.083, ytd: 0.047 }, lines: [{ name: 'Heating', share: 0.4, drift: 0.12 }, { name: 'Roof repairs', share: 0.35, drift: 0.09 }, { name: 'Water and rates', share: 0.25, drift: 0 }] },
+  { name: 'Crew training', monthlyBudget: 1700, deviation: { month: -0.158, quarter: -0.092, ytd: -0.066 }, lines: [{ name: 'Sea survival course', share: 0.45, drift: -0.14 }, { name: 'Radio certificates', share: 0.3, drift: -0.18 }, { name: 'Night exercise costs', share: 0.25, drift: -0.08 }] },
+  { name: 'Fundraising costs', monthlyBudget: 800, deviation: { month: 0.023, quarter: -0.047, ytd: 0.012 }, lines: [{ name: 'Collection tins', share: 0.3, drift: 0.04 }, { name: 'Open day supplies', share: 0.5, drift: 0.03 }, { name: 'Printing', share: 0.2, drift: -0.02 }] },
 ]
 
 export type Figures = { name: string; budget: number; actual: number }
@@ -34,17 +35,17 @@ export function figures(department: BudgetDepartment, period: BudgetPeriod): Fig
   const budget = Math.round(department.monthlyBudget * periodMonths[period])
   const actual = Math.round(budget * (1 + department.deviation[period]))
   const raw = department.lines.map((l) => ({ name: l.name, budget: Math.round(budget * l.share), actual: budget * l.share * (1 + l.drift) }))
-  // Scale line actuals so they add up to the department figure.
+  // Scale line actuals so they add up to the cost centre figure.
   const scale = actual / (raw.reduce((a, l) => a + l.actual, 0) || 1)
   return { name: department.name, budget, actual, lines: raw.map((l) => ({ ...l, actual: Math.round(l.actual * scale) })) }
 }
 
-/** Compact dollars: $1.37M above a million, $833.9k above a thousand. */
+/** Compact pounds: £1.37M above a million, £833.9k above a thousand. */
 export function compactMoney(value: number): string {
   const abs = Math.abs(value)
-  if (abs >= 1_000_000) return `$${(abs / 1_000_000).toFixed(2)}M`
-  if (abs >= 1000) return `$${(abs / 1000).toFixed(1)}k`
-  return `$${Math.round(abs)}`
+  if (abs >= 1_000_000) return `£${(abs / 1_000_000).toFixed(2)}M`
+  if (abs >= 1000) return `£${(abs / 1000).toFixed(1)}k`
+  return `£${Math.round(abs)}`
 }
 
 export type Standing = 'over' | 'under' | 'plan'

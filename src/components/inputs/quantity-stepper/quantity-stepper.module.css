@@ -17,7 +17,7 @@
   display: inline-flex;
   align-items: center;
   height: var(--qs-height);
-  border: 1px solid var(--border);
+  border: var(--border-width) solid var(--border);
   background: var(--surface);
   color: var(--foreground);
   overflow: hidden;
@@ -35,7 +35,7 @@
   color: var(--link-accent);
   font: inherit;
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   cursor: pointer;
 }
 
@@ -53,7 +53,7 @@
 }
 
 .plus {
-  padding: 0 calc(var(--space-2) + 1px);
+  padding: 0 var(--space-2);
   min-width: var(--qs-height);
 }
 
@@ -90,7 +90,7 @@
 
 .note {
   position: absolute;
-  right: 0;
+  left: 0;
   bottom: calc(100% + var(--space-1));
   z-index: 2;
   pointer-events: none;
@@ -99,22 +99,25 @@
 
 .noteText {
   display: inline-block;
-  padding: calc(var(--space-1) - 1px) var(--space-2);
-  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-control);
   background: var(--surface);
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-floating);
   color: var(--text-secondary);
   font-size: var(--text-xs);
 }
 
-/* Demo card */
+/* Order ledger */
 .card {
-  width: min(100%, 27.5rem);
+  container-type: inline-size;
+  width: min(100%, 32rem);
   margin-inline: auto;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-surface);
-  box-shadow: var(--shadow-resting);
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
+  color: var(--foreground);
+  font: var(--weight-regular) var(--text-base) / var(--leading-body) var(--font-body);
   overflow: hidden;
 }
 
@@ -124,67 +127,84 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-6);
+  padding: var(--space-3) var(--space-5);
 }
 
 .cardHeader {
-  padding-bottom: var(--space-2);
+  background: var(--frame-head);
+  border-bottom: var(--border-width) solid var(--border-subtle);
 }
 
 .cardFooter {
-  border-top: 1px solid var(--border);
-  padding-block: var(--space-4);
+  border-top: var(--border-width) solid var(--border-subtle);
 }
 
 .cardTitle {
   margin: 0;
   font-size: var(--text-base);
-  font-weight: 400;
+  font-weight: var(--weight-medium);
   color: var(--foreground);
 }
 
 .cardNote {
   font-size: var(--text-sm);
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .total {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--foreground);
+  font-variant-numeric: tabular-nums;
 }
 
 .rows {
   margin: 0;
-  padding: 0 var(--space-4);
+  padding: 0;
   list-style: none;
 }
 
 .row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-2);
-  border-bottom: 1px solid var(--border-subtle);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border-width) solid var(--border-subtle);
 }
 
 .row:last-child {
   border-bottom: 0;
 }
 
+.stepCell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.rowText {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
 .thumb {
   flex: none;
-  width: 3.5rem;
-  height: 3.5rem;
+  width: var(--space-10);
+  height: var(--space-10);
   border-radius: var(--radius-control);
   object-fit: cover;
   background: var(--surface-muted);
 }
 
-.rowText {
+.rowCopy {
   display: flex;
   flex-direction: column;
-  flex: 1;
   min-width: 0;
 }
 
@@ -195,11 +215,26 @@
 
 .dishNote {
   font-size: var(--text-xs);
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .dishPrice {
   font-size: var(--text-sm);
-  color: var(--text-secondary);
+  color: var(--foreground);
   font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+@container (max-width: 440px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'text price' 'step step';
+    gap: var(--space-3);
+    padding-inline: var(--space-4);
+  }
+
+  .rowText { grid-area: text; }
+  .dishPrice { grid-area: price; }
+  .stepCell { grid-area: step; }
+  .cardHeader, .cardFooter { padding-inline: var(--space-4); }
 }

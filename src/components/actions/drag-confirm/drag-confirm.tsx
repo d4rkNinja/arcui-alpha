@@ -6,11 +6,11 @@ import { duration, easing, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
-import { v2Avatar } from '../../../utilities/arc/v2-avatars'
+import { HOUSE_ROWS, PERFORATION_PATH, TICKET_PATH } from './drag-confirm-art'
 import styles from './drag-confirm.module.css'
 
-const THUMB = 46
-const PAD = 5
+const THUMB = 64
+const PAD = 0
 const TRACK = THUMB + PAD * 2
 const CHEVRON = 'M9 6 L15 12 L9 18'
 const CHECK = 'M5 12.5 L10 17.5 L19 7'
@@ -18,23 +18,23 @@ const CHECK = 'M5 12.5 L10 17.5 L19 7'
 type Phase = 'idle' | 'pending' | 'done'
 
 export interface DragConfirmProps {
-  /** The instruction and the action, drawn in the track and used as the slider name. */
+  /** Instruction printed in the track. Also the accessible name of the slider. */
   label?: string
-  /** Shown beside the check and announced once the action succeeds. */
+  /** Text beside the check once the action succeeds. It is also announced. */
   confirmedLabel?: string
-  /** Alias of `confirmedLabel`, kept for existing callers. */
+  /** Older name for `confirmedLabel`, kept so existing callers still work. */
   doneLabel?: string
-  /** Shown beside the spinner and announced while the promise from onConfirm is pending. */
+  /** Text beside the spinner while the promise from onConfirm is pending. It is also announced. */
   pendingLabel?: string
-  /** Replaces the label in the danger color after the promise rejects, until the next slide. */
+  /** Replaces the instruction in the danger colour after the promise rejects, until the next slide. */
   errorLabel?: string
-  /** Called once when the slide completes. Return a promise to show pending, success and error states. */
+  /** Called once when a slide completes. Return a promise to get pending, success and error states. */
   onConfirm?: () => void | Promise<unknown>
-  /** Fraction of the track the thumb must pass before letting go confirms. */
+  /** Share of the track the stub must pass for a release to confirm. The tear line marks it. */
   threshold?: number
-  /** Milliseconds after success before the control returns to idle. Leave out to stay confirmed. */
+  /** Milliseconds after success before the control goes back to idle. Leave out to stay confirmed. */
   resetAfter?: number
-  /** Nudges the thumb every few seconds while idle and untouched. Off with reduced motion. */
+  /** Nudges the stub every few seconds while it is idle and untouched. Off with reduced motion. */
   hint?: boolean
   /** Dims the control and ignores pointer and keyboard input. */
   disabled?: boolean
@@ -44,13 +44,13 @@ export interface DragConfirmProps {
   style?: CSSProperties
 }
 
-/** Drag the thumb to the end to confirm. Arrow keys move it, End confirms, and holding Space or Enter glides it to the end. */
+/** A ticket stub you drag along a track to confirm. Arrow keys move it, End confirms, and holding Space or Enter glides it to the end. */
 export function DragConfirm({
-  label = 'Slide to send $240',
+  label = 'Slide to hold 2 seats',
   confirmedLabel,
   doneLabel,
-  pendingLabel = 'Processing',
-  errorLabel = 'Payment failed, slide to retry',
+  pendingLabel = 'Holding your seats',
+  errorLabel = 'Seats not held, slide to retry',
   onConfirm,
   threshold = 0.9,
   resetAfter,
@@ -59,7 +59,7 @@ export function DragConfirm({
   className,
   style,
 }: DragConfirmProps) {
-  const doneText = confirmedLabel ?? doneLabel ?? 'Paid'
+  const doneText = confirmedLabel ?? doneLabel ?? 'Seats held'
   const reduced = useReducedMotion()
   const describedBy = useId()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -223,13 +223,15 @@ export function DragConfirm({
   }
 
   const status = phase === 'pending' ? pendingLabel : phase === 'done' ? doneText : failed ? errorLabel : ''
-  const closed = `inset(0px 0px 0px ${Math.max(width - TRACK, 0)}px round 9999px)`
-  const open = 'inset(0px 0px 0px 0px round 9999px)'
+  const closed = `inset(0px 0px 0px ${Math.max(width - TRACK, 0)}px round 0px)`
+  const open = 'inset(0px 0px 0px 0px round 0px)'
   const move = reduced ? instant : transitions.morph
+  const tear = PAD + THUMB / 2 + Math.min(Math.max(threshold, 0), 1) * max
 
   return (
     <div
       ref={rootRef}
+      data-house
       className={cx(styles.root, className)}
       style={style}
       data-phase={phase}
@@ -237,6 +239,7 @@ export function DragConfirm({
     >
       <motion.div className={styles.surface} initial={false} animate={{ clipPath: phase === 'done' ? closed : open }} transition={move}>
         <motion.div className={styles.fill} aria-hidden="true" style={{ x: fillShift }} />
+        {max > 0 && <span className={styles.tear} aria-hidden="true" style={{ left: tear }} />}
       </motion.div>
       <motion.span className={styles.instruction} aria-hidden="true" data-error={failed || undefined} style={{ opacity: phase === 'idle' ? labelOpacity : 0 }}>
         {failed ? errorLabel : label}
@@ -254,7 +257,7 @@ export function DragConfirm({
         {status}
       </span>
       <span id={describedBy} className={styles.srOnly}>
-        Drag right to confirm. Arrow keys move the thumb, End confirms, hold Space or Enter to slide to the end.
+        Drag the stub right to confirm. Arrow keys move it, End confirms, and holding Space or Enter slides it to the end.
       </span>
       <motion.div
         role="slider"
@@ -294,22 +297,51 @@ export function DragConfirm({
   )
 }
 
-/** The reference preview: a payment card with the slider, send on a simulated delay and return to idle afterwards. */
+/** A seat hold for a stage show: a house plan beside the booking terms, with the slider as a full width bar at the foot. The hold is simulated and nothing is charged. */
 export function DragConfirmDemo() {
   const later = useTimeout()
-  const send = useCallback(() => new Promise<void>((resolve) => later(resolve, 1100)), [later])
+  const hold = useCallback(() => new Promise<void>((resolve) => later(resolve, 1100)), [later])
   return (
-    <div className={styles.card}>
-      <div className={styles.person}>
-        <img className={styles.avatar} src={v2Avatar('Emily Parker')} alt="" width={44} height={44} />
-        <div className={styles.who}>
-          <span className={styles.name}>Emily Parker</span>
-          <span className={styles.note}>Concert tickets</span>
-        </div>
-        <span className={styles.amount}>$240.00</span>
+    <section className={styles.card} data-house aria-label="Seat hold">
+      <div className={styles.head}>
+        <h3 className={styles.heading}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+            <path d={TICKET_PATH} />
+            <path d={PERFORATION_PATH} strokeDasharray="2 2" />
+          </svg>
+          Seat hold
+        </h3>
+        <span className={styles.chip}>Simulated, nothing charged</span>
       </div>
-      <DragConfirm onConfirm={send} resetAfter={2600} />
-      <p className={styles.caption}>Simulated transfer</p>
-    </div>
+      <div className={styles.body}>
+        <div className={styles.plan} role="img" aria-label="House plan. Row C, seats 4 and 5 are the pair being held.">
+          <span className={styles.stage} aria-hidden="true">Stage</span>
+          {HOUSE_ROWS.map(({ row, seats }) => (
+            <div key={row} className={styles.seatRow} aria-hidden="true">
+              <span className={styles.rowName}>{row}</span>
+              {seats.map((state, index) => (
+                <span key={index} className={styles.seat} data-state={state} />
+              ))}
+            </div>
+          ))}
+        </div>
+        <dl className={styles.ledger}>
+          <div>
+            <dt>Held for</dt>
+            <dd className={styles.holder}>
+              <span className={styles.initials} aria-hidden="true">TA</span>
+              Tobias Adeyemi
+            </dd>
+          </div>
+          <div><dt>Show</dt><dd>Salt and Lantern, matinee</dd></div>
+          <div><dt>Date</dt><dd>Sunday, 2:00 pm</dd></div>
+          <div><dt>Seats</dt><dd>Row C, 4 and 5</dd></div>
+          <div><dt>Total</dt><dd className={styles.amount}>$42.00</dd></div>
+        </dl>
+      </div>
+      <div className={styles.foot}>
+        <DragConfirm onConfirm={hold} resetAfter={2600} />
+      </div>
+    </section>
   )
 }

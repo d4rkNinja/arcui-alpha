@@ -1,0 +1,20 @@
+.panel { width: 100%; box-sizing: border-box; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); overflow: hidden; font-size: var(--text-base); }
+.head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border); }
+.title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
+.tally { color: var(--text-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.search { margin-left: auto; flex: 0 1 15rem; min-width: 0; height: 32px; padding: 0 var(--space-3); border: var(--border-width) solid var(--border-strong); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-base); }
+.search::placeholder { color: var(--text-muted); }
+.search:focus-visible { border-color: var(--accent); }
+.bulk { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-2) var(--space-4); background: var(--accent-subtle); border-bottom: var(--border-width) solid var(--border); font-weight: var(--weight-medium); }
+.bulkActions { display: inline-flex; gap: var(--space-2); }
+.scroll { overflow-x: auto; max-width: 100%; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); text-align: left; white-space: nowrap; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table th { color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.table tr[aria-selected='true'] { background: var(--accent-subtle); }
+.pick { width: var(--space-12); text-align: right; }
+.sortBtn, .openBtn { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.openBtn { color: var(--link-accent, var(--accent-strong)); text-decoration: underline; text-underline-offset: 2px; }
+.empty { margin: 0; padding: var(--space-4); color: var(--text-secondary); }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-top: var(--border-width) solid var(--border); background: var(--frame-head); color: var(--text-secondary); font-size: var(--text-sm); }

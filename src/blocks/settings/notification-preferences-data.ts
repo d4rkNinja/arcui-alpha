@@ -12,7 +12,7 @@ export type NotificationEvent = {
   /** Icon key, resolved by the component. */
   icon: 'mention' | 'reply' | 'direct' | 'assign' | 'due' | 'status' | 'security' | 'digest'
   preview: EventPreview
-  /** Person who triggers the event. Events without one use the app mark. */
+  /** Person who triggers the event. Events without one use the team mark. */
   actor?: string
   /** Channels that stay on, with the reason. */
   locked?: Partial<Record<ChannelId, string>>
@@ -28,61 +28,62 @@ export type Recipient = { name: string; email: string; workspace: string }
 
 export const channels: Channel[] = [
   { id: 'email', label: 'Email', short: 'Email' },
-  { id: 'push', label: 'Push', short: 'Push' },
-  { id: 'slack', label: 'Slack', short: 'Slack' },
-  { id: 'inApp', label: 'In-app', short: 'In-app' },
+  { id: 'push', label: 'Pager app', short: 'Pager' },
+  { id: 'slack', label: 'Radio relay', short: 'Radio' },
+  { id: 'inApp', label: 'Base board', short: 'Board' },
 ]
 
 export const categories: EventCategory[] = [
   {
-    id: 'conversations',
-    label: 'Conversations',
+    id: 'callouts',
+    label: 'Callouts',
     events: [
-      { id: 'mentions', label: 'Mentions', icon: 'mention', actor: 'Jasmine Brooks', preview: { email: { subject: 'Jasmine Brooks mentioned you in Checkout copy review', preheader: '@Emma can you take a pass on the empty cart state before Thursday?' }, push: { title: 'Jasmine Brooks mentioned you', body: '@Emma can you take a pass on the empty cart state before Thursday?' }, slack: { lead: 'Jasmine Brooks mentioned you in Checkout copy review', detail: '@Emma can you take a pass on the empty cart state before Thursday?' }, inApp: { text: 'Jasmine Brooks mentioned you', context: 'Checkout copy review · 2 min ago' } } },
-      { id: 'replies', label: 'Replies', icon: 'reply', actor: 'Marcus Johnson', preview: { email: { subject: 'Marcus Johnson replied to your comment', preheader: 'Agreed, the shorter label tests better on small screens.' }, push: { title: 'Marcus Johnson replied', body: 'Agreed, the shorter label tests better on small screens.' }, slack: { lead: 'Marcus Johnson replied to your comment on Pricing page', detail: 'Agreed, the shorter label tests better on small screens.' }, inApp: { text: 'Marcus Johnson replied to you', context: 'Pricing page · 14 min ago' } } },
-      { id: 'direct', label: 'Direct messages', icon: 'direct', actor: 'Sofia Ramirez', preview: { email: { subject: 'New message from Sofia Ramirez', preheader: 'Do you have ten minutes to walk through the onboarding flow?' }, push: { title: 'Sofia Ramirez', body: 'Do you have ten minutes to walk through the onboarding flow?' }, slack: { lead: 'Sofia Ramirez sent you a message', detail: 'Do you have ten minutes to walk through the onboarding flow?' }, inApp: { text: 'Sofia Ramirez sent you a message', context: 'Direct message · 1 hour ago' } } },
+      { id: 'callout', label: 'New callout', icon: 'mention', actor: 'Bryn Halloran', preview: { email: { subject: 'Callout 41: walker overdue on Harrow Edge', preheader: 'Bryn Halloran opened a callout. Muster at the base hut by 18:30.' }, push: { title: 'Callout 41, muster 18:30', body: 'Walker overdue on Harrow Edge. Bring winter kit.' }, slack: { lead: 'Callout 41 opened by Bryn Halloran', detail: 'Walker overdue on Harrow Edge. Muster at the base hut by 18:30.' }, inApp: { text: 'Callout 41 is open', context: 'Harrow Edge · 2 min ago' } } },
+      { id: 'standdown', label: 'Stand down', icon: 'reply', actor: 'Ioan Peverell', preview: { email: { subject: 'Callout 41 stood down', preheader: 'The walker found their own way to the road. No team needed.' }, push: { title: 'Callout 41 stood down', body: 'The walker is safe. Return to base.' }, slack: { lead: 'Ioan Peverell stood down callout 41', detail: 'The walker is safe. Teams may return to base.' }, inApp: { text: 'Callout 41 stood down', context: 'Harrow Edge · 14 min ago' } } },
+      { id: 'radio', label: 'Radio check requests', icon: 'direct', actor: 'Maren Tolliver', preview: { email: { subject: 'Maren Tolliver asked for a radio check', preheader: 'Please confirm your handset is charged and on channel 3.' }, push: { title: 'Radio check', body: 'Confirm your handset is on channel 3.' }, slack: { lead: 'Maren Tolliver asked for a radio check', detail: 'Please confirm your handset is charged and on channel 3.' }, inApp: { text: 'Radio check requested', context: 'Control room · 1 hour ago' } } },
     ],
   },
   {
-    id: 'tasks',
-    label: 'Tasks',
+    id: 'rota',
+    label: 'Rota',
     events: [
-      { id: 'assigned', label: 'Assigned to you', icon: 'assign', actor: 'Ryan Sullivan', preview: { email: { subject: 'Ryan Sullivan assigned you Fix address validation', preheader: 'Due Friday. High priority. Part of the Checkout project.' }, push: { title: 'New task assigned', body: 'Fix address validation, due Friday' }, slack: { lead: 'Ryan Sullivan assigned you a task', detail: 'Fix address validation, due Friday' }, inApp: { text: 'Ryan Sullivan assigned you Fix address validation', context: 'Checkout · 3 hours ago' } } },
-      { id: 'due', label: 'Due tomorrow', icon: 'due', preview: { email: { subject: '3 tasks are due tomorrow', preheader: 'Fix address validation, Update receipt copy and 1 more.' }, push: { title: '3 tasks due tomorrow', body: 'Fix address validation and 2 more' }, slack: { lead: 'Reminder: 3 tasks are due tomorrow', detail: 'Fix address validation, Update receipt copy and 1 more' }, inApp: { text: '3 tasks are due tomorrow', context: 'Reminder · 9:00 AM' } } },
-      { id: 'status', label: 'Status changes', icon: 'status', actor: 'Hannah Walsh', preview: { email: { subject: 'Hannah Walsh moved Receipt copy to Done', preheader: 'The task was completed ahead of schedule.' }, push: { title: 'Receipt copy is done', body: 'Hannah Walsh moved it to Done' }, slack: { lead: 'Hannah Walsh moved Receipt copy to Done', detail: 'Completed ahead of schedule' }, inApp: { text: 'Hannah Walsh moved Receipt copy to Done', context: 'Checkout · yesterday' } } },
+      { id: 'vehicle', label: 'Vehicle assigned', icon: 'assign', actor: 'Tobias Wren', preview: { email: { subject: 'You are driving the Land Rover on Saturday', preheader: 'Pick up the keys from the base hut by 07:30. Fuel card is in the glovebox.' }, push: { title: 'Vehicle assigned', body: 'Land Rover, Saturday. Keys at the base hut.' }, slack: { lead: 'Tobias Wren assigned you the Land Rover', detail: 'Saturday, keys at the base hut by 07:30' }, inApp: { text: 'You are driving the Land Rover on Saturday', context: 'Rota · 3 hours ago' } } },
+      { id: 'training', label: 'Training tomorrow', icon: 'due', preview: { email: { subject: 'Rope rescue training starts at 09:00 tomorrow', preheader: 'Bring harness, helmet and two prusiks. Meet at the quarry car park.' }, push: { title: 'Training tomorrow', body: 'Rope rescue, 09:00, quarry car park' }, slack: { lead: 'Reminder: rope rescue training tomorrow', detail: '09:00 at the quarry car park. Bring harness, helmet and two prusiks.' }, inApp: { text: 'Rope rescue training is tomorrow', context: 'Reminder · 18:00' } } },
+      { id: 'kit', label: 'Kit check results', icon: 'status', actor: 'Linnea Ostrander', preview: { email: { subject: 'Linnea Ostrander passed the stretcher kit check', preheader: 'Two straps replaced. The stretcher is back on the shelf.' }, push: { title: 'Stretcher kit passed', body: 'Linnea Ostrander replaced two straps' }, slack: { lead: 'Linnea Ostrander passed the stretcher kit check', detail: 'Two straps replaced. Back on the shelf.' }, inApp: { text: 'Stretcher kit passed its check', context: 'Store room · yesterday' } } },
     ],
   },
   {
-    id: 'account',
-    label: 'Account',
+    id: 'safety',
+    label: 'Safety',
     events: [
-      { id: 'security', label: 'Security alerts', icon: 'security', locked: { email: 'Sign-in alerts always go to email' }, unmutable: 'Security alerts cannot be muted', preview: { email: { subject: 'New sign-in to your account', preheader: 'A new device signed in from Lisbon. If this was not you, secure your account.' }, push: { title: 'New sign-in', body: 'A new device signed in from Lisbon' }, slack: { lead: 'New sign-in to your account', detail: 'A new device signed in from Lisbon' }, inApp: { text: 'New sign-in from Lisbon', context: 'Security · just now' } } },
-      { id: 'digest', label: 'Weekly digest', icon: 'digest', preview: { email: { subject: 'Your week at Northwind', preheader: '12 tasks closed, 4 comments waiting for you.' }, push: { title: 'Your weekly digest', body: '12 tasks closed, 4 comments waiting' }, slack: { lead: 'Your weekly digest is ready', detail: '12 tasks closed, 4 comments waiting for you' }, inApp: { text: 'Your weekly digest is ready', context: 'Monday · 8:00 AM' } } },
+      { id: 'weather', label: 'Weather warnings', icon: 'security', locked: { push: 'Avalanche and storm warnings always reach the pager app' }, unmutable: 'Weather warnings cannot be muted', preview: { email: { subject: 'Storm warning for the high fells from 15:00', preheader: 'Gusts above 80 km/h expected on the ridge. Check before you travel.' }, push: { title: 'Storm warning from 15:00', body: 'Gusts above 80 km/h on the high fells' }, slack: { lead: 'Storm warning for the high fells', detail: 'Gusts above 80 km/h from 15:00. Check before you travel.' }, inApp: { text: 'Storm warning from 15:00', context: 'Weather · just now' } } },
+      { id: 'summary', label: 'Weekly summary', icon: 'digest', preview: { email: { subject: 'Your week with Kestrel Ridge Rescue', preheader: '3 callouts attended, 2 training nights still open.' }, push: { title: 'Your weekly summary', body: '3 callouts attended, 2 training nights open' }, slack: { lead: 'Your weekly summary is ready', detail: '3 callouts attended, 2 training nights still open' }, inApp: { text: 'Your weekly summary is ready', context: 'Monday · 07:00' } } },
     ],
   },
 ]
 
 export const projects: Project[] = [
-  { id: 'checkout', name: 'Checkout', lead: 'Jasmine Brooks' },
-  { id: 'onboarding', name: 'Onboarding', lead: 'Sofia Ramirez' },
-  { id: 'mobile', name: 'Mobile app', lead: 'Ryan Sullivan' },
+  { id: 'winter', name: 'Winter team', lead: 'Bryn Halloran' },
+  { id: 'dogs', name: 'Search dogs', lead: 'Maren Tolliver' },
+  { id: 'cave', name: 'Cave unit', lead: 'Tobias Wren' },
 ]
 
 const row = (email: boolean, push: boolean, slack: boolean, inApp: boolean) => ({ email, push, slack, inApp })
 export const defaultRouting: Routing = {
-  mentions: row(true, true, true, true),
-  replies: row(false, true, false, true),
-  direct: row(false, true, true, true),
-  assigned: row(true, true, false, true),
-  due: row(true, true, false, true),
-  status: row(false, false, false, true),
-  security: row(true, true, false, true),
-  digest: row(true, false, false, false),
+  callout: row(true, true, true, true),
+  standdown: row(false, true, false, true),
+  radio: row(false, true, true, true),
+  vehicle: row(true, true, false, true),
+  training: row(true, true, false, true),
+  kit: row(false, false, false, true),
+  weather: row(true, true, false, true),
+  summary: row(true, false, false, false),
 }
 
 export const defaultOverrides: Overrides = {
-  checkout: { replies: { email: true }, status: { push: true } },
-  mobile: { mentions: { slack: false } },
+  dogs: { radio: { email: true }, training: { slack: true } },
+  cave: { vehicle: { inApp: false }, summary: { push: true } },
+  winter: { weather: { slack: true } },
 }
 
-export const defaultRecipient: Recipient = { name: 'Emma Collins', email: 'emma@northwind.studio', workspace: 'Northwind' }
+export const defaultRecipient: Recipient = { name: 'Orla Fenwick', email: 'orla@kestrelridge.example', workspace: 'Kestrel Ridge Rescue' }

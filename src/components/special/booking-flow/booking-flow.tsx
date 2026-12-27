@@ -1,6 +1,6 @@
 'use client'
-import { animate, AnimatePresence, motion, useMotionValue, useTransform, type PanInfo, type Variants } from 'motion/react'
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Minus, Plus } from 'lucide-react'
+import { animate, AnimatePresence, motion, useMotionValue, type PanInfo, type Variants } from 'motion/react'
+import { CalendarDays, Check, Minus, Plus } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { stagger } from '../../../design-system/tokens/tokens'
@@ -12,47 +12,48 @@ import styles from './booking-flow.module.css'
 export interface Booking {
   /** ISO date, such as 2026-01-09. */
   date: string
-  /** Seating time as HH:MM. */
+  /** Session start as HH:MM. */
   time: string
-  /** Number of guests. */
+  /** Number of seats at the wheels. */
   partySize: number
 }
 
 export type BookingStep = 'start' | 'party' | 'date' | 'time' | 'review' | 'booked'
 const order: BookingStep[] = ['start', 'party', 'date', 'time', 'review', 'booked']
 const defaultTimes = Array.from({ length: 12 }, (_, i) => {
-  const minutes = 17 * 60 + i * 30
+  const minutes = 8 * 60 + i * 60
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 })
+const stepNames = ['Seats', 'Day', 'Slot', 'Check'] as const
 
 export interface BookingFlowProps {
-  /** Venue name printed on the ticket. */
+  /** Studio name shown in the card header and the summary. */
   venue?: string
-  /** Second ticket line, such as the address. */
+  /** Second summary line, such as the room or address. */
   venueDetail?: string
   /** First day on the strip as an ISO date. Pass it from data so server and client agree. */
   startDate?: string
   /** Days on the strip. */
   days?: number
-  /** Seating times as HH:MM, in order, shown four to a row. */
+  /** Session start times as HH:MM, in order, listed two to a row. */
   times?: string[]
-  /** Whether a time is free. Everything is free by default. */
+  /** Whether a slot is free. Everything is free by default. */
   isAvailable?: (date: string, time: string, partySize: number) => boolean
-  /** Preselected when free, otherwise the nearest free time, as HH:MM. */
+  /** Preselected when free, otherwise the nearest free slot, as HH:MM. */
   preferredTime?: string
-  /** Smallest party. */
+  /** Fewest seats. */
   minPartySize?: number
-  /** Largest party. */
+  /** Most seats. */
   maxPartySize?: number
-  /** Starting party size. */
+  /** Starting number of seats. */
   defaultPartySize?: number
-  /** Books the table. Resolve to show the booked state, reject to keep the ticket open with an error. Defaults to a short simulated wait. */
+  /** Reserves the wheels. Resolve to show the booked state, reject to keep the summary open with an error. Defaults to a short simulated wait. */
   onConfirm?: (booking: Booking) => Promise<void> | void
-  /** Called on every step, for example to let the page recede while the pill is open. */
+  /** Called on every step, for example to let the page recede while the card is open. */
   onStepChange?: (step: BookingStep) => void
   /** Clock used for displayed times: 12 reads 7:30 PM, 24 reads 19:30. */
   hourCycle?: 12 | 24
-  /** Label of the closed pill. */
+  /** Label of the closed button. */
   label?: string
   /** Class on the root element. */
   className?: string
@@ -102,10 +103,10 @@ function Face({ id, dir, onSize, className, reduced, children }: { id: BookingSt
   )
 }
 
-function RoundButton({ label, onClick, disabled, tone, children, autoFocus }: { label: string; onClick: () => void; disabled?: boolean; tone?: 'accent'; children: ReactNode; autoFocus?: boolean }) {
+function StepButton({ label, onClick, disabled, tone, autoFocus }: { label: string; onClick: () => void; disabled?: boolean; tone?: 'accent'; autoFocus?: boolean }) {
   return (
-    <button type="button" className={cx(styles.round, tone === 'accent' && styles.accent)} aria-label={label} aria-disabled={disabled || undefined} data-autofocus={autoFocus || undefined} onClick={() => !disabled && onClick()}>
-      {children}
+    <button type="button" className={cx(styles.action, tone === 'accent' && styles.accent)} aria-disabled={disabled || undefined} data-autofocus={autoFocus || undefined} onClick={() => !disabled && onClick()}>
+      {label}
     </button>
   )
 }
@@ -122,22 +123,40 @@ function Digits({ value, dir, reduced }: { value: number; dir: number; reduced: 
   )
 }
 
-/** One floating pill that reshapes itself through a booking flow: party size, a draggable date strip, a time grid, a ticket to confirm and a booked state. */
+/** The side index: four numbered steps in a column, with the current one marked. */
+function Index({ step }: { step: BookingStep }) {
+  const at = order.indexOf(step)
+  return (
+    <ol className={styles.index} aria-hidden="true">
+      {stepNames.map((name, i) => {
+        const state = at > i + 1 ? 'done' : at === i + 1 ? 'now' : 'next'
+        return (
+          <li key={name} className={styles.indexItem} data-state={state}>
+            <span className={styles.indexMark}>{state === 'done' ? <Check size={12} /> : i + 1}</span>
+            <span className={styles.indexName}>{name}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/** A studio class booking card that starts as one button and reshapes itself through seats, a draggable day strip, a slot list, a summary to confirm and a booked state. */
 export function BookingFlow({
-  venue = 'Osteria Nove',
-  venueDetail = '12 Harbour Street',
+  venue = 'Fennel Lane Clay Studio',
+  venueDetail = '4 Kiln Row, upstairs room',
   startDate = '2026-01-05',
   days = 21,
   times = defaultTimes,
   isAvailable,
-  preferredTime = '19:30',
+  preferredTime = '18:00',
   minPartySize = 1,
-  maxPartySize = 12,
+  maxPartySize = 8,
   defaultPartySize = 2,
   onConfirm,
   onStepChange,
   hourCycle = 12,
-  label = 'Book a table',
+  label = 'Reserve a wheel',
   className,
 }: BookingFlowProps) {
   const reduced = useReducedMotion()
@@ -157,7 +176,6 @@ export function BookingFlow({
   const aliveRef = useRef(true)
   const width = useMotionValue(0)
   const height = useMotionValue(0)
-  const radius = useTransform(height, (h) => Math.min(26, h / 2))
   const placed = useRef(false)
   const x = useMotionValue(-STEP / 2)
   const dragging = useRef(false)
@@ -216,14 +234,14 @@ export function BookingFlow({
   })
   useEffect(() => {
     stepCallback.current?.(step)
-    const labels: Record<BookingStep, string> = { start: '', party: 'Step 1 of 4, party size', date: 'Step 2 of 4, choose a date', time: 'Step 3 of 4, choose a time', review: 'Step 4 of 4, review your booking', booked: 'Table booked' }
+    const labels: Record<BookingStep, string> = { start: '', party: 'Step 1 of 4, seats', date: 'Step 2 of 4, choose a day', time: 'Step 3 of 4, choose a slot', review: 'Step 4 of 4, check your booking', booked: 'Wheels reserved' }
     setAnnounce(labels[step])
     if (!moved.current) return
     const targets = shape.current?.querySelectorAll<HTMLElement>('[data-autofocus]')
     ;(targets?.[targets.length - 1] ?? null)?.focus({ preventScroll: true })
   }, [step])
 
-  // The date strip: follows the drag 1:1 and rests on a day.
+  // The day strip follows the drag 1:1 and rests on a day.
   const rest = (index: number) => -(index * STEP) - STEP / 2
   useEffect(() => {
     if (step !== 'date' || dragging.current) return
@@ -295,7 +313,7 @@ export function BookingFlow({
     } catch {
       if (!aliveRef.current) return
       setPending(false)
-      setError('Couldn’t book that table. Try again or pick another time.')
+      setError('The wheels were not reserved. Try again or pick another slot.')
     }
   }
 
@@ -308,16 +326,27 @@ export function BookingFlow({
 
   const dateLong = fmtDate(date, { weekday: 'long', month: 'long', day: 'numeric' })
   const dateShort = fmtDate(date, { weekday: 'short', month: 'short', day: 'numeric' })
-  const guests = `${party} ${party === 1 ? 'guest' : 'guests'}`
-  const back = (to: BookingStep) => (
-    <RoundButton label="Back" onClick={() => go(to)}>
-      <ArrowLeft size={16} aria-hidden="true" />
-    </RoundButton>
+  const seats = `${party} ${party === 1 ? 'seat' : 'seats'}`
+  const stepNo = Math.max(1, Math.min(4, order.indexOf(step)))
+
+  /** Shared frame of every open step: a header band, the side index, the body and a footer row. */
+  const sheet = (heading: string, body: ReactNode, footer: ReactNode) => (
+    <div className={styles.sheet}>
+      <header className={styles.head}>
+        <h2 className={styles.title}>{heading}</h2>
+        <p className={styles.count}>{step === 'booked' ? 'Done' : `Step ${stepNo} of 4`}</p>
+      </header>
+      <div className={styles.cols}>
+        <Index step={step} />
+        <div className={styles.body}>{body}</div>
+      </div>
+      <footer className={styles.foot}>{footer}</footer>
+    </div>
   )
 
   return (
-    <div className={cx(styles.root, className)} onKeyDown={onKeyDown}>
-      <motion.div ref={shape} className={styles.shape} data-step={step} style={{ width, height, borderRadius: radius }}>
+    <div className={cx(styles.root, className)} data-house onKeyDown={onKeyDown}>
+      <motion.div ref={shape} className={styles.shape} data-step={step} style={{ width, height }}>
         <AnimatePresence initial={false} custom={dir.current}>
           {step === 'start' && (
             <Face key="start" id="start" dir={dir.current} onSize={onSize} reduced={reduced}>
@@ -328,138 +357,165 @@ export function BookingFlow({
             </Face>
           )}
           {step === 'party' && (
-            <Face key="party" id="party" dir={dir.current} onSize={onSize} reduced={reduced} className={styles.bar}>
-              {back('start')}
-              <RoundButton label="Fewer guests" onClick={() => changeParty(-1)} disabled={party <= minPartySize}>
-                <Minus size={16} aria-hidden="true" />
-              </RoundButton>
-              <span className={styles.party} role="status" aria-label={guests}>
-                <Digits value={party} dir={partyDir.current} reduced={reduced} />
-                <span className={styles.unit} aria-hidden="true">{party === 1 ? 'guest' : 'guests'}</span>
-              </span>
-              <RoundButton label="More guests" onClick={() => changeParty(1)} disabled={party >= maxPartySize}>
-                <Plus size={16} aria-hidden="true" />
-              </RoundButton>
-              <RoundButton label="Next" tone="accent" autoFocus onClick={() => go('date')}>
-                <ArrowRight size={16} aria-hidden="true" />
-              </RoundButton>
+            <Face key="party" id="party" dir={dir.current} onSize={onSize} reduced={reduced} className={styles.card}>
+              {sheet(
+                venue,
+                <div className={styles.seatRow}>
+                  <p className={styles.prompt}>How many wheels do you need?</p>
+                  <div className={styles.counterRow}>
+                    <button type="button" className={styles.square} aria-label="Fewer seats" aria-disabled={party <= minPartySize || undefined} onClick={() => changeParty(-1)}>
+                      <Minus size={16} aria-hidden="true" />
+                    </button>
+                    <span className={styles.party} role="status" aria-label={seats}>
+                      <Digits value={party} dir={partyDir.current} reduced={reduced} />
+                      <span className={styles.unit} aria-hidden="true">{party === 1 ? 'seat' : 'seats'}</span>
+                    </span>
+                    <button type="button" className={styles.square} aria-label="More seats" aria-disabled={party >= maxPartySize || undefined} onClick={() => changeParty(1)}>
+                      <Plus size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>,
+                <>
+                  <StepButton label="Back" onClick={() => go('start')} />
+                  <StepButton label="Continue" tone="accent" autoFocus onClick={() => go('date')} />
+                </>,
+              )}
             </Face>
           )}
           {step === 'date' && (
             <Face key="date" id="date" dir={dir.current} onSize={onSize} reduced={reduced} className={styles.card}>
-              <div className={styles.row}>
-                {back('party')}
-                <p className={styles.heading}>{dateShort}</p>
-                <RoundButton label="Next" tone="accent" onClick={() => go('time')}>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </RoundButton>
-              </div>
-              <div
-                className={styles.strip}
-                role="slider"
-                tabIndex={0}
-                data-autofocus
-                aria-label="Choose a date"
-                aria-valuemin={0}
-                aria-valuemax={days - 1}
-                aria-valuenow={dayIndex}
-                aria-valuetext={dateLong}
-                onKeyDown={onStripKey}
-              >
-                <motion.div
-                  className={styles.track}
-                  drag="x"
-                  dragMomentum={false}
-                  dragElastic={0.2}
-                  dragConstraints={{ left: rest(days - 1), right: rest(0) }}
-                  style={{ x }}
-                  onDragStart={() => {
-                    dragging.current = true
-                  }}
-                  onDrag={() => setDayIndex(indexFrom(x.get()))}
-                  onDragEnd={onDragEnd}
-                >
-                  {Array.from({ length: days }, (_, i) => {
-                    const d = iso(startDate, i)
-                    return (
-                      <span key={d} className={styles.day} data-selected={i === dayIndex || undefined} aria-hidden="true" onClick={() => setDayIndex(i)}>
-                        <span className={styles.dow}>{fmtDate(d, { weekday: 'short' })}</span>
-                        <span className={styles.dom}>{fmtDate(d, { day: 'numeric' })}</span>
-                      </span>
-                    )
-                  })}
-                </motion.div>
-              </div>
+              {sheet(
+                venue,
+                <div className={styles.dayBlock}>
+                  <p className={styles.prompt}>{dateShort}</p>
+                  <div
+                    className={styles.strip}
+                    role="slider"
+                    tabIndex={0}
+                    data-autofocus
+                    aria-label="Choose a day"
+                    aria-valuemin={0}
+                    aria-valuemax={days - 1}
+                    aria-valuenow={dayIndex}
+                    aria-valuetext={dateLong}
+                    onKeyDown={onStripKey}
+                  >
+                    <motion.div
+                      className={styles.track}
+                      drag="x"
+                      dragMomentum={false}
+                      dragElastic={0.2}
+                      dragConstraints={{ left: rest(days - 1), right: rest(0) }}
+                      style={{ x }}
+                      onDragStart={() => {
+                        dragging.current = true
+                      }}
+                      onDrag={() => setDayIndex(indexFrom(x.get()))}
+                      onDragEnd={onDragEnd}
+                    >
+                      {Array.from({ length: days }, (_, i) => {
+                        const d = iso(startDate, i)
+                        return (
+                          <span key={d} className={styles.day} data-selected={i === dayIndex || undefined} aria-hidden="true" onClick={() => setDayIndex(i)}>
+                            <span className={styles.dow}>{fmtDate(d, { weekday: 'short' })}</span>
+                            <span className={styles.dom}>{fmtDate(d, { day: 'numeric' })}</span>
+                          </span>
+                        )
+                      })}
+                    </motion.div>
+                  </div>
+                </div>,
+                <>
+                  <StepButton label="Back" onClick={() => go('party')} />
+                  <StepButton label="Continue" tone="accent" onClick={() => go('time')} />
+                </>,
+              )}
             </Face>
           )}
           {step === 'time' && (
             <Face key="time" id="time" dir={dir.current} onSize={onSize} reduced={reduced} className={styles.card}>
-              <div className={styles.row}>
-                {back('date')}
-                <p className={styles.heading}>{dateShort}, {guests}</p>
-                <RoundButton label="Next" tone="accent" disabled={!time} onClick={() => go('review')}>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </RoundButton>
-              </div>
-              <div role="radiogroup" aria-label="Time" className={styles.times} onKeyDown={onTimeKey}>
-                {times.map((t) => {
-                  const ok = free(t)
-                  const selected = t === time
-                  return (
-                    <button
-                      key={t}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      aria-disabled={!ok || undefined}
-                      data-time={t}
-                      data-autofocus={selected || undefined}
-                      tabIndex={selected || (!time && t === freeTimes[0]) ? 0 : -1}
-                      className={styles.time}
-                      onClick={() => ok && setTime(t)}
-                    >
-                      {selected && <motion.span layoutId={`${uid}-time`} className={styles.timeBg} transition={reduced ? { duration: 0 } : transitions.layout} />}
-                      <span className={styles.timeText}>{fmtTime(t, hourCycle)}</span>
-                    </button>
-                  )
-                })}
-              </div>
+              {sheet(
+                venue,
+                <div className={styles.slotBlock}>
+                  <p className={styles.prompt}>{dateShort}, {seats}</p>
+                  <div role="radiogroup" aria-label="Start time" className={styles.times} onKeyDown={onTimeKey}>
+                    {times.map((t) => {
+                      const ok = free(t)
+                      const selected = t === time
+                      return (
+                        <button
+                          key={t}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          aria-disabled={!ok || undefined}
+                          data-time={t}
+                          data-autofocus={selected || undefined}
+                          tabIndex={selected || (!time && t === freeTimes[0]) ? 0 : -1}
+                          className={styles.time}
+                          onClick={() => ok && setTime(t)}
+                        >
+                          {selected && <motion.span layoutId={`${uid}-time`} className={styles.timeBg} transition={reduced ? { duration: 0 } : transitions.layout} />}
+                          <span className={styles.timeText}>{fmtTime(t, hourCycle)}</span>
+                          {!ok && <span className={styles.full}>Full</span>}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>,
+                <>
+                  <StepButton label="Back" onClick={() => go('date')} />
+                  <StepButton label="Continue" tone="accent" disabled={!time} onClick={() => go('review')} />
+                </>,
+              )}
             </Face>
           )}
           {step === 'review' && time && (
             <Face key="review" id="review" dir={dir.current} onSize={onSize} reduced={reduced} className={styles.card}>
-              <div className={styles.row}>
-                {back('time')}
-                <p className={styles.heading}>Review</p>
-                <span className={styles.spacer} aria-hidden="true" />
-              </div>
-              <div className={styles.ticket}>
-                <p className={styles.venue}>{venue}</p>
-                {venueDetail && <p className={styles.detail}>{venueDetail}</p>}
-                <dl className={styles.facts}>
-                  <div><dt>Date</dt><dd>{dateLong}</dd></div>
-                  <div><dt>Time</dt><dd>{fmtTime(time, hourCycle)}</dd></div>
-                  <div><dt>Party</dt><dd>{guests}</dd></div>
-                </dl>
-              </div>
-              {error && <p role="alert" className={styles.error}>{error}</p>}
-              <button type="button" className={styles.confirm} data-autofocus aria-disabled={pending || undefined} onClick={() => void confirm()}>
-                {pending ? 'Booking' : 'Confirm booking'}
-              </button>
+              {sheet(
+                venue,
+                <div className={styles.summary}>
+                  {venueDetail && <p className={styles.detail}>{venueDetail}</p>}
+                  <dl className={styles.facts}>
+                    <div><dt>Day</dt><dd>{dateLong}</dd></div>
+                    <div><dt>Start</dt><dd>{fmtTime(time, hourCycle)}</dd></div>
+                    <div><dt>Seats</dt><dd>{seats}</dd></div>
+                  </dl>
+                  {error && <p role="alert" className={styles.error}>{error}</p>}
+                </div>,
+                <>
+                  <StepButton label="Back" onClick={() => go('time')} />
+                  <button type="button" className={cx(styles.action, styles.accent)} data-autofocus aria-disabled={pending || undefined} onClick={() => void confirm()}>
+                    {pending ? 'Booking' : 'Confirm booking'}
+                  </button>
+                </>,
+              )}
             </Face>
           )}
           {step === 'booked' && time && (
             <Face key="booked" id="booked" dir={dir.current} onSize={onSize} reduced={reduced} className={styles.card}>
-              <div className={styles.done}>
-                <span className={styles.badge}><Check size={16} aria-hidden="true" /></span>
-                <div>
-                  <p className={styles.venue}>Table booked</p>
-                  <p className={styles.detail}>{venue}, {dateShort} at {fmtTime(time, hourCycle)}, {guests}</p>
-                </div>
-              </div>
-              <button type="button" className={styles.confirm} data-autofocus onClick={() => { setTime(null); setDayIndex(0); go('start') }}>
-                Done
-              </button>
+              {sheet(
+                venue,
+                <div className={styles.done}>
+                  <span className={styles.badge}><Check size={16} aria-hidden="true" /></span>
+                  <div>
+                    <p className={styles.prompt}>Wheels reserved</p>
+                    <p className={styles.detail}>{dateShort} at {fmtTime(time, hourCycle)}, {seats}</p>
+                  </div>
+                </div>,
+                <button
+                  type="button"
+                  className={cx(styles.action, styles.accent)}
+                  data-autofocus
+                  onClick={() => {
+                    setTime(null)
+                    setDayIndex(0)
+                    go('start')
+                  }}
+                >
+                  Done
+                </button>,
+              )}
             </Face>
           )}
         </AnimatePresence>
@@ -469,10 +525,10 @@ export function BookingFlow({
   )
 }
 
-/** Preview: the pill sits near the bottom of its stage and opens upward. */
+/** Preview: the button sits near the bottom of its stage and opens upward. */
 export function BookingFlowDemo() {
   return (
-    <div className={styles.stage}>
+    <div className={styles.stage} data-house>
       <BookingFlow />
     </div>
   )

@@ -1,9 +1,10 @@
 'use client'
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { AlertCircle, Building2, Check, CircleDot, Clock, Copy, FileText, Loader2, RotateCcw, Search, Sparkles, X } from 'lucide-react'
+import { AlertCircle, Check, Clock, Copy, FlaskConical, Loader2, Orbit, RotateCcw, Search, Sparkles, Users, X } from 'lucide-react'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
+import { emptyTray, readerMark } from './smart-search-art'
 import styles from './smart-search.module.css'
 
 export interface AiSearchResult {
@@ -13,7 +14,7 @@ export interface AiSearchResult {
   description?: string
   meta?: string
   icon?: ReactNode
-  /** Issue status, shown as text beside the meta. */
+  /** Report status, shown as text beside the meta. */
   status?: string
   href?: string
 }
@@ -38,15 +39,15 @@ export type AiSearchAnswerEvent = { type: 'sources'; ids: string[] } | { type: '
 export interface AiSearchBarProps {
   /** Returns results for a query. Sync results show in the same frame; a promise keeps the previous list and shows a spinner. */
   search?: (query: string, signal: AbortSignal) => AiSearchResult[] | Promise<AiSearchResult[]>
-  /** Streams the AI answer: yield sources first, then text pieces. [n] cites ids[n - 1] and `code` renders inline code. */
+  /** Streams the reader's answer: yield sources first, then text pieces. [n] cites ids[n - 1] and `code` renders inline code. */
   answer?: (request: AiSearchAnswerRequest) => AsyncIterable<AiSearchAnswerEvent>
   /** Sections in order. */
   groups?: AiSearchGroup[]
   /** Recent searches shown when the field is empty. */
   recent?: string[]
-  /** Suggested questions shown when the field is empty. Picking one asks AI right away. */
+  /** Suggested questions shown when the field is empty. Picking one asks the reader right away. */
   suggestions?: string[]
-  /** The model named in the footer and on the answer. */
+  /** The reader model named on the answer panel. */
   model?: { name: string; mark?: ReactNode }
   /** Placeholder in the empty field. */
   placeholder?: string
@@ -54,49 +55,49 @@ export interface AiSearchBarProps {
   defaultQuery?: string
   /** Called when a result is opened with Enter or a click. */
   onSelect?: (result: AiSearchResult) => void
-  /** Called when AI is asked, just before the answer streams. */
+  /** Called when the reader is asked, just before the answer streams. */
   onAsk?: (query: string) => void
   /** Class on the card. */
   className?: string
 }
 
 const sampleGroups: AiSearchGroup[] = [
-  { id: 'docs', label: 'Docs', icon: <FileText size={16} aria-hidden="true" /> },
-  { id: 'customers', label: 'Customers', icon: <Building2 size={16} aria-hidden="true" /> },
-  { id: 'issues', label: 'Issues', icon: <CircleDot size={16} aria-hidden="true" />, source: { name: 'Linear' } },
+  { id: 'finds', label: 'Finds', icon: <Orbit size={16} aria-hidden="true" /> },
+  { id: 'members', label: 'Members', icon: <Users size={16} aria-hidden="true" /> },
+  { id: 'reports', label: 'Lab reports', icon: <FlaskConical size={16} aria-hidden="true" />, source: { name: 'Assay desk' } },
 ]
 
 const index: AiSearchResult[] = [
-  { id: 'docs-retries', group: 'docs', title: 'Webhook retries and backoff', description: 'Webhooks', meta: 'Guide' },
-  { id: 'docs-replay', group: 'docs', title: 'Replaying failed events', description: 'Webhooks', meta: 'Guide' },
-  { id: 'docs-sign', group: 'docs', title: 'Verifying webhook signatures', description: 'Security', meta: 'Guide' },
-  { id: 'docs-limits', group: 'docs', title: 'Rate limits and retries', description: 'API', meta: 'Reference' },
-  { id: 'docs-sso', group: 'docs', title: 'Set up SAML SSO', description: 'Security', meta: 'Guide' },
-  { id: 'docs-keys', group: 'docs', title: 'Rotate an API key safely', description: 'Security', meta: 'Guide' },
-  { id: 'cust-vercel', group: 'customers', title: 'Vercel', description: 'Platform team', meta: 'ARR $1.2M' },
-  { id: 'cust-figma', group: 'customers', title: 'Figma', description: 'Design tools', meta: 'ARR $860k' },
-  { id: 'cust-northwind', group: 'customers', title: 'Northwind', description: 'Retail', meta: 'ARR $240k' },
-  { id: 'issue-2481', group: 'issues', title: 'Events stop retrying after a 410 response', description: 'API-2481', meta: 'In progress', status: 'In progress' },
-  { id: 'issue-2390', group: 'issues', title: 'Webhook delivery log is slow to load', description: 'API-2390', meta: 'Done', status: 'Done' },
-  { id: 'issue-912', group: 'issues', title: 'SSO login loops on Safari', description: 'AUTH-912', meta: 'Open', status: 'Open' },
+  { id: 'find-ebbwater', group: 'finds', title: 'Ebbwater Flats stone', description: 'Fusion crust intact', meta: '14.2 kg' },
+  { id: 'find-karoo', group: 'finds', title: 'Karoo slice, second cut', description: 'Crust removed', meta: '2.1 kg' },
+  { id: 'find-harrow', group: 'finds', title: 'Harrow Tarn pebble', description: 'Weathered crust', meta: '86 g' },
+  { id: 'find-saltpan', group: 'finds', title: 'Saltpan iron', description: 'Etched, no crust', meta: '5.4 kg' },
+  { id: 'mem-orla', group: 'members', title: 'Orla Venn', description: 'Karoo field team', meta: '21 finds' },
+  { id: 'mem-tobias', group: 'members', title: 'Tobias Lindqvist', description: 'Ebbwater trustee', meta: '9 finds' },
+  { id: 'mem-idris', group: 'members', title: 'Idris Okafor', description: 'Keeper of weights', meta: '14 finds' },
+  { id: 'rep-crust', group: 'reports', title: 'Reading fusion crust under a loupe', description: 'Field guide', meta: 'How-to' },
+  { id: 'rep-cut', group: 'reports', title: 'Cutting a find without heat damage', description: 'Workshop', meta: 'How-to' },
+  { id: 'rep-magnet', group: 'reports', title: 'Magnetism test sheet', description: 'Bench', meta: 'Form' },
+  { id: 'rep-log', group: 'reports', title: 'Logging a new find', description: 'Register', meta: 'How-to' },
+  { id: 'rep-karoo', group: 'reports', title: 'Typing report 0388, Karoo piece', description: 'Assay', meta: 'Draft', status: 'Draft' },
 ]
 
 const scripts: Record<string, { ids: string[]; text: string }> = {
-  'webhook retries': {
-    ids: ['docs-retries', 'issue-2481', 'cust-vercel', 'docs-replay'],
-    text: 'Failed deliveries are retried 8 times over about 3 days, with exponential backoff starting at 30 seconds [1]. Right now a 410 response stops retries early. The fix is in progress in API-2481 [2], first reported by Vercel on October 24 [3]. To resend sooner, replay the event from the delivery log or call `POST /v1/events/:id/replay` [4].',
+  'fusion crust': {
+    ids: ['rep-crust', 'find-ebbwater', 'find-harrow', 'rep-cut'],
+    text: 'Fusion crust is the thin black skin a stone grows while it burns through the air, usually under 1 mm thick [1]. The Ebbwater Flats stone still has its crust whole [2], while the Harrow Tarn pebble has weathered to rust brown [3]. Cool the saw with water so the crust edge is not scorched [4], and mark the cut face `CUT-A` before you log it.',
   },
-  'how do i set up saml sso?': {
-    ids: ['docs-sso', 'issue-912'],
-    text: 'Open Settings, then Security, and paste your identity provider metadata under SAML [1]. If logins loop in Safari, follow AUTH-912 [2].',
+  'how do i log a new find?': {
+    ids: ['rep-log', 'rep-magnet'],
+    text: 'Weigh the stone, photograph every side beside a scale, then enter the find spot in the register [1]. Run the magnet check first so the entry records it [2].',
   },
-  'how do i rotate an api key safely?': {
-    ids: ['docs-keys'],
-    text: 'Create the new key first, deploy it, then revoke the old one once traffic has moved [1]. Keys can overlap for up to 24 hours.',
+  'how do i test for magnetism?': {
+    ids: ['rep-magnet'],
+    text: 'Hang a small magnet on a string and bring the stone close. Record a strong, weak or no pull [1]. A weak pull alone is not proof of a meteorite.',
   },
-  'why do webhooks stop retrying?': {
-    ids: ['issue-2481', 'docs-retries'],
-    text: 'A 410 response currently ends the retry schedule early. The fix is in progress in API-2481 [1]. Other failures follow the normal backoff [2].',
+  'who holds the karoo piece?': {
+    ids: ['mem-orla', 'rep-karoo'],
+    text: 'Orla Venn holds the Karoo piece for the field team [1]. Typing report 0388 is still a draft [2].',
   },
 }
 
@@ -122,26 +123,22 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return <>{parts.map((p, i) => (ws.includes(p.toLowerCase()) ? <mark key={i} className={styles.hit}>{p}</mark> : <Fragment key={i}>{p}</Fragment>))}</>
 }
 
-const sparkle = (
-  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-    <path d="M8 1.5v13M1.5 8h13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" />
-  </svg>
-)
+const readerIcon = <span className={styles.markSvg} aria-hidden="true" dangerouslySetInnerHTML={{ __html: readerMark }} />
 
 type Phase = 'idle' | 'thinking' | 'writing' | 'done' | 'error'
 type Nav = { kind: 'ask' } | { kind: 'result'; result: AiSearchResult } | { kind: 'recent'; text: string } | { kind: 'suggest'; text: string }
 const chunks = [3, 5, 8, 4, 6]
 
-/** One search card: grouped instant results, and Tab streams a short answer with numbered citations that match the results. */
+/** One search card for the society collection: results in aligned rows, and Tab streams a short answer beside them with numbered citations that match the rows. */
 export function AiSearchBar({
   search,
   answer,
   groups = sampleGroups,
-  recent: recentProp = ['webhook retries', 'Figma', 'AUTH-912'],
-  suggestions = ['How do I set up SAML SSO?', 'How do I rotate an API key safely?', 'Why do webhooks stop retrying?'],
-  model = { name: 'Claude Sonnet 5.5' },
-  placeholder = 'Search docs, customers and issues',
-  defaultQuery = 'webhook retries',
+  recent: recentProp = ['fusion crust', 'Ebbwater', 'report 0388'],
+  suggestions = ['How do I log a new find?', 'How do I test for magnetism?', 'Who holds the Karoo piece?'],
+  model = { name: 'Perihelion Reader 2' },
+  placeholder = 'Search finds, members and lab reports',
+  defaultQuery = 'fusion crust',
   onSelect,
   onAsk,
   className,
@@ -264,7 +261,7 @@ export function AiSearchBar({
     setText('')
     setSources([])
     setShown(0)
-    setAnnounce(answer ? 'Asking AI.' : 'Asking AI. Simulated, no model is called.')
+    setAnnounce(answer ? 'Asking the reader.' : 'Asking the reader. Simulated, no model is called.')
     if (answer) {
       void (async () => {
         try {
@@ -296,7 +293,7 @@ export function AiSearchBar({
       const top = ctx.slice(0, 3)
       const made = known ?? {
         ids: top.map((r) => r.id),
-        text: top.length ? `Start with ${top[0].title} [1].${top[1] ? ` ${top[1].title} is related [2].` : ''}` : 'No sources matched that question.',
+        text: top.length ? `Start with ${top[0].title} [1].${top[1] ? ` ${top[1].title} is related [2].` : ''}` : 'No entries matched that question.',
       }
       setSources(made.ids)
       setText(made.text)
@@ -396,21 +393,35 @@ export function AiSearchBar({
   )
 
   let counter = -1
-  const option = (item: ReactNode, extra?: { lit?: boolean }) => {
+  const option = (item: ReactNode, extra?: { lit?: boolean; row?: boolean }) => {
     counter += 1
     const i = counter
     return (
-      <div key={optId(i)} id={optId(i)} role="option" aria-selected={i === at} className={styles.option} data-active={i === at || undefined} data-lit={extra?.lit || undefined} onMouseMove={() => i !== at && setActive(i)} onClick={() => activate(nav[i])}>
+      <div key={optId(i)} id={optId(i)} role="option" aria-selected={i === at} className={styles.option} data-row={extra?.row || undefined} data-active={i === at || undefined} data-lit={extra?.lit || undefined} onMouseMove={() => i !== at && setActive(i)} onClick={() => activate(nav[i])}>
         {item}
       </div>
     )
   }
   const askId = `${uid}-ask`
   const listId = `${uid}-list`
+  const showAnswer = typing && asked
 
   return (
-    <section className={cx(styles.root, className)} aria-label="Search">
+    <section data-house className={cx(styles.root, className)} aria-label="Search">
       <div className={styles.card}>
+        <header className={styles.head}>
+          <h3 className={styles.heading}>Collection search</h3>
+          {opened ? (
+            <span className={styles.opened} role="status">{opened}</span>
+          ) : (
+            <span className={styles.hints}>
+              <span className={styles.hint} data-hide="small"><span className={styles.keys}><kbd className={styles.kbd}>↑</kbd><kbd className={styles.kbd}>↓</kbd></span> Move</span>
+              <span className={styles.hint} data-hide="small"><kbd className={styles.kbd}>Return</kbd> Open</span>
+              <span className={styles.hint}><kbd className={styles.kbd}>Tab</kbd> Ask the reader</span>
+            </span>
+          )}
+        </header>
+
         <div className={styles.field}>
           {loading ? <Loader2 size={18} className={styles.spin} aria-hidden="true" /> : <Search size={18} className={styles.sIcon} aria-hidden="true" />}
           <input
@@ -438,101 +449,98 @@ export function AiSearchBar({
         </div>
 
         <div ref={body} className={styles.body}>
-          {!typing && (
-            <div className={styles.empty}>
-              {recent.length > 0 && <h4 className={styles.heading} role="presentation">Recent</h4>}
-              <div role="listbox" id={listId} aria-label="Recent searches and suggestions">
-                {nav.map((n, i) =>
-                  n.kind === 'recent'
-                    ? option(<><Clock size={16} aria-hidden="true" /><span className={styles.sr}>Recent search: </span><span className={styles.title}>{n.text}</span></>)
-                    : n.kind === 'suggest'
-                      ? (i === recent.length ? [<div key="sh" className={styles.heading} role="presentation">Suggested questions</div>, option(<><Sparkles size={16} aria-hidden="true" /><span className={styles.sr}>Ask AI: </span><span className={styles.title}>{n.text}</span></>)] : option(<><Sparkles size={16} aria-hidden="true" /><span className={styles.sr}>Ask AI: </span><span className={styles.title}>{n.text}</span></>))
-                      : null,
-                )}
-              </div>
-            </div>
-          )}
-          {typing && (
-            <>
-              {!asked && (
-                <div role="listbox" id={askId} aria-label="Ask AI">
-                  {option(<><span className={styles.askIcon}>{model.mark ?? sparkle}</span><span className={styles.title}>Ask AI about “{query.trim()}”</span><kbd className={styles.kbd}>Tab</kbd></>)}
-                </div>
-              )}
-              {asked && (
-                <div className={styles.answerCard} role="region" aria-label="AI answer" aria-busy={phase === 'thinking' || phase === 'writing'}>
+          <div className={styles.cols} data-asked={showAnswer || undefined}>
+            {showAnswer && (
+              <aside className={styles.answerCol}>
+                <div className={styles.answerCard} role="region" aria-label="Reader answer" aria-busy={phase === 'thinking' || phase === 'writing'}>
                   <div className={styles.answerHead}>
-                    <span className={styles.askIcon}>{model.mark ?? sparkle}</span>
-                    <span className={styles.answerTitle}>AI answer</span>
+                    <span className={styles.askIcon}>{model.mark ?? readerIcon}</span>
+                    <span className={styles.answerTitle}>Reader answer</span>
                     <span className={cx(styles.status, (phase === 'thinking' || phase === 'writing') && styles.pulse)}>{status}</span>
                     <span className={styles.spacer} />
-                    <button type="button" className={styles.icon} aria-label={copied ? 'Copied' : 'Copy answer'} onClick={copy} disabled={!text}>
+                    <button type="button" className={styles.icon} aria-label={copied ? 'Copied' : 'Copy reply'} onClick={copy} disabled={!text}>
                       {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
                     </button>
-                    <button type="button" className={styles.icon} aria-label="Close answer" onClick={closeAnswer}>
+                    <button type="button" className={styles.icon} aria-label="Dismiss answer" onClick={closeAnswer}>
                       <X size={15} aria-hidden="true" />
                     </button>
                   </div>
-                  {phase === 'error' ? (
-                    <p className={styles.error}>
-                      <AlertCircle size={14} aria-hidden="true" /> The assistant could not answer.
-                      <button type="button" className={styles.retry} onClick={() => ask(query, flat)}><RotateCcw size={12} aria-hidden="true" /> Try again</button>
+                  <div className={styles.answerBody}>
+                    {phase === 'error' ? (
+                      <p className={styles.error}>
+                        <AlertCircle size={14} aria-hidden="true" /> The reader could not answer.
+                        <button type="button" className={styles.retry} onClick={() => ask(query, flat)}><RotateCcw size={12} aria-hidden="true" /> Try again</button>
+                      </p>
+                    ) : (
+                      <p className={styles.answer}>{units.map(renderUnit)}</p>
+                    )}
+                    <p className={styles.credit}>
+                      <span className={styles.modelMark}>{model.mark ?? readerIcon}</span>
+                      {model.name}
                     </p>
-                  ) : (
-                    <p className={styles.answer}>{units.map(renderUnit)}</p>
-                  )}
+                  </div>
+                </div>
+              </aside>
+            )}
+
+            <div className={styles.listCol}>
+              {!typing && (
+                <div className={styles.empty}>
+                  {recent.length > 0 && <h4 className={styles.heading2} role="presentation">Recent</h4>}
+                  <div role="listbox" id={listId} aria-label="Recent searches and suggestions">
+                    {nav.map((n, i) =>
+                      n.kind === 'recent'
+                        ? option(<><Clock size={16} aria-hidden="true" /><span className={styles.sr}>Recent search: </span><span className={styles.plainTitle}>{n.text}</span></>)
+                        : n.kind === 'suggest'
+                          ? (i === recent.length ? [<h4 key="sh" className={styles.heading2} role="presentation">Suggested questions</h4>, option(<><Sparkles size={16} aria-hidden="true" /><span className={styles.sr}>Ask the reader: </span><span className={styles.plainTitle}>{n.text}</span></>)] : option(<><Sparkles size={16} aria-hidden="true" /><span className={styles.sr}>Ask the reader: </span><span className={styles.plainTitle}>{n.text}</span></>))
+                          : null,
+                    )}
+                  </div>
                 </div>
               )}
-              <div role="listbox" id={listId} aria-label="Results">
-                {grouped.map(({ group, items }) => (
-                  <div key={group.id} role="group" aria-labelledby={`${uid}-g-${group.id}`}>
-                    <h4 id={`${uid}-g-${group.id}`} className={styles.heading} role="presentation">
-                      {group.label}
-                      {group.source && <span className={styles.src}>{group.source.mark} {group.source.name}</span>}
-                    </h4>
-                    {items.map((r) => {
-                      const n = sources.indexOf(r.id) + 1
-                      const badge = n > 0 && cited.has(n)
-                      const label = badge ? `, cited as source ${n}` : ''
-                      return option(
-                        <>
-                          <span className={styles.rIcon}>{r.icon ?? group.icon}</span>
-                          <span className={styles.title}><Highlight text={r.title} query={query} /></span>
-                          {r.description && <span className={styles.desc}>{r.description}</span>}
-                          <span className={styles.spacer} />
-                          <span className={styles.num} data-show={badge || undefined} aria-hidden="true">{badge ? n : ''}</span>
-                          {r.meta && <span className={styles.meta}>{r.meta}</span>}
-                          {label && <span className={styles.sr}>{label}</span>}
-                        </>,
-                        { lit: lit !== null && lit === n },
-                      )
-                    })}
+              {typing && (
+                <>
+                  {!asked && (
+                    <div role="listbox" id={askId} aria-label="Ask the reader">
+                      {option(<><span className={styles.askIcon}>{model.mark ?? readerIcon}</span><span className={styles.plainTitle}>Ask the reader about “{query.trim()}”</span><kbd className={styles.kbd}>Tab</kbd></>)}
+                    </div>
+                  )}
+                  <div role="listbox" id={listId} aria-label="Results">
+                    {grouped.map(({ group, items }) => (
+                      <div key={group.id} role="group" aria-labelledby={`${uid}-g-${group.id}`}>
+                        <h4 id={`${uid}-g-${group.id}`} className={styles.band} role="presentation">
+                          {group.label}
+                          {group.source && <span className={styles.src}>{group.source.mark} {group.source.name}</span>}
+                        </h4>
+                        {items.map((r) => {
+                          const n = sources.indexOf(r.id) + 1
+                          const badge = n > 0 && cited.has(n)
+                          const label = badge ? `, cited as source ${n}` : ''
+                          return option(
+                            <>
+                              <span className={styles.rIcon}>{r.icon ?? group.icon}</span>
+                              <span className={styles.title}><Highlight text={r.title} query={query} /></span>
+                              <span className={styles.desc}>{r.description}</span>
+                              <span className={styles.num} data-show={badge || undefined} aria-hidden="true">{badge ? n : ''}</span>
+                              <span className={styles.meta}>{r.meta}</span>
+                              {label && <span className={styles.sr}>{label}</span>}
+                            </>,
+                            { lit: lit !== null && lit === n, row: true },
+                          )
+                        })}
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-              {!results.length && !loading && (
-                <p className={styles.none} role="status">
-                  No results for “{query.trim()}”.
-                </p>
+                  {!results.length && !loading && (
+                    <div className={styles.none} role="status">
+                      <span className={styles.tray} aria-hidden="true" dangerouslySetInnerHTML={{ __html: emptyTray }} />
+                      <p className={styles.noneText}>Nothing in the collection matches “{query.trim()}”.</p>
+                    </div>
+                  )}
+                </>
               )}
-            </>
-          )}
-        </div>
-
-        <div className={styles.foot}>
-          {opened ? (
-            <span className={styles.opened} role="status">{opened}</span>
-          ) : (
-            <span className={styles.hints}>
-              <span className={styles.hint} data-hide="small"><span className={styles.keys}><kbd className={styles.kbd}>↑</kbd><kbd className={styles.kbd}>↓</kbd></span> Navigate</span>
-              <span className={styles.hint} data-hide="small"><kbd className={styles.kbd}>Enter</kbd> Open</span>
-              <span className={styles.hint}><kbd className={styles.kbd}>Tab</kbd> Ask AI</span>
-            </span>
-          )}
-          <span className={styles.model}>
-            <span className={styles.modelMark}>{model.mark ?? sparkle}</span>
-            {model.name}
-          </span>
+            </div>
+          </div>
         </div>
       </div>
       <p className={styles.sr} role="status" aria-live="polite">{announce}</p>

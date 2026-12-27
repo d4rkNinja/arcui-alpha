@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, LayoutGroup, Reorder, motion } from 'motion/react'
-import { ArrowLeft, BookOpen, CalendarCheck, CreditCard, Globe, Link2, MessageSquare, PanelRight, Plug, Plus, Rocket, Search, ShieldCheck, Users, Wrench, type LucideIcon } from 'lucide-react'
-import { useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Archive, ArrowLeft, BookOpen, Brush, ChevronDown, Link2, Plus, ScanLine, Search, ShieldCheck, Truck, Wrench, type LucideIcon } from 'lucide-react'
+import { useId, useMemo, useState, type KeyboardEvent } from 'react'
 import { Button } from '../components/actions/button/button'
 import { InlineCounter } from '../components/kit/kit'
 import { transitions } from '../design-system/motion/presets'
@@ -11,58 +11,57 @@ import { useTimeout } from '../hooks/use-timers'
 import { v2Avatar } from '../utilities/arc/v2-avatars'
 import { cx } from '../utilities/cx'
 import { sampleArticles, sampleCategories, sampleFeedback, sampleMissed, sampleSearches, searchArticles, type HelpArticle, type HelpCategory, type HelpFeedbackItem, type HelpMissedSearch, type HelpSearchQuery, type HelpSection, type HelpStatus } from './help-center-data'
-import { PanelClose, SideAccount, SideBrand, SideItem, SideLabel, WorkspaceShell } from './crm-workspace-shell'
 import styles from './help-center.module.css'
 
 export type { HelpArticle, HelpCategory, HelpFeedbackItem, HelpMissedSearch, HelpSearchQuery, HelpSection, HelpStatus } from './help-center-data'
 export type HelpPage = 'articles' | 'site' | 'insights' | 'feedback'
 
 export interface HelpCenterProps {
-  /** Articles in site order inside each collection. */
+  /** Articles in handbook order inside each collection. */
   articles?: HelpArticle[]
   /** Collections with id, name, description and an icon key. */
   categories?: HelpCategory[]
-  /** Product name in the workspace switcher and on the help site. */
+  /** Name of the archive, shown in the side rail and the accessible name. */
   brand?: string
-  /** Heading above the big search on the help site. */
+  /** Heading above the big search on the reader site. */
   heading?: string
-  /** Quick searches under the help site search. */
+  /** Quick searches beside the reader site search. */
   suggestions?: string[]
   /** Selects this article on mount, for deep links. */
   defaultArticleId?: string
   /** The page that opens first. */
   defaultPage?: HelpPage
-  /** Ranks results for the article list and the help site. */
+  /** Ranks results for the article table and the reader site. */
   search?: (query: string, articles: HelpArticle[]) => HelpArticle[]
-  /** Top searches for Search insights. */
+  /** Most frequent lookups, shown on the lookups page. */
   searches?: HelpSearchQuery[]
-  /** Searches that found nothing. Draft article turns one into a new draft. */
+  /** Lookups that found nothing. Start a page turns one into a new draft. */
   missedSearches?: HelpMissedSearch[]
-  /** Reader comments with the article, vote, name, company and date. */
+  /** Reader notes with the article, vote, name, organisation and date. */
   feedback?: HelpFeedbackItem[]
   /** The person signed in. */
   viewer?: { name: string; email?: string }
   /** Base URL for copied article links. */
   siteUrl?: string
-  /** Quarterly review progress as a percentage. */
+  /** Share of articles rechecked in the current cycle, as a percentage. Drawn as a track under the article table. */
   reviewProgress?: number
-  /** Called when an article is selected or opened on the help site. */
+  /** Called when an article is selected or opened on the reader site. */
   onArticleOpen?: (article: HelpArticle) => void
-  /** Called with the whole article after an edit, a move or publishing. */
+  /** Called with the whole article after an edit, a move or going live. */
   onArticleChange?: (article: HelpArticle) => void
   /** Called when the order inside a collection changes. */
   onReorder?: (categoryId: string, articleIds: string[]) => void
-  /** Records a vote and the optional comment from the help site. */
+  /** Records a vote and the optional comment from the reader site. */
   onFeedback?: (articleId: string, helpful: boolean, comment?: string) => void | Promise<void>
-  /** Opens your support channel from the help site. */
+  /** Opens your contact channel from the reader site. */
   onContact?: () => void | Promise<void>
   /** Extra class on the root. */
   className?: string
 }
 
-const catIcons: Record<HelpCategory['icon'], LucideIcon> = { start: Rocket, billing: CreditCard, team: Users, integrations: Plug, security: ShieldCheck, troubleshooting: Wrench }
+const catIcons: Record<HelpCategory['icon'], LucideIcon> = { start: Truck, billing: Archive, team: Brush, integrations: ScanLine, security: ShieldCheck, troubleshooting: Wrench }
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
-const statusLabel: Record<HelpStatus, string> = { published: 'Published', draft: 'Draft', review: 'In review' }
+const statusLabel: Record<HelpStatus, string> = { published: 'Live', draft: 'Draft', review: 'To check' }
 const statusClass: Record<HelpStatus, string> = { published: styles.badgePublished, draft: '', review: styles.badgeReview }
 
 const toText = (sections: HelpSection[]) => sections.map((s) => [`## ${s.heading}`, ...(s.paragraphs ?? []), ...(s.steps ?? []).map((t, i) => `${i + 1}. ${t}`)].join('\n')).join('\n\n')
@@ -82,22 +81,22 @@ function fromText(text: string): HelpSection[] {
 }
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
-/** An article library with search, status filters, reordering, an inline editor and publishing, plus a help site preview, search insights and reader feedback. */
+/** A restoration handbook for a film archive. A left rail holds the pages and the collections. The library page is a ruled table of articles with status, revision and reads columns, a recheck track under it and an inspector on the right that reads, edits and publishes the selected article. Other pages are the public reading room, lookups and reader notes. */
 export function HelpCenter({
   articles: articlesProp = sampleArticles,
   categories = sampleCategories,
-  brand = 'Fernway',
-  heading = 'How can we help?',
-  suggestions = ['invoice', 'single sign-on', 'slack'],
+  brand = 'Halden Annex',
+  heading = 'What are you trying to restore?',
+  suggestions = ['nitrate', 'splice', 'humidity'],
   defaultArticleId = 'a16',
   defaultPage = 'articles',
   search = searchArticles,
   searches = sampleSearches,
   missedSearches = sampleMissed,
   feedback = sampleFeedback,
-  viewer = { name: 'Jordan Reyes', email: 'jordan@fernway.app' },
-  siteUrl = 'https://help.fernway.app/articles',
-  reviewProgress = 69,
+  viewer = { name: 'Tobias Quarrie', email: 'tobias@halden-annex.example' },
+  siteUrl = 'https://handbook.halden-annex.example/articles',
+  reviewProgress = 58,
   onArticleOpen,
   onArticleChange,
   onReorder,
@@ -119,7 +118,7 @@ export function HelpCenter({
   const [pane, setPane] = useState<'list' | 'reader'>('reader')
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState({ title: '', summary: '', body: '' })
-  const [panelOpen, setPanelOpen] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const [announce, setAnnounce] = useState('')
   const [copied, setCopied] = useState(false)
   const [siteQuery, setSiteQuery] = useState('')
@@ -202,7 +201,7 @@ export function HelpCenter({
     if (!selected) return
     const status: HelpStatus = selected.status === 'published' ? 'draft' : 'published'
     change(selected.id, { status })
-    setAnnounce(`${selected.title} ${status === 'published' ? 'published' : 'unpublished'}.`)
+    setAnnounce(`${selected.title} ${status === 'published' ? 'is now live' : 'taken offline'}.`)
   }
   const copyLink = async (a: HelpArticle) => {
     try { await navigator.clipboard.writeText(`${siteUrl}/${slug(a.title)}`); setCopied(true); setAnnounce('Link copied.') } catch { setAnnounce('Could not copy the link.') }
@@ -223,31 +222,13 @@ export function HelpCenter({
   }, [articles, siteQuery, siteTopic, search])
   const open = (id: string) => { setSiteArticle(id); setVote('none'); setVoteComment(''); const a = articles.find((x) => x.id === id); if (a) onArticleOpen?.(a) }
 
-  const sidebar = (collapse: ReactNode) => (
-    <>
-      <SideBrand name={`${brand} Help`} mark={<BookOpen size={14} />} collapse={collapse} />
-      <SideItem icon={BookOpen} label="Articles" count={articles.length} active={page === 'articles' && scope === 'all'} onClick={() => goPage('articles', 'all')} />
-      <SideItem icon={Globe} label="Help site" active={page === 'site'} onClick={() => { setSiteArticle(null); goPage('site') }} />
-      <SideItem icon={Search} label="Search insights" count={missed.length} active={page === 'insights'} onClick={() => goPage('insights')} />
-      <SideItem icon={MessageSquare} label="Feedback" count={unresolved} active={page === 'feedback'} onClick={() => goPage('feedback')} />
-      <SideLabel>Collections</SideLabel>
-      {categories.map((c) => <SideItem key={c.id} icon={catIcons[c.icon]} label={c.name} count={articles.filter((a) => a.categoryId === c.id).length} active={page === 'articles' && scope === c.id} onClick={() => goPage('articles', c.id)} />)}
-      <div className={styles.sidebarReview}>
-        <div className={styles.reviewTop}><span>Quarterly review</span><span>{reviewProgress}%</span></div>
-        <div className={styles.meter} role="progressbar" aria-label="Quarterly review" aria-valuemin={0} aria-valuemax={100} aria-valuenow={reviewProgress}><motion.div className={styles.meterFill} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: reviewProgress / 100 }} transition={reduced ? transitions.instant : transitions.spring} /></div>
-        <div className={styles.reviewRow}><span><CalendarCheck size={12} aria-hidden /> {reviewCount} articles to check</span><button type="button" className={styles.reviewBtn} onClick={() => { goPage('articles', 'all'); setStatusFilter('review') }}>Review</button></div>
-      </div>
-      <SideAccount name={viewer.name} email={viewer.email ?? ''} />
-    </>
-  )
-
   const renderDoc = (a: HelpArticle, h2Ids = true) => (
     <div className={styles.doc}>
       <h2 className={styles.docTitle} id={`${uid}-reader`} tabIndex={-1}>{a.title}</h2>
-      <div className={styles.byline}>
-        <span className={styles.byAuthor}><img src={v2Avatar(a.author)} alt="" />{a.author}</span>
-        <span>Updated {a.updated}</span><span>{a.minutes} min read</span>
-      </div>
+      <p className={styles.byline}>
+        <span className={styles.byAuthor}><img src={v2Avatar(a.author)} alt="" />Written by {a.author}</span>
+        <span>Revised {a.updated}</span><span>Takes about {a.minutes} min</span>
+      </p>
       {a.summary && <p className={styles.summary}>{a.summary}</p>}
       {a.sections.map((s) => (
         <section key={s.heading}>
@@ -260,67 +241,104 @@ export function HelpCenter({
     </div>
   )
 
+  const optionBody = (a: HelpArticle) => (
+    <>
+      <span className={styles.optTitle}>{a.title}</span>
+      <span className={cx(styles.optStatus, a.status === 'review' && styles.optReview, a.status === 'published' && styles.optLive)}>{statusLabel[a.status]}</span>
+      <span className={styles.optCell}>{a.updated}</span>
+      <span className={styles.optCell}>{a.views}</span>
+    </>
+  )
+
   const articlesPage = (
-    <div className={styles.articles} data-pane={pane}>
-      <div className={styles.listPane}>
-        <div className={styles.listTools}>
-          <label className={styles.search}><Search size={14} aria-hidden /><input id={`${uid}-search`} type="search" aria-label="Search articles" placeholder="Search articles" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setQuery('') }} /></label>
-          <LayoutGroup id={`${uid}-st`}>
-            <div className={styles.seg} role="group" aria-label="Status">
-              {(['all', 'published', 'draft', 'review'] as const).map((s) => (
-                <button key={s} type="button" aria-pressed={statusFilter === s} className={cx(styles.segBtn, statusFilter === s && styles.segOn)} onClick={() => setStatusFilter(s)}>
-                  {statusFilter === s && <motion.span layoutId="seg" className={styles.segThumb} transition={reduced ? transitions.instant : transitions.morph} />}
-                  <span className={styles.segLabel}>{s === 'all' ? 'All' : s === 'review' ? 'Review' : cap(s)}</span>
-                </button>
-              ))}
-            </div>
-          </LayoutGroup>
+    <div className={styles.articlesBox}>
+      <div className={styles.articles} data-pane={pane}>
+        <div className={styles.listPane}>
+          <div className={styles.listTools}>
+            <label className={styles.search}><Search size={14} aria-hidden /><input id={`${uid}-search`} type="search" aria-label="Search articles" placeholder="Find an article" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setQuery('') }} /></label>
+            <LayoutGroup id={`${uid}-st`}>
+              <div className={styles.seg} role="group" aria-label="Status">
+                {(['all', 'published', 'draft', 'review'] as const).map((s) => (
+                  <button key={s} type="button" aria-pressed={statusFilter === s} className={cx(styles.segBtn, statusFilter === s && styles.segOn)} onClick={() => setStatusFilter(s)}>
+                    {statusFilter === s && <motion.span layoutId="seg" className={styles.segThumb} transition={reduced ? transitions.instant : transitions.morph} />}
+                    <span className={styles.segLabel}>{s === 'all' ? 'All' : statusLabel[s]}</span>
+                  </button>
+                ))}
+              </div>
+            </LayoutGroup>
+          </div>
+          <div className={styles.colHead} aria-hidden><span>Title</span><span>Status</span><span className={styles.optCell}>Revised</span><span className={styles.optCell}>Reads</span></div>
+          <div className={styles.listScroll} role="listbox" aria-label="Articles" tabIndex={0} aria-activedescendant={flat.some((a) => a.id === selectedId) ? `${uid}-opt-${selectedId}` : undefined} onKeyDown={onListKey}>
+            {groups.map(({ c, list }) => (
+              <div key={c.id} role="group" aria-label={c.name}>
+                <p className={styles.groupTitle} aria-hidden>{c.name}<span className={styles.groupCount}>{list.length}</span></p>
+                {reorderable ? (
+                  <Reorder.Group axis="y" values={list} onReorder={(o) => reorderIn(c.id, o)} as="div" className={styles.group}>
+                    {list.map((a) => <Reorder.Item key={a.id} value={a} as="div" id={`${uid}-opt-${a.id}`} role="option" aria-selected={a.id === selectedId} className={cx(styles.option, a.id === selectedId && styles.optionOn)} onClick={() => pick(a.id, true)}>{optionBody(a)}</Reorder.Item>)}
+                  </Reorder.Group>
+                ) : (
+                  <div className={styles.group}>{list.map((a) => <div key={a.id} id={`${uid}-opt-${a.id}`} role="option" aria-selected={a.id === selectedId} className={cx(styles.option, a.id === selectedId && styles.optionOn)} onClick={() => pick(a.id, true)}>{optionBody(a)}</div>)}</div>
+                )}
+              </div>
+            ))}
+            {!flat.length && <p className={styles.empty}>No articles match.</p>}
+          </div>
+          <div className={styles.recheck}>
+            <span className={styles.recheckLabel}>Recheck cycle</span>
+            <div className={styles.meter} role="progressbar" aria-label="Recheck cycle" aria-valuemin={0} aria-valuemax={100} aria-valuenow={reviewProgress}><motion.div className={styles.meterFill} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: reviewProgress / 100 }} transition={reduced ? transitions.instant : transitions.spring} /></div>
+            <span className={styles.recheckNote}>{reviewProgress}% done, {reviewCount} waiting</span>
+            <button type="button" className={styles.mini} onClick={() => { goPage('articles', 'all'); setStatusFilter('review') }}>Show them</button>
+          </div>
         </div>
-        <div className={styles.listScroll} role="listbox" aria-label="Articles" tabIndex={0} aria-activedescendant={flat.some((a) => a.id === selectedId) ? `${uid}-opt-${selectedId}` : undefined} onKeyDown={onListKey}>
-          {groups.map(({ c, list }) => (
-            <div key={c.id}>
-              <p className={styles.groupTitle}>{c.name}</p>
-              {reorderable ? (
-                <Reorder.Group axis="y" values={list} onReorder={(o) => reorderIn(c.id, o)} as="div" className={styles.group}>
-                  {list.map((a) => <Reorder.Item key={a.id} value={a} as="div" id={`${uid}-opt-${a.id}`} role="option" aria-selected={a.id === selectedId} className={cx(styles.option, a.id === selectedId && styles.optionOn)} onClick={() => pick(a.id, true)}>{a.title}<span className={styles.optionMeta}>{statusLabel[a.status]}</span></Reorder.Item>)}
-                </Reorder.Group>
-              ) : (
-                <div className={styles.group}>{list.map((a) => <div key={a.id} id={`${uid}-opt-${a.id}`} role="option" aria-selected={a.id === selectedId} className={cx(styles.option, a.id === selectedId && styles.optionOn)} onClick={() => pick(a.id, true)}>{a.title}<span className={styles.optionMeta}>{statusLabel[a.status]}</span></div>)}</div>
-              )}
-            </div>
-          ))}
-          {!flat.length && <p className={styles.empty}>No articles match.</p>}
+        <div className={styles.reader}>
+          {selected ? (
+            <>
+              <div className={styles.bar}>
+                <button type="button" className={styles.back} aria-label="Back to articles" onClick={() => setPane('list')}><ArrowLeft size={16} aria-hidden /></button>
+                <span className={styles.crumb}>{(() => { const Ic = catIcons[category(selected.categoryId)?.icon ?? 'start']; return <Ic size={14} aria-hidden /> })()}{category(selected.categoryId)?.name}</span>
+                <span className={cx(styles.badge, statusClass[selected.status])}>{statusLabel[selected.status]}</span>
+                <span className={styles.spacer} />
+                <Button iconOnly size="sm" variant="ghost" aria-label={copied ? 'Link copied' : 'Copy link'} onClick={() => copyLink(selected)}><Link2 size={14} aria-hidden /></Button>
+                {editing ? <Button size="sm" onClick={saveEdit}>Done</Button> : <Button size="sm" variant="ghost" onClick={startEdit}>Edit</Button>}
+                <Button size="sm" variant="ghost" onClick={() => { setSiteArticle(selected.id); setVote('none'); setPage('site') }}>Preview</Button>
+                <Button size="sm" variant="ghost" className={styles.publish} onClick={togglePublish}>{selected.status === 'published' ? 'Take offline' : 'Go live'}</Button>
+                <Button size="sm" variant="ghost" aria-expanded={detailsOpen} aria-controls={`${uid}-details`} onClick={() => setDetailsOpen((v) => !v)}>Details<motion.span style={{ display: 'inline-flex' }} animate={{ rotate: detailsOpen ? 180 : 0 }} transition={fade}><ChevronDown size={14} aria-hidden /></motion.span></Button>
+              </div>
+              <div className={styles.readerScroll}>
+                <AnimatePresence initial={false}>
+                  {detailsOpen && !editing && (
+                    <motion.div key="details" id={`${uid}-details`} className={styles.detailsWrap} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
+                      <div className={styles.details}>
+                        <div className={styles.outline}>
+                          <p className={styles.muted}>Headings</p>
+                          {selected.sections.map((s) => <button key={s.heading} type="button" className={styles.outlineBtn} onClick={() => document.getElementById(`${uid}-${slug(s.heading)}`)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })}>{s.heading}</button>)}
+                          {!selected.sections.length && <p className={styles.muted}>No headings yet.</p>}
+                        </div>
+                        <div className={styles.facts}>
+                          <div>Reads in 30 days: <InlineCounter value={selected.views} /></div>
+                          <div>Helpful votes: <InlineCounter value={selected.votes} /></div>
+                          <label>Collection<select className={styles.field} value={selected.categoryId} onChange={(e) => change(selected.id, { categoryId: e.target.value })}>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+                          <label>Visibility<select className={styles.field} value={selected.visibility} onChange={(e) => change(selected.id, { visibility: e.target.value as HelpArticle['visibility'] })}><option value="public">Public</option><option value="internal">Internal</option></select></label>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div key={`${selected.id}-${editing}`} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
+                    {editing ? (
+                      <div className={styles.doc}>
+                        <input className={styles.titleInput} aria-label="Title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} onKeyDown={(e) => { if (e.key === 'Escape') setEditing(false) }} autoFocus />
+                        <input className={cx(styles.field, styles.summaryField)} aria-label="Summary" placeholder="Summary" value={draft.summary} onChange={(e) => setDraft({ ...draft, summary: e.target.value })} />
+                        <textarea className={styles.editor} aria-label="Article body" placeholder={'## Heading\nA paragraph.\n1. A step'} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} onKeyDown={(e) => { if (e.key === 'Escape') setEditing(false) }} />
+                      </div>
+                    ) : renderDoc(selected)}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </>
+          ) : <p className={styles.empty}>No article selected.</p>}
         </div>
-      </div>
-      <div className={styles.reader}>
-        {selected ? (
-          <>
-            <div className={styles.bar}>
-              <button type="button" className={styles.back} aria-label="Back to articles" onClick={() => setPane('list')}><ArrowLeft size={16} aria-hidden /></button>
-              <span className={styles.crumb}>{(() => { const Ic = catIcons[category(selected.categoryId)?.icon ?? 'start']; return <Ic size={14} aria-hidden /> })()}{category(selected.categoryId)?.name}</span>
-              <span className={cx(styles.badge, statusClass[selected.status])}>{statusLabel[selected.status]}</span>
-              <span className={styles.spacer} />
-              <Button iconOnly size="sm" variant="ghost" aria-label={copied ? 'Link copied' : 'Copy link'} onClick={() => copyLink(selected)}><Link2 size={14} aria-hidden /></Button>
-              {editing ? <Button size="sm" onClick={saveEdit}>Done</Button> : <Button size="sm" variant="ghost" onClick={startEdit}>Edit</Button>}
-              <Button size="sm" variant="ghost" onClick={() => { setSiteArticle(selected.id); setVote('none'); setPage('site') }}>Preview</Button>
-              <Button size="sm" variant="ghost" className={styles.publish} onClick={togglePublish}>{selected.status === 'published' ? 'Unpublish' : 'Publish'}</Button>
-              <Button iconOnly size="sm" variant="ghost" aria-label={panelOpen ? 'Hide article panel' : 'Show article panel'} aria-expanded={panelOpen} onClick={() => setPanelOpen((v) => !v)}><PanelRight size={14} aria-hidden /></Button>
-            </div>
-            <div className={styles.readerScroll}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={`${selected.id}-${editing}`} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-                  {editing ? (
-                    <div className={styles.doc}>
-                      <input className={styles.titleInput} aria-label="Title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} onKeyDown={(e) => { if (e.key === 'Escape') setEditing(false) }} autoFocus />
-                      <input className={styles.field} style={{ margin: 'var(--space-3) 0' }} aria-label="Summary" placeholder="Summary" value={draft.summary} onChange={(e) => setDraft({ ...draft, summary: e.target.value })} />
-                      <textarea className={styles.editor} aria-label="Article body" placeholder={'## Heading\nA paragraph.\n1. A step'} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} onKeyDown={(e) => { if (e.key === 'Escape') setEditing(false) }} />
-                    </div>
-                  ) : renderDoc(selected)}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </>
-        ) : <p className={styles.empty}>No article selected.</p>}
       </div>
     </div>
   )
@@ -346,7 +364,7 @@ export function HelpCenter({
                   )}
                 </div>
                 {vote === 'no' && (
-                  <form style={{ display: 'grid', gap: 'var(--space-2)', marginTop: 'var(--space-3)' }} onSubmit={(e) => { e.preventDefault(); sendVote(false, voteComment.trim() || undefined) }}>
+                  <form className={styles.voteForm} onSubmit={(e) => { e.preventDefault(); sendVote(false, voteComment.trim() || undefined) }}>
                     <textarea className={styles.field} aria-label="What was missing?" placeholder="What was missing?" value={voteComment} onChange={(e) => setVoteComment(e.target.value)} />
                     <div><Button size="sm" type="submit">Send</Button></div>
                   </form>
@@ -354,78 +372,91 @@ export function HelpCenter({
               </div>
             </div>
           ) : (
-            <>
+            <div className={styles.siteGrid}>
               <div className={styles.hero}>
                 <h2 className={styles.heroTitle}>{heading}</h2>
-                <label className={styles.bigSearch}><Search size={16} aria-hidden /><input role="combobox" aria-expanded={!!siteQuery} aria-controls={`${uid}-results`} aria-label="Search the help site" placeholder="Search for answers" value={siteQuery} onChange={(e) => { setSiteQuery(e.target.value); setSiteTopic(null) }} onKeyDown={(e) => { if (e.key === 'Escape') setSiteQuery('') }} /></label>
-                <div className={styles.chips}>{suggestions.map((s) => <button key={s} type="button" className={styles.chip} onClick={() => { setSiteQuery(s); setSiteTopic(null) }}>{s}</button>)}</div>
+                <label className={styles.bigSearch}><Search size={16} aria-hidden /><input role="combobox" aria-expanded={!!siteQuery} aria-controls={`${uid}-results`} aria-label="Search the handbook" placeholder="Search for answers" value={siteQuery} onChange={(e) => { setSiteQuery(e.target.value); setSiteTopic(null) }} onKeyDown={(e) => { if (e.key === 'Escape') setSiteQuery('') }} /></label>
+                <div className={styles.chips} role="group" aria-label="Quick searches">{suggestions.map((s) => <button key={s} type="button" className={styles.chip} onClick={() => { setSiteQuery(s); setSiteTopic(null) }}>{s}</button>)}</div>
+                <div className={styles.contact}>
+                  <span className={styles.muted}>Need a person?</span>
+                  <Button variant="secondary" size="sm" onClick={async () => { await onContact?.(); setContactState('sent') }}>{contactState === 'sent' ? 'Message sent' : 'Ask the duty archivist'}</Button>
+                </div>
               </div>
-              <ul id={`${uid}-results`} className={styles.results} aria-label="Results">
-                {siteList.map((a) => <li key={a.id}><button type="button" className={styles.option} onClick={() => open(a.id)}>{a.title}<span className={styles.optionMeta}>{a.summary}</span></button></li>)}
-              </ul>
-              <p className={styles.live} role="status" aria-live="polite">{siteQuery || siteTopic ? `${siteList.length} results` : ''}</p>
-              {siteQuery && !siteList.length && <p className={styles.empty}>No results for “{siteQuery}”.</p>}
-              {!siteQuery && !siteTopic && (
-                <ul className={styles.topics}>
-                  {categories.map((c) => { const Ic = catIcons[c.icon]; return <li key={c.id}><button type="button" className={styles.topic} onClick={() => setSiteTopic(c.id)}><Ic size={16} aria-hidden /><span>{c.name}</span><span className={styles.topicDesc}>{c.description}</span></button></li> })}
+              <div className={styles.siteMain}>
+                <ul id={`${uid}-results`} className={styles.results} aria-label="Results">
+                  {siteList.map((a) => <li key={a.id}><button type="button" className={styles.resultBtn} onClick={() => open(a.id)}><span className={styles.optTitle}>{a.title}</span><span className={styles.optMeta}>{a.summary}</span></button></li>)}
                 </ul>
-              )}
-              {siteTopic && <div style={{ textAlign: 'center' }}><Button size="sm" variant="ghost" onClick={() => setSiteTopic(null)}>All topics</Button></div>}
-              <div className={styles.hero}>
-                <span className={styles.muted}>Can’t find an answer?</span>
-                <Button variant="secondary" onClick={async () => { await onContact?.(); setContactState('sent') }}>{contactState === 'sent' ? 'Request sent' : 'Contact support'}</Button>
+                <p className={styles.live} role="status" aria-live="polite">{siteQuery || siteTopic ? `${siteList.length} results` : ''}</p>
+                {siteQuery && !siteList.length && <p className={styles.empty}>No results for “{siteQuery}”.</p>}
+                {!siteQuery && !siteTopic && (
+                  <ul className={styles.topics}>
+                    {categories.map((c) => { const Ic = catIcons[c.icon]; return <li key={c.id}><button type="button" className={styles.topic} onClick={() => setSiteTopic(c.id)}><Ic size={16} aria-hidden /><span className={styles.topicName}>{c.name}</span><span className={styles.topicDesc}>{c.description}</span></button></li> })}
+                  </ul>
+                )}
+                {siteTopic && <div><Button size="sm" variant="ghost" onClick={() => setSiteTopic(null)}>All topics</Button></div>}
               </div>
-            </>
+            </div>
           )}
         </motion.div>
       </AnimatePresence>
     </div>
   )
 
-  const totalSearches = searches.reduce((n, s) => n + s.count, 0) + missed.reduce((n, s) => n + s.count, 0)
-  const found = Math.round((1 - missed.reduce((n, s) => n + s.count, 0) / Math.max(1, totalSearches)) * 100)
+  const missedTotal = missed.reduce((n, s) => n + s.count, 0)
+  const totalSearches = searches.reduce((n, s) => n + s.count, 0) + missedTotal
+  const found = Math.round((1 - missedTotal / Math.max(1, totalSearches)) * 100)
   const helpfulPct = Math.round((items.filter((f) => f.helpful).length / Math.max(1, items.length)) * 100)
   const insightsPage = (
     <div className={styles.pageScroll}>
       <dl className={styles.stats}>
-        {[{ l: 'Searches', v: totalSearches, s: '' }, { l: 'Found an article', v: found, s: '%' }, { l: 'Rated helpful', v: helpfulPct, s: '%' }, { l: 'Published articles', v: articles.filter((a) => a.status === 'published').length, s: '' }].map((x) => (
+        {[{ l: 'Lookups', v: totalSearches, s: '' }, { l: 'Led to an article', v: found, s: '%' }, { l: 'Marked helpful', v: helpfulPct, s: '%' }, { l: 'Articles live', v: articles.filter((a) => a.status === 'published').length, s: '' }].map((x) => (
           <div key={x.l} className={styles.stat}><dt className={styles.statLabel}>{x.l}</dt><dd className={styles.statValue}><InlineCounter value={x.v} suffix={x.s} /></dd></div>
         ))}
       </dl>
-      <h3 className={styles.tableTitle}>Searches with no result</h3>
-      <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
-        <AnimatePresence initial={false}>
-          {missed.map((m) => (
-            <motion.li key={m.query} className={styles.rowWrap} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
-              <div className={styles.tableRow}><span>{m.query}</span><span className={styles.muted}>{m.count} times</span>
-                <button type="button" className={styles.mini} aria-label={`Draft article for ${m.query}`} onClick={() => { const id = `${uid}-d${articles.length}`; setArticles([{ id, title: cap(m.query), categoryId: categories[0]?.id ?? '', summary: '', updated: 'Today', minutes: 1, sections: [], status: 'draft', views: 0, votes: 0, author: viewer.name, visibility: 'public' }, ...articles]); setMissed(missed.filter((x) => x.query !== m.query)); setSelectedId(id); setAnnounce(`Draft created for ${m.query}.`) }}>Draft article</button>
-              </div>
-            </motion.li>
-          ))}
-        </AnimatePresence>
-      </ul>
-      {!missed.length && <p className={styles.empty}>Every search found something.</p>}
-      <h3 className={styles.tableTitle}>Top searches</h3>
-      <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
-        {searches.map((s) => <li key={s.query} className={styles.tableRow}><span>{s.query}</span><span className={styles.muted}>{s.count} searches, {Math.round(s.clickRate * 100)}% clicked</span></li>)}
-      </ul>
+      <div className={styles.twoCol}>
+        <section>
+          <h3 className={styles.tableTitle}>Lookups that came back empty</h3>
+          <ul className={styles.plain}>
+            <AnimatePresence initial={false}>
+              {missed.map((m) => (
+                <motion.li key={m.query} className={styles.rowWrap} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
+                  <div className={styles.tableRow}><span>{m.query}</span><span className={styles.muted}>{m.count} times</span>
+                    <button type="button" className={styles.mini} aria-label={`Start a page for ${m.query}`} onClick={() => { const id = `${uid}-d${articles.length}`; setArticles([{ id, title: cap(m.query), categoryId: categories[0]?.id ?? '', summary: '', updated: 'Today', minutes: 1, sections: [], status: 'draft', views: 0, votes: 0, author: viewer.name, visibility: 'public' }, ...articles]); setMissed(missed.filter((x) => x.query !== m.query)); setSelectedId(id); setAnnounce(`Draft created for ${m.query}.`) }}>Start a page</button>
+                  </div>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+          {!missed.length && <p className={styles.empty}>Every lookup found something.</p>}
+        </section>
+        <section>
+          <h3 className={styles.tableTitle}>Most frequent lookups</h3>
+          <ul className={styles.plain}>
+            {searches.map((s) => <li key={s.query} className={styles.tableRow}><span>{s.query}</span><span className={styles.muted}>{s.count} lookups, {Math.round(s.clickRate * 100)}% opened a result</span></li>)}
+          </ul>
+        </section>
+      </div>
     </div>
   )
 
   const shownFeedback = items.filter((f) => fbFilter === 'all' || (fbFilter === 'open' ? !f.resolved : f.resolved))
+  const fbLabel = { all: 'Everything', open: 'Unanswered', resolved: 'Answered' } as const
   const feedbackPage = (
     <div className={styles.pageScroll}>
-      <div className={styles.seg} role="group" aria-label="Filter feedback" style={{ maxWidth: '18rem', marginBottom: 'var(--space-3)' }}>
-        {(['all', 'open', 'resolved'] as const).map((f) => <button key={f} type="button" aria-pressed={fbFilter === f} className={cx(styles.segBtn, fbFilter === f && styles.segOn, fbFilter === f && styles.segActive)} onClick={() => setFbFilter(f)}>{cap(f)}</button>)}
+      <div className={styles.filterRow} role="group" aria-label="Filter reader notes">
+        {(['all', 'open', 'resolved'] as const).map((f) => <button key={f} type="button" aria-pressed={fbFilter === f} className={cx(styles.filterBtn, fbFilter === f && styles.filterOn)} onClick={() => setFbFilter(f)}>{fbLabel[f]}</button>)}
       </div>
-      <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+      <ul className={styles.plain}>
         <AnimatePresence initial={false}>
           {shownFeedback.map((f) => (
             <motion.li key={f.id} className={styles.rowWrap} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
               <div className={styles.feedbackItem}>
-                <span>{f.comment}</span>
-                <span className={styles.muted}>{f.helpful ? 'Helpful' : 'Not helpful'} · {articles.find((a) => a.id === f.articleId)?.title} · {f.name}, {f.company} · {f.date}</span>
-                <div><button type="button" className={styles.mini} aria-pressed={!!f.resolved} onClick={() => setItems(items.map((x) => (x.id === f.id ? { ...x, resolved: !x.resolved } : x)))}>{f.resolved ? 'Reopen' : 'Resolve'}</button></div>
+                <span className={styles.fbWho}><span>{f.name}</span><span className={styles.muted}>{f.company}, {f.date}</span></span>
+                <span className={styles.fbBody}>
+                  <span>{f.comment}</span>
+                  <span className={styles.muted}>{f.helpful ? 'Found it useful' : 'Did not help'} on {articles.find((a) => a.id === f.articleId)?.title}</span>
+                </span>
+                <button type="button" className={styles.mini} aria-pressed={!!f.resolved} onClick={() => setItems(items.map((x) => (x.id === f.id ? { ...x, resolved: !x.resolved } : x)))}>{f.resolved ? 'Reopen' : 'Mark answered'}</button>
               </div>
             </motion.li>
           ))}
@@ -435,25 +466,37 @@ export function HelpCenter({
     </div>
   )
 
-  const panel = page === 'articles' && panelOpen && selected ? (
-    <div className={styles.outline}>
-      <div className={styles.outlineHead}><strong>Article</strong><PanelClose onClick={() => setPanelOpen(false)} /></div>
-      <p className={styles.muted}>Outline</p>
-      {selected.sections.map((s) => <button key={s.heading} type="button" className={styles.outlineBtn} onClick={() => document.getElementById(`${uid}-${slug(s.heading)}`)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })}>{s.heading}</button>)}
-      <div className={styles.facts}>
-        <div>Views, 30 days: <InlineCounter value={selected.views} /></div>
-        <div>Helpful votes: <InlineCounter value={selected.votes} /></div>
-        <label>Collection<select className={styles.field} value={selected.categoryId} onChange={(e) => change(selected.id, { categoryId: e.target.value })}>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-        <label>Visibility<select className={styles.field} value={selected.visibility} onChange={(e) => change(selected.id, { visibility: e.target.value as HelpArticle['visibility'] })}><option value="public">Public</option><option value="internal">Internal</option></select></label>
-      </div>
-    </div>
-  ) : null
+  const titles: Record<HelpPage, string> = { articles: 'Library', site: 'Reading room', insights: 'Lookups', feedback: 'Reader notes' }
+  const tabs: { id: HelpPage; label: string; count?: number }[] = [{ id: 'articles', label: 'Library', count: articles.length }, { id: 'site', label: 'Reading room' }, { id: 'insights', label: 'Lookups', count: missed.length }, { id: 'feedback', label: 'Reader notes', count: unresolved }]
 
-  const titles: Record<HelpPage, string> = { articles: 'Articles', site: 'Help site', insights: 'Search insights', feedback: 'Feedback' }
   return (
-    <WorkspaceShell className={className} label={`${brand} help center`} sidebar={sidebar} title={titles[page]} actions={<Button size="sm" onClick={newArticle}><Plus size={14} aria-hidden />New article</Button>} panel={panel} panelLabel="Article details" onPanelClose={() => setPanelOpen(false)}>
-      {page === 'articles' ? articlesPage : page === 'site' ? sitePage : page === 'insights' ? insightsPage : feedbackPage}
+    <div className={cx(styles.root, className)} data-house="" role="region" aria-label={`${brand} handbook`}>
+      <aside className={styles.rail}>
+        <span className={styles.brand}><BookOpen size={14} aria-hidden />{brand}</span>
+        <nav className={styles.nav} aria-label="Handbook sections">
+          {tabs.map((t) => (
+            <button key={t.id} type="button" className={cx(styles.tab, page === t.id && styles.tabOn)} aria-current={page === t.id ? 'page' : undefined} onClick={() => { if (t.id === 'site') setSiteArticle(null); goPage(t.id, t.id === 'articles' ? 'all' : undefined) }}>
+              {t.label}{t.count !== undefined && <span className={styles.count}>{t.count}</span>}
+            </button>
+          ))}
+        </nav>
+        {page === 'articles' && (
+          <div className={styles.collections} role="group" aria-label="Collections">
+            <button type="button" className={cx(styles.collection, scope === 'all' && styles.collectionOn)} aria-pressed={scope === 'all'} onClick={() => goPage('articles', 'all')}>Every collection<span className={styles.count}>{articles.length}</span></button>
+            {categories.map((c) => { const Ic = catIcons[c.icon]; return <button key={c.id} type="button" className={cx(styles.collection, scope === c.id && styles.collectionOn)} aria-pressed={scope === c.id} onClick={() => goPage('articles', c.id)}><Ic size={14} aria-hidden /><span className={styles.collName}>{c.name}</span><span className={styles.count}>{articles.filter((a) => a.categoryId === c.id).length}</span></button> })}
+          </div>
+        )}
+      </aside>
+      <div className={styles.main}>
+        <header className={styles.head}>
+          <h1 className={styles.title}>{titles[page]}</h1>
+          <Button size="sm" onClick={newArticle}><Plus size={14} aria-hidden />New article</Button>
+        </header>
+        <div className={styles.stage}>
+          {page === 'articles' ? articlesPage : page === 'site' ? sitePage : page === 'insights' ? insightsPage : feedbackPage}
+        </div>
+      </div>
       <span className={styles.live} role="status" aria-live="polite">{announce}</span>
-    </WorkspaceShell>
+    </div>
   )
 }

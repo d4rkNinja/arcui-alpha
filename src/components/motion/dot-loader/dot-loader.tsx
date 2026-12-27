@@ -103,7 +103,7 @@ interface Engine {
   stop: () => void
 }
 
-/** A 5 by 5 dot grid that plays a pattern while waiting, fills as progress arrives and resolves into a check or cross drawn in dots. */
+/** A 5 by 5 dot grid that plays a pattern while a job runs, fills in as progress arrives, and settles into a check or a cross made of dots. */
 export function DotLoader({
   variant,
   pattern: legacyPattern = 'wave',
@@ -244,7 +244,7 @@ export function DotLoader({
   const rootStyle = { width: size, height: size, ...(accent ? { '--dot-accent': accent } : null), ...style } as CSSProperties
 
   return (
-    <span className={cx(s.root, className)} style={rootStyle} aria-hidden={decorative || undefined}>
+    <span className={cx(s.root, className)} style={rootStyle} data-house aria-hidden={decorative || undefined}>
       <svg
         ref={root}
         className={s.svg}
@@ -267,14 +267,14 @@ export function DotLoader({
 }
 
 const demoVariants: { variant: DotVariant; name: string }[] = [
-  { variant: 'wave', name: 'Wave' },
-  { variant: 'ripple', name: 'Ripple' },
-  { variant: 'snake', name: 'Orbit' },
-  { variant: 'bars', name: 'Bars' },
-  { variant: 'spin', name: 'Spin' },
+  { variant: 'wave', name: 'Warming the milk' },
+  { variant: 'ripple', name: 'Setting the curd' },
+  { variant: 'snake', name: 'Stirring the vat' },
+  { variant: 'bars', name: 'Cutting the curd' },
+  { variant: 'spin', name: 'Turning the wheels' },
 ]
 
-/** Five variants with a switch for loading, progress, success and error, and a replay button. */
+/** A dairy batch ledger: one row per stage with its own loader, a mode switch under a header band, and a replay button in the band. */
 export function DotLoaderDemo() {
   const reduced = useReducedMotion()
   const [mode, setMode] = useState('loading')
@@ -295,24 +295,29 @@ export function DotLoaderDemo() {
   }
   const state: DotState = armed && mode === 'success' ? 'success' : armed && mode === 'error' ? 'error' : 'loading'
   const progress = mode === 'progress' ? pct : undefined
-  const caption = mode === 'progress' ? `Uploading ${Math.round(pct * 100)}%` : state === 'success' ? 'Upload complete' : state === 'error' ? 'Upload failed' : 'Uploading'
+  const caption = mode === 'progress' ? `Batch 41 is ${Math.round(pct * 100)}% through` : state === 'success' ? 'Batch 41 is ready for the press' : state === 'error' ? 'Batch 41 stopped, check the vat' : 'Batch 41 is in the vat'
+  const status = mode === 'progress' ? `${Math.round(pct * 100)}%` : state === 'success' ? 'Done' : state === 'error' ? 'Needs a check' : 'Working'
 
   return (
-    <div className={s.demo}>
-      <div className={s.controls}>
-        <SegmentedControl label="Loader state" value={mode} onValueChange={pick} options={[{ value: 'loading', label: 'Loading' }, { value: 'progress', label: 'Progress' }, { value: 'success', label: 'Success' }, { value: 'error', label: 'Error' }]} />
+    <section className={s.demo} data-house aria-label="Vat 2 batch progress">
+      <header className={s.head}>
+        <h3 className={s.title}>Vat 2, batch 41</h3>
         <button type="button" className={s.replay} onClick={replay}><RotateCw aria-hidden="true" />Replay</button>
+      </header>
+      <div className={s.controls}>
+        <SegmentedControl label="Batch state" value={mode} onValueChange={pick} options={[{ value: 'loading', label: 'Loading' }, { value: 'progress', label: 'Progress' }, { value: 'success', label: 'Success' }, { value: 'error', label: 'Error' }]} />
       </div>
-      <ul className={s.grid}>
+      <ul className={s.list}>
         {demoVariants.map((d, i) => (
-          <li key={d.variant} className={s.cell}>
-            <DotLoader variant={d.variant} state={state} progress={progress} size={60} label={`${d.name} loader`} successLabel={`${d.name} complete`} errorLabel={`${d.name} failed`} decorative={i > 0} />
+          <li key={d.variant} className={s.row}>
+            <DotLoader variant={d.variant} state={state} progress={progress} size={40} label={d.name} successLabel={`${d.name}, done`} errorLabel={`${d.name}, needs a check`} decorative={i > 0} />
             <span className={s.name}>{d.name}</span>
+            <span className={s.status}>{status}</span>
           </li>
         ))}
       </ul>
       <p className={s.caption} role="status">{caption}</p>
-    </div>
+    </section>
   )
 }
 

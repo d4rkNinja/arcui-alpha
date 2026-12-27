@@ -12,25 +12,25 @@ export interface ManifestoSignatory {
 }
 
 export interface ScrollStatementProps {
-  /** Sentences in reading order. Wrap a phrase in asterisks to keep it highlighted once its sentence locks. */
+  /** Promises in reading order. Wrap a phrase in asterisks to keep it highlighted once its line locks. */
   sentences?: string[]
-  /** Who signs it, shown under the drawn signature. */
+  /** Who signs it, shown beside the drawn signature. */
   signatory?: ManifestoSignatory
   /** "container" scrolls inside its own frame, "page" pins to the viewport and reads the page scroll. */
   scroll?: 'container' | 'page'
   /** Scroll distance as a multiple of the frame height. */
   length?: number
-  /** Called with the number of locked sentences whenever it changes. */
+  /** Called with the number of locked lines whenever it changes. */
   onLockedChange?: (count: number) => void
   /** Class on the root section. */
   className?: string
 }
 
 export const manifesto = [
-  'We make tools for *people* who make things.',
-  'Fewer features, *more craft.*',
-  'Software should feel *quiet, fast and honest.*',
-  'If it doesn’t help you think, *it doesn’t ship.*',
+  'Most tools spend their lives *waiting in a cupboard.*',
+  'So we keep them *on one shelf* for the whole street.',
+  'Borrow it, mend it, *bring it back sharper.*',
+  'A neighbourhood that shares *needs far less.*',
 ]
 
 /** How many words the reading head softens across, and where it starts. */
@@ -88,10 +88,10 @@ function Word({ word, pos, locked, reduced }: { word: WordInfo; pos: MotionValue
   )
 }
 
-/** Large type whose words slide into place and light up as you scroll, lock sentence by sentence, and end with a signature that draws itself. */
+/** Large type for a lending library's promises: words slide into place and light up as you scroll, each numbered line locks in turn, and a signature draws itself at the end. */
 export function ScrollStatement({
   sentences = manifesto,
-  signatory = { name: 'Nora Lindqvist', role: 'Cofounder, Fieldnote' },
+  signatory = { name: 'Odalys Ferreira-Kane', role: 'Founder, Spare Hands Tool Library' },
   scroll = 'container',
   length = 3.6,
   onLockedChange,
@@ -121,44 +121,53 @@ export function ScrollStatement({
   useEffect(() => notify.current?.(locked), [locked])
 
   const lines: ReactNode[] = sentences.map((_, si) => (
-    <span key={si} className={s.sentence}>
-      {words.filter((w) => w.sentence === si).map((w) => (
-        <span key={w.index}>
-          <Word word={w} pos={pos} locked={locked > si} reduced={reduced} />
-          {' '}
-        </span>
-      ))}
-    </span>
+    <li key={si} className={s.line}>
+      <span className={cx(s.num, locked > si && s.numOn)} aria-hidden>{String(si + 1).padStart(2, '0')}</span>
+      <span className={s.sentence}>
+        {words.filter((w) => w.sentence === si).map((w) => (
+          <span key={w.index}>
+            <Word word={w} pos={pos} locked={locked > si} reduced={reduced} />
+            {' '}
+          </span>
+        ))}
+      </span>
+    </li>
   ))
 
   const body = (
     <div ref={track} className={s.track} style={{ ['--length' as string]: length }}>
       <div className={s.stage}>
-        <p className={s.text}>{lines}</p>
-        <div className={s.sign}>
-          <svg className={s.signature} viewBox="0 0 200 60" role="img" aria-label="Signed">
-            <motion.path d="M6 44C22 10 38 8 36 36S54 56 70 24 98 8 106 34s24 16 44-12 30-6 44 8" pathLength={draw} style={{ opacity: dot }} />
-          </svg>
-          <motion.p className={s.name} style={{ opacity: rise, y: riseY }}>
-            <span>{signatory.name}</span>
-            {signatory.role && <span className={s.role}>{signatory.role}</span>}
-          </motion.p>
-        </div>
         <span className={s.rail} aria-hidden>
           <motion.span className={s.railFill} style={{ scaleY: rail }} />
         </span>
+        <div className={s.content}>
+          <ol className={s.text}>{lines}</ol>
+          <div className={s.sign}>
+            <motion.p className={s.name} style={{ opacity: rise, y: riseY }}>
+              <span>{signatory.name}</span>
+              {signatory.role && <span className={s.role}>{signatory.role}</span>}
+            </motion.p>
+            <svg className={s.signature} viewBox="0 0 200 60" role="img" aria-label="Signed">
+              <motion.path d="M6 40C20 12 30 8 34 30S44 54 58 28 76 10 84 34s14 18 30-6 22-14 34 2 24 12 48-10" pathLength={draw} style={{ opacity: dot }} />
+            </svg>
+          </div>
+        </div>
       </div>
     </div>
   )
 
   return scroll === 'container' ? (
-    <section className={cx(s.root, s.container, className)} style={{ ['--length' as string]: length }}>
-      <div ref={frame} className={s.frame} tabIndex={0} role="region" aria-label="Manifesto, scroll to read">
+    <section data-house="" className={cx(s.root, s.container, className)} style={{ ['--length' as string]: length }}>
+      <header className={s.head}>
+        <h2 className={s.title}>Our promises</h2>
+        <span className={s.tally}>{locked} of {sentences.length} read</span>
+      </header>
+      <div ref={frame} className={s.frame} tabIndex={0} role="region" aria-label="Our promises, scroll to read">
         {body}
       </div>
     </section>
   ) : (
-    <section className={cx(s.root, s.page, className)} aria-label="Manifesto">
+    <section data-house="" className={cx(s.root, s.page, className)} aria-label="Our promises">
       {body}
     </section>
   )

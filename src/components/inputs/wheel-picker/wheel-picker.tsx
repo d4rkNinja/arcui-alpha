@@ -9,7 +9,7 @@ import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
 import styles from './wheel-picker.module.css'
 
-/* ---------- reel: one curved drum with momentum, snapping and rubber band ---------- */
+/** A reel that turns one column of choices, with momentum, snapping and a rubber band at the ends. */
 
 const ROW = 53
 const STEP = Math.PI / 9
@@ -68,7 +68,7 @@ function Reel({ label, items, index, onIndex, loop = false, align = 'center', de
       anim.current = animate(
         pos,
         to,
-        reduced ? transitions.instant : { type: 'spring', stiffness: spring.gentle.stiffness, damping: spring.gentle.damping, velocity, delay: wait },
+        reduced ? transitions.instant : { ...spring.gentle, velocity, delay: wait },
       )
     },
     [pos, reduced],
@@ -212,77 +212,92 @@ const daysIn = (year: number, month: number) => new Date(year, month + 1, 0).get
 const pad = (n: number) => String(n).padStart(2, '0')
 const sameMinute = (a: Date, b: Date) => Math.floor(a.getTime() / 60000) === Math.floor(b.getTime() / 60000)
 
-const DEFAULT_TODAY = new Date(2026, 8, 24)
-const DEFAULT_VALUE = new Date(2026, 8, 25, 9, 0)
+const DEFAULT_TODAY = new Date(2026, 10, 12)
+const DEFAULT_VALUE = new Date(2026, 10, 14, 14, 0)
 
 export type DateReelMode = 'datetime' | 'date' | 'time'
 
 export interface DateReelLabels {
+  /** Name of the day reel. */
   day?: string
+  /** Name of the month reel. */
   month?: string
+  /** Name of the day of the month reel. */
   date?: string
+  /** Name of the year reel. */
   year?: string
+  /** Name of the hour reel. */
   hour?: string
+  /** Name of the minute reel. */
   minute?: string
+  /** Name of the AM or PM reel. */
   period?: string
+  /** Word between the day and the time in the readout. */
   at?: string
+  /** Name of the list of preset times. */
   quickPicks?: string
+  /** Text of the confirm button. */
   confirm?: string
+  /** Confirm button text while the promise is pending. */
   pending?: string
+  /** Confirm button text after success. */
   done?: string
+  /** Confirm button text after a failure. */
   failed?: string
 }
 
 export interface DateReelPreset {
+  /** Text of the row. */
   label: string
+  /** The moment to jump to, or a function that builds it from the start of today. */
   value: Date | ((today: Date) => Date)
 }
 
 export interface DateReelProps {
-  /** Which reels to show: day, hour, minute and AM or PM; month, day and year; or time only. */
+  /** Which reels to show: day, hour, minute and AM or PM; month, date and year; or time only. */
   mode?: DateReelMode
-  /** Controlled value. When it changes from outside, every reel spins to it along the short way around. */
+  /** Controlled value. When it changes from outside, every reel turns to it the short way round. */
   value?: Date
   /** Starting value when uncontrolled. */
   defaultValue?: Date
-  /** Called once when the reels come to rest on a new moment. */
+  /** Called once when the reels settle on a new moment. */
   onChange?: (value: Date) => void
-  /** Start of today, used for the Today entry and relative words such as Tomorrow. */
+  /** Start of today. Drives the Today entry and relative words such as Tomorrow. */
   today?: Date
-  /** Earliest selectable day. */
+  /** Earliest day that can be picked. */
   minDate?: Date
-  /** Latest selectable day. */
+  /** Latest day that can be picked. */
   maxDate?: Date
   /** Minutes between entries on the minute reel. */
   minuteStep?: 1 | 5 | 10 | 15 | 30
-  /** 12 hour clock with an AM or PM reel, or a 24 hour clock. */
+  /** A 12 hour clock with an AM or PM reel, or a 24 hour clock. */
   hourCycle?: 12 | 24
   /** BCP 47 locale for names, time format and relative phrases. */
   locale?: string
-  /** Quick picks under the reels. Pass false to hide them. */
+  /** Preset rows beside the reels. Pass false to hide them. */
   presets?: DateReelPreset[] | false
-  /** Heading above the summary. */
+  /** Title in the header band. */
   title?: string
-  /** Shows the primary button. Return a promise to show pending, success and failure in place. */
+  /** Called with the picked moment when the confirm button is pressed. Return a promise to show pending, success and failure in place. */
   onConfirm?: (value: Date) => void | Promise<void>
-  /** Shows the confirm button. Without onConfirm it goes straight to success. */
+  /** Shows the confirm button in the header band. Without onConfirm it goes straight to success. */
   confirmButton?: boolean
-  /** Words for localization. */
+  /** Words for translation. */
   labels?: DateReelLabels
   /** Extra class on the root element. */
   className?: string
 }
 
 const DEFAULT_PRESETS: DateReelPreset[] = [
-  { label: 'This evening', value: (t) => new Date(t.getFullYear(), t.getMonth(), t.getDate(), 18, 0) },
-  { label: 'Tomorrow', value: (t) => new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1, 9, 0) },
-  { label: 'Monday', value: (t) => { const gap = ((8 - t.getDay()) % 7) || 7; return new Date(t.getFullYear(), t.getMonth(), t.getDate() + gap, 9, 0) } },
+  { label: 'Tonight at curtain', value: (t) => new Date(t.getFullYear(), t.getMonth(), t.getDate(), 19, 30) },
+  { label: 'Saturday matinee', value: (t) => { const gap = ((13 - t.getDay()) % 7) || 7; return new Date(t.getFullYear(), t.getMonth(), t.getDate() + gap, 14, 0) } },
+  { label: 'Monday rehearsal', value: (t) => { const gap = ((8 - t.getDay()) % 7) || 7; return new Date(t.getFullYear(), t.getMonth(), t.getDate() + gap, 18, 30) } },
 ]
 
 type Kind = 'day' | 'hour' | 'minute' | 'period' | 'month' | 'date' | 'year'
 type Send = 'idle' | 'pending' | 'done' | 'error'
 
-/** A 3D reel date and time picker. Flick a reel and it glides and snaps into the lens, with a summary that reads the moment back. */
+/** A 3D reel date and time picker for setting a call time. Flick a reel and it glides and snaps into the lens, while the margin column reads the moment back and lists preset times. */
 export function DateReel({
   mode = 'datetime',
   value: controlled,
@@ -295,13 +310,13 @@ export function DateReel({
   hourCycle = 12,
   locale = 'en-US',
   presets = DEFAULT_PRESETS,
-  title = 'Send later',
+  title = 'Call time',
   onConfirm,
   confirmButton = true,
   labels,
   className,
 }: DateReelProps) {
-  const L = { day: 'Day', month: 'Month', date: 'Date', year: 'Year', hour: 'Hour', minute: 'Minute', period: 'AM or PM', at: 'at', quickPicks: 'Quick picks', confirm: 'Schedule', pending: 'Scheduling', done: 'Scheduled', failed: 'Try again', ...labels }
+  const L = { day: 'Day', month: 'Month', date: 'Date', year: 'Year', hour: 'Call hour', minute: 'Call minute', period: 'Before or after noon', at: 'at', quickPicks: 'Common calls', confirm: 'Set call', pending: 'Setting call', done: 'Call set', failed: 'Try again', ...labels }
   const [inner, setInner] = useState(defaultValue)
   const value = controlled ?? inner
   const today = startOfDay(todayProp)
@@ -438,83 +453,85 @@ export function DateReel({
   const d = (order: number) => order * stagger.item * 2
 
   return (
-    <div className={cx(styles.card, className)} role="group" aria-label={title}>
-      <div className={styles.head}>
-        {title ? <span className={styles.title}>{title}</span> : null}
-        <p className={styles.summary} aria-live="polite">
-          <motion.span
-            key={summary}
-            initial={firstSummary.current || reduced ? false : { opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={transitions.enter}
-          >
-            {summary}
-          </motion.span>
-        </p>
-        <span className={styles.full}>{fmt.full.format(value)}</span>
-      </div>
-      <div className={styles.reels} style={{ gridTemplateColumns: template }}>
-        <span className={styles.lens} aria-hidden="true" />
-        {mode === 'datetime' ? (
-          <>
-            <Reel label={L.day} items={dayLabels} index={idx.day} onIndex={change('day')} align="end" delay={d(0)} />
-            <Reel label={L.hour} items={hours} index={idx.hour} onIndex={change('hour')} loop delay={d(1)} />
-            <Reel label={L.minute} items={minutes} index={idx.minute} onIndex={change('minute')} loop delay={d(2)} />
-            {hourCycle === 12 ? <Reel label={L.period} items={periods} index={idx.period} onIndex={change('period')} align="start" delay={d(3)} /> : <span />}
-          </>
-        ) : mode === 'date' ? (
-          <>
-            <Reel label={L.month} items={months} index={idx.month} onIndex={change('month')} loop align="end" delay={d(0)} />
-            <Reel key={dateNumbers.length} label={L.date} items={dateNumbers} index={Math.min(idx.date, dateNumbers.length - 1)} onIndex={change('date')} delay={d(1)} />
-            <Reel label={L.year} items={years} index={idx.year} onIndex={change('year')} align="start" delay={d(2)} />
-          </>
-        ) : (
-          <>
-            <span />
-            <Reel label={L.hour} items={hours} index={idx.hour} onIndex={change('hour')} loop delay={d(0)} />
-            <Reel label={L.minute} items={minutes} index={idx.minute} onIndex={change('minute')} loop delay={d(1)} />
-            {hourCycle === 12 ? <Reel label={L.period} items={periods} index={idx.period} onIndex={change('period')} align="start" delay={d(2)} /> : <span />}
-          </>
-        )}
-      </div>
-      {quick.length > 0 || confirmButton ? (
-        <div className={styles.foot}>
-          <div className={styles.chips} role="group" aria-label={L.quickPicks}>
-            {quick.map((q) => (
-              <button
-                key={q.label}
-                type="button"
-                className={styles.chip}
-                aria-pressed={sameMinute(q.at, value)}
-                onClick={() => commit(clampValue(q.at))}
+    <div className={cx(styles.card, className)} data-house role="group" aria-label={title}>
+      <div className={styles.band}>
+        {title ? <span className={styles.title}>{title}</span> : <span />}
+        {confirmButton ? (
+          <button type="button" className={styles.confirm} data-state={send} aria-disabled={send !== 'idle'} onClick={() => void confirm()}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={send}
+                className={styles.confirmText}
+                initial={reduced ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={transitions.instant}
               >
-                {q.label}
-              </button>
-            ))}
-          </div>
-          {confirmButton ? (
-            <button type="button" className={styles.confirm} data-state={send} aria-disabled={send !== 'idle'} onClick={() => void confirm()}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={send}
-                  className={styles.confirmText}
-                  initial={reduced ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={transitions.instant}
+                {send === 'pending' ? <span className={styles.spinner} aria-hidden="true" /> : null}
+                {send === 'done' ? <Check size={16} aria-hidden="true" /> : null}
+                {sendText}
+              </motion.span>
+            </AnimatePresence>
+          </button>
+        ) : null}
+      </div>
+      <div className={styles.body}>
+        <div className={styles.side}>
+          <p className={styles.summary} aria-live="polite">
+            <motion.span
+              key={summary}
+              initial={firstSummary.current || reduced ? false : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={transitions.enter}
+            >
+              {summary}
+            </motion.span>
+          </p>
+          <span className={styles.full}>{fmt.full.format(value)}</span>
+          {quick.length > 0 ? (
+            <div className={styles.picks} role="group" aria-label={L.quickPicks}>
+              {quick.map((q) => (
+                <button
+                  key={q.label}
+                  type="button"
+                  className={styles.pick}
+                  aria-pressed={sameMinute(q.at, value)}
+                  onClick={() => commit(clampValue(q.at))}
                 >
-                  {send === 'pending' ? <span className={styles.spinner} aria-hidden="true" /> : null}
-                  {send === 'done' ? <Check size={16} aria-hidden="true" /> : null}
-                  {sendText}
-                </motion.span>
-              </AnimatePresence>
-            </button>
+                  {q.label}
+                </button>
+              ))}
+            </div>
           ) : null}
-          <span className={styles.srOnly} role="status">
-            {send === 'idle' ? '' : sendText}
-          </span>
         </div>
-      ) : null}
+        <div className={styles.reels} style={{ gridTemplateColumns: template }}>
+          <span className={styles.lens} aria-hidden="true" />
+          {mode === 'datetime' ? (
+            <>
+              <Reel label={L.day} items={dayLabels} index={idx.day} onIndex={change('day')} align="end" delay={d(0)} />
+              <Reel label={L.hour} items={hours} index={idx.hour} onIndex={change('hour')} loop delay={d(1)} />
+              <Reel label={L.minute} items={minutes} index={idx.minute} onIndex={change('minute')} loop delay={d(2)} />
+              {hourCycle === 12 ? <Reel label={L.period} items={periods} index={idx.period} onIndex={change('period')} align="start" delay={d(3)} /> : <span />}
+            </>
+          ) : mode === 'date' ? (
+            <>
+              <Reel label={L.month} items={months} index={idx.month} onIndex={change('month')} loop align="end" delay={d(0)} />
+              <Reel key={dateNumbers.length} label={L.date} items={dateNumbers} index={Math.min(idx.date, dateNumbers.length - 1)} onIndex={change('date')} delay={d(1)} />
+              <Reel label={L.year} items={years} index={idx.year} onIndex={change('year')} align="start" delay={d(2)} />
+            </>
+          ) : (
+            <>
+              <span />
+              <Reel label={L.hour} items={hours} index={idx.hour} onIndex={change('hour')} loop delay={d(0)} />
+              <Reel label={L.minute} items={minutes} index={idx.minute} onIndex={change('minute')} loop delay={d(1)} />
+              {hourCycle === 12 ? <Reel label={L.period} items={periods} index={idx.period} onIndex={change('period')} align="start" delay={d(2)} /> : <span />}
+            </>
+          )}
+        </div>
+      </div>
+      <span className={styles.srOnly} role="status">
+        {send === 'idle' ? '' : sendText}
+      </span>
     </div>
   )
 }
@@ -525,8 +542,8 @@ const days = Array.from({ length: 14 }, (_, i) => `Day ${i + 1}`)
 const hours24 = Array.from({ length: 24 }, (_, i) => pad(i))
 const minutes5 = Array.from({ length: 12 }, (_, i) => pad(i * 5))
 
-/** Momentum-style wheels for day, hour and minute with full keyboard support. */
-export function WheelPicker({ dayOptions = days, onChange }: { /** Entries of the day wheel. */ dayOptions?: string[]; /** Called with the day and time, such as "Day 1, 10:30". */ onChange?: (value: string) => void }) {
+/** Compact reels for day, hour and minute in a framed panel, with full keyboard support. The chosen slot is read out in the header band. */
+export function WheelPicker({ dayOptions = days, onChange }: { /** Entries of the day reel. */ dayOptions?: string[]; /** Called with the day and time, such as "Day 1, 10:30". */ onChange?: (value: string) => void }) {
   const [v, setV] = useState([0, 9, 6])
   const text = (a: number[]) => `${dayOptions[a[0]]}, ${hours24[a[1]]}:${minutes5[a[2]]}`
   const set = (k: number) => (i: number) => {
@@ -535,19 +552,22 @@ export function WheelPicker({ dayOptions = days, onChange }: { /** Entries of th
     onChange?.(text(next))
   }
   return (
-    <div className={styles.compact}>
+    <div className={styles.compact} data-house>
+      <div className={styles.band}>
+        <span className={styles.title}>Rehearsal slot</span>
+        <span role="status" className={styles.caption}>{text(v)}</span>
+      </div>
       <div className={styles.reels} style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
         <span className={styles.lens} aria-hidden="true" />
         <Reel label="Day" items={dayOptions} index={v[0]} onIndex={set(0)} />
         <Reel label="Hour" items={hours24} index={v[1]} onIndex={set(1)} />
         <Reel label="Minute" items={minutes5} index={v[2]} onIndex={set(2)} />
       </div>
-      <span role="status" className={styles.caption}>{text(v)}</span>
     </div>
   )
 }
 
-/** Preview of the date and time reel. */
+/** Preview of the call time picker. The confirmation is simulated. */
 export function WheelPickerDemo() {
   return <DateReel onConfirm={() => new Promise<void>((resolve) => window.setTimeout(resolve, 900))} />
 }

@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, motion, type Transition } from 'motion/react'
-import { Camera, FileText, Mic, Plus, SquareCheck } from 'lucide-react'
+import { Camera, Hammer, Package, Plus, Ruler } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { transitions } from '../../../design-system/motion/presets'
@@ -20,36 +20,37 @@ export interface GooeyMenuItem {
 }
 
 export interface GooeyMenuProps {
-  /** Actions. The first sits nearest the button. */
+  /** Actions. The first sits nearest the trigger. */
   items: GooeyMenuItem[]
   /** Controlled open state. */
   open?: boolean
-  /** Initial open state when uncontrolled. */
+  /** Open state at first when uncontrolled. */
   defaultOpen?: boolean
   /** Called when the menu opens or closes. */
   onOpenChange?: (open: boolean) => void
-  /** Where the bubbles travel. */
+  /** Direction the bubbles travel. */
   direction?: 'up' | 'down' | 'left' | 'right'
   /** Side of the labels when bubbles travel up or down. */
   labelSide?: 'start' | 'end'
   /** Accessible name of the trigger and the menu. */
   label?: string
-  /** Trigger icon. Turns 45 degrees when open. Defaults to a plus. */
+  /** Trigger icon. It turns 45 degrees when open. Defaults to a plus. */
   icon?: ReactNode
-  /** Trigger diameter in px. Items are 80% of it. */
+  /** Trigger diameter in px. Action bubbles are 80% of it. */
   size?: number
   /** Space between bubbles in px. */
   gap?: number
-  /** Class on the root, which is exactly the trigger. Position it here. */
+  /** Class on the root, which is exactly the trigger. Place it with this. */
   className?: string
   /** Inline style on the root. */
   style?: CSSProperties
 }
 
+const STILL: Transition = { type: false }
 const openSpring: Transition = { ...spring.playful, bounce: 0.32 }
 const closeSpring: Transition = spring.smooth
 
-/** A floating action button whose actions bud off it like drops of liquid and merge back in on close. */
+/** A round trigger whose actions bud off it like drops of resin and merge back in when it closes. */
 export function GooeyMenu({
   items,
   open: openProp,
@@ -57,7 +58,7 @@ export function GooeyMenu({
   onOpenChange,
   direction = 'up',
   labelSide = 'start',
-  label = 'Create',
+  label = 'Add entry',
   icon,
   size = 56,
   gap = 14,
@@ -120,7 +121,7 @@ export function GooeyMenu({
   }
 
   const flow = (i: number): Transition => {
-    if (reduced) return { duration: 0 }
+    if (reduced) return STILL
     return open ? { ...openSpring, delay: i * 0.04 } : { ...closeSpring, delay: (n - 1 - i) * 0.02 }
   }
   const swell = (i: number) => (press === i ? 0.94 : hot === i && open ? 1.12 : 1)
@@ -132,6 +133,7 @@ export function GooeyMenu({
     <div
       ref={root}
       className={cx(styles.root, className)}
+      data-house
       style={rootStyle}
       onBlur={(e) => { if (open && !root.current?.contains(e.relatedTarget as Node | null)) setOpen(false) }}
     >
@@ -144,7 +146,6 @@ export function GooeyMenu({
         </defs>
       </svg>
 
-      <span className={styles.shadow} aria-hidden="true" />
       <div className={styles.goo} aria-hidden="true" style={filterOn ? { filter: `url(#${fid})` } : undefined}>
         <span className={styles.blob} style={{ width: size, height: size, left: 0, top: 0 }} />
         {items.map((it, i) => (
@@ -154,7 +155,7 @@ export function GooeyMenu({
             style={{ width: item, height: item, left: (size - item) / 2, top: (size - item) / 2 }}
             initial={false}
             animate={reduced ? { ...pos(i), opacity: open ? 1 : 0, scale: swell(i) } : open ? { ...pos(i), scale: swell(i) } : { x: 0, y: 0, scale: 1 }}
-            transition={press !== null || hot !== null ? transitions.press : flow(i)}
+            transition={reduced ? STILL : press !== null || hot !== null ? transitions.press : flow(i)}
           />
         ))}
       </div>
@@ -193,12 +194,12 @@ export function GooeyMenu({
                 onPointerUp={() => setPress(null)}
                 onClick={() => { it.onSelect?.(); setHot(null); setPress(null); setOpen(false); trigger.current?.focus() }}
               >
-                <motion.span className={styles.icon} aria-hidden="true" animate={{ scale: swell(i) }} transition={transitions.press}>{it.icon}</motion.span>
+                <motion.span className={styles.icon} aria-hidden="true" animate={{ scale: swell(i) }} transition={reduced ? STILL : transitions.press}>{it.icon}</motion.span>
                 <motion.span
                   className={cx(styles.tag, vertical ? (labelEnd ? styles.tagEnd : styles.tagStart) : styles.tagTop)}
                   initial={false}
                   animate={{ opacity: open && (vertical || hot === i) ? 1 : 0 }}
-                  transition={reduced ? { duration: 0 } : { duration: duration.fast, delay: open && vertical ? 0.12 + i * 0.04 : 0 }}
+                  transition={reduced ? STILL : { duration: duration.fast, delay: open && vertical ? 0.12 + i * 0.04 : 0 }}
                 >
                   {it.label}
                 </motion.span>
@@ -219,7 +220,7 @@ export function GooeyMenu({
         onClick={(e) => { if (!open && e.detail === 0) wantFocus.current = true; setOpen(!open) }}
         onKeyDown={onTriggerKey}
       >
-        <motion.span className={styles.icon} animate={{ rotate: open ? 45 : 0 }} transition={reduced ? { duration: 0 } : spring.responsive} aria-hidden="true">
+        <motion.span className={styles.icon} animate={{ rotate: open ? 45 : 0 }} transition={reduced ? STILL : spring.responsive} aria-hidden="true">
           {icon ?? <Plus size={22} />}
         </motion.span>
       </button>
@@ -228,45 +229,51 @@ export function GooeyMenu({
 }
 
 const sample: [string, ReactNode][] = [
-  ['Note', <FileText size={18} />],
-  ['Task', <SquareCheck size={18} />],
+  ['Measurement', <Ruler size={18} />],
+  ['Repair note', <Hammer size={18} />],
   ['Photo', <Camera size={18} />],
-  ['Voice memo', <Mic size={18} />],
+  ['Part order', <Package size={18} />],
 ]
 
-/** A floating action button whose labelled actions bud off it like liquid. */
+/** A compact set of bench actions that bud off a round trigger and open to the right. */
 export function SpeedDial({ actions = sample, onSelect }: { /** Name and icon of each action. */ actions?: [string, ReactNode][]; /** Called with the action name. */ onSelect?: (a: string) => void }) {
   const [last, setLast] = useState('')
   return (
-    <div className={styles.dial}>
-      <span role="status" className={styles.srOnly}>{last && `${last} chosen`}</span>
-      <GooeyMenu label="Quick actions" items={actions.map(([name, icon]) => ({ label: name, icon, onSelect: () => { setLast(name); onSelect?.(name) } }))} />
-    </div>
+    <section className={styles.dial} data-house aria-label="Bench actions">
+      <div className={styles.dialHead}>Add to the bench log</div>
+      <div className={styles.dialBody}>
+        <span role="status" className={styles.srOnly}>{last && `${last} added`}</span>
+        <GooeyMenu direction="right" size={48} gap={10} label="Bench actions" items={actions.map(([name, icon]) => ({ label: name, icon, onSelect: () => { setLast(name); onSelect?.(name) } }))} />
+      </div>
+    </section>
   )
 }
 
-interface Row { id: number; name: string; time: string; kind: 'task' | 'note' | 'photo' | 'voice' }
-const rowIcon = (kind: Row['kind']) => (kind === 'task' ? <SquareCheck size={18} /> : kind === 'note' ? <FileText size={18} /> : kind === 'photo' ? <Camera size={18} /> : <Mic size={18} />)
+interface Row { id: number; name: string; time: string; kind: 'measure' | 'note' | 'photo' | 'part' }
+const rowIcon = (kind: Row['kind']) => (kind === 'measure' ? <Ruler size={16} /> : kind === 'note' ? <Hammer size={16} /> : kind === 'photo' ? <Camera size={16} /> : <Package size={16} />)
 
-/** The button floating over the list it adds to. */
+/** A bench log whose entries are added from the round trigger in its header band. */
 export function SpeedDialDemo() {
   const [rows, setRows] = useState<Row[]>([
-    { id: 1, name: 'Review launch', time: '9:40', kind: 'task' },
-    { id: 2, name: 'Standup notes', time: '9:05', kind: 'note' },
+    { id: 1, name: 'Seat frame measured, 41 cm deep', time: '10:20', kind: 'measure' },
+    { id: 2, name: 'Cracked rail clamped overnight', time: '9:05', kind: 'note' },
   ])
   const [open, setOpen] = useState(false)
   const next = useRef(3)
   const reduced = useReducedMotion()
   const add = (name: string, kind: Row['kind']) => setRows((all) => [{ id: next.current++, name, time: 'Now', kind }, ...all].slice(0, 4))
   const items: GooeyMenuItem[] = [
-    { label: 'Note', icon: <FileText size={18} />, onSelect: () => add('New note', 'note') },
-    { label: 'Task', icon: <SquareCheck size={18} />, onSelect: () => add('New task', 'task') },
-    { label: 'Photo', icon: <Camera size={18} />, onSelect: () => add('New photo', 'photo') },
-    { label: 'Voice memo', icon: <Mic size={18} />, onSelect: () => add('New voice memo', 'voice') },
+    { label: 'Measurement', icon: <Ruler size={16} />, onSelect: () => add('New measurement', 'measure') },
+    { label: 'Repair note', icon: <Hammer size={16} />, onSelect: () => add('New repair note', 'note') },
+    { label: 'Photo', icon: <Camera size={16} />, onSelect: () => add('New photo of the repair', 'photo') },
+    { label: 'Part order', icon: <Package size={16} />, onSelect: () => add('New part order', 'part') },
   ]
   return (
-    <section className={styles.card} aria-label="Today">
-      <h3 className={styles.heading}>Today</h3>
+    <section className={styles.card} data-house aria-label="Bench log">
+      <header className={styles.cardHead}>
+        <h3 className={styles.heading}>Bench log</h3>
+        <GooeyMenu direction="down" size={40} gap={10} items={items} label="Add entry" open={open} onOpenChange={setOpen} />
+      </header>
       <ul className={cx(styles.rows, open && styles.dim)}>
         <AnimatePresence initial={false}>
           {rows.map((r) => (
@@ -277,16 +284,16 @@ export function SpeedDialDemo() {
               initial={reduced ? false : { opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              transition={reduced ? { duration: 0 } : transitions.spring}
+              transition={reduced ? STILL : transitions.spring}
             >
-              <span className={styles.rowIcon} aria-hidden="true">{rowIcon(r.kind)}</span>
-              <span className={styles.rowName}>{r.name}</span>
               <span className={styles.rowTime}>{r.time}</span>
+              <span className={styles.rowName}>{r.name}</span>
+              <span className={styles.rowIcon} aria-hidden="true">{rowIcon(r.kind)}</span>
             </motion.li>
           ))}
         </AnimatePresence>
       </ul>
-      <GooeyMenu className={styles.fab} items={items} label="Create" open={open} onOpenChange={setOpen} />
+      <p className={styles.sample}>Sample entries. Nothing is saved.</p>
     </section>
   )
 }

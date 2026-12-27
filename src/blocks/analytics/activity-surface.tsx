@@ -1,157 +1,108 @@
 'use client'
+import { motion } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
-import { InlineCounter } from '../../components/kit/kit'
+import { Collapse, InlineCounter, Swap } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
-import { Swap } from '../../components/kit/kit'
 import { DAYS, DAY_NAMES, HOURS, METRIC_INFO, buildGrid, hourLabel, readStats, type TerrainMetric } from './activity-surface-data'
-import { TerrainEngine, resolvePalette, type Cell } from './activity-surface-engine'
 import s from './activity-surface.module.css'
 
+/** Which scale the ridges share. The value `perspective` keeps one scale for the whole week and `top` gives each day its own peak. The names are kept so saved choices still work. */
 export type TerrainView = 'perspective' | 'top'
 
-const MIXES = [0, 22, 40, 58, 78, 100]
+interface Cell { day: number; hour: number }
+const KEYS = Object.keys(METRIC_INFO) as TerrainMetric[]
+const AXIS_HOURS = [3, 9, 15, 21]
 const sameCell = (a: Cell | null, b: Cell | null) => !!a && !!b && a.day === b.day && a.hour === b.hour
-/** The canvas needs a real browser; skip it in non-browser test environments. */
-const canDraw = () => typeof window !== 'undefined' && typeof HTMLCanvasElement !== 'undefined' && !/jsdom/i.test(navigator.userAgent)
+const clampTo = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
 export interface ActivitySurfaceProps {
-  /** Heading shown at the top. */
+  /** Heading in the header band. */
   title?: string
-  /** Week and time zone line under the heading. */
+  /** Week and time line under the heading. */
   subtitle?: string
-  /** Metric shown first. */
+  /** Measure opened first. */
   defaultMetric?: TerrainMetric
-  /** Camera shown first. */
+  /** Scale used first: `perspective` shares one scale, `top` scales each day to its own peak. */
   defaultView?: TerrainView
 }
 
-/** Hourly activity across a week as bars on a 3D grid. Drag to orbit, select a bar to read it, fly to an hour, or flatten to a top view. Counts are sample data. */
-export function ActivitySurface({ title = 'Weekly activity', subtitle = 'Sep 14 to 20, 2026 · Workspace time', defaultMetric = 'sessions', defaultView = 'perspective' }: ActivitySurfaceProps) {
+/** A week of hourly creamery activity drawn as seven stacked ridge lines, one per day, with a ledger of measures on the right. Pick a measure to open its busiest hours, point at or step through the hours to read them, and isolate a day. Counts are sample data. */
+export function ActivitySurface({ title = 'Shop rhythm by hour', subtitle = 'Nov 2 to 8, 2026 · Local shop time', defaultMetric = 'sessions', defaultView = 'perspective' }: ActivitySurfaceProps) {
   const reduced = useReducedMotion()
+  const calm = transitions.instant
+  const hintId = useId()
   const [metric, setMetric] = useState<TerrainMetric>(defaultMetric)
   const [view, setView] = useState<TerrainView>(defaultView)
   const [selected, setSelected] = useState<Cell | null>(null)
-  const [flown, setFlown] = useState<Cell | null>(null)
-  const [dragging, setDragging] = useState(false)
+  const [hover, setHover] = useState<Cell | null>(null)
+  const [isolated, setIsolated] = useState<number | null>(null)
+  const [width, setWidth] = useState(560)
   const stageRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const engineRef = useRef<TerrainEngine | null>(null)
-  const drag = useRef({ x: 0, y: 0, moved: false, vyaw: 0, vpitch: 0, active: false })
-  const hintId = useId()
 
+  const grids = useMemo(() => Object.fromEntries(KEYS.map((k) => [k, buildGrid(k)])) as Record<TerrainMetric, number[][]>, [])
   const info = METRIC_INFO[metric]
-  const grid = useMemo(() => buildGrid(metric), [metric])
+  const grid = grids[metric]
   const stats = useMemo(() => readStats(grid), [grid])
-  const cellValue = (c: Cell) => grid[c.day][c.hour]
 
-  // Create the renderer once and keep it sized and themed.
   useEffect(() => {
-    const canvas = canvasRef.current
-    const stage = stageRef.current
-    if (!canvas || !stage || !canDraw()) return
-    const engine = new TerrainEngine(canvas)
-    engineRef.current = engine
-    const theme = () => engine.setPalette(resolvePalette(stage))
-    theme()
-    const size = () => engine.setSize(stage.clientWidth, stage.clientHeight, window.devicePixelRatio || 1)
-    size()
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(size)
-    ro?.observe(stage)
-    const mo = new MutationObserver(theme)
-    mo.observe(document.documentElement, { attributes: true })
-    const wheel = (e: WheelEvent) => {
-      if (!e.ctrlKey) return
-      e.preventDefault()
-      engine.zoomBy(e.deltaY < 0 ? 1.08 : 1 / 1.08)
-    }
-    stage.addEventListener('wheel', wheel, { passive: false })
-    return () => {
-      stage.removeEventListener('wheel', wheel)
-      mo.disconnect()
-      ro?.disconnect()
-      engine.dispose()
-      engineRef.current = null
-    }
+    const node = stageRef.current
+    if (!node) return
+    setWidth(Math.max(240, node.clientWidth))
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setWidth(Math.max(240, node.clientWidth)))
+    ro.observe(node)
+    return () => ro.disconnect()
   }, [])
 
-  useEffect(() => {
-    const engine = engineRef.current
-    if (!engine) return
-    engine.reduced = reduced
-    engine.setUnit(info.noun)
-    engine.setData(grid, true)
-  }, [grid, info.noun, reduced])
+  const ml = width < 420 ? 34 : 44
+  const pr = 12
+  const pw = width - ml - pr
+  const step = width < 420 ? 30 : 36
+  const amp = step * 2.2
+  const top = 14
+  const base = (d: number) => top + amp + d * step
+  const height = top + amp + 6 * step + 28
+  const x = (h: number) => ml + (h / (HOURS - 1)) * pw
+  const dayMax = grid.map((row) => Math.max(1, ...row))
+  const weekMax = Math.max(1, ...dayMax)
+  const scaleFor = (d: number) => (view === 'top' ? dayMax[d] : weekMax)
+  const ridge = (d: number, flat: boolean) => {
+    const pts = grid[d].map((v, h) => [x(h), base(d) - (flat ? 0 : (v / scaleFor(d)) * amp)] as const)
+    let line = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [px, py] = pts[i]
+      const [nx, ny] = pts[i + 1]
+      line += ` Q${px.toFixed(1)} ${py.toFixed(1)} ${((px + nx) / 2).toFixed(1)} ${((py + ny) / 2).toFixed(1)}`
+    }
+    const last = pts[pts.length - 1]
+    line += ` L${last[0].toFixed(1)} ${last[1].toFixed(1)}`
+    return { line, area: `${line} L${last[0].toFixed(1)} ${base(d)} L${pts[0][0].toFixed(1)} ${base(d)} Z` }
+  }
+  const morph = reduced ? calm : transitions.chart
 
-  useEffect(() => { engineRef.current?.setView(view) }, [view])
-  useEffect(() => { engineRef.current?.setHighlight(null, selected) }, [selected])
-
-  const point = (e: PointerEvent) => {
+  const pick = (e: PointerEvent<HTMLElement>): Cell => {
     const rect = e.currentTarget.getBoundingClientRect()
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top }
+    const px = e.clientX - rect.left
+    const py = e.clientY - rect.top
+    return { hour: clampTo(Math.round(((px - ml) / pw) * (HOURS - 1)), 0, HOURS - 1), day: clampTo(Math.ceil((py - base(0)) / step), 0, 6) }
   }
-  const onDown = (e: PointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current = { x: e.clientX, y: e.clientY, moved: false, vyaw: 0, vpitch: 0, active: true }
-    engineRef.current?.beginDrag()
-    setDragging(true)
+  const onMove = (e: PointerEvent<HTMLDivElement>) => { if (e.pointerType === 'mouse') setHover(pick(e)) }
+  const onTap = (e: PointerEvent<HTMLDivElement>) => {
+    const hit = pick(e)
+    setSelected((cur) => (sameCell(cur, hit) ? null : hit))
   }
-  const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    const engine = engineRef.current
-    if (!engine) return
-    const d = drag.current
-    if (!d.active) {
-      if (e.pointerType === 'mouse') {
-        const p = point(e)
-        engine.setHighlight(engine.pick(p.x, p.y), selected)
-      }
-      return
-    }
-    const dx = e.clientX - d.x
-    const dy = e.clientY - d.y
-    d.x = e.clientX
-    d.y = e.clientY
-    if (Math.abs(dx) + Math.abs(dy) > 0) d.moved = d.moved || Math.hypot(dx, dy) > 1
-    d.vyaw = -dx * 0.008
-    d.vpitch = dy * 0.005
-    if (engine.isTop) return
-    engine.orbit(d.vyaw, d.vpitch, true)
-  }
-  const onUp = (e: PointerEvent<HTMLDivElement>) => {
-    const engine = engineRef.current
-    const d = drag.current
-    d.active = false
-    setDragging(false)
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
-    if (!engine) return
-    engine.endDrag(d.vyaw * 5, d.vpitch * 5)
-    if (!d.moved) {
-      const p = point(e)
-      const hit = engine.pick(p.x, p.y)
-      setSelected((cur) => (sameCell(cur, hit) ? null : hit))
-    }
-  }
-  const onLeave = () => engineRef.current?.setHighlight(null, selected)
-
-  const fly = (cell: Cell | null) => {
-    setFlown(cell)
-    engineRef.current?.flyTo(cell)
-  }
+  const isolate = (day: number | null) => setIsolated(day)
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const engine = engineRef.current
     const k = e.key
-    if (e.shiftKey && k.startsWith('Arrow')) {
-      e.preventDefault()
-      engine?.orbit(k === 'ArrowLeft' ? 0.14 : k === 'ArrowRight' ? -0.14 : 0, k === 'ArrowUp' ? 0.08 : k === 'ArrowDown' ? -0.08 : 0, false)
-      return
-    }
     const cur = selected ?? stats.peaks[0]
     const move = (day: number, hour: number) => {
       e.preventDefault()
-      const next = { day: Math.min(6, Math.max(0, day)), hour: Math.min(HOURS - 1, Math.max(0, hour)) }
+      const next = { day: clampTo(day, 0, 6), hour: clampTo(hour, 0, HOURS - 1) }
       setSelected(next)
-      if (flown) fly(next)
+      if (isolated !== null) isolate(next.day)
     }
     if (k === 'ArrowRight') move(cur.day, cur.hour + 1)
     else if (k === 'ArrowLeft') move(cur.day, cur.hour - 1)
@@ -159,108 +110,145 @@ export function ActivitySurface({ title = 'Weekly activity', subtitle = 'Sep 14 
     else if (k === 'ArrowUp') move(cur.day - 1, cur.hour)
     else if (k === 'Home') move(cur.day, 0)
     else if (k === 'End') move(cur.day, HOURS - 1)
-    else if (k === '+' || k === '=') { e.preventDefault(); engine?.zoomBy(1.2) }
-    else if (k === '-' || k === '_') { e.preventDefault(); engine?.zoomBy(1 / 1.2) }
     else if (k === 'Enter' || k === ' ') {
       e.preventDefault()
-      const target = { day: cur.day, hour: cur.hour }
-      setSelected(target)
-      fly(sameCell(flown, target) ? null : target)
+      setSelected({ day: cur.day, hour: cur.hour })
+      isolate(isolated === cur.day ? null : cur.day)
     } else if (k === 'Escape') {
-      if (flown) { e.preventDefault(); fly(null) } else if (selected) { e.preventDefault(); setSelected(null) }
+      if (isolated !== null) { e.preventDefault(); isolate(null) } else if (selected) { e.preventDefault(); setSelected(null) }
     }
   }
-
   const peakPress = (p: Cell) => {
-    setSelected(p)
-    fly(sameCell(flown, p) ? null : p)
+    setSelected({ day: p.day, hour: p.hour })
+    isolate(isolated === p.day && sameCell(selected, p) ? null : p.day)
   }
+  const chooseMetric = (k: TerrainMetric) => { setMetric(k); setSelected(null); setHover(null); setIsolated(null) }
 
-  const summary = `Activity by day and hour for the week of Sep 14. ${stats.total.toLocaleString('en-US')} ${info.noun} in total. Busiest day ${DAY_NAMES[stats.busiest.day]}. Peak hour ${DAYS[stats.peaks[0].day]} ${hourLabel(stats.peaks[0].hour)} with ${stats.peaks[0].value.toLocaleString('en-US')}.`
-  const live = selected ? `${DAY_NAMES[selected.day]} ${hourLabel(selected.hour)}: ${cellValue(selected).toLocaleString('en-US')} ${info.noun}.` : ''
-  const up = info.delta >= 0
-  const good = up === info.goodWhenUp
+  const shown = hover ?? selected
+  const shownValue = shown ? grid[shown.day][shown.hour] : 0
+  const readout = shown ? `${DAY_NAMES[shown.day]} ${hourLabel(shown.hour)}: ${shownValue.toLocaleString('en-US')} ${info.noun}` : null
+  const top1 = stats.peaks[0]
+  const summary = `Seven ridge lines, one per day, of ${info.noun} by hour for the week of Nov 2. ${stats.total.toLocaleString('en-US')} in total. Top day ${DAY_NAMES[stats.busiest.day]}. Busiest hour ${DAYS[top1.day]} ${hourLabel(top1.hour)} with ${top1.value.toLocaleString('en-US')}.`
+  const live = selected ? `${DAY_NAMES[selected.day]} ${hourLabel(selected.hour)}: ${grid[selected.day][selected.hour].toLocaleString('en-US')} ${info.noun}.${isolated !== null ? ` ${DAY_NAMES[isolated]} isolated.` : ''}` : isolated !== null ? `${DAY_NAMES[isolated]} isolated.` : ''
 
   return (
-    <div className={s.frame}>
+    <div className={s.frame} data-house>
       <section className={s.root} aria-label={title}>
-        <header>
-          <h3 className={s.title}>{title}</h3>
-          <p className={s.sub}>{subtitle}</p>
+        <header className={s.head}>
+          <div className={s.headText}>
+            <h3 className={s.title}>{title}</h3>
+            <p className={s.sub}>{subtitle}</p>
+          </div>
+          <SegmentedControl label="Scale" value={view} onValueChange={(v) => setView(v as TerrainView)} options={[{ value: 'perspective', label: 'Shared scale' }, { value: 'top', label: 'Each day’s peak' }]} />
         </header>
 
         <div className={s.layout}>
           <div className={s.plotCol}>
-            <div className={s.controls}>
-              <SegmentedControl label="Metric" value={metric} onValueChange={(v) => { setMetric(v as TerrainMetric); setSelected(null); fly(null) }} options={(Object.keys(METRIC_INFO) as TerrainMetric[]).map((m) => ({ value: m, label: METRIC_INFO[m].label }))} />
-              <SegmentedControl label="View" value={view} onValueChange={(v) => setView(v as TerrainView)} options={[{ value: 'perspective', label: 'Perspective' }, { value: 'top', label: 'Top view' }]} />
-            </div>
-
+            <p className={s.readout} aria-hidden="true">
+              <Swap id={readout ?? 'none'}>{readout ?? 'Point at a ridge or use the arrow keys to read an hour.'}</Swap>
+            </p>
             <div
               ref={stageRef}
               className={s.stage}
-              data-dragging={dragging || undefined}
               role="group"
-              aria-label="Activity terrain"
+              aria-label="Hourly ridges by day"
               aria-describedby={hintId}
               tabIndex={0}
-              onPointerDown={onDown}
               onPointerMove={onMove}
-              onPointerUp={onUp}
-              onPointerCancel={onUp}
-              onPointerLeave={onLeave}
+              onPointerLeave={() => setHover(null)}
+              onPointerUp={onTap}
               onDoubleClick={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect()
-                const hit = engineRef.current?.pick(e.clientX - rect.left, e.clientY - rect.top) ?? null
-                if (hit) { setSelected(hit); fly(sameCell(flown, hit) ? null : hit) }
+                const day = clampTo(Math.ceil((e.clientY - rect.top - base(0)) / step), 0, 6)
+                isolate(isolated === day ? null : day)
               }}
               onKeyDown={onKey}
             >
-              <canvas ref={canvasRef} className={s.canvas} role="img" aria-label={summary} />
-            </div>
-            <span id={hintId} className={s.sr}>Arrow keys move the highlighted hour. Shift and arrow keys orbit. Plus and minus zoom. Enter flies to the hour. Escape goes back.</span>
-
-            <div className={s.legendRow}>
-              <span className={s.legend} aria-hidden="true">
-                Fewer
-                <span className={s.swatches}>
-                  {MIXES.map((pct) => <span key={pct} className={s.sw} style={{ '--c': pct === 0 ? 'color-mix(in oklab, var(--border) 60%, var(--surface-muted))' : `color-mix(in oklab, var(--accent) ${pct}%, color-mix(in oklab, var(--border) 60%, var(--surface-muted)))` } as CSSProperties} />)}
-                </span>
-                More
-              </span>
-              <span><span className={s.hintFine}>Drag to rotate or select a bar.</span><span className={s.hintCoarse}>Swipe to rotate or tap a bar.</span></span>
-            </div>
-          </div>
-
-          <div className={s.stats}>
-            <div className={s.stat}>
-              <p className={s.statLabel}><Swap id={metric}>{info.label} this week</Swap></p>
-              <div className={s.total}><InlineCounter value={stats.total} /></div>
-              <span className={s.pill} style={good ? undefined : ({ '--tone': 'var(--danger)' } as CSSProperties)}>
-                {up ? <ArrowUpRight size={12} aria-hidden="true" /> : <ArrowDownRight size={12} aria-hidden="true" />}
-                {up ? '+' : '\u2212'}{Math.abs(info.delta).toFixed(1)}% vs last week
-              </span>
-            </div>
-            <div className={s.stat}>
-              <p className={s.statLabel}>Peak hours</p>
-              <ul className={s.peaks}>
-                {stats.peaks.map((p) => (
-                  <li key={`${p.day}-${p.hour}`}>
-                    <button type="button" className={s.peak} aria-pressed={sameCell(flown, p)} onClick={() => peakPress(p)}>
-                      <span>{DAYS[p.day]} {hourLabel(p.hour)}</span>
-                      <span className={s.peakVal}>{p.value.toLocaleString('en-US')}</span>
-                      <span className={s.sr}> {info.noun}. Fly to this hour</span>
-                    </button>
-                  </li>
+              <svg className={s.svg} width={width} height={height} role="img" aria-label={summary}>
+                <rect className={s.band} x={x(10)} y={top} width={x(20) - x(10)} height={height - top - 24} />
+                <text className={s.bandText} x={x(10) + 6} y={top + 12}>Shop open</text>
+                {AXIS_HOURS.map((h) => (
+                  <g key={h}>
+                    <line className={s.grid} x1={x(h)} x2={x(h)} y1={top} y2={height - 24} />
+                    <text className={s.tick} x={x(h)} y={height - 8} textAnchor="middle">{hourLabel(h)}</text>
+                  </g>
                 ))}
-              </ul>
+                {DAYS.map((name, d) => {
+                  const paths = ridge(d, false)
+                  const flat = ridge(d, true)
+                  const dim = isolated !== null && isolated !== d
+                  return (
+                    <g key={name} className={s.ridge} data-dim={dim || undefined} data-on={isolated === d || undefined}>
+                      <line className={s.baseline} x1={ml} x2={width - pr} y1={base(d)} y2={base(d)} />
+                      <motion.path className={s.area} initial={reduced ? false : { d: flat.area }} animate={{ d: paths.area }} transition={reduced ? calm : { ...transitions.chart, delay: d * 0.05 }} />
+                      <motion.path className={s.line} initial={reduced ? false : { d: flat.line }} animate={{ d: paths.line }} transition={reduced ? calm : { ...transitions.chart, delay: d * 0.05 }} />
+                      <text className={s.dayText} x={ml - 8} y={base(d) - 2} textAnchor="end">{name}</text>
+                    </g>
+                  )
+                })}
+                {stats.peaks.map((p, i) => <circle key={`${p.day}-${p.hour}`} className={s.peakDot} cx={x(p.hour)} cy={base(p.day) - (p.value / scaleFor(p.day)) * amp} r={4} data-rank={i + 1} />)}
+                {shown && (
+                  <motion.g initial={false} animate={{ x: x(shown.hour) }} transition={reduced ? calm : transitions.press}>
+                    <line className={s.guide} y1={top} y2={height - 24} />
+                    <circle className={s.guideDot} cy={base(shown.day) - (shownValue / scaleFor(shown.day)) * amp} r={5} />
+                  </motion.g>
+                )}
+              </svg>
             </div>
-            <div className={s.stat}>
-              <p className={s.statLabel}>Busiest day</p>
-              <p className={s.day}><Swap id={`${metric}-${stats.busiest.day}`}>{DAY_NAMES[stats.busiest.day]}</Swap></p>
-              <p className={s.dayNote}>{stats.busiest.total.toLocaleString('en-US')} {info.noun}, {stats.busiest.workingShare.toFixed(1)}% in working hours</p>
-            </div>
+            <span id={hintId} className={s.sr}>Arrow keys move the marked hour. Enter isolates the day of the marked hour. Escape steps back.</span>
+            <p className={s.hint}>
+              <span className={s.hintFine}>Click an hour to mark it. Double click a ridge to isolate that day.</span>
+              <span className={s.hintCoarse}>Tap an hour to mark it. Double tap a ridge to isolate that day.</span>
+            </p>
           </div>
+
+          <aside className={s.ledger} aria-label="Measures">
+            <ul className={s.measures}>
+              {KEYS.map((k) => {
+                const m = METRIC_INFO[k]
+                const on = k === metric
+                const up = m.delta >= 0
+                const good = up === m.goodWhenUp
+                return (
+                  <li key={k} className={s.measure} data-on={on || undefined}>
+                    <button type="button" className={s.measureHead} aria-pressed={on} aria-expanded={on} aria-controls={`${hintId}-${k}`} onClick={() => chooseMetric(k)}>
+                      {on && <motion.span layoutId={`${hintId}-mark`} className={s.mark} transition={reduced ? calm : transitions.layout} aria-hidden="true" />}
+                      <span className={s.measureName}>{m.label}</span>
+                      <span className={s.measureTotal}><InlineCounter value={m.total} /></span>
+                    </button>
+                    <Collapse open={on} id={`${hintId}-${k}`}>
+                      <div className={s.measureBody}>
+                        <p className={s.change} data-bad={!good || undefined}>
+                          {up ? <ArrowUpRight size={14} aria-hidden="true" /> : <ArrowDownRight size={14} aria-hidden="true" />}
+                          {up ? '+' : '\u2212'}{Math.abs(m.delta).toFixed(1)}% against last week
+                        </p>
+                        <p className={s.listLabel}>Busiest hours</p>
+                        <ol className={s.peaks}>
+                          {readStats(grids[k]).peaks.map((p, i) => {
+                            const lead = readStats(grids[k]).peaks[0].value
+                            return (
+                              <li key={`${p.day}-${p.hour}`}>
+                                <button type="button" className={s.peak} aria-pressed={sameCell(selected, p) && isolated === p.day} onClick={() => peakPress(p)}>
+                                  <span className={s.rank} aria-hidden="true">{i + 1}</span>
+                                  <span className={s.peakName}>{DAYS[p.day]} {hourLabel(p.hour)}</span>
+                                  <span className={s.peakVal}>{p.value.toLocaleString('en-US')}</span>
+                                  <span className={s.bar} aria-hidden="true"><span className={s.fill} style={{ transform: `scaleX(${p.value / (lead || 1)})` }} /></span>
+                                  <span className={s.sr}> {m.noun}. Isolate this day</span>
+                                </button>
+                              </li>
+                            )
+                          })}
+                        </ol>
+                        <p className={s.listLabel}>Top day</p>
+                        <p className={s.day}>{DAY_NAMES[readStats(grids[k]).busiest.day]}</p>
+                        <p className={s.dayNote}>{readStats(grids[k]).busiest.total.toLocaleString('en-US')} {m.noun}, {readStats(grids[k]).busiest.servingShare.toFixed(1)}% between {hourLabel(10)} and {hourLabel(20)}</p>
+                      </div>
+                    </Collapse>
+                  </li>
+                )
+              })}
+            </ul>
+          </aside>
         </div>
         <span className={s.sr} role="status" aria-live="polite">{live}</span>
       </section>
@@ -268,5 +256,5 @@ export function ActivitySurface({ title = 'Weekly activity', subtitle = 'Sep 14 
   )
 }
 
-/** Same component under the reference name. */
+/** Same component under its longer name. */
 export const ActivityTerrain = ActivitySurface

@@ -2,15 +2,15 @@
 import { AnimatePresence, motion } from 'motion/react'
 import {
   AlertCircle,
-  Aperture,
+  Compass,
   Download,
+  Layers,
   Maximize2,
-  Orbit,
+  PenTool,
+  Printer,
   RectangleHorizontal,
   RectangleVertical,
   Shuffle,
-  Sparkle,
-  Sparkles,
   Square,
   type LucideIcon,
 } from 'lucide-react'
@@ -19,12 +19,12 @@ import { duration, easing } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
-import { art } from '../../../utilities/art'
 import { Switch } from '../../inputs/switch/switch'
 import { DotField, type DotMode } from './dot-field'
+import { ALL_SHEETS, SHEETS, SHORE_SHEETS } from './generation-canvas-art'
 import styles from './generation-canvas.module.css'
 
-/** A model chip: the chosen one shows its name, the others collapse to their mark. */
+/** A chip for a plate engine: the chosen one shows its name, the others collapse to their mark. */
 export interface ImageGenerationModel {
   id: string
   name: string
@@ -59,35 +59,33 @@ export interface ImageGenerationContext {
 }
 
 export const imageGenerationModels: ImageGenerationModel[] = [
-  { id: 'gpt-image', name: 'GPT Image', mark: <Aperture size={16} aria-hidden="true" /> },
-  { id: 'gemini-image', name: 'Gemini Image', mark: <Sparkle size={16} aria-hidden="true" /> },
-  { id: 'xai-imagine', name: 'xAI Imagine', mark: <Orbit size={16} aria-hidden="true" /> },
+  { id: 'contour-press', name: 'Contour Press', mark: <Layers size={16} aria-hidden="true" /> },
+  { id: 'hatchline', name: 'Hatchline', mark: <PenTool size={16} aria-hidden="true" /> },
+  { id: 'survey-ink', name: 'Survey Ink', mark: <Compass size={16} aria-hidden="true" /> },
 ]
 export const imageGenerationAspects: ImageGenerationAspect[] = [
-  { id: '1:1', label: '1:1', width: 1024, height: 1024 },
-  { id: '4:5', label: '4:5', width: 1024, height: 1280 },
-  { id: '16:9', label: '16:9', width: 1344, height: 756 },
+  { id: '1:1', label: 'Square', width: 1024, height: 1024 },
+  { id: '4:5', label: 'Folio', width: 1024, height: 1280 },
+  { id: '16:9', label: 'Wide', width: 1344, height: 756 },
 ]
 const aspectIcons: Record<string, LucideIcon> = { '1:1': Square, '4:5': RectangleVertical, '16:9': RectangleHorizontal }
 
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1000003, 7)
-const seaPool = [art.coast, art.dusk, art.stone, art.mountains]
-const allPool = [art.coast, art.dusk, art.mountains, art.stone, art.chair, art.lamp, art.throw, art.vase, art.desk]
-const SAMPLE_PROMPT = 'Mediterranean summer on 35mm film'
+const SAMPLE_PROMPT = 'Harbour chart with depth soundings and a compass rose'
 const SAMPLE_BATCH = [
-  { src: art.coast, secs: 4.7 },
-  { src: art.dusk, secs: 5.1 },
-  { src: art.mountains, secs: 4.4 },
-  { src: art.stone, secs: 5.6 },
+  { src: SHEETS.harbour, secs: 4.7 },
+  { src: SHEETS.coastline, secs: 5.1 },
+  { src: SHEETS.trail, secs: 4.4 },
+  { src: SHEETS.streets, secs: 5.6 },
 ]
 const SAMPLE_SEED = 426122
 
-/** The built in generator. It picks sample art that matches the prompt and reports progress for a few seconds. Nothing is sent anywhere. */
+/** The built in generator. It picks a sample map sheet that matches the prompt and reports progress for a few seconds. Nothing is sent anywhere. */
 export function simulateImageGeneration(request: ImageGenerationRequest, context: ImageGenerationContext, failAt?: number): Promise<ImageGenerationImage> {
   const text = request.prompt.toLowerCase()
-  const pool = /sea|harbo|coast|summer|mediterr|sail|beach|island/.test(text) ? seaPool : allPool
+  const pool = /sea|harbo|coast|shore|bay|island|sounding|chart/.test(text) ? SHORE_SHEETS : ALL_SHEETS
   const base = hash(request.prompt + (request.variationOf?.id ?? ''))
-  const src = pool[(base + request.index) % pool.length] ?? art.coast
+  const src = pool[(base + request.index) % pool.length] ?? SHEETS.harbour
   const total = 3000 + request.index * 450
   return new Promise((resolve, reject) => {
     const start = performance.now()
@@ -97,7 +95,7 @@ export function simulateImageGeneration(request: ImageGenerationRequest, context
       context.onProgress(p, src)
       if (failAt === request.index && p >= 0.6) {
         stop()
-        reject(new Error('The simulated provider refused this image'))
+        reject(new Error('The sample engine refused this proof'))
       } else if (p >= 1) {
         stop()
         resolve({ id: `sim-${base}-${request.index}`, src, alt: request.prompt, width: request.aspect.width, height: request.aspect.height })
@@ -228,9 +226,10 @@ const makeSample = (aspect: ImageGenerationAspect): Batch => ({
 })
 
 /**
- * An image studio. Each image forms on a dot matrix: a halftone wave breathes across the grid, the dots take the colours of the coming
- * photo and then blur into the sharp image. A filmstrip of four variations sits under the canvas beside Upscale, Vary and Download,
- * and a prompt bar with model and ratio chips closes the card. Results are sample art unless you pass onGenerate.
+ * A map proofing studio. A brief panel on the left holds the prompt, the plate engine, the sheet format and the pull button, with a ledger of
+ * four proofs beneath it. The proof sheet on the right forms on a dot matrix: a halftone wave breathes across the grid, the dots take the
+ * colours of the coming sheet and then blur into the sharp image. Enlarge, Alter and Save sit in the sheet header. Results are sample
+ * sheets unless you pass onGenerate.
  */
 export function GenerationCanvas({
   defaultPrompt,
@@ -243,7 +242,7 @@ export function GenerationCanvas({
   onDownload,
   onSelect,
   failIndex,
-  placeholder = 'Describe the image you want',
+  placeholder = 'Describe the map sheet you want',
   className,
 }: GenerationCanvasProps) {
   const reduced = useReducedMotion()
@@ -296,7 +295,7 @@ export function GenerationCanvas({
     setShown(0)
     setUp(null)
     onSelect?.(null)
-    setLive(variationOf ? 'Making variations' : 'Generating 4 images')
+    setLive(variationOf ? 'Pulling altered proofs' : 'Pulling 4 proofs')
     const generator = onGenerate ?? ((req: ImageGenerationRequest, ctx: ImageGenerationContext) => simulateImageGeneration(req, ctx, failRef.current))
     ;[0, 1, 2, 3].forEach((index) => {
       const started = performance.now()
@@ -304,12 +303,12 @@ export function GenerationCanvas({
         .then((img) => {
           patch(id, index, { status: 'done', progress: 1, image: img, secs: Math.round((performance.now() - started) / 100) / 10 })
           if (current.current === id && index === 0) onSelect?.(img)
-          if (index === 3) setLive('Images ready')
+          if (index === 3) setLive('Proofs ready')
         })
         .catch((error: unknown) => {
           if (ac.signal.aborted) return
-          patch(id, index, { status: 'failed', error: error instanceof Error ? error.message : 'Generation failed' })
-          setLive(`Variation ${index + 1} failed`)
+          patch(id, index, { status: 'failed', error: error instanceof Error ? error.message : 'The proof could not be pulled' })
+          setLive(`Proof ${index + 1} failed`)
         })
     })
   }
@@ -317,7 +316,7 @@ export function GenerationCanvas({
   const stop = () => {
     abort.current?.abort()
     setBatch((b) => ({ ...b, slots: b.slots.map((s) => (s.status === 'loading' ? { ...s, status: 'stopped' } : s)) }))
-    setLive('Stopped. Finished images are kept')
+    setLive('Stopped. Finished proofs are kept')
   }
 
   const pick = (index: number) => {
@@ -340,21 +339,21 @@ export function GenerationCanvas({
       setBatch((b) => ({ ...b, slots: b.slots.map((s, i) => (i === index ? { ...s, image: img, upscaled: true } : s)) }))
       setUp({ index, t: 1, state: 'done' })
       onSelect?.(img)
-      setLive(`Upscaled to ${img.width} by ${img.height}`)
+      setLive(`Enlarged to ${img.width} by ${img.height}`)
     },
     [onSelect],
   )
   const upscale = () => {
     if (!image || upscaling || slot.upscaled) return
     setUp({ index: shown, t: 0, state: 'running' })
-    setLive('Upscaling')
+    setLive('Enlarging')
     if (onUpscale) {
       const ac = new AbortController()
       void onUpscale(image, { signal: ac.signal, onProgress: () => undefined })
         .then((img) => finishUpscale(shown, img))
         .catch(() => {
           setUp(null)
-          setLive('Upscale failed')
+          setLive('Enlarging failed')
         })
     }
   }
@@ -384,7 +383,7 @@ export function GenerationCanvas({
 
   const modeOf = (s: Slot): DotMode => (s.status === 'loading' ? 'loading' : s.status === 'done' ? 'done' : 'idle')
   const srcOf = (s: Slot) => s.image?.src ?? s.preview ?? ''
-  const stageLabel = slot.status === 'done' ? (image?.alt ?? batch.prompt) : slot.status === 'loading' ? `Variation ${shown + 1}, generating ${Math.round(slot.progress * 100)} percent` : `Variation ${shown + 1}, ${slot.status}`
+  const stageLabel = slot.status === 'done' ? (image?.alt ?? batch.prompt) : slot.status === 'loading' ? `Proof ${shown + 1}, drawing ${Math.round(slot.progress * 100)} percent` : `Proof ${shown + 1}, ${slot.status}`
   const ratio = (image?.width ?? shape.width) / (image?.height ?? shape.height)
   const stageShape = generated ? batch.aspect : selectedAspect
   const stageRatio = slot.upscaled ? ratio : stageShape.width / stageShape.height
@@ -405,7 +404,106 @@ export function GenerationCanvas({
   }
 
   return (
-    <section className={[styles.card, className].filter(Boolean).join(' ')} aria-label="Image generation" onKeyDown={onKey}>
+    <section className={[styles.card, className].filter(Boolean).join(' ')} aria-label="Map proofing" data-house="" onKeyDown={onKey}>
+      <div className={styles.grid}>
+      <div className={styles.side}>
+        <div className={styles.band}>
+          <span className={styles.bandTitle}>Plate brief</span>
+        </div>
+        <form
+          className={styles.bar}
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (running) stop()
+            else generate()
+          }}
+        >
+          <textarea
+            className={styles.prompt}
+            aria-label="Prompt"
+            rows={3}
+            value={prompt}
+            placeholder={placeholder}
+            onChange={(event) => {
+              setPrompt(event.target.value)
+              onPromptChange?.(event.target.value)
+            }}
+            onKeyDown={submitKey}
+          />
+          <div className={styles.field2}>
+            <span className={styles.fieldName}>Plate engine</span>
+            <Chips label="Plate engine" collapse value={modelId} onChange={setModelId} items={models.map((m) => ({ id: m.id, label: m.name, icon: <span className={styles.mark}>{m.mark}</span> }))} />
+          </div>
+          <div className={styles.field2}>
+            <span className={styles.fieldName}>Sheet format</span>
+            <Chips
+              label="Sheet format"
+              value={aspectId}
+              onChange={setAspectId}
+              items={aspectRatios.map((a) => {
+                const Icon = aspectIcons[a.id] ?? Square
+                return { id: a.id, label: a.label, icon: <Icon size={14} aria-hidden="true" /> }
+              })}
+            />
+          </div>
+          <motion.button type="submit" className={styles.generate} whileTap={reduced ? undefined : { scale: 0.97 }} transition={transitions.press} disabled={!running && !prompt.trim()}>
+            {running ? <Square size={14} aria-hidden="true" /> : <Printer size={16} aria-hidden="true" />}
+            <Stacked labels={['Pull proofs', 'Stop']} active={running ? 1 : 0} />
+          </motion.button>
+        </form>
+        <div className={styles.band}>
+          <span className={styles.bandTitle}>Proofs</span>
+        </div>
+        <div role="radiogroup" aria-label="Proofs" className={styles.thumbs} onKeyDown={roving}>
+          {batch.slots.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              role="radio"
+              aria-checked={i === shown}
+              aria-label={`Proof ${i + 1}, ${s.status === 'done' ? 'ready' : s.status === 'loading' ? `drawing ${Math.round(s.progress * 100)} percent` : s.status}`}
+              tabIndex={i === shown ? 0 : -1}
+              className={styles.thumb}
+              onClick={() => pick(i)}
+            >
+              <span className={styles.thumbArt}>
+                <DotField src={srcOf(s)} progress={s.progress} mode={modeOf(s)} band={null} pitch={4} />
+                {s.status === 'failed' && <AlertCircle size={14} className={styles.thumbIcon} aria-hidden="true" />}
+                {s.status === 'stopped' && <Square size={10} className={styles.thumbIcon} aria-hidden="true" />}
+              </span>
+              <span className={styles.thumbName} aria-hidden="true">
+                Proof {i + 1}
+              </span>
+              <span className={styles.thumbState} aria-hidden="true">
+                {s.status === 'done' ? (s.upscaled ? 'Enlarged' : 'Ready') : s.status === 'loading' ? `${Math.round(s.progress * 100)}%` : s.status === 'failed' ? 'Failed' : 'Stopped'}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.sheet}>
+        <div className={styles.band}>
+          <span className={styles.bandTitle}>Proof sheet</span>
+          <div role="group" aria-label="Sheet actions" className={styles.actions}>
+            <button type="button" className={styles.action} aria-label={slot.upscaled ? 'Enlarged' : upscaling ? 'Enlarging' : 'Enlarge'} disabled={!image || running || slot.upscaled || upscaling} onClick={upscale}>
+              <Maximize2 size={16} aria-hidden="true" />
+              <span className={styles.actionLabel}>
+                <Stacked labels={['Enlarge', 'Enlarging', 'Enlarged']} active={slot.upscaled ? 2 : upscaling ? 1 : 0} />
+              </span>
+            </button>
+            <button type="button" className={styles.action} aria-label="Alter" disabled={!image || running} onClick={vary}>
+              <Shuffle size={16} aria-hidden="true" />
+              <span className={styles.actionLabel}>Alter</span>
+            </button>
+            <button type="button" className={styles.action} aria-label={saved ? 'Saved' : 'Save'} disabled={!image} onClick={download}>
+              <Download size={16} aria-hidden="true" />
+              <span className={styles.actionLabel}>
+                <Stacked labels={['Save', 'Saved']} active={saved ? 1 : 0} />
+              </span>
+            </button>
+          </div>
+        </div>
       <div className={styles.stageWrap}>
         <motion.div
           className={styles.stage}
@@ -467,87 +565,8 @@ export function GenerationCanvas({
         </motion.div>
       </div>
 
-      <div className={styles.strip}>
-        <div role="radiogroup" aria-label="Variations" className={styles.thumbs} onKeyDown={roving}>
-          {batch.slots.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              role="radio"
-              aria-checked={i === shown}
-              aria-label={`Variation ${i + 1}, ${s.status === 'done' ? 'ready' : s.status === 'loading' ? `generating ${Math.round(s.progress * 100)} percent` : s.status}`}
-              tabIndex={i === shown ? 0 : -1}
-              className={styles.thumb}
-              onClick={() => pick(i)}
-            >
-              <DotField src={srcOf(s)} progress={s.progress} mode={modeOf(s)} band={null} pitch={4} />
-              {s.status === 'failed' && <AlertCircle size={14} className={styles.thumbIcon} aria-hidden="true" />}
-              {s.status === 'stopped' && <Square size={10} className={styles.thumbIcon} aria-hidden="true" />}
-            </button>
-          ))}
-        </div>
-        <div role="group" aria-label="Image actions" className={styles.actions}>
-          <button type="button" className={styles.action} aria-label={slot.upscaled ? 'Upscaled' : upscaling ? 'Upscaling' : 'Upscale'} disabled={!image || running || slot.upscaled || upscaling} onClick={upscale}>
-            <Maximize2 size={16} aria-hidden="true" />
-            <span className={styles.actionLabel}>
-              <Stacked labels={['Upscale', 'Upscaling', 'Upscaled']} active={slot.upscaled ? 2 : upscaling ? 1 : 0} />
-            </span>
-          </button>
-          <button type="button" className={styles.action} aria-label="Vary" disabled={!image || running} onClick={vary}>
-            <Shuffle size={16} aria-hidden="true" />
-            <span className={styles.actionLabel}>Vary</span>
-          </button>
-          <button type="button" className={styles.action} aria-label={saved ? 'Saved' : 'Download'} disabled={!image} onClick={download}>
-            <Download size={16} aria-hidden="true" />
-            <span className={styles.actionLabel}>
-              <Stacked labels={['Download', 'Saved']} active={saved ? 1 : 0} />
-            </span>
-          </button>
-        </div>
       </div>
-
-      <form
-        className={styles.bar}
-        onSubmit={(event) => {
-          event.preventDefault()
-          if (running) stop()
-          else generate()
-        }}
-      >
-        <textarea
-          className={styles.prompt}
-          aria-label="Prompt"
-          rows={2}
-          value={prompt}
-          placeholder={placeholder}
-          onChange={(event) => {
-            setPrompt(event.target.value)
-            onPromptChange?.(event.target.value)
-          }}
-          onKeyDown={submitKey}
-        />
-        <div className={styles.tools}>
-          <div className={styles.models}>
-            <Chips label="Model" collapse value={modelId} onChange={setModelId} items={models.map((m) => ({ id: m.id, label: m.name, icon: <span className={styles.mark}>{m.mark}</span> }))} />
-          </div>
-          <span className={styles.divider} aria-hidden="true" />
-          <div className={styles.ratios}>
-            <Chips
-              label="Aspect ratio"
-              value={aspectId}
-              onChange={setAspectId}
-              items={aspectRatios.map((a) => {
-                const Icon = aspectIcons[a.id] ?? Square
-                return { id: a.id, label: a.label, icon: <Icon size={14} aria-hidden="true" /> }
-              })}
-            />
-          </div>
-          <motion.button type="submit" className={styles.generate} whileTap={reduced ? undefined : { scale: 0.97 }} transition={transitions.press} disabled={!running && !prompt.trim()}>
-            {running ? <Square size={14} aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}
-            <Stacked labels={['Generate', 'Stop']} active={running ? 1 : 0} />
-          </motion.button>
-        </div>
-      </form>
+      </div>
       <span className={styles.srOnly} role="status" aria-live="polite">
         {live}
       </span>
@@ -555,14 +574,14 @@ export function GenerationCanvas({
   )
 }
 
-/** The card with the preview controls from the reference: a switch that makes one of the four images fail. */
+/** The studio with a switch that makes one of the four proofs fail, so the failed state can be seen. */
 export function GenerationCanvasDemo(props: GenerationCanvasProps) {
   const [fail, setFail] = useState(false)
   return (
-    <div className={styles.demo}>
+    <div className={styles.demo} data-house="">
       <GenerationCanvas {...props} failIndex={fail ? 2 : props.failIndex} />
       <div className={styles.demoSwitch}>
-        <Switch label="Fail one image" checked={fail} onCheckedChange={setFail} />
+        <Switch label="Fail one proof" checked={fail} onCheckedChange={setFail} />
       </div>
     </div>
   )

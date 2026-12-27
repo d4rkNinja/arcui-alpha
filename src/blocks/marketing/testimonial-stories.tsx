@@ -5,10 +5,11 @@ import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
-import { portrait } from '../team/team-grid-portraits'
+import { v2Avatar } from '../../utilities/arc/v2-avatars'
+import { sceneArt, type Scene } from './testimonial-stories-art'
 import styles from './testimonial-stories.module.css'
 
-/** One story: a person, their role and company, and a quote. Sample data, not real customers. */
+/** One story: a person, their role and studio, and a quote. Sample data, not real students. */
 export type Perspective = {
   id: string
   name: string
@@ -17,9 +18,9 @@ export type Perspective = {
 }
 
 export interface TestimonialStoriesProps {
-  /** Stories in tab order. Placeholder people by default. */
+  /** Stories in list order. Invented students by default. */
   items?: Perspective[]
-  /** Short line above the quote. */
+  /** Title in the header band above the stories. */
   caption?: string
   /** Called when the active person changes. */
   onPerspectiveChange?: (perspective: { id: string; name: string }) => void
@@ -28,13 +29,15 @@ export interface TestimonialStoriesProps {
 }
 
 const stories: Perspective[] = [
-  { id: 'emma', name: 'Emma Collins', role: 'Product designer, Northwind', quote: 'We used to check three inboxes. Now Monday triage takes ten minutes.' },
-  { id: 'marcus', name: 'Marcus Johnson', role: 'Frontend engineer, Harbor', quote: 'Every screen finally looks like one product, and the motion respects our users.' },
-  { id: 'ava', name: 'Ava Mitchell', role: 'Design lead, Fieldnote', quote: 'Handoff went from days to an afternoon, with nothing lost on the way.' },
+  { id: 'marisol', name: 'Marisol Quade', role: 'Studio owner, Quade and Daughters', quote: 'My first gather slumped off the rod. By week six I was selling goblets at the weekend market.' },
+  { id: 'dembe', name: 'Dembe Achterberg', role: 'Sculptor, Low Tide Glass', quote: 'The annealing lesson alone saved me a year of cracked work. Nothing sat in the kiln by guesswork again.' },
+  { id: 'yusuf', name: 'Yusuf Lindqvist', role: 'Evening student, retired joiner', quote: 'I came for one winter of classes. The bench felt familiar, only hotter, and I never left.' },
 ]
 
-/** Portrait-led stories with a tab list of people and a quote panel. */
-export function TestimonialStories({ items = stories, caption = 'Teams using Beacon', onPerspectiveChange, className }: TestimonialStoriesProps) {
+const scenes: Scene[] = ['glory', 'bench', 'lehr']
+
+/** Student stories: a list of people on the left, the chosen quote on the right, and a drawing of the studio scene it describes. */
+export function TestimonialStories({ items = stories, caption = 'Stories from the benches', onPerspectiveChange, className }: TestimonialStoriesProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const [at, setAt] = useState(0)
@@ -54,35 +57,53 @@ export function TestimonialStories({ items = stories, caption = 'Teams using Bea
     if (focus) tabs.current[next]?.focus()
   }
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1, true) }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1, true) }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(index + 1, true) }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(index - 1, true) }
   }
-  const shift = reduced ? 0 : 16
+  const shift = reduced ? 0 : 12
   const motionProps = {
-    initial: { opacity: 0, x: shift * dir },
-    animate: { opacity: 1, x: 0 },
-    exit: { opacity: 0, x: -shift * dir, transition: reduced ? transitions.instant : transitions.exit },
+    initial: { opacity: 0, y: shift * dir },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -shift * dir, transition: reduced ? transitions.instant : transitions.exit },
     transition: reduced ? transitions.instant : transitions.enter,
   } as const
 
   return (
-    <section className={cx(styles.root, className)} aria-label="Customer stories">
+    <section className={cx(styles.root, className)} aria-label="Student stories" data-house="">
       <div className={styles.card}>
-        <div className={styles.portraitWrap}>
-          <AnimatePresence initial={false}>
-            <motion.img
-              key={story.id}
-              className={styles.portrait}
-              src={portrait(story.name)}
-              alt={`Portrait of ${story.name}`}
-              width={327}
-              height={328}
-              {...motionProps}
-            />
-          </AnimatePresence>
+        <div className={styles.head}>
+          <h2 className={styles.caption}>{caption}</h2>
+          <div className={styles.arrows}>
+            <button type="button" className={styles.arrow} aria-label="Previous story" onClick={() => go(index - 1)}><ArrowLeft size={16} aria-hidden /></button>
+            <button type="button" className={styles.arrow} aria-label="Next story" onClick={() => go(index + 1)}><ArrowRight size={16} aria-hidden /></button>
+          </div>
         </div>
-        <div className={styles.content}>
-          <p className={styles.caption}>{caption}</p>
+        <div className={styles.body}>
+          <LayoutGroup id={uid}>
+            <div className={styles.tabs} role="tablist" aria-label="Choose a story" aria-orientation="vertical" onKeyDown={onKey}>
+              {items.map((s, i) => (
+                <button
+                  key={s.id}
+                  ref={(node) => { tabs.current[i] = node }}
+                  type="button"
+                  role="tab"
+                  id={`${uid}-tab-${i}`}
+                  aria-selected={i === index}
+                  aria-controls={`${uid}-panel`}
+                  tabIndex={i === index ? 0 : -1}
+                  className={styles.tab}
+                  onClick={() => go(i)}
+                >
+                  {i === index && <motion.span layoutId="mark" className={styles.mark} transition={reduced ? transitions.instant : transitions.layout} />}
+                  <img className={styles.avatar} src={v2Avatar(s.name)} alt="" width={36} height={36} loading="lazy" />
+                  <span className={styles.tabText}>
+                    <span className={styles.tabName}>{s.name}</span>
+                    <span className={styles.tabRole}>{s.role}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </LayoutGroup>
           <div className={styles.panel} role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${index}`} aria-live="polite">
             <AnimatePresence mode="wait" initial={false}>
               <motion.figure key={story.id} className={styles.figure} {...motionProps}>
@@ -90,40 +111,14 @@ export function TestimonialStories({ items = stories, caption = 'Teams using Bea
                   <p>“{story.quote}”</p>
                 </blockquote>
                 <figcaption className={styles.who}>
-                  <span className={styles.name}>{story.name}</span>
-                  <span className={styles.role}>{story.role}</span>
+                  <img className={styles.plate} src={sceneArt(scenes[index % scenes.length])} alt="" width={120} height={80} loading="lazy" />
+                  <span className={styles.whoText}>
+                    <span className={styles.name}>{story.name}</span>
+                    <span className={styles.role}>{story.role}</span>
+                  </span>
                 </figcaption>
               </motion.figure>
             </AnimatePresence>
-          </div>
-          <div className={styles.footer}>
-            <LayoutGroup id={uid}>
-              <div className={styles.tabs} role="tablist" aria-label="Choose a story" onKeyDown={onKey}>
-                {items.map((s, i) => (
-                  <button
-                    key={s.id}
-                    ref={(node) => { tabs.current[i] = node }}
-                    type="button"
-                    role="tab"
-                    id={`${uid}-tab-${i}`}
-                    aria-selected={i === index}
-                    aria-controls={`${uid}-panel`}
-                    aria-label={s.name}
-                    tabIndex={i === index ? 0 : -1}
-                    className={styles.tab}
-                    onClick={() => go(i)}
-                  >
-                    <span className={styles.dash} aria-hidden>
-                      {i === index && <motion.span layoutId="fill" className={styles.fill} transition={reduced ? transitions.instant : transitions.layout} />}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </LayoutGroup>
-            <div className={styles.arrows}>
-              <button type="button" className={styles.arrow} aria-label="Previous story" onClick={() => go(index - 1)}><ArrowLeft size={16} aria-hidden /></button>
-              <button type="button" className={styles.arrow} aria-label="Next story" onClick={() => go(index + 1)}><ArrowRight size={16} aria-hidden /></button>
-            </div>
           </div>
         </div>
       </div>

@@ -1,6 +1,5 @@
 .root { position: relative; flex: none; z-index: 2; }
 .defs { position: absolute; width: 0; height: 0; pointer-events: none; }
-.shadow { position: absolute; inset: 0; border-radius: 50%; box-shadow: var(--shadow-floating); pointer-events: none; }
 .goo { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .blob { position: absolute; border-radius: 50%; background: var(--goo-color, var(--accent)); will-change: transform; }
 .menu { position: absolute; inset: 0; overflow: visible; }
@@ -32,46 +31,80 @@
   border-radius: 50%;
   cursor: pointer;
 }
+.trigger:focus-visible, .item:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
 .tag {
   position: absolute;
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--text-sm);
-  line-height: 1;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  line-height: 1.5;
   white-space: nowrap;
   color: var(--foreground);
   background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-control);
-  box-shadow: var(--shadow-resting);
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
   pointer-events: none;
 }
 .tagStart { right: calc(100% + var(--space-2)); top: 50%; translate: 0 -50%; }
 .tagEnd { left: calc(100% + var(--space-2)); top: 50%; translate: 0 -50%; }
 .tagTop { bottom: calc(100% + var(--space-2)); left: 50%; translate: -50% 0; }
 
-.dial { display: flex; justify-content: flex-end; align-items: flex-end; min-height: 14rem; }
+.dial {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 24rem;
+  background: var(--surface);
+  color: var(--foreground);
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
+}
+.dialHead {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  background: var(--frame-head);
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: var(--frame-radius) var(--frame-radius) 0 0;
+}
+.dialBody { display: flex; justify-content: flex-start; align-items: flex-end; min-height: 8rem; padding: var(--space-4); }
 .srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 .card {
   position: relative;
   box-sizing: border-box;
-  width: min(440px, 100%);
-  min-height: 396px;
+  width: min(32rem, 100%);
+  min-height: 22rem;
   margin-inline: auto;
-  padding: var(--space-8);
   background: var(--surface);
   color: var(--foreground);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-surface);
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
 }
-.heading { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: 500; }
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--frame-head);
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: var(--frame-radius) var(--frame-radius) 0 0;
+}
+.heading { margin: 0; font-size: var(--text-sm); font-weight: 500; }
 .rows { margin: 0; padding: 0; list-style: none; transition: opacity var(--duration-standard) var(--ease-standard); }
 .dim { opacity: 0.25; }
-.row { display: flex; align-items: center; gap: var(--space-3); padding: calc(var(--space-3) + 3px) 0; border-bottom: 1px solid var(--border-subtle); font-size: var(--text-sm); }
-.rowIcon { display: grid; place-items: center; color: var(--text-secondary); }
-.rowName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-sm);
+}
 .rowTime { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.fab { position: absolute; right: var(--space-8); bottom: var(--space-8); }
+.rowName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rowIcon { display: grid; place-items: center; color: var(--text-secondary); }
+.sample { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--text-xs); color: var(--text-muted); }
 
 @media (prefers-reduced-motion: reduce) {
   .rows { transition: none; }

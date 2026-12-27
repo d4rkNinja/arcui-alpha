@@ -1,9 +1,8 @@
 'use client'
 import { AnimatePresence, LayoutGroup, animate, motion } from 'motion/react'
-import { ChevronDown, ClipboardList, RotateCcw, Send, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
-import { fade, pop, transitions } from '../../design-system/motion/presets'
-import { duration, easing } from '../../design-system/tokens/tokens'
+import { ClipboardList, Pencil, RotateCcw, Send, X } from 'lucide-react'
+import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { enter, fade, pop, shake, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
@@ -25,20 +24,20 @@ type Chip = { id: number; text: string; person?: Person; role: InviteRole; reaso
 export type Pending = { person: Person; role: InviteRole; sent: string }
 
 export interface InvitePeopleProps {
-  /** People already on the workspace. */
+  /** People already on the workshop crew. */
   team?: Person[]
   /** Invites that have not been accepted. */
   pending?: Pending[]
   /** People offered as suggestions. */
   directory?: Person[]
-  /** Plan limits, smallest first. Upgrade moves to the next one. */
+  /** Plan limits, smallest first. Moving up picks the next one. */
   plans?: InvitePlan[]
-  /** Heading of the card. */
+  /** Heading of the panel. */
   title?: string
 }
 
-/** Invite teammates by name or email with a role for each, pasted lists, a seat meter and a pending list. Sending, resending and revoking are simulated. */
-export function InvitePeople({ team = sampleTeam, pending: initialPending = samplePending, directory = sampleDirectory, plans = invitePlans, title = 'Invite teammates' }: InvitePeopleProps) {
+/** Adds people to a crew by name or email, with a role for each. A two column ledger: the form and the queue on the left, seats, the crew and waiting invites on the right. Sending, resending and revoking are simulated. */
+export function InvitePeople({ team = sampleTeam, pending: initialPending = samplePending, directory = sampleDirectory, plans = invitePlans, title = 'Add to the crew' }: InvitePeopleProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const input = useRef<HTMLInputElement>(null)
@@ -62,7 +61,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
   const members = team.length
   const used = members + pendingList.length + valid.length
   const over = Math.max(0, used - plan.seats)
-  const blockedReason = (p: Person) => (team.some((t) => t.email === p.email) ? 'On the team' : pendingList.some((x) => x.person.email === p.email) ? 'Invited' : chips.some((c) => c.person?.email === p.email) ? 'Added' : '')
+  const blockedReason = (p: Person) => (team.some((t) => t.email === p.email) ? 'On the crew' : pendingList.some((x) => x.person.email === p.email) ? 'Invited' : chips.some((c) => c.person?.email === p.email) ? 'Queued' : '')
 
   const query = text.trim().toLowerCase()
   const suggestions = query ? directory.filter((p) => p.name.toLowerCase().includes(query) || p.email.includes(query)).slice(0, 5) : directory.filter((p) => !blockedReason(p)).slice(0, 5)
@@ -84,23 +83,23 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
         continue
       }
       const email = token.person.email
-      const reason = team.some((t) => t.email === email) ? 'Already on the team' : pendingList.some((x) => x.person.email === email) ? 'Already invited' : seen.has(email) ? 'Added twice' : ''
+      const reason = team.some((t) => t.email === email) ? 'Already on the crew' : pendingList.some((x) => x.person.email === email) ? 'Already invited' : seen.has(email) ? 'Listed twice' : ''
       seen.add(email)
       added.push(reason ? { id: nextId.current++, text: entry, role: 'Member', reason } : { id: nextId.current++, text: entry, person: token.person, role: 'Member' })
     }
     setChips((c) => [...c, ...added])
-    say(`${added.filter((c) => c.person).length} added, ${added.filter((c) => !c.person).length} need attention`)
+    say(`${added.filter((c) => c.person).length} queued, ${added.filter((c) => !c.person).length} need a fix`)
     return true
   }
   const addPerson = (p: Person) => {
     setChips((c) => [...c, { id: nextId.current++, text: p.name, person: p, role: 'Member' }])
     setText('')
     setActive(0)
-    say(`${p.name} added`)
+    say(`${p.name} queued`)
   }
   const removeChip = (chip: Chip) => {
     setChips((c) => c.filter((x) => x.id !== chip.id))
-    say(`${chip.person?.name ?? chip.text} removed`)
+    say(`${chip.person?.name ?? chip.text} taken off the queue`)
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -139,9 +138,9 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
     if (!valid.length || bad.length || over) {
       if (!reduced) {
         setShakeKey((n) => n + 1)
-        if (over && noticeScope.current) void animate(noticeScope.current, { x: [0, -6, 6, -4, 4, 0] }, { duration: duration.considered, ease: easing.standard })
+        if (over && noticeScope.current) void animate(noticeScope.current, shake.animate, shake.transition)
       }
-      say(bad.length ? 'Fix the highlighted entries first' : over ? `${over} seats over the limit` : 'Add at least one person')
+      say(bad.length ? 'Fix the marked entries first' : over ? `${over} seats over the limit` : 'Queue at least one person')
       return
     }
     setSending(true)
@@ -160,7 +159,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
     setPlanIndex(0)
     setSending(false)
     setArmed(null)
-    say('Reset')
+    say('Back to the starting state')
   }
   const resend = (p: Pending) => {
     setPendingList((list) => list.map((x) => (x === p ? { ...x, sent: 'Sent just now' } : x)))
@@ -168,167 +167,192 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
   }
   const revoke = (p: Pending) => {
     setPendingList((list) => list.filter((x) => x !== p))
-    say(`Invite to ${p.person.name} revoked`)
+    say(`Invite to ${p.person.name} withdrawn`)
   }
 
   const total = plan.seats
-  const share = (n: number) => Math.min(1, n / total)
+  const room = Math.max(0, total - used)
   const blockedSend = !valid.length || bad.length > 0 || over > 0
   const summaryId = `${uid}-summary`
+  const spring = reduced ? transitions.instant : transitions.layout
 
   return (
     <LayoutGroup id={uid}>
-      <section className={s.card} aria-labelledby={`${uid}-title`}>
+      <section className={s.card} data-house="" aria-labelledby={`${uid}-title`}>
         <header className={s.head}>
-          <div>
-            <h3 id={`${uid}-title`} className={s.title}>{title}</h3>
-            <p className={s.sub}>Invite by name or email</p>
+          <h3 id={`${uid}-title`} className={s.title}>{title}</h3>
+          <div className={s.headActions}>
+            <button type="button" className={s.reset} aria-label="Reset" onClick={reset}><RotateCcw size={16} aria-hidden="true" /></button>
+            <Button
+              className={s.send}
+              data-blocked={blockedSend ? '' : undefined}
+              aria-disabled={blockedSend || undefined}
+              aria-describedby={summaryId}
+              loading={sending}
+              onClick={send}
+            >
+              <Send size={14} aria-hidden="true" />
+              {sending ? 'Sending' : valid.length > 1 ? `Send ${valid.length} invites` : 'Send invite'}
+            </Button>
           </div>
-          <ul className={s.stack} aria-label="Current members">
-            {team.map((p) => <li key={p.email}><img className={s.stackAvatar} src={v2Avatar(p.name)} alt="" title={p.name} /></li>)}
-          </ul>
         </header>
 
-        <div className={s.field} data-open={listOpen ? '' : undefined} onClick={() => input.current?.focus()}>
-          <AnimatePresence initial={false}>
-            {chips.map((chip) => (
-              <motion.span
-                key={`${chip.id}-${chip.person ? 'ok' : shakeKey}`}
-                className={s.chip}
-                data-error={chip.person ? undefined : ''}
-                data-armed={armed === chip.id ? '' : undefined}
-                {...(reduced ? fade : pop)}
-                animate={!chip.person && shakeKey && !reduced ? { opacity: 1, scale: 1, x: [0, -6, 6, -4, 4, 0] } : pop.animate}
-              >
-                {chip.person ? (
-                  <>
-                    <motion.img layoutId={`av-${chip.person.email}`} transition={reduced ? { duration: 0 } : transitions.layout} className={s.chipAvatar} src={v2Avatar(chip.person.name)} alt="" />
-                    <span className={s.chipName}>{chip.person.name}</span>
-                    <RoleMenu value={chip.role} label={`Role for ${chip.person.name}`} onChange={(role) => setChips((c) => c.map((x) => (x.id === chip.id ? { ...x, role } : x)))} compact />
-                  </>
-                ) : (
-                  <button type="button" className={s.chipText} aria-label={`${chip.text}. ${chip.reason}. Edit`} onClick={(e) => { e.stopPropagation(); setText(chip.text); setChips((c) => c.filter((x) => x.id !== chip.id)); input.current?.focus() }}>
-                    {chip.text}
-                  </button>
+        <div className={s.cols}>
+          <div className={s.form}>
+            <p className={s.sub}>Type a name or an address. Paste a whole list and each entry joins the batch below.</p>
+            <div className={s.field} data-open={listOpen ? '' : undefined} onClick={() => input.current?.focus()}>
+              <input
+                ref={input}
+                className={s.input}
+                role="combobox"
+                aria-label="Name or address"
+                aria-expanded={listOpen}
+                aria-controls={`${uid}-list`}
+                aria-autocomplete="list"
+                aria-activedescendant={listOpen && activeIndex >= 0 ? `${uid}-opt-${activeIndex}` : undefined}
+                placeholder="Name or address"
+                value={text}
+                autoComplete="off"
+                onChange={(e) => { setText(e.target.value); setOpen(true); setArmed(null); setActive(0) }}
+                onFocus={() => setOpen(true)}
+                onBlur={() => setOpen(false)}
+                onKeyDown={onKeyDown}
+                onPaste={(e) => {
+                  const pasted = e.clipboardData.getData('text')
+                  if (/[,;\n]/.test(pasted)) { e.preventDefault(); commit(pasted) }
+                }}
+              />
+              <AnimatePresence>
+                {listOpen && (
+                  <motion.ul id={`${uid}-list`} role="listbox" aria-label="Suggestions" className={s.list} onMouseDown={(e) => e.preventDefault()} {...(reduced ? fade : pop)}>
+                    {suggestions.map((p, i) => {
+                      const blocked = blockedReason(p)
+                      return (
+                        <li key={p.email} id={`${uid}-opt-${i}`} role="option" aria-selected={i === activeIndex} aria-disabled={blocked ? true : undefined} className={s.option} data-active={i === activeIndex ? '' : undefined} onMouseEnter={() => !blocked && setActive(i)} onClick={() => !blocked && addPerson(p)}>
+                          <motion.img layoutId={blocked ? undefined : `av-${p.email}`} className={s.optionAvatar} src={v2Avatar(p.name)} alt="" />
+                          <span className={s.optionName}>{p.name}</span>
+                          <span className={s.optionEmail}>{blocked || p.email}</span>
+                        </li>
+                      )
+                    })}
+                  </motion.ul>
                 )}
-                <button type="button" className={s.chipRemove} aria-label={`Remove ${chip.person?.name ?? chip.text}`} onClick={(e) => { e.stopPropagation(); removeChip(chip) }}><X size={12} aria-hidden="true" /></button>
-              </motion.span>
-            ))}
-          </AnimatePresence>
-          <input
-            ref={input}
-            className={s.input}
-            role="combobox"
-            aria-label="Name or email"
-            aria-expanded={listOpen}
-            aria-controls={`${uid}-list`}
-            aria-autocomplete="list"
-            aria-activedescendant={listOpen && activeIndex >= 0 ? `${uid}-opt-${activeIndex}` : undefined}
-            placeholder={chips.length ? '' : 'Name or email'}
-            value={text}
-            autoComplete="off"
-            onChange={(e) => { setText(e.target.value); setOpen(true); setArmed(null); setActive(0) }}
-            onFocus={() => setOpen(true)}
-            onBlur={() => setOpen(false)}
-            onKeyDown={onKeyDown}
-            onPaste={(e) => {
-              const pasted = e.clipboardData.getData('text')
-              if (/[,;\n]/.test(pasted)) { e.preventDefault(); commit(pasted) }
-            }}
-          />
-          <AnimatePresence>
-            {listOpen && (
-              <motion.ul id={`${uid}-list`} role="listbox" aria-label="Suggestions" className={s.list} onMouseDown={(e) => e.preventDefault()} {...(reduced ? fade : pop)}>
-                {suggestions.map((p, i) => {
-                  const blocked = blockedReason(p)
-                  return (
-                    <li key={p.email} id={`${uid}-opt-${i}`} role="option" aria-selected={i === activeIndex} aria-disabled={blocked ? true : undefined} className={s.option} data-active={i === activeIndex ? '' : undefined} onMouseEnter={() => !blocked && setActive(i)} onClick={() => !blocked && addPerson(p)}>
-                      <motion.img layoutId={blocked ? undefined : `av-${p.email}`} className={s.optionAvatar} src={v2Avatar(p.name)} alt="" />
-                      <span className={s.optionName}>{p.name}</span>
-                      <span className={s.optionEmail}>{blocked || p.email}</span>
-                    </li>
-                  )
-                })}
-              </motion.ul>
-            )}
-          </AnimatePresence>
-        </div>
+              </AnimatePresence>
+            </div>
+            <div className={s.hint}>
+              <span>Enter, comma or semicolon ends an entry</span>
+              <button type="button" className={s.sample} onClick={() => { commit(sampleList); input.current?.focus() }}><ClipboardList size={14} aria-hidden="true" />Try an example batch</button>
+            </div>
 
-        <div className={s.hint}>
-          <span>Separate with commas</span>
-          <button type="button" className={s.sample} onClick={() => { commit(sampleList); input.current?.focus() }}><ClipboardList size={14} aria-hidden="true" />Sample list</button>
-        </div>
+            <section className={s.panel} aria-labelledby={`${uid}-queue`}>
+              <h4 id={`${uid}-queue`} className={s.panelHead}>This batch <span className={s.count}>{chips.length}</span></h4>
+              <ul className={s.queue} aria-label="Queue">
+                <AnimatePresence initial={false} mode="popLayout">
+                  {chips.map((chip) => (
+                    <motion.li
+                      key={`${chip.id}-${chip.person ? 'ok' : shakeKey}`}
+                      className={s.qrow}
+                      data-error={chip.person ? undefined : ''}
+                      data-armed={armed === chip.id ? '' : undefined}
+                      layout="position"
+                      {...(reduced ? fade : enter)}
+                      animate={!chip.person && shakeKey && !reduced ? { opacity: 1, y: 0, x: shake.animate.x } : enter.animate}
+                      transition={spring}
+                    >
+                      {chip.person ? (
+                        <>
+                          <motion.img layoutId={`av-${chip.person.email}`} transition={spring} className={s.qAvatar} src={v2Avatar(chip.person.name)} alt="" />
+                          <span className={s.qText}>
+                            <span className={s.qName}>{chip.person.name}</span>
+                            <span className={s.qMeta}>{chip.person.email}</span>
+                          </span>
+                          <RoleChoice value={chip.role} name={`${uid}-role-${chip.id}`} label={`Role for ${chip.person.name}`} onChange={(role) => setChips((c) => c.map((x) => (x.id === chip.id ? { ...x, role } : x)))} />
+                        </>
+                      ) : (
+                        <>
+                          <span className={s.qText}>
+                            <span className={s.qName}>{chip.text}</span>
+                            <span className={s.qReason}>{chip.reason}</span>
+                          </span>
+                          <button type="button" className={s.edit} aria-label={`${chip.text}. ${chip.reason}. Edit`} onClick={() => { setText(chip.text); setChips((c) => c.filter((x) => x.id !== chip.id)); input.current?.focus() }}><Pencil size={14} aria-hidden="true" />Edit</button>
+                        </>
+                      )}
+                      <button type="button" className={s.qRemove} aria-label={`Remove ${chip.person?.name ?? chip.text}`} onClick={() => removeChip(chip)}><X size={14} aria-hidden="true" /></button>
+                    </motion.li>
+                  ))}
+                </AnimatePresence>
+              </ul>
+              {chips.length === 0 && <p className={s.empty}>The batch is empty. Choose a suggestion or type a name above.</p>}
+            </section>
+          </div>
 
-        <AnimatePresence initial={false}>
-          {bad.length > 0 && (
-            <motion.ul className={s.errors} aria-label="Entries to fix" {...(reduced ? fade : pop)}>
-              {bad.map((c) => <li key={c.id}><strong>{c.text}</strong> {c.reason}</li>)}
-            </motion.ul>
-          )}
-        </AnimatePresence>
-
-        <div className={s.seatRow} id={summaryId}>
-          <span className={s.seatText}><strong className={s.used}><InlineCounter value={used} /></strong> of {plan.seats} seats</span>
-          <span className={s.planName}>{plan.name} plan</span>
-        </div>
-        <div className={s.track} role="meter" aria-label="Seats" aria-valuemin={0} aria-valuemax={total} aria-valuenow={Math.min(used, total)} aria-valuetext={over ? `${used} of ${total} seats, ${over} over the limit` : `${used} of ${total} seats`}>
-          {[
-            { key: 'new', n: used, tone: over ? 'danger' : 'success' },
-            { key: 'pending', n: members + pendingList.length, tone: 'pending' },
-            { key: 'members', n: members, tone: 'member' },
-          ].map((seg) => (
-            <motion.span key={seg.key} className={s.bar} data-tone={seg.tone} initial={false} animate={{ scaleX: share(seg.n) }} transition={reduced ? { duration: 0 } : transitions.spring} />
-          ))}
-        </div>
-        <ul className={s.legend}>
-          <li><i data-tone="member" />{members} members</li>
-          <li><i data-tone="pending" />{pendingList.length} pending</li>
-          <li><i data-tone="new" />{valid.length} new</li>
-        </ul>
-
-        <AnimatePresence initial={false}>
-          {over > 0 && (
-            <motion.p ref={noticeScope} className={s.over} role="alert" {...(reduced ? fade : pop)}>
-              <span>{over} over the {plan.name} limit.</span>
-              {planIndex < plans.length - 1 && <button type="button" className={s.upgrade} onClick={() => { setPlanIndex(planIndex + 1); say(`Upgraded to ${plans[planIndex + 1].name}`) }}>Upgrade to {plans[planIndex + 1].name}</button>}
-            </motion.p>
-          )}
-        </AnimatePresence>
-
-        <div className={s.actions}>
-          <button type="button" className={s.reset} aria-label="Reset" onClick={reset}><RotateCcw size={16} aria-hidden="true" /></button>
-          <Button
-            className={s.send}
-            data-blocked={blockedSend ? '' : undefined}
-            aria-disabled={blockedSend || undefined}
-            aria-describedby={summaryId}
-            loading={sending}
-            onClick={send}
-          >
-            <Send size={14} aria-hidden="true" />
-            {sending ? 'Sending' : valid.length > 1 ? `Send ${valid.length} invites` : 'Send invites'}
-          </Button>
-        </div>
-
-        <div className={s.pending}>
-          <h4 className={s.pendingTitle}>Pending <span className={s.pendingCount}>{pendingList.length}</span></h4>
-          <ul className={s.rows} aria-label="Pending invites">
-            <AnimatePresence initial={false} mode="popLayout">
-              {pendingList.map((p) => (
-                <motion.li key={p.person.email} className={s.row} layout="position" {...(reduced ? fade : pop)} transition={reduced ? { duration: 0 } : transitions.layout}>
-                  <motion.img layoutId={`av-${p.person.email}`} transition={reduced ? { duration: 0 } : transitions.layout} className={s.rowAvatar} src={v2Avatar(p.person.name)} alt="" />
-                  <div className={s.rowText}>
-                    <span className={s.rowName}>{p.person.name}</span>
-                    <span className={s.rowMeta}>{p.role} · {p.person.email}</span>
+          <div className={s.side}>
+            <section className={s.panel} aria-labelledby={`${uid}-seats`}>
+              <h4 id={`${uid}-seats`} className={s.panelHead}>Seat ledger <span className={s.count}>{plan.name}, {plan.seats} seats</span></h4>
+              <div className={s.seatBody} id={summaryId}>
+                <dl className={s.ledger} aria-label="Seat ledger">
+                  <div className={s.ledgerRow}><dt>Seated</dt><dd><InlineCounter value={members} /></dd></div>
+                  <div className={s.ledgerRow}><dt>Invites out</dt><dd><InlineCounter value={pendingList.length} /></dd></div>
+                  <div className={s.ledgerRow}><dt>In this batch</dt><dd><InlineCounter value={valid.length} /></dd></div>
+                  <div className={s.ledgerRow} data-total data-over={over ? '' : undefined}>
+                    <dt>{over ? 'Over by' : 'Seats free'}</dt>
+                    <dd><InlineCounter value={over || room} /></dd>
                   </div>
-                  <span className={s.sent} key={p.sent}>{p.sent}</span>
-                  <button type="button" className={s.resend} onClick={() => resend(p)} aria-label={`Resend invite to ${p.person.name}`}>Resend</button>
-                  <button type="button" className={s.revoke} onClick={() => revoke(p)} aria-label={`Revoke invite for ${p.person.name}`}><X size={16} aria-hidden="true" /></button>
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </ul>
-          {pendingList.length === 0 && <p className={s.empty}>No pending invites.</p>}
+                </dl>
+                <p className={s.seatText}>{used} of {plan.seats} seats claimed once the batch goes out.</p>
+                <AnimatePresence initial={false}>
+                  {over > 0 && (
+                    <motion.p ref={noticeScope} className={s.over} role="alert" {...(reduced ? fade : pop)}>
+                      <span>Batch is {over} over the {plan.name} limit.</span>
+                      {planIndex < plans.length - 1 && <button type="button" className={s.upgrade} onClick={() => { setPlanIndex(planIndex + 1); say(`Switched to ${plans[planIndex + 1].name}`) }}>Switch to {plans[planIndex + 1].name}</button>}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+                <AnimatePresence initial={false}>
+                  {bad.length > 0 && (
+                    <motion.p className={s.errors} role="status" {...(reduced ? fade : pop)}>
+                      {bad.length} {bad.length === 1 ? 'entry needs' : 'entries need'} a fix before sending.
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
+            </section>
+
+            <section className={s.panel} aria-labelledby={`${uid}-crew`}>
+              <h4 id={`${uid}-crew`} className={s.panelHead}>On the crew <span className={s.count}>{members}</span></h4>
+              <ul className={s.crew} aria-label="Current crew">
+                {team.map((p) => (
+                  <li key={p.email} className={s.crewRow}>
+                    <img className={s.crewAvatar} src={v2Avatar(p.name)} alt="" />
+                    <span className={s.crewName}>{p.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className={s.panel} aria-labelledby={`${uid}-wait`}>
+              <h4 id={`${uid}-wait`} className={s.panelHead}>Invites out <span className={s.count}>{pendingList.length}</span></h4>
+              <ul className={s.rows} aria-label="Invites waiting">
+                <AnimatePresence initial={false} mode="popLayout">
+                  {pendingList.map((p) => (
+                    <motion.li key={p.person.email} className={s.row} layout="position" {...(reduced ? fade : pop)} transition={spring}>
+                      <motion.img layoutId={`av-${p.person.email}`} transition={spring} className={s.rowAvatar} src={v2Avatar(p.person.name)} alt="" />
+                      <div className={s.rowText}>
+                        <span className={s.rowName}>{p.person.name}</span>
+                        <span className={s.rowMeta}>{p.role}, {p.person.email}</span>
+                        <span className={s.sent} key={p.sent}>{p.sent}</span>
+                        <span className={s.rowActions}>
+                          <button type="button" className={s.resend} onClick={() => resend(p)} aria-label={`Nudge ${p.person.name}`}>Nudge</button>
+                          <button type="button" className={s.revoke} onClick={() => revoke(p)} aria-label={`Cancel invite for ${p.person.name}`}>Cancel invite</button>
+                        </span>
+                      </div>
+                    </motion.li>
+                  ))}
+                </AnimatePresence>
+              </ul>
+              {pendingList.length === 0 && <p className={s.empty}>Nothing is outstanding.</p>}
+            </section>
+          </div>
         </div>
         <p className={s.srOnly} role="status" aria-live="polite">{message}</p>
       </section>
@@ -336,50 +360,18 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
   )
 }
 
-
-/** Role picker for one person: a menu of radio items. */
-function RoleMenu({ value, onChange, label, compact }: { value: InviteRole; onChange: (role: InviteRole) => void; label: string; compact?: boolean }) {
-  const id = useId()
-  const wrap = useRef<HTMLSpanElement>(null)
-  const trigger = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    if (!open) return undefined
-    const close = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false) }
-    document.addEventListener('pointerdown', close)
-    return () => document.removeEventListener('pointerdown', close)
-  }, [open])
-  useEffect(() => {
-    if (open) wrap.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
-  }, [open])
-  const items = () => [...(wrap.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])]
-  const onMenuKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const list = items()
-    const at = list.indexOf(document.activeElement as HTMLElement)
-    if (e.key === 'ArrowDown') list[(at + 1) % list.length]?.focus()
-    else if (e.key === 'ArrowUp') list[(at - 1 + list.length) % list.length]?.focus()
-    else if (e.key === 'Home') list[0]?.focus()
-    else if (e.key === 'End') list[list.length - 1]?.focus()
-    else if (e.key === 'Escape') { setOpen(false); trigger.current?.focus() }
-    else return
-    e.preventDefault()
-    e.stopPropagation()
-  }
+/** Role picker for one person: three radio buttons shown inline, so the choice is always visible. */
+function RoleChoice({ value, onChange, label, name }: { value: InviteRole; onChange: (role: InviteRole) => void; label: string; name: string }) {
   return (
-    <span ref={wrap} className={s.role} data-compact={compact ? '' : undefined}>
-      <button ref={trigger} type="button" className={s.roleButton} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} aria-label={`${label}: ${value}`} onClick={(e) => { e.stopPropagation(); setOpen(!open) }} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true) } }}>
-        {value}<ChevronDown size={12} aria-hidden="true" />
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div id={id} role="menu" aria-label={label} className={s.menu} onKeyDown={onMenuKey} {...pop}>
-            {inviteRoles.map((r) => (
-              <button key={r} type="button" role="menuitemradio" aria-checked={r === value} className={s.menuItem} onClick={(e) => { e.stopPropagation(); onChange(r); setOpen(false); trigger.current?.focus() }}>{r}</button>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </span>
+    <fieldset className={s.roles}>
+      <legend className={s.srOnly}>{label}</legend>
+      {inviteRoles.map((r) => (
+        <label key={r} className={s.roleOption}>
+          <input type="radio" name={name} value={r} checked={r === value} onChange={() => onChange(r)} />
+          <span>{r}</span>
+        </label>
+      ))}
+    </fieldset>
   )
 }
 

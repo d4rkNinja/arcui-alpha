@@ -31,7 +31,7 @@ export interface SkeletonMorphProps {
   style?: CSSProperties
 }
 
-/** A loading region whose skeleton blocks become the real content. It marks itself busy while loading and eases to the new height when blocks change size. */
+/** A loading region whose placeholder blocks turn into the real content. It marks itself busy while loading and eases to the new height when blocks change size. */
 export function SkeletonMorph({ loading = false, children, stagger = 0.04, loadingLabel = 'Loading', as: Tag = 'div', className, style }: SkeletonMorphProps) {
   const reduced = useReducedMotion()
   const measure = useRef<HTMLDivElement>(null)
@@ -54,7 +54,7 @@ export function SkeletonMorph({ loading = false, children, stagger = 0.04, loadi
 
   return (
     <Ctx.Provider value={{ loading, stagger }}>
-      <Tag className={cx(styles.shell, className)} style={style} aria-busy={loading} data-morph-root="">
+      <Tag className={cx(styles.shell, className)} style={style} aria-busy={loading} data-morph-root="" data-house="">
         <motion.div className={styles.clip} style={{ height }}>
           <div ref={measure} className={styles.measure}>{children}</div>
         </motion.div>
@@ -100,8 +100,8 @@ function Bars({ lines, lineHeight }: { lines: number; lineHeight: number }) {
   )
 }
 
-/** One piece of the layout. A size matched skeleton while loading; on resolve the placeholder stretches to the content's box and fades while the content sharpens in. */
-export function MorphBlock({ children, width = '100%', height, radius = 6, lines, lineHeight = 20, as = 'div', className, style }: MorphBlockProps) {
+/** One piece of the layout. A size matched skeleton while loading; when it resolves the placeholder stretches to the content's box and fades while the content sharpens in. */
+export function MorphBlock({ children, width = '100%', height, radius = 'var(--frame-radius)', lines, lineHeight = 20, as = 'div', className, style }: MorphBlockProps) {
   const { loading, stagger } = useContext(Ctx)
   const reduced = useReducedMotion()
   const Tag = as as ElementType
@@ -180,32 +180,52 @@ export function MorphBlock({ children, width = '100%', height, radius = 6, lines
 }
 
 export interface ContentLoaderProps {
-  /** While true, the profile card shows its skeleton blocks. */
+  /** While true, the session ledger shows its skeleton blocks. */
   loading?: boolean
   /** How long the preview keeps loading after Reload, in ms. */
   delay?: number
 }
 
-/** A profile card whose placeholders grow into the real content, block by block. */
+const sessionRows: Array<{ key: string; value: string; width: number }> = [
+  { key: 'Target', value: 'Comet Ashby-Lind', width: 132 },
+  { key: 'Seeing', value: 'Steady, 1.4 arcseconds', width: 156 },
+  { key: 'Starts', value: '9:30 pm local time', width: 128 },
+]
+
+/** A ledger for tonight's observing session. Header, operator, rows and the join button start as skeletons and grow into the real content, block by block. */
 export function ContentLoader({ loading = false }: ContentLoaderProps) {
-  const [following, setFollowing] = useState(false)
+  const [joined, setJoined] = useState(false)
   return (
-    <SkeletonMorph loading={loading} className={styles.card} loadingLabel="Loading profile">
-      <div className={styles.head}>
-        <MorphBlock radius="circle" width={52} height={52}>
-          <img className={styles.avatar} src={v2Avatar('Jasmine Brooks', 192)} alt="" width={52} height={52} />
-        </MorphBlock>
-        <div className={styles.who}>
-          <MorphBlock width={128} lines={1} lineHeight={22}><span className={styles.name}>Jasmine Brooks</span></MorphBlock>
-          <MorphBlock width={92} lines={1} lineHeight={20}><span className={styles.role}>Design lead</span></MorphBlock>
+    <SkeletonMorph loading={loading} className={styles.card} loadingLabel="Loading session">
+      <div className={styles.band}>
+        <MorphBlock width={120} lines={1} lineHeight={20}><span className={styles.bandTitle}>Session 214</span></MorphBlock>
+        <MorphBlock width={64} height={22} radius="var(--radius-pill)"><span className={styles.chip}>Open</span></MorphBlock>
+      </div>
+      <div className={styles.body}>
+        <div className={styles.operator}>
+          <MorphBlock radius="circle" width={40} height={40}>
+            <img className={styles.avatar} src={v2Avatar('Wanjiru Kamau', 192)} alt="" width={40} height={40} />
+          </MorphBlock>
+          <MorphBlock width={92} lines={1} lineHeight={20}><span className={styles.name}>Wanjiru Kamau</span></MorphBlock>
+          <MorphBlock width={80} lines={1} lineHeight={20}><span className={styles.role}>Operator</span></MorphBlock>
         </div>
+        <dl className={styles.ledger}>
+          {sessionRows.map((row) => (
+            <div key={row.key} className={styles.entry}>
+              <dt className={styles.key}>{row.key}</dt>
+              <dd className={styles.value}>
+                <MorphBlock width={row.width} lines={1} lineHeight={20}><span className={styles.text}>{row.value}</span></MorphBlock>
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
       <div className={styles.foot}>
-        <MorphBlock width={112} lines={1} lineHeight={20}><span className={styles.stat}><span className={styles.count}>2.4k</span> followers</span></MorphBlock>
-        <MorphBlock width={96} height={32} radius="var(--radius-pill)">
-          <Button size="sm" variant={following ? 'secondary' : 'primary'} aria-pressed={following} onClick={() => setFollowing((f) => !f)} style={{ borderRadius: 'var(--radius-pill)', minWidth: 96, height: 32 }}>
-            {following ? 'Following' : 'Follow'}
-            {following && <Check size={14} aria-hidden="true" />}
+        <MorphBlock width={128} lines={1} lineHeight={20}><span className={styles.stat}><span className={styles.count}>3 of 6</span> seats taken</span></MorphBlock>
+        <MorphBlock width={96} height={32} radius="var(--frame-radius)">
+          <Button size="sm" variant={joined ? 'secondary' : 'primary'} aria-pressed={joined} onClick={() => setJoined((f) => !f)} style={{ borderRadius: 'var(--frame-radius)', minWidth: 96, height: 32 }}>
+            {joined ? 'Joined' : 'Join'}
+            {joined && <Check size={14} aria-hidden="true" />}
           </Button>
         </MorphBlock>
       </div>
@@ -213,17 +233,20 @@ export function ContentLoader({ loading = false }: ContentLoaderProps) {
   )
 }
 
-/** Preview with the Reload control from the reference. */
+/** Preview that adds a Reload control above the ledger. It shows sample data and finishes loading after a short wait. */
 export function ContentLoaderDemo({ loading = false, delay = 1400 }: ContentLoaderProps) {
   const [busy, setBusy] = useState(loading)
   const later = useTimeout()
   const reload = () => { setBusy(true); later(() => setBusy(false), delay) }
   return (
-    <div className={styles.demo}>
+    <div className={styles.demo} data-house="">
+      <div className={styles.toolbar}>
+        <Button size="sm" variant="secondary" onClick={reload} disabled={busy}>
+          <RotateCw size={14} aria-hidden="true" /> Reload
+        </Button>
+        <span className={styles.note}>Sample session data</span>
+      </div>
       <ContentLoader loading={busy} />
-      <Button size="sm" variant="secondary" onClick={reload} disabled={busy}>
-        <RotateCw size={14} aria-hidden="true" /> Reload
-      </Button>
     </div>
   )
 }

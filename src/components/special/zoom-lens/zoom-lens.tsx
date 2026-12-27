@@ -5,8 +5,8 @@ import { transitions } from '../../../design-system/motion/presets'
 import { duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
-import { art } from '../../../utilities/art'
 import { clamp, cx } from '../../../utilities/cx'
+import { skyChart } from './zoom-lens-art'
 import styles from './zoom-lens.module.css'
 
 export interface ZoomLensProps {
@@ -38,13 +38,19 @@ export interface ZoomLensProps {
   style?: CSSProperties
 }
 
-function SampleCard() {
+function SampleChart() {
   return (
     <figure className={styles.card}>
-      <img className={styles.photo} src={art.lamp} alt="A yellow tram on a cobbled street in Lisbon" draggable={false} />
+      <div className={styles.cardHead}>
+        <span className={styles.cardTitle}>Winter sky chart</span>
+        <span className={styles.chip}>Sample chart</span>
+      </div>
+      <img className={styles.photo} src={skyChart} alt="A star chart with nine named stars joined into two figures, the Lantern and the Heron" draggable={false} />
       <figcaption className={styles.caption}>
-        <span>Tram 28, Rua da Conceição</span>
-        <span className={styles.place}>Lisbon, 8:42 am</span>
+        <span className={styles.captionKey}>Printed at</span>
+        <span>Kestrel Hill Observatory</span>
+        <span className={styles.captionKey}>Best viewed</span>
+        <span>Clear nights, 9 pm to midnight</span>
       </figcaption>
     </figure>
   )
@@ -54,8 +60,8 @@ const RIM = 1.16
 
 /** A round glass lens over any content. It trails a mouse on a spring, drags and throws on touch, bends the picture at the rim and zooms with scroll, pinch or keys. */
 export function ZoomLens({
-  children = <SampleCard />, zoom, defaultZoom = 2.4, onZoomChange, minZoom = 1.4, maxZoom = 5, size: sizeProp, radius,
-  mode = 'auto', defaultPosition = { x: 0.5, y: 0.5 }, label = 'Magnifier', className, style,
+  children = <SampleChart />, zoom, defaultZoom = 2.4, onZoomChange, minZoom = 1.4, maxZoom = 5, size: sizeProp, radius,
+  mode = 'auto', defaultPosition = { x: 0.5, y: 0.5 }, label = 'Chart lens', className, style,
 }: ZoomLensProps) {
   const size = sizeProp ?? (radius ? radius * 2 : 168)
   const reduced = useReducedMotion()
@@ -229,6 +235,7 @@ export function ZoomLens({
       ref={rootRef}
       className={cx(styles.root, modeNow === 'drag' && styles.drag, className)}
       style={style}
+      data-house=""
       role="group"
       aria-roledescription="magnifier"
       aria-label={`${label}, ${z.toFixed(1)}x zoom`}
@@ -257,6 +264,7 @@ export function ZoomLens({
           <motion.div className={styles.copy} style={{ ...copy, transform: rim }} inert>{children}</motion.div>
         </div>
         <motion.span className={styles.glint} style={{ x: reduced ? 0 : glint }} />
+        <span className={styles.ring} />
         <span className={styles.readout} data-on={readout || undefined}>{readoutText}</span>
       </motion.div>
     </div>

@@ -1,4 +1,4 @@
-.root { width: 100%; max-width: 360px; margin-inline: auto; font-family: var(--font-body); font-size: var(--text-base); letter-spacing: var(--tracking-body); color: var(--foreground); }
+.root { width: 100%; max-width: 26rem; font-family: var(--font-body); font-size: var(--text-base); letter-spacing: var(--tracking-body); color: var(--foreground); }
 .fixed { position: fixed; z-index: 9; margin: 0; }
 .bottom_left { left: var(--space-6); bottom: var(--space-6); }
 .bottom_right { right: var(--space-6); bottom: var(--space-6); }
@@ -6,29 +6,37 @@
 .top_right { right: var(--space-6); top: var(--space-6); }
 .stack { position: relative; margin: 0; padding: 0; list-style: none; }
 .toast { position: absolute; left: 0; right: 0; height: var(--toast-h); will-change: transform, opacity; }
-.card { position: relative; height: 100%; display: flex; align-items: center; background: var(--surface-raised); border: 1px solid var(--border-subtle); border-radius: var(--radius-control); box-shadow: var(--shadow-floating); }
-.select { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4) 0 var(--space-3); border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; text-align: left; transition: opacity var(--duration-fast) var(--ease-standard); }
+.card { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; background: var(--surface-raised); border: var(--frame-border); border-left: 3px solid var(--accent); border-radius: var(--frame-radius); overflow: hidden; }
+.fixed .card { box-shadow: var(--shadow-floating); }
+.select { min-width: 0; height: 100%; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-2) 0 var(--space-3); border: 0; background: transparent; color: inherit; font: inherit; text-align: left; transition: background var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
 button.select { cursor: pointer; }
+button.select:hover { background: var(--accent-soft); }
+button.select:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .covered .select { opacity: 0; }
-.avatar { flex: none; display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; overflow: hidden; border-radius: 50%; background: var(--surface-muted); color: var(--text-secondary); box-shadow: 0 0 0 1px var(--border-subtle); }
+.avatar { flex: none; display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; overflow: hidden; border-radius: var(--frame-radius); background: var(--surface-muted); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+.avatarSquare { background: var(--accent-soft); color: var(--foreground); }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .logo { display: inline-grid; place-items: center; font-size: var(--text-xl); line-height: 1; }
 .initials { font-size: var(--text-sm); font-weight: 500; }
-.copy { min-width: 0; display: flex; flex-direction: column; gap: 0; padding-right: var(--space-5); }
+.copy { min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .line, .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.line { color: var(--text-secondary); line-height: 1.35; }
+.line { color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.3; }
 .name { color: var(--foreground); font-weight: 500; }
-.meta { display: flex; align-items: center; gap: var(--space-1); color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.3; }
-.metaText { overflow: hidden; text-overflow: ellipsis; }
-.verified { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-secondary); }
+.meta { display: flex; align-items: center; gap: var(--space-3); color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.3; }
+.metaText, .verified { min-width: 0; display: inline-flex; align-items: center; gap: var(--space-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.metaText svg, .verified svg { flex: none; }
+.verified { color: var(--foreground); }
 .verified svg { color: var(--link-accent); }
-.dismiss { position: absolute; top: var(--space-2); right: var(--space-2); display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: 50%; background: var(--surface-muted); color: var(--text-secondary); cursor: pointer; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
-.card:hover .dismiss, .dismiss:focus-visible { opacity: 1; }
-.dismiss:hover { color: var(--foreground); }
-@media (hover: none) { .dismiss { opacity: 1; } }
-.covered .dismiss { display: none; }
+.aside { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: var(--space-1); padding: var(--space-2); }
+.when { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.5; white-space: nowrap; }
+.dismiss { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; margin-top: auto; padding: 0; border: 0; border-radius: var(--frame-radius); background: transparent; color: var(--text-secondary); cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.dismiss:hover { background: var(--accent-soft); color: var(--foreground); }
+.dismiss:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.covered .dismiss, .covered .when { visibility: hidden; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 480px) {
   .fixed { left: var(--space-4); right: var(--space-4); width: auto; max-width: none; }
+  .select { gap: var(--space-2); padding-left: var(--space-2); }
+  .avatar { width: 2rem; height: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) { .select, .dismiss { transition: none; } .toast { will-change: auto; } }

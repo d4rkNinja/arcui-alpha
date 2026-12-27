@@ -3,10 +3,11 @@ import { AnimatePresence, motion, useInView } from 'motion/react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Check, CircleAlert } from 'lucide-react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
+import { combArt } from './limit-upsell-art'
 import s from './limit-upsell.module.css'
 
 export type UpgradeInterval = 'monthly' | 'yearly'
@@ -26,7 +27,7 @@ export type LimitUpsellProps = {
   used?: number
   /** The current plan's limit. */
   limit?: number
-  /** What is counted, plural, such as exports or seats. */
+  /** What is counted, plural, such as hive checks or swarm reports. */
   unit?: string
   /** When the current limit resets. */
   resetsOn?: string
@@ -36,49 +37,49 @@ export type LimitUpsellProps = {
   interval?: UpgradeInterval
   /** Billing interval on mount when interval is left out. */
   defaultInterval?: UpgradeInterval
-  /** Called when the billing toggle changes. */
+  /** Called when the billing choice changes. */
   onIntervalChange?: (interval: UpgradeInterval) => void
-  /** Starts the upgrade. Resolve when the plan is active, reject with an Error to show its message. Leave it out to simulate a 1.1s upgrade. */
+  /** Starts the upgrade. Resolve when the plan is active, reject with an Error to show its message. Leave it out to simulate a short upgrade. */
   onUpgrade?: (selection: UpgradeSelection, signal: AbortSignal) => Promise<void>
   /** Called once the upgrade succeeded. */
   onUpgraded?: (selection: UpgradeSelection) => void
-  /** Called by Maybe later. Record the snooze here. */
+  /** Called by Not now. Record the snooze here. */
   onDismiss?: () => void
   /** Called by Continue on the success state. Without it Continue resets the demo. */
   onContinue?: () => void
-  /** Replaces the limit title. */
+  /** Replaces the heading in the panel header. */
   title?: ReactNode
-  /** Replaces the line under the title. */
+  /** Replaces the line under the header. */
   description?: ReactNode
-  /** Extra class on the card. */
+  /** Extra class on the panel. */
   className?: string
 }
 
 const defaultPlan: UpgradePlan = {
-  name: 'Pro',
-  price: { monthly: 20, yearly: 16 },
-  currency: 'USD',
-  limit: 2000,
+  name: 'Apiary',
+  price: { monthly: 12, yearly: 9 },
+  currency: 'GBP',
+  limit: 400,
   features: [
-    { id: 'exports', label: '2,000 exports a month' },
-    { id: 'domains', label: 'Custom domains with SSL' },
-    { id: 'support', label: 'Priority support from the team' },
+    { id: 'checks', label: '400 hive checks a season' },
+    { id: 'map', label: 'Shared swarm map for your district' },
+    { id: 'alerts', label: 'Disease alerts from the regional inspector' },
   ],
   limits: [
-    { label: 'Exports', value: '2,000 a month' },
-    { label: 'Domains', value: 'Custom with SSL' },
-    { label: 'Support', value: 'Priority' },
+    { label: 'Hive checks', value: '400 a season' },
+    { label: 'Swarm map', value: 'Whole district' },
+    { label: 'Disease alerts', value: 'Regional inspector' },
   ],
 }
 
 const symbol = (currency: string) => (currency === 'USD' ? '$' : currency === 'EUR' ? '\u20ac' : currency === 'GBP' ? '\u00a3' : `${currency} `)
-const fmt = (n: number) => n.toLocaleString('en-US')
+const fmt = (n: number) => n.toLocaleString('en-GB')
 
 /** One digit that rolls to its value on the roll spring. */
 function Digit({ value, reduced }: { value: number; reduced: boolean }) {
   return (
     <span className={s.digit}>
-      <motion.span className={s.col} initial={false} animate={{ y: `${-value * 10}%` }} transition={reduced ? { duration: 0 } : transitions.number}>
+      <motion.span className={s.col} initial={false} animate={{ y: `${-value * 10}%` }} transition={reduced ? transitions.instant : transitions.number}>
         {Array.from({ length: 10 }, (_, d) => <span key={d}>{d}</span>)}
       </motion.span>
     </span>
@@ -103,7 +104,7 @@ function Fade({ id, children }: { id: string | number; children: ReactNode }) {
   return (
     <span className={s.cell}>
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={id} className={s.cellIn} initial={{ opacity: 0, y: reduced ? 0 : 2 }} animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0 : duration.standard, ease: [...easing.enter] } }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.exit } }}>
+        <motion.span key={id} className={s.cellIn} initial={{ opacity: 0, y: reduced ? 0 : 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
           {children}
         </motion.span>
       </AnimatePresence>
@@ -111,22 +112,31 @@ function Fade({ id, children }: { id: string | number; children: ReactNode }) {
   )
 }
 
-/** Usage bar that fills once when it scrolls into view, then settles to a new value. Moves with transform only. */
-function UsageMeter({ value, max, label }: { value: number; max: number; label: string }) {
+/** Upright usage gauge that fills from the bottom once when it scrolls into view, then settles to a new value. Moves with transform only. */
+function UsageGauge({ value, max, label }: { value: number; max: number; label: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const seen = useInView(ref, { once: true, amount: 0.5 })
   const reduced = useReducedMotion()
   const ratio = Math.max(0, Math.min(1, max ? value / max : 0))
   return (
     <div ref={ref} className={s.meter} role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={label}>
-      <motion.div className={s.fill} initial={{ scaleX: reduced ? ratio : 0 }} animate={{ scaleX: seen || reduced ? ratio : 0 }} transition={reduced ? { duration: 0 } : { type: 'spring', visualDuration: duration.considered * 1.8, bounce: 0 }} />
+      <motion.div className={s.fill} initial={{ scaleY: reduced ? ratio : 0 }} animate={{ scaleY: seen || reduced ? ratio : 0 }} transition={reduced ? transitions.instant : { type: 'spring', visualDuration: duration.considered * 1.8, bounce: 0 }} />
     </div>
   )
 }
 
-/** The upgrade nudge for the moment someone hits a limit: usage, price with a billing toggle, what the next plan unlocks, then success. */
+function CombMark() {
+  return (
+    <svg className={s.mark} viewBox={combArt.viewBox} width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
+      <path d={combArt.cell} />
+      {combArt.walls.map((d) => <path key={d} d={d} />)}
+    </svg>
+  )
+}
+
+/** The upgrade prompt for the moment a member runs out of free hive checks: usage gauge in a margin column, a two row billing choice, what the next plan adds, then success. */
 export function LimitUpsell({
-  used = 50, limit = 50, unit = 'exports', resetsOn = 'Nov 1', plan = defaultPlan, interval, defaultInterval = 'yearly', onIntervalChange, onUpgrade, onUpgraded, onDismiss, onContinue, title, description, className,
+  used = 40, limit = 40, unit = 'hive checks', resetsOn = '1 March', plan = defaultPlan, interval, defaultInterval = 'yearly', onIntervalChange, onUpgrade, onUpgraded, onDismiss, onContinue, title, description, className,
 }: LimitUpsellProps) {
   const reduced = useReducedMotion()
   const uid = useId()
@@ -140,7 +150,7 @@ export function LimitUpsell({
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => { ctl.current?.abort(); window.clearTimeout(timer.current) }, [])
 
-  const currency = plan.currency ?? 'USD'
+  const currency = plan.currency ?? 'GBP'
   const sym = symbol(currency)
   const perMonth = plan.price[current]
   const amount = current === 'yearly' ? plan.price.yearly * 12 : plan.price.monthly
@@ -153,8 +163,8 @@ export function LimitUpsell({
     if (interval === undefined) setInner(next)
     onIntervalChange?.(next)
   }
-  const onToggleKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+  const onRowKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
     e.preventDefault()
     const next: UpgradeInterval = current === 'monthly' ? 'yearly' : 'monthly'
     choose(next)
@@ -168,7 +178,7 @@ export function LimitUpsell({
     ctl.current = c
     setBusy(true)
     setError(null)
-    setLive(`Upgrading to ${plan.name}${onUpgrade ? '' : '. Simulated, nothing was charged.'}`)
+    setLive(`Upgrading to ${plan.name}${onUpgrade ? '' : '. Simulated, nobody was charged.'}`)
     try {
       if (onUpgrade) await onUpgrade(selection, c.signal)
       else await new Promise<void>((resolve, reject) => {
@@ -178,7 +188,7 @@ export function LimitUpsell({
       if (c.signal.aborted) return
       setBusy(false)
       setView('done')
-      setLive(`You're on ${plan.name}. Your new limit is ${fmt(plan.limit)} ${unit}.${onUpgrade ? '' : ' Simulated, nothing was charged.'}`)
+      setLive(`${plan.name} is active. You can now log ${fmt(plan.limit)} ${unit}.${onUpgrade ? '' : ' Simulated, nobody was charged.'}`)
       onUpgraded?.(selection)
     } catch (err) {
       if (c.signal.aborted) return
@@ -196,87 +206,107 @@ export function LimitUpsell({
     inert: view !== key,
     initial: false as const,
     animate: { opacity: view === key ? 1 : 0, y: view === key ? 0 : reduced ? 0 : 4 },
-    transition: reduced ? { duration: 0 } : { duration: duration.standard, ease: [...easing.enter] as [number, number, number, number] },
+    transition: reduced ? transitions.instant : transitions.enter,
   })
   const heading = `${uid}-h`
   const usageLabel = `${used} of ${limit} ${unit} used`
+  const billing: Array<{ value: UpgradeInterval; name: string; note: string; price: number }> = [
+    { value: 'monthly', name: 'Pay monthly', note: 'Cancel whenever you like', price: plan.price.monthly },
+    { value: 'yearly', name: 'Pay yearly', note: saving > 0 ? `${sym}${fmt(plan.price.yearly * 12)} once a year, ${saving}% less` : `${sym}${fmt(plan.price.yearly * 12)} once a year`, price: plan.price.yearly },
+  ]
 
   return (
-    <div className={s.shell}>
-      <section className={cx(s.card, className)} aria-labelledby={heading}>
-        <div className={s.stack}>
-          <motion.div {...panel('offer')}>
-            <div className={s.titleBlock}>
-              <h3 id={heading} className={s.title}>{title ?? (atLimit ? `You've used all ${limit} ${unit}` : `${left} ${unit} left`)}</h3>
-              <p className={s.desc}>{description ?? `Free ${unit} reset ${resetsOn}.`}</p>
-            </div>
-            <div className={s.usage}>
-              <span className={s.badge} data-tone={atLimit ? 'warning' : 'neutral'}>
-                {atLimit && <CircleAlert size={13} aria-hidden="true" />}
-                {atLimit ? 'Limit reached' : `${fmt(left)} ${unit} left`}
-              </span>
-              <span className={s.count}>{used} of {limit}</span>
-            </div>
-            <UsageMeter value={used} max={limit} label={usageLabel} />
-            <hr className={s.rule} />
-            <div className={s.pricing}>
-              <div>
-                <div className={s.price}>
-                  <RollingPrice value={perMonth} prefix={sym} reduced={reduced} />
-                  <span className={s.per}>/ month</span>
-                </div>
-                <p className={s.billed}><Fade id={current}>{current === 'yearly' ? `${sym}${fmt(amount)} billed yearly.` : 'Billed monthly.'}</Fade></p>
+    <section data-house="" className={cx(s.card, className)} aria-labelledby={heading}>
+      <div className={s.stack}>
+        <motion.div {...panel('offer')}>
+          <header className={s.head}>
+            <CombMark />
+            <h3 id={heading} className={s.title}>{title ?? (atLimit ? `All ${limit} ${unit} used` : `${left} ${unit} left`)}</h3>
+            <Button variant="ghost" size="sm" onClick={() => { setView('later'); setLive(`Okay. Your ${unit} reset on ${resetsOn}.`); onDismiss?.() }}>Not now</Button>
+          </header>
+          <div className={s.body}>
+            <div className={s.gauge}>
+              <UsageGauge value={used} max={limit} label={usageLabel} />
+              <div className={s.gaugeText}>
+                <span className={s.big}>{used}</span>
+                <span className={s.small}>of {limit}</span>
+                <span className={s.badge} data-tone={atLimit ? 'warning' : 'neutral'}>
+                  {atLimit && <CircleAlert size={13} aria-hidden="true" />}
+                  {atLimit ? 'Allowance spent' : `${fmt(left)} left`}
+                </span>
               </div>
-              <div className={s.toggle} role="radiogroup" aria-label="Billing interval">
-                {(['monthly', 'yearly'] as const).map((value) => (
-                  <button key={value} id={`${uid}-${value}`} type="button" role="radio" aria-checked={current === value} tabIndex={current === value ? 0 : -1} className={s.opt} onClick={() => choose(value)} onKeyDown={onToggleKey}>
-                    {current === value && <motion.span layoutId={`${uid}-thumb`} className={s.thumb} transition={reduced ? { duration: 0 } : transitions.layout} aria-hidden="true" />}
-                    <span style={{ position: 'relative' }}>{value === 'monthly' ? 'Monthly' : 'Yearly'}</span>
-                    {value === 'yearly' && saving > 0 && <span className={s.save} style={{ position: 'relative' }}>{`\u2212${saving}%`}</span>}
+            </div>
+            <div className={s.offer}>
+              <p className={s.desc}>{description ?? `Free membership resets on ${resetsOn}.`}</p>
+              <div className={s.choices} role="radiogroup" aria-label="Payment schedule">
+                {billing.map((b) => (
+                  <button key={b.value} id={`${uid}-${b.value}`} type="button" role="radio" aria-checked={current === b.value} tabIndex={current === b.value ? 0 : -1} className={s.choice} onClick={() => choose(b.value)} onKeyDown={onRowKey}>
+                    <span className={s.radio} aria-hidden="true">
+                      {current === b.value && <motion.span layoutId={`${uid}-dot`} className={s.dot} transition={reduced ? transitions.instant : transitions.layout} />}
+                    </span>
+                    <span className={s.choiceText}>
+                      <span className={s.choiceName}>{b.name}</span>
+                      <span className={s.choiceNote}>{b.note}</span>
+                    </span>
+                    <span className={s.choicePrice}>{`${sym}${b.price} a month`}</span>
                   </button>
                 ))}
               </div>
+              <ul className={s.features}>
+                {plan.features.map((f) => <li key={f.id}><span className={s.tick}><Check size={15} aria-hidden="true" /></span>{f.label}</li>)}
+              </ul>
+              {error && <p className={s.errorLine} role="alert"><CircleAlert size={14} aria-hidden="true" />{error}</p>}
+              <div className={s.summary}>
+                <div>
+                  <div className={s.price}>
+                    <RollingPrice value={perMonth} prefix={sym} reduced={reduced} />
+                    <span className={s.per}>a month</span>
+                  </div>
+                  <p className={s.billed}><Fade id={current}>{current === 'yearly' ? `${sym}${fmt(amount)} billed yearly.` : 'Billed monthly.'}</Fade></p>
+                </div>
+                <Button size="lg" aria-busy={busy} loading={busy} onClick={() => void upgrade()}>{error ? 'Try again' : `Upgrade to ${plan.name}`}</Button>
+              </div>
             </div>
-            {error && <p className={s.errorLine} role="alert"><CircleAlert size={14} aria-hidden="true" />{error}</p>}
-            <ul className={s.features}>
-              {plan.features.map((f) => <li key={f.id}><span className={s.tick}><Check size={15} aria-hidden="true" /></span>{f.label}</li>)}
-            </ul>
-            <div className={s.actions}>
-              <Button variant="secondary" size="lg" onClick={() => { setView('later'); setLive(`Okay. Your ${unit} reset ${resetsOn}.`); onDismiss?.() }}>Maybe later</Button>
-              <Button size="lg" aria-busy={busy} loading={busy} onClick={() => void upgrade()}>{error ? 'Try again' : `Upgrade to ${plan.name}`}</Button>
-            </div>
-          </motion.div>
+          </div>
+        </motion.div>
 
-          <motion.div {...panel('done')}>
-            <div className={s.titleBlock}>
-              <h3 className={s.title}>{`You're on ${plan.name}`}</h3>
-              <p className={s.desc}>Your new limits are active.</p>
+        <motion.div {...panel('done')}>
+          <header className={s.head}>
+            <CombMark />
+            <h3 className={s.title}>{`${plan.name} is active`}</h3>
+          </header>
+          <div className={s.body}>
+            <div className={s.gauge}>
+              <UsageGauge value={view === 'done' ? used : limit} max={view === 'done' ? plan.limit : limit} label={`${used} of ${fmt(plan.limit)} ${unit} used`} />
+              <div className={s.gaugeText}>
+                <span className={s.big}>{used}</span>
+                <span className={s.small}>of {fmt(plan.limit)}</span>
+                <span className={s.badge} data-tone="neutral">{`${fmt(plan.limit - used)} left`}</span>
+              </div>
             </div>
-            <div className={s.usage}>
-              <span className={s.badge} data-tone="neutral">{`${fmt(plan.limit - used)} ${unit} left`}</span>
-              <span className={s.count}>{used} of {fmt(plan.limit)}</span>
+            <div className={s.offer}>
+              <p className={s.desc}>Your new allowance is ready to use.</p>
+              <ul className={s.limits}>{plan.limits.map((l) => <li key={l.label}><span>{l.label}</span><span>{l.value}</span></li>)}</ul>
+              <div className={s.summary}>
+                <Button size="lg" className={s.grow} onClick={() => { if (onContinue) onContinue(); else { setView('offer'); setError(null) } }}>Continue</Button>
+              </div>
             </div>
-            <UsageMeter value={view === 'done' ? used : limit} max={view === 'done' ? plan.limit : limit} label={`${used} of ${fmt(plan.limit)} ${unit} used`} />
-            <hr className={s.rule} />
-            <ul className={s.limits}>{plan.limits.map((l) => <li key={l.label}><span>{l.label}</span><span>{l.value}</span></li>)}</ul>
-            <div className={s.actions}>
-              <Button size="lg" className={s.grow} onClick={() => { if (onContinue) onContinue(); else { setView('offer'); setError(null) } }}>Continue</Button>
-            </div>
-          </motion.div>
+          </div>
+        </motion.div>
 
-          <motion.div {...panel('later')}>
-            <div className={s.titleBlock}>
-              <h3 className={s.title}>No problem</h3>
-              <p className={s.desc}>{`Your ${unit} reset ${resetsOn}. You can upgrade any time from billing.`}</p>
-            </div>
-            <div className={s.actions}>
-              <Button variant="secondary" size="lg" className={s.grow} onClick={() => setView('offer')}>{`See ${plan.name} again`}</Button>
-            </div>
-          </motion.div>
-        </div>
-        <div className={s.sr} role="status" aria-live="polite">{live}</div>
-      </section>
-    </div>
+        <motion.div {...panel('later')}>
+          <header className={s.head}>
+            <CombMark />
+            <h3 className={s.title}>No problem</h3>
+          </header>
+          <div className={s.offerOnly}>
+            <p className={s.desc}>{`Your ${unit} reset on ${resetsOn}. You can upgrade any time from your membership page.`}</p>
+            <Button variant="secondary" size="lg" className={s.grow} onClick={() => setView('offer')}>{`See ${plan.name} again`}</Button>
+          </div>
+        </motion.div>
+      </div>
+      <div className={s.sr} role="status" aria-live="polite">{live}</div>
+    </section>
   )
 }
 

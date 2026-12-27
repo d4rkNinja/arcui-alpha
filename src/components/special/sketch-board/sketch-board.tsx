@@ -3,7 +3,6 @@ import { animate, AnimatePresence, motion, useMotionValue, useTransform } from '
 import { Check, PencilLine, Shapes, Trash2, Undo2, WandSparkles } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx, seeded } from '../../../utilities/cx'
 import s from './sketch-board.module.css'
@@ -45,7 +44,7 @@ export interface WhiteboardItem {
 export interface SketchBoardProps {
   /** Heading and accessible name of the board. */
   label?: string
-  /** Ink colors in the toolbar. The first is selected first. */
+  /** Ink colors in the tool rail. The first is selected first. */
   colors?: WhiteboardColor[]
   /** Tool selected first. */
   defaultTool?: 'pen' | 'laser'
@@ -57,7 +56,7 @@ export interface SketchBoardProps {
   laserFade?: number
   /** Line shown on the empty board. Pass an empty string to hide it. */
   hint?: string
-  /** Start with the sample sketch (circle, line and box). */
+  /** Start with the sample sketch (a dial, a case and a pendulum). */
   sample?: boolean
   /** Called after a stroke lands, snaps, is kept as drawn, undone or cleared. */
   onChange?: (items: WhiteboardItem[]) => void
@@ -84,9 +83,12 @@ const H = 620
 const N = 72
 const defaultColors: WhiteboardColor[] = [
   { id: 'ink', label: 'Ink', value: 'var(--foreground)' },
-  { id: 'accent', label: 'Accent', value: 'var(--link-accent)' },
-  { id: 'red', label: 'Red', value: 'var(--danger)' },
+  { id: 'accent', label: 'Signal', value: 'var(--link-accent)' },
+  { id: 'rust', label: 'Rust', value: 'var(--danger)' },
 ]
+
+/** Ruled lines every hundred board units, drawn as one path. */
+const ruling = `${Array.from({ length: 9 }, (_, i) => `M${(i + 1) * 100} 0V${H}`).join('')}${Array.from({ length: 5 }, (_, i) => `M0 ${(i + 1) * 100}H${W}`).join('')}`
 
 const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const pathLength = (pts: Pt[]) => pts.slice(1).reduce((n, p, i) => n + dist(p, pts[i]), 0)
@@ -191,14 +193,15 @@ function build(id: number, drawn: Pt[], widths: number[], color: string, width: 
   return { id, shape: hit?.shape ?? 'stroke', label: hit?.label ?? 'Stroke', color, width, drawn, widths, clean: hit?.clean ?? null, closed: hit?.closed ?? false, snapped: Boolean(hit), fresh }
 }
 
+/** A clock dial on the right, a case on the left and a pendulum hanging from the dial. */
 function sampleItems(): Item[] {
-  const circle: Pt[] = Array.from({ length: 64 }, (_, k) => { const t = -0.9 + (Math.PI * 2.04 * k) / 63; return [237 + 126 * Math.cos(t), 289 + 118 * Math.sin(t)] as Pt })
-  const box: Pt[] = [...Array.from({ length: 20 }, (_, k): Pt => [589 + (298 * k) / 19, 190]), ...Array.from({ length: 14 }, (_, k): Pt => [887, 190 + (194 * (k + 1)) / 14]), ...Array.from({ length: 20 }, (_, k): Pt => [887 - (298 * (k + 1)) / 20, 384]), ...Array.from({ length: 14 }, (_, k): Pt => [589, 384 - (194 * (k + 1)) / 14])]
-  const line: Pt[] = Array.from({ length: 24 }, (_, k): Pt => [379 + (192 * k) / 23, 288 + Math.sin(k / 3) * 2])
+  const dial: Pt[] = Array.from({ length: 64 }, (_, k) => { const t = -0.9 + (Math.PI * 2.04 * k) / 63; return [702 + 118 * Math.cos(t), 236 + 114 * Math.sin(t)] as Pt })
+  const box: Pt[] = [...Array.from({ length: 20 }, (_, k): Pt => [150 + (250 * k) / 19, 110]), ...Array.from({ length: 14 }, (_, k): Pt => [400, 110 + (400 * (k + 1)) / 14]), ...Array.from({ length: 20 }, (_, k): Pt => [400 - (250 * (k + 1)) / 20, 510]), ...Array.from({ length: 14 }, (_, k): Pt => [150, 510 - (400 * (k + 1)) / 14])]
+  const pendulum: Pt[] = Array.from({ length: 24 }, (_, k): Pt => [702 + Math.sin(k / 3) * 2, 380 + (160 * k) / 23])
   const flat = (n: number) => Array.from({ length: n }, () => 4.6)
   return [
-    build(1, wobble(circle, 6, 3), flat(64), 'ink', 4.6, true, false),
-    build(2, line, flat(24), 'accent', 4.6, true, false),
+    build(1, wobble(dial, 6, 3), flat(64), 'ink', 4.6, true, false),
+    build(2, pendulum, flat(24), 'accent', 4.6, true, false),
     build(3, wobble(box, 5, 9), flat(68), 'ink', 4.6, true, false),
   ]
 }
@@ -219,15 +222,15 @@ function SnapInk({ item, color, reduced }: { item: Item; color: string; reduced:
 
 interface Trail { x: number; y: number; t: number }
 
-/** A whiteboard where rough shapes snap clean on a small spring and a laser leaves a fading trail. */
+/** A whiteboard with a tool rail on the left. Rough shapes snap clean on a small spring and a laser leaves a fading trail. */
 export function SketchBoard({
-  label = 'Onboarding flow sketch',
+  label = 'Clock hall floor sketch',
   colors = defaultColors,
   defaultTool = 'pen',
   defaultSnap = true,
   size = 4,
   laserFade = 700,
-  hint = 'Draw a rough circle, box or line. It snaps clean.',
+  hint = 'Sketch a dial, a case or a pendulum swing. Rough shapes snap clean.',
   sample = true,
   onChange,
   className,
@@ -312,7 +315,7 @@ export function SketchBoard({
     commit([...items, item])
     if (item.snapped) {
       setToast({ id: item.id, label: item.label })
-      setAnnounce(`${item.label} snapped clean. Keep as drawn is available.`)
+      setAnnounce(`${item.label} snapped clean. Keep my line is available.`)
     } else setAnnounce('Stroke added')
   }
 
@@ -348,7 +351,7 @@ export function SketchBoard({
     setTool(next)
     stroke.current = null
     setLive(null)
-    setAnnounce(next === 'pen' ? 'Pen selected' : 'Laser pointer selected')
+    setAnnounce(next === 'pen' ? 'Pen selected' : 'Fading pointer selected')
   }
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -381,10 +384,12 @@ export function SketchBoard({
     else if (key === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undo() }
   }
 
-  const onToolbarKey = (e: KeyboardEvent<HTMLDivElement>) => {
+  const onRailKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement)
-    const next = e.key === 'ArrowRight' ? at + 1 : e.key === 'ArrowLeft' ? at - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : null
+    const forward = e.key === 'ArrowRight' || e.key === 'ArrowDown'
+    const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+    const next = forward ? at + 1 : back ? at - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : null
     if (next === null || at < 0) return
     e.preventDefault()
     buttons[(next + buttons.length) % buttons.length]?.focus()
@@ -395,15 +400,31 @@ export function SketchBoard({
   const laserColor = 'var(--link-accent)'
   const hintShown = hint && items.length === 0 && !live
   const fade = reduced ? 0 : laserFade
+  const status = toast ? `${toast.label} snapped clean` : snap ? 'Snapping is on. Rough shapes tidy themselves.' : 'Snapping is off. Strokes stay as drawn.'
 
   return (
-    <section className={cx(s.root, className)} aria-label={label}>
+    <section data-house className={cx(s.root, className)} aria-label={label}>
       <header className={s.head}>
         <h3 className={s.title}>{label}</h3>
-        <span className={s.count}>{items.length} {items.length === 1 ? 'item' : 'items'}</span>
+        <span className={s.count}>{items.length} {items.length === 1 ? 'mark' : 'marks'}</span>
+        <button type="button" className={s.action} disabled={!items.length} onClick={undo}><Undo2 aria-hidden="true" />Undo</button>
+        <button type="button" className={s.action} disabled={!items.length} onClick={clearAll}><Trash2 aria-hidden="true" />Wipe the board</button>
       </header>
 
-      <div className={s.frame}>
+      <div className={s.work}>
+        <div className={s.rail} role="toolbar" aria-orientation="vertical" aria-label="Pen and ink tools" onKeyDown={onRailKey}>
+          <button type="button" className={s.tool} aria-pressed={tool === 'pen'} aria-label="Pen" onClick={() => pickTool('pen')}><PencilLine aria-hidden="true" /></button>
+          <button type="button" className={s.tool} aria-pressed={tool === 'laser'} aria-label="Fading pointer" onClick={() => pickTool('laser')}><WandSparkles aria-hidden="true" /></button>
+          <span className={s.sep} aria-hidden="true" />
+          {colors.map((c) => (
+            <button key={c.id} type="button" className={s.swatch} aria-pressed={colorId === c.id} aria-label={`${c.label} ink`} style={{ '--ink': c.value } as CSSProperties} onClick={() => { setColorId(c.id); setAnnounce(`${c.label} ink`) }}>
+              <span className={s.dot} />
+            </button>
+          ))}
+          <span className={s.sep} aria-hidden="true" />
+          <button type="button" className={s.tool} aria-pressed={snap} aria-label="Tidy shapes" onClick={() => { setSnap(!snap); setAnnounce(snap ? 'Snapping off' : 'Snapping on') }}><Shapes aria-hidden="true" /></button>
+        </div>
+
         <div
           ref={board}
           className={s.board}
@@ -420,6 +441,7 @@ export function SketchBoard({
           onKeyDown={onBoardKey}
         >
           <svg className={s.svg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <path className={s.ruling} d={ruling} fill="none" vectorEffect="non-scaling-stroke" />
             {items.map((item) =>
               item.clean ? (
                 <SnapInk key={item.id} item={item} color={colorOf(item.color)} reduced={reduced} />
@@ -434,50 +456,30 @@ export function SketchBoard({
               return <line key={`${p.t}-${i}`} x1={prev.x} y1={prev.y} x2={p.x} y2={p.y} stroke={laserColor} strokeWidth={4 + 8 * age} strokeLinecap="round" opacity={age} />
             })}
             <g className={s.cursor} style={{ transform: `translate(${cursor[0]}px, ${cursor[1]}px)` }}>
-              <circle r="14" fill="none" stroke={tool === 'laser' ? laserColor : 'var(--link-accent)'} strokeWidth="1.5" opacity="0.55" />
-              <circle r="3.5" fill={tool === 'laser' ? laserColor : 'var(--link-accent)'} />
+              <circle r="14" fill="none" stroke={laserColor} strokeWidth="1.5" opacity="0.55" />
+              <circle r="3.5" fill={laserColor} />
             </g>
           </svg>
 
           {hintShown && <p className={s.hint}>{hint}</p>}
-
-          <div className={s.toastSlot}>
-            <AnimatePresence>
-              {toast && (
-                <motion.div
-                  key={toast.id}
-                  className={s.toast}
-                  initial={reduced ? false : { opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4, transition: { duration: reduced ? 0 : duration.exit, ease: easing.exit } }}
-                  transition={reduced ? { duration: 0 } : transitions.press}
-                  onPointerDown={(e) => e.stopPropagation()}
-                >
-                  <Check className={s.toastCheck} aria-hidden="true" />
-                  <span>{toast.label}</span>
-                  <button type="button" className={s.keep} onClick={keep}>Keep as drawn</button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <div className={s.toolbarSlot}>
-            <div className={s.toolbar} role="toolbar" aria-label="Drawing tools" onKeyDown={onToolbarKey} onPointerDown={(e) => e.stopPropagation()}>
-              <button type="button" className={s.tool} aria-pressed={tool === 'pen'} aria-label="Pen" onClick={() => pickTool('pen')}><PencilLine aria-hidden="true" /></button>
-              <button type="button" className={s.tool} aria-pressed={tool === 'laser'} aria-label="Laser pointer" onClick={() => pickTool('laser')}><WandSparkles aria-hidden="true" /></button>
-              <span className={s.sep} aria-hidden="true" />
-              {colors.map((c) => (
-                <button key={c.id} type="button" className={s.swatch} aria-pressed={colorId === c.id} aria-label={`${c.label} ink`} style={{ '--ink': c.value } as CSSProperties} onClick={() => { setColorId(c.id); setAnnounce(`${c.label} ink`) }}>
-                  <span className={s.dot} />
-                </button>
-              ))}
-              <span className={s.sep} aria-hidden="true" />
-              <button type="button" className={s.tool} aria-pressed={snap} aria-label="Snap shapes" onClick={() => { setSnap(!snap); setAnnounce(snap ? 'Snapping off' : 'Snapping on') }}><Shapes aria-hidden="true" /></button>
-              <button type="button" className={s.tool} aria-label="Undo" disabled={!items.length} onClick={undo}><Undo2 aria-hidden="true" /></button>
-              <button type="button" className={s.tool} aria-label="Clear board" disabled={!items.length} onClick={clearAll}><Trash2 aria-hidden="true" /></button>
-            </div>
-          </div>
         </div>
+      </div>
+
+      <div className={s.foot}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={toast ? `snap-${toast.id}` : snap ? 'on' : 'off'}
+            className={s.status}
+            initial={reduced ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }}
+            transition={reduced ? transitions.instant : transitions.press}
+          >
+            {toast && <Check className={s.statusCheck} aria-hidden="true" />}
+            <span className={s.statusText}>{status}</span>
+            {toast && <button type="button" className={s.keep} onClick={keep}>Keep my line</button>}
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       <span id={`${uid}-help`} className={s.srOnly}>Arrow keys move the cursor, Shift for fine steps. Space or Enter puts the pen down and lifts it. Escape cancels a stroke. P picks the pen, L the laser, S toggles snapping, Control Z undoes.</span>

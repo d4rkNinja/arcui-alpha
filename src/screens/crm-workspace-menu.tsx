@@ -23,7 +23,7 @@ export interface FilterMenuProps {
   bare?: boolean
 }
 
-/** A pill trigger that opens a popover of checkboxes. */
+/** A framed trigger that opens a popover of checkboxes. */
 export function FilterMenu({ label, icon: Icon, options, selected, onChange, badge = true, bare }: FilterMenuProps) {
   const on = badge && selected.length > 0
   return (
@@ -34,7 +34,7 @@ export function FilterMenu({ label, icon: Icon, options, selected, onChange, bad
         {on && <span className={styles.badge} aria-hidden>{selected.length}</span>}
         {!bare && <ChevronDown size={12} aria-hidden />}
       </PopoverTrigger>
-      <PopoverContent aria-label={label}>
+      <PopoverContent aria-label={label} data-house="">
         <div className={styles.menu} role="group" aria-label={label}>
           {options.map((o) => (
             <label key={o.id} className={styles.option}>

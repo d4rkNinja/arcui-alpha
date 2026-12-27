@@ -1,9 +1,8 @@
-import { art } from '../utilities/art'
 import { productArt } from './commerce-admin-art'
 
-/** Sample catalog for the store admin screen. All products are fictional. */
+/** Sample catalog for the shop admin screen: objects recovered by a salvage team. All items are fictional. */
 export type ListingStatus = 'active' | 'draft' | 'archived'
-export type ListingChannel = 'online' | 'instagram' | 'tiktok' | 'amazon'
+export type ListingChannel = 'shop' | 'auction' | 'museum' | 'dealers'
 export type ListingProduct = {
   id: string
   name: string
@@ -15,7 +14,7 @@ export type ListingProduct = {
   sku: string
   category: string
   status: ListingStatus
-  /** Units on hand per size. */
+  /** Units on hand per finish. */
   stock: Record<string, number>
   sold30: number
   sales14: number[]
@@ -27,17 +26,17 @@ export type ListingProduct = {
   rank: number
 }
 
-export const channelNames: Record<ListingChannel, string> = { online: 'Online store', instagram: 'Instagram', tiktok: 'TikTok Shop', amazon: 'Amazon' }
+export const channelNames: Record<ListingChannel, string> = { shop: 'Harbour shop', auction: 'Quayside auctions', museum: 'Museum loans', dealers: 'Dealer network' }
 export const totalStock = (p: ListingProduct) => Object.values(p.stock).reduce((n, v) => n + v, 0)
-export const isLow = (p: ListingProduct) => totalStock(p) <= 10
+export const isLow = (p: ListingProduct) => totalStock(p) <= 4
 
-const mk = (n: number, id: string, name: string, detail: string, price: number, category: string, units: number, image: string, channels: ListingChannel[], extra: Partial<ListingProduct> = {}): ListingProduct => ({
+const mk = (n: number, id: string, name: string, detail: string, price: number, category: string, units: [number, number], image: string, channels: ListingChannel[], extra: Partial<ListingProduct> = {}): ListingProduct => ({
   id, name, detail, price, category, image, channels,
   alt: name,
-  sku: `OAK-${100 + n}`,
+  sku: `KST-${100 + n}`,
   status: 'active',
-  stock: { Standard: units },
-  sold30: 12 + ((n * 7) % 40),
+  stock: { Polished: units[0], Raw: units[1] },
+  sold30: 2 + ((n * 7) % 14),
   sales14: Array.from({ length: 14 }, (_, i) => ((n * 3 + i * 5) % 7) + (i % 3)),
   updated: 'Nov 6',
   added: 100 - n,
@@ -46,18 +45,18 @@ const mk = (n: number, id: string, name: string, detail: string, price: number, 
 })
 
 export const sampleProducts: ListingProduct[] = [
-  mk(1, 'p1', 'Woven lounge chair', 'Rattan and oak', 340, 'Seating', 7, art.chair, ['online', 'instagram']),
-  mk(2, 'p2', 'Dome table lamp', 'Opal glass and steel', 128, 'Lighting', 53, art.lamp, ['online', 'instagram', 'tiktok']),
-  mk(3, 'p3', 'Fringed linen throw', 'Washed linen', 89, 'Textiles', 78, art.throw, ['online', 'instagram', 'tiktok'], { compareAt: 110 }),
-  mk(4, 'p4', 'Ribbed carafe set', 'Glass, carafe and two tumblers', 64, 'Tableware', 48, productArt.carafe, ['online', 'amazon']),
-  mk(5, 'p5', 'Speckled cups, pair', 'Glazed stoneware', 42, 'Tableware', 0, productArt.cups, ['online', 'instagram', 'tiktok']),
-  mk(6, 'p6', 'Stacking bowls', 'Set of four', 56, 'Tableware', 31, productArt.bowls, ['online', 'instagram', 'tiktok', 'amazon']),
-  mk(7, 'p7', 'Cane dining chair', 'Oak frame, cane seat', 210, 'Seating', 14, productArt.chair, ['online', 'instagram']),
-  mk(8, 'p8', 'Arc floor lamp', 'Powder coated steel', 245, 'Lighting', 5, productArt.floorLamp, ['online']),
-  mk(9, 'p9', 'Brass desk lamp', 'Adjustable arm', 96, 'Lighting', 22, productArt.deskLamp, ['online', 'amazon']),
-  mk(10, 'p10', 'Wool cushion', 'Undyed wool', 48, 'Textiles', 40, productArt.cushion, [], { status: 'draft' }),
-  mk(11, 'p11', 'Oak side table', 'Solid oak, oiled', 180, 'Furniture', 9, productArt.sideTable, ['online']),
-  mk(12, 'p12', 'Walnut shelf', 'Open shelf, three tiers', 320, 'Furniture', 3, productArt.shelf, []),
-  mk(13, 'p13', 'Low coffee table', 'Oak and travertine', 260, 'Furniture', 18, productArt.coffeeTable, ['online', 'instagram']),
-  mk(14, 'p14', 'Stoneware plates', 'Set of four', 72, 'Tableware', 8, productArt.plates, ['online', 'tiktok', 'amazon']),
+  mk(1, 'p1', 'Wreck bell, Marit Vos', 'Cast brass, clapper intact', 1240, 'Brass', [2, 1], productArt.bell, ['shop', 'auction', 'museum']),
+  mk(2, 'p2', 'Porthole with deadlight', 'Bronze ring, original glass', 420, 'Brass', [6, 4], productArt.porthole, ['shop', 'dealers']),
+  mk(3, 'p3', 'Gimballed ship compass', 'Binnacle mount, card still readable', 560, 'Navigation', [3, 2], productArt.compass, ['shop', 'auction'], { compareAt: 640 }),
+  mk(4, 'p4', 'Brass sextant', 'Mahogany case, two filters', 880, 'Navigation', [1, 1], productArt.sextant, ['shop', 'auction', 'museum']),
+  mk(5, 'p5', 'Storm lantern', 'Red lens, tin and brass', 190, 'Lighting', [14, 9], productArt.lantern, ['shop', 'dealers']),
+  mk(6, 'p6', 'Masthead lamp', 'Copper housing, rewired', 260, 'Lighting', [0, 0], productArt.mast, ['shop']),
+  mk(7, 'p7', 'Anchor rope, 20 metres', 'Manila, salt cured', 85, 'Rope and canvas', [30, 22], productArt.rope, ['shop', 'dealers']),
+  mk(8, 'p8', 'Canvas sail bag', 'Waxed canvas, brass eyelets', 74, 'Rope and canvas', [18, 12], productArt.bag, [], { status: 'draft' }),
+  mk(9, 'p9', 'Hatch cover plank', 'Teak, from the aft hold', 340, 'Timber', [5, 3], productArt.hatch, ['shop', 'museum']),
+  mk(10, 'p10', 'Ship wheel, eight spokes', 'Oak and brass hub', 980, 'Timber', [2, 1], productArt.wheel, ['shop', 'auction']),
+  mk(11, 'p11', 'Aneroid barometer', 'Brass bezel, cream dial', 310, 'Navigation', [4, 3], productArt.barometer, ['shop', 'dealers', 'museum']),
+  mk(12, 'p12', 'Gimballed cabin lamp', 'Oil lamp with a glass chimney', 150, 'Lighting', [7, 4], productArt.cabin, ['shop', 'dealers']),
+  mk(13, 'p13', 'Deck cleat, pair', 'Cast bronze', 120, 'Brass', [12, 10], productArt.cleat, ['shop', 'dealers']),
+  mk(14, 'p14', 'Painted lifebuoy', 'Cork and canvas', 95, 'Rope and canvas', [3, 2], productArt.ring, ['shop', 'auction'], { status: 'archived' }),
 ]

@@ -1,13 +1,13 @@
 'use client'
-import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Check, GitBranch, Play, Plus, Search, Square, X } from 'lucide-react'
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { fade, transitions } from '../../../design-system/motion/presets'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { stepGlyphs, type StepGlyphName } from './workflow-steps-art'
 import styles from './workflow-steps.module.css'
 
 export type WorkflowOutput =
@@ -18,7 +18,8 @@ export type WorkflowOutput =
   | { type: 'issue'; id: string; title: string; assignee?: string }
   | { type: 'text'; text: string }
 
-export type WorkflowApp = 'gmail' | 'claude' | 'slack' | 'linear' | 'branch' | { name: string; mark?: ReactNode }
+/** A built in picture (inbox, assistant, chat, tracker, branch) or your own name and mark. */
+export type WorkflowApp = 'inbox' | 'assistant' | 'chat' | 'tracker' | 'branch' | { name: string; mark?: ReactNode }
 
 export interface WorkflowStep {
   id: string
@@ -30,7 +31,7 @@ export interface WorkflowStep {
   activity?: string
   /** Sample output, shown after the step runs. */
   output?: WorkflowOutput
-  /** Sample duration. */
+  /** Sample time the step takes. */
   durationMs?: number
   /** A simulated run fails here on the first attempt. */
   error?: string
@@ -44,99 +45,76 @@ export type FlowStep = WorkflowStep
 
 export const workflowSampleSteps: WorkflowStep[] = [
   {
-    id: 'email',
+    id: 'dock',
     kind: 'trigger',
-    app: 'gmail',
-    title: 'Gmail message',
-    detail: 'support@northwind.dev',
-    durationMs: 422,
-    output: { type: 'email', from: 'Maya Chen', address: 'maya.chen@ledgerline.io', subject: 'SSO sign-in broken for our whole team since this morning', body: 'Since the 2.14 update none of our 42 seats can sign in through Okta. We demo to our board on Thursday and need this fixed before then.' },
+    app: 'inbox',
+    title: 'Bike docked',
+    detail: 'Station 14, Quay Street',
+    durationMs: 210,
+    output: { type: 'email', from: 'Dock sensor 14', address: 'dock14@quay-cycles.example', subject: 'Bike QC-0391 docked with a flat rear tyre', body: 'Pressure reads 0.4 bar. The bike was out for 47 minutes and the rider left a note about a hiss near the valve.' },
   },
   {
-    id: 'classify',
+    id: 'grade',
     kind: 'ai',
-    app: 'claude',
-    title: 'Classify with Claude',
-    detail: 'Four labels',
-    activity: 'Reading the message',
-    durationMs: 1100,
-    output: { type: 'label', label: 'Urgent', confidence: 0.96, reason: 'Full team lockout after the 2.14 release, 42 seats affected and a board demo on Thursday. Route to on-call now.' },
+    app: 'assistant',
+    title: 'Grade the return',
+    detail: 'Fine, minor or unsafe',
+    activity: 'Reading the sensor',
+    durationMs: 780,
+    output: { type: 'label', label: 'Unsafe', confidence: 0.88, reason: 'The tyre will not hold pressure, so the next rider could be stranded. Lock the bike out and send it to the workshop.' },
   },
   {
-    id: 'route',
+    id: 'lane',
     kind: 'branch',
     app: 'branch',
-    title: 'Route by label',
-    detail: 'If label is Urgent',
-    durationMs: 263,
-    output: { type: 'route', pathId: 'urgent' },
-    defaultPath: 'urgent',
+    title: 'Choose a lane',
+    detail: 'By the grade',
+    durationMs: 160,
+    output: { type: 'route', pathId: 'unsafe' },
+    defaultPath: 'unsafe',
     paths: [
       {
-        id: 'urgent',
-        label: 'Urgent',
+        id: 'unsafe',
+        label: 'Unsafe',
         steps: [
-          { id: 'slack', kind: 'action', app: 'slack', title: 'Post to Slack', detail: '#support \u00b7 @oncall', activity: 'Posting message', durationMs: 633, output: { type: 'message', author: 'Triage bot', channel: '#support', time: 'now', text: 'Urgent from Ledgerline: SSO sign-in fails for all 42 seats since 2.14. Maya Chen is waiting on a reply. @oncall' } },
-          { id: 'issue', kind: 'action', app: 'linear', title: 'Create issue', detail: 'Linear \u00b7 Urgent', activity: 'Creating issue', durationMs: 780, output: { type: 'issue', id: 'SUP-482', title: 'SSO sign-in fails for all seats after 2.14', assignee: 'On-call' } },
+          { id: 'warn', kind: 'action', app: 'chat', title: 'Warn the depot crew', detail: '#depot-floor, @duty-mechanic', activity: 'Posting the warning', durationMs: 420, output: { type: 'message', author: 'Dock helper', channel: '#depot-floor', time: 'now', text: 'Bike QC-0391 is locked out at station 14 with a flat rear tyre. Collect it on the next van run. @duty-mechanic' } },
+          { id: 'ticket', kind: 'action', app: 'tracker', title: 'Raise a workshop ticket', detail: 'Workshop queue, same day', activity: 'Raising the ticket', durationMs: 540, output: { type: 'issue', id: 'WS-2047', title: 'QC-0391 rear tyre will not hold pressure', assignee: 'Workshop' } },
         ],
       },
       {
-        id: 'other',
-        label: 'Everything else',
-        steps: [{ id: 'digest', kind: 'action', app: 'slack', title: 'Add to daily digest', detail: '#support-digest', activity: 'Adding to digest', durationMs: 340, output: { type: 'text', text: 'Queued for the 9am digest.' } }],
+        id: 'fine',
+        label: 'Fine',
+        steps: [{ id: 'free', kind: 'action', app: 'chat', title: 'Free the dock slot', detail: 'Station 14', activity: 'Freeing the slot', durationMs: 260, output: { type: 'text', text: 'Slot 14 is open for the next rider.' } }],
       },
     ],
   },
 ]
 
 export const workflowSampleCatalog: WorkflowCatalogItem[] = [
-  { kind: 'trigger', app: 'gmail', title: 'Gmail message', detail: 'New email', durationMs: 400, output: { type: 'text', text: 'A new email arrived.' } },
-  { kind: 'trigger', app: { name: 'Form' }, title: 'Form submitted', detail: 'Any form', durationMs: 300, output: { type: 'text', text: 'A form was submitted.' } },
-  { kind: 'ai', app: 'claude', title: 'Summarize with Claude', detail: 'One paragraph', activity: 'Summarizing', durationMs: 900, output: { type: 'text', text: 'Summary of the message in one paragraph.' } },
-  { kind: 'action', app: 'slack', title: 'Post to Slack', detail: '#support', activity: 'Posting message', durationMs: 600, output: { type: 'text', text: 'Posted to #support.' } },
-  { kind: 'action', app: 'linear', title: 'Create issue', detail: 'Linear', activity: 'Creating issue', durationMs: 700, output: { type: 'text', text: 'Issue created.' } },
-  { kind: 'action', app: { name: 'Sheets' }, title: 'Add a row', detail: 'Spreadsheet', activity: 'Adding a row', durationMs: 350, output: { type: 'text', text: 'Row added.' } },
-  { kind: 'action', app: { name: 'Mail' }, title: 'Send a reply', detail: 'Email', activity: 'Sending', durationMs: 500, output: { type: 'text', text: 'Reply sent to the sender.' } },
+  { kind: 'trigger', app: 'inbox', title: 'Bike docked', detail: 'Any station', durationMs: 250, output: { type: 'text', text: 'A bike was docked.' } },
+  { kind: 'trigger', app: { name: 'Hotline' }, title: 'Rider report', detail: 'From the app', durationMs: 300, output: { type: 'text', text: 'A rider sent a report.' } },
+  { kind: 'ai', app: 'assistant', title: 'Summarize the report', detail: 'Two sentences', activity: 'Summarizing', durationMs: 700, output: { type: 'text', text: 'Summary of the report in two sentences.' } },
+  { kind: 'action', app: 'chat', title: 'Warn the depot crew', detail: '#depot-floor', activity: 'Posting the warning', durationMs: 400, output: { type: 'text', text: 'Posted to #depot-floor.' } },
+  { kind: 'action', app: 'tracker', title: 'Raise a workshop ticket', detail: 'Workshop queue', activity: 'Raising the ticket', durationMs: 500, output: { type: 'text', text: 'Workshop ticket raised.' } },
+  { kind: 'action', app: { name: 'Vans' }, title: 'Book a van pickup', detail: 'Next run', activity: 'Booking the van', durationMs: 350, output: { type: 'text', text: 'Pickup booked.' } },
+  { kind: 'action', app: { name: 'Mailer' }, title: 'Email the rider', detail: 'One reply', activity: 'Sending', durationMs: 450, output: { type: 'text', text: 'Reply sent to the rider.' } },
 ]
 
-const kindLabel = { trigger: 'Trigger', ai: 'AI', action: 'Action', branch: 'Branch' } as const
+const kindLabel = { trigger: 'Trigger', ai: 'Assistant', action: 'Task', branch: 'Fork' } as const
 const ms = (n: number) => (n < 1000 ? `${Math.round(n)}ms` : `${(n / 1000).toFixed(1)}s`)
 
-/* Marks: generic glyphs, not brand logos. */
+/* Marks: own drawings from the depot, not brand logos. */
 function AppMark({ app }: { app: WorkflowApp }) {
   if (typeof app === 'object') {
     return app.mark ? <span className={styles.mark}>{app.mark}</span> : <span className={cx(styles.mark, styles.letter)} aria-hidden="true">{app.name.charAt(0)}</span>
   }
-  if (app === 'gmail')
-    return (
-      <svg className={styles.mark} viewBox="0 0 16 16" aria-hidden="true">
-        <rect x="1.5" y="3" width="13" height="10" rx="2" fill="none" stroke="var(--danger)" strokeWidth="1.6" />
-        <path d="M2 4.5 8 9l6-4.5" fill="none" stroke="var(--danger)" strokeWidth="1.6" strokeLinejoin="round" />
-      </svg>
-    )
-  if (app === 'claude')
-    return (
-      <svg className={styles.mark} viewBox="0 0 16 16" aria-hidden="true" style={{ color: 'var(--tone-amber)' }}>
-        {[0, 45, 90, 135].map((a) => <line key={a} x1="8" y1="1.5" x2="8" y2="14.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" transform={`rotate(${a} 8 8)`} />)}
-      </svg>
-    )
-  if (app === 'slack')
-    return (
-      <svg className={styles.mark} viewBox="0 0 16 16" aria-hidden="true">
-        <rect x="6" y="1" width="2.6" height="7" rx="1.3" fill="var(--tone-sky)" />
-        <rect x="8" y="6" width="7" height="2.6" rx="1.3" fill="var(--tone-teal)" />
-        <rect x="7.4" y="8" width="2.6" height="7" rx="1.3" fill="var(--tone-rose)" />
-        <rect x="1" y="7.4" width="7" height="2.6" rx="1.3" fill="var(--tone-amber)" />
-      </svg>
-    )
-  if (app === 'linear')
-    return (
-      <svg className={styles.mark} viewBox="0 0 16 16" aria-hidden="true">
-        <circle cx="8" cy="8" r="7" fill="var(--tone-violet)" />
-        <path d="M3 10.5 5.5 13M3 7.5 8.5 13M4 4.5 11.5 12" stroke="var(--surface)" strokeWidth="1.2" strokeLinecap="round" />
-      </svg>
-    )
-  return <GitBranch className={styles.mark} size={16} aria-hidden="true" />
+  if (app === 'branch') return <GitBranch className={styles.mark} size={16} aria-hidden="true" />
+  const glyph = stepGlyphs[app as StepGlyphName]
+  return (
+    <svg className={cx(styles.mark, styles.glyph)} viewBox="0 0 16 16" aria-hidden="true" style={{ '--tone': glyph.tone } as CSSProperties}>
+      {glyph.paths.map((d) => <path key={d} d={d} />)}
+    </svg>
+  )
 }
 
 function Output({ output }: { output: WorkflowOutput }) {
@@ -145,7 +123,7 @@ function Output({ output }: { output: WorkflowOutput }) {
       <div className={styles.out}>
         <p className={styles.line}><span className={styles.strong}>{output.from}</span> <span className={styles.mono}>{output.address}</span></p>
         <p className={styles.line}>{output.subject}</p>
-        <p className={cx(styles.line, styles.clip, styles.soft)}>{output.body}</p>
+        <p className={cx(styles.line, styles.soft)}>{output.body}</p>
       </div>
     )
   if (output.type === 'label')
@@ -184,7 +162,7 @@ const firstPath = (steps: WorkflowStep[]) => {
 }
 
 export interface WorkflowStepsProps {
-  /** Workflow name in the header. */
+  /** Workflow name in the header band. */
   title?: string
   /** One line of context under the name. */
   description?: string
@@ -194,7 +172,7 @@ export interface WorkflowStepsProps {
   defaultSteps?: WorkflowStep[]
   /** Called after a step is added or removed. */
   onStepsChange?: (steps: WorkflowStep[]) => void
-  /** Entries for the add step menu. Pass an empty array to hide the menu. */
+  /** Entries for the add step drawer. Pass an empty array to hide it. */
   catalog?: WorkflowCatalogItem[]
   /** Runs one step for real and returns its output. Throw to fail the step. Without it, runs are simulated. */
   onRunStep?: (step: WorkflowStep, context: { signal: AbortSignal; previous: Record<string, WorkflowOutput>; attempt: number }) => Promise<WorkflowOutput | void>
@@ -202,9 +180,9 @@ export interface WorkflowStepsProps {
   onRunComplete?: (result: { status: 'passed' | 'failed'; durationMs: number; outputs: Record<string, WorkflowOutput>; failedStepId?: string }) => void
   /** Shows three skeleton steps. */
   loading?: boolean
-  /** Plays a test run while the card is in view and repeats it until someone interacts. */
+  /** Plays a test run while the sheet is in view and repeats it until someone interacts. */
   autoPlay?: boolean
-  /** Shows the add step menu and the remove buttons. */
+  /** Shows the add step drawer and the remove buttons. */
   editable?: boolean
   /** Opens already running, with this many steps done. Used by the preview. */
   defaultProgress?: number
@@ -212,10 +190,10 @@ export interface WorkflowStepsProps {
   className?: string
 }
 
-/** An automation on a single rail: a test run glides down it and opens each step's output. */
+/** An automation drawn as a node diagram: the main chain runs left to right, a fork opens one lane per route, and a detail pane under the diagram shows whichever node is chosen or running. */
 export function WorkflowSteps({
-  title = 'Support triage',
-  description = 'On new email',
+  title = 'Bike return triage',
+  description = 'When a bike is docked at a station',
   steps: stepsProp,
   defaultSteps = workflowSampleSteps,
   onStepsChange,
@@ -231,6 +209,8 @@ export function WorkflowSteps({
   const reduced = useReducedMotion()
   const uid = useId()
   const rootRef = useRef<HTMLElement>(null)
+  const addRef = useRef<HTMLButtonElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
   const counter = useRef(0)
   const attempts = useRef<Record<string, number>>({})
   const [inner, setInner] = useState(defaultSteps)
@@ -251,6 +231,7 @@ export function WorkflowSteps({
   const [announce, setAnnounce] = useState('')
   const [menu, setMenu] = useState(false)
   const [query, setQuery] = useState('')
+  const [chosen, setChosen] = useState<string | null>(null)
 
   const flat = useMemo(() => flatten(steps, pathId), [steps, pathId])
   const branch = steps.find((s) => s.kind === 'branch')
@@ -265,6 +246,10 @@ export function WorkflowSteps({
     return () => io.disconnect()
   }, [])
 
+  useEffect(() => {
+    if (menu) searchRef.current?.focus()
+  }, [menu])
+
   const setSteps = (next: WorkflowStep[]) => {
     if (stepsProp === undefined) setInner(next)
     onStepsChange?.(next)
@@ -274,6 +259,7 @@ export function WorkflowSteps({
     attempts.current = {}
     setResults({})
     setFailedId(null)
+    setChosen(null)
     setCursor(0)
     setPhase('running')
     setAnnounce('Test run started. This preview is simulated.')
@@ -361,7 +347,13 @@ export function WorkflowSteps({
     const strip = (list: WorkflowStep[]): WorkflowStep[] =>
       list.filter((s) => s.id !== id).map((s) => (s.paths ? { ...s, paths: s.paths.map((p) => ({ ...p, steps: strip(p.steps) })) } : s))
     setSteps(strip(steps))
+    if (chosen === id) setChosen(null)
     setAnnounce('Step removed')
+  }
+  const closeMenu = (refocus: boolean) => {
+    setMenu(false)
+    setQuery('')
+    if (refocus) addRef.current?.focus()
   }
   const add = (item: WorkflowCatalogItem) => {
     counter.current += 1
@@ -371,8 +363,7 @@ export function WorkflowSteps({
       const target = pathId ?? last.paths[0]?.id
       setSteps(steps.map((s) => (s === last ? { ...s, paths: s.paths?.map((p) => (p.id === target ? { ...p, steps: [...p.steps, step] } : p)) } : s)))
     } else setSteps([...steps, step])
-    setMenu(false)
-    setQuery('')
+    closeMenu(true)
     setAnnounce(`${item.title} added`)
   }
 
@@ -381,7 +372,7 @@ export function WorkflowSteps({
   const triggers = catalog.filter((c) => c.kind === 'trigger')
   const options = (steps.length === 0 ? triggers : catalog.filter((c) => c.kind !== 'trigger')).filter((c) => `${c.title} ${c.detail ?? ''}`.toLowerCase().includes(query.toLowerCase()))
 
-  const footer = (() => {
+  const runState = (() => {
     if (running) return { icon: <Play size={14} aria-hidden="true" className={styles.accentIcon} />, text: 'Running test' }
     if (phase === 'passed') return { icon: <Check size={14} aria-hidden="true" className={styles.okIcon} />, text: `Test passed in ${ms(total)}` }
     if (phase === 'failed') return { icon: <AlertCircle size={14} aria-hidden="true" className={styles.badIcon} />, text: `Failed at ${flat.find((s) => s.id === failedId)?.title ?? 'a step'}` }
@@ -389,9 +380,84 @@ export function WorkflowSteps({
     return { icon: <Play size={14} aria-hidden="true" />, text: 'Not run yet' }
   })()
 
+  // Numbers: the chain counts on, each lane restarts after the fork.
+  const numbers = useMemo(() => {
+    const out: Record<string, number> = {}
+    steps.forEach((s, i) => { out[s.id] = i + 1 })
+    steps.forEach((s) => s.paths?.forEach((p) => p.steps.forEach((x, j) => { out[x.id] = steps.length + j + 1 })))
+    return out
+  }, [steps])
+  const everyStep = useMemo(() => steps.flatMap((s) => [s, ...(s.paths?.flatMap((p) => p.steps) ?? [])]), [steps])
+
+  const autoId = running ? flat[cursor]?.id : (failedId ?? [...flat].reverse().find((x) => results[x.id])?.id ?? flat[0]?.id)
+  const selId = chosen && everyStep.some((x) => x.id === chosen) ? chosen : autoId
+  const sel = everyStep.find((x) => x.id === selId)
+  const selOnRoute = !!sel && flat.some((x) => x.id === sel.id)
+
+  const stateOf = (id: string): 'running' | 'failed' | 'done' | 'idle' => {
+    if (!flat.some((x) => x.id === id)) return 'idle'
+    if (running && flat[cursor]?.id === id) return 'running'
+    if (failedId === id && phase === 'failed') return 'failed'
+    return results[id] ? 'done' : 'idle'
+  }
+  const statusText = (id: string) => {
+    const st = stateOf(id)
+    if (st === 'running') return 'Running'
+    if (st === 'failed') return 'Failed'
+    if (st === 'done') return ms(results[id].ms)
+    return 'Waiting'
+  }
+
+  const link = (from: WorkflowStep, to: WorkflowStep | undefined) => {
+    const on = !!results[from.id] && !!to && flat.some((x) => x.id === to.id)
+    const travel = on && !!to && running && flat[cursor]?.id === to.id
+    return (
+      <span className={styles.link} aria-hidden="true">
+        <span className={styles.fill} data-on={on || undefined} />
+        {travel && !reduced && <span className={styles.traveler} />}
+      </span>
+    )
+  }
+
+  const node = (s: WorkflowStep) => {
+    const st = stateOf(s.id)
+    const off = !flat.some((x) => x.id === s.id)
+    return (
+      <div className={styles.nodeBox} data-state={st} data-off={off || undefined} data-picked={selId === s.id || undefined}>
+        <button type="button" className={styles.node} aria-pressed={selId === s.id} onClick={() => setChosen(s.id)}>
+          <span className={styles.nodeTop}>
+            <span className={styles.number}>{String(numbers[s.id]).padStart(2, '0')}</span>
+            <span className={styles.kind}>{kindLabel[s.kind]}</span>
+          </span>
+          <span className={styles.nameRow}>
+            <AppMark app={s.app} />
+            <span className={styles.name}>{s.title}</span>
+          </span>
+          <span className={styles.status}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span key={st} className={styles.statusInner} {...(reduced ? {} : fade)}>
+                {st === 'running' && <span className={styles.spin} aria-hidden="true" />}
+                {st === 'done' && <Check size={14} aria-hidden="true" className={styles.okIcon} />}
+                {st === 'failed' && <AlertCircle size={14} aria-hidden="true" className={styles.badIcon} />}
+                {statusText(s.id)}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+        </button>
+        {editable && s.kind !== 'trigger' && !running && (
+          <button type="button" className={styles.remove} aria-label={`Remove ${s.title}`} onClick={() => remove(s.id)}><X size={14} aria-hidden="true" /></button>
+        )}
+      </div>
+    )
+  }
+
   const menuKeys = (e: KeyboardEvent<HTMLElement>) => {
     const target = e.target as HTMLElement
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      closeMenu(true)
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[data-option]'))
       const at = items.indexOf(document.activeElement as HTMLElement)
@@ -407,9 +473,13 @@ export function WorkflowSteps({
     }
   }
 
+  const selState = sel ? stateOf(sel.id) : 'idle'
+  const selResult = sel ? results[sel.id] : undefined
+
   return (
     <section
       ref={rootRef}
+      data-house=""
       className={cx(styles.card, className)}
       aria-label={title}
       aria-busy={loading || undefined}
@@ -421,11 +491,18 @@ export function WorkflowSteps({
           <h3 className={styles.title}>{title}</h3>
           <p className={styles.desc}>{description}</p>
         </div>
-        {running ? (
-          <Button variant="secondary" onClick={stop}><Square size={12} aria-hidden="true" />Stop</Button>
-        ) : (
-          <Button disabled={loading || flat.length === 0} onClick={() => { setTouched(true); start() }}><Play size={14} aria-hidden="true" />Test run</Button>
-        )}
+        <div className={styles.headAside}>
+          <span className={styles.runState}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span key={runState.text} className={styles.runInner} {...(reduced ? {} : fade)}>{runState.icon}{runState.text}</motion.span>
+            </AnimatePresence>
+          </span>
+          {running ? (
+            <Button variant="secondary" onClick={stop}><Square size={12} aria-hidden="true" />Stop</Button>
+          ) : (
+            <Button disabled={loading || flat.length === 0} onClick={() => { setTouched(true); start() }}><Play size={14} aria-hidden="true" />Test run</Button>
+          )}
+        </div>
       </header>
 
       {loading ? (
@@ -434,7 +511,7 @@ export function WorkflowSteps({
         </div>
       ) : steps.length === 0 ? (
         <div className={styles.empty}>
-          <p className={styles.muted}>Pick what starts this workflow.</p>
+          <p className={styles.muted}>Choose what starts this workflow.</p>
           <ul className={styles.picks}>
             {triggers.map((t) => (
               <li key={t.title}>
@@ -448,124 +525,126 @@ export function WorkflowSteps({
           </ul>
         </div>
       ) : (
-        <ol className={styles.steps}>
-          {flat.map((s, i) => {
-            const result = results[s.id]
-            const isRunning = running && cursor === i
-            const isFailed = failedId === s.id && phase === 'failed'
-            const nextDone = flat[i + 1] && results[flat[i + 1].id]
-            const filled = !!result && (nextDone || (running && cursor === i + 1) || phase !== 'running' || cursor > i)
-            const travel = !!result && running && cursor === i + 1
-            const state = isRunning ? 'running' : isFailed ? 'failed' : result ? 'done' : 'idle'
-            return (
-              <li key={s.id} className={styles.step} data-state={state}>
-                {i < flat.length - 1 && (
-                  <span className={styles.connector} aria-hidden="true">
-                    <span className={styles.fill} data-on={filled || undefined} />
-                    {travel && !reduced && <span className={styles.traveler} />}
-                  </span>
-                )}
-                <span className={styles.icon}><AppMark app={s.app} /></span>
-                <div className={styles.main}>
-                  <span className={styles.name}>{s.title}</span>
+        <>
+          <div className={styles.graph}>
+            <ol className={styles.chain} aria-label="Main chain">
+              {steps.map((s, i) => (
+                <li key={s.id} className={styles.cell}>
+                  {node(s)}
+                  {i < steps.length - 1 && link(s, steps[i + 1])}
+                </li>
+              ))}
+            </ol>
+            {branch?.paths && (
+              <div className={styles.lanes} role="group" aria-label={`${branch.title} routes`}>
+                {branch.paths.map((p) => {
+                  const live = pathId === p.id
+                  return (
+                    <div key={p.id} className={styles.lane} data-live={live || undefined}>
+                      <div className={styles.laneHead}>
+                        <span className={styles.fork} aria-hidden="true">
+                          <span className={styles.fill} data-on={(live && !!results[branch.id]) || undefined} />
+                        </span>
+                        <button type="button" className={styles.path} aria-pressed={live} disabled={running} onClick={() => setPathId(p.id)}>
+                          {p.label}
+                        </button>
+                      </div>
+                      <ol className={styles.laneSteps} aria-label={`${p.label} route`}>
+                        {p.steps.map((s, i) => (
+                          <li key={s.id} className={styles.cell}>
+                            {node(s)}
+                            {i < p.steps.length - 1 && link(s, p.steps[i + 1])}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+
+          <section className={styles.pane} aria-label="Step detail">
+            <AnimatePresence mode="wait" initial={false}>
+              {sel && (
+                <motion.div key={sel.id} className={styles.paneInner} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0, transition: transitions.instant } : { opacity: 0, transition: transitions.exit }} transition={reduced ? transitions.instant : transitions.page}>
+                  <div className={styles.paneHead}>
+                    <AppMark app={sel.app} />
+                    <h4 className={styles.paneTitle}>{sel.title}</h4>
+                    <span className={styles.kind}>{kindLabel[sel.kind]}</span>
+                    {chosen && <button type="button" className={styles.follow} onClick={() => setChosen(null)}>Follow the run</button>}
+                  </div>
                   <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.span key={isRunning && s.activity ? 'activity' : 'detail'} className={cx(styles.detail, isRunning && styles.shimmer)} {...(reduced ? {} : fade)}>
-                      {isRunning && s.activity ? s.activity : s.detail}
-                    </motion.span>
+                    <motion.p key={selState === 'running' && sel.activity ? 'activity' : 'detail'} className={cx(styles.detail, selState === 'running' && styles.shimmer)} {...(reduced ? {} : fade)}>
+                      {selState === 'running' && sel.activity ? sel.activity : sel.detail}
+                    </motion.p>
                   </AnimatePresence>
-                </div>
-                <div className={styles.status} role="status" aria-label={`${s.title}: ${state === 'idle' ? 'not run' : state}`}>
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.span key={state} className={styles.statusInner} {...(reduced ? {} : fade)}>
-                      {state === 'running' && (<><span className={styles.spin} aria-hidden="true" />Running</>)}
-                      {state === 'done' && result && (<><Check size={14} aria-hidden="true" className={styles.okIcon} />{ms(result.ms)}</>)}
-                      {state === 'failed' && (<><AlertCircle size={14} aria-hidden="true" className={styles.badIcon} />Failed</>)}
-                      {state === 'idle' && kindLabel[s.kind]}
-                    </motion.span>
-                  </AnimatePresence>
-                  {editable && s.kind !== 'trigger' && !running && (
-                    <button type="button" className={styles.remove} aria-label={`Remove ${s.title}`} onClick={() => remove(s.id)}><X size={14} aria-hidden="true" /></button>
-                  )}
-                </div>
-                <div className={styles.body}>
+                  {!selOnRoute && <p className={styles.soft}>This route is not selected, so the step does not run.</p>}
                   <AnimatePresence initial={false}>
-                    {result?.output && s.kind !== 'branch' && (
+                    {selResult?.output && sel.kind !== 'branch' && (
                       <motion.div key="out" initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={transitions.collapse} className={styles.outWrap}>
-                        <Output output={result.output} />
+                        <Output output={selResult.output} />
                       </motion.div>
                     )}
                   </AnimatePresence>
-                  {isFailed && (
+                  {sel.kind === 'branch' && selResult && activePath && <p className={styles.soft}>Took the {activePath.label} route.</p>}
+                  {selState === 'failed' && (
                     <div className={styles.fail} role="alert">
-                      <span>{s.error ?? 'The step failed.'}</span>
-                      <Button size="sm" variant="secondary" onClick={() => retry(s.id)}>Retry</Button>
+                      <span>{sel.error ?? 'The step failed.'}</span>
+                      <Button size="sm" variant="secondary" onClick={() => retry(sel.id)}>Retry</Button>
                     </div>
                   )}
-                  {s.kind === 'branch' && s.paths && (
-                    <div className={styles.tabs} role="tablist" aria-label={`${s.title} paths`}>
-                      {s.paths.map((p) => (
-                        <button key={p.id} type="button" role="tab" aria-selected={pathId === p.id} className={styles.tab} disabled={running} onClick={() => setPathId(p.id)}>
-                          {p.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </li>
-            )
-          })}
-        </ol>
+                  {selState === 'idle' && selOnRoute && !selResult && <p className={styles.soft}>Waiting for a test run.</p>}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </section>
+        </>
       )}
 
       <footer className={styles.foot}>
-        <span className={styles.footStatus}>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={footer.text} className={styles.footInner} {...(reduced ? {} : fade)}>{footer.icon}{footer.text}</motion.span>
-          </AnimatePresence>
-        </span>
+        <p className={styles.footNote}>Sample run. Nothing is sent.</p>
         {editable && !loading && steps.length > 0 && catalog.length > 0 && (
-          <PopoverPrimitive.Root open={menu} onOpenChange={(o) => { setMenu(o); if (!o) setQuery('') }}>
-            <PopoverPrimitive.Trigger asChild>
-              <button type="button" className={styles.add} disabled={running}>
-                <Plus size={16} aria-hidden="true" />
-                {addTarget ? `Add to ${addTarget}` : 'Add step'}
-              </button>
-            </PopoverPrimitive.Trigger>
-            <PopoverPrimitive.Portal>
-              <PopoverPrimitive.Content className={styles.menu} side="top" align="end" sideOffset={8} onKeyDown={menuKeys}>
-                <label className={styles.search}>
-                  <Search size={14} aria-hidden="true" />
-                  <input aria-label="Search steps" placeholder="Add a step" value={query} onChange={(e) => setQuery(e.target.value)} />
-                </label>
-                <ul className={styles.options} aria-label="Steps">
-                  {options.map((c, i) => (
-                    <Fragment key={c.title + (c.detail ?? '')}>
-                      <li>
-                        <button type="button" data-option className={styles.option} onClick={() => add(c)}>
-                          <AppMark app={c.app} />
-                          <span className={styles.optionName}>{c.title}</span>
-                          <span className={styles.muted}>{c.detail}</span>
-                          {i < 9 && <kbd className={styles.kbd}>{i + 1}</kbd>}
-                        </button>
-                      </li>
-                    </Fragment>
-                  ))}
-                  {options.length === 0 && <li className={cx(styles.muted, styles.none)}>No matching steps</li>}
-                </ul>
-              </PopoverPrimitive.Content>
-            </PopoverPrimitive.Portal>
-          </PopoverPrimitive.Root>
+          <button ref={addRef} type="button" className={styles.add} disabled={running} aria-expanded={menu} aria-controls={`${uid}-drawer`} onClick={() => (menu ? closeMenu(false) : setMenu(true))}>
+            <Plus size={16} aria-hidden="true" className={styles.addIcon} />
+            {addTarget ? `Add to ${addTarget}` : 'Add step'}
+          </button>
         )}
       </footer>
+      <AnimatePresence initial={false}>
+        {menu && editable && !loading && steps.length > 0 && (
+          <motion.div key="drawer" id={`${uid}-drawer`} className={styles.drawer} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={transitions.collapse}>
+            <div className={styles.menu} onKeyDown={menuKeys}>
+              <label className={styles.search}>
+                <Search size={14} aria-hidden="true" />
+                <input ref={searchRef} aria-label="Search steps" placeholder="Find a step" value={query} onChange={(e) => setQuery(e.target.value)} />
+              </label>
+              <ul className={styles.options} aria-label="Steps">
+                {options.map((c, i) => (
+                  <li key={c.title + (c.detail ?? '')}>
+                    <button type="button" data-option className={styles.option} onClick={() => add(c)}>
+                      <AppMark app={c.app} />
+                      <span className={styles.optionName}>{c.title}</span>
+                      <span className={styles.muted}>{c.detail}</span>
+                      {i < 9 && <kbd className={styles.kbd}>{i + 1}</kbd>}
+                    </button>
+                  </li>
+                ))}
+                {options.length === 0 && <li className={cx(styles.muted, styles.none)}>No matching steps</li>}
+              </ul>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <p id={`${uid}-live`} className={styles.srOnly} role="status" aria-live="polite">{announce}</p>
     </section>
   )
 }
 
 type Scenario = 'passes' | 'fails' | 'loading' | 'empty'
-const failingSteps: WorkflowStep[] = workflowSampleSteps.map((s) => (s.id === 'classify' ? { ...s, error: 'Claude did not answer within 8 seconds.' } : s))
+const failingSteps: WorkflowStep[] = workflowSampleSteps.map((s) => (s.id === 'grade' ? { ...s, error: 'The assistant did not answer within 8 seconds.' } : s))
 
-/** The preview: the card with a switch between a passing run, a failing run, loading and an empty flow. */
+/** The preview: the sheet with a switch between a passing run, a failing run, loading and an empty flow. */
 export function WorkflowStepsDemo() {
   const [scenario, setScenario] = useState<Scenario>('passes')
   const [touched, setTouched] = useState(false)
@@ -575,7 +654,7 @@ export function WorkflowStepsDemo() {
         label="Scenario"
         value={scenario}
         onValueChange={(v) => { setTouched(true); setScenario(v as Scenario) }}
-        options={[{ value: 'passes', label: 'Passes' }, { value: 'fails', label: 'Fails' }, { value: 'loading', label: 'Loading' }, { value: 'empty', label: 'Empty' }]}
+        options={[{ value: 'passes', label: 'Clean run' }, { value: 'fails', label: 'Stalls' }, { value: 'loading', label: 'Loading' }, { value: 'empty', label: 'Blank' }]}
       />
       {scenario === 'passes' && <WorkflowSteps key="passes" defaultProgress={touched ? undefined : 4} />}
       {scenario === 'fails' && <WorkflowSteps key="fails" defaultSteps={failingSteps} />}

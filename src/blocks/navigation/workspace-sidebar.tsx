@@ -1,9 +1,8 @@
 'use client'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, motion, Reorder } from 'motion/react'
-import { ArrowUpDown, Check, FileText, Folder, Grid2x2, Hash, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Plus, Search, Wind, type LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
-import { InlineCounter } from '../../components/kit/kit'
+import { BookOpen, Check, ChevronsUpDown, ClipboardList, PanelLeftClose, PanelLeftOpen, PawPrint, Plus, Search, Syringe, Truck, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactElement } from 'react'
 import { Avatar } from '../../components/data-display/avatar/avatar'
 import { Tooltip } from '../../components/overlays/tooltip/tooltip'
 import { TextMorph } from '../../components/typography/text-morph/text-morph'
@@ -20,38 +19,38 @@ export interface WorkspaceTarget {
 }
 
 type Favorite = { id: string; name: string; icon: LucideIcon }
-type Project = { id: string; name: string; tone: string; unread: boolean }
+type Project = { id: string; name: string; tone: string; unread: boolean; visits: number }
 
 const workspaces = [
-  { id: 'northwind', name: 'Northwind', plan: 'Business · 24 members' },
-  { id: 'halden', name: 'Halden Studio', plan: 'Team · 8 members' },
-  { id: 'personal', name: 'Personal', plan: 'Free · 1 member' },
+  { id: 'fernhill', name: 'Fernhill Mobile Vets', area: 'Eastern valley' },
+  { id: 'oakbrook', name: 'Oakbrook Large Animal', area: 'Hill farms' },
+  { id: 'personal', name: 'Personal notes', area: 'Only you' },
 ]
 const startFavorites: Favorite[] = [
-  { id: 'checkout-flows', name: 'Checkout flows', icon: Hash },
-  { id: 'critique-notes', name: 'Critique notes', icon: FileText },
-  { id: 'q4-roadmap', name: 'Q4 roadmap', icon: MapIcon },
-  { id: 'component-audit', name: 'Component audit', icon: Grid2x2 },
+  { id: 'tuesday-sheet', name: 'Tuesday route sheet', icon: ClipboardList },
+  { id: 'vaccine-protocols', name: 'Vaccine protocols', icon: Syringe },
+  { id: 'farm-checklist', name: 'Farm call checklist', icon: Truck },
+  { id: 'formulary', name: 'Formulary', icon: BookOpen },
 ]
 const startProjects: Project[] = [
-  { id: 'checkout-redesign', name: 'Checkout redesign', tone: 'var(--accent)', unread: false },
-  { id: 'mobile-app', name: 'Mobile app 4.0', tone: 'var(--success)', unread: true },
-  { id: 'design-system', name: 'Design system', tone: 'var(--tone-violet)', unread: false },
-  { id: 'onboarding', name: 'Onboarding', tone: 'var(--tone-amber)', unread: true },
-  { id: 'help-center', name: 'Help center', tone: 'var(--tone-rose)', unread: false },
-  { id: 'admin-console', name: 'Admin console', tone: 'var(--text-muted)', unread: false },
+  { id: 'oakbrook-morning', name: 'Oakbrook morning round', tone: 'var(--accent)', unread: false, visits: 6 },
+  { id: 'farm-east', name: 'Farm calls, east', tone: 'var(--success)', unread: true, visits: 4 },
+  { id: 'senior-checks', name: 'Senior pet check ups', tone: 'var(--tone-violet)', unread: false, visits: 5 },
+  { id: 'puppy-firsts', name: 'Puppy first visits', tone: 'var(--tone-amber)', unread: true, visits: 3 },
+  { id: 'callbacks', name: 'Emergency callbacks', tone: 'var(--tone-rose)', unread: false, visits: 2 },
+  { id: 'archived', name: 'Archived rounds', tone: 'var(--text-muted)', unread: false, visits: 0 },
 ]
 const tones = ['var(--tone-teal)', 'var(--tone-sky)', 'var(--tone-orchid)', 'var(--tone-amber)']
 
-function Tip({ label, on, children }: { label: string; on: boolean; children: ReactElement }) {
-  return on ? <Tooltip content={label} side="right">{children}</Tooltip> : children
+function Tip({ label, on, side = 'right', children }: { label: string; on: boolean; side?: 'right' | 'top'; children: ReactElement }) {
+  return on ? <Tooltip content={label} side={side}>{children}</Tooltip> : children
 }
 
-/** Workspace switcher, live search, draggable favourites and inline projects. Folds to an icon rail with the [ key. Sample data. */
+/** Practice sidebar: your duty card on top, quick sheets you can reorder, a timeline of the day's van runs, a filter bar and a practice switcher at the foot. Folds to an icon rail with the [ key. Sample data. */
 export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = false, onCollapsedChange }: {
   /** Extra class on the root element. */
   className?: string
-  /** Called when a favourite or project is opened. Connect it to your router. */
+  /** Called when a quick sheet or a van run is opened. Connect it to your router. */
   onNavigate?: (target: WorkspaceTarget) => void
   /** Start as the narrow icon rail. */
   defaultCollapsed?: boolean
@@ -63,11 +62,10 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
   const [workspace, setWorkspace] = useState(workspaces[0])
   const [favs, setFavs] = useState(startFavorites)
   const [projects, setProjects] = useState(startProjects)
-  const [active, setActive] = useState('checkout-redesign')
+  const [active, setActive] = useState('oakbrook-morning')
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   const [draft, setDraft] = useState('')
-  const [used, setUsed] = useState(38.4)
   const [status, setStatus] = useState('')
   const search = useRef<HTMLInputElement>(null)
   const newName = useRef<HTMLInputElement>(null)
@@ -105,85 +103,51 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
     setStatus(`${favs[index].name} moved to position ${to + 1}.`)
   }
   const create = () => {
-    const name = draft.trim() || 'Untitled project'
+    const name = draft.trim() || 'Untitled run'
     const id = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${projects.length}`
-    setProjects((list) => [...list, { id, name, tone: tones[list.length % tones.length], unread: false }])
-    setUsed((u) => Math.round((u + 0.4) * 10) / 10)
+    setProjects((list) => [...list, { id, name, tone: tones[list.length % tones.length], unread: false, visits: 0 }])
     setCreating(false)
     setDraft('')
     open(id, name)
-    setStatus(`Project ${name} created. Simulated.`)
+    setStatus(`Van run ${name} added. Simulated.`)
   }
   const onFavKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); move(i, e.key === 'ArrowUp' ? -1 : 1) }
   }
-  const spring = reduced ? { duration: 0 } : transitions.layout
+  const spring = reduced ? transitions.instant : transitions.layout
   const empty = shownFavs.length === 0 && shownProjects.length === 0
 
   return (
     <motion.aside
       className={cx(styles.root, className)}
+      data-house=""
       data-collapsed={collapsed || undefined}
-      aria-label="Workspace"
+      aria-label="Practice"
       initial={false}
-      animate={{ width: collapsed ? 64 : 272 }}
+      animate={{ width: collapsed ? 64 : 288 }}
       transition={spring}
       style={{ maxWidth: '100%' }}
     >
       <div className={styles.head}>
-        <Menu.Root>
-          <Tip label={workspace.name} on={collapsed}>
-            <Menu.Trigger asChild>
-              <button type="button" className={styles.switcher}>
-                <span className={styles.logo}><Wind size={18} aria-hidden="true" /></span>
-                <span className={styles.who}>
-                  <span className={styles.workspaceName}><TextMorph>{workspace.name}</TextMorph></span>
-                  <span className={styles.plan}>{workspace.plan}</span>
-                </span>
-                {collapsed && <span className={styles.srOnly}>{workspace.name}</span>}
-                <span className={styles.srOnly}>Switch workspace</span>
-                <ArrowUpDown size={16} className={styles.swap} aria-hidden="true" />
-              </button>
-            </Menu.Trigger>
-          </Tip>
-          <Menu.Portal>
-            <Menu.Content className={styles.menu} align="start" sideOffset={8}>
-              <Menu.RadioGroup value={workspace.id} onValueChange={(id) => { const w = workspaces.find((x) => x.id === id); if (w) { setWorkspace(w); setStatus(`Switched to ${w.name}.`) } }}>
-                {workspaces.map((w) => (
-                  <Menu.RadioItem key={w.id} value={w.id} className={styles.menuItem}>
-                    <span className={styles.logo} data-small><Wind size={14} aria-hidden="true" /></span>
-                    <span className={styles.who}><span>{w.name}</span><span className={styles.plan}>{w.plan}</span></span>
-                    <Menu.ItemIndicator className={styles.tick}><Check size={14} /></Menu.ItemIndicator>
-                  </Menu.RadioItem>
-                ))}
-              </Menu.RadioGroup>
-            </Menu.Content>
-          </Menu.Portal>
-        </Menu.Root>
-      </div>
-
-      <div className={styles.searchRow}>
-        <Tip label="Search" on={collapsed}>
-          <label className={styles.search} onClick={() => { if (collapsed) { toggle(false); window.requestAnimationFrame(() => search.current?.focus()) } }}>
-            <Search size={16} aria-hidden="true" />
-            <input ref={search} className={styles.searchInput} type="search" aria-label="Search sidebar" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); setQuery('') } }} />
-          </label>
-        </Tip>
-        <button type="button" className={styles.toggle} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} aria-keyshortcuts="[" onClick={() => toggle()}>
+        <div className={styles.user}>
+          <Avatar name="Tamsin Orlov" src={v2Avatar('Tamsin Orlov')} size="md" status="online" />
+          <span className={styles.who}><span className={styles.userName}>Dr. Tamsin Orlov</span><span className={styles.plan}>On duty until 18:00</span></span>
+        </div>
+        <button type="button" className={styles.toggle} aria-label={collapsed ? 'Unfold sidebar' : 'Fold sidebar'} aria-expanded={!collapsed} aria-keyshortcuts="[" onClick={() => toggle()}>
           {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
         </button>
       </div>
 
       <div className={styles.scroll}>
         {shownFavs.length > 0 && (
-          <nav aria-label="Favorites" className={styles.group}>
-            <h3 className={styles.label}>Favorites</h3>
+          <nav aria-label="Pinned notes" className={styles.group}>
+            <h3 className={styles.label}><span>Keep close</span><span className={styles.tally}>{shownFavs.length}</span></h3>
             <Reorder.Group axis="y" values={favs} onReorder={setFavs} className={styles.list}>
               {favs.map((f, i) => {
                 if (!f.name.toLowerCase().includes(q)) return null
                 const Icon = f.icon
                 return (
-                  <Reorder.Item key={f.id} value={f} drag={collapsed || q ? false : 'y'} layout={reduced ? undefined : 'position'} className={styles.item} whileDrag={{ boxShadow: 'var(--shadow-floating)' }}>
+                  <Reorder.Item key={f.id} value={f} drag={collapsed || q ? false : 'y'} layout={reduced ? undefined : 'position'} className={styles.item} whileDrag={reduced ? undefined : { scale: 1.02 }}>
                     <Tip label={f.name} on={collapsed}>
                       <button type="button" className={styles.row} data-active={active === f.id || undefined} aria-current={active === f.id ? 'page' : undefined} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" onClick={() => open(f.id, f.name)} onKeyDown={(e) => onFavKey(e, i)}>
                         <Icon size={16} className={styles.glyph} aria-hidden="true" />
@@ -197,34 +161,35 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
           </nav>
         )}
 
-        <nav aria-label="Projects" className={styles.group}>
-          {(shownProjects.length > 0 || !q) && <h3 className={styles.label}>Projects</h3>}
-          <ul className={styles.list}>
+        <nav aria-label="Routes" className={styles.group}>
+          {(shownProjects.length > 0 || !q) && <h3 className={styles.label}><span>Van runs today</span><span className={styles.tally}>{shownProjects.length}</span></h3>}
+          <ul className={cx(styles.list, styles.timeline)}>
             <AnimatePresence initial={false}>
               {shownProjects.map((p) => (
-                <motion.li key={p.id} className={styles.item} initial={reduced ? false : { opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: reduced ? { duration: 0 } : transitions.exit }} transition={reduced ? { duration: 0 } : transitions.enter} layout={reduced ? false : 'position'}>
+                <motion.li key={p.id} className={styles.stop} initial={reduced ? false : { opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }} transition={reduced ? transitions.instant : transitions.enter} layout={reduced ? false : 'position'}>
                   <Tip label={p.name} on={collapsed}>
                     <button type="button" className={styles.row} data-active={active === p.id || undefined} aria-current={active === p.id ? 'page' : undefined} onClick={() => open(p.id, p.name)}>
-                      <Folder size={16} className={styles.glyph} style={{ color: active === p.id ? undefined : p.tone }} aria-hidden="true" />
+                      <span className={styles.marker} style={{ '--tone': p.tone } as CSSProperties} aria-hidden="true" />
                       <span className={styles.text}>{p.name}</span>
-                      {p.unread && <span className={styles.dot}><span className={styles.srOnly}>Unread updates</span></span>}
+                      {p.unread && <span className={styles.fresh}>New<span className={styles.srOnly}> requests</span></span>}
+                      <span className={styles.visits}>{p.visits}<span className={styles.srOnly}> stops</span></span>
                     </button>
                   </Tip>
                 </motion.li>
               ))}
             </AnimatePresence>
             {!q && (
-              <li className={styles.item}>
+              <li className={styles.stop}>
                 {creating && !collapsed ? (
                   <form className={cx(styles.row, styles.creating)} onSubmit={(e) => { e.preventDefault(); create() }}>
                     <Plus size={16} className={styles.glyph} aria-hidden="true" />
-                    <input ref={newName} className={styles.nameInput} aria-label="New project name" placeholder="Project name" value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={() => { if (!draft) setCreating(false) }} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setCreating(false); setDraft('') } }} />
+                    <input ref={newName} className={styles.nameInput} aria-label="New route name" placeholder="Name this run" value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={() => { if (!draft) setCreating(false) }} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setCreating(false); setDraft('') } }} />
                   </form>
                 ) : (
-                  <Tip label="New project" on={collapsed}>
+                  <Tip label="New route" on={collapsed}>
                     <button type="button" className={cx(styles.row, styles.add)} onClick={() => { if (collapsed) toggle(false); setCreating(true) }}>
                       <Plus size={16} className={styles.glyph} aria-hidden="true" />
-                      <span className={styles.text}>New project</span>
+                      <span className={styles.text}>New route</span>
                     </button>
                   </Tip>
                 )}
@@ -232,24 +197,46 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
             )}
           </ul>
         </nav>
-        {empty && <p className={styles.empty}>No matches for “{query}”.</p>}
+        {empty && <p className={styles.empty}>Nothing matches “{query}”.</p>}
       </div>
 
+      <Tip label="Search" on={collapsed}>
+        <label className={styles.search} onClick={() => { if (collapsed) { toggle(false); window.requestAnimationFrame(() => search.current?.focus()) } }}>
+          <Search size={16} aria-hidden="true" />
+          <input ref={search} className={styles.searchInput} type="search" aria-label="Search sidebar" placeholder="Filter sheets and runs" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); setQuery('') } }} />
+        </label>
+      </Tip>
+
       <div className={styles.foot}>
-        <div className={styles.storage}>
-          <div className={styles.storageHead}>
-            <span>Storage</span>
-            <span className={styles.count}><InlineCounter value={Math.round(used)} suffix="%" label="Storage used" /></span>
-          </div>
-          <div className={styles.meter} role="progressbar" aria-label="Storage used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(used)}>
-            <motion.span className={styles.meterFill} initial={false} animate={{ scaleX: used / 100 }} transition={spring} />
-          </div>
-          <p className={styles.storageText}><span className={styles.count}><InlineCounter value={used} decimals={1} suffix=" GB" /></span> of 100 GB</p>
-        </div>
-        <div className={styles.user}>
-          <Avatar name="Emma Collins" src={v2Avatar('Emma Collins')} size="md" status="online" />
-          <span className={styles.who}><span className={styles.userName}>Emma Collins</span><span className={styles.plan}>Active</span></span>
-        </div>
+        <Menu.Root>
+          <Tip label={workspace.name} on={collapsed} side="top">
+            <Menu.Trigger asChild>
+              <button type="button" className={styles.switcher}>
+                <span className={styles.logo}><PawPrint size={18} aria-hidden="true" /></span>
+                <span className={styles.who}>
+                  <span className={styles.workspaceName}><TextMorph>{workspace.name}</TextMorph></span>
+                  <span className={styles.plan}>{workspace.area}</span>
+                </span>
+                {collapsed && <span className={styles.srOnly}>{workspace.name}</span>}
+                <span className={styles.srOnly}>Switch workspace</span>
+                <ChevronsUpDown size={16} className={styles.swap} aria-hidden="true" />
+              </button>
+            </Menu.Trigger>
+          </Tip>
+          <Menu.Portal>
+            <Menu.Content data-house="" className={styles.menu} side="top" align="start" sideOffset={8}>
+              <Menu.RadioGroup value={workspace.id} onValueChange={(id) => { const w = workspaces.find((x) => x.id === id); if (w) { setWorkspace(w); setStatus(`Switched to ${w.name}.`) } }}>
+                {workspaces.map((w) => (
+                  <Menu.RadioItem key={w.id} value={w.id} className={styles.menuItem}>
+                    <span className={styles.logo} data-small><PawPrint size={14} aria-hidden="true" /></span>
+                    <span className={styles.who}><span>{w.name}</span><span className={styles.plan}>{w.area}</span></span>
+                    <Menu.ItemIndicator className={styles.tick}><Check size={14} /></Menu.ItemIndicator>
+                  </Menu.RadioItem>
+                ))}
+              </Menu.RadioGroup>
+            </Menu.Content>
+          </Menu.Portal>
+        </Menu.Root>
       </div>
       <p className={styles.srOnly} role="status" aria-live="polite">{status || (q ? `${shownFavs.length + shownProjects.length} results` : '')}</p>
     </motion.aside>

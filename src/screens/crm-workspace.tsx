@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
-import { ArrowDown, ArrowUp, Building2, ChevronRight, CircleDot, Clock, Columns3, Contact, Copy, HandCoins, ListChecks, ListTodo, Phone, Plus, Search, Star, Users } from 'lucide-react'
-import { useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { ArrowDown, ArrowUp, ChevronRight, Columns3, Copy, PanelTop, Phone, Plus, Search, Star, X } from 'lucide-react'
+import { useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Button } from '../components/actions/button/button'
 import { InlineCounter } from '../components/kit/kit'
 import { transitions } from '../design-system/motion/presets'
@@ -12,7 +12,6 @@ import { v2Avatar } from '../utilities/arc/v2-avatars'
 import { cx } from '../utilities/cx'
 import { FilterMenu } from './crm-workspace-menu'
 import { dayDiff, formatDay, openPipeline, sampleContacts, sampleOwners, sampleTasks, type CrmActivity, type CrmContact, type CrmOwner, type CrmTag, type CrmTask } from './crm-workspace-data'
-import { PanelClose, SideAccount, SideBrand, SideItem, SideLabel, WorkspaceShell } from './crm-workspace-shell'
 import styles from './crm-workspace.module.css'
 
 export type { CrmActivity, CrmContact, CrmDeal, CrmOwner, CrmTag, CrmTask } from './crm-workspace-data'
@@ -24,9 +23,9 @@ export interface CrmWorkspaceProps {
   contacts?: CrmContact[]
   /** Initial contacts when uncontrolled. */
   defaultContacts?: CrmContact[]
-  /** Called with the full list after any change: a call, a note, a star, a status or owner change, a deal moving stage or a new person. */
+  /** Called with the full list after any change: a call, a note, a star, a status or owner change, a contract moving stage or a new person. */
   onContactsChange?: (contacts: CrmContact[]) => void
-  /** Deal stages in order. The last one counts as won. */
+  /** Contract stages in order. The last one counts as won. */
   stages?: string[]
   /** Controlled id of the person shown in the record panel. */
   selectedId?: string
@@ -36,25 +35,25 @@ export interface CrmWorkspaceProps {
   onSelectedChange?: (id: string) => void
   /** The signed in user: author of notes and calls, and the owner behind My contacts. */
   currentUser?: string
-  /** Second line of the account row. */
+  /** Address shown beside the signed in user. */
   currentUserEmail?: string
   /** Owners for the filter and owner menus. */
   owners?: CrmOwner[]
-  /** Initial tasks for the Tasks page and the sidebar follow ups. */
+  /** Initial tasks for the Tasks page and the follow ups list. */
   defaultTasks?: CrmTask[]
   /** Called when a task is added or checked off. */
   onTasksChange?: (tasks: CrmTask[]) => void
   /** ISO day that relative dates, Going cold and overdue tasks are measured from. */
   today?: string
-  /** Workspace name in the sidebar. */
+  /** Team name in the header. */
   workspace?: string
-  /** Closed won target shown on the Deals page. */
+  /** Closed won target shown on the Contracts page. */
   monthlyTarget?: number
-  /** Saved view the people table opens on. */
+  /** Saved list the people table opens on. */
   defaultView?: CrmView
   /** Page the screen opens on. */
   defaultPage?: CrmPage
-  /** ISO currency for deal amounts. */
+  /** ISO currency for contract amounts. */
   currency?: string
   /** Locale for number formatting. */
   locale?: string
@@ -64,42 +63,54 @@ export interface CrmWorkspaceProps {
   className?: string
 }
 
-type SortKey = 'name' | 'company' | 'tag' | 'pipeline' | 'touch'
-type ColKey = 'company' | 'tag' | 'pipeline' | 'touch' | 'owner'
-const tones = ['var(--tone-teal)', 'var(--tone-sky)', 'var(--tone-orchid)', 'var(--tone-violet)', 'var(--tone-rose)', 'var(--tone-amber)']
-const toneFor = (s: string) => tones[[...s].reduce((n, ch) => n + ch.charCodeAt(0), 0) % tones.length]
+type SortKey = 'name' | 'company' | 'pipeline' | 'touch'
+type ColKey = 'company' | 'pipeline' | 'touch' | 'owner'
 const tagClass: Record<CrmTag, string> = { Customer: styles.tagCustomer, Lead: styles.tagLead, Partner: '', 'At risk': styles.tagAtrisk }
-const allTags: CrmTag[] = ['Customer', 'Lead', 'Partner', 'At risk']
+/** Wording shown for each stored status. Groups on the people page run in this order. */
+const tagLabel: Record<CrmTag, string> = { 'At risk': 'Needs attention', Lead: 'Scoping', Customer: 'Under contract', Partner: 'Referral partner' }
+const allTags: CrmTag[] = ['At risk', 'Lead', 'Customer', 'Partner']
 const colDefs: { id: ColKey; label: string; width: string }[] = [
-  { id: 'company', label: 'Company', width: 'minmax(8rem, 1.1fr)' },
-  { id: 'tag', label: 'Status', width: '6.5rem' },
-  { id: 'owner', label: 'Owner', width: '7rem' },
-  { id: 'pipeline', label: 'Open pipeline', width: '7.5rem' },
-  { id: 'touch', label: 'Last touch', width: '5.5rem' },
+  { id: 'company', label: 'Account', width: 'minmax(8rem, 1.1fr)' },
+  { id: 'owner', label: 'Handled by', width: '7rem' },
+  { id: 'pipeline', label: 'Open value', width: '7rem' },
+  { id: 'touch', label: 'Quiet for', width: '5.5rem' },
 ]
 
-/** A CRM workspace: a people table with saved views, filters, sorting and bulk actions, a record panel, and Companies, Deals and Tasks pages. */
+type NavButtonProps = { label: string; count?: number; active: boolean; mark: string; reduced: boolean; onClick: () => void }
+
+/** One entry in the section strip. The active entry carries a sliding rule. */
+function NavButton({ label, count, active, mark, reduced, onClick }: NavButtonProps) {
+  return (
+    <button type="button" className={cx(styles.navBtn, active && styles.navBtnOn)} aria-current={active ? 'page' : undefined} onClick={onClick}>
+      <span>{label}</span>
+      {count !== undefined && <span className={styles.navCount}>{count}</span>}
+      {active && <motion.span layoutId={mark} className={styles.navRule} transition={reduced ? transitions.instant : transitions.morph} />}
+    </button>
+  )
+}
+
+/** A client desk for a salvage team: clients grouped by relationship status with fold-away groups, status chips, sorting and bulk actions beside a record panel, plus Companies, Contracts and Tasks pages behind a collapsible section strip. */
 export function CrmWorkspace({
   contacts: contactsProp,
   defaultContacts = sampleContacts,
   onContactsChange,
-  stages = ['Qualified', 'Proposal', 'Negotiation', 'Won'],
+  stages = ['Enquiry', 'Survey', 'Quote', 'Contracted'],
   selectedId: selectedProp,
   defaultSelectedId,
   onSelectedChange,
-  currentUser = 'Ryan Sullivan',
-  currentUserEmail = 'ryan@vela.so',
+  currentUser = 'Ingrid Salo',
+  currentUserEmail = 'ingrid@kestrel-salvage.example',
   owners = sampleOwners,
   defaultTasks = sampleTasks,
   onTasksChange,
   today = '2026-11-12',
-  workspace = 'Vela',
-  monthlyTarget = 250000,
+  workspace = 'Kestrel Salvage',
+  monthlyTarget = 60000,
   defaultView = 'all',
   defaultPage = 'people',
   currency = 'USD',
   locale = 'en-US',
-  title = 'Contacts',
+  title = 'Clients',
   className,
 }: CrmWorkspaceProps) {
   const reduced = useReducedMotion()
@@ -118,12 +129,14 @@ export function CrmWorkspace({
   const [query, setQuery] = useState('')
   const [statusSel, setStatusSel] = useState<string[]>([])
   const [ownerSel, setOwnerSel] = useState<string[]>([])
-  const [cols, setCols] = useState<string[]>(['company', 'tag', 'pipeline', 'touch'])
-  const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'touch', dir: 'desc' })
+  const [cols, setCols] = useState<string[]>(['company', 'pipeline', 'touch'])
+  const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'touch', dir: 'asc' })
+  const [folded, setFolded] = useState<CrmTag[]>([])
   const [checked, setChecked] = useState<string[]>([])
   const [selState, setSelState] = useState(defaultSelectedId ?? defaultContacts[0]?.id ?? '')
   const selectedId = selectedProp ?? selState
   const [panel, setPanel] = useState<'closed' | 'record' | 'new'>('closed')
+  const [navOpen, setNavOpen] = useState(true)
   const [followOpen, setFollowOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [announce, setAnnounce] = useState('')
@@ -159,7 +172,6 @@ export function CrmWorkspace({
       switch (sort.key) {
         case 'name': return c.name
         case 'company': return c.company
-        case 'tag': return c.tag
         case 'pipeline': return pipe(c)
         default: return c.lastContactAt ?? ''
       }
@@ -173,6 +185,9 @@ export function CrmWorkspace({
   }, [contacts, view, query, statusSel, ownerSel, sort, currentUser, today, stages.length])
 
   const totalPipeline = rows.reduce((n, c) => n + pipelineOf(c), 0)
+  const groups = allTags.map((tag) => ({ tag, list: rows.filter((r) => r.tag === tag) })).filter((g) => g.list.length)
+  const navRows = groups.filter((g) => !folded.includes(g.tag)).flatMap((g) => g.list)
+  const quietCount = rows.filter(isCold).length
   const selected = contacts.find((c) => c.id === selectedId)
   const visibleCols = colDefs.filter((c) => cols.includes(c.id))
   const gridCols = `2rem minmax(10rem, 1.5fr) ${visibleCols.map((c) => c.width).join(' ')}`
@@ -186,24 +201,24 @@ export function CrmWorkspace({
   const addActivity = (c: CrmContact, a: Omit<CrmActivity, 'id' | 'date' | 'author'>) => ({ ...a, id: `${c.id}-${c.activity.length + 1}-${a.kind}`, date: today, author: currentUser })
 
   const copyCsv = async () => {
-    const lines = [['Name', 'Company', 'Status', 'Owner', 'Email', 'Open pipeline'], ...rows.map((c) => [c.name, c.company, c.tag, c.owner, c.email, String(pipelineOf(c))])]
+    const lines = [['Name', 'Account', 'Status', 'Handled by', 'Email', 'Open value'], ...rows.map((c) => [c.name, c.company, tagLabel[c.tag], c.owner, c.email, String(pipelineOf(c))])]
     const csv = lines.map((l) => l.map((v) => `"${v.replace(/"/g, '""')}"`).join(',')).join('\n')
-    try { await navigator.clipboard.writeText(csv); setCopied(true); setAnnounce('CSV copied.') } catch { setAnnounce('Could not copy the CSV.') }
+    try { await navigator.clipboard.writeText(csv); setCopied(true); setAnnounce('List copied as CSV.') } catch { setAnnounce('Could not copy the list.') }
     later(() => setCopied(false), 1800)
   }
 
   const onGridKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget || !rows.length) return
-    const i = Math.max(0, rows.findIndex((r) => r.id === selectedId))
-    const go = (n: number) => { e.preventDefault(); const id = rows[Math.max(0, Math.min(rows.length - 1, n))].id; select(id) }
+    if (e.target !== e.currentTarget || !navRows.length) return
+    const i = Math.max(0, navRows.findIndex((r) => r.id === selectedId))
+    const go = (n: number) => { e.preventDefault(); const id = navRows[Math.max(0, Math.min(navRows.length - 1, n))].id; select(id) }
     const k = e.key.toLowerCase()
     if (e.key === 'ArrowDown' || k === 'j') go(i + 1)
     else if (e.key === 'ArrowUp' || k === 'k') go(i - 1)
     else if (e.key === 'Home') go(0)
-    else if (e.key === 'End') go(rows.length - 1)
-    else if (e.key === 'Enter') { e.preventDefault(); openRecord(rows[i].id) }
-    else if (e.key === ' ' || k === 'x') { e.preventDefault(); toggleCheck(rows[i].id) }
-    else if (k === 's') { e.preventDefault(); toggleStar(rows[i]) }
+    else if (e.key === 'End') go(navRows.length - 1)
+    else if (e.key === 'Enter') { e.preventDefault(); openRecord(navRows[i].id) }
+    else if (e.key === ' ' || k === 'x') { e.preventDefault(); toggleCheck(navRows[i].id) }
+    else if (k === 's') { e.preventDefault(); toggleStar(navRows[i]) }
     else if (e.key === 'Escape') { if (checked.length) setChecked([]); else setPanel('closed') }
   }
 
@@ -214,52 +229,23 @@ export function CrmWorkspace({
 
   const followUps = tasks.filter((t) => !t.done).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 3)
 
-  const sidebar = (collapse: ReactNode) => (
-    <>
-      <SideBrand name={workspace} mark={<CircleDot size={14} />} collapse={collapse} />
-      <SideItem icon={Contact} label={title} count={contacts.length} active={page === 'people' && view === 'all'} onClick={() => goPage('people')} />
-      <SideItem icon={Building2} label="Companies" count={counts.companies} active={page === 'companies'} onClick={() => goPage('companies')} />
-      <SideItem icon={HandCoins} label="Deals" count={counts.deals} active={page === 'deals'} onClick={() => goPage('deals')} />
-      <SideItem icon={ListChecks} label="Tasks" count={counts.tasks} active={page === 'tasks'} onClick={() => goPage('tasks')} />
-      <SideLabel>Saved lists</SideLabel>
-      <SideItem icon={Users} label="My contacts" count={counts.mine} active={page === 'people' && view === 'mine'} onClick={() => goPage('people', 'mine')} />
-      <SideItem icon={Star} label="Favorites" count={counts.starred} active={page === 'people' && view === 'starred'} onClick={() => goPage('people', 'starred')} />
-      <SideItem icon={Clock} label="Going cold" count={counts.cold} active={page === 'people' && view === 'cold'} onClick={() => goPage('people', 'cold')} />
-      <SideLabel chevron={false}>{' '}</SideLabel>
-      <button type="button" className={cx(styles.followBtn)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', paddingLeft: 'var(--space-2)', fontSize: 'var(--text-xs)' }} aria-expanded={followOpen} onClick={() => setFollowOpen((v) => !v)}>
-        <ListTodo size={15} aria-hidden /><span style={{ flex: 1 }}>Follow ups</span>
-        <motion.span style={{ display: 'inline-flex' }} animate={{ rotate: followOpen ? 90 : 0 }} transition={fade}><ChevronRight size={12} aria-hidden /></motion.span>
-      </button>
-      <AnimatePresence initial={false}>
-        {followOpen && (
-          <motion.div className={styles.sideSub} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
-            {followUps.map((t) => {
-              const who = contacts.find((c) => c.id === t.contactId)
-              return <button key={t.id} type="button" className={styles.followBtn} onClick={() => { goPage('people'); if (who) openRecord(who.id) }}>{t.title}<span className={styles.muted}>{who?.name} · {dayDiff(t.due, today) > 0 ? 'Overdue' : formatDay(t.due, today).replace('Yesterday', 'Overdue')}</span></button>
-            })}
-            {!followUps.length && <span className={styles.followBtn}>Nothing to follow up.</span>}
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <SideAccount name={currentUser} email={currentUserEmail} />
-    </>
-  )
-
   const cellFor = (c: CrmContact, id: ColKey) => {
-    if (id === 'company') return <div key={id} className={styles.cell}><span className={styles.mark} style={{ ['--mark' as string]: toneFor(c.company) }} aria-hidden>{c.company[0]}</span>{c.company}</div>
-    if (id === 'tag') return <div key={id} className={styles.cell}><span className={cx(styles.status, tagClass[c.tag])}>{c.tag}</span></div>
+    if (id === 'company') return <div key={id} className={styles.cell}><span className={styles.stack}><span className={styles.line1}>{c.company || 'No account'}</span><span className={styles.sub}>{c.location}</span></span></div>
     if (id === 'owner') return <div key={id} className={styles.cell}>{c.owner}</div>
-    if (id === 'pipeline') { const p = pipelineOf(c); return <div key={id} className={cx(styles.cell, styles.right, !p && styles.muted)} style={{ justifyContent: 'flex-end' }}>{p ? fmt.format(p) : 'No open deals'}</div> }
-    return <div key={id} className={cx(styles.cell, isCold(c) && styles.cold)}>{formatDay(c.lastContactAt, today, c.lastContact)}{isCold(c) && <span className={styles.muted}> cold</span>}</div>
+    if (id === 'pipeline') { const p = pipelineOf(c); return <div key={id} className={cx(styles.cell, styles.right, !p && styles.muted)}>{p ? fmt.format(p) : 'Nothing open'}</div> }
+    const quiet = c.lastContactAt ? dayDiff(c.lastContactAt, today) : null
+    return <div key={id} className={cx(styles.cell, isCold(c) && styles.cold)}>{quiet === null ? c.lastContact : quiet <= 0 ? 'Spoke today' : quiet === 1 ? '1 day' : `${quiet} days`}</div>
   }
   const headFor = (id: ColKey) => {
-    const keyMap: Partial<Record<ColKey, SortKey>> = { company: 'company', tag: 'tag', pipeline: 'pipeline', touch: 'touch' }
+    const keyMap: Partial<Record<ColKey, SortKey>> = { company: 'company', pipeline: 'pipeline', touch: 'touch' }
     const k = keyMap[id]
     const label = colDefs.find((c) => c.id === id)?.label ?? id
-    return <div key={id} role="columnheader" aria-sort={k ? ariaSort(k) : undefined} className={cx(styles.cell, id === 'pipeline' && styles.right)} style={id === 'pipeline' ? { justifyContent: 'flex-end' } : undefined}>
+    return <div key={id} role="columnheader" aria-sort={k ? ariaSort(k) : undefined} className={cx(styles.cell, id === 'pipeline' && styles.right)}>
       {k ? <button type="button" className={cx(styles.headBtn, sort.key === k && styles.headOn)} onClick={() => sortBy(k)}>{label}{sortIcon(k)}</button> : label}
     </div>
   }
+  const toggleFold = (tag: CrmTag) => setFolded((f) => (f.includes(tag) ? f.filter((x) => x !== tag) : [...f, tag]))
+  const bodyRows = 1 + groups.length + navRows.length
 
   const people = (
     <>
@@ -267,18 +253,26 @@ export function CrmWorkspace({
         <AnimatePresence initial={false}>
           {checked.length === 0 ? (
             <motion.div key="filters" className={styles.slotLayer} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-              <label className={styles.search}><Search size={14} aria-hidden /><input type="search" aria-label="Search contacts" placeholder="Search contacts" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setQuery('') }} /></label>
-              <FilterMenu label="Status" icon={CircleDot} options={allTags.map((t) => ({ id: t, label: t }))} selected={statusSel} onChange={setStatusSel} />
-              <FilterMenu label="Owner" icon={Users} options={owners.map((o) => ({ id: o.name, label: o.name }))} selected={ownerSel} onChange={setOwnerSel} />
-              <span className={styles.spacer} />
-              <FilterMenu label="Properties" icon={Columns3} bare badge={false} options={colDefs.map((c) => ({ id: c.id, label: c.label }))} selected={cols} onChange={setCols} />
+              <label className={styles.search}><Search size={14} aria-hidden /><input type="search" aria-label="Find a client" placeholder="Name, account or role" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setQuery('') }} /></label>
+              <div className={styles.chips} role="group" aria-label="Show statuses">
+                {allTags.map((t) => (
+                  <button key={t} type="button" className={cx(styles.chip, tagClass[t], statusSel.includes(t) && styles.chipOn)} aria-pressed={statusSel.includes(t)} onClick={() => setStatusSel((v) => (v.includes(t) ? v.filter((x) => x !== t) : [...v, t]))}>
+                    {tagLabel[t]} <span className={styles.chipCount}>{contacts.filter((c) => c.tag === t).length}</span>
+                  </button>
+                ))}
+              </div>
+              <select className={styles.select} aria-label="Handled by" value={ownerSel[0] ?? ''} onChange={(e) => setOwnerSel(e.target.value ? [e.target.value] : [])}>
+                <option value="">Everyone</option>
+                {owners.map((o) => <option key={o.name} value={o.name}>{o.name}</option>)}
+              </select>
+              <FilterMenu label="Row details" icon={Columns3} bare badge={false} options={colDefs.map((c) => ({ id: c.id, label: c.label }))} selected={cols} onChange={setCols} />
             </motion.div>
           ) : (
             <motion.div key="bulk" className={styles.slotLayer} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
               <span className={styles.bulkCount} role="status">{checked.length} selected</span>
               <select className={styles.select} aria-label="Set status for selected" value="" onChange={(e) => { if (!e.target.value) return; commit(contacts.map((c) => (checked.includes(c.id) ? { ...c, tag: e.target.value as CrmTag } : c))); setAnnounce(`Status set for ${checked.length} people.`) }}>
                 <option value="">Set status</option>
-                {allTags.map((t) => <option key={t} value={t}>{t}</option>)}
+                {allTags.map((t) => <option key={t} value={t}>{tagLabel[t]}</option>)}
               </select>
               <select className={styles.select} aria-label="Set owner for selected" value="" onChange={(e) => { if (!e.target.value) return; commit(contacts.map((c) => (checked.includes(c.id) ? { ...c, owner: e.target.value } : c))); setAnnounce(`Owner set for ${checked.length} people.`) }}>
                 <option value="">Set owner</option>
@@ -292,31 +286,54 @@ export function CrmWorkspace({
         </AnimatePresence>
       </div>
       <div className={styles.tableWrap}>
-        <div ref={gridRef} className={cx(styles.grid, checked.length > 0 && styles.anyChecked)} role="grid" aria-label="Contacts" aria-rowcount={rows.length + 1} tabIndex={0} aria-activedescendant={rows.some((r) => r.id === selectedId) ? `${uid}-row-${selectedId}` : undefined} onKeyDown={onGridKey} style={{ ['--cols' as string]: gridCols }}>
+        <div ref={gridRef} className={cx(styles.grid, checked.length > 0 && styles.anyChecked)} role="grid" aria-label="Clients by status" aria-rowcount={bodyRows} tabIndex={0} aria-activedescendant={navRows.some((r) => r.id === selectedId) ? `${uid}-row-${selectedId}` : undefined} onKeyDown={onGridKey} style={{ ['--cols' as string]: gridCols }}>
           <div role="row" className={cx(styles.gridRow, styles.head)}>
             <div role="columnheader" className={cx(styles.cell, styles.check)}><input type="checkbox" aria-label="Select all" checked={rows.length > 0 && rows.every((r) => checked.includes(r.id))} onChange={(e) => setChecked(e.target.checked ? rows.map((r) => r.id) : [])} /></div>
-            <div role="columnheader" aria-sort={ariaSort('name')} className={styles.cell}><button type="button" className={cx(styles.headBtn, sort.key === 'name' && styles.headOn)} onClick={() => sortBy('name')}>Person{sortIcon('name')}</button></div>
+            <div role="columnheader" aria-sort={ariaSort('name')} className={styles.cell}><button type="button" className={cx(styles.headBtn, sort.key === 'name' && styles.headOn)} onClick={() => sortBy('name')}>Client{sortIcon('name')}</button></div>
             {visibleCols.map((c) => headFor(c.id))}
           </div>
-          <div className={styles.body} role="rowgroup">
-            {rows.map((c) => (
-              <div key={c.id} id={`${uid}-row-${c.id}`} role="row" aria-selected={checked.includes(c.id)} aria-current={panel === 'record' && selectedId === c.id ? 'true' : undefined} className={cx(styles.gridRow, selectedId === c.id && styles.rowSelected, checked.includes(c.id) && styles.rowChecked)} onClick={() => openRecord(c.id)}>
-                <div role="gridcell" className={cx(styles.cell, styles.check)} onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${c.name}`} checked={checked.includes(c.id)} onChange={() => toggleCheck(c.id)} tabIndex={-1} /></div>
-                <div role="gridcell" className={cx(styles.cell, styles.person)}>
-                  <img className={styles.avatar} src={v2Avatar(c.name)} alt="" />
-                  <span className={styles.personName}>{c.name}</span>
-                  <button type="button" tabIndex={-1} className={cx(styles.starBtn, !c.starred && styles.starOff)} aria-pressed={!!c.starred} aria-label={`${c.starred ? 'Remove' : 'Add'} ${c.name} ${c.starred ? 'from' : 'to'} favorites`} onClick={(e) => { e.stopPropagation(); toggleStar(c) }}><Star size={13} fill={c.starred ? 'currentColor' : 'none'} aria-hidden /></button>
+          {groups.map((g) => {
+            const open = !folded.includes(g.tag)
+            const sum = g.list.reduce((n, c) => n + pipelineOf(c), 0)
+            return (
+              <div key={g.tag} role="rowgroup" aria-label={tagLabel[g.tag]} className={styles.group}>
+                <div role="row" className={styles.groupHead}>
+                  <div role="gridcell" className={styles.groupCell}>
+                    <button type="button" className={styles.groupBtn} aria-expanded={open} aria-label={`${tagLabel[g.tag]}, ${g.list.length} ${g.list.length === 1 ? 'client' : 'clients'}`} onClick={() => toggleFold(g.tag)}>
+                      <motion.span className={styles.chev} initial={false} animate={{ rotate: open ? 90 : 0 }} transition={fade}><ChevronRight size={12} aria-hidden /></motion.span>
+                      <span className={cx(styles.status, tagClass[g.tag])}>{tagLabel[g.tag]}</span>
+                      <span className={styles.muted}>{g.list.length}</span>
+                    </button>
+                    <span className={styles.groupSum}>{sum ? fmt.format(sum) : 'Nothing open'}</span>
+                  </div>
                 </div>
-                {visibleCols.map((col) => cellFor(c, col.id))}
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.div key="rows" className={styles.body} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
+                      {g.list.map((c) => (
+                        <div key={c.id} id={`${uid}-row-${c.id}`} role="row" aria-selected={checked.includes(c.id)} aria-current={panel === 'record' && selectedId === c.id ? 'true' : undefined} className={cx(styles.gridRow, selectedId === c.id && styles.rowSelected, checked.includes(c.id) && styles.rowChecked)} onClick={() => openRecord(c.id)}>
+                          <div role="gridcell" className={cx(styles.cell, styles.check)} onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${c.name}`} checked={checked.includes(c.id)} onChange={() => toggleCheck(c.id)} tabIndex={-1} /></div>
+                          <div role="gridcell" className={cx(styles.cell, styles.person)}>
+                            <img className={styles.avatar} src={v2Avatar(c.name)} alt="" />
+                            <span className={styles.stack}><span className={cx(styles.line1, styles.personName)}>{c.name}</span><span className={styles.sub}>{c.role}</span></span>
+                            <button type="button" tabIndex={-1} className={cx(styles.starBtn, !c.starred && styles.starOff)} aria-pressed={!!c.starred} aria-label={`${c.starred ? 'Remove' : 'Add'} ${c.name} ${c.starred ? 'from' : 'to'} favorites`} onClick={(e) => { e.stopPropagation(); toggleStar(c) }}><Star size={13} fill={c.starred ? 'currentColor' : 'none'} aria-hidden /></button>
+                          </div>
+                          {visibleCols.map((col) => cellFor(c, col.id))}
+                        </div>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-            ))}
-          </div>
-          {!rows.length && <p className={styles.empty}>No people match these filters.</p>}
+            )
+          })}
+          {!rows.length && <p className={styles.empty}>No clients match these filters.</p>}
         </div>
       </div>
       <div className={styles.foot}>
-        <span className={styles.count}><InlineCounter value={rows.length} /> of {contacts.length} people</span>
-        <span className={styles.count}>Open pipeline <InlineCounter value={totalPipeline} prefix="$" /></span>
+        <span className={styles.count}>{groups.length} {groups.length === 1 ? 'group' : 'groups'}, {quietCount} quiet for two weeks or more</span>
+        <button type="button" className={styles.footBtn} onClick={copyCsv}><Copy size={12} aria-hidden />{copied ? 'Copied' : 'Copy list as CSV'}</button>
+        <span className={styles.count}>Open value <InlineCounter value={totalPipeline} prefix="$" /> across {rows.length} clients</span>
       </div>
     </>
   )
@@ -355,23 +372,25 @@ export function CrmWorkspace({
           <motion.div className={styles.meterFill} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: Math.min(1, wonTotal / monthlyTarget) }} transition={reduced ? transitions.instant : transitions.spring} />
         </div>
       </div>
-      <div className={styles.board}>
+      <div className={styles.stages}>
         {stages.map((s, si) => {
           const items = contacts.flatMap((c) => c.deals.filter((d) => d.stage === si).map((d) => ({ c, d })))
+          const subtotal = items.reduce((n, { d }) => n + d.amount, 0)
           return (
-            <section key={s} className={styles.column} aria-label={s}>
-              <h3 className={styles.columnHead}><span>{s}</span><span className={styles.muted}>{items.length}</span></h3>
+            <section key={s} className={styles.stage} aria-label={s}>
+              <h3 className={styles.stageHead}><span>{s}</span><span className={styles.muted}>{items.length} · {fmt.format(subtotal)}</span></h3>
               {items.map(({ c, d }) => (
-                <motion.article key={d.id} layout={!reduced} transition={reduced ? transitions.instant : transitions.layout} className={styles.card}>
-                  <span>{d.name}</span>
+                <motion.article key={d.id} layout={!reduced} transition={reduced ? transitions.instant : transitions.layout} className={styles.line}>
+                  <span className={styles.lineName}>{d.name}</span>
                   <span className={styles.cardMeta}>{c.name}, {c.company}</span>
-                  <span>{fmt.format(d.amount)}</span>
+                  <span className={styles.lineAmount}>{fmt.format(d.amount)}</span>
                   <div className={styles.cardActions}>
                     <button type="button" className={styles.mini} disabled={si === 0} aria-label={`Move ${d.name} to ${stages[si - 1] ?? s}`} onClick={() => moveDeal(c, d.id, -1)}>Back</button>
                     <button type="button" className={styles.mini} disabled={si === lastStage} aria-label={`Move ${d.name} to ${stages[si + 1] ?? s}`} onClick={() => moveDeal(c, d.id, 1)}>Advance</button>
                   </div>
                 </motion.article>
               ))}
+              {!items.length && <p className={styles.stageEmpty}>No contracts at this stage.</p>}
             </section>
           )
         })}
@@ -408,14 +427,14 @@ export function CrmWorkspace({
 
   const companiesPage = (
     <div className={styles.pageBody}>
-      <div role="table" aria-label="Companies" className={styles.grid} style={{ ['--cols' as string]: 'minmax(8rem, 1.2fr) minmax(8rem, 2fr) 7.5rem', minWidth: 0, padding: 0 }}>
+      <div role="table" aria-label="Companies" className={cx(styles.grid, styles.plainGrid)} style={{ ['--cols' as string]: 'minmax(8rem, 1.2fr) minmax(8rem, 2fr) 7.5rem' }}>
         <div role="row" className={cx(styles.gridRow, styles.head)}><div role="columnheader">Company</div><div role="columnheader">People</div><div role="columnheader" className={styles.right}>Open pipeline</div></div>
         <div className={styles.body} role="rowgroup">
           {companies.map((co) => (
             <div key={co.name} role="row" className={styles.gridRow}>
-              <div role="cell" className={styles.cell}><span className={styles.mark} style={{ ['--mark' as string]: toneFor(co.name) }} aria-hidden>{co.name[0]}</span>{co.name}</div>
+              <div role="cell" className={styles.cell}>{co.name}</div>
               <div role="cell" className={styles.cell}>{co.list.map((c) => c.name).join(', ')}</div>
-              <div role="cell" className={cx(styles.cell, !co.pipe && styles.muted)} style={{ justifyContent: 'flex-end' }}>{co.pipe ? fmt.format(co.pipe) : 'No open deals'}</div>
+              <div role="cell" className={cx(styles.cell, styles.right, !co.pipe && styles.muted)}>{co.pipe ? fmt.format(co.pipe) : 'No open deals'}</div>
             </div>
           ))}
         </div>
@@ -423,30 +442,92 @@ export function CrmWorkspace({
     </div>
   )
 
-  const pageTitle = page === 'people' ? title : page === 'companies' ? 'Companies' : page === 'deals' ? 'Deals' : 'Tasks'
+  const pageTitle = page === 'people' ? title : page === 'companies' ? 'Companies' : page === 'deals' ? 'Contracts' : 'Tasks'
+  const showPanel = page === 'people' && panel !== 'closed' && (panel === 'new' || !!selected)
+  const panelLabel = panel === 'new' ? 'New client' : 'Client record'
 
   return (
-    <WorkspaceShell
-      className={className}
-      label={`${workspace} CRM`}
-      sidebar={sidebar}
-      title={pageTitle}
-      actions={page === 'people' ? (
-        <>
-          <Button size="sm" variant="secondary" onClick={copyCsv} style={{ minWidth: '6.5rem' }}><Copy size={14} aria-hidden />{copied ? 'Copied' : 'Copy CSV'}</Button>
-          <Button size="sm" onClick={() => setPanel('new')}><Plus size={14} aria-hidden />New contact</Button>
-        </>
-      ) : null}
-      panel={page === 'people' && panel !== 'closed' ? (panel === 'new'
-        ? <NewPerson key="new" owners={owners} currentUser={currentUser} onClose={() => setPanel('closed')} onCreate={(c) => { commit([c, ...contacts]); select(c.id); setPanel('record'); setAnnounce(`${c.name} added.`) }} idBase={`${uid}-n${contacts.length}`} today={today} />
-        : selected ? <RecordPanel key={selected.id} c={selected} stages={stages} owners={owners} today={today} fmt={fmt} onClose={() => setPanel('closed')} onUpdate={(patch) => update(selected.id, patch)} onMove={(dealId, dir) => moveDeal(selected, dealId, dir)} onAnnounce={setAnnounce} addActivity={(a) => addActivity(selected, a)} reduced={reduced} later={later} currentUser={currentUser} /> : null) : null}
-      panelLabel="Contact record"
-      onPanelClose={() => setPanel('closed')}
-    >
-      {page === 'people' ? people : page === 'companies' ? companiesPage : page === 'deals' ? dealsPage : tasksPage}
+    <div className={cx(styles.root, className)} data-house role="region" aria-label={`${workspace} client desk`}>
+      <header className={styles.header}>
+        <button type="button" className={styles.iconButton} aria-label={navOpen ? 'Hide navigation' : 'Show navigation'} aria-expanded={navOpen} aria-controls={`${uid}-nav`} onClick={() => setNavOpen((v) => !v)}>
+          <PanelTop size={16} aria-hidden />
+        </button>
+        <h1 className={styles.title}>{pageTitle}</h1>
+        <span className={styles.meta}>{workspace}</span>
+        <div className={styles.actions}>
+          {page === 'people' && (
+            <Button size="sm" onClick={() => setPanel('new')}><Plus size={14} aria-hidden />Add client</Button>
+          )}
+        </div>
+      </header>
+
+      <AnimatePresence initial={false}>
+        {navOpen && (
+          <motion.div key="nav" id={`${uid}-nav`} className={styles.navWrap} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
+            <LayoutGroup id={uid}>
+              <nav className={styles.nav} aria-label="Sections">
+                <div className={styles.navRow}>
+                  <NavButton label={title} count={contacts.length} active={page === 'people' && view === 'all'} mark="page" reduced={reduced} onClick={() => goPage('people')} />
+                  <NavButton label="Companies" count={counts.companies} active={page === 'companies'} mark="page" reduced={reduced} onClick={() => goPage('companies')} />
+                  <NavButton label="Contracts" count={counts.deals} active={page === 'deals'} mark="page" reduced={reduced} onClick={() => goPage('deals')} />
+                  <NavButton label="Tasks" count={counts.tasks} active={page === 'tasks'} mark="page" reduced={reduced} onClick={() => goPage('tasks')} />
+                  <span className={styles.spacer} />
+                  <button type="button" className={styles.follow} aria-expanded={followOpen} onClick={() => setFollowOpen((v) => !v)}>
+                    <span>Follow ups</span>
+                    <motion.span className={styles.chev} animate={{ rotate: followOpen ? 90 : 0 }} transition={fade}><ChevronRight size={12} aria-hidden /></motion.span>
+                  </button>
+                </div>
+                <div className={styles.navRow}>
+                  <span className={styles.navLabel}>Saved lists</span>
+                  <NavButton label="My contacts" count={counts.mine} active={page === 'people' && view === 'mine'} mark="list" reduced={reduced} onClick={() => goPage('people', 'mine')} />
+                  <NavButton label="Favorites" count={counts.starred} active={page === 'people' && view === 'starred'} mark="list" reduced={reduced} onClick={() => goPage('people', 'starred')} />
+                  <NavButton label="Going cold" count={counts.cold} active={page === 'people' && view === 'cold'} mark="list" reduced={reduced} onClick={() => goPage('people', 'cold')} />
+                </div>
+              </nav>
+            </LayoutGroup>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence initial={false}>
+        {followOpen && (
+          <motion.ul key="follow" className={styles.followList} aria-label="Follow ups" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
+            {followUps.map((t) => {
+              const who = contacts.find((c) => c.id === t.contactId)
+              return (
+                <li key={t.id}>
+                  <button type="button" className={styles.followBtn} onClick={() => { goPage('people'); if (who) openRecord(who.id) }}>
+                    <span>{t.title}</span>
+                    <span className={styles.muted}>{who?.name} · {dayDiff(t.due, today) > 0 ? 'Overdue' : formatDay(t.due, today)}</span>
+                  </button>
+                </li>
+              )
+            })}
+            {!followUps.length && <li className={styles.followNone}>Nothing to follow up.</li>}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+
+      <div className={cx(styles.split, showPanel && styles.splitOpen)}>
+        <div className={styles.page}>
+          {page === 'people' ? people : page === 'companies' ? companiesPage : page === 'deals' ? dealsPage : tasksPage}
+        </div>
+        <AnimatePresence initial={false}>
+          {showPanel && (
+            <motion.aside key="panel" className={styles.panel} aria-label={panelLabel} initial={reduced ? { opacity: 0 } : { opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: 16, transition: transitions.exit }} transition={reduced ? transitions.instant : transitions.enter}>
+              {panel === 'new'
+                ? <NewPerson key="new" owners={owners} currentUser={currentUser} onClose={() => setPanel('closed')} onCreate={(c) => { commit([c, ...contacts]); select(c.id); setPanel('record'); setAnnounce(`${c.name} added.`) }} idBase={`${uid}-n${contacts.length}`} today={today} />
+                : selected ? <RecordPanel key={selected.id} c={selected} stages={stages} owners={owners} today={today} fmt={fmt} onClose={() => setPanel('closed')} onUpdate={(patch) => update(selected.id, patch)} onMove={(dealId, dir) => moveDeal(selected, dealId, dir)} onAnnounce={setAnnounce} addActivity={(a) => addActivity(selected, a)} reduced={reduced} later={later} currentUser={currentUser} email={currentUserEmail} /> : null}
+            </motion.aside>
+          )}
+        </AnimatePresence>
+      </div>
       <span className={styles.live} role="status" aria-live="polite">{announce}</span>
-    </WorkspaceShell>
+    </div>
   )
+}
+
+function PanelClose({ onClick }: { onClick: () => void }) {
+  return <button type="button" className={styles.iconButton} aria-label="Close panel" onClick={onClick}><X size={16} aria-hidden /></button>
 }
 
 type RecordProps = {
@@ -456,6 +537,7 @@ type RecordProps = {
   today: string
   fmt: Intl.NumberFormat
   currentUser: string
+  email: string
   reduced: boolean
   later: (fn: () => void, ms: number) => void
   onClose: () => void
@@ -465,7 +547,7 @@ type RecordProps = {
   addActivity: (a: Omit<CrmActivity, 'id' | 'date' | 'author'>) => CrmActivity
 }
 
-function RecordPanel({ c, stages, owners, today, fmt, currentUser, reduced, later, onClose, onUpdate, onMove, onAnnounce, addActivity }: RecordProps) {
+function RecordPanel({ c, stages, owners, today, fmt, currentUser, email, reduced, later, onClose, onUpdate, onMove, onAnnounce, addActivity }: RecordProps) {
   const uid = useId()
   const [section, setSection] = useState<'timeline' | 'deals'>('timeline')
   const [note, setNote] = useState('')
@@ -491,66 +573,68 @@ function RecordPanel({ c, stages, owners, today, fmt, currentUser, reduced, late
     <div className={styles.rec}>
       <div className={styles.recHead}>
         <img className={styles.recAvatar} src={v2Avatar(c.name, 192)} alt="" />
-        <div style={{ flex: 1, minWidth: 0 }}><h2 className={styles.recName}>{c.name}</h2><p className={styles.recSub}>{c.role}, {c.company || 'Not added'}</p></div>
+        <div className={styles.recTitle}><h2 className={styles.recName}>{c.name}</h2><p className={styles.recSub}>{c.role}, {c.company || 'Not added'}</p></div>
         <PanelClose onClick={onClose} />
       </div>
-      <div className={styles.quick}>
-        <Button size="sm" variant="secondary" onClick={copyEmail} style={{ minWidth: '7rem' }}><Copy size={14} aria-hidden />{copied ? 'Copied' : 'Copy email'}</Button>
-        <Button size="sm" variant="secondary" onClick={logCall}><Phone size={14} aria-hidden />Log call</Button>
-        <Button size="sm" variant="secondary" aria-pressed={!!c.starred} onClick={() => onUpdate({ starred: !c.starred })}><Star size={14} fill={c.starred ? 'currentColor' : 'none'} aria-hidden />{c.starred ? 'Favorite' : 'Favorite'}</Button>
-      </div>
-      <dl className={styles.fields}>
-        <div className={styles.fieldRow}><dt>Status</dt><dd><select className={styles.select} aria-label="Status" value={c.tag} onChange={(e) => onUpdate({ tag: e.target.value as CrmTag })}>{allTags.map((t) => <option key={t}>{t}</option>)}</select></dd></div>
-        <div className={styles.fieldRow}><dt>Owner</dt><dd><select className={styles.select} aria-label="Owner" value={c.owner} onChange={(e) => onUpdate({ owner: e.target.value })}>{[...new Set([c.owner, ...owners.map((o) => o.name)])].map((o) => <option key={o}>{o}</option>)}</select></dd></div>
-        <div className={styles.fieldRow}><dt>Email</dt><dd>{c.email}</dd></div>
-        <div className={styles.fieldRow}><dt>Phone</dt><dd>{c.phone}</dd></div>
-        <div className={styles.fieldRow}><dt>Location</dt><dd>{c.location}</dd></div>
-      </dl>
-      <LayoutGroup id={uid}>
-        <div className={styles.sections} role="tablist" aria-label="Record sections" onKeyDown={onSectionKey}>
-          {(['timeline', 'deals'] as const).map((s) => (
-            <button key={s} type="button" role="tab" aria-selected={section === s} tabIndex={section === s ? 0 : -1} className={cx(styles.section, section === s && styles.sectionOn)} onClick={() => setSection(s)}>
-              {s === 'timeline' ? 'Timeline' : `Deals ${c.deals.length}`}
-              {section === s && <motion.span layoutId="rec-underline" className={styles.underline} transition={reduced ? transitions.instant : transitions.morph} />}
-            </button>
-          ))}
+      <div className={styles.recBody}>
+        <div className={styles.quick}>
+          <Button size="sm" variant="secondary" onClick={copyEmail} className={styles.wide}><Copy size={14} aria-hidden />{copied ? 'Copied' : 'Copy email'}</Button>
+          <Button size="sm" variant="secondary" onClick={logCall}><Phone size={14} aria-hidden />Log call</Button>
+          <Button size="sm" variant="secondary" aria-pressed={!!c.starred} onClick={() => onUpdate({ starred: !c.starred })}><Star size={14} fill={c.starred ? 'currentColor' : 'none'} aria-hidden />Favorite</Button>
         </div>
-      </LayoutGroup>
-      {section === 'timeline' ? (
-        <>
-          <div className={styles.composer}>
-            <textarea className={styles.input} aria-label="Add a note" placeholder="Add a note" value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); saveNote() } }} />
-            <div><Button size="sm" disabled={!note.trim()} onClick={saveNote}>Save note</Button></div>
+        <dl className={styles.fields}>
+          <div className={styles.fieldRow}><dt>Status</dt><dd><select className={styles.select} aria-label="Status" value={c.tag} onChange={(e) => onUpdate({ tag: e.target.value as CrmTag })}>{allTags.map((t) => <option key={t} value={t}>{tagLabel[t]}</option>)}</select></dd></div>
+          <div className={styles.fieldRow}><dt>Handled by</dt><dd><select className={styles.select} aria-label="Handled by" value={c.owner} onChange={(e) => onUpdate({ owner: e.target.value })}>{[...new Set([c.owner, ...owners.map((o) => o.name)])].map((o) => <option key={o}>{o}</option>)}</select></dd></div>
+          <div className={styles.fieldRow}><dt>Email</dt><dd>{c.email}</dd></div>
+          <div className={styles.fieldRow}><dt>Phone</dt><dd>{c.phone}</dd></div>
+          <div className={styles.fieldRow}><dt>Port</dt><dd>{c.location}</dd></div>
+        </dl>
+        <LayoutGroup id={uid}>
+          <div className={styles.sections} role="tablist" aria-label="Record sections" onKeyDown={onSectionKey}>
+            {(['timeline', 'deals'] as const).map((s) => (
+              <button key={s} type="button" role="tab" aria-selected={section === s} tabIndex={section === s ? 0 : -1} className={cx(styles.section, section === s && styles.sectionOn)} onClick={() => setSection(s)}>
+                {s === 'timeline' ? 'Timeline' : `Deals ${c.deals.length}`}
+                {section === s && <motion.span layoutId="rec-rule" className={styles.navRule} transition={reduced ? transitions.instant : transitions.morph} />}
+              </button>
+            ))}
           </div>
-          <ul className={styles.timeline} aria-label="Timeline">
-            <AnimatePresence initial={false}>
-              {c.activity.map((a) => (
-                <motion.li key={a.id} className={styles.tlWrap} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} transition={slide}>
-                  <div className={styles.tl}><span>{a.title}</span>{a.body && <span className={styles.cardMeta}>{a.body}</span>}<span className={styles.tlMeta}>{formatDay(a.date, today)} · {a.at}{a.author ? ` · ${a.author}` : ''}</span></div>
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </ul>
-        </>
-      ) : (
-        <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
-          {c.deals.map((d) => (
-            <div key={d.id} className={styles.dealRow}>
-              <span>{d.name}</span>
-              <span className={styles.cardMeta}>{fmt.format(d.amount)} · {stages[d.stage]}</span>
-              <div className={styles.track} role="img" aria-label={`Stage ${stages[d.stage]}, ${d.stage + 1} of ${stages.length}`}>
-                {stages.map((s, i) => <motion.span key={s} className={cx(styles.seg, i <= d.stage && (d.stage === stages.length - 1 ? styles.segWon : styles.segOn))} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: i * stagger.item }} />)}
-              </div>
-              <div className={styles.cardActions}>
-                <button type="button" className={styles.mini} disabled={d.stage === 0} onClick={() => onMove(d.id, -1)}>Back</button>
-                <button type="button" className={styles.mini} disabled={d.stage === stages.length - 1} onClick={() => onMove(d.id, 1)}>Advance</button>
-              </div>
+        </LayoutGroup>
+        {section === 'timeline' ? (
+          <>
+            <div className={styles.composer}>
+              <textarea className={styles.input} aria-label="Add a note" placeholder="Add a note" value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); saveNote() } }} />
+              <div><Button size="sm" disabled={!note.trim()} onClick={saveNote}>Save note</Button></div>
             </div>
-          ))}
-          {!c.deals.length && <p className={styles.empty}>No deals yet.</p>}
-        </div>
-      )}
-      <span className={styles.tlMeta}>Signed in as {currentUser}</span>
+            <ul className={styles.timeline} aria-label="Timeline">
+              <AnimatePresence initial={false}>
+                {c.activity.map((a) => (
+                  <motion.li key={a.id} className={styles.tlWrap} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} transition={slide}>
+                    <div className={styles.tl}><span>{a.title}</span>{a.body && <span className={styles.cardMeta}>{a.body}</span>}<span className={styles.tlMeta}>{formatDay(a.date, today)} · {a.at}{a.author ? ` · ${a.author}` : ''}</span></div>
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
+          </>
+        ) : (
+          <div className={styles.dealList}>
+            {c.deals.map((d) => (
+              <div key={d.id} className={styles.dealRow}>
+                <span>{d.name}</span>
+                <span className={styles.cardMeta}>{fmt.format(d.amount)} · {stages[d.stage]}</span>
+                <div className={styles.track} role="img" aria-label={`Stage ${stages[d.stage]}, ${d.stage + 1} of ${stages.length}`} style={{ ['--stages' as string]: stages.length }}>
+                  {stages.map((s, i) => <motion.span key={s} className={cx(styles.seg, i <= d.stage && (d.stage === stages.length - 1 ? styles.segWon : styles.segOn))} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: i * stagger.item }} />)}
+                </div>
+                <div className={styles.cardActions}>
+                  <button type="button" className={styles.mini} disabled={d.stage === 0} onClick={() => onMove(d.id, -1)}>Back</button>
+                  <button type="button" className={styles.mini} disabled={d.stage === stages.length - 1} onClick={() => onMove(d.id, 1)}>Advance</button>
+                </div>
+              </div>
+            ))}
+            {!c.deals.length && <p className={styles.empty}>No contracts yet.</p>}
+          </div>
+        )}
+        <span className={styles.tlMeta}>Signed in as {currentUser}, {email}</span>
+      </div>
     </div>
   )
 }
@@ -565,14 +649,16 @@ function NewPerson({ owners, currentUser, onClose, onCreate, idBase, today }: { 
   }
   return (
     <form className={styles.form} onSubmit={submit} noValidate onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}>
-      <div className={styles.recHead}><h2 className={styles.recName} style={{ flex: 1 }}>New contact</h2><PanelClose onClick={onClose} /></div>
-      <label className={styles.formField}>Name<input className={styles.input} value={f.name} aria-invalid={!!err} autoFocus onChange={(e) => { setF({ ...f, name: e.target.value }); setErr('') }} /></label>
-      {err && <p role="alert" className={styles.overdue}>{err}</p>}
-      <label className={styles.formField}>Company<input className={styles.input} value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} /></label>
-      <label className={styles.formField}>Email<input className={styles.input} type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
-      <label className={styles.formField}>Status<select className={styles.select} value={f.tag} onChange={(e) => setF({ ...f, tag: e.target.value as CrmTag })}>{allTags.map((t) => <option key={t}>{t}</option>)}</select></label>
-      <label className={styles.formField}>Owner<select className={styles.select} value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value })}>{[...new Set([currentUser, ...owners.map((o) => o.name)])].map((o) => <option key={o}>{o}</option>)}</select></label>
-      <div><Button type="submit">Add contact</Button></div>
+      <div className={styles.recHead}><h2 className={cx(styles.recName, styles.recTitle)}>New client</h2><PanelClose onClick={onClose} /></div>
+      <div className={styles.recBody}>
+        <label className={styles.formField}>Name<input className={styles.input} value={f.name} aria-invalid={!!err} autoFocus onChange={(e) => { setF({ ...f, name: e.target.value }); setErr('') }} /></label>
+        {err && <p role="alert" className={styles.overdue}>{err}</p>}
+        <label className={styles.formField}>Company<input className={styles.input} value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} /></label>
+        <label className={styles.formField}>Email<input className={styles.input} type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+        <label className={styles.formField}>Status<select className={styles.select} value={f.tag} onChange={(e) => setF({ ...f, tag: e.target.value as CrmTag })}>{allTags.map((t) => <option key={t} value={t}>{tagLabel[t]}</option>)}</select></label>
+        <label className={styles.formField}>Handled by<select className={styles.select} value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value })}>{[...new Set([currentUser, ...owners.map((o) => o.name)])].map((o) => <option key={o}>{o}</option>)}</select></label>
+        <div><Button type="submit">Save client</Button></div>
+      </div>
     </form>
   )
 }

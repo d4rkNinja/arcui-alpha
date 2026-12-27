@@ -1,8 +1,10 @@
-/** Sample content for the logo field. Names are plain text, marks are generic shapes drawn here; none imply an endorsement. */
+import { reelMarkPaths } from './customer-logos-art'
+
+/** Sample content for the depositor index. Every collection, person and figure is fictional. */
 export type LogoShape = 'bars' | 'ring' | 'square' | 'peak' | 'bolt' | 'drop' | 'dots' | 'petal' | 'cube' | 'wave' | 'star' | 'leaf'
 
 export type LogoCaseStudy = {
-  /** Headline result, such as "3x". */
+  /** Headline result, such as "312 reels". */
   stat: string
   /** What the result measures. */
   statLabel: string
@@ -21,43 +23,45 @@ export type LogoFieldBrand = {
   caseStudy?: LogoCaseStudy
 }
 
-/** Path data for every shape on a 24 by 24 grid, filled with the mark colour. */
-export const shapePaths: Record<LogoShape, string> = {
-  bars: 'M4 3h5v18H4zM10 9h5v12h-5zM16 5h4v16h-4z',
-  ring: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z',
-  square: 'M3 3h18v18H3zM8 8v8h8V8z',
-  peak: 'M12 3 22 20H2z',
-  bolt: 'M13 2 4 14h6l-1 8 9-12h-6z',
-  drop: 'M12 2c4 5 7 8.5 7 12a7 7 0 0 1-14 0c0-3.500 3-7 7-12z',
-  dots: 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM6 14a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM18 14a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
-  petal: 'M12 2c3 3 3 7 0 10-3-3-3-7 0-10zM22 12c-3 3-7 3-10 0 3-3 7-3 10 0zM12 22c-3-3-3-7 0-10 3 3 3 7 0 10zM2 12c3-3 7-3 10 0-3 3-7 3-10 0z',
-  cube: 'M12 2 21 7v10l-9 5-9-5V7zM12 12l7-4M12 12v8M12 12 5 8',
-  wave: 'M2 12c3-6 6-6 10 0s7 6 10 0v6c-3 6-6 6-10 0s-7-6-10 0z',
-  star: 'M12 2l2.900 6.600 7.100.700-5.300 4.800 1.500 7-6.200-3.700-6.200 3.700 1.500-7L2 9.300l7.100-.700z',
-  leaf: 'M4 20C4 9 10 4 20 4c0 10-5 16-16 16zM4 20 14 10',
-}
+/** Path data for every mark on a 24 by 24 grid, filled with the mark colour. */
+export const shapePaths: Record<LogoShape, string> = reelMarkPaths
 
-const stats: [string, string][] = [['3x', 'faster releases'], ['42%', 'fewer support tickets'], ['18 days', 'saved per quarter'], ['2.4x', 'more trials started'], ['61%', 'less design rework'], ['9 hours', 'saved every week']]
-const quotes = [
-  'Shared tokens ended the arguments about spacing. We ship on Fridays now.',
-  'Every team starts from the same motion presets, so the product feels like one thing.',
-  'We replaced three internal libraries with one and nobody missed them.',
-  'Accessibility stopped being a late review and became the default.',
+const stats: [string, string][] = [
+  ['312 reels', 'saved from vinegar syndrome'],
+  ['41 hours', 'of lost newsreel found'],
+  ['1923', 'the oldest print we scanned'],
+  ['97%', 'of frames recovered after mould lifting'],
+  ['58 cans', 'rehoused in cool storage'],
+  ['6 weeks', 'from damp attic to digital master'],
 ]
-const people: [string, string][] = [['Ana Ruiz', 'Head of engineering'], ['Marcus Johnson', 'Design lead'], ['Sofia Ramirez', 'Product manager'], ['Daniel Kim', 'CTO'], ['Olivia Bennett', 'VP of product'], ['Ryan Sullivan', 'Staff engineer']]
+const quotes = [
+  'The reels arrived curled like pastry. Three months later we watched the harvest parade in full colour.',
+  'Nobody in the village knew the club had filmed the 1951 flood. Now the school shows it every spring.',
+  'They matched each splice to the original cutting notes, which is the part we never expected.',
+  'Our donor wept at the first screening. The sound of the projector was left in on purpose.',
+  'Every can came back with a card listing what was fixed and what was left alone.',
+]
+const people: [string, string][] = [
+  ['Ines Valdane', 'Collections manager'],
+  ['Torvald Pryce', 'Honorary curator'],
+  ['Mirela Osk', 'Programme director'],
+  ['Bram Achterberg', 'Volunteer projectionist'],
+  ['Keziah Lund', 'Estate trustee'],
+  ['Hollis Wren', 'Head librarian'],
+]
 
 const raw: [string, LogoShape, string][] = [
-  ['Figma', 'petal', 'tone-rose'], ['Linear', 'ring', 'tone-violet'], ['Notion', 'square', 'foreground'], ['Slack', 'dots', 'tone-orchid'],
-  ['GitHub', 'cube', 'foreground'], ['Stripe', 'wave', 'tone-violet'], ['Vercel', 'peak', 'foreground'], ['Google Drive', 'peak', 'tone-amber'],
-  ['Airbnb', 'drop', 'tone-rose'], ['Spotify', 'ring', 'success'], ['Shopify', 'leaf', 'success'], ['Dropbox', 'cube', 'link-accent'],
-  ['Discord', 'dots', 'tone-violet'], ['Atlassian', 'peak', 'link-accent'], ['Asana', 'dots', 'tone-rose'], ['Framer', 'bars', 'link-accent'],
-  ['Supabase', 'bolt', 'success'], ['Webflow', 'wave', 'link-accent'], ['HubSpot', 'petal', 'tone-amber'], ['Loom', 'star', 'tone-violet'],
-  ['Duolingo', 'leaf', 'success'], ['Cloudflare', 'wave', 'tone-amber'], ['Raycast', 'bolt', 'danger'], ['Pinterest', 'drop', 'danger'],
+  ['Halden Film Trust', 'bars', 'tone-rose'], ['Brightwater Cinematheque', 'ring', 'tone-violet'], ['Orrin Valley Newsreels', 'square', 'foreground'], ['Saltmarsh Cine Club', 'dots', 'tone-orchid'],
+  ['Kestrel Pictures Estate', 'cube', 'foreground'], ['Northgate Mill Archive', 'wave', 'tone-violet'], ['Pellam Harbour Board', 'peak', 'foreground'], ['Quillon Opera Society', 'drop', 'tone-amber'],
+  ['Ardent Road Studios', 'ring', 'tone-rose'], ['Vesper Lane Cinema', 'leaf', 'success'], ['Corran County Library', 'cube', 'link-accent'], ['Dunmore Railway Museum', 'bars', 'link-accent'],
+  ['Ebbfleet Schools Unit', 'dots', 'tone-violet'], ['Fallowmere Dance Company', 'petal', 'tone-amber'], ['Garnet Hill Broadcasting', 'peak', 'danger'], ['Harrow and Teale Estate', 'dots', 'tone-rose'],
+  ['Isling Fishing Co-op', 'wave', 'link-accent'], ['Juniper Street Players', 'leaf', 'success'], ['Kelda Mining Heritage', 'bolt', 'tone-amber'], ['Larkspur Home Movies', 'petal', 'tone-orchid'],
+  ['Marlow Fen Parish', 'star', 'tone-violet'], ['Nettlebed Puppet Theatre', 'star', 'danger'], ['Oakhurst Lantern Society', 'bolt', 'success'], ['Pennywhistle Newsreel', 'drop', 'link-accent'],
 ]
 
-/** Twenty four sample brands, each with a generated case study. */
+/** Twenty four sample collections, each with a generated restoration story. */
 export const sampleBrands: LogoFieldBrand[] = raw.map(([name, shape, tone], i) => ({
-  id: name.toLowerCase().replace(/\s+/g, '-'),
+  id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
   name,
   shape,
   tone,

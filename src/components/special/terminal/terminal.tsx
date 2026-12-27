@@ -1,12 +1,13 @@
 'use client'
 import { animate, motion } from 'motion/react'
-import { Check, Copy, Pause, Play, RotateCcw, CircleX, TriangleAlert } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { Check, Circle, Copy, Pause, Play, RotateCcw, CircleX, TriangleAlert } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx, seeded } from '../../../utilities/cx'
+import { tentArt } from './terminal-art'
 import s from './terminal.module.css'
 
 export type TerminalTone = 'default' | 'muted' | 'success' | 'warning' | 'danger' | 'accent'
@@ -28,39 +29,40 @@ export type TerminalStep = {
 
 const sampleSteps: TerminalStep[] = [
   {
-    command: 'npx create-next-app@latest acme --ts --app',
+    command: 'sporectl trays load shelf-2 --blend oat-straw',
     output: [
-      { text: 'Creating a new Next.js app in ~/acme', tone: 'muted', delay: 0.2 },
-      { kind: 'progress', label: 'Installing dependencies', seconds: 2.7, delay: 0.2 },
-      { text: 'Success! Created acme at ~/acme', tone: 'success', delay: 0.3 },
+      { text: 'Scanning the barcodes on shelf 2', tone: 'muted', delay: 0.2 },
+      { kind: 'progress', label: 'Counting trays', seconds: 2.6, delay: 0.2 },
+      { text: '14 trays found, 2 are past their colonised date', tone: 'default', delay: 0.3 },
+      { text: 'Trays S2-09 and S2-12 need to move to the cold room', tone: 'warning', delay: 0.3 },
     ],
     pause: 0.6,
   },
   {
-    command: 'npx shadcn@latest add button card',
-    cwd: '~/acme',
+    command: 'sporectl drip run shelf-2 --litres 3.5 --every 6h',
+    cwd: 'shelf2',
     output: [
-      { kind: 'task', label: 'Adding components', done: '1.4s', seconds: 1.4, delay: 0.2 },
-      { text: 'Added button and card to components/ui', tone: 'success', delay: 0.2 },
+      { kind: 'task', label: 'Priming the drip line', done: '1.1s', seconds: 1.1, delay: 0.2 },
+      { text: 'Drip schedule saved, first run at 18:00', tone: 'success', delay: 0.2 },
     ],
     pause: 0.6,
   },
   {
-    command: 'npm run dev',
+    command: 'sporectl harvest plan --window 36h --note "second flush on S2-04"',
     output: [
-      { text: 'Next.js 15 starting', tone: 'accent', delay: 0.3 },
-      { text: 'Local: http://localhost:3000', tone: 'muted', delay: 0.2 },
-      { text: 'Ready in 612ms', tone: 'success', delay: 0.4 },
+      { text: 'Picking order drawn up for 6 trays', tone: 'accent', delay: 0.3 },
+      { text: 'Sheet: http://shed.local/harvest/plan', tone: 'muted', delay: 0.2 },
+      { text: 'Ready, the first pick is at 06:15', tone: 'success', delay: 0.4 },
     ],
     pause: 0.5,
   },
 ]
 
 type Compiled =
-  | { kind: 'cmd'; cwd: string; command: string; start: number; times: number[]; end: number }
-  | { kind: 'text'; at: number; text: string; tone: TerminalTone }
-  | { kind: 'progress'; at: number; label: string; dur: number }
-  | { kind: 'task'; at: number; label: string; done: string; dur: number }
+  | { kind: 'cmd'; n: number; cwd: string; command: string; start: number; times: number[]; end: number }
+  | { kind: 'text'; n: number; at: number; text: string; tone: TerminalTone }
+  | { kind: 'progress'; n: number; at: number; label: string; dur: number }
+  | { kind: 'task'; n: number; at: number; label: string; done: string; dur: number }
 
 const hash = (text: string) => Array.from(text).reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483647, 7)
 
@@ -71,6 +73,7 @@ function compile(steps: TerminalStep[], cwd0: string) {
   let cwd = cwd0
   for (const step of steps) {
     cwd = step.cwd ?? cwd
+    const n = starts.length + 1
     const rnd = seeded(hash(step.command))
     t += 0.35 + rnd() * 0.2
     const start = t
@@ -84,25 +87,25 @@ function compile(steps: TerminalStep[], cwd0: string) {
       t += gap
       times.push(t)
     })
-    lines.push({ kind: 'cmd', cwd, command: step.command, start, times, end: t })
+    lines.push({ kind: 'cmd', n, cwd, command: step.command, start, times, end: t })
     for (const out of step.output ?? []) {
       if (typeof out === 'string') {
         t += 0.2
-        lines.push({ kind: 'text', at: t, text: out, tone: 'default' })
+        lines.push({ kind: 'text', n, at: t, text: out, tone: 'default' })
       } else if ('kind' in out) {
         t += out.delay ?? 0.2
         const dur = out.seconds ?? 1.2
-        if (out.kind === 'progress') lines.push({ kind: 'progress', at: t, label: out.label, dur })
-        else lines.push({ kind: 'task', at: t, label: out.label, done: out.done ?? `${dur.toFixed(1)}s`, dur })
+        if (out.kind === 'progress') lines.push({ kind: 'progress', n, at: t, label: out.label, dur })
+        else lines.push({ kind: 'task', n, at: t, label: out.label, done: out.done ?? `${dur.toFixed(1)}s`, dur })
         t += dur
       } else {
         t += out.delay ?? 0.2
-        lines.push({ kind: 'text', at: t, text: out.text, tone: out.tone ?? 'default' })
+        lines.push({ kind: 'text', n, at: t, text: out.text, tone: out.tone ?? 'default' })
       }
     }
     t += step.pause ?? 0.5
   }
-  lines.push({ kind: 'cmd', cwd, command: '', start: t, times: [], end: t })
+  lines.push({ kind: 'cmd', n: 0, cwd, command: '', start: t, times: [], end: t })
   return { lines, starts, total: t + 1 }
 }
 
@@ -136,7 +139,6 @@ function classify(command: string): Kind[] {
 }
 
 const braille = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
-const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
 
 function Typed({ command, count }: { command: string; count: number }) {
   const kinds = useMemo(() => classify(command), [command])
@@ -156,11 +158,11 @@ function Text({ text }: { text: string }) {
   return <>{parts.map((p, i) => (i % 2 ? <span key={i} className={s.link}>{p}</span> : p))}</>
 }
 
-/** Props for the terminal. */
+/** Props for the console. */
 export type TerminalProps = {
   /** The session in order. */
   steps?: TerminalStep[]
-  /** Window title in the title bar. */
+  /** Title in the header band. */
   title?: string
   /** Working directory shown in the prompt until a step sets its own. */
   cwd?: string
@@ -188,14 +190,14 @@ export type TerminalProps = {
   style?: CSSProperties
 }
 
-/** A terminal that types a scripted CLI session with a seeded cadence, with a scrubber, play and pause, and replay. Simulated output. */
-export function Terminal({ steps = sampleSteps, title = 'zsh', cwd = '~', symbol = '$', speed = 1, paused = false, loop = true, rows = 11, copyable = true, initialTime, label = 'Terminal session', caption, className, style }: TerminalProps) {
+/** A console that types a scripted mushroom shed session with a seeded cadence. A chapter list beside the output shows where the session is and jumps between commands. Simulated output. */
+export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd = 'shed', symbol = '$', speed = 1, paused = false, loop = true, rows = 11, copyable = true, initialTime, label = 'Mushroom shed session', caption, className, style }: TerminalProps) {
   const reduced = useReducedMotion()
   const { lines, starts, total } = useMemo(() => compile(steps, cwd), [steps, cwd])
   const [t, setT] = useState(() => {
     if (reduced) return total
     if (initialTime !== undefined) return Math.min(initialTime, total)
-    // Default: the first progress bar at 44%, as in the reference.
+    // Default: the first progress row part way through its run.
     const first = lines.find((l) => l.kind === 'progress')
     return first && first.kind === 'progress' ? Math.min(first.at + first.dur * 0.29, total) : Math.min(4, total)
   })
@@ -203,9 +205,7 @@ export function Terminal({ steps = sampleSteps, title = 'zsh', cwd = '~', symbol
   const [visible, setVisible] = useState(true)
   const [note, setNote] = useState('')
   const [copied, setCopied] = useState(false)
-  const [dragging, setDragging] = useState(false)
   const root = useRef<HTMLElement>(null)
-  const track = useRef<HTMLDivElement>(null)
   const view = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
   const glide = useRef<{ stop: () => void } | null>(null)
@@ -225,7 +225,7 @@ export function Terminal({ steps = sampleSteps, title = 'zsh', cwd = '~', symbol
   }, [])
   useEffect(() => () => glide.current?.stop(), [])
 
-  const running = playing && !paused && visible && !dragging && !reduced
+  const running = playing && !paused && visible && !reduced
   useInterval(() => {
     glide.current = null
     const next = t + 0.05 * speed
@@ -243,8 +243,8 @@ export function Terminal({ steps = sampleSteps, title = 'zsh', cwd = '~', symbol
   }, [t, total, reduced])
 
   const announce = (text: string) => { setNote(text); later(() => setNote(''), 2500) }
-  const replay = () => { seek(0, false); setPlaying(true); announce('Replaying the session') }
-  const toggle = () => { setPlaying((p) => { announce(p ? 'Paused' : 'Playing'); return !p }); if (t >= total) seek(0, false) }
+  const replay = () => { seek(0, false); setPlaying(true); announce('Restarted from the top') }
+  const toggle = () => { setPlaying((p) => { announce(p ? 'Playback paused' : 'Playback running'); return !p }); if (t >= total) seek(0, false) }
 
   const stepIndex = starts.filter((x) => x <= t + 0.001).length
   const jump = (dir: 1 | -1) => {
@@ -252,36 +252,22 @@ export function Terminal({ steps = sampleSteps, title = 'zsh', cwd = '~', symbol
     const idx = dir === 1 ? starts.findIndex((x) => x > t + 0.05) : cur - 1
     const to = dir === 1 ? (idx < 0 ? total : starts[idx]) : idx < 0 ? 0 : starts[idx]
     seek(to, true)
-    announce(`Step ${Math.max(1, starts.filter((x) => x <= to + 0.001).length)} of ${starts.length}`)
+    announce(`Command ${Math.max(1, starts.filter((x) => x <= to + 0.001).length)} of ${starts.length}`)
   }
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageDown') jump(1)
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'PageUp') jump(-1)
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') jump(1)
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') jump(-1)
     else if (e.key === 'Home') seek(0, true)
     else if (e.key === 'End') seek(total, true)
-    else if (e.key === ' ' || e.key.toLowerCase() === 'k') toggle()
+    else if (e.key.toLowerCase() === 'k') toggle()
     else return
     e.preventDefault()
   }
-  const scrubTo = (e: PointerEvent) => {
-    const r = track.current?.getBoundingClientRect()
-    if (!r || !r.width) return
-    seek(((e.clientX - r.left) / r.width) * total, false)
+  const goTo = (i: number) => {
+    seek(starts[i], true)
+    if (!playing) setPlaying(true)
+    announce(`Command ${i + 1} of ${starts.length}`)
   }
-  const onDown = (e: PointerEvent) => {
-    e.currentTarget.setPointerCapture(e.pointerId)
-    setDragging(true)
-    scrubTo(e)
-  }
-  const onUp = (e: PointerEvent) => {
-    const r = track.current?.getBoundingClientRect()
-    setDragging(false)
-    if (!r || !r.width) return
-    const at = ((e.clientX - r.left) / r.width) * total
-    const near = starts.find((x) => Math.abs((x / total) * r.width - (at / total) * r.width) < 8)
-    if (near !== undefined) seek(near, true)
-  }
-
   const copy = () => {
     void navigator.clipboard?.writeText(steps.map((x) => x.command).join('\n'))?.catch(() => undefined)
     setCopied(true)
@@ -303,36 +289,48 @@ export function Terminal({ steps = sampleSteps, title = 'zsh', cwd = '~', symbol
       const showCaret = i === lastShown || typed < l.command.length
       nodes.push(
         <div key={i} className={s.line}>
-          <span className={s.cwd}>{l.cwd}</span> <span className={s.symbol}>{symbol}</span>{' '}
-          <Typed command={l.command} count={typed} />
-          {showCaret && <span className={cx(s.caret, typed < l.command.length && typed > 0 && s.typing)} aria-hidden="true" />}
+          <span className={s.gutter}>{l.n ? String(l.n).padStart(2, '0') : ''}</span>
+          <span className={s.body}>
+            <span className={s.cwd}>{l.cwd}</span> <span className={s.symbol}>{symbol}</span>{' '}
+            <Typed command={l.command} count={typed} />
+            {showCaret && <span className={cx(s.caret, typed < l.command.length && typed > 0 && s.typing)} aria-hidden="true" />}
+          </span>
         </div>,
       )
     } else if (l.kind === 'text') {
       nodes.push(
         <div key={i} className={cx(s.line, s[`tone-${l.tone}`])}>
-          {l.tone === 'success' && <Check className={s.icon} size={14} aria-hidden="true" />}
-          {l.tone === 'warning' && <TriangleAlert className={s.icon} size={14} aria-hidden="true" />}
-          {l.tone === 'danger' && <CircleX className={s.icon} size={14} aria-hidden="true" />}
-          <Text text={l.text} />
+          <span className={s.gutter} />
+          <span className={s.body}>
+            {l.tone === 'success' && <Check className={s.icon} size={14} aria-hidden="true" />}
+            {l.tone === 'warning' && <TriangleAlert className={s.icon} size={14} aria-hidden="true" />}
+            {l.tone === 'danger' && <CircleX className={s.icon} size={14} aria-hidden="true" />}
+            <Text text={l.text} />
+          </span>
         </div>,
       )
     } else if (l.kind === 'progress') {
       const pct = Math.round(progressAt((t - l.at) / l.dur) * 100)
       nodes.push(
-        <div key={i} className={cx(s.line, s['tone-muted'], s.progress)}>
-          <span>{l.label}</span>
-          <span className={s.bar} aria-hidden="true"><span className={s.fill} style={{ transform: `scaleX(${pct / 100})` }} /></span>
-          <span className={s.pct}>{pct}%</span>
+        <div key={i} className={cx(s.line, s['tone-muted'])}>
+          <span className={s.gutter} />
+          <span className={cx(s.body, s.progress)}>
+            <span className={s.plabel}>{l.label}</span>
+            <span className={s.bar} aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
+            <span className={s.pct}>{pct}%</span>
+          </span>
         </div>,
       )
     } else {
       const finished = t - l.at >= l.dur
       nodes.push(
         <div key={i} className={cx(s.line, s['tone-muted'])}>
-          {finished ? <Check className={cx(s.icon, s.ok)} size={14} aria-hidden="true" /> : <span className={s.spin} aria-hidden="true">{braille[Math.floor((t - l.at) * 12) % braille.length]}</span>}
-          <span>{l.label}</span>
-          {finished && <span className={s.done}>{l.done}</span>}
+          <span className={s.gutter} />
+          <span className={s.body}>
+            {finished ? <Check className={cx(s.icon, s.ok)} size={14} aria-hidden="true" /> : <span className={s.spin} aria-hidden="true">{braille[Math.floor((t - l.at) * 12) % braille.length]}</span>}
+            <span>{l.label}</span>
+            {finished && <span className={s.done}>{l.done}</span>}
+          </span>
         </div>,
       )
     }
@@ -344,25 +342,57 @@ export function Terminal({ steps = sampleSteps, title = 'zsh', cwd = '~', symbol
     setShift((v) => (v === next ? v : next))
   })
 
-  const pct = total ? (t / total) * 100 : 0
-  const valueText = `${fmt(t)} of ${fmt(total)}, step ${Math.max(1, stepIndex)} of ${starts.length}: ${steps[Math.max(0, stepIndex - 1)]?.command ?? ''}`
+  const isPlaying = playing && !paused
+  const current = Math.max(1, stepIndex)
+  const chapterEnd = (i: number) => (i + 1 < starts.length ? starts[i + 1] : total)
+  const fill = (i: number) => {
+    const span = chapterEnd(i) - starts[i]
+    return span > 0 ? Math.max(0, Math.min(1, (t - starts[i]) / span)) : 0
+  }
+  const doneText = (i: number) => (i + 1 < current ? 'Done' : i + 1 === current ? (done && !loop ? 'Done' : 'Running') : 'Waiting')
 
   return (
-    <figure ref={root} className={cx(s.root, className)} style={{ '--rows': rows, ...style } as CSSProperties} aria-label={label}>
-      <div className={s.window}>
-        <div className={s.titlebar}>
-          <span className={s.lights} aria-hidden="true"><i /><i /><i /></span>
+    <figure ref={root} data-house="" className={cx(s.root, className)} style={{ '--rows': rows, ...style } as CSSProperties} aria-label={label}>
+      <div className={s.panel}>
+        <div className={s.head}>
+          <svg className={s.art} viewBox={tentArt.viewBox} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            {tentArt.paths.map((p) => <path key={p.d} d={p.d} fill={p.fill} />)}
+          </svg>
           <span className={s.title}>{title}</span>
-          {copyable && (
-            <button type="button" className={s.copy} onClick={copy} aria-label={copied ? 'Copied commands' : 'Copy commands'}>
-              {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-            </button>
-          )}
         </div>
-        <div ref={view} className={s.screen} aria-hidden="true">
-          <motion.div ref={inner} className={s.content} animate={{ y: shift }} transition={reduced ? { duration: 0 } : transitions.spring} initial={false}>
-            {nodes}
-          </motion.div>
+        <div className={s.body2}>
+          <div className={s.rail} role="group" aria-label="Commands in this session" onKeyDown={onKey}>
+            <ol className={s.chapters}>
+              {steps.map((x, i) => (
+                <li key={i} className={s.chapter} data-state={i + 1 < current ? 'done' : i + 1 === current ? 'active' : 'next'}>
+                  <button type="button" className={s.chapterBtn} onClick={() => goTo(i)} aria-current={i + 1 === current ? 'step' : undefined}>
+                    <span className={s.mark} aria-hidden="true">{i + 1 < current ? <Check size={12} /> : <Circle size={8} />}</span>
+                    <span className={s.chapterText}>
+                      <span className={s.chapterCmd}>{x.command}</span>
+                      <span className={s.chapterState}>{doneText(i)}</span>
+                    </span>
+                    <span className={s.chapterBar} aria-hidden="true"><i style={{ transform: `scaleX(${i + 1 < current ? 1 : fill(i)})` }} /></span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <span className={s.tools}>
+              <button type="button" className={s.btn} onClick={toggle} aria-label={isPlaying ? 'Pause playback' : 'Start playback'}>
+                {isPlaying ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+              </button>
+              <button type="button" className={s.btn} onClick={replay} aria-label="Restart from the top"><RotateCcw size={16} aria-hidden="true" /></button>
+              {copyable && (
+                <button type="button" className={s.btn} onClick={copy} aria-label={copied ? 'Commands copied' : 'Copy the commands'}>
+                  {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                </button>
+              )}
+            </span>
+          </div>
+          <div ref={view} className={s.screen} aria-hidden="true">
+            <motion.div ref={inner} className={s.content} animate={{ y: shift }} transition={reduced ? { duration: 0 } : transitions.spring} initial={false}>
+              {nodes}
+            </motion.div>
+          </div>
         </div>
         <ol className={s.sr}>
           {steps.map((x, i) => (
@@ -373,35 +403,7 @@ export function Terminal({ steps = sampleSteps, title = 'zsh', cwd = '~', symbol
           ))}
         </ol>
       </div>
-      <div className={s.controls}>
-        <button type="button" className={s.btn} onClick={toggle} aria-label={playing && !paused ? 'Pause the session' : 'Play the session'}>
-          {playing && !paused ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-        </button>
-        <div
-          className={s.scrub}
-          role="slider"
-          tabIndex={0}
-          aria-label="Session position"
-          aria-valuemin={0}
-          aria-valuemax={Math.round(total)}
-          aria-valuenow={Math.round(t)}
-          aria-valuetext={valueText}
-          onKeyDown={onKey}
-          onPointerDown={onDown}
-          onPointerMove={(e) => dragging && scrubTo(e)}
-          onPointerUp={onUp}
-          onPointerCancel={() => setDragging(false)}
-        >
-          <div ref={track} className={s.track}>
-            <span className={s.progressFill} style={{ width: `${pct}%` }} />
-            {starts.slice(1).map((x) => <span key={x} className={s.tick} style={{ left: `${(x / total) * 100}%` }} />)}
-            <span className={s.thumb} style={{ left: `${pct}%` }} />
-          </div>
-        </div>
-        <span className={s.time}>{fmt(t)} / {fmt(total)}</span>
-        <button type="button" className={s.btn} onClick={replay} aria-label="Replay the session"><RotateCcw size={16} aria-hidden="true" /></button>
-      </div>
-      <div className={s.sr} role="status" aria-live="polite">{note || (done && !loop ? 'Session finished' : '')}</div>
+      <div className={s.sr} role="status" aria-live="polite">{note || (done && !loop ? 'Playback finished' : '')}</div>
       {caption && <figcaption className={s.caption}>{caption}</figcaption>}
     </figure>
   )

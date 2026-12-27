@@ -1,4 +1,4 @@
-/** Sample analytics for the fictional site haiden.io, ending Wednesday 11 November 2026. Replace with your own data. */
+/** Sample footfall and sales for the fictional Tallow Lane Books, ending Wednesday 11 November 2026. Replace with your own counts. */
 import { seeded } from '../utilities/cx'
 
 export type MetricId = 'visitors' | 'pageviews' | 'signups' | 'bounce' | 'duration'
@@ -10,36 +10,41 @@ export interface MetricMeta {
   label: string
   /** Totals add up over the range; means average. */
   kind: 'sum' | 'mean'
-  /** True when a rise is bad news, such as bounce rate. */
+  /** True when a rise is bad news, such as walk-outs. */
   badUp?: boolean
 }
 
 export const metricMeta: Record<MetricId, MetricMeta> = {
-  visitors: { label: 'Visitors', kind: 'sum' },
-  pageviews: { label: 'Page views', kind: 'sum' },
-  signups: { label: 'Signups', kind: 'sum' },
-  bounce: { label: 'Bounce rate', kind: 'mean', badUp: true },
-  duration: { label: 'Visit duration', kind: 'mean' },
+  visitors: { label: 'Door count', kind: 'sum' },
+  pageviews: { label: 'Books handled', kind: 'sum' },
+  signups: { label: 'Sales', kind: 'sum' },
+  bounce: { label: 'Walk-outs', kind: 'mean', badUp: true },
+  'duration': { label: 'Time in shop', kind: 'mean' },
 }
 export const metricOrder: MetricId[] = ['visitors', 'pageviews', 'signups', 'bounce', 'duration']
 
 export const rangeMeta: Record<RangeId, { label: string; start: number; length: number }> = {
-  '7d': { label: 'Last 7 days', start: 173, length: 7 },
-  '30d': { label: 'Last 30 days', start: 150, length: 30 },
-  '90d': { label: 'Last 90 days', start: 90, length: 90 },
-  mtd: { label: 'Month to date', start: 169, length: 11 },
-  lastMonth: { label: 'Last month', start: 138, length: 31 },
+  '7d': { label: 'Past week', start: 173, length: 7 },
+  '30d': { label: 'Past 30 days', start: 150, length: 30 },
+  '90d': { label: 'Past 90 days', start: 90, length: 90 },
+  mtd: { label: 'This month so far', start: 169, length: 11 },
+  lastMonth: { label: 'Previous month', start: 138, length: 31 },
 }
 export const rangeOrder: RangeId[] = ['7d', '30d', '90d', 'mtd', 'lastMonth']
 
+/** The three counting points. The ids stay `web`, `docs` and `status` so saved props keep working. */
 export const siteMeta: Record<SiteId, { name: string; scale: number }> = {
-  web: { name: 'haiden.io', scale: 1 },
-  docs: { name: 'docs.haiden.io', scale: 0.38 },
-  status: { name: 'status.haiden.io', scale: 0.07 },
+  web: { name: 'Shop floor', scale: 1 },
+  docs: { name: 'Cellar', scale: 0.31 },
+  status: { name: 'Pavement stall', scale: 0.12 },
 }
 
+/** Door count over the 30 days that end on 11 November. Rows below are sized against it. */
+export const baseVisitors = 2418
+
 const total = 180
-const lastThirty = [1.5, 1.45, 1.55, 1.6, 1.2, 1.25, 1.7, 2.4, 3.8, 2.8, 2.1, 1.8, 1.5, 1.4, 1.75, 1.7, 1.65, 1.7, 1.5, 1.4, 1.5, 1.6, 2.1, 2.95, 2.7, 2.3, 1.9, 1.5, 1.45, 1.7]
+/** Relative shape of the last 30 days, starting Tuesday 13 October. Saturdays are busy, 30 October was cellar night and 7 November opened the winter sale. */
+const lastThirty = [0.8, 0.85, 0.9, 1.1, 2.1, 1.5, 0.7, 0.75, 0.8, 0.95, 1.15, 2.2, 1.6, 0.7, 0.8, 0.85, 1, 2.6, 2.4, 1.7, 0.75, 0.8, 0.85, 1, 1.3, 2.9, 2, 0.9, 0.85, 0.9]
 
 function calibrateSum(raw: number[], last: number, prev: number): number[] {
   const n = raw.length
@@ -66,19 +71,19 @@ let cache: Record<MetricId, number[]> | null = null
 /** Daily values for the last 180 days, oldest first. Built once. */
 export function dailySeries(): Record<MetricId, number[]> {
   if (cache) return cache
-  const rnd = seeded(11)
+  const rnd = seeded(41)
   const raw = Array.from({ length: total }, (_, i) => {
     if (i >= total - 30) return lastThirty[i - (total - 30)]
-    const weekend = i % 7 === 5 || i % 7 === 6 ? -0.2 : 0
-    const bump = rnd() > 0.93 ? 0.9 * rnd() : 0
-    return 1.2 + 0.6 * rnd() + weekend + bump
+    const weekend = i % 7 === 0 ? 0.9 : i % 7 === 1 ? 0.45 : 0
+    const bump = rnd() > 0.94 ? 0.8 * rnd() : 0
+    return 0.75 + 0.3 * rnd() + weekend + bump
   })
-  const visitors = calibrateSum(raw, 55333, 45490)
-  const pv = calibrateSum(visitors.map((v) => v * (2.7 + 0.4 * rnd())), 160860, 131960)
-  const signups = calibrateSum(visitors.map((v) => v * (0.03 + 0.01 * rnd())), 1926, 1639)
-  const bounce = calibrateMean(visitors.map(() => 42 + 5 * (rnd() - 0.5)), 41.9, 40.9)
-  const duration = calibrateMean(visitors.map(() => 150 + 30 * (rnd() - 0.5)), 149, 148.4)
-  cache = { visitors, pageviews: pv, signups, bounce, duration }
+  const visitors = calibrateSum(raw, baseVisitors, 2105)
+  const handled = calibrateSum(visitors.map((v) => v * (2.7 + 0.5 * rnd())), 7236, 6150)
+  const sales = calibrateSum(visitors.map((v) => v * (0.15 + 0.04 * rnd())), 412, 351)
+  const walkouts = calibrateMean(visitors.map(() => 19 + 4 * (rnd() - 0.5)), 18.6, 19.4)
+  const dwell = calibrateMean(visitors.map(() => 1240 + 160 * (rnd() - 0.5)), 1260, 1215)
+  cache = { visitors, pageviews: handled, signups: sales, bounce: walkouts, 'duration': dwell }
   return cache
 }
 
@@ -109,7 +114,7 @@ export interface Summary {
   start: number
 }
 
-/** Numbers for one metric over a range. `scale` shrinks counts for a smaller site or an active filter. */
+/** Numbers for one metric over a range. `scale` shrinks counts for a smaller counting point or an active filter. */
 export function summarize(metric: MetricId, range: RangeId, scale = 1): Summary {
   const { start, length } = rangeMeta[range]
   const all = dailySeries()[metric]
@@ -150,33 +155,41 @@ export interface Row {
 
 const rows = (list: [string, number, number, string?][]): Row[] => list.map(([name, visitors, change, extra]) => ({ id: name, name, visitors, change, extra }))
 
-export const pages = rows([['/', 32093, 18.2], ['/pricing', 14940, 17.0], ['/product/invoicing', 8853, 34.6], ['/signup', 6640, 27.6], ['/blog/net-30-is-dead', 5201, 15.8], ['/features', 4210, 12.4], ['/docs', 3880, 9.1], ['/about', 2940, 5.3], ['/changelog', 2310, 19.8], ['/contact', 1870, 4.2], ['/login', 1640, 2.2], ['/blog', 1205, 8.6]])
-export const entryPages = rows([['/', 21400, 16.4], ['/pricing', 7200, 14.1], ['/blog/net-30-is-dead', 4900, 15.2], ['/product/invoicing', 3600, 28.9], ['/features', 1800, 10.2], ['/docs', 1500, 6.3]])
-export const referrers = rows([['Direct', 19920, 31.6], ['Google', 14940, 21.9], ['X', 4703, 16.2], ['Hacker News', 3431, 37.9], ['GitHub', 2656, 22.5], ['Bing', 1980, 12.2], ['LinkedIn', 1540, 9.0], ['Reddit', 1120, 24.3], ['Product Hunt', 890, 61.0], ['Newsletter', 760, 7.7], ['DuckDuckGo', 540, 3.2]])
-export const campaigns = rows([['launch-week', 6200, 44.0], ['pricing-test', 3100, 12.0], ['newsletter-nov', 2400, 8.0], ['partner-q4', 1900, 21.0]])
-export const countries = rows([['United States', 21400, 19.8], ['Germany', 8200, 24.1], ['United Kingdom', 6900, 15.3], ['France', 3700, 12.6], ['Switzerland', 3100, 30.2], ['Canada', 2900, 9.4], ['Netherlands', 2200, 17.0], ['Other', 6900, 14.0]])
-export const devices = rows([['Desktop', 30400, 18.9, 'Device'], ['Mobile', 21100, 25.2, 'Device'], ['Tablet', 3800, 6.1, 'Device'], ['Chrome', 28700, 20.3, 'Browser'], ['Safari', 14200, 22.8, 'Browser'], ['Firefox', 5600, 8.9, 'Browser'], ['Edge', 4100, 11.5, 'Browser']])
-export const goals = rows([['Signed up', 1926, 17.5, '3.5%'], ['Started trial', 1204, 13.2, '2.2%'], ['Viewed pricing', 14940, 17.0, '27.0%'], ['Booked demo', 312, 22.4, '0.6%'], ['Upgraded', 188, 9.8, '0.3%'], ['Downloaded report', 905, 31.0, '1.6%']])
+/** Shelves and sections people stopped at, busiest first. */
+export const pages = rows([['Fiction A to Z', 1420, 14.2], ['Cellar rarities', 930, 38.5], ['Local history', 812, 9.6], ['Sale trolley', 702, 52], ['Maps and atlases', 540, 6.1], ['Science fiction', 455, 12.5], ['Poetry', 420, 11], ['Cookery', 388, 4.3], ['Art monographs', 301, -2.4], ['Travel', 276, 7.7], ['Music and scores', 190, 3.2], ['Story corner', 160, 8.6]])
+/** Where people first stopped after coming in. */
+export const entryPages = rows([['Front door table', 1480, 12], ['Cellar steps', 410, 40.1], ['Window display', 330, 18.2], ['Side lane shelf', 198, 5.5]])
+/** How people say they heard of the shop. */
+export const referrers = rows([['Walk-by', 820, 9.9], ['Word of mouth', 440, 21.4], ['Town trail map', 290, 16.2], ['Parish newsletter', 170, -3.8], ['Pennywhistle noticeboard', 160, 30.2], ['Fenland FM mention', 120, 61], ['Crawl passport', 95, 24.3], ['Library Friends sheet', 80, 7.7], ['School bookfair flyer', 50, 3.2]])
+/** Events that drew people in. */
+export const campaigns = rows([['Winter sale', 610, 44], ['Cellar night', 380, 31], ['Poetry evening', 160, 12], ['Signing day', 120, 21]])
+/** Where visitors live. */
+export const countries = rows([['Marlow Down', 1020, 12.1], ['Holloway Green', 410, 16.8], ['Tilbury Fen', 260, 9.4], ['Elsewhere in the county', 230, 14], ['Greywether', 210, 24.3], ['Saltmarsh', 150, 6.6], ['Further away', 138, 22.5]])
+/** Who comes in and why. */
+export const devices = rows([['Regulars', 1100, 6.9, 'Visitor'], ['First timers', 760, 31.2, 'Visitor'], ['Tourists', 320, 19.9, 'Visitor'], ['Dealers', 238, 2.1, 'Visitor'], ['Browsing', 900, 8, 'Reason'], ['Hunting a title', 700, 12.3, 'Reason'], ['Gifts', 520, 35, 'Reason'], ['Selling us books', 298, 10, 'Reason']])
+/** Outcomes, with the share of door count that reached each. */
+export const goals = rows([['Bought a book', 412, 17.4, '17.0%'], ['Asked for a book search', 178, 13.2, '7.4%'], ['Joined the cellar club', 96, 28, '4.0%'], ['Bought a gift token', 73, 31, '3.0%'], ['Sold us a lot', 64, -4.1, '2.6%'], ['Booked a valuation', 41, 22.4, '1.7%']])
 
 export const savedViews = [
-  { id: 'launch', label: 'Launch week', when: 'Nov 3', range: '7d' as RangeId, filter: null as string | null },
-  { id: 'pricing', label: 'Pricing page', when: '30d', range: '30d' as RangeId, filter: 'Page is /pricing' },
-  { id: 'organic', label: 'Organic search', when: '90d', range: '90d' as RangeId, filter: 'Source is Google' },
-  { id: 'dach', label: 'DACH visitors', when: '30d', range: '30d' as RangeId, filter: 'Country is Germany' },
+  { id: 'launch', label: 'Winter sale week', when: 'Nov 5', range: '7d' as RangeId, filter: 'Event is Winter sale' as string | null },
+  { id: 'pricing', label: 'Cellar rarities', when: '30d', range: '30d' as RangeId, filter: 'Shelf is Cellar rarities' },
+  { id: 'organic', label: 'Town trail walkers', when: '90d', range: '90d' as RangeId, filter: 'Found via Town trail map' },
+  { id: 'dach', label: 'Greywether visitors', when: '30d', range: '30d' as RangeId, filter: 'Lives in Greywether' },
 ]
 
-/** Every filter the popover offers, with the share of visitors it keeps. */
-export const filterOptions: { label: string; share: number }[] = [
-  ...referrers.map((r) => ({ label: `Source is ${r.name}`, share: r.visitors / 55333 })),
-  ...pages.map((p) => ({ label: `Page is ${p.name}`, share: p.visitors / 55333 })),
-  ...countries.map((c) => ({ label: `Country is ${c.name}`, share: c.visitors / 55333 })),
-  ...devices.map((d) => ({ label: `${d.extra ?? 'Device'} is ${d.name}`, share: d.visitors / 55333 })),
+/** Every filter the panel offers, the name of the row it comes from and the share of door count it keeps. */
+export const filterOptions: { label: string; name: string; share: number }[] = [
+  ...referrers.map((r) => ({ label: `Found via ${r.name}`, name: r.name, share: r.visitors / baseVisitors })),
+  ...campaigns.map((r) => ({ label: `Event is ${r.name}`, name: r.name, share: r.visitors / baseVisitors })),
+  ...pages.map((p) => ({ label: `Shelf is ${p.name}`, name: p.name, share: p.visitors / baseVisitors })),
+  ...countries.map((c) => ({ label: `Lives in ${c.name}`, name: c.name, share: c.visitors / baseVisitors })),
+  ...devices.map((d) => ({ label: `${d.extra ?? 'Visitor'} is ${d.name}`, name: d.name, share: d.visitors / baseVisitors })),
 ]
 
-/** Thirty one-minute counts for the realtime strip. */
+/** Thirty one-minute counts of people in the shop for the live strip. */
 export function realtimeSeed(): number[] {
   const rnd = seeded(5)
-  const values = Array.from({ length: 30 }, () => Math.round(80 + rnd() * 90))
-  values[29] = 139
+  const values = Array.from({ length: 30 }, () => Math.round(5 + rnd() * 13))
+  values[29] = 11
   return values
 }

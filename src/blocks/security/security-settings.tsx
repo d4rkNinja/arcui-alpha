@@ -1,13 +1,14 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Check, Copy, Download, KeyRound, Laptop, LogOut, Monitor, QrCode, Shield, Smartphone, Tablet } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { Check, Copy, KeyRound, Laptop, LogOut, Monitor, Shield, Smartphone, Tablet } from 'lucide-react'
 import { collapse, enter, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { writeClipboard } from '../../utilities/arc/use-copy-feedback'
-import { cx, seeded } from '../../utilities/cx'
+import { seeded } from '../../utilities/cx'
 import { Button } from '../../components/actions/button/button'
+import { BADGE_GRID, WHEEL_BADGE, inBadge } from './security-settings-art'
 import s from './security-settings.module.css'
 
 export type SessionDevice = 'laptop' | 'phone' | 'desktop' | 'tablet'
@@ -15,84 +16,84 @@ export interface SecuritySession {
   id: string
   name: string
   device: SessionDevice
+  /** App, place and last activity, separated by " · ". Shown as three facts in the inspector when all three are present. */
   detail: string
   current?: boolean
-  /** Shows the "New location" badge. */
+  /** Marks a sign in from a place the account has not used before. */
   newLocation?: boolean
 }
 
-const SETUP_KEY = 'N4XG K3LQ 7RPM 2VWD Y6HT A5CJ'
-const BACKUP_CODES = ['4F7K-92QD', 'M3XA-7LTW', 'P8ZC-1VBN', 'R2HE-6YJU', 'T9KD-5SGA', 'W6QN-3CFM', 'B1VL-8XRE', 'Z5JP-4DHT']
+const SETUP_KEY = 'SKT8 RNK2 WHL5 LAP9 DJB4 ICE7'
+const BACKUP_CODES = ['LAP1-48QZ', 'WHL7-3MXD', 'RNK2-9TBV', 'ICE5-6JNA', 'DJB3-2HCP', 'SKT9-7WLE', 'OVL4-1RGU', 'PRO6-5YKF']
 const SESSIONS: SecuritySession[] = [
-  { id: 'mac', name: 'MacBook Pro', device: 'laptop', detail: 'Chrome 129 · San Francisco, US · Active now', current: true },
-  { id: 'iphone', name: 'iPhone 15 Pro', device: 'phone', detail: 'Fieldnote for iOS · San Francisco, US · 2 hours ago' },
-  { id: 'win', name: 'Windows desktop', device: 'desktop', detail: 'Edge 128 · Austin, US · Yesterday at 4:12 PM' },
-  { id: 'ipad', name: 'iPad Air', device: 'tablet', detail: 'Safari 18 · Lisbon, PT · Sep 14' },
-  { id: 'thinkpad', name: 'ThinkPad X1', device: 'laptop', detail: 'Firefox 130 · Berlin, DE · Sep 9', newLocation: true },
+  { id: 'till', name: 'Skate shop till', device: 'desktop', detail: 'Rinkdesk 4.2 · Skate shop · Live now', current: true },
+  { id: 'door', name: 'Front door tablet', device: 'tablet', detail: 'Rinkdesk 4.2 · Entrance · 12 minutes ago' },
+  { id: 'booth', name: 'DJ booth laptop', device: 'laptop', detail: 'Rinkdesk web · Booth · Yesterday, 9:40 PM' },
+  { id: 'manager', name: 'Manager phone', device: 'phone', detail: 'Rinkdesk 4.1 · Parking lot · 3 days ago' },
+  { id: 'borrowed', name: 'Borrowed laptop', device: 'laptop', detail: 'Rinkdesk web · Harbour Mall cafe · Nov 6', newLocation: true },
 ]
 const STEPS = [
-  { id: 'scan', label: 'Scan', icon: QrCode },
-  { id: 'verify', label: 'Verify', icon: Shield },
-  { id: 'save', label: 'Save codes', icon: Download },
+  { id: 'scan', label: 'Link an app' },
+  { id: 'verify', label: 'Enter a code' },
+  { id: 'save', label: 'Store reserve codes' },
 ] as const
 type StepId = (typeof STEPS)[number]['id']
 const deviceIcon = { laptop: Laptop, phone: Smartphone, desktop: Monitor, tablet: Tablet }
+const STRENGTH = ['Too short', 'Weak', 'Fair', 'Good', 'Strong']
+const FACTS = ['App', 'Place', 'Last active']
 
-/** Sample QR pattern: three finder squares and a deterministic field of modules. Not a scannable code. */
-function QrPattern() {
+/** Sample pairing pattern with a wheel badge in the middle. It is drawn for show and cannot be scanned. */
+function PairingPattern() {
   const cells = useMemo(() => {
-    const rand = seeded(24681)
-    const size = 25
+    const rand = seeded(7319)
+    const size = BADGE_GRID
     const out: Array<[number, number]> = []
     for (let y = 0; y < size; y++)
       for (let x = 0; x < size; x++) {
         const inFinder = (x < 8 && y < 8) || (x > size - 9 && y < 8) || (x < 8 && y > size - 9)
-        if (!inFinder && rand() > 0.52) out.push([x, y])
+        if (!inFinder && !inBadge(x, y) && rand() > 0.5) out.push([x, y])
       }
     return out
   }, [])
   const finder = (x: number, y: number) => (
     <g key={`${x}-${y}`}>
-      <rect x={x} y={y} width={7} height={7} rx={1.6} fill="currentColor" />
-      <rect x={x + 1.1} y={y + 1.1} width={4.8} height={4.8} rx={1} fill="var(--surface)" />
-      <rect x={x + 2} y={y + 2} width={3} height={3} rx={0.8} fill="currentColor" />
+      <rect x={x} y={y} width={7} height={7} fill="currentColor" />
+      <rect x={x + 1} y={y + 1} width={5} height={5} fill="var(--surface)" />
+      <rect x={x + 2} y={y + 2} width={3} height={3} fill="currentColor" />
     </g>
   )
   return (
-    <svg className={s.qr} viewBox="0 0 25 25" role="img" aria-label="Sample QR code for the setup key" shapeRendering="crispEdges">
+    <svg className={s.pattern} viewBox={`0 0 ${BADGE_GRID} ${BADGE_GRID}`} role="img" aria-label="Sample pairing pattern with a skate wheel in the middle" shapeRendering="crispEdges">
       {[finder(0, 0), finder(18, 0), finder(0, 18)]}
       {cells.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width={0.92} height={0.92} fill="currentColor" />)}
+      {WHEEL_BADGE.map((c, i) => <circle key={i} cx={c.cx} cy={c.cy} r={c.r} fill={c.fill} />)}
     </svg>
   )
 }
 
-function Section({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx(s.section, className)}>{children}</section>
-}
-
 export interface SecuritySettingsProps {
-  /** Account email shown under the title. */
+  /** Account email shown in the header band. */
   account?: string
   /** Manual setup key for authenticator apps. */
   setupKey?: string
-  /** The code the simulated authenticator accepts. */
+  /** The code the simulated authenticator accepts. Replace this in real use. */
   demoCode?: string
-  /** Single use backup codes shown after verification. */
+  /** Single use backup codes shown after the code check. */
   backupCodes?: string[]
-  /** Signed in sessions. The one marked current cannot be revoked. */
+  /** Signed in sessions. The one marked current cannot be ended from here. */
   initialSessions?: SecuritySession[]
-  /** Starts with two-factor setup open on the scan step. */
+  /** Starts with two-step setup open on the first step. */
   defaultSettingUp?: boolean
-  /** Called when two-factor is turned on. */
+  /** Called when two-step sign in is turned on. */
   onEnable?: () => void
-  /** Called with the session id when a session is revoked. */
+  /** Called with the session id when a session is ended. */
   onRevoke?: (id: string) => void
   /** Called with the new password after a simulated update. */
   onPasswordChange?: (password: string) => void
 }
 
-/** Account security: guided two-factor setup, password change and active sessions you can revoke. Everything is simulated. */
-export function SecuritySettings({ account = 'maya@fieldnote.example', setupKey = SETUP_KEY, demoCode = '246810', backupCodes = BACKUP_CODES, initialSessions = SESSIONS, defaultSettingUp = true, onEnable, onRevoke, onPasswordChange }: SecuritySettingsProps) {
+/** Rink desk account protection under a jump strip: devices come first as a list with an inspector beside it, then an inline password change, then a vertical two-step setup with the pairing pattern under its steps. Everything is simulated. */
+export function SecuritySettings({ account = 'ines@wheelhouse-rink.example', setupKey = SETUP_KEY, demoCode = '582014', backupCodes = BACKUP_CODES, initialSessions = SESSIONS, defaultSettingUp = true, onEnable, onRevoke, onPasswordChange }: SecuritySettingsProps) {
   const reduced = useReducedMotion()
   const later = useTimeout()
   const uid = useId()
@@ -107,245 +108,321 @@ export function SecuritySettings({ account = 'maya@fieldnote.example', setupKey 
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [pwBusy, setPwBusy] = useState(false)
-  const [changed, setChanged] = useState('March 4, 2026')
+  const [changed, setChanged] = useState('March 17, 2026')
   const [sessions, setSessions] = useState(initialSessions)
+  const [pick, setPick] = useState(() => (initialSessions.find((x) => x.newLocation) ?? initialSessions.find((x) => !x.current) ?? initialSessions[0])?.id ?? '')
   const [message, setMessage] = useState('')
+  const [place, setPlace] = useState<'devices' | 'password' | 'twofactor'>('devices')
   const pendingFocus = useRef<string | null>(null)
-  const sessionsHeading = useRef<HTMLHeadingElement>(null)
-  const revokeRefs = useRef(new Map<string, HTMLButtonElement>())
+  const headings = useRef(new Map<string, HTMLHeadingElement>())
+  const rowRefs = useRef(new Map<string, HTMLButtonElement>())
   const stepIndex = STEPS.findIndex((x) => x.id === step)
   const strength = Math.min(4, (next.length >= 8 ? 1 : 0) + (/[A-Z]/.test(next) && /[a-z]/.test(next) ? 1 : 0) + (/\d/.test(next) ? 1 : 0) + (/[^A-Za-z0-9]/.test(next) ? 1 : 0))
-  const slide = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : { initial: { opacity: 0, x: 16 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -16 } }
+  const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
+  const disclosure = reduced ? fade : collapse
+  const still = reduced ? transitions.instant : undefined
+  const chosen = sessions.find((x) => x.id === pick) ?? sessions[0]
 
   useEffect(() => {
     const id = pendingFocus.current
     if (!id) return
     pendingFocus.current = null
-    const target = id === 'heading' ? sessionsHeading.current : revokeRefs.current.get(id)
+    const target = id === 'heading' ? headings.current.get('devices') : rowRefs.current.get(id)
     target?.focus()
   }, [sessions])
 
-  const startSetup = () => { setTwoFactor('setup'); setStep('scan'); setCode(''); setCodeError(''); setSaved(false); setMessage('Two-factor setup started. Step 1 of 3, scan.') }
-  const cancelSetup = () => { setTwoFactor('off'); setMessage('Two-factor setup cancelled.') }
-  const goto = (id: StepId) => setStep(id)
+  const jump = (id: 'devices' | 'password' | 'twofactor') => {
+    setPlace(id)
+    const node = headings.current.get(id)
+    node?.scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+    node?.focus({ preventScroll: true })
+  }
+  const bindHeading = (id: string) => (node: HTMLHeadingElement | null) => { if (node) headings.current.set(id, node); else headings.current.delete(id) }
+
+  const startSetup = () => { setTwoFactor('setup'); setStep('scan'); setCode(''); setCodeError(''); setSaved(false); setMessage('Pairing started. Part 1 of 3, link an app.') }
+  const cancelSetup = () => { setTwoFactor('off'); setMessage('Pairing stopped.') }
   const copy = async (text: string, kind: 'key' | 'codes') => {
-    try { await writeClipboard(text); setCopied(kind); setMessage(kind === 'key' ? 'Setup key copied.' : 'Backup codes copied.') } catch { setMessage('Copy failed.') }
+    try { await writeClipboard(text); setCopied(kind); setMessage(kind === 'key' ? 'Setup key copied.' : 'Reserve codes copied.') } catch { setMessage('The browser refused the copy.') }
     later(() => setCopied(''), 1800)
   }
   const verify = (e: FormEvent) => {
     e.preventDefault()
-    if (code.length < 6) return setCodeError('Enter the 6 digit code.')
+    if (code.length < 6) return setCodeError('Enter all 6 digits.')
     setCodeError('')
     setVerifying(true)
     later(() => {
       setVerifying(false)
-      if (code === demoCode) { setStep('save'); setMessage('Code verified. Save your backup codes.') }
-      else { setCodeError('That code did not match. Try again.'); setMessage('Verification failed.') }
+      if (code === demoCode) { setStep('save'); setMessage('Code matched. Store your reserve codes.') }
+      else { setCodeError('That code did not match. Check the app and try once more.'); setMessage('Code did not match.') }
     }, 600)
   }
-  const turnOn = () => { setTwoFactor('on'); setMessage('Two-factor authentication is on.'); onEnable?.() }
+  const turnOn = () => { setTwoFactor('on'); setMessage('The account now asks for a code at sign in.'); onEnable?.() }
   const updatePassword = (e: FormEvent) => {
     e.preventDefault()
     if (!current || next.length < 8) return
     setPwBusy(true)
-    later(() => { setPwBusy(false); setPwOpen(false); setChanged('just now'); setMessage('Password updated.'); onPasswordChange?.(next); setCurrent(''); setNext('') }, 700)
+    later(() => { setPwBusy(false); setPwOpen(false); setChanged('just now'); setMessage('New password saved.'); onPasswordChange?.(next); setCurrent(''); setNext('') }, 700)
   }
   const revoke = (id: string) => {
-    const list = sessions.filter((x) => !x.current)
-    const i = list.findIndex((x) => x.id === id)
-    const neighbour = list[i + 1] ?? list[i - 1]
+    const idx = sessions.findIndex((x) => x.id === id)
+    const neighbour = sessions[idx + 1] ?? sessions[idx - 1]
     pendingFocus.current = neighbour ? neighbour.id : 'heading'
+    if (neighbour) setPick(neighbour.id)
     setSessions((all) => all.filter((x) => x.id !== id))
-    setMessage('Session revoked.')
+    setMessage('Session ended.')
     onRevoke?.(id)
   }
   const signOutOthers = () => {
+    const mine = sessions.find((x) => x.current)
     sessions.filter((x) => !x.current).forEach((x) => onRevoke?.(x.id))
     setSessions((all) => all.filter((x) => x.current))
+    if (mine) setPick(mine.id)
     pendingFocus.current = 'heading'
-    setMessage('Signed out of all other sessions.')
+    setMessage('All other sessions ended.')
+  }
+  const onListKey = (e: KeyboardEvent) => {
+    const keys: Record<string, number> = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity }
+    if (!(e.key in keys) || sessions.length === 0) return
+    e.preventDefault()
+    const i = Math.max(0, sessions.findIndex((x) => x.id === chosen?.id))
+    const n = e.key === 'Home' ? 0 : e.key === 'End' ? sessions.length - 1 : Math.max(0, Math.min(sessions.length - 1, i + keys[e.key]))
+    setPick(sessions[n].id)
+    rowRefs.current.get(sessions[n].id)?.focus()
   }
   const others = sessions.filter((x) => !x.current).length
+  const indexItems = [
+    { id: 'devices', label: 'Devices', note: String(sessions.length) },
+    { id: 'password', label: 'Password', note: changed === 'just now' ? 'Just changed' : 'Set' },
+    { id: 'twofactor', label: 'Sign in codes', note: twoFactor === 'on' ? 'Protected' : twoFactor === 'setup' ? 'Pairing' : 'Not protected' },
+  ] as const
+  const parts = chosen ? chosen.detail.split(' · ') : []
+  const facts: Array<readonly [string, string]> = parts.length === 3 ? parts.map((p, i) => [FACTS[i], p] as const) : chosen ? [['Details', chosen.detail]] : []
+  const ChosenIcon = chosen ? deviceIcon[chosen.device] : Monitor
 
   return (
-    <motion.div className={s.card} {...enter}>
-      <header className={s.header}>
-        <h3 className={s.title}>Security</h3>
-        <p className={s.sub}>{account}</p>
+    <motion.div className={s.panel} data-house="" {...enter}>
+      <header className={s.band}>
+        <h3 className={s.title}>Account protection</h3>
+        <p className={s.account}>{account}</p>
       </header>
 
-      <Section>
-        <div className={s.row}>
-          <Shield className={s.lead} aria-hidden="true" />
-          <div className={s.grow}>
-            <h4 className={s.label}>Two-factor authentication</h4>
-            <p className={s.sub}>Require an authenticator code on new devices.</p>
+      <nav className={s.index} aria-label="Protection sections">
+        <ul className={s.indexList}>
+          {indexItems.map((x) => (
+            <li key={x.id}>
+              <button type="button" className={s.indexLink} aria-current={place === x.id ? 'location' : undefined} onClick={() => jump(x.id)}>
+                {place === x.id && <motion.span layoutId={`${uid}-place`} className={s.place} transition={still ?? transitions.layout} />}
+                <span className={s.indexName}>{x.label}</span>
+                <span className={s.indexNote}>{x.note}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className={s.main}>
+        <section className={s.section} aria-labelledby={`${uid}-h-dev`}>
+          <div className={s.head}>
+            <Monitor className={s.lead} aria-hidden="true" />
+            <div className={s.grow}>
+              <h4 id={`${uid}-h-dev`} className={s.label} tabIndex={-1} ref={bindHeading('devices')}>
+                Where you are signed in <motion.span key={sessions.length} className={s.count} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={transitions.enter}>{sessions.length}</motion.span>
+              </h4>
+              <p className={s.sub}>Sessions opened in the last 30 days. Pick one to see its details.</p>
+            </div>
           </div>
-          <div className={s.actions}>
-            {twoFactor === 'setup' && <span className={s.badge} data-tone="accent">Setting up</span>}
-            {twoFactor === 'on' && <span className={s.badge} data-tone="success">On</span>}
-            {twoFactor === 'off' && <Button size="sm" variant="secondary" onClick={startSetup}>Turn on</Button>}
-            {twoFactor === 'setup' && <Button size="sm" variant="ghost" onClick={cancelSetup}>Cancel</Button>}
-            {twoFactor === 'on' && <Button size="sm" variant="secondary" onClick={() => { setTwoFactor('off'); setMessage('Two-factor authentication is off.') }}>Turn off</Button>}
-          </div>
-        </div>
-        <AnimatePresence initial={false}>
-          {twoFactor === 'setup' && (
-            <motion.div key="setup" className={s.clip} {...(reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : collapse)}>
-              <div className={s.setup}>
-                <div className={s.tabs} role="group" aria-label="Setup steps">
-                  {STEPS.map((x, i) => {
-                    const Icon = x.icon
-                    const active = x.id === step
+          {chosen ? (
+            <div className={s.devGrid}>
+              <ul className={s.list} aria-label="Signed in sessions" onKeyDown={onListKey}>
+                <AnimatePresence initial={false} mode="popLayout">
+                  {sessions.map((x) => {
+                    const Icon = deviceIcon[x.device]
+                    const on = x.id === chosen.id
+                    const last = x.detail.split(' · ').slice(-1)[0]
                     return (
-                      <button key={x.id} type="button" className={s.tab} data-active={active || undefined} aria-current={active ? 'step' : undefined} disabled={i > stepIndex} onClick={() => goto(x.id)}>
-                        {active && <motion.span layoutId={`${uid}-marker`} className={s.marker} transition={reduced ? { duration: 0 } : transitions.layout} />}
-                        <Icon size={16} aria-hidden="true" className={s.tabIcon} />
-                        <span className={s.tabText}>{x.label}</span>
-                      </button>
+                      <motion.li key={x.id} layout={reduced ? false : 'position'} className={s.item} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: 24 }} transition={still ?? transitions.layout}>
+                        <button type="button" className={s.row} aria-current={on ? 'true' : undefined} ref={(node) => { if (node) rowRefs.current.set(x.id, node); else rowRefs.current.delete(x.id) }} onClick={() => setPick(x.id)}>
+                          {on && <motion.span layoutId={`${uid}-row`} className={s.rowGlide} transition={still ?? transitions.layout} />}
+                          <Icon size={16} className={s.rowIcon} aria-hidden="true" />
+                          <span className={s.rowText}>
+                            <span className={s.rowName}>{x.name}</span>
+                            <span className={s.rowSub}>{last}</span>
+                          </span>
+                          {x.current && <span className={s.status} data-tone="accent">Here</span>}
+                          {x.newLocation && <span className={s.status} data-tone="warning">New place</span>}
+                        </button>
+                      </motion.li>
                     )
                   })}
-                </div>
+                </AnimatePresence>
+              </ul>
+              <div className={s.inspector}>
                 <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={step} className={s.stepBody} {...slide} transition={reduced ? { duration: 0 } : transitions.enter}>
-                    {step === 'scan' && (
-                      <div className={s.scan}>
-                        <div className={s.qrFrame}><QrPattern /></div>
-                        <div className={s.scanText}>
-                          <h5 className={s.stepTitle}>Scan with your authenticator app</h5>
-                          <p className={s.body}>1Password, Authy, and Google Authenticator all work. It adds Fieldnote for {account}.</p>
-                          <p className={s.hint}>Can’t scan it? Enter this setup key</p>
-                          <div className={s.keyRow}>
-                            <code className={s.key}>{setupKey}</code>
-                            <Button size="sm" variant="secondary" onClick={() => void copy(setupKey, 'key')}>
-                              {copied === 'key' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                              {copied === 'key' ? 'Copied' : 'Copy key'}
-                            </Button>
-                          </div>
-                          <div><Button onClick={() => { setStep('verify'); setMessage('Step 2 of 3, verify.') }}>Continue</Button></div>
-                        </div>
-                      </div>
-                    )}
-                    {step === 'verify' && (
-                      <form className={s.verify} onSubmit={verify} noValidate>
-                        <h5 className={s.stepTitle}>Enter the 6 digit code</h5>
-                        <p className={s.body}>Open your authenticator app and type the code it shows for Fieldnote. Demo code: {demoCode}.</p>
-                        <label className={s.field}>
-                          <span className={s.fieldLabel}>Verification code</span>
-                          <input className={s.input} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} aria-invalid={codeError ? true : undefined} aria-describedby={codeError ? `${uid}-err` : undefined} placeholder="000000" onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setCodeError('') }} />
-                        </label>
-                        {codeError && <p id={`${uid}-err`} role="alert" className={s.error}>{codeError}</p>}
-                        <div className={s.buttons}>
-                          <Button type="button" variant="ghost" onClick={() => setStep('scan')}>Back</Button>
-                          <Button type="submit" loading={verifying}>Verify</Button>
-                        </div>
-                      </form>
-                    )}
-                    {step === 'save' && (
-                      <div className={s.verify}>
-                        <h5 className={s.stepTitle}>Save your backup codes</h5>
-                        <p className={s.body}>Each code works once if you lose access to your authenticator.</p>
-                        <ul className={s.codes} aria-label="Backup codes">
-                          {backupCodes.map((c) => <li key={c}><code>{c}</code></li>)}
-                        </ul>
-                        <div className={s.buttons}>
-                          <Button variant="secondary" size="sm" onClick={() => void copy(backupCodes.join('\n'), 'codes')}>
-                            {copied === 'codes' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                            {copied === 'codes' ? 'Copied' : 'Copy codes'}
-                          </Button>
-                        </div>
-                        <label className={s.check}>
-                          <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
-                          <span>I saved my backup codes</span>
-                        </label>
-                        <div><Button disabled={!saved} onClick={turnOn}>Turn on</Button></div>
-                      </div>
+                  <motion.div key={chosen.id} className={s.inspectorBody} {...fade} transition={still ?? transitions.enter}>
+                    <div className={s.inspectorHead}>
+                      <ChosenIcon size={18} className={s.rowIcon} aria-hidden="true" />
+                      <h5 className={s.inspectorName}>{chosen.name}</h5>
+                    </div>
+                    <dl className={s.facts}>
+                      {facts.map(([k, v]) => <div key={k} className={s.fact}><dt>{k}</dt><dd>{v}</dd></div>)}
+                    </dl>
+                    {chosen.newLocation && <p className={s.warn}>This sign in came from a place the account has not used before. End it if it was not you.</p>}
+                    {chosen.current ? (
+                      <p className={s.hint}>You are using this device now, so it stays signed in.</p>
+                    ) : (
+                      <div><Button size="sm" variant="secondary" aria-label={`End session on ${chosen.name}`} onClick={() => revoke(chosen.id)}>End session</Button></div>
                     )}
                   </motion.div>
                 </AnimatePresence>
+                <div className={s.inspectorFoot}>
+                  <Button size="sm" variant="ghost" disabled={others === 0} onClick={signOutOthers}><LogOut size={16} aria-hidden="true" />End all other sessions</Button>
+                </div>
               </div>
-            </motion.div>
+            </div>
+          ) : (
+            <p className={s.hint}>No sessions are open.</p>
           )}
-        </AnimatePresence>
-      </Section>
+        </section>
 
-      <Section>
-        <div className={s.row}>
-          <KeyRound className={s.lead} aria-hidden="true" />
-          <div className={s.grow}>
-            <h4 className={s.label}>Password</h4>
-            <p className={s.sub}>Last changed {changed}</p>
+        <section className={s.section} aria-labelledby={`${uid}-h-pw`}>
+          <div className={s.head}>
+            <KeyRound className={s.lead} aria-hidden="true" />
+            <div className={s.grow}>
+              <h4 id={`${uid}-h-pw`} className={s.label} tabIndex={-1} ref={bindHeading('password')}>Sign in password</h4>
+              <p className={s.sub}>Last changed {changed}</p>
+            </div>
+            <Button size="sm" variant="secondary" aria-expanded={pwOpen} aria-controls={`${uid}-pw`} onClick={() => setPwOpen((v) => !v)}>
+              Choose a new one
+            </Button>
           </div>
-          <Button size="sm" variant="secondary" aria-expanded={pwOpen} aria-controls={`${uid}-pw`} onClick={() => setPwOpen((v) => !v)}>
-            Change password
-          </Button>
-        </div>
-        <AnimatePresence initial={false}>
-          {pwOpen && (
-            <motion.div id={`${uid}-pw`} key="pw" className={s.clip} {...(reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : collapse)}>
-              <form className={s.pwForm} onSubmit={updatePassword}>
-                <label className={s.field}>
-                  <span className={s.fieldLabel}>Current password</span>
-                  <input className={s.input} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
-                </label>
-                <label className={s.field}>
-                  <span className={s.fieldLabel}>New password</span>
-                  <input className={s.input} type="password" autoComplete="new-password" value={next} aria-describedby={`${uid}-strength`} onChange={(e) => setNext(e.target.value)} />
-                </label>
-                <div className={s.strength} id={`${uid}-strength`}>
-                  <div className={s.bars} aria-hidden="true">
-                    {[1, 2, 3, 4].map((n) => <motion.span key={n} className={s.bar} data-on={strength >= n || undefined} data-level={strength} initial={false} animate={{ scaleX: strength >= n ? 1 : 0.4 }} transition={reduced ? { duration: 0 } : transitions.press} />)}
+          <AnimatePresence initial={false}>
+            {pwOpen && (
+              <motion.div id={`${uid}-pw`} key="pw" className={s.clip} {...disclosure}>
+                <form className={s.pwForm} onSubmit={updatePassword}>
+                  <label className={s.field}>
+                    <span className={s.fieldLabel}>Current password</span>
+                    <input className={s.input} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+                  </label>
+                  <label className={s.field}>
+                    <span className={s.fieldLabel}>New password</span>
+                    <input className={s.input} type="password" autoComplete="new-password" value={next} aria-describedby={`${uid}-strength`} onChange={(e) => setNext(e.target.value)} />
+                  </label>
+                  <div className={s.strength} id={`${uid}-strength`}>
+                    <div className={s.bars} aria-hidden="true">
+                      {[1, 2, 3, 4].map((n) => <motion.span key={n} className={s.bar} data-on={strength >= n || undefined} data-level={strength} initial={false} animate={{ scaleX: strength >= n ? 1 : 0.4 }} transition={still ?? transitions.press} />)}
+                    </div>
+                    <span className={s.hint}>{next ? STRENGTH[strength] : 'Use at least 8 characters'}</span>
                   </div>
-                  <span className={s.hint}>{next ? ['Too short', 'Weak', 'Fair', 'Good', 'Strong'][strength] : 'Use at least 8 characters'}</span>
-                </div>
-                <div className={s.buttons}>
-                  <Button type="button" variant="ghost" onClick={() => setPwOpen(false)}>Cancel</Button>
-                  <Button type="submit" loading={pwBusy} disabled={!current || next.length < 8}>Update password</Button>
-                </div>
-              </form>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </Section>
-
-      <Section>
-        <div className={s.row}>
-          <Monitor className={s.lead} aria-hidden="true" />
-          <div className={s.grow}>
-            <h4 className={s.label} tabIndex={-1} ref={sessionsHeading}>
-              Active sessions <motion.span key={sessions.length} className={s.count} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={transitions.enter}>{sessions.length}</motion.span>
-            </h4>
-            <p className={s.sub}>Signed in within 30 days.</p>
-          </div>
-        </div>
-        <ul className={s.sessions} aria-label="Active sessions">
-          <AnimatePresence initial={false} mode="popLayout">
-            {sessions.map((x) => {
-              const Icon = deviceIcon[x.device]
-              return (
-                <motion.li key={x.id} layout={reduced ? false : 'position'} className={s.session} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: 24 }} transition={reduced ? { duration: 0 } : transitions.layout}>
-                  <Icon size={16} className={s.lead} aria-hidden="true" />
-                  <div className={s.grow}>
-                    <p className={s.sessionName}>
-                      {x.name}
-                      {x.current && <span className={s.badge} data-tone="accent">This device</span>}
-                      {x.newLocation && <span className={s.badge} data-tone="warning">New location</span>}
-                    </p>
-                    <p className={s.sub}>{x.detail}</p>
+                  <div className={s.buttons}>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setPwOpen(false)}>Cancel</Button>
+                    <Button type="submit" size="sm" loading={pwBusy} disabled={!current || next.length < 8}>Save new password</Button>
                   </div>
-                  {!x.current && (
-                    <Button size="sm" variant="ghost" aria-label={`Revoke ${x.name}`} ref={(node) => { if (node) revokeRefs.current.set(x.id, node); else revokeRefs.current.delete(x.id) }} onClick={() => revoke(x.id)}>Revoke</Button>
-                  )}
-                </motion.li>
-              )
-            })}
+                </form>
+              </motion.div>
+            )}
           </AnimatePresence>
-        </ul>
-        <div className={s.foot}>
-          <p className={s.sub}>You stay signed in on this device</p>
-          <Button size="sm" variant="secondary" disabled={others === 0} onClick={signOutOthers}><LogOut size={16} aria-hidden="true" />Sign out of other sessions</Button>
-        </div>
-      </Section>
+        </section>
+
+        <section className={s.section} aria-labelledby={`${uid}-h-tf`}>
+          <div className={s.head}>
+            <Shield className={s.lead} aria-hidden="true" />
+            <div className={s.grow}>
+              <h4 id={`${uid}-h-tf`} className={s.label} tabIndex={-1} ref={bindHeading('twofactor')}>Code at sign in</h4>
+              <p className={s.sub}>Ask for a one time code from an authenticator app whenever a new device signs in to the rink desk.</p>
+              <p className={s.state} data-state={twoFactor}>
+                <span className={s.stateDot} aria-hidden="true" />
+                {twoFactor === 'on' ? 'Protected' : twoFactor === 'setup' ? `Pairing, step ${stepIndex + 1} of 3` : 'Not protected'}
+              </p>
+            </div>
+            <div className={s.actions}>
+              {twoFactor === 'off' && <Button size="sm" variant="secondary" onClick={startSetup}>Start pairing</Button>}
+              {twoFactor === 'setup' && <Button size="sm" variant="ghost" onClick={cancelSetup}>Stop setup</Button>}
+              {twoFactor === 'on' && <Button size="sm" variant="secondary" onClick={() => { setTwoFactor('off'); setMessage('Sign in codes are switched off.') }}>Switch off</Button>}
+            </div>
+          </div>
+          <AnimatePresence initial={false}>
+            {twoFactor === 'setup' && (
+              <motion.div key="setup" className={s.clip} {...disclosure}>
+                <ol className={s.steps} aria-label="Setup steps">
+                  {STEPS.map((x, i) => {
+                    const active = x.id === step
+                    const state = i < stepIndex ? 'done' : active ? 'current' : 'todo'
+                    return (
+                      <li key={x.id} className={s.step} data-state={state}>
+                        <button type="button" className={s.stepHead} aria-current={active ? 'step' : undefined} aria-expanded={active} aria-controls={`${uid}-step-${x.id}`} disabled={i > stepIndex} onClick={() => setStep(x.id)}>
+                          <span className={s.stepNum}>
+                            {active && <motion.span layoutId={`${uid}-ring`} className={s.ring} transition={still ?? transitions.layout} />}
+                            <span className={s.stepGlyph}>{state === 'done' ? <Check size={14} aria-hidden="true" /> : i + 1}</span>
+                          </span>
+                          <span className={s.stepName}>{x.label}</span>
+                        </button>
+                        <AnimatePresence initial={false}>
+                          {active && (
+                            <motion.div id={`${uid}-step-${x.id}`} key={x.id} className={s.clip} {...disclosure}>
+                              <div className={s.stepBody}>
+                                {x.id === 'scan' && (
+                                  <div className={s.stack}>
+                                    <p className={s.body}>Open an authenticator app such as Pivotpass or Lacecode and add an account for {account}. Scan the pattern below, or type the setup key by hand.</p>
+                                    <div className={s.keyRow}>
+                                      <code className={s.key}>{setupKey}</code>
+                                      <Button size="sm" variant="secondary" aria-label={copied === 'key' ? 'Setup key copied' : 'Copy setup key'} onClick={() => void copy(setupKey, 'key')}>
+                                        {copied === 'key' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                                        {copied === 'key' ? 'Copied' : 'Copy'}
+                                      </Button>
+                                    </div>
+                                    <figure className={s.figure}>
+                                      <div className={s.patternFrame}><PairingPattern /></div>
+                                      <figcaption className={s.hint}>Sample pattern for the demo. It does not scan.</figcaption>
+                                    </figure>
+                                    <div><Button size="sm" onClick={() => { setStep('verify'); setMessage('Part 2 of 3, enter a code.') }}>Next, enter a code</Button></div>
+                                  </div>
+                                )}
+                                {x.id === 'verify' && (
+                                  <form className={s.stack} onSubmit={verify} noValidate>
+                                    <p className={s.body}>Enter the 6 digit code your app shows for Wheelhouse. Sample code for this demo: {demoCode}.</p>
+                                    <label className={s.field}>
+                                      <span className={s.fieldLabel}>Verification code</span>
+                                      <input className={s.input} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} aria-invalid={codeError ? true : undefined} aria-describedby={codeError ? `${uid}-err` : undefined} placeholder="000000" onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setCodeError('') }} />
+                                    </label>
+                                    {codeError && <p id={`${uid}-err`} role="alert" className={s.error}>{codeError}</p>}
+                                    <div className={s.buttons}>
+                                      <Button type="button" size="sm" variant="ghost" onClick={() => setStep('scan')}>Back</Button>
+                                      <Button type="submit" size="sm" loading={verifying}>Check code</Button>
+                                    </div>
+                                  </form>
+                                )}
+                                {x.id === 'save' && (
+                                  <div className={s.stack}>
+                                    <p className={s.body}>Each reserve code works once, for the day your phone is lost or flat.</p>
+                                    <ol className={s.codes} aria-label="Reserve codes">
+                                      {backupCodes.map((c) => <li key={c}><code>{c}</code></li>)}
+                                    </ol>
+                                    <div className={s.buttons}>
+                                      <Button variant="secondary" size="sm" onClick={() => void copy(backupCodes.join('\n'), 'codes')}>
+                                        {copied === 'codes' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                                        {copied === 'codes' ? 'Copied' : 'Copy all'}
+                                      </Button>
+                                    </div>
+                                    <label className={s.check}>
+                                      <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
+                                      <span>These codes are stored somewhere safe</span>
+                                    </label>
+                                    <div><Button size="sm" disabled={!saved} onClick={turnOn}>Finish and protect account</Button></div>
+                                  </div>
+                                )}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </section>
+      </div>
       <span className={s.srOnly} role="status" aria-live="polite">{message}</span>
     </motion.div>
   )

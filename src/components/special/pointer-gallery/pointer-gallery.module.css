@@ -1,21 +1,70 @@
 .root {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 26rem;
   max-height: 100%;
   overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-surface);
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
   background: var(--surface-raised);
   color: var(--foreground);
   user-select: none;
   -webkit-user-select: none;
 }
 
+.head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--frame-border);
+  background: var(--frame-head);
+}
+
+.title {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.count {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.field {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
 .pool {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.resting {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.placed {
+  position: absolute;
+  width: min(calc(var(--photo-w, 168px) * 0.7), 24%);
+  aspect-ratio: var(--photo-ratio, 0.8);
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
+  background: var(--surface-muted);
+  opacity: 0.9;
 }
 
 .photo {
@@ -32,18 +81,19 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-control);
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
   background: var(--surface-muted);
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-floating);
 }
 
 .content {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: var(--z-raised);
   display: grid;
-  place-items: end center;
-  padding: var(--space-6);
+  place-items: end start;
+  padding: var(--space-4);
   pointer-events: none;
 }
 
@@ -52,7 +102,10 @@
 }
 
 .hint {
+  max-width: 16rem;
   margin: 0;
+  padding-left: var(--space-3);
+  border-left: var(--frame-border);
   color: var(--text-secondary);
   font-size: var(--text-xs);
   font-weight: 400;

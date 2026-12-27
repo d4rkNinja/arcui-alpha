@@ -5,25 +5,25 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { duration, easing, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, seeded } from '../../../utilities/cx'
-import { moodboardPhotos, type MoodboardPhoto } from './moodboard-art'
+import { moodboardPhotos, type MoodboardPhoto } from './pan-board-art'
 import s from './pan-board.module.css'
 
 export type { MoodboardPhoto }
 
 export interface PanBoardProps {
-  /** Photos to scatter. They repeat in a pattern that never places a photo beside a copy of itself. */
+  /** Pictures to scatter on the noticeboard. They repeat in a pattern that never places a picture beside a copy of itself. */
   photos?: MoodboardPhoto[]
-  /** Grid cell size in px. Each cell holds one photo. Defaults to a quarter of the frame width, between 130 and 240. */
+  /** Grid cell size in px. Each cell holds one picture. Defaults to a quarter of the board width, between 130 and 240. */
   cellSize?: number
-  /** Called when a photo opens or closes. */
+  /** Called when a picture opens or closes. */
   onFocusChange?: (photo: MoodboardPhoto | null) => void
-  /** Accessible name for the board. */
+  /** Accessible name for the board and its panel title. */
   label?: string
-  /** CSS aspect ratio of the frame. */
+  /** CSS aspect ratio of the board area. */
   aspectRatio?: string
-  /** Extra class on the root. */
+  /** Extra class on the root panel. */
   className?: string
-  /** Inline styles on the root. */
+  /** Inline styles on the root panel. */
   style?: CSSProperties
 }
 
@@ -55,11 +55,15 @@ interface Opened {
 
 const mod = (n: number, m: number) => ((n % m) + m) % m
 
+/** Each row drifts half a cell to the right of the row above it, so the lattice runs on a diagonal. */
+const DRIFT = 0.5
+
 function specFor(cx: number, cy: number, cell: number, photos: MoodboardPhoto[]): Spec {
   const count = photos.length
   const photo = photos[mod(cx + cy * 5, count)]
   const r = seeded(Math.abs(Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663)) + 1)
-  const size = cell * (0.76 + r() * 0.18)
+  const pick = r()
+  const size = cell * (pick < 0.34 ? 0.58 : pick < 0.7 ? 0.78 : 0.94)
   const ratio = photo.width / photo.height
   const w = ratio >= 1 ? size : size * ratio
   const h = ratio >= 1 ? size / ratio : size
@@ -68,16 +72,16 @@ function specFor(cx: number, cy: number, cell: number, photos: MoodboardPhoto[])
     cx,
     cy,
     photo,
-    wx: cx * cell + (cell - w) / 2 + (r() - 0.5) * cell * 0.12,
-    wy: cy * cell + (cell - h) / 2 + (r() - 0.5) * cell * 0.12,
+    wx: (cx + cy * DRIFT) * cell + (cell - w) * r(),
+    wy: cy * cell + (cell - h) * r(),
     w,
     h,
     depth: 0.25 + r() * 0.55,
   }
 }
 
-/** An endless board of photos you can throw with momentum, pan with the wheel or arrow keys; a click grows a photo to fill the frame. */
-export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, label = 'Moodboard', aspectRatio = '761 / 722', className, style }: PanBoardProps) {
+/** An endless noticeboard of harbour pictures you can throw with momentum, pan with the wheel or arrow keys; choosing a picture grows it to fill the board, with a caption strip along the bottom. */
+export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, label = 'Harbour noticeboard', aspectRatio = '761 / 722', className, style }: PanBoardProps) {
   const reduced = useReducedMotion()
   const frameRef = useRef<HTMLDivElement>(null)
   const openRef = useRef<HTMLButtonElement>(null)
@@ -97,7 +101,11 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
 
   const specs = useMemo(() => {
     const list: Spec[] = []
-    for (let cy = range.r0; cy <= range.r1; cy += 1) for (let cx = range.c0; cx <= range.c1; cx += 1) list.push(specFor(cx, cy, cell, photos))
+    for (let cy = range.r0; cy <= range.r1; cy += 1) {
+      const from = Math.ceil(range.c0 - cy * DRIFT)
+      const to = Math.floor(range.c1 - cy * DRIFT)
+      for (let cx = from; cx <= to; cx += 1) list.push(specFor(cx, cy, cell, photos))
+    }
     return list
   }, [range, cell, photos])
 
@@ -320,7 +328,7 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
     cam.current.vx = 0
     cam.current.vy = 0
     setOpened({ key: sp.key, photo: sp.photo, from: relRect(el), closing: false })
-    setAnnounce(`Opened ${sp.photo.alt}`)
+    setAnnounce(`${sp.photo.alt} is open`)
     onFocusChange?.(sp.photo)
   }
 
@@ -328,7 +336,7 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
     if (!opened || opened.closing) return
     const el = els.current.get(opened.key)
     setOpened({ ...opened, closing: true, from: el ? relRect(el) : opened.from })
-    setAnnounce('Closed photo')
+    setAnnounce('Picture closed')
     onFocusChange?.(null)
   }
 
@@ -380,15 +388,22 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
 
   const full = { left: 0, top: 0, width: '100%', height: '100%' }
   const from = opened ? { left: opened.from.left, top: opened.from.top, width: opened.from.width, height: opened.from.height } : full
+  const sheetCol = Math.round((range.c0 + range.c1) / 2)
+  const sheetRow = Math.round((range.r0 + range.r1) / 2)
 
   return (
+    <div className={[s.root, className].filter(Boolean).join(' ')} style={style} data-house="">
+      <header className={s.head}>
+        <h3 className={s.title}>{label}</h3>
+        <span className={s.count}>{photos.length} pictures</span>
+      </header>
     <div
       ref={frameRef}
-      className={[s.frame, className].filter(Boolean).join(' ')}
-      style={{ aspectRatio, ...style }}
+      className={s.frame}
+      style={{ aspectRatio }}
       role="region"
       aria-roledescription="pannable board"
-      aria-label={label}
+      aria-label={`${label} pictures`}
       data-dragging={dragging}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -419,15 +434,11 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
           </button>
         ))}
       </motion.div>
-      <button type="button" className={s.hint} data-control aria-label="Recenter board" onClick={() => glide(-cam.current.x, -cam.current.y)}>
-        <Maximize2 size={16} aria-hidden="true" />
-      </button>
       {opened && (
         <motion.button
           ref={openRef}
           type="button"
           className={s.open}
-          style={{ borderRadius: 'var(--radius-control)' }}
           aria-label={`Close ${opened.photo.alt}`}
           data-control
           initial={reduced ? { ...full, opacity: 0 } : { ...from }}
@@ -439,7 +450,22 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
           <img className={s.openImage} src={opened.photo.src} alt="" draggable={false} />
         </motion.button>
       )}
+      {opened && !opened.closing && (
+        <motion.p className={s.caption} aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: duration.standard, ease: easing.enter }}>
+          <span>{opened.photo.alt}</span>
+          <span className={s.captionHint}>Escape closes</span>
+        </motion.p>
+      )}
       <span className={s.live} role="status" aria-live="polite">{announce}</span>
+    </div>
+      <footer className={s.foot}>
+        <button type="button" className={s.recenter} onClick={() => glide(-cam.current.x, -cam.current.y)}>
+          <Maximize2 size={16} aria-hidden="true" />
+          Recenter
+        </button>
+        <span className={s.hint}>Drag, scroll or use the arrow keys to drift along the board.</span>
+        <span className={s.sheet}>Sheet {sheetCol}, {sheetRow}</span>
+      </footer>
     </div>
   )
 }

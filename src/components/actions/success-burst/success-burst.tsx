@@ -15,7 +15,7 @@ export interface SuccessBurstProps {
   label?: ReactNode
   /** Label after success, shown with a check. */
   doneLabel?: ReactNode
-  /** Label while the action runs, shown with a spinner. Defaults to the resting label. */
+  /** Label while the action runs, shown with a spinner. */
   pendingLabel?: ReactNode
   /** Label after a failure. */
   errorLabel?: ReactNode
@@ -29,7 +29,7 @@ export interface SuccessBurstProps {
   resetAfter?: number
   /** Shortest time in ms between two bursts. */
   cooldown?: number
-  /** Confetti colours (any CSS colour). Defaults to the accent in three tones, a warm yellow and a little ink. */
+  /** Pennant colours (any CSS colour). Defaults to the accent in three tones, a signal yellow, a sea blue and ink. */
   colors?: string[]
   /** Pieces per burst. */
   particles?: number
@@ -59,11 +59,11 @@ const SIDE = 150
 const UP = 190
 const DOWN = 120
 
-/** A primary action that celebrates a rare success with a short confetti burst from its own edges. */
+/** A confirm button for a milestone, such as clearing a ferry to sail. A success sends a short spray of signal pennants from the button edges and fills a thin progress track under it. */
 export function SuccessBurst({
-  label = 'Publish site',
-  doneLabel = 'Published',
-  pendingLabel,
+  label = 'Clear to sail',
+  doneLabel = 'Cleared to sail',
+  pendingLabel = 'Checking the manifest',
   errorLabel = 'Try again',
   onRun,
   status,
@@ -132,9 +132,10 @@ export function SuccessBurst({
     const { colors, particles } = config.current
     const palette = (colors ?? [
       'var(--accent)',
-      'color-mix(in oklab, var(--accent) 65%, white)',
-      'color-mix(in oklab, var(--accent) 70%, black)',
+      'color-mix(in oklab, var(--accent) 65%, var(--background))',
+      'color-mix(in oklab, var(--accent) 70%, var(--foreground))',
       'var(--warning)',
+      'var(--tone-sky)',
       'var(--foreground)',
     ]).map(resolve)
     const random = seeded(burst * 97 + 13)
@@ -192,8 +193,14 @@ export function SuccessBurst({
         ctx.rotate(p.angle)
         ctx.fillStyle = p.color
         if (p.shape === 2) {
+          // A swallow-tail pennant.
+          const half = p.size
           ctx.beginPath()
-          ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2)
+          ctx.moveTo(-half, -half / 2)
+          ctx.lineTo(half, 0)
+          ctx.lineTo(-half, half / 2)
+          ctx.lineTo(-half / 2, 0)
+          ctx.closePath()
           ctx.fill()
         } else {
           const squash = Math.cos(p.flip)
@@ -261,7 +268,7 @@ export function SuccessBurst({
   const fadeTime = { duration: duration.standard, ease: easing.enter }
 
   return (
-    <span ref={rootRef} className={[s.root, className].filter(Boolean).join(' ')}>
+    <span ref={rootRef} data-house="" className={[s.root, className].filter(Boolean).join(' ')}>
       <motion.span className={s.kick} animate={{ scale: !reduced && current === 'success' ? [1, 1.07, 1] : 1 }} transition={{ duration: duration.considered, ease: easing.enter }}>
         <motion.button
           ref={buttonRef}
@@ -282,18 +289,36 @@ export function SuccessBurst({
           </AnimatePresence>
         </motion.button>
       </motion.span>
+      <span className={s.track} data-status={current} aria-hidden="true">
+        <span className={s.fill} />
+      </span>
       {burst > 0 && <canvas ref={canvasRef} className={s.canvas} aria-hidden="true" />}
       <span className={s.live} role="status" aria-live="polite">{current === 'success' ? doneLabel : current === 'error' ? errorLabel : ''}</span>
     </span>
   )
 }
 
-
-/** Preview with the button centred in the stage, as in the reference. */
+/** The button inside a departure sheet: a framed panel with the crossing facts in a left column and the confirm action beside them. The facts are sample data. */
 export function SuccessBurstDemo(props: SuccessBurstProps) {
   return (
-    <div className={s.demo}>
-      <SuccessBurst {...props} />
-    </div>
+    <section className={s.demo} data-house="" aria-label="Evening crossing">
+      <header className={s.head}>
+        <h3 className={s.title}>Evening crossing</h3>
+        <span className={s.chip}>Sample data</span>
+      </header>
+      <div className={s.body}>
+        <dl className={s.facts}>
+          <div className={s.fact}><dt>Vessel</dt><dd>MV Selkie</dd></div>
+          <div className={s.fact}><dt>Route</dt><dd>Marrow Quay to Gannet Isle</dd></div>
+          <div className={s.fact}><dt>Departs</dt><dd>18:40</dd></div>
+          <div className={s.fact}><dt>Checked in</dt><dd>112 of 140 seats</dd></div>
+        </dl>
+        <div className={s.action}>
+          <SuccessBurst {...props} />
+          <p className={s.note}>Clearing the crossing opens the gangway and files the passenger list.</p>
+        </div>
+      </div>
+    </section>
   )
 }
+

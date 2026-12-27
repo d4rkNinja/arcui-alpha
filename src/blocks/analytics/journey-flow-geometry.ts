@@ -1,23 +1,23 @@
-/** Sample data and geometry for the journey flow Sankey. All numbers are made up for the demo. */
+/** Sample data and geometry for the journey flow Sankey: how people who ask about joining a choir end up on its tour. All numbers are made up for the demo. */
 export type NodeId = 'visited' | 'signed' | 'bounced' | 'onboarded' | 'dropped' | 'activated' | 'stalled' | 'paid' | 'free'
 export type Tone = 'main' | 'drop' | 'paid' | 'free'
-/** Primary counts per channel: visited, signed up, onboarded, activated, paid. Everything else is derived. */
+/** Primary counts per route in: asked, tried out, offered a seat, sang a full season, travelled. Everything else is derived. */
 export type Vec = [number, number, number, number, number]
 
 export interface NodeDef { id: NodeId; name: string; stage: number; tone: Tone; value: (v: Vec) => number }
 export interface LinkDef { from: NodeId; to: NodeId; value: (v: Vec) => number }
 
-export const stages = ['Visit', 'Account', 'Setup', 'First week', 'Plan']
+export const stages = ['Asked', 'Tried out', 'Offered', 'Season', 'Tour']
 export const nodeDefs: NodeDef[] = [
-  { id: 'visited', name: 'Visited', stage: 0, tone: 'main', value: (v) => v[0] },
-  { id: 'signed', name: 'Signed up', stage: 1, tone: 'main', value: (v) => v[1] },
-  { id: 'bounced', name: 'Bounced', stage: 1, tone: 'drop', value: (v) => v[0] - v[1] },
-  { id: 'onboarded', name: 'Onboarded', stage: 2, tone: 'main', value: (v) => v[2] },
-  { id: 'dropped', name: 'Dropped', stage: 2, tone: 'drop', value: (v) => v[1] - v[2] },
-  { id: 'activated', name: 'Activated', stage: 3, tone: 'main', value: (v) => v[3] },
-  { id: 'stalled', name: 'Stalled', stage: 3, tone: 'drop', value: (v) => v[2] - v[3] },
-  { id: 'paid', name: 'Paid', stage: 4, tone: 'paid', value: (v) => v[4] },
-  { id: 'free', name: 'Free', stage: 4, tone: 'free', value: (v) => v[2] - v[4] },
+  { id: 'visited', name: 'Asked', stage: 0, tone: 'main', value: (v) => v[0] },
+  { id: 'signed', name: 'Tried out', stage: 1, tone: 'main', value: (v) => v[1] },
+  { id: 'bounced', name: 'Never tried out', stage: 1, tone: 'drop', value: (v) => v[0] - v[1] },
+  { id: 'onboarded', name: 'Offered a seat', stage: 2, tone: 'main', value: (v) => v[2] },
+  { id: 'dropped', name: 'No seat offered', stage: 2, tone: 'drop', value: (v) => v[1] - v[2] },
+  { id: 'activated', name: 'Sang a season', stage: 3, tone: 'main', value: (v) => v[3] },
+  { id: 'stalled', name: 'Stepped back', stage: 3, tone: 'drop', value: (v) => v[2] - v[3] },
+  { id: 'paid', name: 'Travelled', stage: 4, tone: 'paid', value: (v) => v[4] },
+  { id: 'free', name: 'Stayed behind', stage: 4, tone: 'free', value: (v) => v[2] - v[4] },
 ]
 export const linkDefs: LinkDef[] = [
   { from: 'visited', to: 'signed', value: (v) => v[1] },
@@ -32,10 +32,10 @@ export const linkDefs: LinkDef[] = [
 ]
 
 export const channels: Array<{ id: string; label: string; vec: Vec }> = [
-  { id: 'all', label: 'All users', vec: [16965, 5275, 3952, 2525, 1020] },
-  { id: 'organic', label: 'Organic', vec: [7420, 2968, 2330, 1560, 690] },
-  { id: 'ads', label: 'Paid ads', vec: [6150, 1476, 1050, 590, 160] },
-  { id: 'referral', label: 'Referral', vec: [3395, 831, 572, 375, 170] },
+  { id: 'all', label: 'Every route', vec: [520, 268, 181, 142, 79] },
+  { id: 'open', label: 'Town fair', vec: [210, 92, 61, 47, 24] },
+  { id: 'schools', label: 'Music teachers', vec: [190, 96, 70, 58, 31] },
+  { id: 'members', label: 'Friend of a member', vec: [120, 80, 50, 37, 24] },
 ]
 
 export const nodeIndex = (id: NodeId) => nodeDefs.findIndex((n) => n.id === id)
@@ -44,9 +44,10 @@ export const nodeName = (id: NodeId) => nodeDefs[nodeIndex(id)].name
 export const lerpVec = (a: Vec, b: Vec, t: number): Vec => a.map((x, i) => x + (b[i] - x) * t) as Vec
 
 // Layout constants, in pixels of the SVG.
-export const TOP = 36
-export const PLOT = 300
-export const AXIS = 32
+export const HEAD_RULE = 24
+export const TOP = 64
+export const PLOT = 280
+export const AXIS = 12
 export const HEIGHT = TOP + PLOT + AXIS
 export const GAP = 40
 export const BAR = 10

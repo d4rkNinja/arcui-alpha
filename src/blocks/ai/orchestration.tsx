@@ -1,19 +1,21 @@
 'use client'
-import { AlertCircle, Check, ChevronDown, Copy, FilePen, FileText, Globe, LoaderCircle, Play, Search, Square, type LucideIcon } from 'lucide-react'
+import { AlertCircle, Check, ChevronDown, Copy, LoaderCircle, Play, Square } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
-import { ProviderMark, Shimmer, type Provider } from './agent-approvals-marks'
+import { Shimmer, type Provider } from './agent-approvals-marks'
+import { fanOut, toolGlyph } from './orchestration-art'
+import { pieceFor } from './agent-approvals-art'
 import s from './orchestration.module.css'
 
 export type ToolKind = 'search' | 'fetch' | 'read' | 'write'
 
 export interface LaneTool {
   kind: ToolKind
-  /** What the tool was pointed at, such as a query or a URL. */
+  /** What the tool was pointed at, such as a query or a booking. */
   target: string
   /** A short result line for the transcript. */
   result?: string
@@ -68,30 +70,25 @@ export interface OrchestratorResult {
 }
 
 const sampleWorkers: OrchestratorWorker[] = [
-  { id: 'sonnet', name: 'Claude Sonnet 5.5', provider: 'anthropic' },
-  { id: 'haiku', name: 'Claude Haiku 5.5', provider: 'anthropic' },
-  { id: 'flash', name: 'Gemini 3.8 Flash', provider: 'google' },
-  { id: 'luna', name: 'GPT-6 Luna', provider: 'openai' },
+  { id: 'tempo', name: 'Tempo 3', provider: 'other' },
+  { id: 'castle', name: 'Castlewright 2', provider: 'other' },
+  { id: 'fianchetto', name: 'Fianchetto Mini', provider: 'other' },
+  { id: 'zwischen', name: 'Zwischenzug S', provider: 'other' },
 ]
 
-/** Four sample subtasks with scripted tool calls. Companies, prices and pages are fictional. */
+/** Four sample subtasks with scripted tool calls. Players, halls and numbers are fictional. */
 export const samplePlan: OrchestratorSubtask[] = [
-  { id: 'notewise', title: 'Notewise seat pricing', instruction: 'Compare Notewise seat pricing and limits with our Team plan', script: { tools: [{ kind: 'search', target: 'notewise pricing per seat 2026', result: '6 results', at: 0, took: 1500 }, { kind: 'fetch', target: 'notewise.io/pricing', at: 1500, took: 1500 }], output: 'Team is $10 per seat on yearly billing and includes unlimited guests', outputAt: 2400, total: 5200, tokens: 14200, cost: 0.034 } },
-  { id: 'paperlane', title: 'Paperlane free tier', instruction: 'Check what the Paperlane free tier includes and caps', script: { tools: [{ kind: 'search', target: 'paperlane free plan limits', at: 0, took: 2000 }, { kind: 'fetch', target: 'paperlane.app/help/free-plan', at: 2000, took: 1400 }], output: 'The free plan allows 5 members, 2 GB of storage and 30 days of history', outputAt: 2200, total: 5000, tokens: 19800, cost: 0.002 } },
-  { id: 'quillstack', title: 'Quillstack discounts', instruction: 'Find the Quillstack annual discount and trial terms', script: { tools: [{ kind: 'fetch', target: 'quillstack.dev/pricing', at: 0, took: 3800 }], output: 'Annual billing saves 20 percent and the trial runs for 14 days', outputAt: 3000, total: 5200, tokens: 12600, cost: 0.006, failAt: 2200, failMessage: 'The page returned 503 Service Unavailable', retryMs: 2000 } },
-  { id: 'driftboard', title: 'Driftboard add-ons', instruction: 'Map the Driftboard business tier and its paid add-ons', script: { tools: [{ kind: 'fetch', target: 'driftboard.app/pricing', at: 0, took: 2600 }, { kind: 'read', target: 'add-ons comparison table', at: 2600, took: 1600 }], output: 'Business is $18 per seat, and SSO is a $4 add-on per seat', outputAt: 2600, total: 5400, tokens: 8400, cost: 0.005 } },
+  { id: 'pairings', title: 'Draw round 6 pairings', instruction: 'Pair the remaining players by score group and avoid repeat pairings', script: { tools: [{ kind: 'search', target: 'round 5 results by score group', result: '9 score groups', at: 0, took: 1500 }, { kind: 'read', target: 'repeat pairings table', at: 1500, took: 1500 }], output: 'Nine score groups and 29 boards, with no repeat pairings in the top four groups', outputAt: 2400, total: 5200, tokens: 14200, cost: 0.034 } },
+  { id: 'halls', title: 'Check hall capacity', instruction: 'Check that the east and west halls can seat 29 boards with spacing', script: { tools: [{ kind: 'search', target: 'hall bookings for round 6', at: 0, took: 2000 }, { kind: 'fetch', target: 'east hall floor plan', at: 2000, took: 1400 }], output: 'The east hall seats 20 boards and the west hall seats 12, which leaves three spare', outputAt: 2200, total: 5000, tokens: 19800, cost: 0.002 } },
+  { id: 'notices', title: 'Draft player notices', instruction: 'Draft notices for players who have a bye or a colour change', script: { tools: [{ kind: 'fetch', target: 'notice template library', at: 0, took: 3800 }], output: 'Two byes and 11 colour changes need a personal notice', outputAt: 3000, total: 5200, tokens: 12600, cost: 0.006, failAt: 2200, failMessage: 'The notice template library timed out', retryMs: 2000 } },
+  { id: 'prizes', title: 'Check prize eligibility', instruction: 'List players who are still eligible for the junior and senior prizes', script: { tools: [{ kind: 'fetch', target: 'federation age records', at: 0, took: 2600 }, { kind: 'read', target: 'prize rules table', at: 2600, took: 1600 }], output: 'Seven juniors and nine seniors are still eligible, and two are within half a point of the lead', outputAt: 2600, total: 5400, tokens: 8400, cost: 0.005 } },
 ]
 
-const summaryText = 'Notewise is $10 per seat on yearly billing, Paperlane allows 5 members on its free plan, Quillstack saves 20 percent when billed yearly, and Driftboard Business is $18 per seat with SSO as a $4 add-on. Our Team plan needs a closer look at guest seats. These figures are sample data.'
+const summaryText = 'Round 6 can start on time. The draw has 29 boards across the east and west halls, with two byes and 11 colour changes to announce. Seven juniors and nine seniors remain in the prize race. The notice template library timed out once, so the notices were drafted on the second try. These figures are sample data.'
 
 const fallbackScript = (title: string): LaneScript => ({ tools: [{ kind: 'read', target: title, at: 0, took: 2000 }], output: `Finished ${title.toLowerCase()}`, outputAt: 2000, total: 4000, tokens: 6000, cost: 0.004 })
 
-const toolMeta: Record<ToolKind, { label: string; icon: LucideIcon }> = {
-  search: { label: 'Web search', icon: Search },
-  fetch: { label: 'Fetch page', icon: Globe },
-  read: { label: 'Read file', icon: FileText },
-  write: { label: 'Write findings', icon: FilePen },
-}
+const toolLabel: Record<ToolKind, string> = { search: 'Search records', fetch: 'Look up booking', read: 'Read sheet', write: 'Write note' }
 
 type LaneStatus = 'planned' | 'queued' | 'running' | 'failed' | 'done' | 'stopped'
 interface Lane { status: LaneStatus; lt: number; elapsed: number; retryLeft: number; failedOnce: boolean }
@@ -160,7 +157,12 @@ function laneView(sc: LaneScript, l: Lane) {
   const tool = shown[shown.length - 1] ?? sc.tools[0]
   const span = Math.max(1, sc.total - 300 - sc.outputAt)
   const chars = l.lt < sc.outputAt ? 0 : l.status === 'done' ? sc.output.length : Math.min(sc.output.length, Math.floor(((l.lt - sc.outputAt) / span) * sc.output.length))
-  return { tokens: Math.round(sc.tokens * progress), cost: sc.cost * progress, tool, shown, text: sc.output.slice(0, chars) }
+  const fill = l.status === 'done' ? 1 : Math.min(1, l.lt / sc.total)
+  return { tokens: Math.round(sc.tokens * progress), cost: sc.cost * progress, tool, shown, text: sc.output.slice(0, chars), fill }
+}
+
+function Art({ svg, className }: { svg: string; className?: string }) {
+  return <span className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
 }
 
 function Reveal({ open, id, children }: { open: boolean; id: string; children: ReactNode }) {
@@ -177,19 +179,19 @@ function Reveal({ open, id, children }: { open: boolean; id: string; children: R
 }
 
 export interface OrchestrationProps {
-  /** What the lead agent is asked to do. Shown as the card heading. */
+  /** What the lead agent is asked to do. Shown as the block heading. */
   goal?: string
   /** Subtasks the lead plans, in order. */
   plan?: OrchestratorSubtask[]
-  /** Worker lanes in order. A subtask lands on the worker named by its workerId, or on the next one. */
+  /** Worker tracks in order. A subtask lands on the worker named by its workerId, or on the next one. */
   workers?: OrchestratorWorker[]
-  /** The lead agent shown at the top of the flow and on the summary. */
+  /** The lead agent shown beside the plan and on the summary. */
   lead?: { name: string; provider: Provider }
   /** Controlled concurrency limit from 1 to 4. Leave it out to let the control own the value. */
   concurrency?: number
   /** Starting limit when uncontrolled. */
   defaultConcurrency?: number
-  /** Called when someone picks a new limit. Raising it mid run releases queued lanes at once. */
+  /** Called when someone picks a new limit. Raising it mid run releases queued tracks at once. */
   onConcurrencyChange?: (value: number) => void
   /** Starts the first run on mount. Never starts on its own with reduced motion. */
   autoStart?: boolean
@@ -199,8 +201,8 @@ export interface OrchestrationProps {
   className?: string
 }
 
-/** A lead agent splits a goal into a plan, fans the subtasks out to parallel worker lanes and merges what comes back. Simulated with sample data. */
-export function Orchestration({ goal = 'Compare our pricing page with four competitors and suggest changes', plan = samplePlan, workers = sampleWorkers, lead = { name: 'Claude Opus 5.5', provider: 'anthropic' }, concurrency: controlled, defaultConcurrency, onConcurrencyChange, autoStart = true, onComplete, className }: OrchestrationProps) {
+/** A lead agent splits a tournament task into a plan, hands the pieces to parallel worker tracks and merges what comes back. Simulated with sample data. */
+export function Orchestration({ goal = 'Prepare round 6 of the Harbour City Open', plan = samplePlan, workers = sampleWorkers, lead = { name: 'Atlas 5 Chief', provider: 'other' }, concurrency: controlled, defaultConcurrency, onConcurrencyChange, autoStart = true, onComplete, className }: OrchestrationProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const lanesCount = plan.length
@@ -235,7 +237,7 @@ export function Orchestration({ goal = 'Compare our pricing page with four compe
       onComplete?.({ summary: summaryText, tokens: totals.tokens, cost: totals.cost, wallMs: run.wall, sequentialMs: totals.sequential, speedup: totals.sequential / Math.max(1, run.wall) })
     }
   })
-  const statusText = run.phase === 'done' ? `Done. ${kTokens(totals.tokens)} tokens, ${dollars(totals.cost)}. The preview is a simulation.` : run.phase === 'summarizing' ? 'All workers returned. Writing the summary.' : note
+  const statusText = run.phase === 'done' ? `Done. ${kTokens(totals.tokens)} tokens, ${dollars(totals.cost)}. The preview is a simulation.` : run.phase === 'summarizing' ? 'All workers returned. Writing the brief.' : note
 
   const begin = useCallback(() => {
     completed.current = false
@@ -253,10 +255,10 @@ export function Orchestration({ goal = 'Compare our pricing page with four compe
     setOwn(value)
     onConcurrencyChange?.(value)
     setRun((r) => (r.phase === 'working' ? { ...r, lanes: release(r.lanes, value) } : r))
-    setNote(`Concurrency ${value}`)
+    setNote(`Parallel tracks ${value}`)
   }
   const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const to = e.key === 'ArrowRight' ? Math.min(maxC, limit + 1) : e.key === 'ArrowLeft' ? Math.max(1, limit - 1) : e.key === 'Home' ? 1 : e.key === 'End' ? maxC : 0
+    const to = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? Math.min(maxC, limit + 1) : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? Math.max(1, limit - 1) : e.key === 'Home' ? 1 : e.key === 'End' ? maxC : 0
     if (!to) return
     e.preventDefault()
     pick(to)
@@ -281,45 +283,51 @@ export function Orchestration({ goal = 'Compare our pricing page with four compe
   const queuePlace = (i: number) => run.lanes.slice(0, i).filter((l) => l.status === 'queued').length + 1
 
   return (
-    <section className={cx(s.root, className)} aria-labelledby={`${uid}-goal`}>
-      <header className={s.top}>
+    <section className={cx(s.root, className)} data-house aria-labelledby={`${uid}-goal`}>
+      <header className={s.head}>
         <h3 id={`${uid}-goal`} className={s.goal}>{goal}</h3>
-      </header>
-      <div className={s.controls}>
-        <div className={s.concurrency}>
-          <span className={s.concurrencyLabel} id={`${uid}-c`}>Concurrency</span>
-          <div className={s.segment} role="radiogroup" aria-labelledby={`${uid}-c`}>
-            {Array.from({ length: maxC }, (_, i) => i + 1).map((v) => (
-              <button key={v} type="button" role="radio" aria-checked={limit === v} tabIndex={limit === v ? 0 : -1} className={s.segmentOption} onClick={() => pick(v)} onKeyDown={onKey}>
-                {limit === v && <motion.span layoutId={`${uid}-seg`} className={s.segmentBg} transition={reduced ? transitions.instant : transitions.morph} />}
-                <span className={s.segmentLabel}>{v}</span>
-              </button>
-            ))}
+        <div className={s.headTools}>
+          <div className={s.concurrency}>
+            <span className={s.concurrencyLabel} id={`${uid}-c`}>Parallel tracks</span>
+            <div className={s.segment} role="radiogroup" aria-labelledby={`${uid}-c`}>
+              {Array.from({ length: maxC }, (_, i) => i + 1).map((v) => (
+                <button key={v} type="button" role="radio" aria-checked={limit === v} tabIndex={limit === v ? 0 : -1} className={s.segmentOption} onClick={() => pick(v)} onKeyDown={onKey}>
+                  {limit === v && <motion.span layoutId={`${uid}-seg`} className={s.segmentBg} transition={reduced ? transitions.instant : transitions.morph} />}
+                  <span className={s.segmentLabel}>{v}</span>
+                </button>
+              ))}
+            </div>
           </div>
+          <button type="button" className={s.runButton} onClick={running ? stop : begin}>
+            {running ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
+            {running ? 'Stop' : run.phase === 'idle' ? 'Run' : 'Run again'}
+          </button>
         </div>
-        <button type="button" className={s.runButton} onClick={running ? stop : begin}>
-          {running ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
-          {running ? 'Stop' : run.phase === 'idle' ? 'Run' : 'Run again'}
-        </button>
-      </div>
+      </header>
 
-      <div className={s.flow}>
-        <div className={s.lead}>
-          <ProviderMark provider={lead.provider} size="lg" />
-          <span className={s.leadName}>{lead.name}</span>
-          <span className={s.muted}>Lead</span>
-          <span className={s.spacer} />
-          {pill}
-          <span className={s.elapsed}>{secs(run.t)}</span>
+      <div className={s.body}>
+        <div className={s.margin}>
+          <div className={s.lead}>
+            <Art svg={pieceFor(lead.name)} className={s.leadGlyph} />
+            <span className={s.leadText}>
+              <span className={s.leadName}>{lead.name}</span>
+              <span className={s.muted}>Coordinator</span>
+            </span>
+          </div>
+          <div className={s.status}>
+            {pill}
+            <span className={s.elapsed}>{secs(run.t)}</span>
+          </div>
+          <h4 className={s.marginTitle}>Plan</h4>
+          <ol className={s.plan} aria-label="Plan">
+            <AnimatePresence initial={false}>
+              {plan.slice(0, run.planShown).map((p) => (
+                <motion.li key={p.id} initial={reduced ? false : { height: 0 }} animate={{ height: 'auto' }} transition={reduced ? transitions.instant : transitions.collapse}>{p.instruction ?? p.title}</motion.li>
+              ))}
+            </AnimatePresence>
+          </ol>
+          {run.planShown === 0 && <Art svg={fanOut} className={s.fanOut} />}
         </div>
-
-        <ol className={s.plan} aria-label="Plan">
-          <AnimatePresence initial={false}>
-            {plan.slice(0, run.planShown).map((p) => (
-              <motion.li key={p.id} initial={reduced ? false : { height: 0 }} animate={{ height: 'auto' }} transition={reduced ? transitions.instant : transitions.collapse}>{p.instruction ?? p.title}</motion.li>
-            ))}
-          </AnimatePresence>
-        </ol>
 
         <ul className={s.lanes} aria-label="Workers">
           {plan.map((p, i) => {
@@ -327,8 +335,7 @@ export function Orchestration({ goal = 'Compare our pricing page with four compe
             const sc = scripts[i]
             const w = workerOf(i)
             const v = laneView(sc, lane)
-            const meta = toolMeta[v.tool.kind]
-            const ToolIcon = meta.icon
+            const label = toolLabel[v.tool.kind]
             const isOpen = open === p.id
             const visible = (run.phase !== 'planning' && run.phase !== 'idle') || run.planShown > i
             const status =
@@ -337,65 +344,68 @@ export function Orchestration({ goal = 'Compare our pricing page with four compe
               lane.status === 'stopped' ? 'Stopped' :
               lane.status === 'done' ? 'Returned' :
               lane.status === 'failed' ? `Failed, retrying in ${Math.ceil(lane.retryLeft / 1000)}s` :
-              `${meta.label}`
+              'Working'
+            const showTool = lane.status === 'running' || lane.status === 'failed' || lane.status === 'done'
             return (
               <li key={p.id} className={s.lane} data-status={lane.status} data-visible={visible}>
-                <div className={s.card}>
-                  <button type="button" className={s.laneButton} aria-expanded={isOpen} aria-controls={`${uid}-${p.id}`} onClick={() => setOpen(isOpen ? null : p.id)}>
-                    <span className={s.cardTop}>
-                      <ProviderMark provider={w.provider} size="sm" />
-                      <span className={s.workerName}>{w.name}</span>
-                      <span className={s.spacer} />
-                      <span className={s.elapsed}>{lane.status === 'planned' || lane.status === 'queued' ? '' : secs(lane.elapsed)}</span>
+                <button type="button" className={s.laneButton} aria-expanded={isOpen} aria-controls={`${uid}-${p.id}`} onClick={() => setOpen(isOpen ? null : p.id)}>
+                  <span className={s.laneHead}>
+                    <Art svg={pieceFor(w.name)} className={s.glyph} />
+                    <span className={s.workerName}>{w.name}</span>
+                    <span className={s.chip} data-status={lane.status}>
+                      {lane.status === 'failed' && <AlertCircle aria-hidden="true" />}
+                      {lane.status === 'done' && <Check aria-hidden="true" />}
+                      {status}
                     </span>
-                    <span className={s.laneTitle}>{p.title}</span>
+                    <span className={s.elapsed}>{lane.status === 'planned' || lane.status === 'queued' ? '' : secs(lane.elapsed)}</span>
+                  </span>
+                  <span className={s.laneTitle}>{p.title}</span>
+                  <span className={s.track} aria-hidden="true">
+                    <span className={s.fill} style={{ transform: `scaleX(${v.fill})` }} />
+                    {sc.tools.map((tl) => <span key={tl.target} className={s.marker} style={{ left: `${Math.round((tl.at / sc.total) * 100)}%` }} />)}
+                  </span>
+                  {showTool && (
                     <span className={s.toolLine}>
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        <motion.span key={`${lane.status}-${v.tool.target}`} className={s.toolText} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-                          {lane.status === 'failed' ? (
-                            <span className={s.fail}><AlertCircle aria-hidden="true" />{status}</span>
-                          ) : lane.status === 'done' ? (
-                            <><Check className={s.ok} aria-hidden="true" />Returned</>
-                          ) : lane.status === 'running' ? (
-                            <><ToolIcon aria-hidden="true" /><Shimmer>{`${meta.label} · ${v.tool.target}`}</Shimmer></>
-                          ) : status}
-                        </motion.span>
-                      </AnimatePresence>
+                      <motion.span key={`${lane.status}-${v.tool.target}`} className={s.toolText} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
+                        {lane.status === 'done' ? (
+                          <>{label} · {v.tool.target}</>
+                        ) : lane.status === 'failed' ? (
+                          <span className={s.fail}>{sc.failMessage ?? 'The call failed'}</span>
+                        ) : (
+                          <><Art svg={toolGlyph(v.tool.kind)} className={s.glyph} /><Shimmer>{`${label} · ${v.tool.target}`}</Shimmer></>
+                        )}
+                      </motion.span>
                     </span>
-                    <span className={s.output}>
-                      {lane.status === 'failed' ? <span className={s.fail}>{sc.failMessage ?? 'The call failed'}</span> : (
-                        <>{v.text.slice(0, Math.max(0, v.text.length - 26))}<span className={s.fresh}>{v.text.slice(Math.max(0, v.text.length - 26))}</span></>
-                      )}
-                    </span>
-                    <span className={s.usage}>
-                      <span>{kTokens(v.tokens)} tokens <span aria-hidden="true">·</span> {dollars(v.cost)}</span>
-                      <ChevronDown className={s.chev} data-open={isOpen} aria-hidden="true" />
-                    </span>
-                  </button>
-                  <Reveal open={isOpen} id={`${uid}-${p.id}`}>
-                    <ul className={s.transcript} aria-label={`${p.title} transcript`}>
-                      {v.shown.length ? v.shown.map((tl) => {
-                        const Icon = toolMeta[tl.kind].icon
-                        return (
-                          <li key={tl.target} className={s.tool}>
-                            <Icon aria-hidden="true" />
-                            <span className={s.toolName}><strong>{toolMeta[tl.kind].label}</strong> {tl.target}{tl.result && <span className={s.muted}><br />{tl.result}</span>}</span>
-                            <span className={s.elapsed}>{secs(tl.took)}</span>
-                          </li>
-                        )
-                      }) : <li className={s.muted}>No tool calls yet.</li>}
-                    </ul>
-                  </Reveal>
-                </div>
+                  )}
+                  {lane.status !== 'failed' && v.text && (
+                    <span className={s.output}>{v.text.slice(0, Math.max(0, v.text.length - 26))}<span className={s.fresh}>{v.text.slice(Math.max(0, v.text.length - 26))}</span></span>
+                  )}
+                  <span className={s.usage}>
+                    <span>{kTokens(v.tokens)} tokens <span aria-hidden="true">·</span> {dollars(v.cost)}</span>
+                    <ChevronDown className={s.chev} data-open={isOpen} aria-hidden="true" />
+                  </span>
+                </button>
+                <Reveal open={isOpen} id={`${uid}-${p.id}`}>
+                  <ul className={s.transcript} aria-label={`${p.title} transcript`}>
+                    {v.shown.length ? v.shown.map((tl) => (
+                      <li key={tl.target} className={s.tool}>
+                        <Art svg={toolGlyph(tl.kind)} className={s.glyph} />
+                        <span className={s.toolName}><strong>{toolLabel[tl.kind]}</strong> {tl.target}{tl.result && <span className={s.muted}><br />{tl.result}</span>}</span>
+                        <span className={s.elapsed}>{secs(tl.took)}</span>
+                      </li>
+                    )) : <li className={s.muted}>No tool calls yet.</li>}
+                  </ul>
+                </Reveal>
               </li>
             )
           })}
         </ul>
+      </div>
 
-        <div className={s.lead}>
-          <ProviderMark provider={lead.provider} size="lg" />
-          <span className={s.leadName}>Summary</span>
-          <span className={s.spacer} />
+      <footer className={s.foot}>
+        <div className={s.footHead}>
+          <Art svg={pieceFor(lead.name)} className={s.glyph} />
+          <span className={s.leadName}>Round brief</span>
           <span className={s.pill} data-tone={returned === lanesCount ? 'success' : undefined}>
             {returned === lanesCount ? <Check aria-hidden="true" /> : <span className={s.hollow} aria-hidden="true" />}
             {returned} of {lanesCount} returned
@@ -411,13 +421,13 @@ export function Orchestration({ goal = 'Compare our pricing page with four compe
                   <span><strong>{dollars(totals.cost)}</strong></span>
                   <span><strong>{secs(run.wall)}</strong> wall time</span>
                   <span><strong>{secs(totals.sequential)}</strong> in sequence</span>
-                  <button type="button" className={s.copy} onClick={copy} aria-label="Copy summary">{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? 'Copied' : 'Copy'}</button>
+                  <button type="button" className={s.copy} onClick={copy} aria-label={`${copied ? 'Copied' : 'Copy'} brief`}>{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? 'Copied' : 'Copy'}</button>
                 </div>
               )}
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </footer>
       <span className={s.srOnly} role="status" aria-live="polite">{statusText}</span>
     </section>
   )

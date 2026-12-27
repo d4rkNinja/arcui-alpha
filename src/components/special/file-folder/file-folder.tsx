@@ -5,7 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, ty
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { transitions } from '../../../design-system/motion/presets'
 import { spring } from '../../../design-system/tokens/tokens'
-import { art } from '../../../utilities/art'
+import { folderArt } from './file-folder-art'
 import { cx } from '../../../utilities/cx'
 import styles from './file-folder.module.css'
 
@@ -21,9 +21,9 @@ export interface FolderStackItem {
 }
 
 export interface FolderStackProps {
-  /** Files in the folder. The first maxVisible are fanned; the label counts all of them. */
+  /** Files in the folder. The first maxVisible are fanned out. The folder front counts all of them. */
   items?: FolderStackItem[]
-  /** Folder name, shown under the folder and used for its accessible name. */
+  /** Folder name, printed on the folder front and used for its accessible name. */
   label?: string
   /** Controlled open state. */
   open?: boolean
@@ -33,7 +33,7 @@ export interface FolderStackProps {
   onOpenChange?: (open: boolean) => void
   /** Opens while a mouse rests on the folder and closes when it leaves, unless the folder was clicked open. */
   openOnHover?: boolean
-  /** Called with the file that opened as a preview, and with null when the preview closes. */
+  /** Called with the file opened in the preview panel, and with null when the panel closes. */
   onPreview?: (item: FolderStackItem | null) => void
   /** Most files fanned at once. */
   maxVisible?: number
@@ -42,20 +42,20 @@ export interface FolderStackProps {
 }
 
 const SAMPLE: FolderStackItem[] = [
-  { id: 'chair', src: art.chair, alt: 'Blue lounge chair in a warm room', title: 'lounge-chair.jpg' },
-  { id: 'lamp', src: art.lamp, alt: 'Glowing table lamp', title: 'table-lamp.jpg' },
-  { id: 'stone', src: art.stone, alt: 'Pale stone coast', title: 'stone-coast.jpg' },
-  { id: 'coast', src: art.coast, alt: 'Green coast under a blue sky', title: 'coast.jpg' },
-  { id: 'vase', src: art.vase, alt: 'Deep blue ceramic vase', title: 'ceramic-vase.jpg' },
-  { id: 'throw', src: art.throw, alt: 'Folded yellow throws', title: 'linen-throw.jpg' },
-  { id: 'desk', src: art.desk, alt: 'Desk with a monitor', title: 'desk.jpg' },
+  { id: 'beans', src: folderArt.beans, alt: 'Bean wigwam of three poles with red flowers', title: 'Bean wigwam' },
+  { id: 'tomatoes', src: folderArt.tomatoes, alt: 'A row of staked tomato plants with ripe fruit', title: 'Tomato row' },
+  { id: 'compost', src: folderArt.compost, alt: 'Three timber compost bays at different fill levels', title: 'Compost bays' },
+  { id: 'butt', src: folderArt.butt, alt: 'Blue water butt with a brass tap', title: 'Water butt' },
+  { id: 'shed', src: folderArt.shed, alt: 'Wooden tool shed with a green door', title: 'Tool shed' },
+  { id: 'sunflowers', src: folderArt.sunflowers, alt: 'Four tall sunflowers along the fence', title: 'Sunflower edge' },
+  { id: 'tunnel', src: folderArt.tunnel, alt: 'Polytunnel with seedlings in a bed', title: 'Polytunnel' },
 ]
 
-const FOLDER_W = 200
+const FOLDER_W = 220
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
-/** A folder that falls open and fans its photos out like a hand of cards, with a fly-out preview. */
-export function FolderStack({ items = SAMPLE, label = 'Moodboard', open: openProp, defaultOpen = false, onOpenChange, openOnHover = true, onPreview, maxVisible = 5, className }: FolderStackProps) {
+/** A paper folder that tips open and fans its index cards out above it. Pick a card to read it in a preview panel. */
+export function FolderStack({ items = SAMPLE, label = 'Spring inspections', open: openProp, defaultOpen = false, onOpenChange, openOnHover = true, onPreview, maxVisible = 5, className }: FolderStackProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const [own, setOwn] = useState(defaultOpen)
@@ -133,9 +133,8 @@ export function FolderStack({ items = SAMPLE, label = 'Moodboard', open: openPro
   }
 
   return (
-    <div ref={stage} className={cx(styles.stage, className)} onKeyDown={onStageKey}>
+    <div ref={stage} className={cx(styles.stage, className)} onKeyDown={onStageKey} data-house>
       <div className={styles.group} style={{ width: FOLDER_W }} onPointerEnter={onEnter} onPointerLeave={onLeave}>
-        <span className={styles.shadow} aria-hidden="true" />
         <span className={styles.tab} aria-hidden="true" />
         <span className={styles.back} aria-hidden="true" />
         <ul id={`${uid}-files`} className={styles.files} inert={!open}>
@@ -160,6 +159,7 @@ export function FolderStack({ items = SAMPLE, label = 'Moodboard', open: openPro
                   onClick={() => { setHot(null); choose(it) }}
                 >
                   <img className={styles.img} src={it.src} alt="" draggable={false} />
+                  <span className={styles.tag}>{it.title ?? it.alt}</span>
                 </motion.button>
               )}
             </li>
@@ -178,11 +178,12 @@ export function FolderStack({ items = SAMPLE, label = 'Moodboard', open: openPro
           className={styles.trigger}
           aria-expanded={open}
           aria-controls={`${uid}-files`}
-          aria-label={`${label}, ${count} ${count === 1 ? 'file' : 'files'}`}
           onClick={() => { pinned.current = !open; setOpen(!open) }}
-        />
+        >
+          <span className={styles.label}>{label}</span>
+          <span className={styles.count}>{count} {count === 1 ? 'file' : 'files'}</span>
+        </button>
       </div>
-      <p className={styles.caption}><span className={styles.label}>{label}</span><span className={styles.count}>{count} {count === 1 ? 'file' : 'files'}</span></p>
 
       <AnimatePresence>
         {pickedItem && (
@@ -198,10 +199,13 @@ export function FolderStack({ items = SAMPLE, label = 'Moodboard', open: openPro
         )}
         {pickedItem && (
           <div key="preview" className={styles.previewWrap} role="dialog" aria-label={pickedItem.title ?? pickedItem.alt}>
-            <motion.figure className={styles.preview} layoutId={reduced ? undefined : `${uid}-${pickedItem.id}`} transition={reduced ? { duration: 0 } : transitions.morph} initial={reduced ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0 } : undefined} style={{ width: Math.min(width * 0.6, 300) }}>
+            <motion.figure className={styles.preview} layoutId={reduced ? undefined : `${uid}-${pickedItem.id}`} transition={reduced ? { duration: 0 } : transitions.morph} initial={reduced ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0 } : undefined} style={{ width: Math.min(width * 0.8, 340) }}>
+              <div className={styles.previewHead}>
+                <span className={styles.previewTitle}>{pickedItem.title ?? pickedItem.alt}</span>
+                <button ref={close} type="button" className={styles.close} aria-label="Close preview" onClick={closePreview}><X size={16} aria-hidden="true" /></button>
+              </div>
               <img className={styles.previewImg} src={pickedItem.src} alt={pickedItem.alt} draggable={false} />
-              <figcaption className={styles.previewTitle}>{pickedItem.title ?? pickedItem.alt}</figcaption>
-              <button ref={close} type="button" className={styles.close} aria-label="Close preview" onClick={closePreview}><X size={16} aria-hidden="true" /></button>
+              <figcaption className={styles.previewNote}>{pickedItem.alt}</figcaption>
             </motion.figure>
           </div>
         )}
@@ -210,9 +214,9 @@ export function FolderStack({ items = SAMPLE, label = 'Moodboard', open: openPro
   )
 }
 
-/** A folder that opens and fans its photos out; pick one to preview. */
-export function FileFolder({ name = 'Moodboard', files, ...rest }: Omit<FolderStackProps, 'items' | 'label'> & {
-  /** Folder name. */
+/** A paper folder that opens and fans its index cards out. Pick a card to preview it. */
+export function FileFolder({ name = 'Spring inspections', files, ...rest }: Omit<FolderStackProps, 'items' | 'label'> & {
+  /** Folder name printed on the front. */
   name?: string
   /** Files in the folder. */
   files?: FolderStackItem[]

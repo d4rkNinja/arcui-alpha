@@ -1,11 +1,12 @@
 'use client'
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowDownRight, ArrowUpRight, ChevronUp, CreditCard, RotateCcw, Sparkles, Square } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, ChevronUp, RotateCcw, Sparkles, Square } from 'lucide-react'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { transitions } from '../../design-system/motion/presets'
 import { cx } from '../../utilities/cx'
+import { logbookMark, skeinMark } from './ai-insight-card-art'
 import styles from './ai-insight-card.module.css'
 
 export interface InsightMetric {
@@ -18,12 +19,12 @@ export interface InsightMetric {
   series: number[]
   /** The comparison period, same length as `series`. */
   previousSeries: number[]
-  /** Tooltip and axis labels, one per point. */
+  /** Readout and axis labels, one per point. */
   points: string[]
   legend: { current: string; previous: string }
-  /** Formats a value; defaults to compact dollars. */
+  /** Formats a value. Defaults to a plain whole number. */
   format?: (value: number) => string
-  /** Flip delta colors for costs and churn. */
+  /** Flip delta colours for costs and waste. */
   lowerIsBetter?: boolean
 }
 
@@ -32,7 +33,7 @@ export interface InsightDriver {
   label: string
   /** Signed contribution to the change, in the metric's unit. */
   delta: number
-  /** Index of the series point its annotation marks. */
+  /** Index of the series point its numbered marker sits on. */
   point: number
 }
 
@@ -50,13 +51,13 @@ export interface InsightFollowUp {
 }
 
 export interface AiInsightCardProps {
-  /** The KPI: label, period, value, previous value, series and legend. */
+  /** The figure: label, period, value, previous value, series and legend. */
   metric?: InsightMetric
   /** The local answer for Explain. */
   insight?: Insight
-  /** Follow-up chips under the answer. */
+  /** Questions listed under the answer. */
   followUps?: InsightFollowUp[]
-  /** Fetch a real answer. Resolve with the full insight; the card streams it in. Rejection shows Retry. */
+  /** Fetch a real answer. Resolve with the full insight and the card writes it out. A rejection shows Retry. */
   explain?: (request: { metric: InsightMetric; followUp?: InsightFollowUp; signal: AbortSignal }) => Promise<Insight>
   /** Called when Explain is pressed (no argument) or a follow-up is picked. */
   onExplain?: (followUp?: InsightFollowUp) => void
@@ -70,103 +71,91 @@ export interface AiInsightCardProps {
   className?: string
 }
 
-const money = (n: number) => `$${(n / 1000).toFixed(1)}k`
+const plain = (n: number) => String(n)
 const signed = (n: number, format: (v: number) => string) => `${n < 0 ? '\u2212' : '+'}${format(Math.abs(n))}`
 
+/** Skeins finished each day this week against the week before, from a dye room. */
 export const sampleMetric: InsightMetric = {
-  label: 'Net revenue',
-  period: 'Oct 20 to 26',
-  value: 482100,
-  previous: 515100,
-  comparisonLabel: 'vs last week',
-  series: [74, 66, 72.5, 69.5, 71, 59.5, 69.5],
-  previousSeries: [75, 80.5, 78, 76.5, 73, 66, 66.1],
-  points: ['Mon, Oct 20', 'Tue, Oct 21', 'Wed, Oct 22', 'Thu, Oct 23', 'Fri, Oct 24', 'Sat, Oct 25', 'Sun, Oct 26'],
-  legend: { current: 'This week', previous: 'Last week' },
-  format: money,
+  label: 'Skeins dyed',
+  period: 'Jun 8 to 14',
+  value: 412,
+  previous: 468,
+  comparisonLabel: 'against the week before',
+  series: [62, 48, 61, 57, 66, 40, 78],
+  previousSeries: [66, 74, 70, 72, 68, 58, 60],
+  points: ['Mon, Jun 8', 'Tue, Jun 9', 'Wed, Jun 10', 'Thu, Jun 11', 'Fri, Jun 12', 'Sat, Jun 13', 'Sun, Jun 14'],
+  legend: { current: 'Current week', previous: 'Week before' },
+  format: plain,
 }
 
 export const sampleInsight: Insight = {
   segments: [
-    { text: 'EMEA renewals fell from 41 to 23.', driver: 0 },
-    { text: ' Failed payments cost $11.8k', driver: 1 },
-    { text: ', while overages recovered $3.4k.', driver: 2 },
+    { text: 'Madder vat 3 sat idle for two days after its heater failed.', driver: 0 },
+    { text: ' A late weld delivery held back 26 skeins', driver: 1 },
+    { text: ', while the Sunday open dye day added 8.', driver: 2 },
   ],
   drivers: [
-    { id: 'emea', label: 'Annual renewals, EMEA', delta: -24600, point: 1 },
-    { id: 'payments', label: 'Failed payments, NA', delta: -11800, point: 3 },
-    { id: 'overages', label: 'Enterprise overages', delta: 3400, point: 6 },
+    { id: 'vat3', label: 'Madder vat 3 heater failure', delta: -38, point: 1 },
+    { id: 'weld', label: 'Late weld delivery', delta: -26, point: 3 },
+    { id: 'open-day', label: 'Sunday open dye day', delta: 8, point: 6 },
   ],
 }
 
 export const sampleFollowUps: InsightFollowUp[] = [
   {
-    id: 'quarter',
-    label: 'Compare to last quarter',
+    id: 'month',
+    label: 'Compare with last month',
     insight: {
       segments: [
-        { text: 'Against last quarter, enterprise expansion added $41.2k', driver: 0 },
-        { text: ', while EMEA renewals took back $24.6k', driver: 1 },
-        { text: ' and self serve grew $18.0k.', driver: 2 },
+        { text: 'Against last month, the spring colourway launch added 61 skeins', driver: 0 },
+        { text: ', while the idle vat took back 38', driver: 1 },
+        { text: ' and bulk orders grew by 12.', driver: 2 },
       ],
       drivers: [
-        { id: 'expansion', label: 'Enterprise expansion', delta: 41200, point: 4 },
-        { id: 'emea', label: 'Annual renewals, EMEA', delta: -24600, point: 1 },
-        { id: 'selfserve', label: 'Self serve growth', delta: 18000, point: 6 },
+        { id: 'launch', label: 'Spring colourway launch', delta: 61, point: 4 },
+        { id: 'vat3', label: 'Madder vat 3 heater failure', delta: -38, point: 1 },
+        { id: 'bulk', label: 'Bulk shop orders', delta: 12, point: 6 },
       ],
     },
   },
   {
-    id: 'plan',
-    label: 'Break down by plan',
+    id: 'fibre',
+    label: 'Break down by fibre',
     insight: {
       segments: [
-        { text: 'Enterprise carries most of the drop at $21.4k.', driver: 0 },
-        { text: ' Team plans fell $9.1k', driver: 1 },
-        { text: ' and Starter slipped $2.5k.', driver: 2 },
+        { text: 'Merino carries most of the drop at 31 skeins.', driver: 0 },
+        { text: ' Bluefaced leicester fell by 17', driver: 1 },
+        { text: ' and the silk blend slipped 8.', driver: 2 },
       ],
       drivers: [
-        { id: 'enterprise', label: 'Enterprise plan', delta: -21400, point: 1 },
-        { id: 'team', label: 'Team plan', delta: -9100, point: 3 },
-        { id: 'starter', label: 'Starter plan', delta: -2500, point: 5 },
+        { id: 'merino', label: 'Merino base', delta: -31, point: 1 },
+        { id: 'bfl', label: 'Bluefaced leicester base', delta: -17, point: 3 },
+        { id: 'silk', label: 'Silk blend base', delta: -8, point: 5 },
       ],
     },
   },
 ]
 
 const chunks = [4, 6, 3, 5, 7]
-const W = 600
-const H = 100
-
-function curve(points: [number, number][]) {
-  return points
-    .map((p, i) => {
-      if (i === 0) return `M${p[0].toFixed(1)} ${p[1].toFixed(1)}`
-      const a = points[i - 1]
-      const mid = (a[0] + p[0]) / 2
-      return `C${mid.toFixed(1)} ${a[1].toFixed(1)} ${mid.toFixed(1)} ${p[1].toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`
-    })
-    .join(' ')
-}
 
 type Phase = 'closed' | 'thinking' | 'streaming' | 'done' | 'error'
 
-/** A KPI that explains itself: a streamed reason, ranked drivers and numbered chart annotations. Sample data. */
+/** A figure that explains itself: paired daily columns, a streamed reason, and numbered markers that tie each driver to its day. Sample data. */
 export function AiInsightCard({
   metric = sampleMetric,
   insight = sampleInsight,
   followUps = sampleFollowUps,
   explain,
   onExplain,
-  thinkingLabel = 'Reading invoices and renewals',
-  source = { label: 'Stripe billing, 1,284 invoices' },
-  model = { label: 'Claude Sonnet 5.5' },
+  thinkingLabel = 'Reading the batch log and vat records',
+  source = { label: 'Dye room batch log, 86 entries' },
+  model = { label: 'Tally model 2' },
   className,
 }: AiInsightCardProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const later = useTimeout()
-  const format = metric.format ?? money
+  const format = metric.format ?? plain
   const [phase, setPhase] = useState<Phase>('done')
   const [current, setCurrent] = useState<Insight>(insight)
   const [follow, setFollow] = useState<string | null>(null)
@@ -247,17 +236,10 @@ export function AiInsightCard({
   const onMain = () => (busy ? stop() : open ? hide() : void ask())
 
   const n = metric.series.length
-  const all = [...metric.series, ...metric.previousSeries]
-  const lo = Math.min(...all)
-  const hi = Math.max(...all)
-  const px = (i: number) => (n > 1 ? (i / (n - 1)) * W : W / 2)
-  const py = (v: number) => H - 8 - ((v - lo) / (hi - lo || 1)) * (H - 16)
-  const now = metric.series.map((v, i) => [px(i), py(v)] as [number, number])
-  const was = metric.previousSeries.map((v, i) => [px(i), py(v)] as [number, number])
+  const hi = Math.max(...metric.series, ...metric.previousSeries, 1)
   const change = metric.previous ? ((metric.value - metric.previous) / metric.previous) * 100 : 0
   const tone = change < 0 !== Boolean(metric.lowerIsBetter) ? 'bad' : 'good'
   const maxAbs = Math.max(...current.drivers.map((d) => Math.abs(d.delta)), 1)
-  const dotAt = (i: number) => py(metric.series[i]) / H
 
   const move = (e: KeyboardEvent) => {
     const at = scrub ?? n - 1
@@ -269,30 +251,30 @@ export function AiInsightCard({
   const pointer = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse' && e.buttons === 0) return
     const box = e.currentTarget.getBoundingClientRect()
-    setScrub(Math.round(Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)) * (n - 1)))
+    setScrub(Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - box.left) / box.width) * n))))
   }
   const readout = scrub === null ? '' : `${metric.points[scrub]}: ${format(metric.series[scrub])} against ${format(metric.previousSeries[scrub])} ${metric.legend.previous.toLowerCase()}`
 
   const label = busy ? 'Stop' : open ? 'Hide' : 'Explain'
 
   return (
-    <section className={cx(styles.root, className)} aria-label={`${metric.label}, ${metric.period}`}>
-      <div className={styles.card}>
-        <header className={styles.head}>
-          <p className={styles.title}>
-            <span>{metric.label}</span> <span className={styles.period}>{metric.period}</span>
-          </p>
-          <button type="button" className={styles.main} aria-expanded={open} aria-controls={panelId} onClick={onMain}>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span key={label} className={styles.mainLabel} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.instant}>
-                {busy ? <Square size={11} fill="currentColor" aria-hidden="true" /> : open ? <ChevronUp size={14} aria-hidden="true" /> : <Sparkles size={14} aria-hidden="true" />}
-                {label}
-              </motion.span>
-            </AnimatePresence>
-          </button>
-        </header>
+    <section data-house className={cx(styles.root, className)} aria-label={`${metric.label}, ${metric.period}`}>
+      <header className={styles.head}>
+        <p className={styles.title}>
+          <span>{metric.label}</span> <span className={styles.period}>{metric.period}</span>
+        </p>
+        <button type="button" className={styles.main} aria-expanded={open} aria-controls={panelId} onClick={onMain}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span key={label} className={styles.mainLabel} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
+              {busy ? <Square size={11} fill="currentColor" aria-hidden="true" /> : open ? <ChevronUp size={14} aria-hidden="true" /> : <Sparkles size={14} aria-hidden="true" />}
+              {label}
+            </motion.span>
+          </AnimatePresence>
+        </button>
+      </header>
 
-        <div className={styles.valueRow}>
+      <div className={styles.top}>
+        <div className={styles.figure}>
           <span className={styles.value}>{format(metric.value)}</span>
           <span className={styles.chip} data-tone={tone}>
             {change < 0 ? '\u2212' : '+'}
@@ -306,34 +288,37 @@ export function AiInsightCard({
         </div>
 
         <div className={styles.plotWrap}>
-          <div className={styles.plot} role="group" tabIndex={0} aria-label={`${metric.label} chart. Use the arrow keys to read each point.`} onKeyDown={move} onBlur={() => setScrub(null)} onPointerMove={pointer} onPointerDown={pointer} onPointerLeave={() => setScrub(null)}>
-            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <path d={curve(was)} className={styles.was} vectorEffect="non-scaling-stroke" />
-              <path d={curve(now)} className={styles.now} vectorEffect="non-scaling-stroke" />
-            </svg>
-            {scrub !== null && <span className={styles.cursor} style={{ left: `${(px(scrub) / W) * 100}%`, '--y': dotAt(scrub) } as CSSProperties} aria-hidden="true" />}
-            {current.drivers.map((d, i) => {
-              const show = open && phase !== 'error' && revealed(i)
-              const up = d.delta >= 0
-              return (
-                <span key={`${d.id}-${i}`} className={styles.note} data-show={show || undefined} data-lit={lit === i || undefined} aria-hidden="true" style={{ left: `${(px(d.point) / W) * 100}%`, '--y': dotAt(d.point) } as CSSProperties}>
-                  <span className={styles.badge}>{up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}</span>
-                  <span className={styles.guide} />
-                  <span className={styles.pt} />
+          <div className={styles.plot} role="group" tabIndex={0} aria-label={`${metric.label} chart. Use the arrow keys to read each day.`} onKeyDown={move} onBlur={() => setScrub(null)} onPointerMove={pointer} onPointerDown={pointer} onPointerLeave={() => setScrub(null)}>
+            <div className={styles.cols} aria-hidden="true" style={{ '--n': n } as CSSProperties}>
+              {metric.series.map((v, i) => (
+                <span key={i} className={styles.col} data-active={scrub === i || undefined} style={{ '--i': i } as CSSProperties}>
+                  <span className={styles.barWas} style={{ height: `${(metric.previousSeries[i] / hi) * 100}%` }} />
+                  <span className={styles.barNow} style={{ height: `${(v / hi) * 100}%` }} />
                 </span>
-              )
-            })}
+              ))}
+              {current.drivers.map((d, i) => {
+                const show = open && phase !== 'error' && revealed(i)
+                const top = Math.max(metric.series[d.point] ?? 0, metric.previousSeries[d.point] ?? 0)
+                return (
+                  <span key={`${d.id}-${i}`} className={styles.note} data-show={show || undefined} data-lit={lit === i || undefined} style={{ left: `${((d.point + 0.5) / n) * 100}%`, bottom: `${(top / hi) * 100}%` }}>
+                    <span className={styles.badge}>{i + 1}</span>
+                  </span>
+                )
+              })}
+            </div>
           </div>
           <div className={styles.axis} aria-hidden="true">
-            <span>{metric.points[0]}</span>
-            <span>{metric.points[n - 1]}</span>
+            <span>{scrub === null ? metric.points[0] : readout}</span>
+            <span>{scrub === null ? metric.points[n - 1] : ''}</span>
           </div>
         </div>
+      </div>
 
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div id={panelId} key="panel" role="region" aria-label="Explanation" aria-busy={busy} className={styles.panel} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.collapse}>
-              <div className={styles.panelInner}>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div id={panelId} key="panel" role="region" aria-label="Explanation" aria-busy={busy} className={styles.panel} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
+            <div className={styles.panelInner}>
+              <div className={styles.answerCol}>
                 {phase === 'error' ? (
                   <p className={styles.error} role="alert">
                     {error}{' '}
@@ -353,23 +338,7 @@ export function AiInsightCard({
                     {phase === 'thinking' && <span className={styles.thinking} aria-hidden="true">{thinkingLabel}</span>}
                   </div>
                 )}
-                <ul className={styles.drivers} aria-label="Drivers">
-                  {current.drivers.map((d, i) => {
-                    const shown = phase !== 'error' && revealed(i) && phase !== 'thinking'
-                    const bad = d.delta < 0 !== Boolean(metric.lowerIsBetter)
-                    return (
-                      <li key={`${d.id}-${i}`} className={styles.driver} data-show={shown || undefined} data-lit={lit === i || undefined} aria-hidden={!shown}>
-                        <span className={styles.dIcon}>{d.delta >= 0 ? <ArrowUpRight size={13} aria-hidden="true" /> : <ArrowDownRight size={13} aria-hidden="true" />}</span>
-                        <span className={styles.dLabel}>{d.label}</span>
-                        <span className={styles.dTrack} aria-hidden="true">
-                          <span className={styles.dFill} style={{ transform: `scaleX(${shown ? Math.abs(d.delta) / maxAbs : 0})` }} />
-                        </span>
-                        <span className={styles.dDelta} data-tone={bad ? 'bad' : 'good'}>{signed(d.delta, format)}</span>
-                      </li>
-                    )
-                  })}
-                </ul>
-                <div className={styles.follow} role="group" aria-label="Follow-up questions">
+                <div className={styles.follow} role="group" aria-label="Questions to ask next">
                   {followUps.map((f) => (
                     <button key={f.id} type="button" className={styles.fchip} aria-pressed={follow === f.id} disabled={phase === 'thinking' || phase === 'streaming'} onClick={() => void ask(f)}>
                       {f.label}
@@ -377,29 +346,45 @@ export function AiInsightCard({
                   ))}
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {(source || model) && (
-          <footer className={styles.foot}>
-            {source ? (
-              <span className={styles.meta}>
-                <span className={styles.metaIcon}>{source.icon ?? <CreditCard size={14} aria-hidden="true" />}</span>
-                {source.label}
-              </span>
-            ) : (
-              <span />
-            )}
-            {model && (
-              <span className={styles.meta}>
-                <span className={cx(styles.metaIcon, styles.claude)}>{model.icon ?? <Sparkles size={13} aria-hidden="true" />}</span>
-                {model.label}
-              </span>
-            )}
-          </footer>
+              <ol className={styles.drivers} aria-label="Drivers">
+                {current.drivers.map((d, i) => {
+                  const shown = phase !== 'error' && revealed(i) && phase !== 'thinking'
+                  const bad = d.delta < 0 !== Boolean(metric.lowerIsBetter)
+                  return (
+                    <li key={`${d.id}-${i}`} className={styles.driver} data-show={shown || undefined} data-lit={lit === i || undefined} aria-hidden={!shown}>
+                      <span className={styles.dNum}>{i + 1}</span>
+                      <span className={styles.dLabel}>{d.label}</span>
+                      <span className={styles.dDelta} data-tone={bad ? 'bad' : 'good'}>{d.delta >= 0 ? <ArrowUpRight size={13} aria-hidden="true" /> : <ArrowDownRight size={13} aria-hidden="true" />}{signed(d.delta, format)}</span>
+                      <span className={styles.dTrack} aria-hidden="true">
+                        <span className={styles.dFill} data-tone={bad ? 'bad' : 'good'} style={{ transform: `scaleX(${shown ? Math.abs(d.delta) / maxAbs : 0})` }} />
+                      </span>
+                    </li>
+                  )
+                })}
+              </ol>
+            </div>
+          </motion.div>
         )}
-      </div>
+      </AnimatePresence>
+
+      {(source || model) && (
+        <footer className={styles.foot}>
+          {source ? (
+            <span className={styles.meta}>
+              <span className={styles.metaIcon}>{source.icon ?? <span className={styles.art} aria-hidden="true" dangerouslySetInnerHTML={{ __html: logbookMark }} />}</span>
+              {source.label}
+            </span>
+          ) : (
+            <span />
+          )}
+          {model && (
+            <span className={styles.meta}>
+              <span className={styles.metaIcon}>{model.icon ?? <span className={styles.art} aria-hidden="true" dangerouslySetInnerHTML={{ __html: skeinMark }} />}</span>
+              {model.label}
+            </span>
+          )}
+        </footer>
+      )}
       <p className={styles.sr} role="status" aria-live="polite">{announce}</p>
       <p className={styles.sr} role="status" aria-live="polite">{readout}</p>
     </section>

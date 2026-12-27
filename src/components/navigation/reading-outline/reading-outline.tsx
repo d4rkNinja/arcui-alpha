@@ -1,7 +1,7 @@
 'use client'
-import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useSpring, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { Check } from 'lucide-react'
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type RefObject } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -15,11 +15,6 @@ export type TocProgressItem = { id: string; label: string; level?: 1 | 2 | 3 }
 export type Section = { id: string; title: string; body: string; level?: 1 | 2 | 3 }
 
 type ScrollTarget = RefObject<HTMLElement | null> | HTMLElement | null
-type Geometry = { d: string; cum: number[]; total: number; height: number; points: { x: number; y: number }[] }
-
-const LANE = 6
-const STEP = 12
-const laneX = (level: number) => LANE + (level - 1) * STEP
 
 const scrollParent = (el: HTMLElement | null): HTMLElement | null => {
   let node = el?.parentElement ?? null
@@ -31,18 +26,7 @@ const scrollParent = (el: HTMLElement | null): HTMLElement | null => {
   return null
 }
 
-const segmentLength = (d: string, fallback: number) => {
-  try {
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-    path.setAttribute('d', d)
-    const len = path.getTotalLength?.()
-    return Number.isFinite(len) && len > 0 ? len : fallback
-  } catch {
-    return fallback
-  }
-}
-
-/** A table of contents that reads along with you: a line bends through the headings, fills as you scroll and carries a marker. */
+/** A horizontal strip that reads along with you. Each heading is a numbered dot on a rail. The rail fills as you scroll, dots behind you turn solid, and the dot you are on gets a ring. The current heading and the minutes left sit above the rail. */
 export function TocProgress({
   items = sampleItems,
   scrollContainer,
@@ -51,9 +35,9 @@ export function TocProgress({
   onActiveChange,
   onNavigate,
   readingTime,
-  title = 'On this page',
+  title = 'Recovery steps',
   showTimeLeft = true,
-  label = 'On this page',
+  label = 'Recovery steps',
   className,
   style,
 }: {
@@ -65,99 +49,38 @@ export function TocProgress({
   offset?: number
   /** The current heading, controlled. By default it follows the reading position. */
   activeId?: string
-  /** Called with the heading id when the marker reaches a new heading. */
+  /** Called with the heading id when the reading position reaches a new heading. */
   onActiveChange?: (id: string) => void
-  /** Called with the heading id when a heading in the list is chosen, before the article scrolls. */
+  /** Called with the heading id when a dot is chosen, before the article scrolls. */
   onNavigate?: (id: string) => void
   /** Reading time of the whole article in minutes. Defaults to an estimate at 230 words a minute. */
   readingTime?: number
-  /** Heading above the list and the accessible name of the navigation. Pass an empty string to hide it. */
+  /** Heading at the start of the strip and the accessible name of the navigation. Pass an empty string to hide it. */
   title?: string
-  /** Shows the minutes left beside the title, ending on Finished. */
+  /** Shows the minutes left at the end of the strip, ending on Packed away. */
   showTimeLeft?: boolean
   /** Accessible name of the navigation when title is empty. */
   label?: string
-  /** Class on the root element. Set --toc-accent to recolor the read line and the marker. */
+  /** Class on the root element. Set --toc-accent to recolor the rail and the dots. */
   className?: string
   /** Inline styles on the root element. */
   style?: CSSProperties
 }) {
   const reduced = useReducedMotion()
-  const list = useRef<HTMLOListElement>(null)
-  const rows = useRef<(HTMLLIElement | null)[]>([])
   const links = useRef<(HTMLAnchorElement | null)[]>([])
-  const fill = useRef<SVGPathElement>(null)
-  const marker = useRef<SVGCircleElement>(null)
-  const geom = useRef<Geometry | null>(null)
   const container = useRef<HTMLElement | null>(null)
   const manual = useRef<string | null>(null)
-  const [geometry, setGeometry] = useState<Geometry | null>(null)
   const [reading, setReading] = useState(items[0]?.id ?? '')
+  const [peek, setPeek] = useState<number | null>(null)
   const [left, setLeft] = useState<number | null>(null)
   const [total, setTotal] = useState(0)
   const [finished, setFinished] = useState(false)
   const index = useMotionValue(0)
   const smooth = useSpring(index, spring.responsive)
   const driver = reduced ? index : smooth
-  const lengthFraction = useTransform(driver, (v) => {
-    const g = geom.current
-    if (!g || g.total === 0 || g.cum.length < 2) return 0
-    const i = clamp(Math.floor(v), 0, g.cum.length - 2)
-    const t = clamp(v - i, 0, 1)
-    return (g.cum[i] + (g.cum[i + 1] - g.cum[i]) * t) / g.total
-  })
+  const span = Math.max(1, items.length - 1)
+  const railFill = useTransform(driver, (v) => clamp(v / span, 0, 1))
   const current = activeId ?? reading
-
-  const place = (fraction: number) => {
-    const path = fill.current
-    const dot = marker.current
-    const g = geom.current
-    if (!path || !dot || !g) return
-    const at = path.getPointAtLength?.(fraction * g.total)
-    if (at) {
-      dot.setAttribute('cx', String(at.x))
-      dot.setAttribute('cy', String(at.y))
-    } else if (g.points[0]) {
-      dot.setAttribute('cx', String(g.points[0].x))
-      dot.setAttribute('cy', String(g.points[0].y))
-    }
-  }
-  useMotionValueEvent(lengthFraction, 'change', place)
-
-  // Measure rows and rebuild the line whenever the list or its labels resize.
-  useLayoutEffect(() => {
-    const el = list.current
-    if (!el) return
-    const build = () => {
-      const points = items.map((item, i) => {
-        const row = rows.current[i]
-        return { x: laneX(item.level ?? 1), y: row ? row.offsetTop + row.offsetHeight / 2 : 0, h: row?.offsetHeight ?? 0 }
-      })
-      if (points.length === 0) return
-      let d = `M ${points[0].x} ${points[0].y}`
-      const cum = [0]
-      points.slice(1).forEach((p, i) => {
-        const a = points[i]
-        const q = a.h * 0.3
-        const seg =
-          a.x === p.x
-            ? `M ${a.x} ${a.y} L ${p.x} ${p.y}`
-            : `M ${a.x} ${a.y} L ${a.x} ${a.y + q} C ${a.x} ${(a.y + p.y) / 2} ${p.x} ${(a.y + p.y) / 2} ${p.x} ${p.y - q} L ${p.x} ${p.y}`
-        d += seg.slice(seg.indexOf('L'))
-        cum.push(cum[i] + segmentLength(seg, Math.abs(p.y - a.y) + Math.abs(p.x - a.x)))
-      })
-      const next = { d, cum, total: cum[cum.length - 1], height: el.offsetHeight, points }
-      geom.current = next
-      setGeometry(next)
-    }
-    build()
-    const ro = new ResizeObserver(build)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [items])
-  useEffect(() => {
-    place(lengthFraction.get())
-  })
 
   // Follow the reading position.
   useEffect(() => {
@@ -243,159 +166,153 @@ export function TocProgress({
   }
   const onKey = (e: KeyboardEvent) => {
     const at = links.current.indexOf(document.activeElement as HTMLAnchorElement)
-    const map: Record<string, number> = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }
+    const map: Record<string, number> = { ArrowRight: at + 1, ArrowLeft: at - 1, ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }
     if (!(e.key in map)) return
     e.preventDefault()
     links.current[clamp(map[e.key], 0, items.length - 1)]?.focus()
   }
 
   const activeIndex = Math.max(0, items.findIndex((i) => i.id === current))
+  const shown = items[peek ?? activeIndex]
   const name = title || label
   return (
-    <nav aria-label={name} className={cx(s.toc, className)} style={style}>
-      {(title || showTimeLeft) && (
-        <div className={s.head}>
-          {title && <h3 className={s.title}>{title}</h3>}
-          {showTimeLeft && left !== null && (
-            <span className={s.time}>
-              <AnimatePresence initial={false} mode="popLayout">
-                {finished ? (
-                  <motion.span key="done" className={s.finished} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.press}>
-                    <Check size={14} aria-hidden="true" />
-                    Finished
-                  </motion.span>
-                ) : (
-                  <motion.span key="left" initial={false} exit={{ opacity: 0 }} transition={transitions.instant}>
-                    <InlineCounter value={Math.min(left, total)} suffix="&nbsp;min left" />
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </span>
-          )}
-        </div>
-      )}
-      <div className={s.body} onKeyDown={onKey}>
-        <svg className={s.line} width="100%" height={geometry?.height ?? 0} aria-hidden="true">
-          {geometry && (
-            <>
-              <path d={geometry.d} className={s.track} fill="none" />
-              <motion.path ref={fill} d={geometry.d} className={s.read} fill="none" style={{ pathLength: lengthFraction }} />
-              <circle ref={marker} r="4" className={s.marker} />
-            </>
-          )}
-        </svg>
-        <ol ref={list} className={s.list}>
-          {items.map((item, i) => (
-            <li
-              key={item.id}
-              ref={(n) => {
-                rows.current[i] = n
-              }}
-              className={s.row}
-            >
-              <a
-                ref={(n) => {
-                  links.current[i] = n
-                }}
-                href={`#${item.id}`}
-                className={s.link}
-                data-state={i < activeIndex ? 'read' : i === activeIndex ? 'current' : 'next'}
-                aria-current={item.id === current ? 'location' : undefined}
-                style={{ paddingInlineStart: `calc(var(--space-6) + var(--space-3) * ${(item.level ?? 1) - 1})` }}
-                onClick={(e) => go(e, item.id)}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ol>
+    <nav data-house="" aria-label={name} className={cx(s.toc, className)} style={style}>
+      <div className={s.top}>
+        {title && <h3 className={s.title}>{title}</h3>}
+        <p className={s.now}>
+          <span className={s.nowCount}>{(peek ?? activeIndex) + 1} of {items.length}</span>
+          <span className={s.nowLabel}>{shown?.label}</span>
+        </p>
+        {showTimeLeft && left !== null && (
+          <span className={s.time}>
+            <AnimatePresence initial={false} mode="popLayout">
+              {finished ? (
+                <motion.span key="done" className={s.finished} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.press}>
+                  <Check size={14} aria-hidden="true" />
+                  Packed away
+                </motion.span>
+              ) : (
+                <motion.span key="left" initial={false} exit={{ opacity: 0 }} transition={transitions.instant}>
+                  <InlineCounter value={Math.min(left, total)} suffix="&nbsp;min left" />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </span>
+        )}
       </div>
+      <ol className={s.steps} onKeyDown={onKey} onPointerLeave={() => setPeek(null)}>
+        <li className={s.rail} aria-hidden="true">
+          <motion.span className={s.railFill} style={{ scaleX: railFill }} />
+        </li>
+        {items.map((item, i) => (
+          <li key={item.id} className={s.step}>
+            <a
+              ref={(n) => {
+                links.current[i] = n
+              }}
+              href={`#${item.id}`}
+              className={s.dot}
+              data-state={i < activeIndex ? 'read' : i === activeIndex ? 'current' : 'next'}
+              data-level={item.level ?? 1}
+              aria-current={item.id === current ? 'location' : undefined}
+              aria-label={`${i + 1}. ${item.label}`}
+              onClick={(e) => go(e, item.id)}
+              onPointerEnter={() => setPeek(i)}
+              onFocus={() => setPeek(i)}
+              onBlur={() => setPeek(null)}
+            >
+              {i + 1}
+            </a>
+          </li>
+        ))}
+      </ol>
     </nav>
   )
 }
 
 const sampleSections: Section[] = [
   {
-    id: 'cold-starts',
-    title: 'Cold starts',
-    body: 'Checkout waits for a price before opening the payment sheet. That took 38 ms on a warm instance and up to 1.9 seconds on a cold one.\n\nMost delays came just after a deploy or on the first order of the day.',
+    id: 'landing-field',
+    title: 'Walking the landing field',
+    body: 'The recovery crew reaches the field before the envelope is down. Two people walk the grass and mark fences, ditches and loose stock with orange flags.\n\nThe chase driver waits at the gate until the pilot confirms the basket is on the ground.',
   },
   {
-    id: 'measuring-startup',
-    title: 'Measuring startup',
-    body: 'We logged when the process started, the runtime was ready, the first import resolved and the first response went out.\n\nSampling every cold request, instead of one in a hundred like the rest of our traces, gave us 40,000 boots in the first three days. That was enough to split the numbers by region, by deploy and by version.',
+    id: 'cooling',
+    title: 'Letting the envelope cool',
+    body: 'A hot envelope is never rolled. The crew holds the crown line, opens the vent and lets the last warm air walk out along the fabric.\n\nThis takes about ten minutes. Use it to count lines and coil the fuel hose.',
   },
   {
-    id: 'tracing-every-phase',
-    title: 'Tracing every phase',
+    id: 'fabric-checks',
+    title: 'Fabric checks',
     level: 2,
-    body: 'Each boot recorded four timestamps. The gaps between them showed where the time went, and the largest gap was never the one we expected.\n\nRuntime setup took about 120 ms. Importing our own code took the rest.',
+    body: 'Run a gloved hand along each gore from the throat to the crown. Mark scorch, pinholes and any patch that feels stiff with a strip of tape.\n\nThe marks go into the logbook before the envelope is folded.',
   },
   {
-    id: 'module-resolution',
-    title: 'Module resolution',
+    id: 'load-tape',
+    title: 'Seam and load tape',
     level: 3,
-    body: 'Resolving a module meant touching the disk several times. A single import of the pricing package opened 212 files before any of our code ran.',
+    body: 'Load tape carries the basket weight, so it gets a closer look than the fabric. Frayed edges or a pulled stitch mean the envelope is grounded until the repair bay signs it off.',
   },
   {
-    id: 'loading-on-demand',
-    title: 'Loading on demand',
-    body: 'Most requests never need the tax tables, the invoice renderer or the currency converter. We moved each of them behind a dynamic import and loaded them the first time a request asked.\n\nThe first request that needs one pays a few milliseconds. Every other request pays nothing.',
+    id: 'rolling',
+    title: 'Rolling the envelope',
+    body: 'Two people walk the envelope flat from the crown to the throat, pressing out air. A third rolls it toward the bag, keeping the seams straight.\n\nA tight, even roll fits the bag the first time. A loose one takes three tries.',
   },
   {
-    id: 'splitting-the-bundle',
-    title: 'Splitting the bundle',
+    id: 'burner-lines',
+    title: 'Burner and fuel lines',
     level: 2,
-    body: 'The server bundle went from one 6 MB file to a core of 410 KB and eleven lazy chunks. Chunks are named by feature, so a slow one points at its owner at once.\n\nWe also stopped shipping source maps in the hot path, which cut another 90 ms from parsing.',
+    body: 'Close the tank valves, bleed the hose and cap every fitting. The burner frame is lifted into the trailer last, so nothing rests on its coils.\n\nAny smell of fuel is reported before the trailer door shuts.',
   },
   {
-    id: 'results',
-    title: 'Results',
-    body: 'Median cold start fell from 1.9 seconds to 740 ms, a drop of 61 percent. The slowest one in a hundred fell from 3.4 seconds to 1.3.\n\nWarm requests did not change. That was the point: we paid for the cold path once, in the place it was spent.\n\nThe next step is keeping a small pool of instances ready around deploys, so the first order of the day never meets a cold process at all.',
+    id: 'sign-off',
+    title: 'The trailer and sign-off',
+    body: 'The bag, basket and fuel tanks are strapped in that order. The recovery lead reads the checklist aloud and each crew member answers for their own item.\n\nOnly then is the logbook signed and the field gate opened to the public.\n\nPilots who want a copy of the log ask at the crew tent, where Ingrid keeps the carbon sheets.',
   },
 ]
 
 const sampleItems: TocProgressItem[] = sampleSections.map((x) => ({ id: x.id, label: x.title, level: x.level ?? 1 }))
 
-/** An article with a table of contents that tracks the visible section, fills as you read and counts the time left. */
+/** A recovery handbook in one scrolling frame. A strip of numbered dots stays at the top of the frame while the text runs full width below it. The strip tracks the section in view, fills as you read and counts the minutes left. */
 export function ReadingOutline({
   sections = sampleSections,
-  heading = 'Cutting cold starts by 61%',
-  byline = 'Maya Lindqvist \u00b7 Sep 18, 2026',
+  heading = 'Packing a balloon away after the evening glow',
+  byline = 'Ingrid Salvesen, recovery lead. Sample handbook',
 }: {
-  /** Sections of the article, in order. */
+  /** Sections of the handbook, in order. */
   sections?: Section[]
-  /** Title of the article. */
+  /** Title of the handbook. */
   heading?: string
-  /** Author and date under the title. */
+  /** Author line under the title. */
   byline?: string
 }) {
   const uid = useId()
   const ids = sections.map((x) => ({ ...x, dom: `${uid}-${x.id}` }))
   const items: TocProgressItem[] = ids.map((x) => ({ id: x.dom, label: x.title, level: x.level ?? 1 }))
   return (
-    <div className={s.root}>
-    <div className={s.demo}>
+    <div data-house="" className={s.root}>
       <article className={s.article} aria-label={heading} tabIndex={0}>
-        <h2 className={s.articleTitle}>{heading}</h2>
-        <p className={s.byline}>{byline}</p>
-        <hr className={s.rule} />
-        {ids.map((x) => {
-          const Tag = (x.level ?? 1) === 1 ? 'h3' : 'h4'
-          return (
-            <section key={x.id} className={s.section}>
-              <Tag id={x.dom} className={s.sectionTitle}>{x.title}</Tag>
-              {x.body.split('\n\n').map((p, i) => (
-                <p key={i} className={s.paragraph}>{p}</p>
-              ))}
-            </section>
-          )
-        })}
+        <header className={s.articleHead}>
+          <h2 className={s.articleTitle}>{heading}</h2>
+          <p className={s.byline}>{byline}</p>
+        </header>
+        <div className={s.sticky}>
+          <TocProgress items={items} offset={72} />
+        </div>
+        <div className={s.articleBody}>
+          {ids.map((x) => {
+            const Tag = (x.level ?? 1) === 1 ? 'h3' : 'h4'
+            return (
+              <section key={x.id} className={s.section} data-level={x.level ?? 1}>
+                <Tag id={x.dom} className={s.sectionTitle}>{x.title}</Tag>
+                {x.body.split('\n\n').map((p, i) => (
+                  <p key={i} className={s.paragraph}>{p}</p>
+                ))}
+              </section>
+            )
+          })}
+        </div>
       </article>
-      <aside className={s.aside}>
-        <TocProgress items={items} offset={24} />
-      </aside>
-    </div>
     </div>
   )
 }

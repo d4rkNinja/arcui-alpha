@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
-import { CalendarDays, Link2, MapPin, MessageSquare, Pencil, Rocket, Share2, Star, ThumbsUp, Plus, type LucideIcon } from 'lucide-react'
+import { Anchor, CalendarDays, Link2, MapPin, MessageSquare, Pencil, Plus, Share2, Star, ThumbsUp, type LucideIcon } from 'lucide-react'
 import { useId, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Button } from '../../components/actions/button/button'
 import { InlineCounter } from '../../components/kit/kit'
@@ -9,9 +9,9 @@ import { transitions } from '../../design-system/motion/presets'
 import { duration, easing, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
-import { art } from '../../utilities/art'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
+import { diveArt } from './member-profile-art'
 import styles from './member-profile.module.css'
 
 export type ProfileTab = 'activity' | 'projects'
@@ -22,9 +22,9 @@ export type ProfileDetails = {
   location: string
   website: string
   bio: string
-  /** Avatar image URL. A generated avatar is used when empty. */
+  /** Portrait image URL. A generated portrait is used when empty. */
   avatar?: string
-  /** Cover image URL. Generated artwork is used when empty. */
+  /** Banner image URL. Generated underwater artwork is used when empty. */
   cover?: string
   joined: string
 }
@@ -33,23 +33,23 @@ export type ProfileActivity = { id: string; kind: 'shipped' | 'commented' | 'cre
 export type ProfileProject = { id: string; name: string; description: string; cover?: string; visibility: 'Public' | 'Private'; updated: string; stars: number; starred?: boolean }
 
 export interface MemberProfileProps {
-  /** Name, handle, headline, location, website, bio, images and joined label. */
+  /** Name, handle, headline, location, website, bio, images and the label for when the person joined. */
   profile?: ProfileDetails
-  /** Up to three counts shown under the bio. */
+  /** Up to three counts listed under the facts. */
   stats?: ProfileStat[]
-  /** Activity items, grouped by their group heading. */
+  /** Dive log entries, grouped by their group heading. */
   activity?: ProfileActivity[]
-  /** Project cards. */
+  /** Salvage jobs shown in the second section. */
   projects?: ProfileProject[]
-  /** Controlled tab. Pair with onTabChange. */
+  /** Controlled section. Pair with onTabChange. */
   tab?: ProfileTab
-  /** Tab shown on mount when uncontrolled. */
+  /** Section shown on mount when uncontrolled. */
   defaultTab?: ProfileTab
-  /** Called when the tab changes. */
+  /** Called when the section changes. */
   onTabChange?: (tab: ProfileTab) => void
   /** Persists edited details. Throw an Error to keep the sheet open and show its message. */
   onSave?: (profile: ProfileDetails) => void | Promise<void>
-  /** Called when a project star is toggled. */
+  /** Called when a job star is toggled. */
   onStarChange?: (projectId: string, starred: boolean) => void
   /** Public link copied by Share. */
   profileUrl?: string
@@ -59,27 +59,27 @@ export interface MemberProfileProps {
   className?: string
 }
 
-const sampleProfile: ProfileDetails = { name: 'Jasmine Brooks', handle: 'jasmine', headline: 'Design lead at Northwind', location: 'Lisbon, Portugal', website: 'jasminebrooks.design', bio: 'I design tools and write about design systems.', joined: 'March 2021' }
-const sampleStats: ProfileStat[] = [{ id: 'followers', label: 'Followers', value: 2418 }, { id: 'following', label: 'Following', value: 186 }, { id: 'shipped', label: 'Shipped', value: 37 }]
+const sampleProfile: ProfileDetails = { name: 'Sunniva Aalto', handle: 'sunniva', headline: 'Lead diver at Kestrel Salvage', location: 'Torshavn, Faroe Islands', website: 'kestrel-salvage.example', bio: 'I run the night shift on lift jobs and keep the crew dive logs in order.', joined: 'August 2022' }
+const sampleStats: ProfileStat[] = [{ id: 'dives', label: 'Dives logged', value: 1284 }, { id: 'jobs', label: 'Jobs recovered', value: 37 }, { id: 'depth', label: 'Deepest dive in metres', value: 62 }]
 const sampleActivity: ProfileActivity[] = [
-  { id: 'a1', kind: 'shipped', action: 'shipped', target: 'Tokens v4', detail: 'New color and spacing tokens for dark mode.', time: '2h', group: 'This week' },
-  { id: 'a2', kind: 'commented', action: 'commented on', target: 'Checkout empty states', detail: 'Lead with the action.', time: 'Yesterday', group: 'This week' },
-  { id: 'a3', kind: 'reviewed', action: 'approved', target: 'Table density toggle', time: 'Tue', group: 'This week' },
-  { id: 'a4', kind: 'created', action: 'created', target: 'Onboarding checklist', detail: 'A first draft of the setup steps.', time: 'Nov 2', group: 'Earlier' },
-  { id: 'a5', kind: 'starred', action: 'starred', target: 'Motion guide', time: 'Oct 28', group: 'Earlier' },
+  { id: 'a1', kind: 'shipped', action: 'recovered', target: 'the brass bell from the Marit Vos wreck', detail: 'Lifted in two stages at 38 metres with no damage to the clapper.', time: '2h', group: 'Past few days' },
+  { id: 'a2', kind: 'commented', action: 'noted on', target: 'Lift bag weight tags', detail: 'Blue tags still show past thirty metres in torch light.', time: 'Last night', group: 'Past few days' },
+  { id: 'a3', kind: 'reviewed', action: 'signed off', target: 'Night shift decompression plan', time: 'Tue', group: 'Past few days' },
+  { id: 'a4', kind: 'created', action: 'drew up', target: 'Survey grid for the harbour wreck', detail: 'Twelve squares, each with its own slate.', time: 'Sep 14', group: 'Before that' },
+  { id: 'a5', kind: 'starred', action: 'bookmarked', target: 'Slack water tide chart', time: 'Aug 30', group: 'Before that' },
 ]
 const sampleProjects: ProfileProject[] = [
-  { id: 'p1', name: 'Tokens', description: 'Color, spacing and motion tokens shared by every product.', cover: art.mountains, visibility: 'Public', updated: 'Updated 2h ago', stars: 128, starred: true },
-  { id: 'p2', name: 'Checkout', description: 'Empty, error and success states for the payment flow.', cover: art.dusk, visibility: 'Private', updated: 'Updated yesterday', stars: 24 },
-  { id: 'p3', name: 'Table density', description: 'Compact and comfortable rows for every data table.', cover: art.desk, visibility: 'Public', updated: 'Updated Tue', stars: 61 },
-  { id: 'p4', name: 'Motion guide', description: 'When to animate, and how long each kind of change takes.', cover: art.coast, visibility: 'Public', updated: 'Updated Oct 28', stars: 203 },
+  { id: 'p1', name: 'Marit Vos wreck', description: 'Brass fittings, the ship bell and two cannons off the north reef.', cover: diveArt.hull, visibility: 'Public', updated: 'Updated 2h ago', stars: 128, starred: true },
+  { id: 'p2', name: 'Harbour wreck survey', description: 'Grid mapping of the sunken barge before the dredge crew arrives.', cover: diveArt.grid, visibility: 'Private', updated: 'Updated last night', stars: 24 },
+  { id: 'p3', name: 'Night shift decompression plan', description: 'Stop depths and hold times for dives that end after dark.', cover: diveArt.reef, visibility: 'Public', updated: 'Updated Tue', stars: 61 },
+  { id: 'p4', name: 'Kelp forest anchor recovery', description: 'Three buried anchors freed from the kelp line without cutting it.', cover: diveArt.kelp, visibility: 'Public', updated: 'Updated Aug 30', stars: 203 },
 ]
 
-const kindIcon: Record<ProfileActivity['kind'], LucideIcon> = { shipped: Rocket, commented: MessageSquare, created: Plus, reviewed: ThumbsUp, starred: Star }
+const kindIcon: Record<ProfileActivity['kind'], LucideIcon> = { shipped: Anchor, commented: MessageSquare, created: Plus, reviewed: ThumbsUp, starred: Star }
 const BIO_MAX = 200
 const fields = ['name', 'headline', 'location', 'website', 'bio'] as const
 
-/** A profile page: cover, avatar, details, stats and Activity and Projects tabs, with an edit sheet that writes back into the page. */
+/** A diver profile: identity, facts and counts in a left column with a section index, a banner and either the dive log or the salvage jobs on the right, and an edit sheet that writes back into the page. */
 export function MemberProfile({
   profile: profileProp = sampleProfile,
   stats = sampleStats,
@@ -111,13 +111,13 @@ export function MemberProfile({
   const [announce, setAnnounce] = useState('')
   const [root, setRoot] = useState<HTMLElement | null>(null)
 
-  const url = profileUrl ?? `https://northwind.app/@${profile.handle}`
+  const url = profileUrl ?? `https://kestrel-salvage.example/@${profile.handle}`
   const first = profile.name.split(' ')[0]
   const dirty = fields.some((f) => draft[f] !== profile[f])
 
   const pickTab = (t: ProfileTab) => { setTab(t); onTabChange?.(t) }
   const onTabKey = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       const next = tab === 'activity' ? 'projects' : 'activity'
       pickTab(next)
@@ -160,95 +160,98 @@ export function MemberProfile({
   }
   const g = (f: (typeof fields)[number]) => (glow.includes(f) ? styles.glow : undefined)
   const groups = Array.from(new Set(activity.map((a) => a.group)))
-  const tabs: { id: ProfileTab; label: string; count: number }[] = [{ id: 'activity', label: 'Activity', count: activity.length }, { id: 'projects', label: 'Projects', count: projects.length }]
+  const tabs: { id: ProfileTab; label: string; count: number }[] = [{ id: 'activity', label: 'Dive log', count: activity.length }, { id: 'projects', label: 'Salvage jobs', count: projects.length }]
   const panelIn = reduced ? { opacity: 1 } : { opacity: 0, y: 6 }
 
   return (
-    <section className={cx(styles.root, className)} ref={setRoot} aria-label={`${profile.name} profile`}>
+    <section className={cx(styles.root, className)} data-house ref={setRoot} aria-label={`${profile.name} profile`}>
       <div className={styles.scroll}>
-        <div className={styles.cover} role="img" aria-label="Cover" style={{ backgroundImage: `url("${profile.cover ?? art.coast}")` }} />
-        <div className={styles.header}>
-          <img className={styles.avatar} src={profile.avatar ?? v2Avatar(profile.name, 192)} alt={profile.name} />
-          <div className={styles.actions}>
-            <Button variant="secondary" className={styles.share} onClick={copy}><Share2 size={16} aria-hidden />{share}</Button>
-            {editable && <Button onClick={openEdit}><Pencil size={16} aria-hidden />Edit profile</Button>}
-          </div>
-          <div className={styles.identity}>
-            <h2 className={cx(styles.name, g('name'))}>{profile.name}</h2>
-            <p className={styles.handle}>@{profile.handle} <span aria-hidden>·</span> <span className={g('headline')}>{profile.headline}</span></p>
-          </div>
-          <p className={cx(styles.bio, g('bio'))}>{profile.bio}</p>
-          <ul className={styles.facts}>
-            <li className={cx(styles.fact, g('location'))}><MapPin size={16} aria-hidden />{profile.location}</li>
-            <li className={cx(styles.fact, g('website'))}><Link2 size={16} aria-hidden /><a className={styles.link} href={`https://${profile.website.replace(/^https?:\/\//, '')}`} target="_blank" rel="noreferrer">{profile.website}</a></li>
-            <li className={styles.fact}><CalendarDays size={16} aria-hidden />Joined {profile.joined}</li>
-          </ul>
-          <dl className={styles.stats}>
-            {stats.slice(0, 3).map((s) => (
-              <div key={s.id} className={styles.stat}>
-                <dt className={styles.statLabel}>{s.label}</dt>
-                <dd className={styles.statValue}><InlineCounter value={s.value} /></dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        <LayoutGroup id={uid}>
-          <div className={styles.tabs} role="tablist" aria-label="Profile sections" onKeyDown={onTabKey}>
-            {tabs.map((t) => (
-              <button key={t.id} id={`${uid}-tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls={`${uid}-panel`} tabIndex={tab === t.id ? 0 : -1} className={cx(styles.tab, tab === t.id && styles.tabOn)} onClick={() => pickTab(t.id)}>
-                {t.label}<span className={styles.tabCount}>{t.count}</span>
-                {tab === t.id && <motion.span layoutId="underline" className={styles.underline} transition={reduced ? transitions.instant : transitions.morph} />}
-              </button>
-            ))}
-          </div>
-        </LayoutGroup>
-        <div className={styles.panel} id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${tab}`}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={tab} initial={panelIn} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.instant } }} transition={reduced ? transitions.instant : { duration: duration.standard, ease: easing.enter }}>
-              {tab === 'activity' ? groups.map((group) => (
-                <div key={group}>
-                  <h3 className={styles.group}>{group}</h3>
-                  <ul className={styles.feed}>
-                    {activity.filter((a) => a.group === group).map((a) => {
-                      const Icon = kindIcon[a.kind]
-                      return (
-                        <li key={a.id} className={styles.item}>
-                          <Icon className={cx(styles.itemIcon, a.kind === 'shipped' && styles.shipped)} size={16} aria-hidden />
-                          <span>{first} {a.action} <span className={styles.itemTarget}>{a.target}</span>{a.detail && <span className={styles.itemDetail}>{a.detail}</span>}</span>
-                          <span className={styles.time}>{a.time}</span>
-                        </li>
-                      )
-                    })}
-                  </ul>
+        <div className={styles.cols}>
+          <aside className={styles.margin} aria-label="Diver details">
+            <img className={styles.avatar} src={profile.avatar ?? v2Avatar(profile.name, 192)} alt={profile.name} />
+            <div className={styles.identity}>
+              <h2 className={cx(styles.name, g('name'))}>{profile.name}</h2>
+              <p className={styles.handle}>@{profile.handle}</p>
+              <p className={cx(styles.headline, g('headline'))}>{profile.headline}</p>
+            </div>
+            <div className={styles.actions}>
+              <Button variant="secondary" size="sm" className={styles.share} onClick={copy}><Share2 size={16} aria-hidden />{share}</Button>
+              {editable && <Button size="sm" onClick={openEdit}><Pencil size={16} aria-hidden />Edit profile</Button>}
+            </div>
+            <p className={cx(styles.bio, g('bio'))}>{profile.bio}</p>
+            <ul className={styles.facts}>
+              <li className={cx(styles.fact, g('location'))}><MapPin size={16} aria-hidden />{profile.location}</li>
+              <li className={cx(styles.fact, g('website'))}><Link2 size={16} aria-hidden /><a className={styles.link} href={`https://${profile.website.replace(/^https?:\/\//, '')}`} target="_blank" rel="noreferrer">{profile.website}</a></li>
+              <li className={styles.fact}><CalendarDays size={16} aria-hidden />On the crew since {profile.joined}</li>
+            </ul>
+            <dl className={styles.stats}>
+              {stats.slice(0, 3).map((s) => (
+                <div key={s.id} className={styles.stat}>
+                  <dt className={styles.statLabel}>{s.label}</dt>
+                  <dd className={styles.statValue}><InlineCounter value={s.value} /></dd>
                 </div>
-              )) : (
-                <ul className={cx(styles.feed, styles.projects)}>
-                  {projects.map((p) => (
-                    <li key={p.id} className={styles.project}>
-                      <div className={styles.projectCover} role="img" aria-label={`${p.name} cover`} style={{ backgroundImage: `url("${p.cover ?? art.stone}")` }} />
-                      <div className={styles.projectBody}>
-                        <h3 className={styles.projectName}>{p.name}</h3>
-                        <p className={styles.projectDesc}>{p.description}</p>
-                        <div className={styles.projectFoot}>
-                          <span>{p.visibility}, {p.updated}</span>
+              ))}
+            </dl>
+            <LayoutGroup id={uid}>
+              <div className={styles.tabs} role="tablist" aria-label="Diver sections" aria-orientation="vertical" onKeyDown={onTabKey}>
+                {tabs.map((t) => (
+                  <button key={t.id} id={`${uid}-tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls={`${uid}-panel`} tabIndex={tab === t.id ? 0 : -1} className={cx(styles.tab, tab === t.id && styles.tabOn)} onClick={() => pickTab(t.id)}>
+                    {tab === t.id && <motion.span layoutId="marker" className={styles.marker} transition={reduced ? transitions.instant : transitions.morph} />}
+                    <span className={styles.tabLabel}>{t.label}</span><span className={styles.tabCount}>{t.count}</span>
+                  </button>
+                ))}
+              </div>
+            </LayoutGroup>
+          </aside>
+
+          <div className={styles.main}>
+            <div className={styles.cover} role="img" aria-label="Cover" style={{ backgroundImage: `url("${profile.cover ?? diveArt.depth}")` }} />
+            <div className={styles.panel} id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${tab}`}>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={tab} initial={panelIn} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.instant } }} transition={reduced ? transitions.instant : { duration: duration.standard, ease: easing.enter }}>
+                  {tab === 'activity' ? groups.map((group) => (
+                    <div key={group}>
+                      <h3 className={styles.group}>{group}</h3>
+                      <ul className={styles.feed}>
+                        {activity.filter((a) => a.group === group).map((a) => {
+                          const Icon = kindIcon[a.kind]
+                          return (
+                            <li key={a.id} className={styles.item}>
+                              <Icon className={cx(styles.itemIcon, a.kind === 'shipped' && styles.shipped)} size={16} aria-hidden />
+                              <span>{first} {a.action} <span className={styles.itemTarget}>{a.target}</span>{a.detail && <span className={styles.itemDetail}>{a.detail}</span>}</span>
+                              <span className={styles.time}>{a.time}</span>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    </div>
+                  )) : (
+                    <ul className={cx(styles.feed, styles.projects)}>
+                      {projects.map((p) => (
+                        <li key={p.id} className={styles.project}>
+                          <div className={styles.projectCover} role="img" aria-label={`${p.name} cover`} style={{ backgroundImage: `url("${p.cover ?? diveArt.stone}")` }} />
+                          <div className={styles.projectBody}>
+                            <h3 className={styles.projectName}>{p.name}</h3>
+                            <p className={styles.projectDesc}>{p.description}</p>
+                            <span className={styles.projectMeta}>{p.visibility}, {p.updated}</span>
+                          </div>
                           <button type="button" className={cx(styles.star, p.starred && styles.starOn)} aria-pressed={!!p.starred} aria-label={`Star ${p.name}, ${p.stars} stars`} onClick={() => star(p)}>
-                            <motion.span key={String(p.starred)} style={{ display: 'inline-flex' }} initial={p.starred && !reduced ? { scale: 0.7 } : false} animate={{ scale: 1 }} transition={spring.playful}><Star size={14} fill={p.starred ? 'currentColor' : 'none'} aria-hidden /></motion.span>
+                            <motion.span key={String(p.starred)} className={styles.starIcon} initial={p.starred && !reduced ? { scale: 0.7 } : false} animate={{ scale: 1 }} transition={spring.playful}><Star size={14} fill={p.starred ? 'currentColor' : 'none'} aria-hidden /></motion.span>
                             {p.stars}
                           </button>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </motion.div>
-          </AnimatePresence>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
       </div>
 
       <Drawer open={open} onOpenChange={(o) => { if (!saving) setOpen(o) }}>
-        <DrawerContent title="Edit profile" container={root}>
+        <DrawerContent data-house="" title="Edit profile" container={root}>
           <form className={styles.form} onSubmit={save} noValidate>
             <label className={styles.field}>Name
               <input className={styles.input} value={draft.name} aria-invalid={!!errors.name} aria-describedby={errors.name ? `${uid}-e-name` : undefined} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />

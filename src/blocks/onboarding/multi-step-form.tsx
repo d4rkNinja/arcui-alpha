@@ -9,7 +9,7 @@ import { Button } from '../../components/actions/button/button'
 import { Input } from '../../components/inputs/input/input'
 import styles from './multi-step-form.module.css'
 
-/** One step: title becomes the fieldset legend and the progress label. */
+/** One step: the title becomes the fieldset legend and the label in the side index. */
 export type FormStep = {
   id: string
   title: string
@@ -18,7 +18,7 @@ export type FormStep = {
 }
 
 export interface MultiStepFormProps {
-  /** Steps in order. Without steps, a three question sample runs. */
+  /** Steps in order. Without steps, a three question workshop enrolment runs. */
   steps?: FormStep[]
   /** Called when the last step is submitted. */
   onComplete?: () => void
@@ -32,9 +32,9 @@ export interface MultiStepFormProps {
   className?: string
 }
 
-const SLIDE = 20
+const SLIDE = 12
 
-/** A guided form that shows one fieldset at a time, with a progress list, direction-aware slides and a success state. */
+/** A guided form that shows one fieldset at a time. A vertical index on the side lists the steps, answers slide in the direction you move, and a confirmation closes the flow. */
 export function MultiStepForm({ steps, onComplete, nextLabel = 'Continue', completeLabel = 'Finish', initialStep = 0, className }: MultiStepFormProps) {
   if (!steps) return <SampleForm onComplete={onComplete} nextLabel={nextLabel} completeLabel={completeLabel} initialStep={initialStep} className={className} />
   return <Wizard steps={steps} onComplete={onComplete} nextLabel={nextLabel} completeLabel={completeLabel} initialStep={initialStep} className={className} />
@@ -77,84 +77,91 @@ function Wizard({ steps, onComplete, nextLabel, completeLabel, initialStep, clas
   }
   const back = () => { moved.current = true; setDir(-1); setAt(at - 1) }
   const restart = () => { moved.current = true; setDir(-1); setDone(false); setAt(0) }
-  const x = reduced ? 0 : SLIDE
+  const y = reduced ? 0 : SLIDE
   const slide = {
-    initial: { opacity: 0, x: x * dir },
-    animate: { opacity: 1, x: 0 },
-    exit: { opacity: 0, x: -x * dir, transition: reduced ? transitions.instant : transitions.exit },
+    initial: { opacity: 0, y: y * dir },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -y * dir, transition: reduced ? transitions.instant : transitions.exit },
     transition: reduced ? transitions.instant : transitions.page,
   }
 
   return (
-    <section className={cx(styles.shell, className)} aria-label="Multi-step form">
-      <header className={styles.header}>
-        <nav aria-label="Progress" className={styles.progress}>
-          <ol className={styles.steps}>
-            {steps.map((s, i) => {
-              const complete = done || i < at
-              const current = !done && i === at
-              return (
-                <li key={s.id} className={cx(styles.stepItem, complete && styles.complete, current && styles.current)} aria-current={current ? 'step' : undefined}>
-                  <span className={styles.marker} aria-hidden>
-                    {complete ? (
-                      <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" {...(reduced ? {} : draw)} />
-                      </svg>
-                    ) : i + 1}
-                  </span>
-                  <span className={styles.stepLabel}>{s.title}</span>
-                  {complete && <span className={styles.srOnly}>, completed</span>}
-                </li>
-              )
-            })}
-          </ol>
-        </nav>
-        <p className={styles.count} aria-hidden>
-          Step{' '}
-          <span className={styles.roll}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={done ? last + 1 : at + 1} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }} transition={reduced ? transitions.instant : transitions.enter}>
-                {done ? steps.length : at + 1}
-              </motion.span>
-            </AnimatePresence>
-          </span>{' '}
-          of {steps.length}
-        </p>
-        <p className={styles.srOnly} role="status" aria-live="polite">{done ? 'All steps complete' : `Step ${at + 1} of ${steps.length}`}</p>
-      </header>
+    <section className={cx(styles.root, className)} aria-label="Workshop enrolment" data-house="">
+      <div className={styles.shell}>
+        <header className={styles.head}>
+          <p className={styles.title}>Workshop enrolment</p>
+          <p className={styles.count} aria-hidden>
+            Step{' '}
+            <span className={styles.roll}>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span key={done ? last + 1 : at + 1} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }} transition={reduced ? transitions.instant : transitions.enter}>
+                  {done ? steps.length : at + 1}
+                </motion.span>
+              </AnimatePresence>
+            </span>{' '}
+            of {steps.length}
+          </p>
+          <p className={styles.srOnly} role="status" aria-live="polite">{done ? 'All steps complete' : `Step ${at + 1} of ${steps.length}`}</p>
+        </header>
 
-      <motion.div className={styles.body} initial={false} animate={{ height }} transition={reduced ? transitions.instant : transitions.layout}>
-        <div ref={inner} className={styles.inner}>
-          <AnimatePresence mode="wait" initial={false}>
-            {done ? (
-              <motion.div key="done" className={styles.success} role="status" {...slide}>
-                <span className={styles.successMark} aria-hidden><Check size={20} /></span>
-                <h2 className={styles.successTitle} tabIndex={-1} ref={heading}>You are all set</h2>
-                <p className={styles.description}>Your answers are saved. You can review them again at any time.</p>
-                <div className={styles.actions}>
-                  <Button type="button" variant="secondary" onClick={restart}>Start over</Button>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.form key={step.id} className={styles.form} onSubmit={submit} {...slide}>
-                <fieldset className={styles.fieldset}>
-                  <legend className={styles.legend} tabIndex={-1} ref={legend}>{step.title}</legend>
-                  {step.description && <p className={styles.description}>{step.description}</p>}
-                  <div className={styles.fields}>{step.content}</div>
-                </fieldset>
-                <div className={styles.actions}>
-                  {at > 0 && (
-                    <Button type="button" variant="ghost" onClick={back}><ArrowLeft size={16} aria-hidden /> Back</Button>
-                  )}
-                  <Button type="submit">
-                    {at === last ? completeLabel : <>{nextLabel} <ArrowRight size={16} aria-hidden /></>}
-                  </Button>
-                </div>
-              </motion.form>
-            )}
-          </AnimatePresence>
+        <div className={styles.layout}>
+          <nav aria-label="Progress" className={styles.index}>
+            <ol className={styles.steps}>
+              {steps.map((s, i) => {
+                const complete = done || i < at
+                const current = !done && i === at
+                return (
+                  <li key={s.id} className={cx(styles.stepItem, complete && styles.complete, current && styles.current)} aria-current={current ? 'step' : undefined}>
+                    <span className={styles.marker} aria-hidden>
+                      {complete ? (
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" {...(reduced ? {} : draw)} />
+                        </svg>
+                      ) : i + 1}
+                    </span>
+                    <span className={styles.stepLabel}>{s.title}</span>
+                    {complete && <span className={styles.srOnly}>, completed</span>}
+                  </li>
+                )
+              })}
+            </ol>
+          </nav>
+
+          <motion.div className={styles.body} initial={false} animate={{ height }} transition={reduced ? transitions.instant : transitions.layout}>
+            <div ref={inner} className={styles.inner}>
+              <AnimatePresence mode="wait" initial={false}>
+                {done ? (
+                  <motion.div key="done" className={styles.success} role="status" {...slide}>
+                    <span className={styles.successMark} aria-hidden><Check size={20} /></span>
+                    <h2 className={styles.successTitle} tabIndex={-1} ref={heading}>You are on the roster</h2>
+                    <p className={styles.description}>Your place is held. Answers stay in this preview only, so nothing is sent anywhere.</p>
+                    <div className={styles.successActions}>
+                      <Button type="button" variant="secondary" onClick={restart}>Start over</Button>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.form key={step.id} className={styles.form} onSubmit={submit} {...slide}>
+                    <fieldset className={styles.fieldset}>
+                      <legend className={styles.legend} tabIndex={-1} ref={legend}>{step.title}</legend>
+                      {step.description && <p className={styles.description}>{step.description}</p>}
+                      <div className={styles.fields}>{step.content}</div>
+                    </fieldset>
+                    <div className={styles.footer}>
+                      {at > 0 && (
+                        <Button type="button" variant="ghost" onClick={back}><ArrowLeft size={16} aria-hidden /> Back</Button>
+                      )}
+                      <span className={styles.spacer} />
+                      <Button type="submit">
+                        {at === last ? completeLabel : <>{nextLabel} <ArrowRight size={16} aria-hidden /></>}
+                      </Button>
+                    </div>
+                  </motion.form>
+                )}
+              </AnimatePresence>
+            </div>
+          </motion.div>
         </div>
-      </motion.div>
+      </div>
     </section>
   )
 }
@@ -162,10 +169,12 @@ function Wizard({ steps, onComplete, nextLabel, completeLabel, initialStep, clas
 /** Sample questions with answers held in parent state, so stepping back keeps them. */
 function SampleForm(props: Omit<WizardProps, 'steps'>) {
   const [name, setName] = useState('')
-  const [owner, setOwner] = useState('')
+  const [workshop, setWorkshop] = useState('')
+  const [notes, setNotes] = useState('')
   const steps: FormStep[] = [
-    { id: 'name', title: 'Project details', description: 'A little context helps.', content: <Input label="Project name" value={name} placeholder="Arc launch" required onChange={(e) => setName(e.target.value)} /> },
-    { id: 'owner', title: 'Assign owner', description: 'Who will lead this project?', content: <Input label="Owner" value={owner} placeholder="Name or email" required autoComplete="name" onChange={(e) => setOwner(e.target.value)} /> },
+    { id: 'student', title: 'Your details', description: 'The name we will put on the bench roster.', content: <Input label="Student name" value={name} placeholder="Name on the roster" required autoComplete="name" onChange={(e) => setName(e.target.value)} /> },
+    { id: 'workshop', title: 'Pick a workshop', description: 'Which class do you want a bench in?', content: <Input label="Workshop" value={workshop} placeholder="For example, Beginner goblets" required onChange={(e) => setWorkshop(e.target.value)} /> },
+    { id: 'access', title: 'Studio access', description: 'Optional. Tell us what to prepare before you arrive.', content: <Input label="Access notes" value={notes} placeholder="Heat sensitivity, mobility, left handed tools" onChange={(e) => setNotes(e.target.value)} /> },
   ]
   return <Wizard steps={steps} {...props} />
 }

@@ -1,31 +1,34 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { Asterisk, ChevronDown, CircleAlert, Languages, LoaderCircle } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { duration } from '../../../design-system/tokens/tokens'
+import { CircleAlert, LoaderCircle } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { duration, easing } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
+import { FEATHER_ART } from './inline-translate-art'
 import styles from './inline-translate.module.css'
 
 export type TranslateLanguage = 'en' | 'de' | 'fr' | 'es' | 'ja' | 'pt'
 
-const names: Record<TranslateLanguage, string> = { en: 'English', de: 'German', fr: 'French', es: 'Spanish', ja: 'Japanese', pt: 'Portuguese' }
-const labels: Record<TranslateLanguage, string> = { en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', ja: '日本語', pt: 'Português' }
+const names: Record<TranslateLanguage, string> = { en: 'English (UK)', de: 'German (Germany)', fr: 'French', es: 'Spanish', ja: 'Japanese', pt: 'Portuguese' }
+const labels: Record<TranslateLanguage, string> = { en: 'English (UK)', de: 'Deutsch (DE)', fr: 'Français', es: 'Español', ja: '日本語', pt: 'Português' }
 
+/** A shift note about a barn owl getting ready for release, in six languages. */
 const sample: Partial<Record<TranslateLanguage, string>> = {
-  fr: 'Le mode hors ligne est prêt ! La synchronisation prend désormais trois secondes. Pouvez-vous vérifier les traductions avant jeudi ?',
-  en: 'Offline mode is ready! Sync now takes three seconds. Can you check the translations before Thursday?',
-  de: 'Der Offline-Modus ist bereit! Die Synchronisierung dauert jetzt drei Sekunden. Kannst du die Übersetzungen vor Donnerstag prüfen?',
-  es: '¡El modo sin conexión está listo! La sincronización ahora tarda tres segundos. ¿Puedes revisar las traducciones antes del jueves?',
-  ja: 'オフラインモードの準備ができました！同期は今では3秒で終わります。木曜日までに翻訳を確認していただけますか？',
-  pt: 'O modo offline está pronto! A sincronização agora leva três segundos. Você pode conferir as traduções antes de quinta-feira?',
+  es: '¡La lechuza pasó anoche su prueba de vuelo! La soltaremos el jueves al anochecer. ¿Puedes traer los guantes gruesos y revisar el cierre dos veces?',
+  en: 'The barn owl passed its flight test last night! We will release it on Thursday at dusk. Can you bring the thick gloves and check the latch twice?',
+  de: 'Die Schleiereule hat gestern Nacht ihren Flugtest bestanden! Wir lassen sie am Donnerstag in der Dämmerung frei. Kannst du die dicken Handschuhe mitbringen und den Riegel zweimal prüfen?',
+  fr: 'La chouette effraie a réussi son test de vol cette nuit ! Nous la relâcherons jeudi au crépuscule. Peux-tu apporter les gants épais et vérifier deux fois le loquet ?',
+  ja: 'メンフクロウが昨夜の飛行テストに合格しました！木曜日の夕暮れに放鳥します。厚手の手袋を持ってきて、掛け金を二回確認してもらえますか？',
+  pt: 'A coruja-das-torres passou no teste de voo ontem à noite! Vamos soltá-la na quinta ao entardecer. Você pode trazer as luvas grossas e conferir o trinco duas vezes?',
 }
 
 const sentences = (text: string) => text.match(/[^.!?。！？]+[.!?。！？]+\s*|[^.!?。！？]+$/g) ?? [text]
-const TOUR: TranslateLanguage[] = ['de', 'ja', 'pt', 'fr', 'en']
+const TOUR: TranslateLanguage[] = ['fr', 'ja', 'de', 'pt', 'en']
+const ALL: TranslateLanguage[] = ['en', 'de', 'fr', 'es', 'ja', 'pt']
 
 export type InlineTranslateProps = {
   /** The message in each language. The source language holds the original. */
@@ -40,7 +43,7 @@ export type InlineTranslateProps = {
   author?: { name: string; role?: string } | null
   /** Shown after the role in the byline. */
   timestamp?: string
-  /** The model credited in the status line. */
+  /** The translator credited in the status band. */
   model?: { name: string; mark?: ReactNode }
   /** Tours a few languages and stops on the first pointer or key press. Reduced motion translates once. */
   autoPlay?: boolean
@@ -65,21 +68,37 @@ function AutoHeight({ children }: { children: ReactNode }) {
     return () => ro.disconnect()
   }, [])
   return (
-    <motion.div className={styles.fit} initial={false} animate={h === null ? undefined : { height: h }} transition={reduced ? { duration: 0 } : transitions.collapse}>
+    <motion.div className={styles.fit} initial={false} animate={h === null ? undefined : { height: h }} transition={reduced ? transitions.instant : transitions.collapse}>
       <div ref={inner}>{children}</div>
     </motion.div>
   )
 }
 
-/** A message card where picking a language streams the translation in place, sentence by sentence over the dimmed original. Simulated, nothing is sent. */
+/** The owl feather used as the default translator mark. */
+function Feather() {
+  return (
+    <svg className={styles.mark} width={16} height={16} viewBox="0 0 24 24" aria-hidden="true" focusable={false} fill="none" stroke={FEATHER_ART.tone} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={FEATHER_ART.vane} fill={FEATHER_ART.tone} fillOpacity="0.2" />
+      {FEATHER_ART.lines.map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  )
+}
+
+/**
+ * A shift note with a language index beside it. Picking a language streams the translation into the note in place, sentence by
+ * sentence over the dimmed original. The index lists the original first. A status band under the note says what is happening and offers
+ * Retry when a translation fails. Simulated, nothing is sent.
+ */
 export function InlineTranslate({
   translations = sample,
-  sourceLanguage = 'fr',
+  sourceLanguage = 'es',
   defaultValue = 'en',
   defaultTarget = 'de',
-  author = { name: 'Chloé Nguyen', role: 'Mobile lead' },
-  timestamp = 'Oct 27, 09:14',
-  model = { name: 'Claude Haiku 5.5' },
+  author = { name: 'Inés Valdarra', role: 'Night shift lead' },
+  timestamp = 'Tue 21:40',
+  model = { name: 'Curlew 2 Mini' },
   autoPlay = true,
   simulateFailure = false,
   onValueChange,
@@ -88,6 +107,7 @@ export function InlineTranslate({
   const reduced = useReducedMotion()
   const later = useTimeout()
   const root = useRef<HTMLElement>(null)
+  const groupName = useId()
   const [shown, setShown] = useState<TranslateLanguage>(defaultValue)
   const [target, setTarget] = useState<TranslateLanguage | null>(autoPlay && defaultTarget !== defaultValue ? defaultTarget : null)
   const [pick, setPick] = useState<TranslateLanguage>(autoPlay ? defaultTarget : defaultValue)
@@ -183,17 +203,19 @@ export function InlineTranslate({
   } else body = get(shown)
 
   const live = target ?? shown
+  const checked = target ?? (failed ? pick : shown)
   let statusText = model.name
-  let statusIcon: ReactNode = model.mark ?? <Asterisk size={16} className={styles.mark} aria-hidden="true" />
-  if (target) statusText = `Translating to ${names[target]}`
+  let statusIcon: ReactNode = model.mark ?? <Feather />
+  if (target) statusText = `Rendering into ${names[target]}`
   else if (failed) statusText = "Couldn't translate"
-  else if (showingOriginal) statusText = 'Showing original'
-  else if (shown !== sourceLanguage) statusText = `Translated from ${names[sourceLanguage]}`
+  else if (showingOriginal) statusText = 'Showing the text as written'
+  else if (shown !== sourceLanguage) statusText = `Translated from ${names[sourceLanguage]} by ${model.name}`
   if (failed) statusIcon = <CircleAlert size={16} className={styles.err} aria-hidden="true" />
+  const order = [sourceLanguage, ...ALL.filter((l) => l !== sourceLanguage)]
 
   return (
-    <section ref={root} className={cx(styles.root, className)} aria-label={author ? `Message from ${author.name}` : 'Message'} onPointerDownCapture={stopAuto} onKeyDownCapture={stopAuto}>
-      <header className={styles.byline}>
+    <section ref={root} className={cx(styles.root, className)} aria-label={author ? `Message from ${author.name}` : 'Message'} onPointerDownCapture={stopAuto} onKeyDownCapture={stopAuto} data-house="">
+      <header className={styles.head}>
         {author && (
           <>
             <img className={styles.avatar} src={v2Avatar(author.name)} alt="" width={36} height={36} />
@@ -203,51 +225,52 @@ export function InlineTranslate({
             </div>
           </>
         )}
-        <span className={styles.detected}>Detected <b>{names[sourceLanguage]}</b></span>
+        <span className={styles.detected}>Written in <b>{names[sourceLanguage]}</b></span>
       </header>
-      <AutoHeight>
-        <motion.p key={swap} className={styles.text} lang={live} aria-busy={Boolean(target)} initial={swap && !reduced ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: duration.standard }}>
-          {body}
-        </motion.p>
-      </AutoHeight>
-      <div className={styles.controls}>
-        <label className={styles.select}>
-          <Languages size={16} aria-hidden="true" />
-          <span className={styles.sr}>Translate to</span>
-          <select value={pick} onChange={(e) => go(e.target.value as TranslateLanguage)}>
-            {(Object.keys(labels) as TranslateLanguage[]).filter((l) => l !== sourceLanguage).map((l) => <option key={l} value={l}>{labels[l]}</option>)}
-          </select>
-          <ChevronDown size={14} aria-hidden="true" className={styles.caret} />
-        </label>
-        <button type="button" className={styles.original} aria-pressed={showingOriginal} onClick={() => (showingOriginal ? go(pick) : go(sourceLanguage))}>Original</button>
-        <div className={styles.status} role="status">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span key={statusText} className={styles.statusInner} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: duration.fast }}>
-              {statusIcon}
-              <span>{statusText}</span>
-            </motion.span>
-          </AnimatePresence>
-          {failed && (
-            <button type="button" className={styles.retry} onClick={() => go(pick)}>
-              <LoaderCircle size={14} aria-hidden="true" className={styles.dots} />
-              Retry
-            </button>
-          )}
-        </div>
+      <div className={styles.layout}>
+        <fieldset className={styles.index}>
+          <legend className={styles.legend}>Read it in</legend>
+          {order.map((l) => (
+            <label key={l} className={styles.choice}>
+              <input type="radio" name={groupName} className={styles.radio} checked={checked === l} onChange={() => go(l)} />
+              <span className={styles.choiceName}>{l === sourceLanguage ? 'As written' : labels[l]}</span>
+              {l === sourceLanguage && <span className={styles.choiceNote}>{labels[l]}</span>}
+            </label>
+          ))}
+        </fieldset>
+        <AutoHeight>
+          <motion.p key={swap} className={styles.text} lang={live} aria-busy={Boolean(target)} initial={swap && !reduced ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: duration.standard, ease: easing.standard }}>
+            {body}
+          </motion.p>
+        </AutoHeight>
+      </div>
+      <div className={styles.status} role="status">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span key={statusText} className={styles.statusInner} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: duration.fast, ease: easing.standard }}>
+            {statusIcon}
+            <span>{statusText}</span>
+          </motion.span>
+        </AnimatePresence>
+        {failed && (
+          <button type="button" className={styles.retry} onClick={() => go(pick)}>
+            <LoaderCircle size={14} aria-hidden="true" className={styles.dots} />
+            Retry
+          </button>
+        )}
       </div>
     </section>
   )
 }
 
-/** Preview with a Simulate failure switch. */
+/** The note with a Force an error switch beside it, to show the error state. */
 export function InlineTranslateDemo() {
   const [fail, setFail] = useState(false)
   return (
-    <div className={styles.demo}>
+    <div className={styles.demo} data-house="">
       <InlineTranslate simulateFailure={fail} />
       <button type="button" role="switch" aria-checked={fail} className={styles.switch} onClick={() => setFail(!fail)}>
         <span className={styles.track}><span className={styles.thumb} /></span>
-        Simulate failure
+        Force an error
       </button>
     </div>
   )

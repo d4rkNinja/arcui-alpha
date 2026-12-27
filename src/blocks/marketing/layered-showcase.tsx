@@ -4,12 +4,12 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
-import { layerArt, PHONE } from './layered-showcase-art'
+import { layerArt, PLATE } from './layered-showcase-art'
 import s from './layered-showcase.module.css'
 
 export interface ExplodedLayer {
   id: string
-  /** Name printed on the label and the stop. */
+  /** Name printed on the label and in the side index. */
   name: string
   /** Short note under the name on wide stages. */
   note: string
@@ -22,15 +22,15 @@ export interface ExplodedEnds {
 }
 
 const sampleLayers: ExplodedLayer[] = [
-  { id: 'surface', name: 'Surface', note: 'Device and background', body: 'The base. A calm surface sets the tone and holds everything else.' },
-  { id: 'grid', name: 'Layout grid', note: 'Columns and spacing', body: 'A four column grid and an eight point rhythm keep every element aligned.' },
-  { id: 'content', name: 'Content', note: 'Numbers and lists', body: 'Type, the chart and the recent list carry the meaning of the screen.' },
-  { id: 'controls', name: 'Controls', note: 'Inputs and navigation', body: 'The period switch and the tab bar are the only things people press.' },
-  { id: 'floating', name: 'Feedback', note: 'Notifications', body: 'A notification floats above everything and says what just happened.' },
+  { id: 'frame', name: 'Timber frame', note: 'Posts and juice tray', body: 'Oak posts and a lipped tray carry the load and catch every drop.' },
+  { id: 'marks', name: 'Press marks', note: 'Fill lines and widths', body: 'Painted lines show how high to stack the cloths and how wide the basket is.' },
+  { id: 'cheese', name: 'Pomace cheese', note: 'Pulp in cloths', body: 'Ground apples are folded into cloths and stacked, pulp and cloth in turn, into a cheese.' },
+  { id: 'screw', name: 'Screw and bar', note: 'Pressing force', body: 'The oak screw and the capstan bar press the plate down a quarter turn at a time.' },
+  { id: 'juice', name: 'Fresh juice', note: 'Out of the spout', body: 'Juice runs from the tray spout into the jug, about 62 litres in each pressing.' },
 ]
 const sampleEnds: ExplodedEnds = {
-  start: { title: 'One screen', body: 'Scroll to separate the layers.' },
-  end: { title: 'One screen again', body: 'Five layers close back into a single surface.' },
+  start: { title: 'One press', body: 'Scroll to lift the layers apart.' },
+  end: { title: 'One press again', body: 'Five layers settle back into a single press.' },
 }
 
 // Scroll timeline, as shares of the scroll distance.
@@ -41,7 +41,7 @@ const CLOSE_TO = 0.94
 const SLICE = (CLOSE_FROM - OPEN_TO) / 5
 const P = 1400
 const RX = 58
-const RZ = -32
+const RZ = 32
 const GAP = 80
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const smooth = (t: number) => t * t * (3 - 2 * t)
@@ -75,9 +75,10 @@ function Plane({ index, spread, dim, focus }: { index: number; spread: MotionVal
   )
 }
 
+/** A label on the left edge of one plate, joined to it by a leader line that follows the plate while it moves. */
 function Tag({ index, layer, tilt, spread, fit, focus, dim, compact }: { index: number; layer: ExplodedLayer; tilt: MotionValue<number>; spread: MotionValue<number>; fit: Fit; focus: boolean; dim: boolean; compact: boolean }) {
   const at = useTransform([tilt, spread], (v: number[]) => {
-    const q = project(PHONE.width / 2, 0, (index - 2) * GAP * v[1], v[0])
+    const q = project(-PLATE.width / 2, 0, (index - 2) * GAP * v[1], v[0])
     const k = fit.scaleAt(v[1])
     return [q.x * k + fit.shiftAt(v[1]), q.y * k]
   })
@@ -111,9 +112,9 @@ export interface LayeredShowcaseProps {
   className?: string
 }
 
-/** Scroll to take a live phone screen apart into five 3D layers, bring each layer into focus, then close the stack again. */
+/** Scroll to lift a cider press apart into five 3D layers, bring each layer into focus from a side index, then settle the stack again. */
 export function LayeredShowcase({
-  title = 'Built in layers', description = 'Explore the layers of a spending dashboard.', layers = sampleLayers, names, ends = sampleEnds,
+  title = 'Inside the press', description = 'Take a cider press apart one layer at a time, from the oak frame to the first juice.', layers = sampleLayers, names, ends = sampleEnds,
   scroll = 'container', length = 4, onStopChange, className,
 }: LayeredShowcaseProps) {
   const reduced = useReducedMotion()
@@ -137,8 +138,8 @@ export function LayeredShowcase({
   const compact = size.w < 560
   const room = compact ? 84 : 150
   const fit: Fit = {
-    scaleAt: (a) => lerp(Math.min(size.h / (PHONE.height + 30), size.w / (PHONE.width + 24), 1.1), Math.min(size.h / 700, (size.w - room) / 580, 1.1), a),
-    shiftAt: (a) => (-room / 2) * a,
+    scaleAt: (a) => lerp(Math.min(size.h / (PLATE.height + 30), size.w / (PLATE.width + 24), 1.1), Math.min(size.h / 680, (size.w - room) / 580, 1.1), a),
+    shiftAt: (a) => (room / 2) * a,
   }
 
   const { scrollYProgress } = useScroll(page ? { target: track, offset: ['start start', 'end end'] } : { container: frame })
@@ -186,38 +187,40 @@ export function LayeredShowcase({
         {description && <p className={s.desc}>{description}</p>}
       </header>
 
-      <div ref={scene} className={s.scene} aria-hidden="true">
-        <motion.div className={s.fit} style={{ scale, x: shift, width: PHONE.width, height: PHONE.height }}>
-          <motion.div className={s.group} style={{ rotateX, rotateZ }}>
-            {layerArt.map((_, i) => <Plane key={i} index={i} spread={spread} dim={focusIndex >= 0 && focusIndex !== i} focus={focusIndex === i} />)}
+      <div className={s.body}>
+        <div ref={scene} className={s.scene} aria-hidden="true">
+          <motion.div className={s.fit} style={{ scale, x: shift, width: PLATE.width, height: PLATE.height }}>
+            <motion.div className={s.group} style={{ rotateX, rotateZ }}>
+              {layerArt.map((_, i) => <Plane key={i} index={i} spread={spread} dim={focusIndex >= 0 && focusIndex !== i} focus={focusIndex === i} />)}
+            </motion.div>
           </motion.div>
-        </motion.div>
-        <div className={s.tags}>
-          {named.map((layer, i) => <Tag key={layer.id} index={i} layer={layer} tilt={tilt} spread={spread} fit={fit} focus={focusIndex === i} dim={focusIndex >= 0 && focusIndex !== i} compact={compact} />)}
+          <div className={s.tags}>
+            {named.map((layer, i) => <Tag key={layer.id} index={i} layer={layer} tilt={tilt} spread={spread} fit={fit} focus={focusIndex === i} dim={focusIndex >= 0 && focusIndex !== i} compact={compact} />)}
+          </div>
         </div>
-      </div>
 
-      <footer className={s.foot}>
-        <div className={s.caption} aria-live="polite" aria-atomic="true">
-          <p key={stop} className={s.captionBody}><strong>{caption.title}</strong><span>{caption.body}</span></p>
-        </div>
-        <ol className={s.stops} aria-label="Stops">
-          {stopNames.map((name, i) => (
-            <li key={i}>
-              <button type="button" className={s.stopBtn} aria-label={name} aria-current={stop === i ? 'step' : undefined} onClick={() => goTo(i)}><span /></button>
-            </li>
-          ))}
-        </ol>
-      </footer>
+        <aside className={s.margin}>
+          <div className={s.caption} aria-live="polite" aria-atomic="true">
+            <p key={stop} className={s.captionBody}><strong>{caption.title}</strong><span>{caption.body}</span></p>
+          </div>
+          <ol className={s.stops} aria-label="Layers">
+            {stopNames.map((name, i) => (
+              <li key={i}>
+                <button type="button" className={s.stopBtn} data-end={i === 0 || i === 6 ? '' : undefined} aria-current={stop === i ? 'step' : undefined} onClick={() => goTo(i)}>{name}</button>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      </div>
     </div>
   )
 
   return (
-    <section className={cx(s.root, className)} aria-labelledby={heading} data-page={page ? '' : undefined} style={vars}>
+    <section data-house className={cx(s.root, className)} aria-labelledby={heading} data-page={page ? '' : undefined} style={vars}>
       {page ? (
         <div ref={track} className={s.track}>{stage}</div>
       ) : (
-        <div ref={frame} className={s.frame} tabIndex={0} role="region" aria-label={`${title}. Scroll to separate the layers.`}>
+        <div ref={frame} className={s.frame} tabIndex={0} role="region" aria-label={`${title}. Scroll to lift the layers apart.`}>
           <div ref={track} className={s.track}>{stage}</div>
         </div>
       )}

@@ -15,32 +15,32 @@ export type Instrument = {
   open: number
   high: number
   low: number
-  /** Day volume in shares. */
+  /** Day volume in units. */
   volume: number
-  /** Semantic colour token for the generic mark. */
+  /** Semantic colour token that tints the fund's badge label. */
   tone: string
 }
 
 const make = (symbol: string, name: string, exchange: string, price: number, changePct: number, tone: string, day?: { open: number; high: number; low: number; volume: number }): Instrument => {
   const prev = Math.round((price / (1 + changePct / 100)) * 100) / 100
   const open = day?.open ?? prev
-  return { symbol, name, exchange, price, prev, open, high: day?.high ?? Math.round(Math.max(open, price) * 1.0045 * 100) / 100, low: day?.low ?? Math.round(Math.min(open, price) * 0.9955 * 100) / 100, volume: day?.volume ?? 38_000_000, tone }
+  return { symbol, name, exchange, price, prev, open, high: day?.high ?? Math.round(Math.max(open, price) * 1.0045 * 100) / 100, low: day?.low ?? Math.round(Math.min(open, price) * 0.9955 * 100) / 100, volume: day?.volume ?? 380_000, tone }
 }
 
-/** Sample instruments. Prices are fictional. */
+/** Sample holdings for a rescue team's practice reserve fund. Every company and price is fictional. */
 export const instruments: Instrument[] = [
-  make('NVDA', 'NVIDIA', 'Nasdaq', 212.94, 2.22, 'success', { open: 208.1, high: 214.6, low: 207.42, volume: 134_000_000 }),
-  make('AAPL', 'Apple', 'Nasdaq', 268.17, -0.7, 'foreground', { open: 269.4, high: 270.5, low: 266.9, volume: 52_000_000 }),
-  make('MSFT', 'Microsoft', 'Nasdaq', 538.52, 0.86, 'link-accent', { open: 534.2, high: 540.1, low: 533.3, volume: 21_000_000 }),
-  make('AMZN', 'Amazon', 'Nasdaq', 241.77, -0.75, 'tone-amber', { open: 243.2, high: 244.1, low: 240.6, volume: 41_000_000 }),
-  make('GOOGL', 'Alphabet', 'Nasdaq', 286.06, 1.05, 'link-accent', { open: 283.4, high: 287.5, low: 282.9, volume: 28_000_000 }),
-  make('META', 'Meta', 'Nasdaq', 743.39, -0.74, 'link-accent', { open: 749.5, high: 751.2, low: 740.8, volume: 14_000_000 }),
+  make('KRW', 'Kestrel Rope Works', 'Fell Exchange', 48.2, 1.8, 'success', { open: 47.55, high: 48.6, low: 47.3, volume: 1_340_000 }),
+  make('HFC', 'Highfell Fuel Co-op', 'Fell Exchange', 112.64, -0.9, 'foreground', { open: 113.4, high: 113.9, low: 111.8, volume: 520_000 }),
+  make('LARC', 'Larch Textiles', 'Fell Exchange', 27.35, 0.6, 'link-accent', { open: 27.1, high: 27.55, low: 27.02, volume: 2_100_000 }),
+  make('TARN', 'Tarn Water Utilities', 'Fell Exchange', 86.1, -0.4, 'link-accent', { open: 86.5, high: 86.8, low: 85.7, volume: 410_000 }),
+  make('SCRE', 'Scree Freight', 'Fell Exchange', 64.75, 2.4, 'success', { open: 63.4, high: 65.2, low: 63.1, volume: 880_000 }),
+  make('EYRI', 'Eyrie Medical', 'Fell Exchange', 203.9, -1.3, 'foreground', { open: 206.2, high: 206.9, low: 202.8, volume: 140_000 }),
 ]
 
-export const starting = { cash: 24860.35, holdings: { NVDA: 120, AAPL: 70, MSFT: 20, AMZN: 17, GOOGL: 30, META: 6 } as Record<string, number> }
+export const starting = { cash: 18420.5, holdings: { KRW: 120, HFC: 70, LARC: 200, TARN: 40, SCRE: 85, EYRI: 15 } as Record<string, number> }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const END = Date.UTC(2025, 10, 7)
+const END = Date.UTC(2026, 9, 30)
 
 /** Trading days ending on a fixed date, oldest first. */
 function tradingDays(count: number): Date[] {
@@ -92,7 +92,7 @@ export function seriesFor(instrument: Instrument, range: Range): Candle[] {
     const start = instrument.price * (1.04 + ((seed % 17) - 8) / 100)
     const closes = walk(seed, 252, start, instrument.prev, 0.034)
     const list = candles(seed, closes, days.map((d) => `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`), instrument.volume, 0.008)
-    list.push({ label: 'Nov 7', open: instrument.open, high: instrument.high, low: instrument.low, close: instrument.price, volume: instrument.volume })
+    list.push({ label: 'Oct 30', open: instrument.open, high: instrument.high, low: instrument.low, close: instrument.price, volume: instrument.volume })
     return list
   })()
   let out: Candle[]

@@ -258,6 +258,19 @@ export const density: Record<Density, Record<string, string>> = {
   },
 }
 
+/**
+ * The house style of the original items (blocks, screens and the components that are not vendored from Arc).
+ * Their roots carry `data-house`: a squared, hairline framed look with its own pine accent. The accent applies only while
+ * the app keeps the default one, so choosing any other accent still recolours everything.
+ */
+export const house = {
+  frame: { 'frame-radius': 'var(--radius-control)', 'frame-border': 'var(--border-width) solid var(--border-strong)', 'frame-head': 'var(--surface-muted)' },
+  accent: {
+    light: { accent: 'oklch(46% .09 185)', strong: 'oklch(38% .08 185)', subtle: 'color-mix(in oklab, oklch(46% .09 185) 12%, transparent)', foreground: 'oklch(100% 0 0)', control: 'oklch(46% .09 185)', thumbOn: 'oklch(100% 0 0)', glyph: 'oklch(100% 0 0)' },
+    dark: { accent: 'oklch(76% .11 180)', strong: 'oklch(85% .09 180)', subtle: 'color-mix(in oklab, oklch(76% .11 180) 20%, transparent)', foreground: 'oklch(17% .03 185)', control: 'oklch(76% .11 180)', thumbOn: 'oklch(17% .03 185)', glyph: 'oklch(17% .03 185)' },
+  },
+} as const
+
 /** Brand themes: override any token by name. Add a brand here and every component follows. */
 export const brands: Record<string, Record<string, string>> = {
   default: {},

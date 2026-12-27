@@ -5,12 +5,13 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
+import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
-import { portrait } from './team-grid-portraits'
+import { vesselArt, type Vessel } from './team-grid-art'
 import styles from './team-grid.module.css'
 
-/** One sample person. Portraits are generated artwork; contact details are sample data. */
+/** One sample teacher or technician at the school. Portraits and vessel drawings are generated artwork; contact details are sample data. */
 export type TeamPerson = {
   id: string
   name: string
@@ -25,9 +26,9 @@ export type TeamPerson = {
 export type TeamGridVariant = 'gallery' | 'filmstrip' | 'list'
 
 export interface TeamGridProps {
-  /** Layout of the section. */
+  /** Layout of the section: a roster beside a profile, a thumbnail rail over a profile, or a ledger of expanding rows. */
   variant?: TeamGridVariant
-  /** People shown, in order. Sample data by default. */
+  /** Teaching staff shown, in order. Sample data by default. */
   people?: TeamPerson[]
   /** Section heading. */
   heading?: string
@@ -38,46 +39,73 @@ export interface TeamGridProps {
 }
 
 const sample: TeamPerson[] = [
-  { id: 'emma', name: 'Emma Collins', role: 'Product designer', location: 'Zürich, Switzerland', bio: 'Emma designs the first five minutes of a new workspace.', email: 'emma@arc.example', phone: '+1 (202) 555-0101' },
-  { id: 'marcus', name: 'Marcus Johnson', role: 'Frontend engineer', location: 'Lagos, Nigeria', bio: 'Marcus keeps every interaction fast and every focus ring visible.', email: 'marcus@arc.example', phone: '+1 (202) 555-0102' },
-  { id: 'ava', name: 'Ava Mitchell', role: 'Design lead', location: 'Seoul, South Korea', bio: 'Ava sets the visual language and defends the spacing scale.', email: 'ava@arc.example', phone: '+1 (202) 555-0103' },
-  { id: 'jasmine', name: 'Jasmine Brooks', role: 'Platform engineer', location: 'Atlanta, United States', bio: 'Jasmine runs the build, the registry and the release pipeline.', email: 'jasmine@arc.example', phone: '+1 (202) 555-0104' },
-  { id: 'sofia', name: 'Sofia Ramirez', role: 'Operations partner', location: 'Lisbon, Portugal', bio: 'Sofia makes sure customers hear back the same day.', email: 'sofia@arc.example', phone: '+1 (202) 555-0105' },
+  { id: 'ilse', name: 'Ilse Marchetti', role: 'Head gaffer', location: 'Murano, Italy', bio: 'Ilse runs the hot shop and teaches the first gather to every new student.', email: 'ilse@emberlane.example', phone: '+1 (202) 555-0141' },
+  { id: 'tobias', name: 'Tobias Wren', role: 'Annealing technician', location: 'Stourbridge, England', bio: 'Tobias writes the cooling schedules and keeps every kiln within two degrees.', email: 'tobias@emberlane.example', phone: '+1 (202) 555-0142' },
+  { id: 'odalys', name: 'Odalys Fontaine', role: 'Cold shop instructor', location: 'Lyon, France', bio: 'Odalys teaches grinding, polishing and engraving once a piece has cooled.', email: 'odalys@emberlane.example', phone: '+1 (202) 555-0143' },
+  { id: 'kwabena', name: 'Kwabena Osei', role: 'Studio manager', location: 'Accra, Ghana', bio: 'Kwabena books bench time and makes sure the furnace is lit before class.', email: 'kwabena@emberlane.example', phone: '+1 (202) 555-0144' },
+  { id: 'runa', name: 'Runa Haldorsen', role: 'Flameworking tutor', location: 'Bergen, Norway', bio: 'Runa guides small torch work, from beads to borosilicate paperweights.', email: 'runa@emberlane.example', phone: '+1 (202) 555-0145' },
 ]
+
+const vessels: Array<{ kind: Vessel; label: string }> = [
+  { kind: 'goblet', label: 'Goblet' },
+  { kind: 'flask', label: 'Flask' },
+  { kind: 'bowl', label: 'Bowl' },
+  { kind: 'vase', label: 'Vase' },
+  { kind: 'weight', label: 'Paperweight' },
+]
+
+/** The same person always gets the same signature piece. */
+const pieceFor = (name: string) => {
+  let hash = 0
+  for (const char of name) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0
+  return vessels[hash % vessels.length]
+}
 
 const first = (name: string) => name.split(' ')[0]
 
-function Contact({ person }: { person: TeamPerson }) {
-  return (
-    <div className={styles.contact}>
-      <span className={styles.contactItem}>
-        <Mail size={14} aria-hidden />
-        <span>{person.email}</span>
-        <CopyButton value={person.email} iconOnly variant="plain" label={`Copy ${first(person.name)}'s email`} />
-      </span>
-      <span className={styles.contactItem}>
-        <Phone size={14} aria-hidden />
-        <span className={styles.mono}>{person.phone}</span>
-        <CopyButton value={person.phone} iconOnly variant="plain" label={`Copy ${first(person.name)}'s phone number`} />
-      </span>
-    </div>
-  )
-}
-
 function Details({ person, titleAs: Title = 'h3' }: { person: TeamPerson; titleAs?: 'h3' | 'h4' }) {
+  const piece = pieceFor(person.name)
   return (
     <div className={styles.details}>
-      <Title className={styles.personName}>{person.name}</Title>
-      <p className={styles.role}>{person.role}</p>
-      <p className={styles.location}><MapPin size={14} aria-hidden /> {person.location}</p>
+      <div className={styles.intro}>
+        <div className={styles.introText}>
+          <Title className={styles.personName}>{person.name}</Title>
+          <p className={styles.role}>{person.role}</p>
+        </div>
+        <figure className={styles.piece}>
+          <img src={vesselArt(piece.kind)} alt="" width={64} height={64} loading="lazy" />
+          <figcaption className={styles.pieceLabel}>{piece.label}</figcaption>
+        </figure>
+      </div>
       <p className={styles.bio}>{person.bio}</p>
-      <Contact person={person} />
+      <dl className={styles.ledger}>
+        <div className={styles.ledgerRow}>
+          <dt>Based in</dt>
+          <dd><MapPin size={14} aria-hidden /> {person.location}</dd>
+        </div>
+        <div className={styles.ledgerRow}>
+          <dt>Email</dt>
+          <dd>
+            <Mail size={14} aria-hidden />
+            <span className={styles.value}>{person.email}</span>
+            <CopyButton value={person.email} iconOnly variant="plain" label={`Copy ${first(person.name)}'s email`} />
+          </dd>
+        </div>
+        <div className={styles.ledgerRow}>
+          <dt>Phone</dt>
+          <dd>
+            <Phone size={14} aria-hidden />
+            <span className={cx(styles.value, styles.mono)}>{person.phone}</span>
+            <CopyButton value={person.phone} iconOnly variant="plain" label={`Copy ${first(person.name)}'s phone number`} />
+          </dd>
+        </div>
+      </dl>
     </div>
   )
 }
 
-/** An image-led team section in three layouts, with profiles that open in place and copyable sample contact details. */
-export function TeamGrid({ variant = 'gallery', people = sample, heading = 'Meet the team', onPersonSelect, className }: TeamGridProps) {
+/** A staff section in three layouts. Profiles open in place, with copyable sample contact details and a drawing of each person's signature piece. */
+export function TeamGrid({ variant = 'gallery', people = sample, heading = 'Teaching staff', onPersonSelect, className }: TeamGridProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const [at, setAt] = useState(0)
@@ -101,64 +129,68 @@ export function TeamGrid({ variant = 'gallery', people = sample, heading = 'Meet
     onPersonSelect?.(people[next])
   }
   const swap = {
-    initial: reduced ? false : { opacity: 0, y: 6 },
-    animate: { opacity: 1, y: 0 },
-    exit: reduced ? { opacity: 0 } : { opacity: 0, y: -4, transition: transitions.exit },
+    initial: reduced ? false : { opacity: 0, x: 8 },
+    animate: { opacity: 1, x: 0 },
+    exit: reduced ? { opacity: 0 } : { opacity: 0, x: -4, transition: transitions.exit },
     transition: reduced ? transitions.instant : transitions.enter,
   } as const
 
   const pager = (
     <div className={styles.pager}>
       <button type="button" className={styles.pageButton} aria-label="Previous person" onClick={() => select(index - 1)}><ArrowLeft size={16} aria-hidden /></button>
-      <span className={styles.pageCount} aria-hidden>{index + 1} / {count}</span>
+      <span className={styles.pageCount} aria-hidden>{index + 1} of {count}</span>
       <button type="button" className={styles.pageButton} aria-label="Next person" onClick={() => select(index + 1)}><ArrowRight size={16} aria-hidden /></button>
     </div>
   )
   const status = <p className={styles.srOnly} role="status" aria-live="polite">{person.name}, {person.role}, {index + 1} of {count}</p>
 
   return (
-    <section className={cx(styles.root, className)} aria-label={heading}>
-      <div className={styles.section}>
-        <h2 className={styles.heading}>{heading}</h2>
+    <section className={cx(styles.root, className)} aria-label={heading} data-house="">
+      <div className={styles.panel}>
+        <div className={styles.head}>
+          <h2 className={styles.heading}>{heading}</h2>
+          {variant === 'list' ? <span className={styles.tally}>{count} {count === 1 ? 'teacher' : 'teachers'}</span> : pager}
+        </div>
 
         {variant === 'gallery' && (
-          <>
-            <div className={styles.gallery} role="group" aria-label="Team members">
+          <div className={styles.split}>
+            <div className={styles.roster} role="group" aria-label="Staff roster">
               {people.map((p, i) => (
-                <button key={p.id} ref={(node) => { refs.current[i] = node }} type="button" className={cx(styles.card, i === index && styles.selected)} aria-pressed={i === index} onClick={() => select(i)}>
-                  <span className={styles.photo}><img src={portrait(p.name)} alt="" width={117} height={146} loading="lazy" /></span>
-                  <span className={styles.cardName}>{p.name}</span>
-                  <span className={styles.cardRole}>{p.role}</span>
+                <button key={p.id} ref={(node) => { refs.current[i] = node }} type="button" className={cx(styles.rosterRow, i === index && styles.selected)} aria-pressed={i === index} onClick={() => select(i)}>
+                  <img className={styles.avatar} src={v2Avatar(p.name)} alt="" width={40} height={40} loading="lazy" />
+                  <span className={styles.itemText}>
+                    <span className={styles.cardName}>{p.name}</span>
+                    <span className={styles.cardRole}>{p.role}</span>
+                  </span>
                 </button>
               ))}
             </div>
-            <hr className={styles.rule} />
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={person.id} {...swap}><Details person={person} /></motion.div>
-            </AnimatePresence>
-            {pager}
+            <div className={styles.profile}>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={person.id} {...swap}><Details person={person} /></motion.div>
+              </AnimatePresence>
+            </div>
             {status}
-          </>
+          </div>
         )}
 
         {variant === 'filmstrip' && (
           <>
-            <div className={styles.stage}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={person.id} className={styles.stageInner} {...swap}>
-                  <span className={styles.bigPhoto}><img src={portrait(person.name)} alt={`Portrait of ${person.name}`} width={192} height={240} /></span>
-                  <Details person={person} />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-            <div className={styles.strip} role="group" aria-label="Team members">
+            <div className={styles.strip} role="group" aria-label="Staff thumbnails">
               {people.map((p, i) => (
                 <button key={p.id} ref={(node) => { refs.current[i] = node }} type="button" className={cx(styles.thumb, i === index && styles.selected)} aria-pressed={i === index} aria-label={`${p.name}, ${p.role}`} onClick={() => select(i)}>
-                  <img src={portrait(p.name)} alt="" width={56} height={70} loading="lazy" />
+                  <img src={v2Avatar(p.name)} alt="" width={40} height={40} loading="lazy" />
                 </button>
               ))}
             </div>
-            {pager}
+            <div className={styles.stage}>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={person.id} className={styles.stageInner} {...swap}>
+                  <Details person={person} />
+                  <span className={styles.bigPortrait}><img src={v2Avatar(person.name, 192)} alt={`Portrait of ${person.name}`} width={160} height={160} /></span>
+                </motion.div>
+              </AnimatePresence>
+            </div>
             {status}
           </>
         )}
@@ -167,7 +199,7 @@ export function TeamGrid({ variant = 'gallery', people = sample, heading = 'Meet
           <ul className={styles.list}>
             {people.map((p, i) => {
               const isOpen = open === p.id
-              const panel = `${uid}-${p.id}`
+              const region = `${uid}-${p.id}`
               return (
                 <li key={p.id} className={styles.item}>
                   <h3 className={styles.itemHeading}>
@@ -175,29 +207,30 @@ export function TeamGrid({ variant = 'gallery', people = sample, heading = 'Meet
                       type="button"
                       className={styles.itemButton}
                       aria-expanded={isOpen}
-                      aria-controls={panel}
+                      aria-controls={region}
                       onClick={() => { setOpen(isOpen ? null : p.id); if (!isOpen) { setAt(i); onPersonSelect?.(p) } }}
                     >
-                      <img className={styles.avatar} src={portrait(p.name)} alt="" width={44} height={44} loading="lazy" />
+                      <img className={styles.avatar} src={v2Avatar(p.name)} alt="" width={40} height={40} loading="lazy" />
                       <span className={styles.itemText}>
                         <span className={styles.cardName}>{p.name}</span>
                         <span className={styles.cardRole}>{p.role}</span>
                       </span>
+                      <span className={styles.itemPlace}>{p.location}</span>
                       <ChevronDown size={16} className={cx(styles.chevron, isOpen && styles.chevronOpen)} aria-hidden />
                     </button>
                   </h3>
                   <AnimatePresence initial={false}>
                     {isOpen && (
                       <motion.div
-                        id={panel}
-                        key="panel"
-                        className={styles.panel}
+                        id={region}
+                        key="region"
+                        className={styles.region}
                         initial={reduced ? false : { height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
                         transition={reduced ? transitions.instant : transitions.collapse}
                       >
-                        <div className={styles.panelInner}><Details person={p} titleAs="h4" /></div>
+                        <div className={styles.regionInner}><Details person={p} titleAs="h4" /></div>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -215,13 +248,13 @@ export function TeamGrid({ variant = 'gallery', people = sample, heading = 'Meet
 export function TeamGridDemo() {
   const [variant, setVariant] = useState<TeamGridVariant>('gallery')
   return (
-    <div className={styles.demo}>
+    <div className={styles.demo} data-house="">
       <div className={styles.switch}>
         <SegmentedControl
           label="Layout"
           value={variant}
           onValueChange={(v) => setVariant(v as TeamGridVariant)}
-          options={[{ value: 'gallery', label: 'Gallery' }, { value: 'filmstrip', label: 'Filmstrip' }, { value: 'list', label: 'List' }]}
+          options={[{ value: 'gallery', label: 'Roster' }, { value: 'filmstrip', label: 'Thumbnails' }, { value: 'list', label: 'Ledger' }]}
         />
       </div>
       <TeamGrid key={variant} variant={variant} />

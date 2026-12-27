@@ -1,6 +1,6 @@
 'use client'
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type AnimationPlaybackControls } from 'motion/react'
-import { Bookmark, House, MessageCircle, User } from 'lucide-react'
+import { CalendarDays, Inbox, Repeat2, Sprout } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { duration } from '../../../design-system/tokens/tokens'
@@ -13,11 +13,11 @@ export type TabItem = {
   value: string
   label: string
   icon: ReactNode
-  /** Icon drawn inside the lens. Defaults to the same icon. */
+  /** Icon drawn inside the filled block. Defaults to the same icon. */
   activeIcon?: ReactNode
   /** Rolling count shown on the icon. */
   badge?: number
-  /** What screen readers hear with the badge, such as "2 new". */
+  /** What screen readers hear with the badge, such as "3 waiting". */
   badgeLabel?: string
   /** Optional panel content for demos. */
   panel?: ReactNode
@@ -26,10 +26,10 @@ export type TabItem = {
 export type TabLabels = 'active' | 'always' | 'none'
 
 const sample: TabItem[] = [
-  { value: 'home', label: 'Home', icon: <House size={18} strokeWidth={1.5} />, panel: 'Your feed' },
-  { value: 'saved', label: 'Saved', icon: <Bookmark size={18} strokeWidth={1.5} />, panel: 'Saved items' },
-  { value: 'messages', label: 'Messages', icon: <MessageCircle size={18} strokeWidth={1.5} />, badge: 2, badgeLabel: '2 new', panel: '2 unread messages' },
-  { value: 'profile', label: 'Profile', icon: <User size={18} strokeWidth={1.5} />, panel: 'Your profile' },
+  { value: 'shelves', label: 'Shelves', icon: <Sprout size={18} strokeWidth={1.5} />, panel: 'Fourteen varieties are running low. Runner beans and chard need repacking.' },
+  { value: 'swaps', label: 'Swaps', icon: <Repeat2 size={18} strokeWidth={1.5} />, panel: 'Six seed swaps were logged this week. The newest was a bag of saved squash seed.' },
+  { value: 'requests', label: 'Requests', icon: <Inbox size={18} strokeWidth={1.5} />, badge: 3, badgeLabel: '3 waiting', panel: 'Three packet requests are waiting for a volunteer to pack them.' },
+  { value: 'rota', label: 'Rota', icon: <CalendarDays size={18} strokeWidth={1.5} />, panel: 'You are on the front desk on Saturday from nine until noon.' },
 ]
 
 /** Id of a tab, for aria-labelledby on its panel. */
@@ -51,14 +51,14 @@ function Badge({ count, inverted }: { count: number; inverted?: boolean }) {
   )
 }
 
-/** Bottom tab bar. A lens slides to the chosen tab, opens its label and redraws the tabs it passes over in the selected style. */
+/** Docked tab strip with ruled cells. A filled block slides to the chosen tab, opens its label and redraws the cells it passes over in the selected colors. */
 export function MobileTabBar({
   items = sample,
   value: controlled,
   defaultValue,
   onChange,
   labels = 'active',
-  label = 'Sections',
+  label = 'Library sections',
   id,
   className,
 }: {
@@ -116,7 +116,7 @@ export function MobileTabBar({
   const runs = useRef<AnimationPlaybackControls[]>([])
   const dragging = useRef(false)
   const first = useRef(true)
-  const clip = useTransform([lensX, lensW], ([x, w]: number[]) => `inset(0 calc(100% - ${x + w}px) 0 ${x}px round 999px)`)
+  const clip = useTransform([lensX, lensW], ([x, w]: number[]) => `inset(0 calc(100% - ${x + w}px) 0 ${x}px)`)
 
   const settle = useCallback((x: number, w: number) => {
     runs.current.forEach((r) => r.stop())
@@ -226,7 +226,7 @@ export function MobileTabBar({
   }
 
   return (
-    <div ref={wrap} className={css.wrap}>
+    <div ref={wrap} data-house className={css.wrap}>
       <motion.div
         className={cx(css.bar, className)}
         role="tablist"
@@ -253,24 +253,27 @@ export function MobileTabBar({
   )
 }
 
-/** Tab bar with its panel and the label switch from the preview. */
+/** The tab strip docked under its panel, with a switch for how tab labels show. */
 export function MobileTabBarDemo() {
   const id = useId()
-  const [value, setValue] = useState('home')
+  const [value, setValue] = useState('shelves')
   const [labels, setLabels] = useState<TabLabels>('active')
   const current = sample.find((s) => s.value === value) ?? sample[0]
   return (
-    <div className={css.demo}>
-      <div className={css.demoMain}>
-        <MobileTabBar id={id} items={sample} value={value} onChange={setValue} labels={labels} />
-        <p className={css.panel} role="tabpanel" id={liquidPanelId(id, value)} aria-labelledby={liquidTabId(id, value)} aria-live="polite">{current.panel}</p>
+    <div data-house className={css.demo}>
+      <div className={css.screenHead}>
+        <span className={css.screenTitle}>Volunteer desk</span>
+        <SegmentedControl
+          label="Tab labels"
+          value={labels}
+          onValueChange={(v) => setLabels(v as TabLabels)}
+          options={[{ value: 'active', label: 'Selected only' }, { value: 'always', label: 'Every tab' }, { value: 'none', label: 'Icons only' }]}
+        />
       </div>
-      <SegmentedControl
-        label="Label display"
-        value={labels}
-        onValueChange={(v) => setLabels(v as TabLabels)}
-        options={[{ value: 'active', label: 'Active label' }, { value: 'always', label: 'All labels' }, { value: 'none', label: 'Icons only' }]}
-      />
+      <p className={css.panel} role="tabpanel" id={liquidPanelId(id, value)} aria-labelledby={liquidTabId(id, value)} aria-live="polite">{current.panel}</p>
+      <div className={css.dock}>
+        <MobileTabBar id={id} items={sample} value={value} onChange={setValue} labels={labels} />
+      </div>
     </div>
   )
 }

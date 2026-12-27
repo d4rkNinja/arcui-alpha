@@ -16,32 +16,34 @@ export type RaceGroup = { id: string; label: string }
 const ROW = 36
 const AXIS = 32
 
+/* id, depot name, district, parcels in the first reference week, growth curve */
 const sampleRaw: [string, string, string, number, number][] = [
-  ['linen', 'Linen throw', 'textiles', 264, 0.85],
-  ['walnut', 'Walnut sideboard', 'furniture', 261, 1],
-  ['lamp', 'Mushroom lamp', 'lighting', 258, 1.15],
-  ['cups', 'Stoneware cups', 'tableware', 185, 1],
-  ['rug', 'Wool rug', 'textiles', 127, 1.25],
-  ['bowls', 'Stacked bowls', 'tableware', 119, 1.3],
-  ['chair', 'Oak lounge chair', 'furniture', 110, 1.35],
-  ['pendant', 'Brass pendant', 'lighting', 100, 1.2],
-  ['vase', 'Ceramic vase', 'tableware', 70, 1.1],
-  ['basket', 'Woven basket', 'textiles', 56, 0.9],
+  ['quay', 'Quayside depot', 'harbour', 264, 0.85],
+  ['ferry', 'Ferry Steps hub', 'harbour', 261, 1],
+  ['kiln', 'Kiln Road depot', 'rail', 258, 1.15],
+  ['mill', 'Millrace hub', 'rail', 185, 1],
+  ['hill', 'Hillcrest depot', 'upland', 127, 1.25],
+  ['terrace', 'Terrace Lane hub', 'upland', 119, 1.3],
+  ['market', 'Market Square depot', 'centre', 110, 1.35],
+  ['arcade', 'Arcade hub', 'centre', 100, 1.2],
+  ['foundry', 'Foundry Yard hub', 'rail', 70, 1.1],
+  ['orchard', 'Orchard Gate hub', 'upland', 56, 0.9],
 ]
-const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const weeks = Array.from({ length: 12 }, (_, i) => `Week ${i + 1}`)
 const sampleItems: RaceItem[] = sampleRaw.map(([id, label, group]) => ({ id, label, group }))
-const sampleFrames: RaceFrame[] = months.map((period, m) => ({
+const sampleFrames: RaceFrame[] = weeks.map((period, m) => ({
   period,
-  values: Object.fromEntries(sampleRaw.map(([id, , , base, growth]) => [id, Math.round(base * ((m + 1) / 4) ** growth) * 1000])),
+  values: Object.fromEntries(sampleRaw.map(([id, , , base, growth]) => [id, Math.round(base * ((m + 1) / 4) ** growth) * 12])),
 }))
 const sampleGroups: RaceGroup[] = [
-  { id: 'furniture', label: 'Furniture' },
-  { id: 'lighting', label: 'Lighting' },
-  { id: 'textiles', label: 'Textiles' },
-  { id: 'tableware', label: 'Tableware' },
+  { id: 'harbour', label: 'Harbour' },
+  { id: 'upland', label: 'Upland' },
+  { id: 'centre', label: 'City centre' },
+  { id: 'rail', label: 'Rail belt' },
 ]
 
-const money = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `$${Math.round(v / 1e3)}K` : `$${Math.round(v)}`)
+const parcels = (v: number) => Math.round(v).toLocaleString('en-US')
+const parcelTick = (v: number) => (v >= 1e3 ? `${Math.round(v / 100) / 10}k` : `${Math.round(v)}`)
 
 function useControlled<T>(value: T | undefined, initial: T, onChange?: (v: T) => void): [T, (v: T) => void] {
   const [inner, setInner] = useState(initial)
@@ -68,21 +70,21 @@ function valueAt(frames: RaceFrame[], id: string, time: number) {
 }
 
 export type RankingRaceProps = {
-  /** The things being ranked. A stable id keeps each bar's identity across frames. */
+  /** The things being ranked. A stable id keeps each row's identity across frames. */
   items?: RaceItem[]
   /** One frame per period, in order. Missing ids count as zero. */
   frames?: RaceFrame[]
-  /** What is ranked. Shown as the title and names the chart for assistive technology. */
+  /** What is ranked. Shown in the header band and names the chart for assistive technology. */
   label?: string
-  /** Line under the title. */
+  /** Line under the heading. */
   subtitle?: string
-  /** Names and order of the groups. The first four take the series hues and a legend appears. */
+  /** Names and order of the groups. The first four take the series hues and a key appears in the footer. */
   groups?: RaceGroup[]
-  /** Formats values on bars, in the tooltip and in the table. */
+  /** Formats values in the value column, in the tooltip and in the table. */
   formatValue?: (value: number) => string
   /** Formats the value axis. */
   formatTick?: (value: number) => string
-  /** Bars shown at once. Items below the cut slide out of view. */
+  /** Rows shown at once. Items below the cut slide out of view. */
   bars?: number
   /** Controlled frame index. A new value glides the race there. */
   frame?: number
@@ -98,27 +100,27 @@ export type RankingRaceProps = {
   onPlayingChange?: (playing: boolean) => void
   /** Starts playing the first time the chart scrolls into view. Ignored with reduced motion. */
   autoPlay?: boolean
-  /** Milliseconds per period while playing. */
+  /** Milliseconds each period lasts while playing. */
   frameDuration?: number
   /** Rewinds to the first period after the last and keeps playing. */
   loop?: boolean
-  /** Item id whose name and value are emphasized. */
+  /** Item id whose row is emphasized. */
   highlight?: string
-  /** Word before the running total. */
+  /** Words before the running total in the footer. */
   totalLabel?: string
   /** Extra class on the root. */
   className?: string
 }
 
-/** A ranking over time: bars overtake each other on springs, values count up, and a timeline you can play or scrub. */
+/** A ranking over time laid out as a ledger: rows overtake each other on springs, the value column counts up, and a timeline under the header band can be played or scrubbed. */
 export function RankingRace({
   items = sampleItems,
   frames = sampleFrames,
-  label = 'Revenue by product',
-  subtitle = 'Year to date, 2025',
+  label = 'Parcels delivered by depot',
+  subtitle = 'Weeks 1 to 12 of the spring season',
   groups = items === sampleItems ? sampleGroups : undefined,
-  formatValue = money,
-  formatTick = money,
+  formatValue = parcels,
+  formatTick = parcelTick,
   bars = 6,
   frame: frameProp,
   defaultFrame = 3,
@@ -130,7 +132,7 @@ export function RankingRace({
   frameDuration = 1400,
   loop = false,
   highlight,
-  totalLabel = 'Total',
+  totalLabel = 'Run total',
   className,
 }: RankingRaceProps) {
   const n = frames.length
@@ -253,8 +255,8 @@ export function RankingRace({
   const announce = running
     ? ''
     : settledReading >= 0 && settled[settledReading]
-      ? `${settled[settledReading].it.label}, rank ${settledReading + 1}, ${formatValue(settled[settledReading].v)}, ${period}`
-      : `${period}. Leader: ${settled[0]?.it.label ?? 'none'}, ${formatValue(settled[0]?.v ?? 0)}`
+      ? `${settled[settledReading].it.label}, place ${settledReading + 1}, ${formatValue(settled[settledReading].v)}, ${period}`
+      : `${period}. In front: ${settled[0]?.it.label ?? 'nobody'}, ${formatValue(settled[0]?.v ?? 0)}`
 
   const go = (index: number) => {
     const next = clamp(index, 0, last)
@@ -317,115 +319,34 @@ export function RankingRace({
   const hue = (g?: string) => seriesColor(groups ? groupIndex(g) : 0)
 
   return (
-    <div ref={rootRef} className={[s.root, className].filter(Boolean).join(' ')}>
+    <div ref={rootRef} className={[s.root, className].filter(Boolean).join(' ')} data-house>
       <figure className={s.card}>
         <figcaption className={s.head}>
-          <h3 className={s.title}>{label}</h3>
-          {subtitle && <p className={s.subtitle}>{subtitle}</p>}
-        </figcaption>
-        <div className={s.meta}>
-          <span className={s.period} aria-hidden="true">
-            <AnimatePresence initial={false}>
-              <motion.span
-                key={period}
-                initial={reduced ? false : { opacity: 0, y: 6, filter: 'blur(4px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, filter: 'blur(4px)' }}
-                transition={reduced ? transitions.instant : transitions.enter}
-              >
-                {period}
-              </motion.span>
-            </AnimatePresence>
-          </span>
-          <span className={s.total}>
-            {totalLabel} {formatValue(total)}
-          </span>
-        </div>
-
-        <div
-          className={s.plot}
-          role="group"
-          tabIndex={0}
-          aria-label={`${label}, ${period}`}
-          aria-describedby={hintId}
-          onKeyDown={onPlotKey}
-          onPointerLeave={() => setReadingId(null)}
-        >
-          <span id={hintId} className={s.live}>
-            Space plays or pauses. Left and right arrows change period. Up and down arrows read each bar. Escape clears.
-          </span>
-          <div className={s.axis} aria-hidden="true">
-            {ticks.map((t) => (
-              <span key={t} className={s.tick} style={{ left: `${(t / domain) * 100}%` }}>
-                {formatTick(t)}
-              </span>
-            ))}
+          <div className={s.titles}>
+            <h3 className={s.title}>{label}</h3>
+            {subtitle && <p className={s.subtitle}>{subtitle}</p>}
           </div>
-          <div className={s.rows} style={{ height: visible * ROW }}>
-            <div className={s.grid} aria-hidden="true">
-              {ticks.map((t) => (
-                <span key={t} className={s.line} style={{ left: `${(t / domain) * 100}%` }} />
-              ))}
-            </div>
-            {ranked.map((r) => {
-              const shownRow = r.rank < visible
-              const isHigh = r.it.id === highlight
-              const isRead = r.it.id === readingId
-              return (
-                <motion.div
-                  key={r.it.id}
-                  className={[s.row, isHigh ? s.highlight : '', isRead ? s.reading : ''].filter(Boolean).join(' ')}
-                  style={{ '--hue': hue(r.it.group), pointerEvents: shownRow ? 'auto' : 'none' } as CSSProperties}
-                  initial={false}
-                  animate={{ y: Math.min(r.rank, visible) * ROW, opacity: shownRow ? 1 : 0 }}
-                  transition={move}
-                  aria-hidden={shownRow ? undefined : true}
-                  onPointerEnter={() => shownRow && setReadingId(r.it.id)}
+          <div className={s.headActions}>
+            <span className={s.period} aria-hidden="true">
+              <AnimatePresence initial={false}>
+                <motion.span
+                  key={period}
+                  initial={reduced ? false : { opacity: 0, y: 6, filter: 'blur(4px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, filter: 'blur(4px)' }}
+                  transition={reduced ? transitions.instant : transitions.enter}
                 >
-                  <span className={s.name}>{r.it.label}</span>
-                  <span className={s.track}>
-                    <span className={s.bar} style={{ width: `${clamp((r.v / domain) * 100, 0, 100)}%` }}>
-                      <span className={s.inname}>{r.it.label}</span>
-                      <span className={s.value}>{formatValue(r.v)}</span>
-                    </span>
-                  </span>
-                </motion.div>
-              )
-            })}
+                  {period}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+            <button type="button" className={s.play} aria-label={playing ? 'Pause' : 'Play'} onClick={toggle}>
+              {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+            </button>
           </div>
-          <AnimatePresence>
-            {reading && reading.rank < visible && (
-              <motion.div
-                key="tip"
-                className={s.tip}
-                style={{ top: AXIS + reading.rank * ROW - ROW / 2 }}
-                initial={reduced ? false : { opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={reduced ? transitions.instant : transitions.press}
-                aria-hidden="true"
-              >
-                <b>{reading.it.label}</b> rank {reading.rank + 1}, {formatValue(reading.v)}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {groups && (
-          <ul className={s.legend} aria-label="Groups">
-            {groups.map((g, i) => (
-              <li key={g.id}>
-                <span className={s.swatch} style={{ '--hue': seriesColor(i) } as CSSProperties} aria-hidden="true" />
-                {g.label}
-              </li>
-            ))}
-          </ul>
-        )}
+        </figcaption>
 
         <div className={s.timeline}>
-          <button type="button" className={s.play} aria-label={playing ? 'Pause' : 'Play'} onClick={toggle}>
-            {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-          </button>
           <div
             className={s.slider}
             role="slider"
@@ -459,6 +380,94 @@ export function RankingRace({
             <span>{frames[0]?.period}</span>
             <span>{frames[last]?.period}</span>
           </div>
+        </div>
+
+        <div
+          className={s.plot}
+          role="group"
+          tabIndex={0}
+          aria-label={`${label}, ${period}`}
+          aria-describedby={hintId}
+          onKeyDown={onPlotKey}
+          onPointerLeave={() => setReadingId(null)}
+        >
+          <span id={hintId} className={s.live}>
+            Space starts or stops the race. Left and right arrows change the period. Up and down arrows read one row at a time. Escape clears the reading.
+          </span>
+          <div className={s.axis} aria-hidden="true">
+            {ticks.map((t) => (
+              <span key={t} className={s.tick} style={{ left: `${(t / domain) * 100}%` }}>
+                {formatTick(t)}
+              </span>
+            ))}
+          </div>
+          <div className={s.rows} style={{ height: visible * ROW }}>
+            <div className={s.grid} aria-hidden="true">
+              {ticks.map((t) => (
+                <span key={t} className={s.line} style={{ left: `${(t / domain) * 100}%` }} />
+              ))}
+            </div>
+            {ranked.map((r) => {
+              const shownRow = r.rank < visible
+              const isHigh = r.it.id === highlight
+              const isRead = r.it.id === readingId
+              return (
+                <motion.div
+                  key={r.it.id}
+                  className={[s.row, isHigh ? s.highlight : '', isRead ? s.reading : ''].filter(Boolean).join(' ')}
+                  style={{ '--hue': hue(r.it.group), pointerEvents: shownRow ? 'auto' : 'none' } as CSSProperties}
+                  initial={false}
+                  animate={{ y: Math.min(r.rank, visible) * ROW, opacity: shownRow ? 1 : 0 }}
+                  transition={move}
+                  aria-hidden={shownRow ? undefined : true}
+                  onPointerEnter={() => shownRow && setReadingId(r.it.id)}
+                >
+                  <span className={s.place} aria-hidden="true">{r.rank + 1}</span>
+                  <span className={s.name}>{r.it.label}</span>
+                  <span className={s.track}>
+                    <span className={s.bar} style={{ width: `${clamp((r.v / domain) * 100, 0, 100)}%` }}>
+                      <span className={s.inname}>{r.it.label}</span>
+                    </span>
+                  </span>
+                  <span className={s.value}>{formatValue(r.v)}</span>
+                </motion.div>
+              )
+            })}
+          </div>
+          <AnimatePresence>
+            {reading && reading.rank < visible && (
+              <motion.div
+                key="tip"
+                className={s.tip}
+                style={{ top: AXIS + reading.rank * ROW - ROW / 2 }}
+                initial={reduced ? false : { opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={reduced ? transitions.instant : transitions.press}
+                aria-hidden="true"
+              >
+                <b>{reading.it.label}</b> place {reading.rank + 1}, {formatValue(reading.v)}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className={s.foot}>
+          {groups ? (
+            <ul className={s.legend} aria-label="Groups">
+              {groups.map((g, i) => (
+                <li key={g.id}>
+                  <span className={s.swatch} style={{ '--hue': seriesColor(i) } as CSSProperties} aria-hidden="true" />
+                  {g.label}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <span />
+          )}
+          <span className={s.total}>
+            {totalLabel} <b>{formatValue(total)}</b>
+          </span>
         </div>
 
         <div className={s.live} aria-live="polite" role="status">

@@ -1,4 +1,4 @@
-/** Sample data for the webhook console. Every name, id and payload is made up. */
+/** Sample data for the webhook console. Every name, id and payload belongs to an invented creamery. */
 
 export interface Delivery {
   id: string
@@ -9,7 +9,7 @@ export interface Delivery {
   /** Wall clock time of the attempt, HH:MM:SS. */
   time: string
   attempt: number
-  /** Index of the half hour bar this delivery falls in, 0 to 47. */
+  /** Index of the half hour slot this delivery falls in, 0 to 47. */
   bar: number
   resolved?: boolean
   fresh?: boolean
@@ -31,14 +31,14 @@ export interface Endpoint {
 
 const BAR_COUNT = 48
 
-/** Spreads `total` events over 48 half hours following a daily curve, so the bars always add up. */
+/** Spreads `total` events over 48 half hours following a daily curve, so the slots always add up. The first slot starts at 18:00. */
 export function buildBars(total: number, peaks: number[]): number[] {
   const weights = Array.from({ length: BAR_COUNT }, (_, i) => {
-    const hour = (15 + i / 2) % 24
-    const day = 0.55 + 0.45 * Math.sin(((hour - 6) / 24) * Math.PI * 2 - 0.4)
-    const bump = peaks.reduce((n, p) => n + Math.exp(-(((i - p) / 3) ** 2)) * 0.7, 0)
-    const wobble = 1 + 0.18 * Math.sin(i * 2.3) + 0.12 * Math.cos(i * 1.1)
-    return Math.max(0.04, (day + bump) * wobble)
+    const hour = (18 + i / 2) % 24
+    const day = 0.5 + 0.5 * Math.sin(((hour - 7) / 24) * Math.PI * 2 - 0.2)
+    const bump = peaks.reduce((n, p) => n + Math.exp(-(((i - p) / 2.5) ** 2)) * 0.8, 0)
+    const wobble = 1 + 0.2 * Math.sin(i * 1.7) + 0.1 * Math.cos(i * 2.9)
+    return Math.max(0.03, (day + bump) * wobble)
   })
   const sum = weights.reduce((a, b) => a + b, 0)
   const raw = weights.map((w) => (w / sum) * total)
@@ -59,7 +59,7 @@ export function buildBars(total: number, peaks: number[]): number[] {
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
 /** Stable fake id for a delivery. */
 export function fakeId(seed: number, prefix = 'evt_'): string {
-  let s = (seed * 7919 + 104729) % 2147483647
+  let s = (seed * 6203 + 90007) % 2147483647
   let out = prefix
   for (let i = 0; i < 10; i++) {
     s = (s * 16807) % 2147483647
@@ -72,116 +72,135 @@ const delivery = (id: string, type: string, code: number, ms: number, time: stri
 
 export const ENDPOINTS: Endpoint[] = [
   {
-    id: 'ledger',
-    name: 'Ledger sync',
-    url: 'ledger.fernway.example/v1/halden/events',
-    events: 297,
-    addedBy: 'Emma Collins',
-    addedOn: 'Mar 4, 2026',
-    secret: 'whsec_••••7f3a',
-    api: '2026-08-01',
-    bars: buildBars(297, [38, 42, 5]),
+    id: 'freezers',
+    name: 'Cabinet probes',
+    url: 'probe.tallowfield.example/v2/readings',
+    events: 461,
+    addedBy: 'Ysolde Brennan',
+    addedOn: 'Mar 3, 2026',
+    secret: 'whk_••••4d2e',
+    api: '2026-09-15',
+    bars: buildBars(461, [41, 33, 10]),
     deliveries: [
-      delivery(fakeId(1), 'invoice.paid', 200, 142, '14:31:08', 46),
-      delivery('evt_GAYU3UijOD', 'invoice.payment_failed', 500, 2318, '14:12:44', 46),
-      delivery(fakeId(3), 'payout.paid', 200, 98, '13:47:02', 45),
-      delivery(fakeId(4), 'invoice.paid', 504, 30000, '11:05:19', 38),
-      delivery(fakeId(5), 'refund.created', 200, 121, '10:22:51', 36),
-      delivery(fakeId(6), 'invoice.paid', 500, 1904, '09:14:36', 36),
-      delivery(fakeId(7), 'customer.updated', 200, 87, '08:51:20', 34),
-      delivery(fakeId(8), 'invoice.finalized', 200, 133, '07:30:14', 32),
+      delivery(fakeId(101), 'cabinet.reading', 200, 118, '17:41:26', 47),
+      delivery(fakeId(102), 'cabinet.warm_alarm', 429, 74, '17:18:09', 46),
+      delivery(fakeId(103), 'batch.hardened', 200, 163, '16:02:51', 44),
+      delivery(fakeId(104), 'cabinet.door_ajar', 408, 20000, '14:35:40', 41),
+      delivery(fakeId(105), 'cabinet.reading', 200, 109, '12:20:07', 36),
+      delivery(fakeId(106), 'cabinet.warm_alarm', 502, 912, '10:48:33', 33),
+      delivery(fakeId(107), 'batch.hardened', 200, 95, '09:15:18', 30),
+      delivery(fakeId(108), 'cabinet.reading', 200, 127, '07:52:44', 27),
     ],
   },
   {
-    id: 'orders',
-    name: 'Order fulfilment',
-    url: 'api.fernway.example/webhooks/halden',
-    events: 842,
-    addedBy: 'Marcus Johnson',
-    addedOn: 'Feb 12, 2026',
-    secret: 'whsec_••••c91d',
-    api: '2026-08-01',
-    bars: buildBars(842, [40, 44, 8]),
+    id: 'preorders',
+    name: 'Pre-order desk',
+    url: 'desk.tallowfield.example/inbound/tallow',
+    events: 1096,
+    addedBy: 'Casimir Oyelaran',
+    addedOn: 'Nov 28, 2025',
+    secret: 'whk_••••a07b',
+    api: '2026-09-15',
+    bars: buildBars(1096, [43, 36, 14]),
     deliveries: [
-      delivery(fakeId(11), 'order.created', 200, 76, '14:29:41', 46),
-      delivery(fakeId(12), 'order.paid', 200, 92, '14:02:10', 45),
-      delivery(fakeId(13), 'order.shipped', 200, 110, '13:15:57', 44),
-      delivery(fakeId(14), 'order.created', 200, 81, '12:48:03', 42),
-      delivery(fakeId(15), 'order.refunded', 200, 104, '11:37:26', 40),
+      delivery(fakeId(111), 'preorder.placed', 200, 58, '17:36:12', 47),
+      delivery(fakeId(112), 'preorder.paid', 200, 87, '17:02:45', 46),
+      delivery(fakeId(113), 'flavour.sold_out', 200, 131, '16:19:30', 44),
+      delivery(fakeId(114), 'preorder.placed', 200, 69, '15:48:21', 43),
+      delivery(fakeId(115), 'preorder.collected', 200, 102, '14:10:59', 40),
+      delivery(fakeId(116), 'preorder.refunded', 200, 144, '12:55:03', 37),
     ],
   },
   {
-    id: 'ops',
-    name: 'Ops alerts',
-    url: 'hooks.fernway.example/ops/halden',
-    events: 126,
-    addedBy: 'Jasmine Brooks',
-    addedOn: 'Jan 20, 2026',
-    secret: 'whsec_••••2be8',
-    api: '2026-05-14',
-    bars: buildBars(126, [30, 46]),
+    id: 'vans',
+    name: 'Van tracker',
+    url: 'fleet.tallowfield.example/hooks/vans',
+    events: 173,
+    addedBy: 'Perpetua Lindqvist',
+    addedOn: 'Aug 9, 2025',
+    secret: 'whk_••••91cc',
+    api: '2026-04-02',
+    bars: buildBars(173, [34, 44]),
     deliveries: [
-      delivery(fakeId(21), 'alert.opened', 200, 64, '13:58:19', 45),
-      delivery(fakeId(22), 'alert.resolved', 200, 71, '12:11:45', 41),
-      delivery(fakeId(23), 'alert.opened', 200, 59, '09:40:02', 34),
+      delivery(fakeId(121), 'van.loaded', 200, 52, '17:05:37', 46),
+      delivery(fakeId(122), 'van.arrived', 200, 66, '15:33:08', 43),
+      delivery(fakeId(123), 'van.departed', 200, 49, '11:28:51', 34),
     ],
   },
 ]
 
-export const STATUS_TEXT: Record<number, string> = { 200: 'OK', 500: 'Internal Server Error', 504: 'Gateway Timeout' }
+export const STATUS_TEXT: Record<number, string> = { 200: 'Accepted', 408: 'Timed out', 429: 'Slow down', 502: 'Bad gateway' }
 
 export function responseBody(code: number): string {
-  if (code === 500) return '{"error":"ledger_write_failed","message":"connection pool exhausted"}'
-  if (code === 504) return '{"error":"upstream_timeout","message":"no response within 30s"}'
+  if (code === 429) return '{"error":"rate_limited","retry_after":30}'
+  if (code === 502) return '{"error":"upstream_down","message":"probe gateway did not answer"}'
+  if (code === 408) return '{"error":"no_reply","message":"nothing came back within 20s"}'
   return '{"received":true}'
 }
 
+const FLAVOURS = ['Burnt honey and fig', 'Salted rhubarb ripple', 'Chestnut and rum', 'Blackcurrant leaf']
+const CABINETS = ['Cabinet A', 'Cabinet B', 'Cabinet C']
+const ROUTES = ['Canal towpath', 'Chapel hill', 'Dock market']
+
 const OBJECTS: Record<string, { object: string; prefix: string }> = {
-  invoice: { object: 'invoice', prefix: 'in_' },
-  payout: { object: 'payout', prefix: 'po_' },
-  refund: { object: 'refund', prefix: 're_' },
-  customer: { object: 'customer', prefix: 'cus_' },
-  order: { object: 'order', prefix: 'ord_' },
-  alert: { object: 'alert', prefix: 'alr_' },
+  cabinet: { object: 'cabinet', prefix: 'cab_' },
+  batch: { object: 'batch', prefix: 'bch_' },
+  preorder: { object: 'preorder', prefix: 'ord_' },
+  flavour: { object: 'flavour', prefix: 'fla_' },
+  van: { object: 'van', prefix: 'vn_' },
 }
 
 export function payloadFor(d: Delivery, index: number): Record<string, unknown> {
   const kind = d.type.split('.')[0]
   const meta = OBJECTS[kind] ?? { object: kind, prefix: 'obj_' }
+  const ok = d.code < 300
   const object: Record<string, unknown> = {
-    id: fakeId(index + 40, meta.prefix),
+    id: fakeId(index + 140, meta.prefix),
     object: meta.object,
   }
-  if (kind === 'invoice') {
-    object.number = `FW-2026-${1179 + index}`
-    object.customer = fakeId(index + 60, 'cus_')
-    object.amount_due = 48200 + index * 1300
-    object.currency = 'usd'
-    object.status = d.code < 300 ? 'paid' : 'open'
+  if (kind === 'cabinet') {
+    object.unit = CABINETS[index % CABINETS.length]
+    object.temp_c = ok ? -19.1 + (index % 3) * 0.3 : -7.4 + (index % 2)
+    object.state = ok ? 'holding' : 'drifting'
+  } else if (kind === 'batch') {
+    object.flavour = FLAVOURS[index % FLAVOURS.length]
+    object.litres = 32 + (index % 4) * 6
+    object.state = ok ? 'set' : 'churning'
+  } else if (kind === 'preorder') {
+    object.number = `TF-26-${2204 + index}`
+    object.flavour = FLAVOURS[index % FLAVOURS.length]
+    object.tubs = 1 + (index % 4)
+    object.total_pence = 1180 * (1 + (index % 4))
+    object.state = ok ? 'booked' : 'waiting'
+  } else if (kind === 'flavour') {
+    object.name = FLAVOURS[index % FLAVOURS.length]
+    object.tubs_left = 0
+  } else if (kind === 'van') {
+    object.route = ROUTES[index % ROUTES.length]
+    object.stops = 4 + (index % 5)
+    object.state = ok ? 'on_time' : 'late'
   } else {
-    object.amount = 12500 + index * 900
-    object.currency = 'usd'
-    object.status = d.code < 300 ? 'succeeded' : 'pending'
+    object.note = 'Sample event from the console'
   }
   return {
     id: d.id,
-    type: d.type,
-    created: 1790086364 - index * 3600,
-    api_version: '2026-08-01',
-    livemode: true,
-    data: { object },
-    request: { id: fakeId(index + 80, 'req_'), idempotency_key: null },
+    event: d.type,
+    sent_at: 1792412000 - index * 5400,
+    api_version: '2026-09-15',
+    live: true,
+    payload: { object },
+    meta: { request: fakeId(index + 180, 'req_'), replay_of: null },
   }
 }
 
 export function headersFor(d: Delivery): Array<[string, string]> {
   return [
     ['Content-Type', 'application/json'],
-    ['User-Agent', 'Halden-Webhooks/2026-08'],
-    ['X-Halden-Event-Id', d.id],
-    ['X-Halden-Delivery-Attempt', String(d.attempt)],
-    ['X-Halden-Signature', 't=1790086364,v1=••••••••'],
-    ['Content-Length', '612'],
+    ['User-Agent', 'Tallow-Hooks/2026-09'],
+    ['X-Tallow-Event', d.id],
+    ['X-Tallow-Try', String(d.attempt)],
+    ['X-Tallow-Signature', 't=1792412000,v1=••••••••'],
+    ['Content-Length', '534'],
   ]
 }
 

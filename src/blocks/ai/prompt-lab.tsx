@@ -1,13 +1,12 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, ChevronDown, FileText, GitCompare, Package, Play, RotateCcw, Square, Undo2, User } from 'lucide-react'
+import { Check, ChevronDown, GitCompare, Play, RotateCcw, Square, Undo2 } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { duration, easing } from '../../design-system/tokens/tokens'
-import { transitions } from '../../design-system/motion/presets'
+import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
-import { Popover, PopoverContent, PopoverTrigger } from '../../components/overlays/popover/popover'
 import { InlineCounter } from '../../components/kit/kit'
 import { ModelMark } from './model-picker'
 import s from './prompt-lab.module.css'
@@ -32,30 +31,33 @@ export interface PromptTestCase {
 }
 export type PromptEffort = 'low' | 'medium' | 'high'
 
-const policyText = '- Greet {{customer_name}} by first name, once.\n- Quote order {{order_id}} so they can find it.\n- Never promise a date the carrier has not confirmed.\n- If the policy does not cover the request, offer to escalate to a team lead.'
-const intro = 'You are a support agent for Fernwood, an online home goods store. Write a warm, specific reply in under 120 words.'
+const rulesText = '- Name {{presenter}} once, at the start.\n- Say the news in {{headline}} in plain words.\n- Never give a time the harbour office has not confirmed.\n- If a house rule cannot be followed, say so and stop.'
+const intro = 'You write short spoken lines for Skerrow FM, the radio station for a small island. Keep every line under 60 words.'
 
 export const sampleVersions: PromptVersion[] = [
-  { id: 'v4', label: 'v4', message: 'Escalate when the policy falls short', author: { name: 'Hannah Walsh' }, when: '2 days ago', system: `${intro}\n\nFollow this policy exactly: {{policy}}\n\n${policyText}`, user: 'Reply to the latest message from {{customer_name}} about order {{order_id}}.' },
-  { id: 'v3', label: 'v3', message: 'Quote the order number', author: { name: 'Daniel Kim' }, when: '1 week ago', system: `${intro}\n\nFollow this policy exactly: {{policy}}\n\n- Greet {{customer_name}} by first name, once.\n- Quote order {{order_id}} so they can find it.\n- Never promise a date the carrier has not confirmed.`, user: 'Reply to the latest message from {{customer_name}} about order {{order_id}}.' },
-  { id: 'v2', label: 'v2', message: 'Add the store policy', author: { name: 'Hannah Walsh' }, when: '3 weeks ago', system: `${intro}\n\nFollow this policy exactly: {{policy}}\n\n- Greet {{customer_name}} by first name, once.`, user: 'Reply to {{customer_name}} about order {{order_id}}.' },
-  { id: 'v1', label: 'v1', message: 'First draft', author: { name: 'Jordan Reyes' }, when: '2 months ago', system: 'You are a support agent for Fernwood. Write a reply.', user: 'Reply to {{customer_name}}.' },
+  { id: 'v4', label: 'v4', message: 'Stop when a house rule cannot be met', author: { name: 'Ines Varga' }, when: '2 days ago', system: `${intro}\n\nObey these house rules: {{house_rules}}\n\n${rulesText}`, user: 'Write the read for {{presenter}} about this item: {{headline}}.' },
+  { id: 'v3', label: 'v3', message: 'Only confirmed times', author: { name: 'Tomas Okafor' }, when: '1 week ago', system: `${intro}\n\nObey these house rules: {{house_rules}}\n\n- Name {{presenter}} once, at the start.\n- Say the news in {{headline}} in plain words.\n- Never give a time the harbour office has not confirmed.`, user: 'Write the read for {{presenter}} about this item: {{headline}}.' },
+  { id: 'v2', label: 'v2', message: 'Add the house rules', author: { name: 'Ines Varga' }, when: '3 weeks ago', system: `${intro}\n\nObey these house rules: {{house_rules}}\n\n- Name {{presenter}} once, at the start.`, user: 'Write a read for {{presenter}} about {{headline}}.' },
+  { id: 'v1', label: 'v1', message: 'First draft', author: { name: 'Callum Dray' }, when: '2 months ago', system: 'You write short spoken lines for Skerrow FM.', user: 'Write a read about {{headline}}.' },
 ]
 export const sampleCases: PromptTestCase[] = [
-  { id: 'late', label: 'Late order', values: { customer_name: 'Priya Raman', order_id: 'FW-48213', policy: 'Refund shipping after 5d.' } },
-  { id: 'damaged', label: 'Damaged', values: { customer_name: 'Marcus Johnson', order_id: 'FW-47790', policy: 'Replace damaged items free.' } },
-  { id: 'window', label: 'Past window', values: { customer_name: 'Ava Mitchell', order_id: 'FW-41002', policy: 'Returns within 30 days.' } },
+  { id: 'ferry', label: 'Ferry delay', values: { presenter: 'Ruth Ellery', headline: 'The evening ferry is forty minutes late', house_rules: 'Say the new time twice.' } },
+  { id: 'dog', label: 'Lost dog', values: { presenter: 'Tomas Okafor', headline: 'A brown spaniel is missing near the lighthouse', house_rules: 'Give the phone line, not a name.' } },
+  { id: 'gale', label: 'Gale warning', values: { presenter: 'Ines Varga', headline: 'A gale warning starts at midnight', house_rules: 'Repeat the warning at the end.' } },
 ]
 const models: { id: string; name: string; short: string; mark: 'burst' | 'knot' | 'spark'; input: number; output: number; defaultEffort: PromptEffort }[] = [
-  { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', short: 'Sonnet 5.5', mark: 'burst', input: 2, output: 10, defaultEffort: 'high' },
-  { id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5', short: 'Haiku 5.5', mark: 'burst', input: 0.1, output: 0.5, defaultEffort: 'low' },
-  { id: 'gpt-6.1-sol', name: 'GPT-6.1 Sol', short: 'GPT-6.1 Sol', mark: 'knot', input: 3, output: 15, defaultEffort: 'medium' },
+  { id: 'tern-large', name: 'Tern Large', short: 'Tern Large', mark: 'burst', input: 4, output: 20, defaultEffort: 'high' },
+  { id: 'tern-small', name: 'Tern Small', short: 'Tern Small', mark: 'burst', input: 2, output: 10, defaultEffort: 'low' },
+  { id: 'beacon-2', name: 'Beacon 2', short: 'Beacon 2', mark: 'knot', input: 3, output: 15, defaultEffort: 'medium' },
 ]
-const effortName: Record<PromptEffort, string> = { low: 'Low', medium: 'Medium', high: 'High' }
+const effortName: Record<PromptEffort, string> = { low: 'Quick', medium: 'Balanced', high: 'Thorough' }
 const toneOf = (list: string[], v: string) => (Math.max(0, list.indexOf(v)) % 4) + 1
 /** Thinking lasts 0.5 to 1.2 seconds by effort, at one tick per 40ms. */
 const thinkTicks: Record<PromptEffort, number> = { low: 13, medium: 22, high: 30 }
-const icons = [User, Package, FileText]
+const sections = [
+  { key: 'system' as const, title: 'Standing instructions', field: 'Standing instructions template' },
+  { key: 'user' as const, title: 'Message per item', field: 'Message per item template' },
+]
 
 /** Word diff with the shared start and end trimmed first. */
 function diff(a: string, b: string) {
@@ -82,11 +84,19 @@ function diff(a: string, b: string) {
   return [...out, ...x.slice(x.length - e).map((w) => ({ k: 'same' as const, w }))]
 }
 
+/** Cross fades a label when `id` changes. Instant when motion is reduced. */
 function Swap({ id, children }: { id: string; children: ReactNode }) {
   const reduce = useReducedMotion()
   return (
     <AnimatePresence mode="popLayout" initial={false}>
-      <motion.span key={id} className={s.swap} initial={reduce ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: reduce ? 0 : duration.instant, ease: easing.exit } }} transition={reduce ? { duration: duration.instant * 0 } : { duration: duration.fast, ease: easing.enter }}>
+      <motion.span
+        key={id}
+        className={s.swap}
+        initial={reduce ? false : { opacity: 0, y: 2 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={reduce ? { opacity: 0, transition: transitions.instant } : { opacity: 0, transition: { duration: duration.instant, ease: easing.exit } }}
+        transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}
+      >
         {children}
       </motion.span>
     </AnimatePresence>
@@ -110,10 +120,12 @@ function Mirror({ text, vars, active, flash }: { text: string; vars: string[]; a
 }
 
 const replyFor = (v: Record<string, string>, id: string) => {
-  const first = (v.customer_name ?? 'there').split(' ')[0]
-  if (id === 'damaged') return `Hi ${first}, I'm sorry your order ${v.order_id} arrived damaged. Our policy is clear: ${v.policy} I have started a replacement and you do not need to send anything back. I will share tracking as soon as the carrier confirms it.`
-  if (id === 'window') return `Hi ${first}, thank you for writing about order ${v.order_id}. Our policy says: ${v.policy} This request falls just outside it, so I would like to ask a team lead to take another look. You will hear from us within one business day.`
-  return `Hi ${first}, I'm sorry order ${v.order_id} is running late. Our policy says: ${v.policy} I have asked the carrier for an update and will write again as soon as they confirm a date. I won't guess before then.`
+  const first = (v.presenter ?? 'your host').split(' ')[0]
+  const news = v.headline ?? 'there is news'
+  const rule = v.house_rules ?? ''
+  if (id === 'dog') return `This is ${first} with a lost pet call. ${news}. ${rule} If you see the dog, keep it calm and ring the station line. We will read this again after the next song.`
+  if (id === 'gale') return `${first} here with a warning. ${news}. Bring boats in and tie down anything loose. ${rule} We will update you as soon as the harbour office confirms more.`
+  return `${first} here with a travel note. ${news}. ${rule} Please be on the quay early. We will say it again if anything changes.`
 }
 
 export interface PromptLabProps {
@@ -123,7 +135,7 @@ export interface PromptLabProps {
   versions?: PromptVersion[]
   /** The version production serves at first. Defaults to the newest. */
   productionId?: string
-  /** Saved test cases. The first one is loaded on mount. */
+  /** Saved test items. The first one is loaded on mount. */
   testCases?: PromptTestCase[]
   /** Called when a version is promoted, and again with the ids swapped on undo. */
   onPromote?: (versionId: string, previousId: string | null) => void
@@ -133,18 +145,18 @@ export interface PromptLabProps {
   className?: string
 }
 
-/** Edit a prompt template with variable chips, run it on saved cases, compare versions and promote one. Runs are simulated. */
-export function PromptLab({ name = 'Support reply', versions = sampleVersions, productionId, testCases = sampleCases, onPromote, onTemplateChange, className }: PromptLabProps) {
+/** A workbench for the Skerrow FM desk: a version index on the left, two templates with variable chips, test items and a header-run output. Runs are simulated. */
+export function PromptLab({ name = 'Bulletin read', versions = sampleVersions, productionId, testCases = sampleCases, onPromote, onTemplateChange, className }: PromptLabProps) {
   const reduce = useReducedMotion()
   const [open, setOpen] = useState(versions[0].id)
   const [prod, setProd] = useState(productionId ?? versions[0].id)
   const [undo, setUndo] = useState<string | null>(null)
   const [draft, setDraft] = useState({ system: versions[0].system, user: versions[0].user })
-  const [tab, setTab] = useState<'system' | 'user'>('system')
   const [caseId, setCaseId] = useState(testCases[0].id)
   const [values, setValues] = useState<Record<string, string>>(testCases[0].values)
   const [modelId, setModelId] = useState(models[0].id)
   const [effort, setEffort] = useState<PromptEffort>(models[0].defaultEffort)
+  const [engineOpen, setEngineOpen] = useState(false)
   const [compare, setCompare] = useState(false)
   const [focusVar, setFocusVar] = useState<string | null>(null)
   const [run, setRun] = useState<{ phase: 'idle' | 'thinking' | 'writing' | 'done' | 'error' | 'stopped'; count: number; tick: number; failedOnce: boolean }>({ phase: 'idle', count: 0, tick: 0, failedOnce: false })
@@ -159,10 +171,9 @@ export function PromptLab({ name = 'Support reply', versions = sampleVersions, p
   const holdRef = useRef(0)
   const missing = all.filter((v) => !values[v])
   const caseLabel = testCases.find((c) => c.id === caseId)?.label ?? ''
-  const tokens = Math.round((tab === 'system' ? draft.system : draft.user).length / 3.8)
   const reply = useMemo(() => replyFor(values, caseId), [values, caseId])
   const words = useMemo(() => reply.match(/\S+\s*/g) ?? [], [reply])
-  const taRefs = useRef<Record<string, HTMLTextAreaElement | null>>({})
+  const grow = { ...collapse, transition: reduce ? transitions.instant : collapse.transition }
 
   const edit = (key: 'system' | 'user', v: string) => {
     const next = { ...draft, [key]: v }
@@ -181,7 +192,7 @@ export function PromptLab({ name = 'Support reply', versions = sampleVersions, p
     setProd(open)
     setUndo(prev)
     onPromote?.(open, prev)
-    setLive(`${version.label} is now in production`)
+    setLive(`${version.label} is now on air`)
   }
   const undoPromote = () => {
     if (!undo) return
@@ -189,7 +200,7 @@ export function PromptLab({ name = 'Support reply', versions = sampleVersions, p
     setProd(undo)
     onPromote?.(undo, cur)
     setUndo(null)
-    setLive(`Production restored to ${undo}`)
+    setLive(`On air restored to ${undo}`)
   }
   const start = () => {
     setRun((r) => ({ ...r, phase: 'thinking', count: 0, tick: 0 }))
@@ -205,7 +216,7 @@ export function PromptLab({ name = 'Support reply', versions = sampleVersions, p
       const tick = r.tick + 1
       if (r.phase === 'thinking') {
         if (tick < thinkTicks[effort]) return { ...r, tick }
-        if (caseId === 'window' && !r.failedOnce) return { ...r, phase: 'error', failedOnce: true, tick }
+        if (caseId === 'gale' && !r.failedOnce) return { ...r, phase: 'error', failedOnce: true, tick }
         return { ...r, phase: 'writing', tick, count: 3 }
       }
       const count = Math.min(words.length, r.count + 3 + (tick % 4))
@@ -219,7 +230,7 @@ export function PromptLab({ name = 'Support reply', versions = sampleVersions, p
 
   const cost = ((Math.round((draft.system.length + draft.user.length) / 4) * model.input + words.length * 1.4 * model.output) / 1e6).toFixed(4)
   const footer =
-    run.phase === 'idle' ? `Simulated reply · ${caseLabel}` : run.phase === 'thinking' ? 'Thinking' : run.phase === 'error' ? 'Run failed: the model is overloaded' : run.phase === 'stopped' ? 'Stopped' : run.phase === 'writing' ? 'Writing' : 'Reply'
+    run.phase === 'idle' ? `Simulated reply for ${caseLabel}` : run.phase === 'thinking' ? 'Reading the template' : run.phase === 'error' ? 'Run failed: the engine is busy' : run.phase === 'stopped' ? 'Stopped' : run.phase === 'writing' ? 'Writing the read' : 'Reply'
   const shown = words.slice(0, run.count).join('')
   const wordList = words.slice(0, run.count)
   useEffect(() => {
@@ -238,164 +249,151 @@ export function PromptLab({ name = 'Support reply', versions = sampleVersions, p
     return () => ro.disconnect()
   }, [running])
 
-  const ed = (key: 'system' | 'user') => (
-    <div key={key} className={s.editor} data-hidden={tab !== key || undefined} {...(tab !== key ? { inert: true } : {})} role="tabpanel" id={`pl-${key}`}>
-      <Mirror text={draft[key]} vars={all} active={focusVar} flash={flash} />
-      <textarea
-        ref={(el) => { taRefs.current[key] = el }}
-        className={s.area}
-        aria-label={key === 'system' ? 'System prompt template' : 'User prompt template'}
-        value={draft[key]}
-        spellCheck={false}
-        onChange={(e) => edit(key, e.target.value)}
-      />
-    </div>
-  )
-
   return (
     <div
       className={`${s.root} ${className ?? ''}`}
+      data-house
       onKeyDown={(e) => {
         if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); if (!running) start() }
         else if (e.key === 'Escape' && compare) setCompare(false)
       }}
     >
-      <div className={s.card}>
+      <div className={s.frame}>
         <header className={s.head}>
           <h3 className={s.name}>{name}</h3>
-          <Popover>
-            <PopoverTrigger asChild>
-              <button type="button" className={s.chipBtn}>
-                <span>{version.label}</span>
-                <Swap id={prod === version.id ? 'p' : version === versions[0] ? 'l' : 'o'}>
-                  {prod === version.id ? <span className={s.prodTag}><Check size={14} aria-hidden />Production</span> : version === versions[0] ? <span className={s.muted}>Latest</span> : <span className={s.muted}>Older</span>}
-                </Swap>
-                <span className={s.sr}>, choose version</span>
-                <ChevronDown size={14} aria-hidden className={s.muted} />
-              </button>
-            </PopoverTrigger>
-            <PopoverContent aria-label="Versions" className={s.menu}>
-              <div role="radiogroup" aria-label="Versions" className={s.vlist}>
-                {versions.map((v) => (
-                  <button key={v.id} type="button" role="radio" aria-checked={v.id === open} className={s.vrow} onClick={() => loadVersion(v)}>
-                    <img src={v2Avatar(v.author.name)} alt="" width={24} height={24} className={s.avatar} />
-                    <span className={s.vtext}>
-                      <span><b>{v.label}</b> {v.message}</span>
-                      <span className={s.muted}>{v.author.name} · {v.when}</span>
-                    </span>
-                    {prod === v.id && <motion.span layoutId="prod-marker" transition={reduce ? { duration: duration.instant * 0 } : transitions.spring} className={s.prodTag}><Check size={14} aria-hidden />Production</motion.span>}
-                  </button>
-                ))}
-              </div>
-              <div className={s.vfoot}>
-                <button type="button" className={s.textBtn} disabled={!prevVersion} onClick={() => setCompare(true)}><GitCompare size={14} aria-hidden />Compare with {prevVersion?.label ?? 'earlier'}</button>
-                <button type="button" className={s.textBtn} disabled={prod === open} onClick={promote}>Promote to production</button>
-                {undo && <button type="button" className={s.textBtn} onClick={undoPromote}><Undo2 size={14} aria-hidden />Undo</button>}
-              </div>
-            </PopoverContent>
-          </Popover>
-          <span className={s.spacer} />
-          <Popover>
-            <PopoverTrigger asChild>
-              <button type="button" className={s.modelBtn}>
-                <ModelMark mark={model.mark} size={14} />
-                <Swap id={model.id}>{model.short}</Swap>
-                <span className={s.muted}><Swap id={effort}>{effortName[effort]}</Swap></span>
-                <span className={s.sr}>, change model</span>
-                <ChevronDown size={14} aria-hidden className={s.muted} />
-              </button>
-            </PopoverTrigger>
-            <PopoverContent align="end" aria-label="Model" className={s.menu}>
-              <div role="radiogroup" aria-label="Model" className={s.vlist}>
-                {models.map((m) => (
-                  <button key={m.id} type="button" role="radio" aria-checked={m.id === modelId} className={s.vrow} onClick={() => { setModelId(m.id); setEffort(m.defaultEffort) }}>
-                    <ModelMark mark={m.mark} size={16} />
-                    <span className={s.vtext}>{m.name}</span>
-                    {m.id === modelId && <Check size={16} aria-hidden />}
-                  </button>
-                ))}
-              </div>
-              <div role="radiogroup" aria-label="Effort" className={s.seg}>
-                {(['low', 'medium', 'high'] as const).map((e) => (
-                  <button key={e} type="button" role="radio" aria-checked={effort === e} className={s.segBtn} onClick={() => setEffort(e)}>{effortName[e]}</button>
-                ))}
-              </div>
-            </PopoverContent>
-          </Popover>
+          <span className={s.headNote}>
+            Editing {version.label}
+            <Swap id={prod === version.id ? 'p' : 'o'}>{prod === version.id ? <span className={s.prodTag}><Check size={14} aria-hidden />On air</span> : <span className={s.muted}>Not on air</span>}</Swap>
+          </span>
         </header>
 
-        <div className={s.tabsRow}>
-          <div role="tablist" aria-label="Template" className={s.tabs}>
-            {(['system', 'user'] as const).map((k) => (
-              <button key={k} type="button" role="tab" aria-selected={tab === k} aria-controls={`pl-${k}`} className={s.tab} onClick={() => setTab(k)}>
-                {tab === k && <motion.span layoutId="pl-tab" className={s.tabBg} transition={reduce ? { duration: duration.instant * 0 } : transitions.spring} />}
-                <span className={s.tabText}>{k === 'system' ? 'System' : 'User'}</span>
-              </button>
-            ))}
+        <div className={s.layout}>
+          <aside className={s.index} aria-label="Version index">
+            <h4 className={s.blockTitle}>Versions</h4>
+            <div role="radiogroup" aria-label="Versions" className={s.vlist}>
+              {versions.map((v) => (
+                <button key={v.id} type="button" role="radio" aria-checked={v.id === open} className={s.vrow} onClick={() => loadVersion(v)}>
+                  <img src={v2Avatar(v.author.name)} alt="" width={24} height={24} className={s.avatar} />
+                  <span className={s.vtext}>
+                    <span><b>{v.label}</b> {v.message}</span>
+                    <span className={s.muted}>{v.author.name} · {v.when}</span>
+                  </span>
+                  {prod === v.id && <motion.span layoutId="prod-marker" transition={reduce ? transitions.instant : transitions.spring} className={s.prodTag}><Check size={14} aria-hidden />On air</motion.span>}
+                </button>
+              ))}
+            </div>
+            <div className={s.vfoot}>
+              <button type="button" className={s.textBtn} disabled={!prevVersion} aria-pressed={compare} onClick={() => setCompare(!compare)}><GitCompare size={14} aria-hidden />Compare with {prevVersion?.label ?? 'earlier'}</button>
+              <button type="button" className={s.textBtn} disabled={prod === open} onClick={promote}>Promote to production</button>
+              {undo && <button type="button" className={s.textBtn} onClick={undoPromote}><Undo2 size={14} aria-hidden />Undo</button>}
+            </div>
+            <button type="button" className={s.engineBtn} aria-expanded={engineOpen} aria-controls="pl-engine" onClick={() => setEngineOpen(!engineOpen)}>
+              <ModelMark mark={model.mark} size={14} />
+              <span className={s.engineText}>Engine <Swap id={model.id}>{model.short}</Swap> <span className={s.muted}><Swap id={effort}>{effortName[effort]}</Swap></span></span>
+              <ChevronDown size={14} aria-hidden className={s.chev} data-open={engineOpen || undefined} />
+            </button>
+            <AnimatePresence initial={false}>
+              {engineOpen && (
+                <motion.div key="engine" id="pl-engine" className={s.engineWrap} {...grow}>
+                  <div role="radiogroup" aria-label="Model" className={s.vlist}>
+                    {models.map((m) => (
+                      <button key={m.id} type="button" role="radio" aria-checked={m.id === modelId} className={s.vrow} onClick={() => { setModelId(m.id); setEffort(m.defaultEffort) }}>
+                        <ModelMark mark={m.mark} size={16} />
+                        <span className={s.vtext}>{m.name}</span>
+                        {m.id === modelId && <Check size={16} aria-hidden />}
+                      </button>
+                    ))}
+                  </div>
+                  <div role="radiogroup" aria-label="Effort" className={s.seg}>
+                    {(['low', 'medium', 'high'] as const).map((e) => (
+                      <button key={e} type="button" role="radio" aria-checked={effort === e} className={s.segBtn} onClick={() => setEffort(e)}>{effortName[e]}</button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </aside>
+
+          <div className={s.main}>
+            {sections.map((sec) => {
+              const tokens = Math.round(draft[sec.key].length / 3.8)
+              return (
+                <section key={sec.key} className={s.section} aria-label={sec.title}>
+                  <div className={s.sectionHead}>
+                    <h4 className={s.sectionTitle}>{sec.title}</h4>
+                    <span className={s.tokens}>{compare ? `Comparing with ${prevVersion?.label}` : <><InlineCounter value={tokens} label="" /> tokens</>}</span>
+                  </div>
+                  {compare && prevVersion ? (
+                    <div className={s.diff} role="group" aria-label={`${sec.title}, changes since ${prevVersion.label}`}>
+                      {diff(prevVersion[sec.key], draft[sec.key]).map((d, i) =>
+                        d.k === 'same' ? <Fragment key={i}>{d.w}</Fragment> : d.k === 'ins' ? <ins key={i}><span className={s.sr}>Added </span>{d.w}</ins> : <del key={i}><span className={s.sr}>Removed </span>{d.w}</del>,
+                      )}
+                    </div>
+                  ) : (
+                    <div className={s.editor}>
+                      <Mirror text={draft[sec.key]} vars={all} active={focusVar} flash={flash} />
+                      <textarea
+                        className={s.area}
+                        aria-label={sec.field}
+                        value={draft[sec.key]}
+                        spellCheck={false}
+                        onChange={(e) => edit(sec.key, e.target.value)}
+                      />
+                    </div>
+                  )}
+                </section>
+              )
+            })}
+            <p className={s.hint}>Write <kbd className={s.kbd}>{'{{'}</kbd> to insert a placeholder</p>
+
+            <section className={s.section} aria-label="Test item">
+              <div className={s.sectionHead}><h4 className={s.sectionTitle}>Test item</h4></div>
+              <div role="radiogroup" aria-label="Saved bulletin items" className={s.cases}>
+                {testCases.map((c) => (
+                  <button key={c.id} type="button" role="radio" aria-checked={caseId === c.id} className={s.caseBtn} onClick={() => { setCaseId(c.id); setValues(c.values); setRun((r) => ({ ...r, phase: 'idle', count: 0 })) }}>
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+              <div className={s.vars}>
+                {all.map((v) => (
+                  <label key={v} className={s.field} style={{ ['--tone' as string]: `var(--series-${toneOf(all, v)})` }}>
+                    <span className={s.fieldLabel}>{v}</span>
+                    <input
+                      className={s.input}
+                      value={values[v] ?? ''}
+                      onFocus={() => setFocusVar(v)}
+                      onBlur={() => setFocusVar(null)}
+                      onChange={(e) => { setValues({ ...values, [v]: e.target.value }); setFlash({ name: v, at: (flash?.at ?? 0) + 1 }) }}
+                      aria-invalid={!values[v] || undefined}
+                    />
+                  </label>
+                ))}
+              </div>
+              {missing.length > 0 && <p className={s.warn}>Missing values: {missing.join(', ')}</p>}
+            </section>
+
+            <section className={s.section} aria-label="Reply">
+              <div className={s.sectionHead}>
+                <h4 className={s.sectionTitle}>Reply</h4>
+                <button type="button" className={s.run} onClick={() => (running ? stop() : start())} aria-keyshortcuts="Control+Enter Meta+Enter">
+                  <Swap id={running ? 'stop' : run.phase === 'error' ? 'retry' : 'run'}>
+                    {running ? <><Square size={13} fill="currentColor" aria-hidden />Stop</> : run.phase === 'error' ? <><RotateCcw size={14} aria-hidden />Retry</> : <><Play size={14} aria-hidden />Run<kbd className={s.runKbd}>Ctrl+Enter</kbd></>}
+                  </Swap>
+                </button>
+              </div>
+              <motion.div className={s.outWrap} initial={false} animate={panelH === null ? undefined : { height: panelH }} transition={reduce ? transitions.instant : transitions.spring}>
+                <div ref={panelRef} className={s.out} data-state={run.phase}>
+                  <p className={s.status}>
+                    <Swap id={footer}>{footer}</Swap>
+                  </p>
+                  {shown && <p className={s.reply}>{wordList.map((w, i) => <motion.span key={i} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>{w}</motion.span>)}</p>}
+                  {run.phase === 'done' && <p className={s.meta}>0.9s · {Math.round(words.length * 1.4)} tokens · ${cost}</p>}
+                </div>
+              </motion.div>
+            </section>
           </div>
-          <span className={s.tokens}>{compare ? `Comparing with ${prevVersion?.label}` : <><InlineCounter value={tokens} label="" /> tokens</>}</span>
         </div>
-
-        {compare && prevVersion ? (
-          <div className={s.diff} aria-label={`Changes since ${prevVersion.label}`}>
-            {diff(prevVersion[tab], draft[tab]).map((d, i) =>
-              d.k === 'same' ? <Fragment key={i}>{d.w}</Fragment> : d.k === 'ins' ? <ins key={i}><span className={s.sr}>Added </span>{d.w}</ins> : <del key={i}><span className={s.sr}>Removed </span>{d.w}</del>,
-            )}
-            <button type="button" className={s.textBtn} onClick={() => setCompare(false)}>Back to editing</button>
-          </div>
-        ) : (
-          <div className={s.slot}>
-            {ed('system')}
-            {ed('user')}
-          </div>
-        )}
-        <p className={s.hint}>Type <kbd className={s.kbd}>{'{{'}</kbd> to add a variable</p>
-
-        <div className={s.vars}>
-          {all.map((v, i) => {
-            const Icon = icons[i % icons.length]
-            return (
-              <label key={v} className={s.field} style={{ ['--tone' as string]: `var(--series-${toneOf(all, v)})` }}>
-                <span className={s.fieldLabel}><Icon size={14} aria-hidden />{v}</span>
-                <input
-                  className={s.input}
-                  value={values[v] ?? ''}
-                  onFocus={() => setFocusVar(v)}
-                  onBlur={() => setFocusVar(null)}
-                  onChange={(e) => { setValues({ ...values, [v]: e.target.value }); setFlash({ name: v, at: (flash?.at ?? 0) + 1 }) }}
-                  aria-invalid={!values[v] || undefined}
-                />
-              </label>
-            )
-          })}
-        </div>
-
-        <div className={s.actions}>
-          <div role="radiogroup" aria-label="Test case" className={s.seg}>
-            {testCases.map((c) => (
-              <button key={c.id} type="button" role="radio" aria-checked={caseId === c.id} className={s.segBtn} onClick={() => { setCaseId(c.id); setValues(c.values); setRun((r) => ({ ...r, phase: 'idle', count: 0 })) }}>
-                {caseId === c.id && <motion.span layoutId="pl-case" className={s.tabBg} transition={reduce ? { duration: duration.instant * 0 } : transitions.spring} />}
-                <span className={s.tabText}>{c.label}</span>
-              </button>
-            ))}
-          </div>
-          <button type="button" className={s.run} onClick={() => (running ? stop() : start())} aria-keyshortcuts="Control+Enter Meta+Enter">
-            <Swap id={running ? 'stop' : run.phase === 'error' ? 'retry' : 'run'}>
-              {running ? <><Square size={13} fill="currentColor" aria-hidden />Stop</> : run.phase === 'error' ? <><RotateCcw size={14} aria-hidden />Retry</> : <><Play size={14} aria-hidden />Run<kbd className={s.runKbd}>Ctrl ↵</kbd></>}
-            </Swap>
-          </button>
-        </div>
-        {missing.length > 0 && <p className={s.warn}>Missing values: {missing.join(', ')}</p>}
-
-        <motion.div className={s.outWrap} initial={false} animate={panelH === null ? undefined : { height: panelH }} transition={reduce ? { duration: 0 } : transitions.spring}>
-        <footer ref={panelRef} className={s.out} data-state={run.phase}>
-          <p className={s.status}>
-            <Swap id={footer}>{footer}</Swap>
-          </p>
-          {shown && <p className={s.reply}>{wordList.map((w, i) => <motion.span key={i} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: duration.fast, ease: easing.enter }}>{w}</motion.span>)}</p>}
-          {run.phase === 'done' && <p className={s.meta}>0.9s · {Math.round(words.length * 1.4)} tokens · ${cost}</p>}
-        </footer>
-        </motion.div>
       </div>
       <p className={s.sr} role="status" aria-live="polite">{live}</p>
     </div>

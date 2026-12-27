@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, ChevronDown, Globe, SearchX } from 'lucide-react'
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { fade, transitions } from '../../../design-system/motion/presets'
@@ -10,34 +10,35 @@ import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
 import { InlineCounter } from '../../kit/kit'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { sourceGlyphs } from './citation-list-art'
 import styles from './citation-list.module.css'
 
 export interface CitationSource {
   /** Stable key. Defaults to the URL. */
   id?: string
-  /** Page title as the search result shows it. Clamped to two lines on the card. */
+  /** Page title as the notice or page shows it. Clamped to two lines in the ledger. */
   title: string
   /** Full URL. The host becomes the domain. */
   url: string
-  /** Readable site name for the preview and the stack. */
+  /** Readable site name for the note under the list and the folded rows. */
   site?: string
-  /** The passage the answer relied on, shown in the hover preview. */
+  /** The passage the answer relied on, shown in the note under the list. */
   snippet?: string
   /** Short date label. */
   published?: string
-  /** Custom favicon, drawn at 14px on the card. */
+  /** Custom icon, drawn at 16px on the row. */
   icon?: ReactNode
 }
 export type Source = CitationSource
 
 export const sampleSources: CitationSource[] = [
-  { title: 'Webhook signatures', url: 'https://docs.stripe.com/webhooks/signatures', site: 'Stripe Docs', snippet: 'Stripe signs each event with a timestamp and a hash of the raw request body. Verify the signature against the exact bytes you received.', published: 'Oct 9, 2026' },
-  { title: 'Request: text() method', url: 'https://developer.mozilla.org/docs/Web/API/Request/text', site: 'MDN Web Docs', snippet: 'The text() method of the Request interface reads the request body and returns it as a promise that resolves with a string.', published: 'Sep 2, 2026' },
-  { title: 'App Router errors', url: 'https://github.com/vercel/next.js/discussions/48886', site: 'GitHub', snippet: 'In a route handler, calling request.json() first consumes the body, so the signature check sees different bytes.', published: 'Aug 21, 2026' },
-  { title: 'Signature errors', url: 'https://stackoverflow.com/questions/webhook-signature', site: 'Stack Overflow', snippet: 'No signatures found matching the expected signature usually means the body was parsed or re-encoded before verification.', published: 'Jul 14, 2026' },
-  { title: 'Webhook handlers', url: 'https://vercel.com/guides/webhook-handlers', site: 'Vercel', snippet: 'Read the raw body as text in the route handler, verify it, then parse it yourself.', published: 'Jun 3, 2026' },
-  { title: 'HMAC', url: 'https://en.wikipedia.org/wiki/HMAC', site: 'Wikipedia', snippet: 'A hash-based message authentication code changes completely when a single byte of the message changes.' },
-  { title: 'Receiving events', url: 'https://stripe.com/docs/webhooks/receiving', site: 'Stripe Docs', snippet: 'Return a 2xx response quickly and do the heavy work after acknowledging the event.', published: 'May 18, 2026' },
+  { title: 'Opening hours this season', url: 'https://tidewater-baths.example/hours', site: 'Tidewater Baths', snippet: 'The main pool opens at 06:30 on weekdays. The sauna suite opens at 10:00 and closes at 21:30, with the last entry at 21:00.', published: '3 Oct 2026' },
+  { title: 'Sauna rules for young visitors', url: 'https://tidewater-baths.example/sauna/young-visitors', site: 'Tidewater Baths', snippet: 'Visitors under sixteen may use the sauna only with an adult in the same cabin. Under twelves are asked to stay for ten minutes at a time.', published: '3 Oct 2026' },
+  { title: 'Family swim sessions', url: 'https://tidewater-baths.example/family-swim', site: 'Tidewater Baths', snippet: 'Family sessions run on Saturday and Sunday afternoons. The lane rope is lifted and the shallow end stays open.', published: '12 Sep 2026' },
+  { title: 'Lockers, wristbands and lost keys', url: 'https://tidewater-baths.example/lockers', site: 'Tidewater Baths', snippet: 'Your wristband opens one locker. If the band is lost, the front desk can issue a spare for a small fee.', published: '28 Aug 2026' },
+  { title: 'Cooling down after a hot session', url: 'https://harbour-health.example/cool-down', site: 'Harbour Health Notes', snippet: 'Leave the cabin when you feel dizzy, rinse with lukewarm water, and rest for ten minutes before the next round.', published: '14 Jul 2026' },
+  { title: 'Sunday evening adult sauna hours', url: 'https://tidewater-baths.example/sauna/sunday-evening', site: 'Tidewater Baths', snippet: 'From 18:00 on Sundays the sauna suite is for visitors aged sixteen and over. Younger visitors are welcome until 17:45.', published: '3 Oct 2026' },
+  { title: 'Public pool safety code', url: 'https://marlow-council.example/pools/safety-code', site: 'Marlow Council', snippet: 'Operators set a minimum age for heated rooms and post it at the entrance. Staff may ask for proof of age.' },
 ]
 
 const hostOf = (url: string) => {
@@ -50,16 +51,17 @@ const hostOf = (url: string) => {
   }
 }
 const idOf = (s: CitationSource) => s.id ?? s.url
-const tones = ['var(--tone-violet)', 'var(--tone-sky)', 'var(--tone-teal)', 'var(--tone-amber)', 'var(--tone-rose)', 'var(--tone-orchid)']
 
-/** A generic favicon: the first letter of the domain on a tinted tile. */
+/** A small drawn glyph, chosen from the domain so each site keeps its picture. */
 function Favicon({ source, size = 'sm' }: { source: CitationSource; size?: 'sm' | 'md' }) {
   const host = hostOf(source.url)
-  const tone = tones[host.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % tones.length]
+  const glyph = sourceGlyphs[host.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % sourceGlyphs.length]
   if (source.icon) return <span className={cx(styles.favicon, size === 'md' && styles.faviconMd)} aria-hidden="true">{source.icon}</span>
   return (
-    <span className={cx(styles.favicon, styles.letter, size === 'md' && styles.faviconMd)} style={{ '--tone': tone } as CSSProperties} aria-hidden="true">
-      {host.charAt(0).toUpperCase()}
+    <span className={cx(styles.favicon, size === 'md' && styles.faviconMd)} aria-hidden="true">
+      <svg className={styles.glyph} viewBox="0 0 16 16" style={{ '--tone': glyph.tone } as CSSProperties}>
+        {glyph.paths.map((d) => <path key={d} d={d} />)}
+      </svg>
     </span>
   )
 }
@@ -74,12 +76,12 @@ const CitationContext = createContext<Ctx | null>(null)
 export interface SourceCitationProps {
   /** The 1-based source number. */
   n: number
-  /** Extra click handler, for example to scroll the cards into view. */
+  /** Extra click handler, for example to scroll the ledger into view. */
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void
   /** Class on the chip. */
   className?: string
 }
-/** An inline [n] chip for the answer text that highlights its source card. */
+/** An inline [n] chip for the answer text that marks its row in the ledger. */
 export function SourceCitation({ n, onClick, className }: SourceCitationProps) {
   const ctx = useContext(CitationContext)
   const source = ctx?.sources[n - 1]
@@ -101,7 +103,7 @@ export function SourceCitation({ n, onClick, className }: SourceCitationProps) {
   )
 }
 
-/** Animates its height when its content changes. Overflow stays visible at rest so previews can leave the box. */
+/** Animates its height when its content changes. Overflow stays visible at rest. */
 function Glide({ children, reduced, className }: { children: ReactNode; reduced: boolean; className?: string }) {
   const inner = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState<number | 'auto'>('auto')
@@ -131,43 +133,43 @@ function Glide({ children, reduced, className }: { children: ReactNode; reduced:
 export interface CitationListProps {
   /** The sources in citation order. Leave out for the self-playing demo. */
   sources?: CitationSource[]
-  /** Searching shows reserved slots, done shows the count, error keeps what arrived. */
+  /** Looking shows reserved rows, done shows the count, error keeps what arrived. */
   status?: 'searching' | 'done' | 'error'
-  /** How many sources the search will return. Reserves that many slots. */
+  /** How many sources the lookup will return. Reserves that many rows. */
   total?: number
-  /** The search query, shown muted while searching. */
+  /** The lookup query, shown muted while looking. */
   query?: string
-  /** Search time in ms, shown after the count. */
+  /** Lookup time in ms, shown after the count. */
   duration?: number
-  /** Cards shown before the rest collapse into the stack. */
+  /** Rows shown before the rest fold into one line. */
   max?: number
-  /** Controls whether the stack is open. */
+  /** Controls whether the folded rows are open. */
   expanded?: boolean
-  /** Opens the stack on first render. */
+  /** Opens the folded rows on first render. */
   defaultExpanded?: boolean
-  /** Called when the stack opens or closes. */
+  /** Called when the folded rows open or close. */
   onExpandedChange?: (expanded: boolean) => void
   /** Controlled highlighted source number, 1-based. */
   highlighted?: number | null
   /** Called when a citation is clicked. */
   onHighlightChange?: (n: number | null) => void
-  /** Makes cards buttons and calls this instead of navigating. */
+  /** Makes rows buttons and calls this instead of navigating. */
   onSourceClick?: (source: CitationSource, n: number) => void
-  /** Shows Retry on error and Search again when nothing was found. */
+  /** Shows Try again on error and Look again when nothing was found. */
   onRetry?: () => void
-  /** Detail shown after "Search failed". */
+  /** Detail shown after "Lookup failed". */
   error?: string
-  /** Hides the status line. */
+  /** Hides the header band. */
   hideStatus?: boolean
-  /** The answer, rendered between the status line and the cards. */
+  /** The answer, rendered beside the ledger when there is room and above it when there is not. */
   children?: ReactNode
-  /** Accessible name of the source list. */
+  /** Accessible name of the notice list. */
   label?: string
   /** Class on the root element. */
   className?: string
 }
 
-/** Cited sources under an AI answer: cards stream in while the model searches, overflow collapses into a stack, citations highlight their card. */
+/** Sources cited under an answer, kept as a numbered ledger: rows arrive while the lookup runs, extra rows fold into one line, a citation marks its row. */
 export function CitationList(props: CitationListProps) {
   if (props.sources === undefined) return <CitationListSimulation />
   return <SourceCards {...props} sources={props.sources} />
@@ -190,19 +192,18 @@ function SourceCards({
   error,
   hideStatus = false,
   children,
-  label = 'Sources',
+  label = 'Cited notices',
   className,
 }: CitationListProps & { sources: CitationSource[] }) {
   const reduced = useReducedMotion()
   const uid = useId()
-  const rootRef = useRef<HTMLDivElement>(null)
   const later = useTimeout()
   const hover = useTimeout()
   const [openState, setOpenState] = useState(defaultExpanded)
   const expanded = expandedProp ?? openState
   const [hlState, setHl] = useState<number | null>(null)
   const highlighted = highlightedProp !== undefined ? highlightedProp : hlState
-  const [preview, setPreview] = useState<{ i: number; x: 'start' | 'end'; y: 'above' | 'below' } | null>(null)
+  const [preview, setPreview] = useState<number | null>(null)
 
   const setExpanded = useCallback(
     (next: boolean) => {
@@ -224,65 +225,64 @@ function SourceCards({
   )
 
   const searching = status === 'searching'
-  const stacked = !expanded && !searching && sources.length > max
-  const visible = stacked ? sources.slice(0, max) : sources
-  const hidden = stacked ? sources.slice(max) : []
+  const folded = !expanded && !searching && sources.length > max
+  const visible = folded ? sources.slice(0, max) : sources
+  const hidden = folded ? sources.slice(max) : []
   const slots = searching && total ? Math.max(0, total - sources.length) : 0
   const count = sources.length
-  const announcement = searching ? `Searching${query ? ` for ${query}` : ''}` : status === 'error' ? 'Search failed' : count ? `${count} ${count === 1 ? 'source' : 'sources'} found` : 'No sources found'
+  const announcement = searching ? `Looking${query ? ` for ${query}` : ''}` : status === 'error' ? 'Lookup failed' : count ? `${count} ${count === 1 ? 'notice' : 'notices'} matched` : 'Nothing found'
+  const noteSource = preview !== null ? sources[preview] : undefined
 
-  const show = (i: number, el: HTMLElement) => {
-    const root = rootRef.current?.getBoundingClientRect()
-    const rect = el.getBoundingClientRect()
-    const x = root && rect.left + rect.width / 2 > root.left + root.width / 2 ? 'end' : 'start'
-    const y = rect.top < 200 ? 'below' : 'above'
-    const open = () => setPreview({ i, x, y })
-    if (preview) {
+  const show = (i: number) => {
+    if (preview !== null) {
       hover(() => undefined, 0)
-      open()
-    } else hover(open, 320)
+      setPreview(i)
+    } else hover(() => setPreview(i), 320)
   }
   const hide = () => hover(() => setPreview(null), 100)
 
   const statusIcon = searching ? <span className={styles.spin} aria-hidden="true" /> : status === 'error' ? <AlertCircle size={16} aria-hidden="true" /> : count ? <Globe size={16} aria-hidden="true" /> : <SearchX size={16} aria-hidden="true" />
   const statusText = searching ? (
     <>
-      <span className={styles.searching}>Searching</span>
+      <span className={styles.searching}>Looking</span>
       {total ? <span className={styles.muted}> <InlineCounter value={count} label="Found" /> of {total}</span> : null}
       {query ? <span className={styles.muted}> {query}</span> : null}
     </>
   ) : status === 'error' ? (
     <>
-      Search failed{error ? <span className={styles.muted}> {error}</span> : null}
+      Lookup failed{error ? <span className={styles.muted}> {error}</span> : null}
     </>
   ) : count ? (
     <>
       <InlineCounter value={count} /> {count === 1 ? 'source' : 'sources'}
-      {ms !== undefined ? <span className={styles.muted}> &middot; {(ms / 1000).toFixed(1)}s</span> : null}
+      {ms !== undefined ? <span className={styles.muted}> &middot; {(ms / 1000).toFixed(1)} s</span> : null}
     </>
   ) : (
     <>
-      No sources found{query ? <span className={styles.muted}> {query}</span> : null}
+      Nothing found{query ? <span className={styles.muted}> {query}</span> : null}
     </>
   )
 
+  const rise = reduced ? false : { opacity: 0, y: 4 }
+  const leave = { opacity: 0, transition: { duration: duration.exit, ease: easing.exit } }
+
   return (
     <CitationContext.Provider value={{ sources, highlighted, cite }}>
-      <div ref={rootRef} className={cx(styles.root, className)} onKeyDown={(e) => e.key === 'Escape' && setPreview(null)}>
+      <div data-house="" className={cx(styles.root, className)} onKeyDown={(e) => e.key === 'Escape' && setPreview(null)}>
         {!hideStatus && (
-          <div className={styles.status}>
+          <div className={styles.head}>
             <span className={styles.statusMain} data-state={status}>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span key={`${status}-${count ? 'n' : '0'}`} className={styles.statusIcon} {...(reduced ? {} : fade)}>{statusIcon}</motion.span>
               </AnimatePresence>
               <span className={styles.statusText}>{statusText}</span>
               {(status === 'error' || (status === 'done' && !count)) && onRetry && (
-                <Button size="sm" variant="ghost" onClick={onRetry}>{status === 'error' ? 'Retry' : 'Search again'}</Button>
+                <Button size="sm" variant="ghost" onClick={onRetry}>{status === 'error' ? 'Try again' : 'Look again'}</Button>
               )}
             </span>
             {sources.length > max && !searching && (
               <button type="button" className={styles.toggle} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-                <span>{expanded ? 'Show less' : `Show all ${sources.length}`}</span>
+                <span>{expanded ? 'Show fewer' : `Show all ${sources.length}`}</span>
                 <ChevronDown size={14} aria-hidden="true" className={styles.chevron} data-open={expanded || undefined} />
               </button>
             )}
@@ -290,95 +290,104 @@ function SourceCards({
         )}
         <p className={styles.srOnly} role="status" aria-live="polite">{announcement}</p>
 
-        {children && <Glide reduced={reduced} className={styles.answer}>{children}</Glide>}
+        <div className={cx(styles.body, Boolean(children) && styles.split)}>
+          {children && <Glide reduced={reduced} className={styles.answer}>{children}</Glide>}
 
-        {(sources.length > 0 || slots > 0) && (
-          <Glide reduced={reduced}>
-            <ol className={styles.grid} aria-label={label} aria-busy={searching || undefined} style={{ ['--cols' as string]: max + 1 }}>
-              <AnimatePresence initial={false} mode="popLayout">
-                {visible.map((s, i) => {
-                  const n = i + 1
-                  const tipId = `${uid}-tip-${n}`
-                  const open = preview?.i === i
-                  const inner = (
-                    <>
-                      <span className={styles.cardTop}>
-                        <Favicon source={s} />
-                        <span className={styles.domain}>{hostOf(s.url)}</span>
+          {(sources.length > 0 || slots > 0) && (
+            <Glide reduced={reduced}>
+              <ol className={styles.ledger} aria-label={label} aria-busy={searching || undefined}>
+                <AnimatePresence initial={false} mode="popLayout">
+                  {visible.map((s, i) => {
+                    const n = i + 1
+                    const noteId = `${uid}-note`
+                    const open = preview === i
+                    const inner = (
+                      <>
                         <span className={styles.num} data-active={highlighted === n ? '' : undefined}>{n}</span>
-                      </span>
-                      <span className={styles.cardTitle}>{s.title}</span>
-                      {!onSourceClick && <span className={styles.srOnly}>, opens in a new tab</span>}
-                    </>
-                  )
-                  const aria = { 'aria-describedby': open ? tipId : undefined }
-                  const handlers = {
-                    onPointerEnter: (e: PointerEvent<HTMLElement>) => e.pointerType !== 'touch' && show(i, e.currentTarget),
-                    onPointerLeave: hide,
-                    onFocus: (e: FocusEvent<HTMLElement>) => show(i, e.currentTarget),
-                    onBlur: hide,
-                  }
-                  return (
-                    <motion.li key={idOf(s)} className={styles.cell} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: duration.exit, ease: easing.exit } }} transition={transitions.enter}>
-                      {onSourceClick ? (
-                        <button type="button" className={styles.card} data-active={highlighted === n ? '' : undefined} {...aria} {...handlers} onClick={() => onSourceClick(s, n)}>{inner}</button>
-                      ) : (
-                        <a className={styles.card} data-active={highlighted === n ? '' : undefined} href={s.url} target="_blank" rel="noreferrer noopener" {...aria} {...handlers}>{inner}</a>
-                      )}
-                      <AnimatePresence>
-                        {open && preview && (
-                          <motion.div id={tipId} role="tooltip" className={styles.preview} data-x={preview.x} data-y={preview.y} initial={reduced ? false : { opacity: 0, y: 4, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-                            <span className={styles.previewHead}><Favicon source={s} size="md" />{s.site ?? hostOf(s.url)}</span>
-                            <span className={styles.previewTitle}>{s.title}</span>
-                            {s.snippet && <span className={styles.snippet}>{s.snippet}</span>}
-                            {s.published && <span className={styles.muted}>{s.published}</span>}
-                          </motion.div>
+                        <span className={styles.entryBody}>
+                          <span className={styles.cardTitle}>{s.title}</span>
+                          <span className={styles.byline}>
+                            <Favicon source={s} />
+                            <span className={styles.domain}>{hostOf(s.url)}</span>
+                          </span>
+                          {!onSourceClick && <span className={styles.srOnly}>, opens in a new tab</span>}
+                        </span>
+                      </>
+                    )
+                    const aria = { 'aria-describedby': open && noteSource ? noteId : undefined }
+                    const handlers = {
+                      onPointerEnter: (e: PointerEvent<HTMLElement>) => e.pointerType !== 'touch' && show(i),
+                      onPointerLeave: hide,
+                      onFocus: () => show(i),
+                      onBlur: hide,
+                    }
+                    return (
+                      <motion.li key={idOf(s)} className={styles.row} initial={rise} animate={{ opacity: 1, y: 0 }} exit={leave} transition={transitions.enter}>
+                        {onSourceClick ? (
+                          <button type="button" className={styles.entry} data-active={highlighted === n ? '' : undefined} {...aria} {...handlers} onClick={() => onSourceClick(s, n)}>{inner}</button>
+                        ) : (
+                          <a className={styles.entry} data-active={highlighted === n ? '' : undefined} href={s.url} target="_blank" rel="noreferrer noopener" {...aria} {...handlers}>{inner}</a>
                         )}
-                      </AnimatePresence>
+                      </motion.li>
+                    )
+                  })}
+                  {folded && (
+                    <motion.li key="fold" className={styles.row} initial={rise} animate={{ opacity: 1, y: 0 }} exit={leave} transition={transitions.enter}>
+                      <button type="button" className={styles.entry} aria-expanded={false} onClick={() => setExpanded(true)}>
+                        <span className={styles.num} aria-hidden="true">+</span>
+                        <span className={styles.entryBody}>
+                          <span className={styles.byline}>
+                            <span className={styles.stackMarks} aria-hidden="true">
+                              {hidden.slice(0, 3).map((s) => <Favicon key={idOf(s)} source={s} />)}
+                            </span>
+                            <span>{hidden.length} more<span className={styles.srOnly}> sources</span></span>
+                          </span>
+                          <span className={styles.stackNames}>{hidden.map((s) => s.site ?? hostOf(s.url)).join(', ')}</span>
+                        </span>
+                      </button>
                     </motion.li>
-                  )
-                })}
-                {stacked && (
-                  <motion.li key="stack" className={styles.cell} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: duration.exit, ease: easing.exit } }} transition={transitions.enter}>
-                    <button type="button" className={styles.card} aria-expanded={false} onClick={() => setExpanded(true)}>
-                      <span className={styles.stackMarks} aria-hidden="true">
-                        {hidden.slice(0, 3).map((s) => <Favicon key={idOf(s)} source={s} />)}
+                  )}
+                  {Array.from({ length: slots }, (_, k) => (
+                    <motion.li key={`slot-${count + k}`} className={styles.row} aria-hidden="true" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: duration.exit } }}>
+                      <span className={styles.skeleton}>
+                        <span className={styles.bone} style={{ width: '85%' }} />
+                        <span className={styles.bone} style={{ width: '45%' }} />
                       </span>
-                      <span className={styles.cardTitle}>+{hidden.length} more<span className={styles.srOnly}> sources</span></span>
-                      <span className={cx(styles.muted, styles.stackNames)}>{hidden.map((s) => s.site ?? hostOf(s.url)).join(', ')}</span>
-                    </button>
-                  </motion.li>
+                    </motion.li>
+                  ))}
+                </AnimatePresence>
+              </ol>
+              <AnimatePresence initial={false}>
+                {noteSource && (
+                  <motion.aside key="note" id={`${uid}-note`} className={styles.note} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
+                    <span className={styles.noteHead}><Favicon source={noteSource} size="md" />{noteSource.site ?? hostOf(noteSource.url)}</span>
+                    <span className={styles.noteTitle}>{noteSource.title}</span>
+                    {noteSource.snippet && <span className={styles.snippet}>{noteSource.snippet}</span>}
+                    {noteSource.published && <span className={styles.muted}>{noteSource.published}</span>}
+                  </motion.aside>
                 )}
-                {Array.from({ length: slots }, (_, k) => (
-                  <motion.li key={`slot-${count + k}`} className={styles.cell} aria-hidden="true" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: duration.exit } }}>
-                    <span className={cx(styles.card, styles.skeleton)}>
-                      <span className={styles.bone} style={{ width: '60%' }} />
-                      <span className={styles.bone} style={{ width: '85%' }} />
-                    </span>
-                  </motion.li>
-                ))}
               </AnimatePresence>
-            </ol>
-          </Glide>
-        )}
+            </Glide>
+          )}
+        </div>
       </div>
     </CitationContext.Provider>
   )
 }
 
 export interface CitationListSimulationProps {
-  /** Live searches and tours two citations, error fails after two sources, empty finds nothing. */
+  /** Live looks up and tours two citations, error fails after two sources, empty finds nothing. */
   scenario?: 'live' | 'error' | 'empty'
-  /** Plays the search from the start. When false the live scenario opens on its settled state. */
+  /** Plays the lookup from the start. When false the live scenario opens on its settled state. */
   stream?: boolean
   /** Class on the demo panel. */
   className?: string
 }
 
-const question = 'Why does my Stripe webhook fail signature verification in a Next.js route handler?'
-const queryText = 'stripe webhook signature verification'
+const question = 'Can my twelve year old use the sauna on Sunday evening?'
+const queryText = 'sauna age limit sunday'
 
-/** The self-playing demo: a simulated search with a cited answer. */
+/** The self-playing demo: a simulated notice lookup with a cited answer. */
 export function CitationListSimulation({ scenario = 'live', stream = false, className }: CitationListSimulationProps) {
   const settled = scenario === 'live' && !stream
   const [run, setRun] = useState(0)
@@ -403,7 +412,7 @@ export function CitationListSimulation({ scenario = 'live', stream = false, clas
   useEffect(() => {
     if (settled && run === 0) return
     const timers: number[] = []
-    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms))
+    const at = (wait: number, fn: () => void) => timers.push(window.setTimeout(fn, wait))
     setSources([])
     setStatus('searching')
     setSentences(0)
@@ -444,18 +453,20 @@ export function CitationListSimulation({ scenario = 'live', stream = false, clas
   return (
     <div
       ref={root}
+      data-house=""
       className={cx(styles.panel, className)}
       onPointerDown={() => setTouched(true)}
       onKeyDown={() => setTouched(true)}
     >
       <p className={styles.question}>{question}</p>
       <SourceCards
+        className={styles.flush}
         sources={sources}
         status={status}
         total={scenario === 'live' ? sampleSources.length : undefined}
         query={queryText}
         duration={1600}
-        error="The search provider timed out after 8s."
+        error="The notice index did not reply within 8 s."
         expanded={expanded}
         onExpandedChange={(v) => {
           setExpanded(v)
@@ -472,17 +483,17 @@ export function CitationListSimulation({ scenario = 'live', stream = false, clas
         {done && sentences > 0 && (
           <AnimatePresence initial={false}>
             <motion.p key="answer" className={styles.answerText} {...fade}>
-              Use <code>request.text()</code> to read the body before parsing JSON. <SourceCitation n={2} />
+              Visitors under sixteen may use the sauna with an adult in the same cabin. <SourceCitation n={2} />
               {sentences > 1 && (
                 <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
-                  {' '}Changing a single byte can invalidate the signature. <SourceCitation n={6} />
+                  {' '}From 18:00 on Sundays the suite is for sixteen and over, so go before 17:45. <SourceCitation n={6} />
                 </motion.span>
               )}
             </motion.p>
           </AnimatePresence>
         )}
       </SourceCards>
-      <p className={styles.caption}>Simulated search</p>
+      <p className={styles.caption}>Simulated lookup with sample notices</p>
     </div>
   )
 }
@@ -500,7 +511,7 @@ export function CitationListDemo() {
           setTouched(true)
           setScenario(v as 'live' | 'error' | 'empty')
         }}
-        options={[{ value: 'live', label: 'Live' }, { value: 'error', label: 'Failed' }, { value: 'empty', label: 'No results' }]}
+        options={[{ value: 'live', label: 'Live' }, { value: 'error', label: 'Failed' }, { value: 'empty', label: 'Nothing matched' }]}
       />
       <CitationListSimulation scenario={scenario} stream={touched} />
     </div>

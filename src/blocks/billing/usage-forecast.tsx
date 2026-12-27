@@ -1,12 +1,10 @@
 'use client'
-import { AnimatePresence, motion } from 'motion/react'
-import { Check, GripVertical } from 'lucide-react'
+import { motion } from 'motion/react'
+import { GripVertical } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { duration, easing } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { clamp } from '../../utilities/cx'
-import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { InlineCounter, Swap } from '../../components/kit/kit'
 import s from './usage-forecast.module.css'
 
@@ -16,8 +14,8 @@ interface MetricConfig {
   label: string
   /** Suffix shown after figures. */
   unit: string
-  /** Suffix used on the chart axis. */
-  axisUnit: string
+  /** Short suffix used on the allowance flag. */
+  short: string
   decimals: number
   /** Multiplies the shared sample curve to this metric's units. */
   factor: number
@@ -32,26 +30,26 @@ interface MetricConfig {
   costNote: string
 }
 
+/** The keys stay the same so saved choices keep working. Here they stand for diesel, fresh water and pump-outs at a boat hire yard. */
 const METRICS: Record<UsageMetric, MetricConfig> = {
-  api: { label: 'API calls', unit: 'M', axisUnit: 'M', decimals: 1, factor: 1, budget: 38, min: 20, max: 50, step: 1, axisMax: 50, axisStep: 10, unitCost: 200, costNote: 'At $0.20 per 1k calls' },
-  storage: { label: 'Storage', unit: ' GB', axisUnit: '', decimals: 0, factor: 10, budget: 380, min: 200, max: 500, step: 10, axisMax: 500, axisStep: 100, unitCost: 0.3, costNote: 'At $0.30 per extra GB' },
-  seats: { label: 'Seats', unit: ' seats', axisUnit: '', decimals: 0, factor: 1.5, budget: 57, min: 30, max: 75, step: 1, axisMax: 75, axisStep: 15, unitCost: 12, costNote: 'At $12 per extra seat' },
+  api: { label: 'Diesel', unit: ' kL', short: 'kL', decimals: 1, factor: 1, budget: 36, min: 24, max: 46, step: 1, axisMax: 48, axisStep: 12, unitCost: 1380, costNote: 'Priced at £1.38 a litre' },
+  storage: { label: 'Fresh water', unit: ' m³', short: 'm³', decimals: 0, factor: 10, budget: 340, min: 240, max: 460, step: 10, axisMax: 500, axisStep: 100, unitCost: 2.9, costNote: 'Priced at £2.90 per extra m³' },
+  seats: { label: 'Pump-outs', unit: ' pump-outs', short: 'trips', decimals: 0, factor: 1.5, budget: 52, min: 36, max: 72, step: 1, axisMax: 80, axisStep: 20, unitCost: 14, costNote: 'Priced at £14 per extra pump-out' },
 }
 const ORDER: UsageMetric[] = ['api', 'storage', 'seats']
 
-/** Sample daily usage in the base unit (millions of calls), as [day, value] vertices. */
-const BASE: ReadonlyArray<readonly [number, number]> = [[0, 0], [4, 6.8], [6, 8.3], [11, 16.5], [13, 18.2], [15, 22], [17, 25.5], [18, 27], [20, 28.9], [22, 32.3]]
-const TODAY = 22
+/** Sample running total in the base unit (thousands of litres of diesel), as [day, value] vertices. */
+const BASE: ReadonlyArray<readonly [number, number]> = [[0, 0], [3, 4.1], [7, 9.2], [10, 12.4], [14, 18.6], [16, 21.3], [19, 27.4]]
+const TODAY = 19
 const LAST = 30
-const USED = 32.3
-const RATE = 1.618125
-const HIGH = 1.95
-const LOW = 1.375
-const ALERTS = [50, 80, 100] as const
-const TICK_DAYS = [1, 8, 15, 22, 29]
-const H = 252
-const MT = 24
-const MB = 28
+const USED = 27.4
+const RATE = 1.46
+const HIGH = 1.72
+const LOW = 1.18
+/** Warning points as a share of the allowance, with the short name shown on the gauge. */
+const ALERTS = [{ p: 60, name: 'Early' }, { p: 85, name: 'Order' }, { p: 110, name: 'Over' }] as const
+const MAX_DAILY = 3
+const GW = 560
 
 const date = (d: number) => `Sep ${d}`
 
@@ -66,8 +64,10 @@ function baseAt(d: number): number {
   }
   return USED
 }
+/** Drawn (or expected to be drawn) on one day, in the base unit. */
+const dailyAt = (d: number) => (d <= TODAY ? baseAt(d) - baseAt(d - 1) : RATE)
 
-/** First (fractional) day the expected line reaches a level, or null if it never does. */
+/** First (fractional) day the expected total reaches a level, or null if it never does. */
 function firstCross(level: number): number | null {
   let prev = baseAt(0)
   for (let d = 1; d <= LAST; d++) {
@@ -89,55 +89,57 @@ function readModel(cfg: MetricConfig, budget: number) {
   let headline: string
   let detail: string
   if (fd === null) {
-    headline = 'Projected to stay within budget'
-    detail = `Expected to end the period at ${fmt(projected)}${cfg.unit}, ${fmt(b - projected)}${cfg.unit} under budget.`
+    headline = 'The month should close under the allowance'
+    detail = `Forecast finish is ${fmt(projected)}${cfg.unit}, which leaves ${fmt(b - projected)}${cfg.unit} spare.`
   } else if (fd <= TODAY) {
-    headline = `Budget reached on ${date(Math.max(1, Math.ceil(fd)))}`
-    detail = `Usage is ${fmt(USED - b)}${cfg.unit} over budget so far.`
+    headline = `The allowance ran out on ${date(Math.max(1, Math.ceil(fd)))}`
+    detail = `${fmt(USED - b)}${cfg.unit} has been drawn past the cap so far.`
   } else {
     const day = Math.ceil(fd)
     const left = LAST - day
-    headline = `Projected to reach budget on ${date(day)}`
-    detail = `${left === 0 ? 'On the last day of the period' : `${left} ${left === 1 ? 'day' : 'days'} before renewal`}, likely ${date(clamp(lo, TODAY + 1, LAST))} to ${date(clamp(hi, TODAY + 1, LAST))}.`
+    headline = `The cap is reached around ${date(day)}`
+    detail = `${left === 0 ? 'That is the last day of the month' : `${left} ${left === 1 ? 'day' : 'days'} of the month would still remain`}. The likely range is ${date(clamp(lo, TODAY + 1, LAST))} to ${date(clamp(hi, TODAY + 1, LAST))}.`
   }
-  const alerts = ALERTS.map((p) => {
+  const alerts = ALERTS.map(({ p, name }) => {
     const f = firstCross((b * p) / 100)
     const day = f === null ? null : Math.max(1, Math.ceil(f))
-    const text = f === null ? 'Not expected' : f <= TODAY ? `Reached ${date(day ?? 1)}` : `Expected ${date(day ?? 1)}`
-    return { p, f, text }
+    const text = f === null ? 'Not expected this month' : f <= TODAY ? `Passed on ${date(day ?? 1)}` : `Expected ${date(day ?? 1)}`
+    return { p, name, f, text }
   })
   return { b, fd, projected, cost, headline, detail, alerts, fmt, low: USED + (LAST - TODAY) * LOW, high: USED + (LAST - TODAY) * HIGH, usedPct: Math.round((USED / b) * 100) }
 }
 
 export interface UsageForecastProps {
-  /** Title shown at the top of the card. */
+  /** Title shown in the header band. */
   title?: string
-  /** Account, plan and renewal line under the title. */
+  /** Yard, fleet and month line beside the title. */
   subtitle?: string
-  /** Which metric is selected first. */
+  /** Which supply is selected first. */
   defaultMetric?: UsageMetric
   /** Called when the budget moves, with the metric and its new budget in display units. */
   onBudgetChange?: (metric: UsageMetric, budget: number) => void
 }
 
-/** Usage so far with a forecast range, a draggable budget that dates the crossing, and alert thresholds. All readings are sample data. */
-export function UsageForecast({ title = 'Usage forecast', subtitle = 'Northwind Labs · Scale plan · Renews Oct 1', defaultMetric = 'api', onBudgetChange }: UsageForecastProps) {
+/** A boat hire yard's supply run. A horizontal tank gauge shows what has been drawn, what is expected and where the allowance sits, a strip of daily bars covers the month, and a ledger lists the warning points. The supply picker sits in the header. All readings are sample data. */
+export function UsageForecast({ title = 'Supply run planner', subtitle = 'Larkspur Cut Hire · 9 narrowboats · Month ends Sep 30', defaultMetric = 'api', onBudgetChange }: UsageForecastProps) {
   const uid = useId().replace(/:/g, '')
   const reduced = useReducedMotion()
+  const calm = transitions.instant
   const [metric, setMetric] = useState<UsageMetric>(defaultMetric)
   const [budgets, setBudgets] = useState<Record<UsageMetric, number>>({ api: METRICS.api.budget, storage: METRICS.storage.budget, seats: METRICS.seats.budget })
-  const [alertsOn, setAlertsOn] = useState<Record<number, boolean>>({ 50: false, 80: true, 100: true })
-  const [width, setWidth] = useState(560)
+  const [alertsOn, setAlertsOn] = useState<Record<number, boolean>>({ 60: false, 85: true, 110: true })
+  const [width, setWidth] = useState(GW)
   const [dragging, setDragging] = useState(false)
   const [inspect, setInspect] = useState<number | null>(null)
-  const chartRef = useRef<HTMLDivElement>(null)
+  const gaugeRef = useRef<HTMLDivElement>(null)
+  const pickRefs = useRef<Array<HTMLButtonElement | null>>([])
 
   const cfg = METRICS[metric]
   const budget = budgets[metric]
   const m = readModel(cfg, budget)
 
   useEffect(() => {
-    const node = chartRef.current
+    const node = gaugeRef.current
     if (!node) return
     setWidth(Math.max(240, node.clientWidth))
     if (typeof ResizeObserver === 'undefined') return
@@ -146,15 +148,38 @@ export function UsageForecast({ title = 'Usage forecast', subtitle = 'Northwind 
     return () => ro.disconnect()
   }, [])
 
-  const ml = width < 420 ? 40 : 51
-  const mr = 9
-  const pw = width - ml - mr
-  const ph = H - MT - MB
-  const x = (d: number) => ml + (d / LAST) * pw
-  const yBase = (v: number) => MT + ph * (1 - (v * cfg.factor) / cfg.axisMax)
-  const yDisp = (v: number) => MT + ph * (1 - v / cfg.axisMax)
-  const budgetY = yDisp(budget)
+  const pad = 8
+  const pw = width - pad * 2
+  const u = (v: number) => pad + (clamp(v, 0, cfg.axisMax) / cfg.axisMax) * pw
+  const used = USED * cfg.factor
+  const proj = m.projected * cfg.factor
+  const lowV = m.low * cfg.factor
+  const highV = m.high * cfg.factor
+  const seg = (a: number, b: number) => ({ x: u(Math.min(a, b)), width: Math.max(0, u(Math.max(a, b)) - u(Math.min(a, b))) })
+  const drawnOk = seg(0, Math.min(used, budget))
+  const drawnOver = seg(budget, Math.max(used, budget))
+  const expOk = seg(used, Math.max(used, Math.min(proj, budget)))
+  const expOver = seg(Math.max(used, budget), Math.max(used, budget, proj))
   const ticks = Array.from({ length: Math.round(cfg.axisMax / cfg.axisStep) + 1 }, (_, i) => i * cfg.axisStep)
+  const flagLeft = clamp(u(budget), 64, Math.max(64, width - 64))
+  const move = dragging || reduced ? calm : transitions.press
+
+  const TRACK_Y = 34, TRACK_H = 22
+  const bw = pw / LAST
+  const BAR_H = 64
+  const crossDay = m.fd === null ? null : Math.max(1, Math.ceil(m.fd))
+
+  const pick = (next: UsageMetric) => { setMetric(next); setInspect(null) }
+  const onPickKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const at = ORDER.indexOf(metric)
+    const k = e.key
+    const to = k === 'ArrowDown' || k === 'ArrowRight' ? at + 1 : k === 'ArrowUp' || k === 'ArrowLeft' ? at - 1 : k === 'Home' ? 0 : k === 'End' ? ORDER.length - 1 : null
+    if (to === null) return
+    e.preventDefault()
+    const i = (to + ORDER.length) % ORDER.length
+    pick(ORDER[i])
+    pickRefs.current[i]?.focus()
+  }
 
   const setBudget = (next: number) => {
     const v = clamp(Math.round(next / cfg.step) * cfg.step, cfg.min, cfg.max)
@@ -163,9 +188,9 @@ export function UsageForecast({ title = 'Usage forecast', subtitle = 'Northwind 
     onBudgetChange?.(metric, v)
   }
   const fromPointer = (e: PointerEvent<HTMLElement>) => {
-    const rect = chartRef.current?.getBoundingClientRect()
+    const rect = gaugeRef.current?.getBoundingClientRect()
     if (!rect) return
-    setBudget(cfg.axisMax * (1 - (e.clientY - rect.top - MT) / ph))
+    setBudget((cfg.axisMax * (e.clientX - rect.left - pad)) / pw)
   }
   const onHandleKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const k = e.key
@@ -179,7 +204,7 @@ export function UsageForecast({ title = 'Usage forecast', subtitle = 'Northwind 
 
   const dayFromPointer = (e: PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
-    return clamp(Math.round(((e.clientX - rect.left) / rect.width) * LAST), 1, LAST)
+    return clamp(Math.floor(((e.clientX - rect.left) / rect.width) * LAST) + 1, 1, LAST)
   }
   const onPlotKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const cur = inspect ?? TODAY
@@ -191,195 +216,179 @@ export function UsageForecast({ title = 'Usage forecast', subtitle = 'Northwind 
     setInspect(clamp(next, 1, LAST))
   }
 
-  // Geometry for the chart layers.
-  const actualPath = BASE.map(([d, v], i) => `${i ? 'L' : 'M'}${x(d)} ${yBase(v)}`).join(' ')
-  const crossX = m.fd === null ? null : x(m.fd)
-  const upper = Array.from({ length: LAST - TODAY + 1 }, (_, i) => `${x(TODAY + i)} ${yBase(USED + i * HIGH)}`)
-  const lower = Array.from({ length: LAST - TODAY + 1 }, (_, i) => `${x(LAST - i)} ${yBase(USED + (LAST - TODAY - i) * LOW)}`)
-  const band = `M${upper.join(' L')} L${lower.join(' L')} Z`
-  const overStart = m.fd === null ? null : Math.max(TODAY, m.fd)
-  const accentEnd = m.fd === null ? LAST : Math.min(LAST, Math.max(TODAY, m.fd))
-  const blueLine = accentEnd > TODAY ? `M${x(TODAY)} ${yBase(USED)} L${x(accentEnd)} ${yBase(baseAt(accentEnd))}` : ''
-  const redLine = overStart === null ? '' : `M${x(overStart)} ${yBase(baseAt(overStart))} L${x(LAST)} ${yBase(baseAt(LAST))}`
-
-  const spring = reduced ? { duration: 0 } : transitions.press
-  const fade = reduced ? { duration: 0 } : { duration: duration.considered, ease: easing.enter }
-  const inspectValue = inspect === null ? 0 : baseAt(inspect)
+  const dailyDecimals = cfg.decimals === 0 && cfg.factor < 5 ? 1 : cfg.decimals
+  const dayText = (d: number) => `${date(d)}: ${d <= TODAY ? 'drew' : 'expected to draw'} ${(dailyAt(d) * cfg.factor).toFixed(dailyDecimals)}${cfg.unit}, running total ${(baseAt(d) * cfg.factor).toFixed(cfg.decimals)}${cfg.unit}`
+  const fade = reduced ? calm : transitions.page
   const live = `${m.headline}. ${m.detail}`
 
   return (
-    <section className={s.root} aria-label={title} data-dragging={dragging || undefined}>
-      <div className={s.header}>
-        <div className={s.titleBlock}>
+    <section className={s.root} aria-label={title} data-house data-dragging={dragging || undefined}>
+      <header className={s.head}>
+        <div className={s.heading}>
           <h3 className={s.title}>{title}</h3>
           <p className={s.sub}>{subtitle}</p>
         </div>
-        <SegmentedControl label="Usage metric" value={metric} onValueChange={(v) => { setMetric(v as UsageMetric); setInspect(null) }} options={ORDER.map((k) => ({ value: k, label: METRICS[k].label }))} />
-      </div>
-
-      <div className={s.headline}>
-        <h4 className={s.headlineTitle}><Swap id={m.headline}>{m.headline}</Swap></h4>
-        <p className={s.headlineSub}><Swap id={m.detail}>{m.detail}</Swap></p>
-      </div>
-      <span className={s.sr} role="status" aria-live="polite">{live}</span>
-
-      <div className={s.stats}>
-        <div className={s.stat}>
-          <p className={s.statLabel}>Used so far</p>
-          <div className={s.statValue}><InlineCounter value={USED * cfg.factor} decimals={cfg.decimals} /><span className={s.unit}>{cfg.unit}</span></div>
-          <p className={s.statNote}>{m.usedPct}% of budget</p>
-        </div>
-        <div className={s.stat}>
-          <p className={s.statLabel}>Projected by Sep 30</p>
-          <div className={s.statValue}><InlineCounter value={m.projected * cfg.factor} decimals={cfg.decimals} /><span className={s.unit}>{cfg.unit}</span></div>
-          <p className={s.statNote}>Likely {m.fmt(m.low)}–{m.fmt(m.high)}{cfg.unit}</p>
-        </div>
-        <div className={s.stat}>
-          <p className={s.statLabel}>Cost above budget</p>
-          <div className={s.statValue} data-tone={m.cost > 0 ? 'danger' : undefined}><InlineCounter value={Math.round(m.cost)} prefix="$" /></div>
-          <p className={s.statNote}>{cfg.costNote}</p>
-        </div>
-      </div>
-
-      <motion.div key={metric} ref={chartRef} className={s.chart} data-dragging={dragging || undefined} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
-        <svg className={s.svg} role="img" aria-label={`${cfg.label} this period: ${m.fmt(USED)}${cfg.unit} used by Sep ${TODAY}, projected ${m.fmt(m.projected)}${cfg.unit} by Sep 30 against a budget of ${budget}${cfg.unit}. ${m.headline}.`}>
-          <defs>
-            <clipPath id={`${uid}-before`}><rect x={x(TODAY)} y={0} width={Math.max(0, (crossX ?? width) - x(TODAY))} height={H} /></clipPath>
-            <clipPath id={`${uid}-after`}><rect x={crossX === null ? width : Math.max(crossX, x(TODAY))} y={0} width={width} height={H} /></clipPath>
-          </defs>
-          <rect className={s.zone} x={x(TODAY)} y={MT} width={width - mr - x(TODAY)} height={ph} />
-          {ticks.map((t) => (
-            <g key={t}>
-              <line className={t === 0 ? s.axis : s.grid} x1={ml} x2={width - mr} y1={yDisp(t)} y2={yDisp(t)} />
-              <text className={s.tick} x={ml - 10} y={yDisp(t)} textAnchor="end" dominantBaseline="central">{t}{t === 0 ? '' : cfg.axisUnit}</text>
-            </g>
-          ))}
-          {TICK_DAYS.map((d) => <text key={d} className={s.tick} x={x(d)} y={H - 6} textAnchor="middle">{date(d)}</text>)}
-          <line className={s.todayLine} x1={x(TODAY)} x2={x(TODAY)} y1={MT - 6} y2={MT + ph} />
-          <text className={s.todayLabel} x={x(TODAY)} y={MT - 12} textAnchor="middle">Today</text>
-
-          <path className={s.bandBlue} d={band} clipPath={`url(#${uid}-before)`} />
-          <path className={s.bandRed} d={band} clipPath={`url(#${uid}-after)`} />
-          <motion.path className={s.actual} d={actualPath} initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={reduced ? { duration: 0 } : { duration: duration.considered * 2, ease: easing.enter }} />
-          <motion.g initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduced ? { duration: 0 } : { duration: duration.considered, ease: easing.enter, delay: duration.considered * 2 }}>
-            {blueLine && <path className={s.fc} d={blueLine} />}
-            {redLine && <path className={s.fc} data-over="true" d={redLine} />}
-          </motion.g>
-          <circle className={s.todayDot} cx={x(TODAY)} cy={yBase(USED)} r={4} />
-
-          <g className={s.budgetGroup} style={{ transform: `translateY(${budgetY}px)` }}>
-            <line className={s.budgetLine} x1={ml} x2={width - mr} y1={0} y2={0} />
-          </g>
-
-          {m.alerts.filter((a) => a.p < 100 && alertsOn[a.p] && a.f !== null).map((a) => {
-            const f = a.f ?? 0
-            const px = x(f)
-            const py = yBase(baseAt(f))
+        <div className={s.picker} role="radiogroup" aria-label="Usage metric">
+          {ORDER.map((k, i) => {
+            const on = k === metric
             return (
-              <g key={a.p}>
-                <line className={s.pctTick} x1={px} x2={px} y1={py - 8} y2={py + 8} />
-                <text className={s.pct} x={px - 8} y={py - 10} textAnchor="end">{a.p}%</text>
-              </g>
+              <button key={k} ref={(n) => { pickRefs.current[i] = n }} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className={s.pickItem} onClick={() => pick(k)} onKeyDown={onPickKey}>
+                {on && <motion.span layoutId={`${uid}-mark`} className={s.pickMark} transition={reduced ? calm : transitions.layout} />}
+                <span className={s.pickText}>{METRICS[k].label}</span>
+              </button>
             )
           })}
+        </div>
+      </header>
 
-          {crossX !== null && m.fd !== null && (
-            <g className={s.marker} style={{ transform: `translate(${crossX}px, ${budgetY}px)` }}>
-              {m.fd > TODAY && <line className={s.dropLine} x1={0} x2={0} y1={0} y2={MT + ph - budgetY} />}
-              <circle className={s.markerRing} cx={0} cy={0} r={5} />
-              {alertsOn[100] && <text className={s.pct} x={-10} y={-10} textAnchor="end">100%</text>}
-              <g transform={`translate(0, ${MT + ph - budgetY + 10})`}>
-                <rect className={s.datePillBg} x={-28} y={-10} width={56} height={20} rx={10} />
-                <text className={s.datePill} x={0} y={0} textAnchor="middle" dominantBaseline="central">{date(Math.max(1, Math.ceil(m.fd)))}</text>
-              </g>
-            </g>
-          )}
+      <div className={s.body}>
+        <div className={s.main}>
+          <div className={s.headline}>
+            <h4 className={s.headlineTitle}><Swap id={m.headline}>{m.headline}</Swap></h4>
+            <p className={s.headlineSub}><Swap id={m.detail}>{m.detail}</Swap></p>
+          </div>
+          <span className={s.sr} role="status" aria-live="polite">{live}</span>
 
-          {inspect !== null && (
-            <g>
-              <line className={s.inspectLine} x1={x(inspect)} x2={x(inspect)} y1={MT} y2={MT + ph} />
-              <circle className={s.inspectDot} cx={x(inspect)} cy={yBase(inspectValue)} r={4} />
-            </g>
-          )}
-        </svg>
+          <ul className={s.legend} aria-label="Chart key">
+            <li><span className={s.swDrawn} aria-hidden="true" />Drawn</li>
+            <li><span className={s.swExpected} aria-hidden="true" />Expected</li>
+            <li><span className={s.swOver} aria-hidden="true" />Beyond the allowance</li>
+            <li><span className={s.swRange} aria-hidden="true" />Likely finish</li>
+          </ul>
 
-        <div
-          className={s.plot}
-          style={{ left: ml, top: MT, width: pw, height: ph }}
-          role="slider"
-          tabIndex={0}
-          aria-label="Inspect day"
-          aria-valuemin={1}
-          aria-valuemax={LAST}
-          aria-valuenow={inspect ?? TODAY}
-          aria-valuetext={inspect === null ? 'No day inspected' : `${date(inspect)}, ${(inspectValue * cfg.factor).toFixed(cfg.decimals)}${cfg.unit} ${inspect <= TODAY ? 'used' : 'expected'}`}
-          onPointerMove={(e) => { if (e.pointerType !== 'touch' || e.buttons) setInspect(dayFromPointer(e)) }}
-          onPointerDown={(e) => setInspect(dayFromPointer(e))}
-          onPointerLeave={(e) => { if (e.pointerType === 'mouse') setInspect(null) }}
-          onKeyDown={onPlotKey}
-        />
+          <motion.div key={metric} ref={gaugeRef} className={s.gauge} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
+            <svg className={s.svg} width={width} height={120} role="img" aria-label={`${cfg.label} this month: ${m.fmt(USED)}${cfg.unit} drawn by ${date(TODAY)}, expected ${m.fmt(m.projected)}${cfg.unit} by Sep 30 against an allowance of ${budget}${cfg.unit}. ${m.headline}.`}>
+              {ticks.map((t) => (
+                <g key={t}>
+                  <line className={s.grid} x1={u(t)} x2={u(t)} y1={TRACK_Y} y2={92} />
+                  <text className={s.tick} x={u(t)} y={110} textAnchor={t === 0 ? 'start' : t === cfg.axisMax ? 'end' : 'middle'}>{t}</text>
+                </g>
+              ))}
+              <rect className={s.trackBg} x={pad} y={TRACK_Y} width={pw} height={TRACK_H} />
+              <motion.rect className={s.expected} y={TRACK_Y} height={TRACK_H} initial={false} animate={{ x: expOk.x, width: expOk.width }} transition={move} />
+              <motion.rect className={s.expected} data-over="true" y={TRACK_Y} height={TRACK_H} initial={false} animate={{ x: expOver.x, width: expOver.width }} transition={move} />
+              <motion.rect className={s.drawn} y={TRACK_Y} height={TRACK_H} initial={reduced ? false : { x: pad, width: 0 }} animate={{ x: drawnOk.x, width: drawnOk.width }} transition={move} />
+              <motion.rect className={s.drawn} data-over="true" y={TRACK_Y} height={TRACK_H} initial={false} animate={{ x: drawnOver.x, width: drawnOver.width }} transition={move} />
+              <line className={s.stem} x1={u(budget)} x2={u(budget)} y1={26} y2={TRACK_Y + TRACK_H + 4} />
 
-        <div className={s.handleWrap} style={{ left: ml + 8, transform: `translateY(${budgetY}px)` }}>
-          <div
-            className={s.handle}
-            role="slider"
-            tabIndex={0}
-            aria-label="Budget"
-            aria-orientation="vertical"
-            aria-valuemin={cfg.min}
-            aria-valuemax={cfg.max}
-            aria-valuenow={budget}
-            aria-valuetext={`${budget}${cfg.unit}. ${m.headline}`}
-            onKeyDown={onHandleKey}
-            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDragging(true); fromPointer(e) }}
-            onPointerMove={(e) => { if (dragging) fromPointer(e) }}
-            onPointerUp={(e) => { e.currentTarget.releasePointerCapture(e.pointerId); setDragging(false) }}
-            onPointerCancel={() => setDragging(false)}
-          >
-            <GripVertical size={12} className={s.grip} aria-hidden="true" />
-            Budget <strong>{budget}{cfg.axisUnit}</strong>
+              {m.alerts.map((a) => {
+                const v = (m.b * a.p * cfg.factor) / 100
+                if (v > cfg.axisMax) return null
+                return (
+                  <g key={a.p} className={s.notch} data-on={alertsOn[a.p] || undefined}>
+                    <line x1={u(v)} x2={u(v)} y1={TRACK_Y + TRACK_H} y2={TRACK_Y + TRACK_H + 8} />
+                    <text className={s.notchText} x={u(v)} y={76} textAnchor="middle">{a.name}</text>
+                  </g>
+                )
+              })}
+
+              <line className={s.rangeLine} x1={u(lowV)} x2={u(highV)} y1={88} y2={88} />
+              <line className={s.rangeCap} x1={u(lowV)} x2={u(lowV)} y1={84} y2={92} />
+              <line className={s.rangeCap} x1={u(highV)} x2={u(highV)} y1={84} y2={92} />
+            </svg>
+
+            <div className={s.flagWrap} style={{ left: flagLeft }}>
+              <div
+                className={s.flag}
+                role="slider"
+                tabIndex={0}
+                aria-label="Allowance"
+                aria-valuemin={cfg.min}
+                aria-valuemax={cfg.max}
+                aria-valuenow={budget}
+                aria-valuetext={`${budget}${cfg.unit}. ${m.headline}`}
+                onKeyDown={onHandleKey}
+                onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDragging(true); fromPointer(e) }}
+                onPointerMove={(e) => { if (dragging) fromPointer(e) }}
+                onPointerUp={(e) => { e.currentTarget.releasePointerCapture(e.pointerId); setDragging(false) }}
+                onPointerCancel={() => setDragging(false)}
+              >
+                <GripVertical size={12} className={s.grip} aria-hidden="true" />
+                Allowance <strong>{budget} {cfg.short}</strong>
+              </div>
+            </div>
+          </motion.div>
+
+          <div className={s.days}>
+            <p className={s.daysTitle}>Daily draw</p>
+            <div className={s.daysChart}>
+              <svg className={s.svg} width={width} height={92} aria-hidden="true">
+                <line className={s.axis} x1={pad} x2={width - pad} y1={BAR_H} y2={BAR_H} />
+                {Array.from({ length: LAST }, (_, i) => {
+                  const d = i + 1
+                  const h = Math.max(2, (dailyAt(d) / MAX_DAILY) * BAR_H)
+                  const over = crossDay !== null && d >= crossDay
+                  return (
+                    <motion.rect
+                      key={d} className={s.bar} data-forecast={d > TODAY || undefined} data-over={over || undefined} data-active={inspect === d || undefined}
+                      x={pad + i * bw + bw * 0.12} width={bw * 0.76}
+                      initial={reduced ? false : { y: BAR_H, height: 0 }} animate={{ y: BAR_H - h, height: h }}
+                      transition={reduced ? calm : { ...transitions.page, delay: i * 0.012 }}
+                    />
+                  )
+                })}
+                <path className={s.todayMark} d={`M${pad + (TODAY - 0.5) * bw} ${BAR_H + 6} l-4 6 h8 z`} />
+                <text className={s.tick} x={pad} y={90}>Sep 1</text>
+                <text className={s.tick} x={pad + (TODAY - 0.5) * bw} y={90} textAnchor="middle">Today</text>
+                <text className={s.tick} x={width - pad} y={90} textAnchor="end">Sep 30</text>
+              </svg>
+              <div
+                className={s.plot}
+                style={{ left: pad, width: pw, height: BAR_H }}
+                role="slider"
+                tabIndex={0}
+                aria-label="Inspect day"
+                aria-valuemin={1}
+                aria-valuemax={LAST}
+                aria-valuenow={inspect ?? TODAY}
+                aria-valuetext={inspect === null ? 'No day inspected' : dayText(inspect)}
+                onPointerMove={(e) => { if (e.pointerType !== 'touch' || e.buttons) setInspect(dayFromPointer(e)) }}
+                onPointerDown={(e) => setInspect(dayFromPointer(e))}
+                onPointerLeave={(e) => { if (e.pointerType === 'mouse') setInspect(null) }}
+                onKeyDown={onPlotKey}
+              />
+            </div>
+            <p className={s.readout} aria-hidden="true">
+              <Swap id={inspect ?? 'none'}>{inspect === null ? 'Point at a day or use the arrow keys to read it.' : dayText(inspect)}</Swap>
+            </p>
           </div>
         </div>
 
-        <AnimatePresence>
-          {inspect !== null && (
-            <motion.div key="tip" className={s.tipWrap} initial={{ opacity: 0, x: x(inspect) }} animate={{ opacity: 1, x: x(inspect) }} exit={{ opacity: 0 }} transition={spring} aria-hidden="true">
-              <div className={s.tip} data-flip={x(inspect) > width * 0.6 || undefined}>
-                <strong>{date(inspect)}</strong>
-                <span>{inspect <= TODAY ? 'Used' : 'Expected'} {(inspectValue * cfg.factor).toFixed(cfg.decimals)}{cfg.unit}</span>
-                {inspect > TODAY && <span>Range {((USED + (inspect - TODAY) * LOW) * cfg.factor).toFixed(cfg.decimals)} to {((USED + (inspect - TODAY) * HIGH) * cfg.factor).toFixed(cfg.decimals)}{cfg.unit}</span>}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+        <aside className={s.ledger} aria-label="Figures and warnings">
+          <dl className={s.stats}>
+            <div className={s.stat}>
+              <dt className={s.statLabel}>Drawn so far</dt>
+              <dd className={s.statValue}><InlineCounter value={USED * cfg.factor} decimals={cfg.decimals} /><span className={s.unit}>{cfg.unit}</span></dd>
+              <dd className={s.statNote}>{m.usedPct}% of the allowance</dd>
+            </div>
+            <div className={s.stat}>
+              <dt className={s.statLabel}>Expected on Sep 30</dt>
+              <dd className={s.statValue}><InlineCounter value={m.projected * cfg.factor} decimals={cfg.decimals} /><span className={s.unit}>{cfg.unit}</span></dd>
+              <dd className={s.statNote}>Between {m.fmt(m.low)} and {m.fmt(m.high)}{cfg.unit}</dd>
+            </div>
+            <div className={s.stat}>
+              <dt className={s.statLabel}>Extra cost</dt>
+              <dd className={s.statValue} data-tone={m.cost > 0 ? 'danger' : undefined}><InlineCounter value={Math.round(m.cost)} prefix="£" /></dd>
+              <dd className={s.statNote}>{cfg.costNote}</dd>
+            </div>
+          </dl>
 
-      <div className={s.alerts} role="group" aria-label="Budget alerts">
-        <span className={s.alertLabel}>Alert at</span>
-        {m.alerts.map((a) => {
-          const on = !!alertsOn[a.p]
-          return (
-            <button key={a.p} type="button" className={s.chip} aria-pressed={on} aria-label={`Alert at ${a.p}%, ${a.text}, ${on ? 'on' : 'off'}`} onClick={() => setAlertsOn((v) => ({ ...v, [a.p]: !v[a.p] }))}>
-              <AnimatePresence initial={false}>
-                {on && (
-                  <motion.span key="check" className={s.check} initial={reduced ? false : { opacity: 0, width: 0 }} animate={{ opacity: 1, width: 'auto' }} exit={reduced ? { opacity: 0 } : { opacity: 0, width: 0 }} transition={spring} aria-hidden="true">
-                    <Check size={14} />
-                  </motion.span>
-                )}
-              </AnimatePresence>
-              <strong>{a.p}%</strong>
-              <span>{a.text}</span>
-            </button>
-          )
-        })}
+          <ul className={s.alerts} aria-label="Allowance warnings">
+            {m.alerts.map((a) => {
+              const on = !!alertsOn[a.p]
+              return (
+                <li key={a.p}>
+                  <button type="button" className={s.alertRow} aria-pressed={on} aria-label={`Warn at ${a.p}%, ${a.text}, ${on ? 'on' : 'off'}`} onClick={() => setAlertsOn((v) => ({ ...v, [a.p]: !v[a.p] }))}>
+                    <strong>Warn at {a.p}%</strong>
+                    <span className={s.alertText}>{a.text}</span>
+                    <span className={s.track} aria-hidden="true"><span className={s.knob} /></span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </aside>
       </div>
-
-      <ul className={s.legend} aria-label="Legend">
-        <li><span className={s.swSolid} aria-hidden="true" />Actual</li>
-        <li><span className={s.swDash} aria-hidden="true" />Forecast</li>
-        <li><span className={s.swBand} aria-hidden="true" />Likely range</li>
-        <li><span className={s.swOver} aria-hidden="true" />Over budget</li>
-      </ul>
     </section>
   )
 }

@@ -65,17 +65,17 @@ export interface ReviewSubmission {
 }
 
 export interface CodeReviewProps {
-  /** Title, number, branches and author shown in the header. */
+  /** Title, number, branches and author shown in the header at the top. */
   pull?: PullRequest
-  /** Changed files, shown as tabs in this order. */
+  /** Changed files, listed in the tab strip in this order. */
   files?: ReviewFile[]
-  /** Existing conversations, anchored under a line id. Resolved threads start folded. */
+  /** Existing conversations, anchored under a line id. Settled threads start folded. */
   threads?: ReviewThread[]
-  /** The person reviewing. New comments and replies are written as them. */
+  /** The person reviewing. New notes and replies are written as them. */
   viewer?: Person
   /** The file shown first. Defaults to the first file with an open conversation. */
   defaultFileId?: string
-  /** Called when a line comment is added. */
+  /** Called when a line note is added. */
   onComment?: (thread: ReviewThread) => void
   /** Called when a reply is posted. */
   onReply?: (threadId: string, comment: ReviewComment) => void
@@ -85,128 +85,132 @@ export interface CodeReviewProps {
   onApplySuggestion?: (thread: ReviewThread, lines: DiffLine[]) => void
   /** Called when a file is marked viewed or not viewed. */
   onViewedChange?: (fileId: string, viewed: boolean) => void
-  /** Sends the approval with its pending comments. A rejected promise shows Try again. */
+  /** Sends the approval with its pending notes. A rejected promise shows Try again. */
   onSubmitReview?: (review: ReviewSubmission) => void | Promise<void>
   /** Class on the root element. */
   className?: string
 }
 
-const text = (lines: string[]): { kind: 'ctx' | 'add' | 'del'; text: string }[] => lines.map((t) => ({ kind: 'add', text: t }))
-const adds = (prefix: string, lines: string[]): DiffLine[] => text(lines).map((l, i) => ({ id: `${prefix}${i + 1}`, ...l }))
+const adds = (prefix: string, lines: string[]): DiffLine[] => lines.map((text, i) => ({ id: `${prefix}${i + 1}`, kind: 'add', text }))
 
 const sampleFiles: ReviewFile[] = [
   {
-    id: 'backoff',
-    path: 'src/webhooks/backoff.ts',
+    id: 'closure',
+    path: 'tide/closure.ts',
     language: 'ts',
     status: 'added',
     lines: [
-      { id: 'b-h', kind: 'hunk', oldStart: 0, newStart: 1 },
-      ...adds('b', [
-        'export const MAX_ATTEMPTS = 8;',
-        'const BASE_DELAY_MS = 30_000;',
+      { id: 'c-h', kind: 'hunk', oldStart: 0, newStart: 1 },
+      ...adds('c', [
+        'export const SAFETY_MARGIN_MIN = 15;',
+        'const DAY_MIN = 1440;',
+        '',
+        'export interface Closure {',
+        '  start: number;',
+        '  end: number;',
+        '}',
         '',
         '/**',
-        ' * Exponential backoff with full jitter, so retries from many',
-        ' * endpoints never land on the queue at the same moment.',
+        ' * A sailing is skipped when its slot falls inside a closure,',
+        ' * widened by a margin on both sides.',
         ' */',
-        'export function nextDelay(attempt: number, random = Math.random) {',
-        '  const ceiling = BASE_DELAY_MS * 2 ** (attempt - 1);',
-        '  return Math.round(random() * ceiling);',
+        'export function overlaps(slot: number, closure: Closure) {',
+        '  const from = closure.start - SAFETY_MARGIN_MIN;',
+        '  const to = closure.end + SAFETY_MARGIN_MIN;',
+        '  return slot >= from && slot <= to;',
         '}',
       ]),
     ],
   },
   {
-    id: 'deliver',
-    path: 'src/webhooks/deliver.ts',
+    id: 'sailings',
+    path: 'board/sailings.ts',
     language: 'ts',
     status: 'modified',
     lines: [
-      { id: 'd-h', kind: 'hunk', oldStart: 14, newStart: 14 },
-      { id: 'd1', kind: 'ctx', text: 'export async function deliver(job: Job) {' },
-      { id: 'd2', kind: 'ctx', text: '  const res = await post(job.url, job.body);' },
-      { id: 'd3', kind: 'del', text: '  if (!res.ok) throw new Error("failed");' },
-      { id: 'd4', kind: 'add', text: '  if (!res.ok) {' },
-      { id: 'd5', kind: 'add', text: '    return queue.retry(job, nextDelay(job.attempt));' },
-      { id: 'd6', kind: 'add', text: '  }' },
-      { id: 'd7', kind: 'ctx', text: '  return res;' },
-      { id: 'd8', kind: 'ctx', text: '}' },
+      { id: 's-h', kind: 'hunk', oldStart: 22, newStart: 22 },
+      { id: 's1', kind: 'ctx', text: 'export function visibleSailings(all: Sailing[], closures: Closure[]) {' },
+      { id: 's2', kind: 'ctx', text: '  return all.filter((sailing) => {' },
+      { id: 's3', kind: 'del', text: '    return sailing.status !== "cancelled";' },
+      { id: 's4', kind: 'add', text: '    if (sailing.status === "cancelled") return false;' },
+      { id: 's5', kind: 'add', text: '    return !closures.some((c) => overlaps(sailing.slot, c));' },
+      { id: 's6', kind: 'ctx', text: '  });' },
+      { id: 's7', kind: 'ctx', text: '}' },
     ],
   },
   {
-    id: 'deliver-test',
-    path: 'src/webhooks/deliver.test.ts',
+    id: 'closure-test',
+    path: 'tide/closure.test.ts',
     language: 'ts',
     status: 'added',
     lines: [
       { id: 't-h', kind: 'hunk', oldStart: 0, newStart: 1 },
       ...adds('t', [
-        "import { nextDelay } from './backoff';",
+        "import { overlaps } from './closure';",
         '',
-        "test('delays double with each attempt', () => {",
-        '  expect(nextDelay(2, () => 1)).toBe(60_000);',
+        "test('a closure is widened by the margin', () => {",
+        '  expect(overlaps(585, { start: 600, end: 660 })).toBe(true);',
         '});',
       ]),
     ],
   },
   {
-    id: 'queues',
-    path: 'src/webhooks/queues.ts',
+    id: 'config',
+    path: 'board/config.ts',
     language: 'ts',
     status: 'modified',
     lines: [
-      { id: 'q-h', kind: 'hunk', oldStart: 3, newStart: 3 },
-      { id: 'q1', kind: 'ctx', text: 'export const queue = createQueue({' },
-      { id: 'q2', kind: 'del', text: '  attempts: 3,' },
-      { id: 'q3', kind: 'add', text: '  attempts: MAX_ATTEMPTS,' },
-      { id: 'q4', kind: 'ctx', text: '});' },
+      { id: 'g-h', kind: 'hunk', oldStart: 4, newStart: 4 },
+      { id: 'g1', kind: 'ctx', text: 'export const boardConfig = {' },
+      { id: 'g2', kind: 'del', text: '  showClosures: false,' },
+      { id: 'g3', kind: 'add', text: '  showClosures: true,' },
+      { id: 'g4', kind: 'ctx', text: '};' },
     ],
   },
   {
-    id: 'readme',
-    path: 'docs/webhooks.md',
+    id: 'notes',
+    path: 'docs/closures.md',
     language: 'md',
     status: 'modified',
     lines: [
-      { id: 'r-h', kind: 'hunk', oldStart: 20, newStart: 20 },
-      { id: 'r1', kind: 'ctx', text: '## Retries' },
-      { id: 'r2', kind: 'del', text: 'Failed deliveries are retried three times.' },
-      { id: 'r3', kind: 'add', text: 'Failed deliveries are retried up to eight times with jitter.' },
+      { id: 'n-h', kind: 'hunk', oldStart: 9, newStart: 9 },
+      { id: 'n1', kind: 'ctx', text: '## Tide closures' },
+      { id: 'n2', kind: 'del', text: 'Sailings during a closure are shown as late.' },
+      { id: 'n3', kind: 'add', text: 'Sailings inside a closure, or within fifteen minutes of one, are hidden.' },
     ],
   },
 ]
 
 const sampleThreads: ReviewThread[] = [
   {
-    id: 'thread-docs',
-    lineId: 'b7',
-    label: 'Lines 4–7',
+    id: 'thread-margin',
+    lineId: 'c11',
+    label: 'Lines 10 to 11',
     resolved: true,
     comments: [
-      { id: 'c1', author: { name: 'Hannah Walsh' }, body: 'Worth saying why we add jitter here.', when: '2 h ago' },
-      { id: 'c2', author: { name: 'Daniel Kim' }, body: 'Added the doc comment.', when: '1 h ago' },
+      { id: 'c1', author: { name: 'Odalys Wren' }, body: 'Say why a margin exists, nobody will guess it from the number.', when: '3 hours ago' },
+      { id: 'c2', author: { name: 'Rhea Lindqvist' }, body: 'Reworded the comment to mention the margin.', when: '2 hours ago' },
     ],
   },
   {
-    id: 'thread-cap',
-    lineId: 'b9',
-    label: 'Line 9',
+    id: 'thread-midnight',
+    lineId: 'c16',
+    label: 'Line 16',
     resolved: false,
-    comments: [{ id: 'c3', author: { name: 'Marcus Johnson' }, body: 'Can we cap retries at 15 minutes? The eighth waits over an hour.', when: '38 min ago' }],
-    suggestion: { replaces: ['b9'], lines: ['  const ceiling = Math.min(BASE_DELAY_MS * 2 ** (attempt - 1), 15 * 60_000);'] },
+    comments: [{ id: 'c3', author: { name: 'Tobias Marchetti' }, body: 'Slots are minutes since midnight, so a closure that runs past midnight never matches. Can we compare around the clock instead?', when: '47 minutes ago' }],
+    suggestion: { replaces: ['c16'], lines: ['  return (slot - from + DAY_MIN) % DAY_MIN <= (to - from + DAY_MIN) % DAY_MIN;'] },
   },
 ]
 
 const samplePull: PullRequest = {
-  title: 'Retry failed webhook deliveries with backoff',
-  number: 2184,
-  repository: 'acme/webhooks',
-  head: 'daniel/webhook-backoff',
+  title: 'Hide sailings that fall inside a tide closure',
+  number: 204,
+  repository: 'quaywell/ferry-board',
+  head: 'rhea/tide-skip',
   base: 'main',
   commits: 4,
-  author: { name: 'Daniel Kim' },
-  opened: '2 hours ago',
+  author: { name: 'Rhea Lindqvist' },
+  opened: '5 hours ago',
 }
 
 /* Line numbers are derived, so edits renumber correctly. */
@@ -229,7 +233,7 @@ function number(lines: DiffLine[]): Numbered[] {
         if (k !== 'add') oc++
         if (k !== 'del') nc++
       }
-      return { line, num: null, header: `@@ -${line.oldStart},${oc} +${line.newStart},${nc} @@` }
+      return { line, num: null, header: `Old ${line.oldStart}, ${oc} lines. New ${line.newStart}, ${nc} lines.` }
     }
     if (line.kind === 'del') return { line, num: o++ }
     const num = n++
@@ -239,7 +243,7 @@ function number(lines: DiffLine[]): Numbered[] {
 }
 
 const KEYWORDS = /^(export|const|function|return|async|await|import|from|new|if|else|let|type|interface|test)$/
-const TYPES = /^(number|string|boolean|void|Job|Math)$/
+const TYPES = /^(number|string|boolean|void|Closure|Sailing|Math)$/
 function highlight(src: string, language: 'ts' | 'md'): ReactNode {
   if (language === 'md') return src
   const trimmed = src.trimStart()
@@ -274,19 +278,19 @@ function Band({ children, track = false, enter = true, sticky = false, label }: 
       aria-label={label}
       initial={enter && !reduced ? { height: 0, opacity: 0 } : false}
       animate={{ height: track && h !== null ? h : 'auto', opacity: 1 }}
-      exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }}
-      transition={reduced ? { duration: 0 } : transitions.collapse}
+      exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
+      transition={reduced ? transitions.instant : transitions.collapse}
     >
       <div ref={inner}>{children}</div>
     </motion.div>
   )
 }
 
-function Avatar({ name, size = 28 }: { name: string; size?: number }) {
-  return <img className={s.avatar} src={v2Avatar(name)} alt="" width={size} height={size} style={{ width: size, height: size }} />
+function Avatar({ name, small = false }: { name: string; small?: boolean }) {
+  return <img className={cx(s.avatar, small && s.avatarSm)} src={v2Avatar(name)} alt="" />
 }
 
-const kindWord = { add: 'added ', del: 'removed ', ctx: '' } as const
+const kindWord = { add: 'new ', del: 'dropped ', ctx: '' } as const
 
 interface BoxProps {
   num: number
@@ -315,12 +319,12 @@ function CommentBox({ num, original, canSuggest, onPost, onClose }: BoxProps) {
   }
   return (
     <div className={s.box} onKeyDown={keys}>
-      <textarea ref={area} className={s.field} rows={2} aria-label={`Comment on line ${num}`} placeholder="Leave a comment" value={body} onChange={(e) => setBody(e.target.value)} />
-      {suggest && <textarea className={cx(s.field, s.mono)} rows={2} aria-label="Suggested replacement" value={code} onChange={(e) => setCode(e.target.value)} spellCheck={false} />}
+      <textarea ref={area} className={s.field} rows={2} aria-label={`Note on line ${num}`} placeholder="What should change on this line?" value={body} onChange={(e) => setBody(e.target.value)} />
+      {suggest && <textarea className={cx(s.field, s.mono)} rows={2} aria-label="Edited version of this line" value={code} onChange={(e) => setCode(e.target.value)} spellCheck={false} />}
       <div className={s.actions}>
         {canSuggest && (
           <button type="button" className={s.chip} aria-pressed={suggest} onClick={() => setSuggest(!suggest)}>
-            Suggest a change
+            Suggest an edit
           </button>
         )}
         <span className={s.grow} />
@@ -357,20 +361,20 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
     setDraft('')
     setReplying(false)
   }
-  const swap = reduced ? { duration: 0 } : transitions.enter
+  const swap = reduced ? transitions.instant : transitions.enter
   return (
     <AnimatePresence mode="popLayout" initial={false}>
       {fold ? (
-        <motion.button key="fold" type="button" className={s.folded} aria-expanded={false} onClick={onToggle} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={swap}>
+        <motion.button key="fold" type="button" className={s.folded} aria-expanded={false} onClick={onToggle} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.instant }} transition={swap}>
           <Check size={14} aria-hidden className={s.okIcon} />
-          <span>Resolved · {thread.label}</span>
+          <span>Settled, {thread.label}</span>
           <span className={s.faces}>
-            {people.map((p) => <Avatar key={p} name={p} size={24} />)}
+            {people.map((p) => <Avatar key={p} name={p} small />)}
           </span>
           <ChevronRight size={14} aria-hidden className={s.chev} />
         </motion.button>
       ) : (
-        <motion.div key="open" className={s.thread} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={swap}>
+        <motion.div key="open" className={s.thread} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.instant }} transition={swap}>
           <div className={s.threadHead}>
             <span className={s.muted}>{thread.label}</span>
             {thread.resolved && (
@@ -392,11 +396,11 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
           ))}
           {thread.suggestion && (
             <div className={s.suggestion}>
-              <div className={s.suggestionHead}>Suggested change</div>
+              <div className={s.suggestionHead}>Edit offered</div>
               {suggestionRows.map((r, i) => (
                 <div key={i} className={cx(s.sRow, r.sign === '+' ? s.sAdd : s.sDel)}>
                   <span aria-hidden className={s.sSign}>{r.sign === '+' ? '+' : '−'}</span>
-                  <span className={s.sr}>{r.sign === '+' ? 'Added: ' : 'Removed: '}</span>
+                  <span className={s.sr}>{r.sign === '+' ? 'New line: ' : 'Dropped line: '}</span>
                   <code>{r.text}</code>
                 </div>
               ))}
@@ -405,15 +409,15 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
           <div className={s.actions}>
             {thread.suggestion && !thread.resolved && (
               <Button size="sm" disabled={thread.suggestion.applied} onClick={onApply}>
-                {thread.suggestion.applied ? <><Check size={14} aria-hidden /> Applied</> : 'Apply suggestion'}
+                {thread.suggestion.applied ? <><Check size={14} aria-hidden /> Applied</> : 'Take this edit'}
               </Button>
             )}
             {thread.suggestion && thread.resolved && thread.suggestion.applied && <span className={s.appliedNote}><Check size={14} aria-hidden /> Applied</span>}
             <button ref={replyButton} type="button" className={s.textButton} aria-expanded={replying} onClick={() => setReplying(!replying)}>
-              Reply
+              Answer
             </button>
             <button type="button" className={s.textButton} onClick={onResolve}>
-              {thread.resolved ? 'Reopen' : 'Resolve'}
+              {thread.resolved ? 'Reopen' : 'Settle'}
             </button>
           </div>
           {replying && (
@@ -430,11 +434,11 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
                 }
               }}
             >
-              <textarea ref={replyRef} className={s.field} rows={2} aria-label="Reply" placeholder="Reply" value={draft} onChange={(e) => setDraft(e.target.value)} />
+              <textarea ref={replyRef} className={s.field} rows={2} aria-label="Answer" placeholder="Write an answer" value={draft} onChange={(e) => setDraft(e.target.value)} />
               <div className={s.actions}>
                 <span className={s.grow} />
                 <button type="button" className={s.textButton} onClick={() => setReplying(false)}>Cancel</button>
-                <Button size="sm" disabled={!draft.trim()} onClick={sendReply}>Reply</Button>
+                <Button size="sm" disabled={!draft.trim()} onClick={sendReply}>Post answer</Button>
               </div>
             </div>
           )}
@@ -444,12 +448,12 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
   )
 }
 
-/** A pull request review in one card: file tabs with viewed progress, a tinted diff with line comments, suggestions that rewrite the diff, and an approve button that morphs to Approved. */
+/** A change review in three bands. A header holds the change facts and the Approve button, a strip of file tabs follows with review progress, and the diff fills the width below. Line notes, replies and edits you can take rewrite the diff in place, and the approval button morphs to Approved. */
 export function CodeReview({
   pull = samplePull,
   files: filesProp = sampleFiles,
   threads: threadsProp = sampleThreads,
-  viewer = { name: 'Olivia Bennett' },
+  viewer = { name: 'Corin Ashdown' },
   defaultFileId,
   onComment,
   onReply,
@@ -507,7 +511,9 @@ export function CodeReview({
   }
   const tabKeys = (e: KeyboardEvent, i: number) => {
     const last = files.length - 1
-    const next = e.key === 'ArrowRight' ? (i + 1) % files.length : e.key === 'ArrowLeft' ? (i - 1 + files.length) % files.length : e.key === 'Home' ? 0 : e.key === 'End' ? last : -1
+    const forward = e.key === 'ArrowDown' || e.key === 'ArrowRight'
+    const back = e.key === 'ArrowUp' || e.key === 'ArrowLeft'
+    const next = forward ? (i + 1) % files.length : back ? (i - 1 + files.length) % files.length : e.key === 'Home' ? 0 : e.key === 'End' ? last : -1
     if (next < 0) return
     e.preventDefault()
     select(files[next].id)
@@ -519,7 +525,7 @@ export function CodeReview({
     const v = !isViewed
     setViewed(v ? [...viewed, file.id] : viewed.filter((x) => x !== file.id))
     onViewedChange?.(file.id, v)
-    announce(`${file.path} marked ${v ? 'viewed' : 'not viewed'}. ${viewed.length + (v ? 1 : -1)} of ${files.length} viewed.`)
+    announce(`${file.path} marked ${v ? 'as reviewed' : 'as not reviewed'}. ${viewed.length + (v ? 1 : -1)} of ${files.length} reviewed.`)
   }
 
   const gutterKeys = (e: KeyboardEvent, id: string) => {
@@ -550,7 +556,7 @@ export function CodeReview({
     setThreads([...threads, thread])
     setBox(null)
     onComment?.(thread)
-    announce(`Comment added on line ${meta.num}.`)
+    announce(`Note added on line ${meta.num}.`)
   }
   const patch = (id: string, fn: (t: ReviewThread) => ReviewThread) => setThreads((all) => all.map((t) => (t.id === id ? fn(t) : t)))
   const resolve = (t: ReviewThread) => {
@@ -558,13 +564,13 @@ export function CodeReview({
     patch(t.id, (x) => ({ ...x, resolved: next }))
     setExpanded((e) => e.filter((x) => x !== t.id))
     onResolve?.(t.id, next)
-    announce(next ? `Conversation on ${t.label.toLowerCase()} resolved.` : `Conversation on ${t.label.toLowerCase()} reopened.`)
+    announce(next ? `Conversation on ${t.label.toLowerCase()} settled.` : `Conversation on ${t.label.toLowerCase()} reopened.`)
   }
   const reply = (t: ReviewThread, body: string) => {
     const c: ReviewComment = { id: `${t.id}-r${++counter.current}`, author: viewer, body, when: 'Just now' }
     patch(t.id, (x) => ({ ...x, comments: [...x.comments, c], pending: true }))
     onReply?.(t.id, c)
-    announce('Reply posted.')
+    announce('Answer posted.')
   }
   const apply = (t: ReviewThread) => {
     const sug = t.suggestion
@@ -610,7 +616,7 @@ export function CodeReview({
       setThreads((all) => all.map((t) => ({ ...t, pending: false })))
       setSent(comments.length)
       setPhase('done')
-      announce(`Review approved with ${comments.length} ${comments.length === 1 ? 'comment' : 'comments'}.`)
+      announce(`Review approved with ${comments.length} ${comments.length === 1 ? 'note' : 'notes'} sent.`)
     } catch {
       if (alive.current) {
         setPhase('error')
@@ -633,7 +639,7 @@ export function CodeReview({
   if (!file) return null
   const panelId = `${uid}-panel`
   const pct = files.length ? viewed.length / files.length : 0
-  const slide = reduced ? 0 : 14 * dir
+  const slide = reduced ? 0 : dir
 
   const items: ReactNode[] = []
   rows.forEach(({ line, num, header }) => {
@@ -646,7 +652,7 @@ export function CodeReview({
       return
     }
     const isFresh = fresh.includes(line.id)
-    const label = `Comment on ${kindWord[line.kind]}line ${num}`
+    const label = `Note on ${kindWord[line.kind]}line ${num}`
     const open = box === line.id
     items.push(
       <Band key={line.id} enter={isFresh}>
@@ -669,7 +675,7 @@ export function CodeReview({
             <span className={s.num}>{num}</span>
           </button>
           <code className={s.code}>
-            <span className={s.sr}>{line.kind === 'add' ? 'Added: ' : line.kind === 'del' ? 'Removed: ' : ''}</span>
+            <span className={s.sr}>{line.kind === 'add' ? 'New line: ' : line.kind === 'del' ? 'Dropped line: ' : ''}</span>
             <span aria-hidden className={s.sign}>{line.kind === 'add' ? '+' : line.kind === 'del' ? '−' : ' '}</span>
             {highlight(line.text, file.language)}
           </code>
@@ -678,7 +684,7 @@ export function CodeReview({
     )
     for (const t of threads.filter((x) => x.lineId === line.id)) {
       items.push(
-        <Band key={`t-${t.id}`} track sticky label={t.resolved ? `Resolved conversation, ${t.label}` : `Conversation, ${t.label}`}>
+        <Band key={`t-${t.id}`} track sticky label={t.resolved ? `Settled conversation, ${t.label}` : `Conversation, ${t.label}`}>
           <ThreadView
             thread={t}
             expanded={expanded.includes(t.id)}
@@ -701,45 +707,43 @@ export function CodeReview({
   })
 
   return (
-    <section className={cx(s.card, className)} aria-label={`Review of ${pull.title}`}>
+    <section data-house="" className={cx(s.card, className)} aria-label={`Review of ${pull.title}`}>
       <header className={s.header}>
-        <div className={s.titleBlock}>
+        <div className={s.headMain}>
           <h2 className={s.title}>
             {pull.title} <span className={s.number}>#{pull.number}</span>
           </h2>
-          <p className={s.meta}>
-            <Avatar name={pull.author.name} size={24} />
-            <span title={`Opened ${pull.opened} in ${pull.repository}`}>
-              <span className={s.name}>{pull.author.name}</span> wants to merge {pull.commits} commits into
-            </span>
-            <code className={s.ref}>{pull.base}</code>
-            <span>from</span>
-            <code className={s.ref}>{pull.head}</code>
+          <p className={s.facts}>
+            <Avatar name={pull.author.name} small />
+            <span><span className={s.name}>{pull.author.name}</span> opened this {pull.opened} in {pull.repository}.</span>
+            <span>{pull.commits} commits from <code className={s.ref}>{pull.head}</code> into <code className={s.ref}>{pull.base}</code>.</span>
           </p>
         </div>
-        <Button className={s.approve} disabled={phase === 'done'} loading={phase === 'pending'} onClick={approve}>
-          {phase === 'done' ? <><Check size={16} aria-hidden /> Approved</> : phase === 'error' ? 'Try again' : 'Approve'}
-        </Button>
+        <div className={s.decision}>
+          <AnimatePresence initial={false}>
+            {phase === 'done' && (
+              <Band key="approved" track>
+                <p className={s.approved}>
+                  <Check size={14} aria-hidden /> Approved by {viewer.name}, {sent} {sent === 1 ? 'note' : 'notes'} sent.
+                </p>
+              </Band>
+            )}
+          </AnimatePresence>
+          <p className={s.decisionHint}>{phase === 'error' ? 'The review did not go through.' : phase === 'done' ? 'Nothing more to send.' : 'Your notes are sent with the approval.'}</p>
+          <Button className={s.approve} disabled={phase === 'done'} loading={phase === 'pending'} onClick={approve}>
+            {phase === 'done' ? <><Check size={16} aria-hidden /> Approved</> : phase === 'error' ? 'Try again' : 'Approve'}
+          </Button>
+        </div>
       </header>
 
-      <AnimatePresence initial={false}>
-        {phase === 'done' && (
-          <Band key="approved" track>
-            <p className={s.approved}>
-              <Check size={14} aria-hidden /> Approved by {viewer.name} with {sent} {sent === 1 ? 'comment' : 'comments'}.
-            </p>
-          </Band>
-        )}
-      </AnimatePresence>
-
-      <div className={s.tabsRow}>
+      <div className={s.strip}>
         <LayoutGroup id={uid}>
-          <div className={s.tabs} role="tablist" aria-label="Changed files">
+          <div className={s.tabs} role="tablist" aria-orientation="horizontal" aria-label="Changed files">
             {files.map((f, i) => {
               const active = f.id === file.id
               const open = openCount(f)
               const done = viewed.includes(f.id)
-              const name = f.path.slice(f.path.lastIndexOf('/') + 1)
+              const cut = f.path.lastIndexOf('/') + 1
               return (
                 <button
                   key={f.id}
@@ -752,16 +756,16 @@ export function CodeReview({
                   id={`${uid}-tab-${f.id}`}
                   aria-selected={active}
                   aria-controls={panelId}
-                  aria-label={`${f.path}${done ? ', viewed' : ''}${open ? `, ${open} open ${open === 1 ? 'conversation' : 'conversations'}` : ''}`}
+                  aria-label={`${f.path}${done ? ', reviewed' : ''}${open ? `, ${open} open ${open === 1 ? 'conversation' : 'conversations'}` : ''}`}
                   tabIndex={active ? 0 : -1}
                   className={cx(s.tab, active && s.tabActive)}
                   onClick={() => select(f.id)}
                   onKeyDown={(e) => tabKeys(e, i)}
                 >
-                  {active && <motion.span layoutId="tab-pill" className={s.pill} transition={reduced ? { duration: 0 } : transitions.morph} />}
+                  {active && <motion.span layoutId="tab-edge" className={s.edge} transition={reduced ? transitions.instant : transitions.morph} />}
                   <span className={s.tabInner} aria-hidden>
                     {done ? <Check size={14} /> : <FileCode2 size={14} />}
-                    <span>{name}</span>
+                    <span className={s.tabName}>{f.path.slice(cut)}</span>
                     {open > 0 && (
                       <span className={s.count}>
                         <MessageSquare size={12} /> {open}
@@ -776,41 +780,45 @@ export function CodeReview({
         <div className={s.progress}>
           <span className={s.progressText}>
             <strong className={s.strong}><InlineCounter value={viewed.length} /></strong>
-            <span className={s.strong}>/{files.length}</span> viewed
+            <span className={s.strong}>/{files.length}</span> reviewed
           </span>
-          <span className={s.track} role="progressbar" aria-label="Files viewed" aria-valuemin={0} aria-valuemax={files.length} aria-valuenow={viewed.length}>
-            <motion.span className={s.fill} initial={false} animate={{ scaleX: pct }} transition={reduced ? { duration: 0 } : transitions.spring} />
+          <span className={s.track} role="progressbar" aria-label="Files reviewed" aria-valuemin={0} aria-valuemax={files.length} aria-valuenow={viewed.length}>
+            <motion.span className={s.fill} initial={false} animate={{ scaleX: pct }} transition={reduced ? transitions.instant : transitions.spring} />
           </span>
         </div>
       </div>
 
-      <div className={s.fileBar}>
-        <span className={s.path}>
-          {file.path.slice(0, slash)}
-          <span className={s.fileName}>{file.path.slice(slash)}</span>
-        </span>
-        {file.status === 'added' && <span className={s.badge}>New</span>}
-        <span className={s.statAdd}>+{stat.a}</span>
-        <span className={s.statDel}>−{stat.d}</span>
-        <button type="button" role="checkbox" aria-checked={isViewed} className={s.viewed} onClick={toggleViewed}>
-          <span className={cx(s.box2, isViewed && s.box2On)} aria-hidden>{isViewed && <Check size={12} />}</span>
-          Viewed
-        </button>
-      </div>
+      <div className={s.split}>
+        <div className={s.main}>
+          <div className={s.fileBar}>
+            <span className={s.path}>
+              {file.path.slice(0, slash)}
+              <span className={s.fileName}>{file.path.slice(slash)}</span>
+            </span>
+            {file.status === 'added' && <span className={s.badge}>New file</span>}
+            <span className={s.statAdd}>+{stat.a}</span>
+            <span className={s.statDel}>−{stat.d}</span>
+            <button type="button" role="checkbox" aria-checked={isViewed} className={s.viewed} onClick={toggleViewed}>
+              <span className={cx(s.box2, isViewed && s.box2On)} aria-hidden>{isViewed && <Check size={12} />}</span>
+              Reviewed
+            </button>
+          </div>
 
-      <div className={s.scroller} id={panelId} role="tabpanel" aria-labelledby={`${uid}-tab-${file.id}`}>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={file.id}
-            className={s.lines}
-            initial={{ opacity: 0, x: slide }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.instant } }}
-            transition={reduced ? { duration: 0 } : transitions.enter}
-          >
-            <AnimatePresence initial={false}>{items}</AnimatePresence>
-          </motion.div>
-        </AnimatePresence>
+          <div className={s.scroller} id={panelId} role="tabpanel" aria-labelledby={`${uid}-tab-${file.id}`}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={file.id}
+                className={s.lines}
+                initial={{ opacity: 0, x: slide * 14 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, transition: { duration: duration.instant } }}
+                transition={reduced ? transitions.instant : transitions.enter}
+              >
+                <AnimatePresence initial={false}>{items}</AnimatePresence>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
       </div>
       <p className={s.sr} role="status" aria-live="polite">{note}</p>
     </section>

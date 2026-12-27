@@ -1,34 +1,57 @@
 'use client'
-import * as Popover from '@radix-ui/react-popover'
 import { AnimatePresence, motion } from 'motion/react'
 import { Pause, Play, RefreshCw, UserMinus, UserPlus } from 'lucide-react'
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
-import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { cx } from '../../../utilities/cx'
 import { InlineCounter } from '../../kit/kit'
 import s from './live-presence.module.css'
 
-/** Whether someone is working, away or typing right now. */
+/** Whether someone is on a line, resting or logging a flight right now. */
 export type PresenceStatus = 'active' | 'idle' | 'typing'
-/** One person in the stack. `id` keys the avatar so the same person keeps their place. */
+/** One person in the stack. `id` keys the chip so the same person keeps their place. `src` swaps the initials for a picture. */
 export type PresencePerson = { id: string; name: string; src?: string; status?: PresenceStatus; detail?: string }
 
 const SIZES = { sm: 28, md: 36, lg: 44 } as const
-const STEP = 0.7
-const statusText: Record<PresenceStatus, string> = { active: 'Active now', idle: 'Idle', typing: 'Typing' }
+const GAP = 4
+const statusText: Record<PresenceStatus, string> = { active: 'On a line', idle: 'Resting', typing: 'Logging a flight' }
 
-/** Overlapping avatars of the people here now. Joins and leaves animate and the stack reflows; one name label glides between faces; a click lists everyone. */
+const initialsOf = (name: string) => {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  if (words.length > 1) return (words[0][0] + words[words.length - 1][0]).toUpperCase()
+  return (words[0] ?? '?').slice(0, 2).toUpperCase()
+}
+
+/** A person as a square chip with initials. The status is a bar along the chip's lower edge: solid when on a line, three pulsing segments when logging, dashed when resting. */
+function Chip({ person, className }: { person: PresencePerson; className?: string }) {
+  const status = person.status ?? 'active'
+  return (
+    <span className={cx(s.chip, className)} data-status={status}>
+      {person.src ? <img className={s.photo} src={person.src} alt="" /> : <span className={s.initials}>{initialsOf(person.name)}</span>}
+      <span className={s.mark} data-status={status} aria-hidden="true">
+        {status === 'typing' && (
+          <>
+            <i />
+            <i />
+            <i />
+          </>
+        )}
+      </span>
+    </span>
+  )
+}
+
+/** A row of square initial chips for the tether crew. Joins and leaves animate and the row reflows, one name tag glides between chips, and a press unfolds a station list under the row instead of floating over the page. */
 export function PresenceStack({
   people,
   max = 4,
   size = 'md',
   align = 'start',
   selfId,
-  label = 'People here now',
-  heading = 'Here now',
+  label = 'Tether crew',
+  heading = 'Tether stations',
   open,
   defaultOpen = false,
   onOpenChange,
@@ -39,36 +62,38 @@ export function PresenceStack({
 }: {
   /** Everyone here now, in display order. */
   people: readonly PresencePerson[]
-  /** Faces shown before the rest collapse into the +N counter. */
+  /** Chips shown before the rest collapse into the +N chip. */
   max?: number
-  /** Avatar diameter: 28, 36 or 44px. */
+  /** Chip side: 28, 36 or 44px. */
   size?: 'sm' | 'md' | 'lg'
-  /** The side the stack is anchored to. */
+  /** The side the row is anchored to. */
   align?: 'start' | 'end'
-  /** Id of the person using the app. Marked (you) in the hover label and the list. */
+  /** Id of the person using the app. Marked (you) in the name tag and the list. */
   selfId?: string
-  /** Accessible name of the stack button. The count of people is added to it. */
+  /** Accessible name of the row button. The count of people is added to it. */
   label?: string
-  /** Heading of the list, shown with a rolling count. */
+  /** Heading in the header band of the station list, shown with a rolling count. */
   heading?: string
-  /** Whether the list of everyone is open. Pass with onOpenChange to control it. */
+  /** Whether the station list is unfolded. Pass with onOpenChange to control it. */
   open?: boolean
   /** Initial open state when uncontrolled. */
   defaultOpen?: boolean
-  /** Called when the list opens or closes. */
+  /** Called when the station list opens or closes. */
   onOpenChange?: (open: boolean) => void
-  /** Makes each row in the list a button, for example to follow that person's cursor. The list closes after a pick. */
+  /** Makes each list row a button, for example to jump to that person's station. The list folds after a pick. */
   onPersonSelect?: (person: PresencePerson) => void
   /** Announces joins and leaves in a polite live region. */
   announce?: boolean
   /** Class on the root element. */
   className?: string
-  /** Inline styles on the root element. Set --presence-ring to the color behind the stack. */
+  /** Inline styles on the root element. */
   style?: CSSProperties
 }) {
   const reduced = useReducedMotion()
+  const listId = useId()
+  const trigger = useRef<HTMLButtonElement>(null)
   const px = SIZES[size]
-  const step = px * STEP
+  const step = px + GAP
   const [inner, setInner] = useState(defaultOpen)
   const isOpen = open ?? inner
   const [hot, setHot] = useState<number | null>(null)
@@ -91,7 +116,7 @@ export function PresenceStack({
     if (!announce) return
     const joined = people.filter((p) => !before.some((b) => b.id === p.id))
     const left = before.filter((b) => !people.some((p) => p.id === b.id))
-    const text = [...joined.map((p) => `${p.name} joined`), ...left.map((p) => `${p.name} left`)].join('. ')
+    const text = [...joined.map((p) => `${p.name} took a station`), ...left.map((p) => `${p.name} left a station`)].join('. ')
     if (text) setMessage(text)
   }, [people, announce])
 
@@ -107,77 +132,67 @@ export function PresenceStack({
       return Math.max(0, Math.min(shown - 1, from + (e.key === 'ArrowRight' ? 1 : -1)))
     })
   }
+  const onRootKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || !isOpen) return
+    e.preventDefault()
+    setOpen(false)
+    trigger.current?.focus()
+  }
   const hotPerson = hot !== null ? faces[hot] : undefined
   const spring = reduced ? transitions.instant : transitions.morph
-  const dotWidth = (status?: PresenceStatus) => (status === 'typing' ? '1.375rem' : '0.625rem')
 
   return (
-    <div className={cx(s.stack, className)} data-size={size} style={{ ...style, width: reserved }}>
-      <Popover.Root open={isOpen} onOpenChange={setOpen}>
-        <Popover.Trigger asChild>
-          <button
-            type="button"
-            className={s.trigger}
-            onPointerLeave={() => setHot(null)}
-            onBlur={() => setHot(null)}
-            onFocus={(e) => {
-              try {
-                if (e.currentTarget.matches(':focus-visible')) setHot((h) => h ?? 0)
-              } catch {
-                /* selector unsupported: no label until an arrow key is pressed */
-              }
-            }}
-            onKeyDown={onKey}
-          >
-            <span className={s.srOnly}>{`${label}, ${people.length} ${people.length === 1 ? 'person' : 'people'} `}</span>
-            <span className={s.faces} style={{ height: px }}>
-              <AnimatePresence initial={false}>
-                {faces.map((p, i) => (
-                  <motion.span
-                    key={p.id}
-                    className={s.face}
-                    style={{ zIndex: shown - i }}
-                    initial={reduced ? { opacity: 0, x: at(i) } : { opacity: 0, scale: 0.4, x: at(i) }}
-                    animate={{ opacity: 1, scale: 1, x: at(i), y: hot === i && !reduced ? -2 : 0 }}
-                    exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.4, transition: transitions.exit }}
-                    transition={{ x: spring, y: transitions.press, scale: reduced ? transitions.instant : transitions.gesture, opacity: transitions.enter }}
-                    onPointerEnter={() => setHot(i)}
-                  >
-                    <img className={cx(s.photo, p.status === 'idle' && s.idle)} src={p.src ?? v2Avatar(p.name)} alt="" />
-                    <motion.span
-                      className={s.dot}
-                      data-status={p.status ?? 'active'}
-                      initial={false}
-                      animate={{ width: dotWidth(p.status) }}
-                      transition={spring}
-                    >
-                      {p.status === 'typing' && (
-                        <span className={s.typing}>
-                          <i />
-                          <i />
-                          <i />
-                        </span>
-                      )}
-                    </motion.span>
-                  </motion.span>
-                ))}
-                {overflow && (
-                  <motion.span
-                    key="more"
-                    className={cx(s.face, s.more)}
-                    style={{ zIndex: 0 }}
-                    initial={false}
-                    animate={{ opacity: 1, x: at(shown) }}
-                    exit={{ opacity: 0 }}
-                    transition={{ x: spring, opacity: transitions.enter }}
-                  >
-                    <InlineCounter value={extra} prefix="+" />
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </span>
-          </button>
-        </Popover.Trigger>
+    <div data-house="" className={cx(s.wrap, className)} data-align={align} style={style} onKeyDown={onRootKey}>
+      <div className={s.stack} data-size={size} style={{ width: reserved, maxWidth: '100%' }}>
+        <button
+          ref={trigger}
+          type="button"
+          className={s.trigger}
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? listId : undefined}
+          onClick={() => setOpen(!isOpen)}
+          onPointerLeave={() => setHot(null)}
+          onBlur={() => setHot(null)}
+          onFocus={(e) => {
+            try {
+              if (e.currentTarget.matches(':focus-visible')) setHot((h) => h ?? 0)
+            } catch {
+              /* selector unsupported: no label until an arrow key is pressed */
+            }
+          }}
+          onKeyDown={onKey}
+        >
+          <span className={s.srOnly}>{`${label}, ${people.length} ${people.length === 1 ? 'person' : 'people'} `}</span>
+          <span className={s.faces} style={{ height: px }}>
+            <AnimatePresence initial={false}>
+              {faces.map((p, i) => (
+                <motion.span
+                  key={p.id}
+                  className={s.face}
+                  initial={reduced ? { opacity: 0, x: at(i) } : { opacity: 0, y: 8, x: at(i) }}
+                  animate={{ opacity: 1, y: hot === i && !reduced ? -3 : 0, x: at(i) }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: 8, transition: transitions.exit }}
+                  transition={{ x: spring, y: transitions.press, opacity: transitions.enter }}
+                  onPointerEnter={() => setHot(i)}
+                >
+                  <Chip person={p} className={p.id === selfId ? s.self : undefined} />
+                </motion.span>
+              ))}
+              {overflow && (
+                <motion.span
+                  key="more"
+                  className={cx(s.face, s.more)}
+                  initial={false}
+                  animate={{ opacity: 1, x: at(shown) }}
+                  exit={{ opacity: 0 }}
+                  transition={{ x: spring, opacity: transitions.enter }}
+                >
+                  <InlineCounter value={extra} prefix="+" />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </span>
+        </button>
         <AnimatePresence>
           {hotPerson && (
             <motion.span
@@ -193,21 +208,34 @@ export function PresenceStack({
             </motion.span>
           )}
         </AnimatePresence>
-        <Popover.Portal>
-          <Popover.Content className={s.popover} align={align === 'end' ? 'end' : 'start'} sideOffset={8} collisionPadding={8} aria-label={heading}>
-            <div className={s.popoverHead}>
-              <span className={s.popoverTitle}>{heading}</span>
+      </div>
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            key="list"
+            id={listId}
+            role="group"
+            aria-label={heading}
+            className={s.roster}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={reduced ? transitions.instant : transitions.collapse}
+          >
+            <div className={s.rosterHead}>
+              <span className={s.rosterTitle}>{heading}</span>
               <span className={s.count}><InlineCounter value={people.length} /></span>
             </div>
             <ul className={s.rows}>
               <AnimatePresence initial={false}>
                 {people.map((p) => {
+                  const status = p.status ?? 'active'
                   const body = (
                     <>
-                      <img className={cx(s.rowPhoto, p.status === 'idle' && s.idle)} src={p.src ?? v2Avatar(p.name)} alt="" />
+                      <Chip person={p} className={s.rowChip} />
                       <span className={s.rowText}>
                         <span className={s.rowName}>{p.name}{p.id === selfId ? ' (you)' : ''}</span>
-                        <span className={s.rowDetail}>{p.detail ?? statusText[p.status ?? 'active']}</span>
+                        <span className={s.rowDetail}>{statusText[status]}{p.detail ? `. ${p.detail}` : ''}</span>
                       </span>
                     </>
                   )
@@ -239,28 +267,28 @@ export function PresenceStack({
                 })}
               </AnimatePresence>
             </ul>
-          </Popover.Content>
-        </Popover.Portal>
-      </Popover.Root>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <span className={s.srOnly} role="status">{message}</span>
     </div>
   )
 }
 
-const names = ['Ines Okafor', 'Marc Bell', 'Theo Park', 'Lena Weiss', 'Sam Idris', 'Kai Mori', 'Ana Ruiz']
+const names = ['Halvard Brekke', 'Yasmin Odeh', 'Teodor Lindqvist', 'Nia Okwuosa', 'Rafferty Vale', 'Bettina Corso', 'Kenji Arakawa']
 const cycle: PresenceStatus[] = ['active', 'typing', 'idle']
 
-/** The people shown by the legacy component: a list of names. Joins and leaves are simulated when `simulate` is on. */
+/** The crew shown by the first version of this component: a list of names. Arrivals and departures are simulated when `simulate` is on. */
 export function LivePresence({
   people,
   limit = 4,
   simulate = true,
 }: {
-  /** Names of the people here now. Leave it out to use a simulated group. */
+  /** Names of the crew at the stations. Leave it out to use a simulated group. */
   people?: string[]
-  /** Faces shown before the rest collapse into the +N counter. */
+  /** Chips shown before the rest collapse into the +N chip. */
   limit?: number
-  /** Whether a sample group joins and leaves on its own. */
+  /** Whether a sample crew arrives and leaves on its own. */
   simulate?: boolean
 }) {
   const [sim, setSim] = useState(names.slice(0, 3))
@@ -268,35 +296,35 @@ export function LivePresence({
   const here = people ?? sim
   const list: PresencePerson[] = here.map((name, i) => ({ id: name, name, status: i % 3 === 1 ? 'typing' : i % 3 === 2 ? 'idle' : 'active' }))
   return (
-    <div className={s.inline}>
+    <div data-house="" className={s.inline}>
       <PresenceStack people={list} max={limit} />
       <span className={s.muted}>
-        <InlineCounter value={here.length} suffix=" online" />
+        <InlineCounter value={here.length} suffix=" at stations" />
       </span>
     </div>
   )
 }
 
 const pool: PresencePerson[] = [
-  { id: 'kai', name: 'Kai Mori', status: 'active' },
-  { id: 'ana', name: 'Ana Ruiz', status: 'active' },
-  { id: 'priya', name: 'Priya Nair', status: 'typing' },
-  { id: 'omar', name: 'Omar Haddad', status: 'active' },
-  { id: 'elif', name: 'Elif Demir', status: 'idle' },
-  { id: 'noa', name: 'Noa Berg', status: 'active' },
+  { id: 'imre', name: 'Imre Szabo', status: 'active' },
+  { id: 'wanjiru', name: 'Wanjiru Kamau', status: 'active' },
+  { id: 'soren', name: 'Soren Falk', status: 'typing' },
+  { id: 'dagny', name: 'Dagny Holm', status: 'active' },
+  { id: 'pia', name: 'Pia Verhoeven', status: 'idle' },
+  { id: 'oskar', name: 'Oskar Dahl', status: 'active' },
 ]
 const start: PresencePerson[] = [
-  { id: 'you', name: 'You', status: 'active', detail: 'Editing the roadmap' },
-  { id: 'ines', name: 'Ines Okafor', status: 'typing', detail: 'Typing in Milestones' },
-  { id: 'theo', name: 'Theo Park', status: 'idle' },
-  { id: 'lena', name: 'Lena Weiss', status: 'idle' },
-  { id: 'marc', name: 'Marc Bell', status: 'active', detail: 'Reviewing the budget' },
-  { id: 'sam', name: 'Sam Idris', status: 'active' },
+  { id: 'you', name: 'You', status: 'active', detail: 'Calling the tether check' },
+  { id: 'halvard', name: 'Halvard Brekke', status: 'typing', detail: 'Logging line tension' },
+  { id: 'yasmin', name: 'Yasmin Odeh', status: 'idle' },
+  { id: 'teodor', name: 'Teodor Lindqvist', status: 'idle' },
+  { id: 'nia', name: 'Nia Okwuosa', status: 'active', detail: 'Watching the winch' },
+  { id: 'rafferty', name: 'Rafferty Vale', status: 'active' },
 ]
 
-/** The reference state: a document card with a presence stack and four buttons that add, remove and update people. */
-export function LivePresenceDemo({ title = 'Q3 launch plan' }: {
-  /** Title of the document card. */
+/** The reference state: a tether board panel. The crew row and its count sit on the left. A vertical menu on the right adds, removes and updates people, and pauses the simulated changes. */
+export function LivePresenceDemo({ title = 'Tether line stations' }: {
+  /** Title in the header band of the panel. */
   title?: string
 }) {
   const [people, setPeople] = useState<PresencePerson[]>(start)
@@ -327,34 +355,45 @@ export function LivePresenceDemo({ title = 'Q3 launch plan' }: {
 
   const others = people.length - 1
   return (
-    <div className={s.demo}>
-      <section className={s.card} aria-label={title}>
-        <div className={s.cardText}>
-          <h3 className={s.cardTitle}>{title}</h3>
+    <section data-house="" className={s.panel} aria-label={title}>
+      <header className={s.panelHead}>
+        <h3 className={s.panelTitle}>{title}</h3>
+        {paused && <span className={s.pill}>Paused</span>}
+      </header>
+      <div className={s.panelBody}>
+        <div className={s.main}>
           <p className={s.cardNote} role="status">
-            You and <InlineCounter value={others} /> {others === 1 ? 'other' : 'others'}
+            Sample crew: you and <InlineCounter value={others} /> {others === 1 ? 'other' : 'others'} at the stations
           </p>
+          <PresenceStack people={people} selfId="you" />
         </div>
-        <PresenceStack people={people} selfId="you" align="end" />
-      </section>
-      <div className={s.actions}>
-        <button type="button" className={s.action} onClick={join}>
-          <UserPlus size={16} aria-hidden="true" />
-          Join
-        </button>
-        <button type="button" className={s.action} onClick={leave}>
-          <UserMinus size={16} aria-hidden="true" />
-          Leave
-        </button>
-        <button type="button" className={s.action} onClick={() => rotate()}>
-          <RefreshCw size={16} aria-hidden="true" />
-          Status
-        </button>
-        <button type="button" className={s.action} onClick={() => setPaused((v) => !v)}>
-          {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-          {paused ? 'Resume' : 'Pause'}
-        </button>
+        <ul className={s.menu} aria-label="Crew actions">
+          <li>
+            <button type="button" className={s.item} onClick={join}>
+              <UserPlus size={16} aria-hidden="true" />
+              Join
+            </button>
+          </li>
+          <li>
+            <button type="button" className={s.item} onClick={leave}>
+              <UserMinus size={16} aria-hidden="true" />
+              Leave
+            </button>
+          </li>
+          <li>
+            <button type="button" className={s.item} onClick={() => rotate()}>
+              <RefreshCw size={16} aria-hidden="true" />
+              Status
+            </button>
+          </li>
+          <li>
+            <button type="button" className={s.item} onClick={() => setPaused((v) => !v)}>
+              {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+              {paused ? 'Resume' : 'Pause'}
+            </button>
+          </li>
+        </ul>
       </div>
-    </div>
+    </section>
   )
 }

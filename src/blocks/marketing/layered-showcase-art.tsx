@@ -1,91 +1,111 @@
 'use client'
-// Artwork for layered-showcase. Kept in its own file; it also exports the flat screen as a small item of its own.
-import { BarChart3, Check, Home, User, Wallet } from 'lucide-react'
-import { art } from '../../utilities/art'
-import { v2Avatar } from '../../utilities/arc/v2-avatars'
+// Artwork for layered-showcase: a timber cider press drawn as five transparent plates. Kept in its own file; it also exports the assembled press as a small item of its own.
+import type { ReactNode } from 'react'
 import s from './layered-showcase.module.css'
 
-/** Design size of the phone, in px. Every layer is drawn at this size. */
-export const PHONE = { width: 280, height: 620 }
+/** Design size of one plate, in px. Every layer is drawn at this size. */
+export const PLATE = { width: 360, height: 440 }
+/** Older name of PLATE, kept so existing imports keep working. */
+export const PHONE = PLATE
 
-const bars = [40, 22, 52, 26, 70, 95, 24]
-const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+const VIEW = `0 0 ${PLATE.width} ${PLATE.height}`
+const wood = 'var(--surface-muted)'
+const ink = 'var(--text-secondary)'
+const line = 'var(--border-strong)'
 
-/** Layer 1: the device and the background of the screen. */
+function Plate({ children }: { children: ReactNode }) {
+  return <svg className={s.svg} viewBox={VIEW} aria-hidden="true" focusable="false">{children}</svg>
+}
+
+/** Layer 1: the oak frame, the base beam and the juice tray with its spout. */
 export function SurfaceLayer() {
   return (
-    <div className={s.surface}>
-      <span className={s.island} />
-      <span className={s.clock}>9:41</span>
-      <span className={s.signal}><i /><i /><i /><b /></span>
-      <span className={s.btnA} /><span className={s.btnB} /><span className={s.btnC} /><span className={s.btnD} />
-    </div>
+    <Plate>
+      <rect x="1" y="1" width="358" height="438" rx="14" fill="var(--surface)" stroke={line} />
+      <rect x="40" y="372" width="280" height="34" rx="4" fill={wood} stroke={ink} strokeWidth="1.5" />
+      <path d="M64 372 L80 344 H280 L296 372 Z" fill="var(--surface)" stroke={ink} strokeWidth="1.5" />
+      <rect x="30" y="360" width="42" height="9" rx="2" fill="var(--surface)" stroke={ink} strokeWidth="1.5" />
+      <rect x="62" y="56" width="26" height="288" rx="3" fill={wood} stroke={ink} strokeWidth="1.5" />
+      <rect x="272" y="56" width="26" height="288" rx="3" fill={wood} stroke={ink} strokeWidth="1.5" />
+      <rect x="44" y="40" width="272" height="36" rx="4" fill={wood} stroke={ink} strokeWidth="1.5" />
+      <path d="M72 96 V330 M284 96 V330 M60 52 H300 M60 64 H300 M60 390 H300" stroke={line} strokeWidth="1" fill="none" />
+    </Plate>
   )
 }
 
-/** Layer 2: columns, margins and spacing guides. */
+/** Layer 2: painted fill lines and widths, drawn only while the stack is apart. */
 export function GridLayer() {
+  const accent = 'color-mix(in oklab, var(--accent) 70%, transparent)'
   return (
-    <div className={s.grid}>
-      <span className={s.safeTop} />
-      <span className={s.safeBottom} />
-      <div className={s.cols}><i /><i /><i /><i /></div>
-      <span className={s.guideA} /><span className={s.guideB} />
-    </div>
+    <Plate>
+      <path d="M180 28 V424" stroke={accent} strokeDasharray="6 5" fill="none" />
+      <path d="M88 124 H272 M88 116 V132 M272 116 V132" stroke={accent} fill="none" />
+      <path d="M40 176 H320 M40 252 H320 M40 332 H320" stroke={accent} strokeDasharray="4 5" fill="none" />
+      <g className={s.artText} fill="var(--link-accent)">
+        <text x="180" y="110" textAnchor="middle">Basket width 48 cm</text>
+        <text x="46" y="168">Top of the cheese</text>
+        <text x="46" y="244">Cloth line</text>
+        <text x="46" y="324">Tray lip</text>
+      </g>
+    </Plate>
   )
 }
 
-/** Layer 3: type, chart and list. */
+/** Layer 3: six layers of pulp folded in cloths. */
 export function ContentLayer() {
+  const slabs = [0, 1, 2, 3, 4, 5]
   return (
-    <div className={s.content}>
-      <div className={s.topRow}><span>Spending</span><span>September</span></div>
-      <p className={s.amount}>$2,846.20</p>
-      <p className={s.delta}><span aria-hidden="true">{'\u2198'}</span> 12% less than August</p>
-      <div className={s.chart}>
-        {bars.map((h, i) => <span key={i} className={s.bar} data-hot={i === 5 ? '' : undefined} style={{ height: h }} />)}
-      </div>
-      <div className={s.days}>{days.map((d, i) => <span key={i}>{d}</span>)}</div>
-      <div className={s.recent}><span>Recent</span><span className={s.link}>See all</span></div>
-      <ul className={s.rows}>
-        <li><img src={v2Avatar('Sofia Ramirez')} alt="" /><span><b>Sofia Ramirez</b><i>Dinner split</i></span><em className={s.plus}>+$38.00</em></li>
-        <li><img src={art.lamp} alt="" /><span><b>Tavola wine bar</b><i>Food and drink</i></span><em>{'\u2212'}$64.20</em></li>
-      </ul>
-    </div>
+    <Plate>
+      {slabs.map((i) => (
+        <g key={i}>
+          <rect x="96" y={316 - i * 30} width="168" height="8" rx="2" fill="var(--surface)" stroke={ink} strokeWidth="1" />
+          <rect x="100" y={288 - i * 30} width="160" height="28" rx="3" fill="color-mix(in oklab, var(--series-3) 38%, var(--surface))" stroke="var(--series-3)" strokeWidth="1" />
+          <circle cx={120 + (i % 3) * 56} cy={302 - i * 30} r="3" fill="color-mix(in oklab, var(--tone-rose) 60%, var(--surface))" />
+          <circle cx={148 + (i % 2) * 70} cy={298 - i * 30} r="2" fill="color-mix(in oklab, var(--tone-green) 60%, var(--surface))" />
+        </g>
+      ))}
+    </Plate>
   )
 }
 
-/** Layer 4: the period switch and the tab bar. */
+/** Layer 4: the oak screw, the pressing plate and the capstan bar. */
 export function ControlsLayer() {
   return (
-    <div className={s.controls}>
-      <div className={s.segment}><span>Week</span><span data-on="">Month</span><span>Year</span></div>
-      <div className={s.tabs}>
-        <Home size={22} /><BarChart3 size={22} data-on="" /><Wallet size={22} /><User size={22} />
-      </div>
-    </div>
+    <Plate>
+      <rect x="168" y="76" width="24" height="212" rx="3" fill={wood} stroke="var(--foreground)" strokeWidth="1.5" />
+      <path d="M168 100 L192 112 M168 124 L192 136 M168 148 L192 160 M168 172 L192 184 M168 196 L192 208 M168 220 L192 232 M168 244 L192 256" stroke="var(--foreground)" strokeWidth="1.5" fill="none" />
+      <rect x="150" y="68" width="60" height="44" rx="4" fill="var(--surface)" stroke="var(--foreground)" strokeWidth="1.5" />
+      <rect x="64" y="84" width="232" height="12" rx="3" fill={wood} stroke="var(--foreground)" strokeWidth="1.5" />
+      <circle cx="64" cy="90" r="9" fill="var(--surface)" stroke="var(--foreground)" strokeWidth="1.5" />
+      <circle cx="296" cy="90" r="9" fill="var(--surface)" stroke="var(--foreground)" strokeWidth="1.5" />
+      <rect x="104" y="284" width="152" height="14" rx="3" fill="var(--surface)" stroke="var(--foreground)" strokeWidth="1.5" />
+    </Plate>
   )
 }
 
-/** Layer 5: a notification floating above everything. */
+/** Layer 5: a jug of fresh juice with a floating label. */
 export function FloatingLayer() {
   return (
-    <div className={s.floating}>
-      <div className={s.toast}>
-        <Check size={14} className={s.check} />
-        <span className={s.toastTop}><b>Rent paid</b><i>now</i></span>
-        <span className={s.toastBody}>$2,150.00 to Parkside Lofts</span>
-      </div>
-    </div>
+    <Plate>
+      <path d="M250 300 C250 286 262 278 276 278 H312 C326 278 338 286 338 300 V372 C338 384 330 392 318 392 H270 C258 392 250 384 250 372 Z" fill="var(--surface)" stroke="var(--foreground)" strokeWidth="1.5" />
+      <path d="M252 330 H336 V372 C336 383 329 390 318 390 H270 C259 390 252 383 252 372 Z" fill="color-mix(in oklab, var(--series-3) 45%, var(--surface))" />
+      <path d="M338 300 C356 300 356 336 338 336" fill="none" stroke="var(--foreground)" strokeWidth="1.5" />
+      <path d="M52 366 C52 366 46 376 52 380 C58 376 52 366 52 366 Z" fill="color-mix(in oklab, var(--series-3) 60%, var(--surface))" />
+      <g>
+        <rect x="110" y="218" width="216" height="42" rx="6" fill="var(--surface)" stroke="var(--border-strong)" />
+        <text x="122" y="235" className={s.artText} fill="var(--foreground)">Fresh juice</text>
+        <text x="122" y="251" className={s.artText} fill="var(--text-secondary)">62 litres, Kingston Black</text>
+      </g>
+    </Plate>
   )
 }
 
 export const layerArt = [SurfaceLayer, GridLayer, ContentLayer, ControlsLayer, FloatingLayer]
 
-/** The assembled spending screen the exploded view takes apart, shown flat. */
+/** The assembled press the exploded view takes apart, shown flat. */
 export function LayeredShowcaseArt() {
   return (
-    <div className={s.flat} style={{ width: PHONE.width, height: PHONE.height }}>
+    <div className={s.flat} style={{ width: PLATE.width, height: PLATE.height }}>
       {layerArt.map((Layer, i) => <div key={i} className={s.flatLayer}><Layer /></div>)}
     </div>
   )

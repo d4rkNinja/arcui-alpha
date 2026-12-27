@@ -1,6 +1,6 @@
-/** Sample directory for the fictional studio Saltmarsh. Replace with your own records. */
-export type Team = 'Engineering' | 'Design' | 'Go-to-market' | 'Operations'
-export type Office = 'Zürich' | 'London' | 'New York' | 'Remote'
+/** Sample crew for the fictional installer Lumenfield. Replace with your own records. */
+export type Team = 'Rail crew' | 'Wiring crew' | 'Site visits' | 'Dispatch'
+export type Office = 'Harbour yard' | 'Ridgeway yard' | 'Millbrook yard' | 'On the road'
 export type Presence = 'available' | 'busy' | 'out'
 
 export interface DirectoryPerson {
@@ -10,11 +10,11 @@ export interface DirectoryPerson {
   name: string
   /** Job title. */
   role: string
-  /** Department. */
+  /** Team the person works in. */
   team: Team
-  /** Office the person belongs to. */
+  /** Yard the person reports to. */
   office: Office
-  /** City shown on the card when it differs from the office. */
+  /** Town shown on the entry when it differs from the yard. */
   city?: string
   /** Offset from UTC in hours. */
   offset: number
@@ -54,43 +54,44 @@ export const directoryNow = { hour: 13, minute: 32 }
 
 const person = (
   id: string, name: string, role: string, team: Team, office: Office, offset: number, manager: string | null,
-  presence: Presence, extra: Partial<DirectoryPerson> = {},
+  presence: Presence, bio: string, extra: Partial<DirectoryPerson> = {},
 ): DirectoryPerson => ({
-  id, name, role, team, office, offset, start: 9, end: 17, manager, presence,
-  email: `${id.split('-')[0]}@saltmarsh.co`,
-  bio: `${name.split(' ')[0]} works on ${team.toLowerCase()} at Saltmarsh.`,
+  id, name, role, team, office, offset, start: 7, end: 15, manager, presence, bio,
+  email: `${id.split('-')[0]}@lumenfield.example`,
   skills: [],
   ...extra,
 })
 
 export const directoryPeople: DirectoryPerson[] = [
-  person('nathan-cole', 'Nathan Cole', 'Engineering manager', 'Engineering', 'Zürich', 1, 'diane-foster', 'busy', { until: '15:00', skills: ['Planning', 'Architecture', 'Mentoring'] }),
-  person('daniel-kim', 'Daniel Kim', 'Backend engineer', 'Engineering', 'Zürich', 1, 'nathan-cole', 'available', { skills: ['Go', 'Postgres', 'Queues'] }),
-  person('marcus-johnson', 'Marcus Johnson', 'Frontend engineer', 'Engineering', 'London', 0, 'nathan-cole', 'available', { skills: ['React', 'Motion', 'Accessibility'] }),
-  person('mateo-alvarez', 'Mateo Alvarez', 'Mobile engineer', 'Engineering', 'Remote', 0, 'nathan-cole', 'available', { city: 'Lisbon', skills: ['Swift', 'Kotlin'] }),
-  person('olivia-bennett', 'Olivia Bennett', 'Platform engineer', 'Engineering', 'London', 0, 'nathan-cole', 'out', { until: 'Nov 16', skills: ['Kubernetes', 'Terraform'] }),
-  person('jasmine-brooks', 'Jasmine Brooks', 'Design lead', 'Design', 'London', 0, 'diane-foster', 'available', { skills: ['Systems', 'Prototyping', 'Research'] }),
-  person('sofia-ramirez', 'Sofia Ramirez', 'Product designer', 'Design', 'New York', -5, 'jasmine-brooks', 'available', { start: 8, end: 16, skills: ['Figma', 'Illustration'] }),
-  person('ryan-sullivan', 'Ryan Sullivan', 'Head of go-to-market', 'Go-to-market', 'New York', -5, 'diane-foster', 'busy', { until: '16:00', start: 8, end: 16 }),
-  person('hannah-walsh', 'Hannah Walsh', 'Account executive', 'Go-to-market', 'New York', -5, 'ryan-sullivan', 'available', { start: 8, end: 16 }),
-  person('chloe-nguyen', 'Chloe Nguyen', 'Marketing manager', 'Go-to-market', 'London', 0, 'ryan-sullivan', 'available'),
-  person('ava-mitchell', 'Ava Mitchell', 'Customer success', 'Go-to-market', 'Remote', 0, 'ryan-sullivan', 'out', { until: 'Nov 20', city: 'Dublin' }),
-  person('diane-foster', 'Diane Foster', 'Operations lead', 'Operations', 'London', 0, null, 'available', { email: 'diane@saltmarsh.co' }),
-  person('jordan-reyes', 'Jordan Reyes', 'Finance manager', 'Operations', 'London', 0, 'diane-foster', 'available'),
-  person('tyler-hayes', 'Tyler Hayes', 'People partner', 'Operations', 'Zürich', 1, 'jordan-reyes', 'available'),
-  person('andre-williams', 'Andre Williams', 'Office coordinator', 'Operations', 'New York', -5, 'jordan-reyes', 'busy', { until: '14:30', start: 8, end: 16 }),
-  person('emma-collins', 'Emma Collins', 'Legal counsel', 'Operations', 'London', 0, 'jordan-reyes', 'available'),
+  person('wren-castellanos', 'Wren Castellanos', 'Rail crew lead', 'Rail crew', 'Harbour yard', 1, 'halvard-ketteridge', 'busy', 'Chooses the order of roofs each morning, based on wind and the pallet drop.', { until: '15:00', skills: ['Roof planning', 'Wind limits', 'Coaching'] }),
+  person('tobias-ekwueme', 'Tobias Ekwueme', 'Rail fitter', 'Rail crew', 'Millbrook yard', 2, 'wren-castellanos', 'available', 'Sets hooks and rails on tile and slate.', { skills: ['Tile roofs', 'Rail layout', 'Flashing'] }),
+  person('saoirse-lindahl', 'Saoirse Lindahl', 'Rail fitter', 'Rail crew', 'Ridgeway yard', 0, 'wren-castellanos', 'available', 'Specialises in ballasted mounts on flat roofs.', { skills: ['Flat roofs', 'Ballast plans'] }),
+  person('dmitri-falk', 'Dmitri Falk', 'Scaffold hand', 'Rail crew', 'On the road', 0, 'wren-castellanos', 'out', 'Puts up and signs off access scaffolds.', { until: 'Nov 16', city: 'Wexley', skills: ['Scaffold', 'Access plans'] }),
+  person('inez-barrowman', 'Inez Barrowman', 'Wiring crew lead', 'Wiring crew', 'Ridgeway yard', 0, 'halvard-ketteridge', 'available', 'Reads every string test before an array is allowed to go live.', { skills: ['Commissioning', 'Grid rules', 'Coaching'] }),
+  person('kofi-lambert', 'Kofi Lambert', 'Inverter fitter', 'Wiring crew', 'Harbour yard', 1, 'inez-barrowman', 'available', 'Mounts inverters and sets up the monitoring.', { skills: ['Inverters', 'Monitoring', 'Fault finding'] }),
+  person('hana-vukovic', 'Hana Vukovic', 'Test engineer', 'Wiring crew', 'Millbrook yard', 2, 'inez-barrowman', 'busy', 'Runs the final tests and files the grid connection forms.', { until: '16:00', start: 8, end: 16, skills: ['Testing', 'Forms'] }),
+  person('ruaridh-penn', 'Ruaridh Penn', 'Battery fitter', 'Wiring crew', 'Ridgeway yard', 0, 'inez-barrowman', 'available', 'Installs home batteries and backup circuits.', { skills: ['Batteries', 'Backup circuits'] }),
+  person('cosima-ashdown', 'Cosima Ashdown', 'Site visits lead', 'Site visits', 'Harbour yard', 1, 'halvard-ketteridge', 'available', 'Decides how many panels a roof can honestly carry.', { skills: ['Roof surveys', 'Layout', 'Quotes'] }),
+  person('emeka-thorsen', 'Emeka Thorsen', 'Roof surveyor', 'Site visits', 'On the road', 0, 'cosima-ashdown', 'out', 'Measures roofs from a drone and then on foot.', { until: 'Nov 20', city: 'Penrith Vale', skills: ['Drone survey', 'Measuring'] }),
+  person('lucia-marchetti', 'Lucia Marchetti', 'Shade modeller', 'Site visits', 'Ridgeway yard', 0, 'cosima-ashdown', 'available', 'Builds a year of shade for every quote.', { skills: ['Shade models', 'Yield reports'] }),
+  person('halvard-ketteridge', 'Halvard Ketteridge', 'Operations lead', 'Dispatch', 'Harbour yard', 1, null, 'available', 'Looks after the crews, the yards and the calendar.', { email: 'halvard@lumenfield.example' }),
+  person('yasmin-oduya', 'Yasmin Oduya', 'Dispatch manager', 'Dispatch', 'Harbour yard', 1, 'halvard-ketteridge', 'available', 'Fits crews, scaffolds and deliveries into one calendar.', { skills: ['Calendars', 'Logistics'] }),
+  person('bram-nakamura', 'Bram Nakamura', 'Permit clerk', 'Dispatch', 'Millbrook yard', 2, 'yasmin-oduya', 'busy', 'Files council and grid permits for each job.', { until: '14:30', start: 8, end: 16 }),
+  person('tilda-wexcombe', 'Tilda Wexcombe', 'Homeowner liaison', 'Dispatch', 'Ridgeway yard', 0, 'yasmin-oduya', 'available', 'First call for homeowners before, during and after an install.'),
+  person('gus-pelletier', 'Gus Pelletier', 'Yard stock keeper', 'Dispatch', 'Harbour yard', 1, 'yasmin-oduya', 'available', 'Counts panels, rails and cable drums at the yard.'),
+  person('amara-sundqvist', 'Amara Sundqvist', 'Rail fitter', 'Rail crew', 'Harbour yard', 1, 'wren-castellanos', 'available', 'Newest on the rail crew and quick with a torque wrench.', { skills: ['Rail layout', 'Torque checks'] }),
+  person('lev-adebayo', 'Lev Adebayo', 'Cable puller', 'Wiring crew', 'Millbrook yard', 2, 'inez-barrowman', 'busy', 'Runs DC cable through lofts and conduits.', { until: '15:30', skills: ['Cable runs', 'Conduit'] }),
 ]
 
 export const directoryTimeOff: TimeOffRequest[] = [
-  { id: 'to-1', personId: 'marcus-johnson', dates: 'Nov 23 to Nov 27', days: 5, status: 'pending' },
-  { id: 'to-2', personId: 'sofia-ramirez', dates: 'Dec 21 to Dec 31', days: 7, status: 'pending' },
-  { id: 'to-3', personId: 'olivia-bennett', dates: 'Nov 12 to Nov 16', days: 3, status: 'approved' },
+  { id: 'to-1', personId: 'saoirse-lindahl', dates: 'Nov 23 to Nov 27', days: 5, status: 'pending' },
+  { id: 'to-2', personId: 'lucia-marchetti', dates: 'Dec 21 to Dec 31', days: 7, status: 'pending' },
+  { id: 'to-3', personId: 'dmitri-falk', dates: 'Nov 12 to Nov 16', days: 3, status: 'approved' },
 ]
 
-export const departments: Team[] = ['Engineering', 'Design', 'Go-to-market', 'Operations']
-export const offices: Office[] = ['Zürich', 'London', 'New York', 'Remote']
-export const officeOffset: Record<Office, number> = { 'Zürich': 1, London: 0, 'New York': -5, Remote: 0 }
+export const departments: Team[] = ['Rail crew', 'Wiring crew', 'Site visits', 'Dispatch']
+export const offices: Office[] = ['Harbour yard', 'Ridgeway yard', 'Millbrook yard', 'On the road']
+export const officeOffset: Record<Office, number> = { 'Harbour yard': 1, 'Ridgeway yard': 0, 'Millbrook yard': 2, 'On the road': 0 }
 
 /** Local time at an offset from UTC as HH:MM. */
 export function clock(offset: number): string {

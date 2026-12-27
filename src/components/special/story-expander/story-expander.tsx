@@ -4,29 +4,29 @@ import { AnimatePresence, animate, motion, useDragControls, useMotionValue, useT
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type UIEvent, type WheelEvent } from 'react'
 import { scrim, transitions } from '../../../design-system/motion/presets'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { art } from '../../../utilities/art'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { cx } from '../../../utilities/cx'
+import { noteArt } from './story-expander-art'
 import styles from './story-expander.module.css'
 
 export interface ArticleItem {
   /** Unique id. */
   id: string
-  /** Headline drawn on the photo. */
+  /** Headline of the note. */
   title: string
-  /** Short label in the pill on the card. */
+  /** Short label in the chip on the row. */
   tag?: string
   /** Reading time or similar, shown under the title. */
   meta?: string
-  /** Photo address. Keep every photo at the aspectRatio so the morph never distorts. */
+  /** Picture address. Keep every picture at the aspectRatio so the morph never distorts. */
   image: string
-  /** Description of the photo. */
+  /** Description of the picture. */
   imageAlt?: string
-  /** Article content. */
+  /** Note content. */
   body: ReactNode
-  /** Author line shown above the body. */
+  /** Author shown in the margin column beside the body. */
   author?: { name: string; date?: string }
 }
 
@@ -36,13 +36,13 @@ export type Story = ArticleItem
 export interface StoryExpanderProps {
   /** Each item has id, title, image, imageAlt, body, and optional tag, meta and author. */
   items?: ArticleItem[]
-  /** Id of the open article. Leave it out for uncontrolled use. */
+  /** Id of the open note. Leave it out for uncontrolled use. */
   value?: string | null
-  /** Initially open article when uncontrolled. */
+  /** Initially open note when uncontrolled. */
   defaultValue?: string | null
-  /** Called when an article opens or closes. */
+  /** Called when a note opens or closes. */
   onValueChange?: (id: string | null) => void
-  /** Ratio of the card and the article hero. They match, so the morph is a pure scale. */
+  /** Ratio of the row thumbnail and the note picture. They match, so the morph is a pure scale. */
   aspectRatio?: number
   /** Accessible name of the close button. */
   closeLabel?: string
@@ -52,66 +52,65 @@ export interface StoryExpanderProps {
 
 const sample: ArticleItem[] = [
   {
-    id: 'summer-house', tag: 'Case study', title: 'A house built for summer', meta: '5 min read', image: art.coast, imageAlt: 'A modern glass house beside a long pool',
-    author: { name: 'Jasmine Brooks', date: 'Sep 18, 2026' },
+    id: 'dome', tag: 'Maintenance', title: 'Why the dome stopped turning', meta: '7 min to read', image: noteArt.dome, imageAlt: 'The observatory dome at dusk with its slit open',
+    author: { name: 'Ingrid Solberg', date: 'Oct 4, 2026' },
     body: (
       <>
-        <p>The brief was simple and a little unreasonable: all glass on the south side, no air conditioning, and a pool that feels like part of the living room.</p>
-        <p>We started with the roof. A deep overhang shades the glass from the high summer sun but lets the low winter light reach the back wall, which is poured concrete and holds the warmth into the evening.</p>
-        <blockquote>The pool does half the work. Air crossing the water drops a few degrees before it reaches the house.</blockquote>
-        <p>Every pane opens. On a still day the house breathes through the long side; when the wind turns, the clerestory at the back pulls warm air up and out.</p>
-        <p>After two summers the owners have not once wished for a thermostat. The electricity bill is lower than the apartment they left.</p>
+        <p>On the first cold night of the season the dome gave a low grind and stopped a quarter turn short of its target. The telescope was pointed at a patch of wall.</p>
+        <p>The cause was a rail joint that had shrunk in the frost. We shimmed it with a strip of brass and let the rollers settle for a day before trying again.</p>
+        <blockquote>A slow dome is a warning. A silent one is a fault.</blockquote>
+        <p>We now log the motor current at the start of every session. A rising number tells us about trouble weeks before the sky does.</p>
       </>
     ),
   },
   {
-    id: 'lisbon', tag: 'Travel', title: 'Three slow days in Lisbon', meta: '4 min read', image: art.lamp, imageAlt: 'A yellow tram on a steep street',
-    author: { name: 'Mateus Rocha', date: 'Aug 30, 2026' },
+    id: 'comet', tag: 'Observing', title: 'Catching the comet before dawn', meta: '2 min to read', image: noteArt.comet, imageAlt: 'A comet with a long pale tail low over a dark ridge',
+    author: { name: 'Tobias Wren', date: 'Oct 11, 2026' },
     body: (
       <>
-        <p>Start at the top of the hill before the trams fill up. The light is low, the streets are quiet and the river is the color of slate.</p>
-        <p>Spend the middle day on foot. Every stair leads somewhere, and the best lunch is always the place without a menu in English.</p>
-        <blockquote>Plan one thing a day and let the city fill in the rest.</blockquote>
-        <p>On the last evening, take the ferry across and watch the whole waterfront turn gold from the other side.</p>
+        <p>The comet clears the eastern ridge about ninety minutes before sunrise. After that the sky brightens quickly and the tail is gone.</p>
+        <p>We set the first frame at 4:10 and took twelve more at thirty second intervals. The last three were already washed out, so the useful stack is the first ten.</p>
+        <blockquote>Plan for the short window, not the long night.</blockquote>
+        <p>Next time we will frame wider. The tail ran off the edge of the sensor on every exposure.</p>
       </>
     ),
   },
   {
-    id: 'menus', tag: 'Changelog', title: 'Live menus', meta: '2 min read', image: art.vase, imageAlt: 'A plated dish being finished with tweezers',
-    author: { name: 'Priya Nair', date: 'Sep 2, 2026' },
+    id: 'plates', tag: 'Archive', title: 'Scanning the glass plates', meta: '9 min to read', image: noteArt.plates, imageAlt: 'A glass plate negative with a ruled grid and one circled star',
+    author: { name: 'Anneke Vos', date: 'Oct 18, 2026' },
     body: (
       <>
-        <p>Menus now update the moment the kitchen changes them. A sold out dish disappears from every table at once.</p>
-        <p>Prices, allergens and photos live in one place, so the printed card and the screen can never disagree.</p>
-        <blockquote>The kitchen edits once and every guest sees it.</blockquote>
-        <p>Staff can pin a special to the top of the menu for a single service and it clears itself afterwards.</p>
+        <p>The cellar holds about two thousand plates from the first decades of the observatory. Each one is a sheet of glass wrapped in paper that has gone brittle.</p>
+        <p>We scan them flat on a light table, one at a time, and note every handwritten label before the paper falls apart.</p>
+        <blockquote>The circled star on plate 118 is the one our founder spent a winter chasing.</blockquote>
+        <p>Scans are stored beside the catalogue entry, so anyone can compare an old plate with last night's frame.</p>
       </>
     ),
   },
   {
-    id: 'seasons', tag: 'Essay', title: 'Planning in seasons', meta: '6 min read', image: art.mountains, imageAlt: 'Misty ridges at sunset',
-    author: { name: 'Owen Hale', date: 'Sep 9, 2026' },
+    id: 'trails', tag: 'Technique', title: 'A long exposure that held still', meta: '5 min to read', image: noteArt.trails, imageAlt: 'Curved star trails over a dark hill',
+    author: { name: 'Rafael Quintero', date: 'Oct 25, 2026' },
     body: (
       <>
-        <p>Quarterly plans assume the world holds still for three months. Seasons are a better unit: they have a mood, a pace and a natural end.</p>
-        <p>In a growth season we ship and measure. In a harvest season we finish and tidy. In winter we rest, read and decide what to plant next.</p>
-        <blockquote>A team that never rests is only slow in a different way.</blockquote>
-        <p>Name the season at the start of each cycle and say out loud what it is for. Most disagreements about priority turn out to be disagreements about season.</p>
+        <p>Star trails need two things: a clear sky and a mount that does not wander. We spent an evening on the second.</p>
+        <p>Tightening the tripod collar and hanging a sandbag from the centre column cut the drift to less than a pixel an hour.</p>
+        <blockquote>Most blur comes from the ground, not the lens.</blockquote>
+        <p>The final frame is a stack of ninety exposures. Each arc is a star crossing the sky while the mount stayed put.</p>
       </>
     ),
   },
 ]
 
-/** A grid of story cards. A card morphs into a full scrolling article and shrinks back into its slot. */
+/** A ledger of field notes. The thumbnail of a note grows into the picture of a bottom sheet and shrinks back into its row. */
 export function StoryExpander({
-  items = sample, value, defaultValue = null, onValueChange, aspectRatio = 4 / 3, closeLabel = 'Close article', className,
+  items = sample, value, defaultValue = null, onValueChange, aspectRatio = 4 / 3, closeLabel = 'Close note', className,
 }: StoryExpanderProps) {
   const uid = useId()
   const reduced = useReducedMotion()
   const [inner, setInner] = useState<string | null>(defaultValue)
   const openId = value === undefined ? inner : value
   const open = items.find((i) => i.id === openId) ?? null
-  const cardRefs = useRef(new Map<string, HTMLButtonElement>())
+  const rowRefs = useRef(new Map<string, HTMLButtonElement>())
   const lastOpened = useRef<string | null>(null)
   const controls = useDragControls()
   const pull = useMotionValue(0)
@@ -123,7 +122,7 @@ export function StoryExpander({
     setInner(id)
     onValueChange?.(id)
   }
-  const morph = reduced ? { duration: duration.instant } : transitions.layout
+  const morph = reduced ? transitions.instant : transitions.layout
   const onScroll = (e: UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget
     const max = el.scrollHeight - el.clientHeight
@@ -144,7 +143,7 @@ export function StoryExpander({
       const total = wheelPull.current
       wheelPull.current = 0
       if (total > 200) set(null)
-      else animate(pull, 0, reduced ? { duration: duration.instant } : { duration: duration.standard, ease: easing.enter })
+      else animate(pull, 0, reduced ? transitions.instant : transitions.enter)
     }, 140)
   }
   const onDragEnd = (_: unknown, info: PanInfo) => {
@@ -153,51 +152,56 @@ export function StoryExpander({
 
   return (
     <Dialog.Root open={!!open} onOpenChange={(o) => { if (!o) set(null) }}>
-      <div className={cx(styles.root, className)} style={{ '--ratio': aspectRatio } as CSSProperties}>
-        <div className={styles.grid}>
-          {items.map((item) => (
-            <motion.button
-              key={item.id}
-              ref={(n) => { if (n) cardRefs.current.set(item.id, n); else cardRefs.current.delete(item.id) }}
-              layoutId={`${uid}-${item.id}`}
-              transition={morph}
-              type="button"
-              className={styles.card}
-              aria-haspopup="dialog"
-              aria-expanded={openId === item.id}
-              onClick={() => set(item.id)}
-              whileTap={reduced ? undefined : { scale: 0.985 }}
-              style={{ borderRadius: 'var(--radius-surface)' }}
-            >
-              <img className={styles.photo} src={item.image} alt="" draggable={false} />
-              <span className={styles.shade} aria-hidden="true" />
-              {item.tag && <span className={styles.tag}>{item.tag}</span>}
-              <motion.span layout="position" transition={morph} className={styles.caption}>
-                <span className={styles.title}>{item.title}</span>
-                {item.meta && <span className={styles.meta}>{item.meta}</span>}
-              </motion.span>
-            </motion.button>
+      <section className={cx(styles.root, className)} style={{ '--ratio': aspectRatio } as CSSProperties} data-house="" aria-label="Field notes">
+        <header className={styles.head}>
+          <h2 className={styles.heading}>Field notes</h2>
+          <span className={styles.chip}>Sample notes</span>
+        </header>
+        <ul className={styles.list}>
+          {items.map((item, index) => (
+            <li key={item.id} className={styles.item}>
+              <button
+                ref={(n) => { if (n) rowRefs.current.set(item.id, n); else rowRefs.current.delete(item.id) }}
+                type="button"
+                className={styles.row}
+                aria-haspopup="dialog"
+                aria-expanded={openId === item.id}
+                onClick={() => set(item.id)}
+              >
+                <span className={styles.index} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <motion.span layoutId={`${uid}-${item.id}`} transition={morph} className={styles.thumb} style={{ borderRadius: 'var(--frame-radius)' }}>
+                  <img className={styles.photo} src={item.image} alt="" draggable={false} />
+                </motion.span>
+                <span className={styles.text}>
+                  <span className={styles.title}>{item.title}</span>
+                  {item.meta && <span className={styles.meta}>{item.meta}</span>}
+                </span>
+                {item.tag && <span className={styles.tag}>{item.tag}</span>}
+              </button>
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      </section>
       <AnimatePresence>
         {open && (
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild forceMount>
-              <motion.div {...scrim} className={styles.scrim} />
+              <motion.div {...scrim} className={styles.scrim} data-house="" />
             </Dialog.Overlay>
             <Dialog.Content
               asChild
               forceMount
               aria-describedby={undefined}
-              onCloseAutoFocus={(e) => { e.preventDefault(); const id = lastOpened.current; if (id) cardRefs.current.get(id)?.focus() }}
+              onCloseAutoFocus={(e) => { e.preventDefault(); const id = lastOpened.current; if (id) rowRefs.current.get(id)?.focus() }}
             >
-              <div className={styles.stage} style={{ '--ratio': aspectRatio } as CSSProperties}>
+              <div className={styles.stage} style={{ '--ratio': aspectRatio } as CSSProperties} data-house="">
                 <motion.article
-                  layoutId={`${uid}-${open.id}`}
-                  transition={morph}
                   className={styles.sheet}
-                  style={{ borderRadius: 'var(--radius-surface)', y: pull, scale: pullScale }}
+                  style={{ y: pull, scale: pullScale }}
+                  initial={reduced ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={transitions.enter}
                   drag="y"
                   dragControls={controls}
                   dragListener={false}
@@ -207,8 +211,10 @@ export function StoryExpander({
                   onScroll={onScroll}
                   onWheel={onWheel}
                 >
-                  <motion.div className={styles.progress} style={{ scaleX: progress }} aria-hidden="true" />
-                  <div className={styles.closeRow}>
+                  <div className={styles.band}>
+                    <div className={styles.grab} onPointerDown={(e) => controls.start(e)}>
+                      <Dialog.Title className={styles.sheetTitle}>{open.title}</Dialog.Title>
+                    </div>
                     <Dialog.Close asChild>
                       <motion.button
                         type="button"
@@ -216,33 +222,57 @@ export function StoryExpander({
                         aria-label={closeLabel}
                         initial={reduced ? false : { opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: duration.standard, ease: easing.enter, delay: reduced ? 0 : duration.considered }}
+                        transition={{ ...transitions.enter, delay: reduced ? 0 : duration.considered }}
                       >
                         <X size={16} aria-hidden="true" />
                       </motion.button>
                     </Dialog.Close>
+                    <motion.div className={styles.progress} style={{ scaleX: progress }} aria-hidden="true" />
                   </div>
-                  <div className={styles.hero} onPointerDown={(e) => controls.start(e)}>
+                  <motion.div
+                    layoutId={`${uid}-${open.id}`}
+                    transition={morph}
+                    className={styles.hero}
+                    style={{ borderRadius: 'var(--frame-radius)' }}
+                    onPointerDown={(e) => controls.start(e)}
+                  >
                     <img className={styles.photo} src={open.image} alt={open.imageAlt ?? ''} draggable={false} />
-                    <span className={styles.shade} aria-hidden="true" />
-                    <motion.div layout="position" transition={morph} className={styles.caption}>
-                      <Dialog.Title className={styles.title}>{open.title}</Dialog.Title>
-                      {open.meta && <span className={styles.meta}>{open.meta}</span>}
-                    </motion.div>
-                  </div>
+                  </motion.div>
                   <motion.div
                     className={styles.article}
                     initial={reduced ? false : { opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: duration.considered, ease: easing.enter, delay: reduced ? 0 : duration.standard }}
+                    transition={{ ...transitions.page, delay: reduced ? 0 : duration.standard }}
                   >
-                    {open.author && (
-                      <div className={styles.byline}>
-                        <img className={styles.avatar} src={v2Avatar(open.author.name)} alt="" />
-                        <span className={styles.author}>{open.author.name}</span>
-                        {open.author.date && <span className={styles.date}>{open.author.date}</span>}
-                      </div>
-                    )}
+                    <dl className={styles.margin}>
+                      {open.author && (
+                        <>
+                          <dt className={styles.label}>Written by</dt>
+                          <dd className={styles.byline}>
+                            <img className={styles.avatar} src={v2Avatar(open.author.name)} alt="" />
+                            <span className={styles.author}>{open.author.name}</span>
+                          </dd>
+                          {open.author.date && (
+                            <>
+                              <dt className={styles.label}>Filed</dt>
+                              <dd className={styles.value}>{open.author.date}</dd>
+                            </>
+                          )}
+                        </>
+                      )}
+                      {open.tag && (
+                        <>
+                          <dt className={styles.label}>Topic</dt>
+                          <dd className={styles.value}>{open.tag}</dd>
+                        </>
+                      )}
+                      {open.meta && (
+                        <>
+                          <dt className={styles.label}>Length</dt>
+                          <dd className={styles.value}>{open.meta}</dd>
+                        </>
+                      )}
+                    </dl>
                     <div className={styles.prose}>{open.body}</div>
                   </motion.div>
                 </motion.article>

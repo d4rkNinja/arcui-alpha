@@ -1,12 +1,11 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, ArrowRight, Check, Equal, Flag, Loader, Play, RotateCcw, Square, ThumbsDown, Trophy } from 'lucide-react'
+import { Check, Flag, Loader, Play, RotateCcw, Square } from 'lucide-react'
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { duration, easing } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
-import { Popover, PopoverContent, PopoverTrigger } from '../../components/overlays/popover/popover'
 import { ModelMark, type PickerMark } from './model-picker'
 import s from './model-compare.module.css'
 
@@ -17,14 +16,14 @@ export interface ArenaModel {
   mark: PickerMark
   /** Price in US dollars per million output tokens. */
   price: number
-  /** Series token for the leaderboard bar. */
+  /** Series token for the standings bar. */
   color: string
 }
 export interface ArenaPrompt {
   id: string
   label: string
   text: string
-  /** Two scripted answers in markdown. Each round gives one to each side. */
+  /** Two scripted drafts in simple markdown. Each round gives one to each lane. */
   answers: [string, string]
 }
 export interface ArenaVote {
@@ -36,49 +35,51 @@ export interface ArenaVote {
 }
 
 export const arenaModels: ArenaModel[] = [
-  { id: 'opus', name: 'Claude Opus 5.5', provider: 'Anthropic', mark: 'burst', price: 20, color: 'var(--series-1)' },
-  { id: 'sol', name: 'GPT-6.1 Sol', provider: 'Northlight', mark: 'knot', price: 15, color: 'var(--series-2)' },
-  { id: 'argon', name: 'Gemini 4 Argon', provider: 'Meridian', mark: 'spark', price: 12, color: 'var(--series-3)' },
-  { id: 'grok', name: 'Grok 4.7', provider: 'Tidal', mark: 'wave', price: 15, color: 'var(--series-4)' },
-  { id: 'sonnet', name: 'Claude Sonnet 5.5', provider: 'Anthropic', mark: 'burst', price: 10, color: 'var(--series-1)' },
-  { id: 'flash', name: 'DeepSeek V4.1 Flash', provider: 'Quill', mark: 'bolt', price: 1, color: 'var(--series-2)' },
+  { id: 'tern-large', name: 'Tern Large', provider: 'Saltmarsh Labs', mark: 'burst', price: 20, color: 'var(--series-1)' },
+  { id: 'beacon-2', name: 'Beacon 2', provider: 'Harbourlight', mark: 'knot', price: 15, color: 'var(--series-2)' },
+  { id: 'driftwood-archive', name: 'Driftwood Archive', provider: 'Driftwood Audio', mark: 'spark', price: 12, color: 'var(--series-3)' },
+  { id: 'tidepool-live', name: 'Tidepool Live', provider: 'Tidepool', mark: 'wave', price: 15, color: 'var(--series-4)' },
+  { id: 'tern-small', name: 'Tern Small', provider: 'Saltmarsh Labs', mark: 'burst', price: 10, color: 'var(--series-1)' },
+  { id: 'peat-mini', name: 'Peat Mini', provider: 'Peat Works', mark: 'bolt', price: 1, color: 'var(--series-2)' },
 ]
 
 export const arenaPrompts: ArenaPrompt[] = [
   {
-    id: 'sql',
-    label: 'Top customers in SQL',
-    text: 'Write a Postgres query for the top 5 customers by revenue in Q3 2026, with a short note on edge cases.',
+    id: 'weather',
+    label: 'Morning weather read',
+    text: 'Write a 30 second weather read for Skerrow: fog until noon, west wind, and the ferry is still running.',
     answers: [
-      "```sql\nselect c.name, sum(o.total_cents) / 100.0 as revenue\nfrom orders o\njoin customers c on c.id = o.customer_id\nwhere o.status = 'paid'\n  and o.created_at >= '2026-07-01'\n  and o.created_at < '2026-10-01'\ngroup by c.name\norder by revenue desc\nlimit 5;\n```\n\nA few choices worth checking against your schema:\n\n- **Half-open range.** `< '2026-10-01'` keeps every order placed on September 30, which `between` would cut off at midnight.\n- **Paid orders only.** Refunds and drafts are left out. Drop the status filter if you report gross bookings.\n- **Ties.** If two customers share fifth place, swap `limit 5` for `fetch first 5 rows with ties`.",
-      "```sql\nwith q3 as (\n  select customer_id, sum(total_cents) as revenue_cents\n  from orders\n  where status = 'paid'\n    and created_at >= '2026-07-01'\n    and created_at < '2026-10-01'\n  group by customer_id\n)\nselect c.name, q3.revenue_cents\nfrom q3\njoin customers c on c.id = q3.customer_id\norder by q3.revenue_cents desc\nlimit 5;\n```\n\n**Why a CTE:** orders are aggregated first, so the join touches one row per customer instead of one per order.\n\n**Speed tip:** an index on `orders (status, created_at) include (customer_id, total_cents)` turns this into an index-only scan.",
+      "```\n[00:00] Music bed under.\nHOST: Fog on the harbour this morning, Skerrow.\nHOST: It lifts by noon. West wind, light.\nHOST: The ferry is running on time.\n[00:28] Bed out.\n```\n\nNotes for the producer:\n\n- **Pace.** About 70 words, which fits thirty seconds at a calm read.\n- **Ferry line last.** Listeners wait for it, so it closes the read.\n- **Fog.** Say it first so drivers slow down before they hear anything else.",
+      "Good morning, Skerrow. Thick fog is sitting on the harbour and will not clear until about noon.\n\nThe wind comes from the west and stays light. The **ferry is running** to its normal timetable.\n\n- Drive slowly on the shore road.\n- Dip your headlights on the quay.\n\n**Length:** roughly 28 seconds at a steady pace.",
     ],
   },
   {
-    id: 'mutex',
-    label: 'Mutex or semaphore',
-    text: 'When should I use a mutex and when a semaphore?',
+    id: 'ferry',
+    label: 'Ferry delay notice',
+    text: 'Write a short on-air notice that the evening ferry is forty minutes late and when passengers should arrive.',
     answers: [
-      'Use a **mutex** when one thread at a time may touch a resource, and the thread that locks it also unlocks it.\n\nUse a **semaphore** when you count permits:\n\n- A pool of 10 database connections is a semaphore with 10 permits.\n- A producer signals work and a different consumer thread takes it.\n\nIf you only need exclusion, start with a mutex.',
-      'A mutex is a key to a single room. A semaphore is a bouncer with a counter.\n\n- **Mutex:** ownership matters, so only the holder releases it.\n- **Semaphore:** any thread may release, which makes it a signal between threads.\n\nPick the semaphore when the number of permits is not one.',
+      'Here is a notice for the top of the hour.\n\nThe six o clock ferry is running **forty minutes late**. It now sails at twenty to seven.\n\n- Passengers should be on the quay by half past six.\n- Cars board first, then foot passengers.\n\nWe will repeat this at half past.',
+      'Quick update for anyone heading off the island. The evening ferry is delayed by forty minutes.\n\n**New sailing time:** 6:40 pm.\n**Be at the quay by:** 6:30 pm.\n\nIf plans change we will interrupt the music and tell you.',
     ],
   },
   {
-    id: 'meeting',
-    label: 'Decline a meeting',
-    text: 'Help me politely decline a meeting that has no agenda.',
+    id: 'sponsor',
+    label: 'Turn down a sponsor read',
+    text: 'Help me politely turn down a sponsor read that has no script and no end date.',
     answers: [
-      "Thanks for the invite. I can't tell how I would contribute without an agenda, so I will pass for now.\n\nIf you send the goals and the decisions you need, I am glad to review them in writing or join for the part that needs me.",
-      "Hi Sam, I'd like to give this the attention it deserves. Could you share an agenda or the decision you want to make?\n\nOnce I can see where I fit, I will happily join or send my input beforehand.",
+      "Thank you for thinking of Skerrow FM. We cannot air a read without a script, so we will pass for now.\n\nSend the wording and a start and end date and we will gladly take another look.",
+      "Hello, and thanks for the offer. Before we book airtime we need two things: the script and the dates it should run.\n\nOnce we have them we can say yes quickly, or suggest a slot that suits the message.",
     ],
   },
 ]
 
 type Phase = 'idle' | 'running' | 'voting' | 'revealed'
 type Standing = { wins: number; ties: number; losses: number }
+type LaneState = 'waiting' | 'thinking' | 'writing' | 'done' | 'first' | 'stopped'
+const laneLabel: Record<LaneState, string> = { waiting: 'Waiting', thinking: 'Reading the brief', writing: 'Drafting', done: 'Finished', first: 'Landed first', stopped: 'Stopped' }
 const CHUNK_MS = 36
 const THINK = [14, 12]
-const SAMPLE = [{ ttft: 0.77, tps: 159 }, { ttft: 0.71, tps: 160 }]
+const SAMPLE = [{ ttft: 0.48, tps: 112 }, { ttft: 0.93, tps: 134 }]
 const tokensOf = (text: string) => text.match(/\S+\s*/g) ?? []
 const rate = (r?: Standing) => (r ? (r.wins + r.ties / 2) / Math.max(1, r.wins + r.ties + r.losses) : 0)
 const pct = (n: number) => `${Math.round(n * 100)}%`
@@ -89,7 +90,7 @@ function inline(text: string): ReactNode[] {
   )
 }
 
-/** A small markdown subset: paragraphs, bullets, bold, inline code and fenced code. */
+/** A small markdown subset: paragraphs, bullets, bold, inline code and fenced blocks. */
 function Rich({ text }: { text: string }) {
   const out: ReactNode[] = []
   const lines = text.split('\n')
@@ -101,7 +102,7 @@ function Rich({ text }: { text: string }) {
       i++
       while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++])
       i++
-      out.push(<pre key={out.length} className={s.code} tabIndex={0} role="region" aria-label="Code sample"><code>{code.join('\n')}</code></pre>)
+      out.push(<pre key={out.length} className={s.code} tabIndex={0} role="region" aria-label="Cue sheet"><code>{code.join('\n')}</code></pre>)
     } else if (line.startsWith('- ')) {
       const items: string[] = []
       while (i < lines.length && lines[i].startsWith('- ')) items.push(lines[i++].slice(2))
@@ -115,7 +116,7 @@ function Rich({ text }: { text: string }) {
   return <>{out}</>
 }
 
-/** Cross fades a label when `id` changes. */
+/** Cross fades a label when `id` changes. Instant when motion is reduced. */
 function Swap({ id, children }: { id: string; children: ReactNode }) {
   const reduce = useReducedMotion()
   return (
@@ -125,8 +126,8 @@ function Swap({ id, children }: { id: string; children: ReactNode }) {
         className={s.swap}
         initial={reduce ? false : { opacity: 0, y: 2 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, transition: { duration: reduce ? 0 : duration.instant, ease: easing.exit } }}
-        transition={reduce ? { duration: duration.instant * 0 } : { duration: duration.fast, ease: easing.enter }}
+        exit={reduce ? { opacity: 0, transition: transitions.instant } : { opacity: 0, transition: { duration: duration.instant, ease: easing.exit } }}
+        transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}
       >
         {children}
       </motion.span>
@@ -134,7 +135,7 @@ function Swap({ id, children }: { id: string; children: ReactNode }) {
   )
 }
 
-interface PaneProps {
+interface LaneProps {
   letter: 'A' | 'B'
   model: ArenaModel
   words: string[]
@@ -143,18 +144,17 @@ interface PaneProps {
   tick: number
   reveal: boolean
   first: boolean
-  active: boolean
   id: string
   phase: Phase
 }
 
-function Pane({ letter, model, words, count, think, tick, reveal, first, active, id, phase }: PaneProps) {
+function Lane({ letter, model, words, count, think, tick, reveal, first, id, phase }: LaneProps) {
   const body = useRef<HTMLDivElement>(null)
   const follow = useRef(true)
   const idx = letter === 'A' ? 0 : 1
   const done = count >= words.length && words.length > 0
   const thinking = phase === 'running' && tick < think
-  const status = phase === 'idle' ? 'Ready' : thinking ? 'Thinking' : done ? (first ? 'Finished first' : 'Done') : phase === 'running' ? 'Writing' : 'Stopped'
+  const state: LaneState = phase === 'idle' ? 'waiting' : thinking ? 'thinking' : done ? (first ? 'first' : 'done') : phase === 'running' ? 'writing' : 'stopped'
   const text = useMemo(() => words.slice(0, count).join(''), [words, count])
   useEffect(() => {
     const el = body.current
@@ -162,65 +162,63 @@ function Pane({ letter, model, words, count, think, tick, reveal, first, active,
   }, [text])
   const tokens = Math.round(count * 1.5)
   const cost = (tokens * model.price) / 1e6 + 0.0004
-  const label = reveal ? `Model ${letter}, ${model.name}` : `Model ${letter}`
-  const working = status === 'Thinking' || status === 'Writing'
+  const label = reveal ? `Lane ${letter}, ${model.name}` : `Lane ${letter}`
+  const working = state === 'thinking' || state === 'writing'
   return (
-    <section className={s.pane} data-active={active || undefined} aria-label={label}>
-      <header className={s.paneHead}>
-        <span className={s.paneName}>
-          <Swap id={reveal ? model.id : 'blind'}>
-            {reveal ? (<><ModelMark mark={model.mark} size={16} />{model.name}</>) : `Model ${letter}`}
+    <section className={s.lane} aria-label={label}>
+      <div className={s.laneSide}>
+        <span className={s.laneName}>
+          <Swap id={reveal ? model.id : 'hidden'}>
+            {reveal ? (<><ModelMark mark={model.mark} size={16} />{model.name}</>) : `Lane ${letter}`}
           </Swap>
         </span>
-        <span className={s.status} data-tone={status === 'Finished first' ? 'first' : status === 'Done' ? 'done' : undefined} data-working={working || undefined}>
-          {working ? <Loader size={13} aria-hidden className={s.spin} /> : status === 'Finished first' ? <Flag size={13} aria-hidden /> : status === 'Done' ? <Check size={13} aria-hidden /> : null}
-          <Swap id={status}>{status}</Swap>
+        <span className={s.status} data-tone={state === 'first' ? 'first' : state === 'done' ? 'done' : undefined}>
+          {working ? <Loader size={13} aria-hidden className={s.spin} /> : state === 'first' ? <Flag size={13} aria-hidden /> : state === 'done' ? <Check size={13} aria-hidden /> : null}
+          <Swap id={state}>{laneLabel[state]}</Swap>
         </span>
-      </header>
+        <dl className={s.metrics}>
+          <div><dt>First word</dt><dd>{count > 0 || done ? `${SAMPLE[idx].ttft.toFixed(2)}s` : thinking ? `${(tick * 0.036).toFixed(2)}s` : '0.00s'}</dd></div>
+          <div><dt>Pace</dt><dd>{count > 0 ? SAMPLE[idx].tps : 0} tokens/s</dd></div>
+          <div><dt>Spend</dt><dd>${cost.toFixed(4)}</dd></div>
+        </dl>
+      </div>
       <div
         ref={body}
         id={id}
         className={s.answer}
         tabIndex={0}
         role="region"
-        aria-label={`${label} answer`}
+        aria-label={`${label} draft`}
         aria-busy={phase === 'running' && !done}
         onScroll={(e) => {
           const el = e.currentTarget
           follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24
         }}
       >
-        {text ? <Rich text={text} /> : <p className={s.placeholder}>{phase === 'idle' ? 'Run a prompt to see this answer.' : ''}</p>}
+        {text ? <Rich text={text} /> : <p className={s.placeholder}>{phase === 'idle' ? 'Run a brief to see this draft.' : ''}</p>}
       </div>
-      <p className={s.metrics}>
-        <span>First token <b>{count > 0 || done ? `${SAMPLE[idx].ttft.toFixed(2)}s` : thinking ? `${(tick * 0.036).toFixed(2)}s` : '0.00s'}</b></span>
-        <span aria-hidden>·</span>
-        <span><b>{count > 0 ? SAMPLE[idx].tps : 0}</b> tok/s</span>
-        <span aria-hidden>·</span>
-        <span><b>${cost.toFixed(4)}</b></span>
-      </p>
     </section>
   )
 }
 
 export interface ModelCompareProps {
-  /** The pool each round draws its blind pair from. */
+  /** The pool each round draws its pair from. */
   contestants?: ArenaModel[]
-  /** Sample prompts shown as chips under the field. */
+  /** Sample briefs listed in the margin column. */
   prompts?: ArenaPrompt[]
-  /** Hides model names and marks until a vote. */
+  /** Hides engine names and marks until a verdict. */
   defaultBlind?: boolean
   /** Runs the first round on mount. */
   autoStart?: boolean
-  /** Starting records per model id. */
+  /** Starting records per engine id. */
   initialStandings?: Record<string, Standing>
-  /** Called once per vote. */
+  /** Called once per verdict. */
   onVote?: (vote: ArenaVote) => void
   /** Class on the root element. */
   className?: string
 }
 
-/** A blind side by side: one prompt, two streamed answers, a vote, then the reveal. Sample answers. */
+/** A blind head to head for the Skerrow FM desk: one brief, two drafts written in stacked lanes, a verdict, then the reveal. Sample drafts. */
 export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts, defaultBlind = true, autoStart = true, initialStandings, onVote, className }: ModelCompareProps) {
   const reduce = useReducedMotion()
   const uid = useId()
@@ -233,11 +231,8 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
   const [finish, setFinish] = useState<[number, number]>([0, 0])
   const [blind, setBlind] = useState(defaultBlind)
   const [choice, setChoice] = useState<ArenaVote['choice'] | null>(null)
-  const [tab, setTab] = useState<'a' | 'b'>('a')
   const [standings, setStandings] = useState<Record<string, Standing>>(initialStandings ?? {})
   const [previous, setPrevious] = useState<string[]>([])
-  const [lbOpen, setLbOpen] = useState(false)
-  const [lbUpdated, setLbUpdated] = useState(false)
   const [live, setLive] = useState('')
 
   const n = contestants.length
@@ -260,7 +255,7 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
     setFinish((f) => [f[0] || (next[0] >= words[0].length ? t : 0), f[1] || (next[1] >= words[1].length ? t : 0)])
     if (next[0] >= words[0].length && next[1] >= words[1].length) {
       setPhase('voting')
-      setLive('Both answers are in. Voting is open.')
+      setLive('Both drafts are in. The verdict is open.')
     }
   }, phase === 'running' ? CHUNK_MS : null)
 
@@ -273,8 +268,7 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
     setTick(0)
     setChoice(null)
     setPhase('running')
-    setLbUpdated(false)
-    setLive('Round started. The answers are simulated sample text.')
+    setLive('Heat started. The drafts are simulated sample text.')
   }
   const run = () => start(Math.max(0, prompts.findIndex((p) => p.text === text)), text)
   const stop = () => {
@@ -302,19 +296,20 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
     setStandings(rec)
     setChoice(c)
     setPhase('revealed')
-    setLbUpdated(true)
     const winner = c === 'a' ? a : c === 'b' ? b : null
-    setLive(`${c === 'tie' ? 'You called it a tie' : c === 'bad' ? 'You marked both answers bad' : `You chose ${winner?.name}`}. Model A was ${a.name}. Model B was ${b.name}.`)
+    setLive(`${c === 'tie' ? 'You called a draw' : c === 'bad' ? 'You rejected both drafts' : `You picked ${winner?.name}`}. Lane A was ${a.name}. Lane B was ${b.name}. Standings updated.`)
     onVote?.({ round, prompt: text, models: pair, choice: c, winner })
   }
 
-  const result = choice === 'a' ? `You chose A: ${pair[0].name}` : choice === 'b' ? `You chose B: ${pair[1].name}` : choice === 'tie' ? 'You called it a tie' : 'You marked both as bad'
+  const result = choice === 'a' ? `You picked lane A: ${pair[0].name}` : choice === 'b' ? `You picked lane B: ${pair[1].name}` : choice === 'tie' ? 'You called a draw' : 'You rejected both drafts'
   const ranking = order(standings)
   const running = phase === 'running'
+  const voting = phase === 'voting'
 
   return (
     <div
       className={`${s.root} ${className ?? ''}`}
+      data-house
       onKeyDown={(e) => {
         if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
           e.preventDefault()
@@ -322,16 +317,31 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
         } else if (e.key === 'Escape' && running) stop()
       }}
     >
-      <div className={s.card}>
+      <div className={s.frame}>
         <header className={s.head}>
-          <h3 className={s.title}>Arena <span className={s.round}>· Round {round}</span></h3>
-          <Popover open={lbOpen} onOpenChange={setLbOpen}>
-            <PopoverTrigger asChild>
-              <button type="button" className={s.ghost} aria-label={lbUpdated ? 'Leaderboard, updated by your vote' : 'Leaderboard'}>
-                <Trophy size={16} aria-hidden /><span className={s.ghostText}>Leaderboard</span>
-              </button>
-            </PopoverTrigger>
-            <PopoverContent aria-label="Leaderboard" className={s.lb}>
+          <h3 className={s.title}>Two drafts, one slot <span className={s.round}>Heat {round}</span></h3>
+          <label className={s.blind}>
+            Hide names
+            <button type="button" role="switch" aria-checked={blind} aria-label="Hide names" className={s.switch} onClick={() => setBlind(!blind)}>
+              <span />
+            </button>
+          </label>
+        </header>
+
+        <div className={s.layout}>
+          <aside className={s.margin}>
+            <section aria-label="Sample briefs" className={s.block}>
+              <h4 className={s.blockTitle}>Briefs</h4>
+              <ul className={s.briefs}>
+                {prompts.map((p, i) => (
+                  <li key={p.id}>
+                    <button type="button" className={s.brief} aria-pressed={promptIdx === i} onClick={() => { setText(p.text); start(i, p.text) }}>{p.label}</button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section aria-label="Standings" className={s.block}>
+              <h4 className={s.blockTitle}>Standings</h4>
               <ol className={s.lbList}>
                 {ranking.slice(0, 5).map((id, i) => {
                   const m = contestants.find((c) => c.id === id)
@@ -339,72 +349,56 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
                   const r = rate(standings[id])
                   const was = previous.length ? previous.indexOf(id) : i
                   return (
-                    <motion.li key={id} layout={!reduce} initial={reduce || !previous.length ? false : { y: (was - i) * 40 }} animate={{ y: 0 }} transition={transitions.spring} className={s.lbRow}>
+                    <motion.li key={id} layout={!reduce} initial={reduce || !previous.length ? false : { y: (was - i) * 40 }} animate={{ y: 0 }} transition={reduce ? transitions.instant : transitions.spring} className={s.lbRow}>
                       <span className={s.lbRank}>{i + 1}</span>
                       <span className={s.lbName}>{m.name}</span>
-                      <span className={s.lbBar} aria-hidden>
-                        <motion.span initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: r }} transition={transitions.spring} style={{ background: m.color }} />
-                      </span>
                       <span className={s.lbRate}>{pct(r)} win rate</span>
+                      <span className={s.lbBar} aria-hidden>
+                        <motion.span initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: r }} transition={reduce ? transitions.instant : transitions.spring} style={{ background: m.color }} />
+                      </span>
                     </motion.li>
                   )
                 })}
               </ol>
-              {!Object.keys(standings).length && <p className={s.lbEmpty}>Vote to start the leaderboard.</p>}
-            </PopoverContent>
-          </Popover>
-          <label className={s.blind}>
-            Blind
-            <button type="button" role="switch" aria-checked={blind} aria-label="Blind" className={s.switch} onClick={() => setBlind(!blind)}>
-              <span />
-            </button>
-          </label>
-        </header>
+              {!Object.keys(standings).length && <p className={s.lbEmpty}>Give a verdict to start the standings.</p>}
+            </section>
+          </aside>
 
-        <form className={s.promptRow} onSubmit={(e) => { e.preventDefault(); if (running) stop(); else run() }}>
-          <input className={s.input} aria-label="Prompt" value={text} onChange={(e) => setText(e.target.value)} />
-          <button type={'submit'} className={s.run} aria-keyshortcuts="Control+Enter Meta+Enter">
-            <Swap id={running ? 'stop' : 'run'}>{running ? <><Square size={13} aria-hidden fill="currentColor" />Stop</> : <><Play size={13} aria-hidden />Run<kbd className={s.kbd}>Ctrl ↵</kbd></>}</Swap>
-          </button>
-        </form>
-        <div className={s.chips} role="group" aria-label="Sample prompts">
-          {prompts.map((p, i) => (
-            <button key={p.id} type="button" className={s.chip} data-active={promptIdx === i || undefined} onClick={() => { setText(p.text); start(i, p.text) }}>{p.label}</button>
-          ))}
-        </div>
+          <div className={s.main}>
+            <form className={s.promptRow} onSubmit={(e) => { e.preventDefault(); if (running) stop(); else run() }}>
+              <input className={s.input} aria-label="Prompt" value={text} onChange={(e) => setText(e.target.value)} />
+              <button type="submit" className={s.run} aria-keyshortcuts="Control+Enter Meta+Enter">
+                <Swap id={running ? 'stop' : 'run'}>{running ? <><Square size={13} aria-hidden fill="currentColor" />Call it</> : <><Play size={13} aria-hidden />Start heat</>}</Swap>
+              </button>
+            </form>
 
-        <div className={s.tabs} role="group" aria-label="Show answer">
-          {(['a', 'b'] as const).map((k, i) => (
-            <button key={k} type="button" className={s.tab} aria-pressed={tab === k} onClick={() => setTab(k)}>
-              {reveal ? pair[i].name : `Model ${k.toUpperCase()}`}
-            </button>
-          ))}
-        </div>
-        <div className={s.panes}>
-          <Pane letter="A" model={pair[0]} words={words[0]} count={counts[0]} think={THINK[0]} tick={tick} reveal={reveal} first={first === 0} active={tab === 'a'} id={`${uid}-a`} phase={phase} />
-          <Pane letter="B" model={pair[1]} words={words[1]} count={counts[1]} think={THINK[1]} tick={tick} reveal={reveal} first={first === 1} active={tab === 'b'} id={`${uid}-b`} phase={phase} />
-        </div>
+            <div className={s.lanes}>
+              <Lane letter="A" model={pair[0]} words={words[0]} count={counts[0]} think={THINK[0]} tick={tick} reveal={reveal} first={first === 0} id={`${uid}-a`} phase={phase} />
+              <Lane letter="B" model={pair[1]} words={words[1]} count={counts[1]} think={THINK[1]} tick={tick} reveal={reveal} first={first === 1} id={`${uid}-b`} phase={phase} />
+            </div>
 
-        <footer className={s.vote}>
-          <AnimatePresence mode="wait" initial={false}>
-            {phase === 'revealed' ? (
-              <motion.div key="result" className={s.voteRow} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : duration.fast, ease: easing.enter }}>
-                <p className={s.voteText}>{result}</p>
-                <button type="button" className={s.btn} onClick={next} autoFocus><RotateCcw size={14} aria-hidden />Next round</button>
-              </motion.div>
-            ) : (
-              <motion.div key="vote" className={s.voteRow} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : duration.fast, ease: easing.enter }}>
-                <p className={s.voteText}>{phase === 'voting' ? 'Which answer is better?' : phase === 'running' ? 'Both models are answering' : 'Run a prompt to compare'}</p>
-                <div className={s.votes} role="group" aria-label="Vote">
-                  <button type="button" className={s.btn} disabled={phase !== 'voting'} onClick={() => vote('a')}><ArrowLeft size={14} aria-hidden />A is better</button>
-                  <button type="button" className={s.btn} disabled={phase !== 'voting'} onClick={() => vote('tie')}><Equal size={14} aria-hidden />Tie</button>
-                  <button type="button" className={s.btn} disabled={phase !== 'voting'} onClick={() => vote('b')}>B is better<ArrowRight size={14} aria-hidden /></button>
-                  <button type="button" className={s.btn} disabled={phase !== 'voting'} onClick={() => vote('bad')}><ThumbsDown size={14} aria-hidden />Both bad</button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </footer>
+            <footer className={s.vote}>
+              <AnimatePresence mode="wait" initial={false}>
+                {phase === 'revealed' ? (
+                  <motion.div key="result" className={s.voteRow} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>
+                    <p className={s.voteText}>{result}</p>
+                    <button type="button" className={s.btn} onClick={next} autoFocus><RotateCcw size={14} aria-hidden />Next heat</button>
+                  </motion.div>
+                ) : (
+                  <motion.div key="vote" className={s.voteRow} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>
+                    <p className={s.voteText}>{voting ? 'Which draft would you air?' : running ? 'Both engines are drafting' : 'Run a brief to compare'}</p>
+                    <div className={s.votes} role="group" aria-label="Verdict">
+                      <button type="button" className={s.btn} disabled={!voting} onClick={() => vote('a')}>Lane A wins</button>
+                      <button type="button" className={s.btn} disabled={!voting} onClick={() => vote('tie')}>Draw</button>
+                      <button type="button" className={s.btn} disabled={!voting} onClick={() => vote('b')}>Lane B wins</button>
+                      <button type="button" className={s.btn} disabled={!voting} onClick={() => vote('bad')}>Neither fits</button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </footer>
+          </div>
+        </div>
       </div>
       <p className={s.sr} role="status" aria-live="polite">{live}</p>
     </div>

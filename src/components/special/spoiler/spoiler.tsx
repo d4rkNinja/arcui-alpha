@@ -1,12 +1,11 @@
 'use client'
 import { motion } from 'motion/react'
-import { EyeOff } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { art } from '../../../utilities/art'
-import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { clamp, cx, seeded } from '../../../utilities/cx'
+import { POOL_PHOTO } from './spoiler-art'
 import styles from './spoiler.module.css'
 
 /* ---------- dust engine: one canvas and one loop per scope ---------- */
@@ -14,7 +13,8 @@ import styles from './spoiler.module.css'
 const WAVE = 900
 const SOFT = 40
 const SETTLED = -1e9
-const GRAIN = 1.6
+const GRAIN_W = 3.2
+const GRAIN_H = 1.2
 
 interface Rect {
   x: number
@@ -55,7 +55,7 @@ interface Scope {
 const ScopeContext = createContext<Scope | null>(null)
 
 export interface SpoilerDustProps {
-  /** Your own content with Spoiler elements anywhere inside it. Leave it out to render the sample conversation. */
+  /** Your own content with Spoiler elements anywhere inside it. Leave it out to render the sample pool log. */
   children?: ReactNode
   /** Multiplies how many dust grains cover each spoiler, from about 0.4 to 1.6. */
   density?: number
@@ -63,7 +63,7 @@ export interface SpoilerDustProps {
   speed?: number
   /** Freezes the drift and twinkle. Reveals, hides and the pointer still move the dust. */
   paused?: boolean
-  /** Color of your own messages in the sample conversation. Defaults to the accent. */
+  /** Color of the marker beside uncovered cells in the sample pool log. Defaults to the accent. */
   accent?: string
   /** Extra class on the root element. */
   className?: string
@@ -93,7 +93,7 @@ export function SpoilerDust({ children, density = 1, speed = 1, paused = false, 
     const raw = e.media ? [e.el.getBoundingClientRect()] : Array.from(e.el.getClientRects())
     const rects = raw.filter((r) => r.width > 1 && r.height > 1).map((r) => ({ x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }))
     e.rects = rects.slice(0, 255)
-    const perPx = (e.media ? 0.012 : 0.09) * clamp(settings.current.density, 0.4, 1.6)
+    const perPx = (e.media ? 0.012 : 0.07) * clamp(settings.current.density, 0.4, 1.6)
     const total = Math.min(1400, Math.round(rects.reduce((n, r) => n + r.w * r.h, 0) * perPx))
     const area = rects.reduce((n, r) => n + r.w * r.h, 0) || 1
     const gx = new Float32Array(total)
@@ -107,8 +107,8 @@ export function SpoilerDust({ children, density = 1, speed = 1, paused = false, 
     e.rects.forEach((r, ri) => {
       const count = Math.round((r.w * r.h) / area * total)
       for (let i = 0; i < count && k < total; i += 1, k += 1) {
-        gx[k] = r.x + rand() * Math.max(r.w - GRAIN, 0)
-        gy[k] = r.y + rand() * Math.max(r.h - GRAIN, 0)
+        gx[k] = r.x + rand() * Math.max(r.w - GRAIN_W, 0)
+        gy[k] = r.y + rand() * Math.max(r.h - GRAIN_H, 0)
         gp[k] = rand() * Math.PI * 2
         gr[k] = 0.8 + rand() * 1.6
         gj[k] = rand() * 0.12
@@ -167,11 +167,11 @@ export function SpoilerDust({ children, density = 1, speed = 1, paused = false, 
         let x = e.gx[i]
         let y = e.gy[i]
         if (!still) {
-          x += Math.sin(tt * e.gr[i] + e.gp[i]) * 2
-          y += Math.cos(tt * e.gr[i] * 0.8 + e.gp[i]) * 2
+          x += Math.sin(tt * e.gr[i] + e.gp[i]) * 3.5
+          y += Math.cos(tt * e.gr[i] * 0.8 + e.gp[i]) * 1
         }
-        x = clamp(x, r.x, r.x + r.w - GRAIN)
-        y = clamp(y, r.y, r.y + r.h - GRAIN)
+        x = clamp(x, r.x, r.x + r.w - GRAIN_W)
+        y = clamp(y, r.y, r.y + r.h - GRAIN_H)
         const dist = Math.hypot(x - e.ox, y - e.oy) || 1
         const s = (now - e.t0) / 1000 - dist / WAVE - e.gj[i]
         let alpha = 1
@@ -203,7 +203,7 @@ export function SpoilerDust({ children, density = 1, speed = 1, paused = false, 
           }
         }
         ctx.globalAlpha = Math.round(alpha * twinkle * 7) / 7
-        ctx.fillRect(x, y, GRAIN, GRAIN)
+        ctx.fillRect(x, y, GRAIN_W, GRAIN_H)
       }
       ctx.globalAlpha = 1
       if (e.veil) {
@@ -349,12 +349,13 @@ export function SpoilerDust({ children, density = 1, speed = 1, paused = false, 
     <ScopeContext.Provider value={scope}>
       <div
         ref={root}
+        data-house=""
         className={cx(styles.scope, className)}
         style={{ ...(accent ? ({ '--spoiler-accent': accent } as CSSProperties) : null), ...style }}
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
       >
-        {children ?? <Conversation />}
+        {children ?? <PoolLog />}
         <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
         <span className={styles.srOnly} role="status" aria-live="polite">{message}</span>
       </div>
@@ -386,7 +387,7 @@ export interface SpoilerProps {
 /** A hidden run of text, or with media a hidden block such as a photo, under drifting dust. Must sit inside SpoilerDust, otherwise it makes its own scope. */
 export function Spoiler(props: SpoilerProps) {
   const scope = useContext(ScopeContext)
-  const { children = 'The lighthouse keeper was the narrator all along.' } = props
+  const { children = 'The violet sea slug sits under the north ledge.' } = props
   if (!scope) {
     return (
       <SpoilerDust>
@@ -500,55 +501,71 @@ function SpoilerInner({ children, revealed, defaultRevealed = false, onRevealedC
   )
 }
 
-/* ---------- sample conversation ---------- */
+/* ---------- sample drop sheet ---------- */
 
-const KEYS = ['photo', 'code', 'gift', 'time'] as const
+const KEYS = ['photo', 'peg', 'find', 'window'] as const
 type Key = (typeof KEYS)[number]
+const CLOSED: { [K in Key]: boolean } = { photo: false, peg: false, find: false, window: false }
+const SHORT: { [K in Key]: string } = { photo: 'Pool photo', peg: 'Peg number', find: 'Rarest find', window: 'Viewing window' }
 
-function Conversation() {
-  const [open, setOpen] = useState<{ [K in Key]: boolean }>({ photo: false, code: false, gift: false, time: false })
+function PoolLog() {
+  const [open, setOpen] = useState<{ [K in Key]: boolean }>(CLOSED)
   const count = KEYS.filter((k) => open[k]).length
-  const bind = (k: Key) => ({ revealed: open[k], onRevealedChange: (v: boolean) => setOpen((o) => ({ ...o, [k]: v })) })
+  const set = (k: Key, v: boolean) => setOpen((o) => ({ ...o, [k]: v }))
+  const bind = (k: Key) => ({ revealed: open[k], onRevealedChange: (v: boolean) => set(k, v) })
   return (
-    <div className={styles.chat}>
-      <header className={styles.chatHead}>
-        <img className={styles.avatar} src={v2Avatar('Chloe Nguyen')} alt="" width={32} height={32} />
-        <div className={styles.who}>
-          <span className={styles.name}>Chloe Nguyen</span>
-          <span className={styles.topic}>Planning Sam&apos;s birthday</span>
+    <section className={styles.log} aria-label="Skerry Point pool log">
+      <dl className={styles.cells}>
+        <div className={styles.cell} data-wide="" data-open={open.photo || undefined}>
+          <dt className={styles.term}>Pool 3 at low tide</dt>
+          <dd className={styles.detail}>
+            <Spoiler media label="pool photo" className={styles.photo} {...bind('photo')}>
+              <img className={styles.image} src={POOL_PHOTO} alt="A tide pool at first light with a red starfish, a pink anemone and a violet sea slug on the rock" width={480} height={210} />
+            </Spoiler>
+          </dd>
         </div>
-      </header>
-      <div className={styles.thread}>
-        <p className={styles.bubble}>Found a spot for Sam’s party.</p>
-        <div className={cx(styles.bubble, styles.photoBubble)}>
-          <Spoiler media label="venue photo" className={styles.photo} {...bind('photo')}>
-            <img className={styles.image} src={art.lamp} alt="A warm room with a tiled blue wall and a lamp" width={294} height={220} />
-          </Spoiler>
-          <span className={styles.caption}>Room for twenty.</span>
+        <div className={styles.cell} data-open={open.peg || undefined}>
+          <dt className={styles.term}>Transect marker</dt>
+          <dd className={styles.detail}>
+            <Spoiler label="peg number" {...bind('peg')}>Peg 41B</Spoiler>
+          </dd>
         </div>
-        <p className={cx(styles.bubble, styles.mine)}>How do we get in?</p>
-        <p className={styles.bubble}>
-          Side door code <Spoiler label="door code" {...bind('code')}>4821</Spoiler>
-        </p>
-        <p className={cx(styles.bubble, styles.mine)}>
-          I got him <Spoiler label="gift" {...bind('gift')}>a vintage record</Spoiler>
-        </p>
-        <p className={styles.bubble}>
-          See you <Spoiler label="time" {...bind('time')}>at 7:30 pm</Spoiler>
-        </p>
-      </div>
-      <footer className={styles.foot}>
-        <span className={styles.count}>{count} of {KEYS.length} revealed</span>
-        <button type="button" className={styles.hideAll} disabled={count === 0} onClick={() => setOpen({ photo: false, code: false, gift: false, time: false })}>
-          <EyeOff size={14} aria-hidden="true" />
-          Hide all
+        <div className={styles.cell} data-open={open.find || undefined}>
+          <dt className={styles.term}>Rarest find</dt>
+          <dd className={styles.detail}>
+            <Spoiler label="rarest find" {...bind('find')}>a violet sea slug under the north ledge</Spoiler>
+          </dd>
+        </div>
+        <div className={styles.cell} data-wide="" data-open={open.window || undefined}>
+          <dt className={styles.term}>Best viewing window</dt>
+          <dd className={styles.detail}>
+            <Spoiler label="viewing window" {...bind('window')}>Tuesday, 6:10 am, forty minutes before low tide</Spoiler>
+          </dd>
+        </div>
+      </dl>
+      <nav className={styles.rail} aria-label="Pool log controls">
+        <h3 className={styles.logTitle}>Skerry Point log</h3>
+        <p className={styles.logNote}>Survey 12, sample notes</p>
+        <ul className={styles.picks}>
+          {KEYS.map((k) => (
+            <li key={k}>
+              <button type="button" className={styles.pick} aria-pressed={open[k]} onClick={() => set(k, !open[k])}>
+                {open[k] ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
+                {SHORT[k]}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className={styles.count}>{count} of {KEYS.length} uncovered</p>
+        <button type="button" className={styles.coverAll} disabled={count === 0} onClick={() => setOpen(CLOSED)}>
+          Cover everything
         </button>
-      </footer>
-    </div>
+      </nav>
+    </section>
   )
 }
 
-/** Preview of the dust scope with its sample conversation. */
+/** Preview of the dust scope with its sample pool log. */
 export function SpoilerDemo() {
   return <SpoilerDust />
 }

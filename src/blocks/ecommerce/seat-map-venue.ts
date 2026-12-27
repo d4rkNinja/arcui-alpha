@@ -10,8 +10,11 @@ export interface SeatTier {
 }
 export interface Seat {
   id: string
+  /** The zone of the barn the place is in. */
   section: string
+  /** The bench the place is on. */
   row: string
+  /** The place along the bench, counted from the west end. */
   number: number
   x: number
   y: number
@@ -24,11 +27,15 @@ export interface Seat {
 export interface SeatVenue {
   /** The map's own units: x, y, width, height. */
   box: [number, number, number, number]
+  /** Outline of the press floor, as an SVG path. */
   stage: string
   stageLabel: [number, number]
   sections: { id: string; name: string; label: [number, number] }[]
   seats: Seat[]
+  /** Bench letters, drawn at the west end of each bench. */
   rowLabels: { text: string; x: number; y: number }[]
+  /** Tabletops drawn under the benches, in map units. */
+  tables?: { x: number; y: number; width: number; height: number }[]
 }
 export interface SeatEvent {
   name: string
@@ -37,94 +44,80 @@ export interface SeatEvent {
 }
 
 export const seatTiers: SeatTier[] = [
-  { id: 'premium', name: 'Premium', price: 148, color: 'var(--tone-violet)' },
-  { id: 'stalls', name: 'Stalls', price: 112, color: 'var(--tone-sky)' },
-  { id: 'circle', name: 'Circle', price: 86, color: 'var(--tone-teal)' },
-  { id: 'side', name: 'Side circle', price: 64, color: 'var(--tone-amber)' },
+  { id: 'press', name: 'Press view', price: 46, color: 'var(--tone-violet)' },
+  { id: 'barn', name: 'Barn table', price: 34, color: 'var(--tone-teal)' },
+  { id: 'loft', name: 'Loft rail', price: 22, color: 'var(--tone-amber)' },
 ]
-export const seatEvent: SeatEvent = { name: 'Autumn gala concert', venue: 'Harbour Hall, main auditorium', date: 'Sat 14 Nov, 7:30 pm' }
-export const seatDefaultSelection = ['stalls-centre-G6', 'stalls-centre-G7']
+export const seatEvent: SeatEvent = { name: 'Thornapple harvest supper', venue: 'Thornapple Press House, packing barn', date: 'Sat 17 Oct, 6:30 pm' }
+export const seatDefaultSelection = ['west-A6', 'west-A7']
 
-const F = { x: 300, y: -60 }
-const rad = (d: number) => (d * Math.PI) / 180
-const point = (r: number, deg: number) => ({ x: F.x + r * Math.sin(rad(deg)), y: F.y + r * Math.cos(rad(deg)) })
-const letters = 'ABCDEFGHIJKLM'
-const PITCH = 11
+const PLACES = 12
+const PITCH = 20
 
-/** Builds the sample hall: curved rows around the stage, in three stalls blocks and three circle blocks. */
+/** Builds the sample barn: four long tables on the barn floor with a bench on each side, and a rail of stools in the loft. */
 export function buildVenue(): SeatVenue {
   const rnd = seeded(41)
   const seats: Seat[] = []
   const rowLabels: SeatVenue['rowLabels'] = []
-  const block = (section: string, rows: number, r0: number, a: number, b: number, tierOf: (row: number) => string, labelSide: 'left' | 'right' | null, step = 13) => {
-    for (let i = 0; i < rows; i++) {
-      const r = r0 + i * step
-      const n = Math.max(4, Math.floor((rad(b - a) * r) / PITCH))
-      const row = letters[i]
-      for (let k = 0; k < n; k++) {
-        const deg = a + ((k + 0.5) * (b - a)) / n
-        const p = point(r, deg)
-        const tier = tierOf(i)
-        const roll = rnd()
-        const sold = roll < (tier === 'premium' ? 0.3 : tier === 'side' ? 0.43 : tier === 'circle' ? 0.62 : 0.66)
-        const held = !sold && roll > 0.965
-        const seat: Seat = {
-          id: `${section}-${row}${k + 1}`,
-          section,
-          row,
-          number: k + 1,
-          x: +p.x.toFixed(1),
-          y: +p.y.toFixed(1),
-          rotate: +(-deg).toFixed(1),
-          tier,
-          status: sold ? 'sold' : held ? 'held' : 'available',
-        }
-        if (k === 0 || k === n - 1) seat.note = 'Aisle seat'
-        if (i === rows - 1 && section.startsWith('stalls') && section !== 'stalls-centre' && (labelSide === 'left' ? k >= n - 2 : k < 2)) {
-          seat.access = 'wheelchair'
-          seat.status = 'available'
-          seat.note = 'Wheelchair space'
-        }
-        seats.push(seat)
+  const tables: NonNullable<SeatVenue['tables']> = []
+
+  const bench = (section: string, row: string, x0: number, y: number, count: number, pitch: number, tier: string, chance: number, wheel: number | null) => {
+    for (let k = 0; k < count; k++) {
+      const roll = rnd()
+      const sold = roll < chance
+      const held = !sold && roll > 0.965
+      const seat: Seat = {
+        id: `${section}-${row}${k + 1}`,
+        section,
+        row,
+        number: k + 1,
+        x: x0 + k * pitch,
+        y,
+        rotate: 0,
+        tier,
+        status: sold ? 'sold' : held ? 'held' : 'available',
       }
-      if (labelSide) {
-        const edge = labelSide === 'left' ? a - 3.2 : b + 3.2
-        const p = point(r, edge)
-        rowLabels.push({ text: row, x: +p.x.toFixed(1), y: +p.y.toFixed(1) })
+      if (k === 0 || k === count - 1) seat.note = 'End of the bench'
+      if (wheel === k) {
+        seat.access = 'wheelchair'
+        seat.status = 'available'
+        seat.note = 'Step-free place'
       }
+      seats.push(seat)
     }
   }
-  const stalls = (row: number) => (row < 3 ? 'premium' : 'stalls')
-  block('stalls-centre', 13, 110, -13, 13, stalls, null)
-  block('stalls-left', 13, 110, -62, -17, () => 'stalls', 'left')
-  block('stalls-right', 13, 110, 17, 62, () => 'stalls', 'right')
-  block('circle-centre', 4, 310, -30, 30, () => 'circle', null)
-  block('circle-left', 6, 310, -70, -36, () => 'side', 'left')
-  block('circle-right', 6, 310, 36, 70, () => 'side', 'right')
+
+  const zone = (section: string, x0: number, benches: [string, number, string, number | null][]) => {
+    benches.forEach(([row, y, tier, wheel]) => {
+      bench(section, row, x0, y, PLACES, PITCH, tier, tier === 'press' ? 0.35 : 0.55, wheel)
+      rowLabels.push({ text: row, x: x0 - 20, y })
+    })
+    const tops = [...new Set(benches.map(([, y]) => Math.floor((y - 100) / 90)))]
+    tops.forEach((t) => tables.push({ x: x0 - 12, y: 107 + t * 90, width: (PLACES - 1) * PITCH + 24, height: 8 }))
+  }
+
+  zone('west', 50, [['A', 100, 'press', null], ['B', 122, 'press', 0], ['C', 190, 'barn', null], ['D', 212, 'barn', null]])
+  zone('east', 490, [['E', 100, 'press', null], ['F', 122, 'press', null], ['G', 190, 'barn', null], ['H', 212, 'barn', PLACES - 1]])
+  bench('loft', 'J', 150, 292, 20, 22, 'loft', 0.5, null)
+  rowLabels.push({ text: 'J', x: 126, y: 292 })
+  tables.push({ x: 138, y: 299, width: 442, height: 9 })
+
   seats.forEach((s) => {
     if (seatDefaultSelection.includes(s.id)) s.status = 'available'
   })
-  const st = (r: number, d: number) => point(r, d)
-  const a = st(54, -24), b = st(54, 24), c = st(92, 24), e = st(92, -24)
-  const stage = `M${a.x.toFixed(1)} ${a.y.toFixed(1)} A54 54 0 0 0 ${b.x.toFixed(1)} ${b.y.toFixed(1)} L${c.x.toFixed(1)} ${c.y.toFixed(1)} A92 92 0 0 1 ${e.x.toFixed(1)} ${e.y.toFixed(1)} Z`
-  const lab = (r: number, d: number): [number, number] => {
-    const p = point(r, d)
-    return [+p.x.toFixed(1), +p.y.toFixed(1)]
-  }
+
   return {
-    box: [-80, -20, 760, 350],
-    stage,
-    stageLabel: lab(73, 0),
+    box: [0, 0, 760, 350],
+    stage: 'M300 16 Q300 12 304 12 H456 Q460 12 460 16 V42 Q460 46 456 46 H304 Q300 46 300 42 Z',
+    stageLabel: [380, 33],
     sections: [
-      { id: 'stalls-left', name: 'Stalls left', label: lab(292, -40) },
-      { id: 'stalls-centre', name: 'Stalls centre', label: lab(282, 0) },
-      { id: 'stalls-right', name: 'Stalls right', label: lab(292, 40) },
-      { id: 'circle-left', name: 'Circle left', label: lab(392, -54) },
-      { id: 'circle-centre', name: 'Circle centre', label: lab(372, 0) },
-      { id: 'circle-right', name: 'Circle right', label: lab(392, 54) },
+      { id: 'west', name: 'Orchard side', label: [166, 76] },
+      { id: 'east', name: 'Press side', label: [606, 76] },
+      { id: 'loft', name: 'Loft rail', label: [364, 334] },
     ],
     seats,
     rowLabels,
+    tables,
   }
 }
 

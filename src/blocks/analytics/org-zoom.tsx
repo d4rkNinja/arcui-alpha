@@ -1,34 +1,34 @@
 'use client'
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent } from 'motion/react'
-import { ChevronRight, Maximize2, Minus, Play, Plus, Square } from 'lucide-react'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { ChevronRight, ChevronUp, Maximize2, Play, Square } from 'lucide-react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { fade, transitions } from '../../design-system/motion/presets'
-import { duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { clamp } from '../../utilities/cx'
-import { v2Avatar } from '../../utilities/arc/v2-avatars'
-import { Swap } from '../../components/kit/kit'
-import { InlineCounter } from '../../components/kit/kit'
-import { STUDIO, dueLabel, layoutCompany, projectCount, taskCount, type Rect, type ZoomCompany } from './org-zoom-data'
+import { InlineCounter, Swap } from '../../components/kit/kit'
+import { CARD, GUTTER, RING, STUDIO, dueLabel, layoutCompany, projectCount, taskCount, type Rect, type ZoomCompany } from './org-zoom-data'
 import s from './org-zoom.module.css'
 
 export type { ZoomCompany, ZoomTeam, ZoomProject, ZoomTask } from './org-zoom-data'
 
 export interface OrgZoomProps {
-  /** Company to draw: teams hold projects, projects hold tasks and people. Defaults to a sample studio. */
+  /** Organisation to draw: crews run along lanes, each lane holds sites, and each site holds jobs and people. Defaults to a sample woodland cooperative. */
   data?: ZoomCompany
-  /** Card heading. */
+  /** Panel heading. */
   title?: string
 }
 
 interface Focus { team: number | null; project: number | null }
 const COMPANY: Focus = { team: null, project: null }
-const INSET = { x: 20, top: 52, bottom: 56 }
-const STATUS_LABEL = { done: 'Done', todo: 'To do', review: 'In review', doing: 'In progress', blocked: 'Blocked' } as const
+const INSET = { x: 20, top: 24, bottom: 24 }
+const LOW = 0.6
+const HIGH = 40
+const STATUS_LABEL = { done: 'Complete', todo: 'Waiting', review: 'In review', doing: 'Active', blocked: 'Held up' } as const
 
-/** A zoomable map of a company. Fly from teams into projects, tasks and people; the detail fades in as each level gets large enough. */
-export function OrgZoom({ data = STUDIO, title = 'Studio map' }: OrgZoomProps) {
+/** A zoomable lane map of a woodland cooperative. Each crew is a lane with its sites strung along it; fly from the lanes into a site to read its jobs. A readout panel follows the view, and a slider, a level button and a lane walk steer the camera. */
+export function OrgZoom({ data = STUDIO, title = 'Crew lanes' }: OrgZoomProps) {
+  const uid = useId()
   const reduced = useReducedMotion()
   const reducedRef = useRef(reduced)
   useEffect(() => { reducedRef.current = reduced }, [reduced])
@@ -36,6 +36,7 @@ export function OrgZoom({ data = STUDIO, title = 'Studio map' }: OrgZoomProps) {
   const [focus, setFocus] = useState<Focus>(COMPANY)
   const [cursor, setCursor] = useState<string | null>(null)
   const [zoomText, setZoomText] = useState('1.0')
+  const [zoomVal, setZoomVal] = useState(() => (Math.log(1 / LOW) / Math.log(HIGH / LOW)) * 100)
   const [touring, setTouring] = useState(false)
   const [status, setStatus] = useState('')
   const stage = useRef<HTMLDivElement>(null)
@@ -65,12 +66,12 @@ export function OrgZoom({ data = STUDIO, title = 'Studio map' }: OrgZoomProps) {
   const go = (t: { x: number; y: number; k: number }, instant = false) => {
     stopFlights()
     if (instant || reducedRef.current) { mx.set(t.x); my.set(t.y); mk.set(t.k); return }
-    const tr = { duration: duration.considered * 2, ease: easing.inOut }
+    const tr = transitions.number
     flights.current = [animate(mx, t.x, tr), animate(my, t.y, tr), animate(mk, t.k, tr)]
   }
   const zoomAt = (px: number, py: number, factor: number, instant: boolean) => {
     const k0 = mk.get()
-    const k1 = clamp(k0 * factor, fitK.current * 0.6, fitK.current * 40)
+    const k1 = clamp(k0 * factor, fitK.current * LOW, fitK.current * HIGH)
     const r = k1 / k0
     go({ k: k1, x: px - (px - mx.get()) * r, y: py - (py - my.get()) * r }, instant)
   }
@@ -79,6 +80,7 @@ export function OrgZoom({ data = STUDIO, title = 'Studio map' }: OrgZoomProps) {
     world.current?.style.setProperty('--k', String(k))
     stage.current?.setAttribute('data-zoomed', String(k > fitK.current * 1.05))
     setZoomText((k / fitK.current).toFixed(1))
+    setZoomVal((Math.log(k / (fitK.current * LOW)) / Math.log(HIGH / LOW)) * 100)
   })
 
   // Measure the stage, keep the camera on the current focus when it resizes.
@@ -120,7 +122,7 @@ export function OrgZoom({ data = STUDIO, title = 'Studio map' }: OrgZoomProps) {
     focusRef.current = f
     setFocus(f)
     setCursor(null)
-    setStatus(`Showing ${nameOf(f)}`)
+    setStatus(`Now viewing ${nameOf(f)}`)
     go(targetFor(rectFor(f)))
   }
   const flyOut = () => {
@@ -133,8 +135,13 @@ export function OrgZoom({ data = STUDIO, title = 'Studio map' }: OrgZoomProps) {
     flyTo(focus.team === ti ? { team: ti, project: pj } : { team: ti, project: null })
   }
   const stepZoom = (factor: number) => { setTouring(false); zoomAt(size.current.w / 2, size.current.h / 2, factor, false) }
+  const slideZoom = (value: number) => {
+    setTouring(false)
+    const k1 = fitK.current * LOW * Math.exp((value / 100) * Math.log(HIGH / LOW))
+    zoomAt(size.current.w / 2, size.current.h / 2, k1 / mk.get(), true)
+  }
 
-  // Guided tour: visit each team in turn, then fly back out.
+  // Lane walk: stop at each lane in turn, then fly back out.
   const startTour = () => {
     setTouring(true)
     tourStep.current = 1
@@ -237,7 +244,7 @@ export function OrgZoom({ data = STUDIO, title = 'Studio map' }: OrgZoomProps) {
     e.preventDefault()
   }
 
-  // Rollups for the side panel.
+  // Rollups for the readout.
   const roll = useMemo(() => {
     const team = focus.team !== null ? data.teams[focus.team] : null
     const project = team && focus.project !== null ? team.projects[focus.project] : null
@@ -246,12 +253,12 @@ export function OrgZoom({ data = STUDIO, title = 'Studio map' }: OrgZoomProps) {
     const open = tasks.filter((t) => t.status !== 'done')
     const blocked = tasks.filter((t) => t.status === 'blocked').length
     return {
-      level: project ? 'Project' : team ? 'Team' : 'Company',
+      level: project ? 'Site' : team ? 'Crew lane' : 'All lanes',
       name: project?.name ?? team?.name ?? data.name,
       progress: project?.progress ?? team?.progress ?? data.progress,
       open: open.length,
       blocked,
-      next: open.length ? dueLabel(Math.min(...open.map((t) => t.due))) : 'None',
+      next: open.length ? dueLabel(Math.min(...open.map((t) => t.due))) : 'Nothing due',
       people: [...new Set(projects.flatMap((p) => p.people))],
       attention: projects.filter((p) => p.tasks.some((t) => t.status === 'blocked')).length,
       projects: projects.length,
@@ -260,20 +267,62 @@ export function OrgZoom({ data = STUDIO, title = 'Studio map' }: OrgZoomProps) {
   }, [data, focus])
 
   const crumbs = [{ name: data.name, f: COMPANY }, ...(focus.team !== null ? [{ name: data.teams[focus.team].name, f: { team: focus.team, project: null } }] : []), ...(focus.team !== null && focus.project !== null ? [{ name: data.teams[focus.team].projects[focus.project].name, f: focus }] : [])]
-  const summary = `${data.name}: ${data.teams.length} teams, ${projectCount(data)} projects and ${taskCount(data)} tasks. Arrow keys move between items, Enter flies in, Escape flies out, plus and minus zoom, 0 fits everything.`
+  const summary = `${data.name}: ${data.teams.length} crew lanes, ${projectCount(data)} sites and ${taskCount(data)} jobs. Arrow keys move between items, Enter flies in, Escape goes up a level, plus and minus zoom, 0 fits every lane.`
+  const atTop = focus.team === null
+  const names = roll.people.map((n) => data.people[n])
 
   return (
-    <section className={s.card} aria-labelledby="org-zoom-title">
+    <section className={s.card} data-house="" aria-labelledby={`${uid}-title`}>
       <header className={s.head}>
-        <h3 id="org-zoom-title" className={s.title}>{title}</h3>
-        <p className={s.desc}>{data.teams.length} teams, {projectCount(data)} projects and {taskCount(data)} tasks.</p>
+        <h3 id={`${uid}-title`} className={s.title}>{title}</h3>
+        <p className={s.desc}>{data.teams.length} crews, {projectCount(data)} sites, {taskCount(data)} jobs</p>
       </header>
-      <div className={s.main}>
+
+      <div className={s.bar}>
+        <nav className={s.crumbs} aria-label="Zoom level">
+          <ol>
+            <AnimatePresence initial={false}>
+              {crumbs.map((c, i) => {
+                const last = i === crumbs.length - 1
+                return (
+                  <motion.li key={c.name} {...(reduced ? {} : fade)}>
+                    {last ? <span className={s.step} aria-current="location">{c.name}</span> : <button type="button" className={s.step} onClick={() => flyTo(c.f)}>{c.name}</button>}
+                    {!last && <ChevronRight size={14} aria-hidden="true" />}
+                  </motion.li>
+                )
+              })}
+            </AnimatePresence>
+          </ol>
+        </nav>
+        <div className={s.tools}>
+          <button type="button" className={s.tool} disabled={atTop} onClick={flyOut}><ChevronUp size={14} aria-hidden="true" />Up a level</button>
+          <button type="button" className={s.tool} onClick={() => flyTo(COMPANY)}><Maximize2 size={14} aria-hidden="true" />Fit every lane</button>
+          <button type="button" className={s.tool} aria-pressed={touring} onClick={() => (touring ? setTouring(false) : startTour())}>
+            {touring ? <Square size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+            {touring ? 'Stop the walk' : 'Walk the lanes'}
+          </button>
+          <label className={s.slide}>
+            <span>Zoom</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={0.5}
+              value={clamp(zoomVal, 0, 100)}
+              aria-valuetext={`${zoomText} times`}
+              onChange={(e) => slideZoom(Number(e.target.value))}
+            />
+            <output className={s.readout}>{zoomText}×</output>
+          </label>
+        </div>
+      </div>
+
+      <div className={s.frame}>
         <div
           ref={stage}
           className={s.stage}
           role="application"
-          aria-roledescription="zoomable map"
+          aria-roledescription="zoomable lane map"
           aria-label={summary}
           tabIndex={0}
           data-zoomed="false"
@@ -286,10 +335,19 @@ export function OrgZoom({ data = STUDIO, title = 'Studio map' }: OrgZoomProps) {
           <motion.div ref={world} className={s.world} style={{ x: mx, y: my, scale: mk, originX: 0, originY: 0 }}>
             {data.teams.map((team, ti) => {
               const r = layout.teams[ti].rect
+              const first = layout.teams[ti].projects[0]
+              const lastStop = layout.teams[ti].projects[layout.teams[ti].projects.length - 1]
+              const lineX = first.x + first.w / 2 - r.x
+              const lineW = lastStop.x - first.x
+              const lineY = (first.y - r.y) + RING / 2 + 4
               return (
-                <div key={team.id} className={s.team} style={{ left: r.x, top: r.y, width: r.w, height: r.h }}>
-                  <button type="button" tabIndex={-1} className={s.teamHead} data-cursor={cursor === `t${ti}`} onClick={() => { if (gesture.current.moved < 4) flyIn(ti, null) }}>
-                    <span className={s.headInner}><span>{team.name}</span><span>{team.progress}%</span></span>
+                <div key={team.id} className={s.lane} style={{ left: r.x, top: r.y, width: r.w, height: r.h }}>
+                  <span className={s.line} style={{ left: lineX, top: lineY, width: lineW }} aria-hidden="true">
+                    <span className={s.lineFill} style={{ width: `${team.progress}%` }} />
+                  </span>
+                  <button type="button" tabIndex={-1} className={s.laneHead} style={{ width: GUTTER }} data-cursor={cursor === `t${ti}`} aria-label={`${team.name}, ${team.progress}% done`} onClick={() => { if (gesture.current.moved < 4) flyIn(ti, null) }}>
+                    <span className={s.laneName}>{team.name}</span>
+                    <span className={s.lanePct}>{team.progress}%</span>
                   </button>
                 </div>
               )
@@ -298,20 +356,20 @@ export function OrgZoom({ data = STUDIO, title = 'Studio map' }: OrgZoomProps) {
               const r = layout.teams[ti].projects[pj]
               const focused = focus.team === ti && focus.project === pj
               return (
-                <button key={p.id} type="button" tabIndex={-1} className={s.proj} data-cursor={cursor === `p${ti}.${pj}`} aria-label={`${p.name}, ${p.tasks.length} tasks, ${p.progress}% complete`} style={{ left: r.x, top: r.y, width: r.w, height: r.h }} onClick={() => { if (gesture.current.moved < 4) flyIn(ti, pj) }}>
+                <button key={p.id} type="button" tabIndex={-1} className={s.stop} data-cursor={cursor === `p${ti}.${pj}`} aria-label={`${p.name}, ${p.tasks.length} jobs, ${p.progress}% done`} style={{ left: r.x, top: r.y, width: CARD.w, height: CARD.h }} onClick={() => { if (gesture.current.moved < 4) flyIn(ti, pj) }}>
                   <span className={s.mini} aria-hidden="true">
-                    <span className={s.bar} style={{ width: `${40 + ((pj * 17 + ti * 11) % 50)}%` }} />
-                    <span className={s.chips}>{p.tasks.map((t, j) => <i key={t.id} data-s={t.status} style={(j + pj + ti) % 4 === 1 ? { gridColumn: 'span 2' } : undefined} />)}</span>
-                    <span className={s.faces}>{p.people.slice(0, 4).map((n) => <img key={n} src={v2Avatar(data.people[n])} alt="" />)}</span>
+                    <span className={s.ring} style={{ '--pct': p.progress, width: RING, height: RING } as CSSProperties}><b>{p.progress}</b></span>
+                    <span className={s.siteName}>{p.name}</span>
+                    <span className={s.strip}>{p.tasks.map((t) => <i key={t.id} data-s={t.status} />)}</span>
                   </span>
                   <span className={s.detail} aria-hidden="true">
                     <span className={s.detailTitle}><span>{p.name}</span><span>{p.progress}%</span></span>
-                    <span className={s.rows}>
+                    <span className={s.jobs}>
                       {p.tasks.map((t, j) => (
-                        <span key={t.id} className={s.row} data-cursor={focused && cursor === `k${j}`} title={STATUS_LABEL[t.status]}>
-                          <i className={s.dot} data-s={t.status} />
+                        <span key={t.id} className={s.job} data-cursor={focused && cursor === `k${j}`} title={STATUS_LABEL[t.status]}>
+                          <i className={s.mark} data-s={t.status} />
                           <span>{t.title}</span>
-                          <span>{t.status === 'done' ? 'Done' : dueLabel(t.due)}</span>
+                          <span>{t.status === 'done' ? 'Complete' : dueLabel(t.due)}</span>
                         </span>
                       ))}
                     </span>
@@ -320,70 +378,37 @@ export function OrgZoom({ data = STUDIO, title = 'Studio map' }: OrgZoomProps) {
               )
             }))}
           </motion.div>
-
-          <nav className={s.crumbs} aria-label="Zoom level" data-ui>
-            <ol>
-              <AnimatePresence initial={false}>
-                {crumbs.map((c, i) => {
-                  const last = i === crumbs.length - 1
-                  return (
-                    <motion.li key={c.name} {...(reduced ? {} : fade)}>
-                      {last ? <span className={s.pill} aria-current="location">{c.name}</span> : <button type="button" className={s.pill} onClick={() => flyTo(c.f)}>{c.name}</button>}
-                      {!last && <ChevronRight size={14} aria-hidden="true" />}
-                    </motion.li>
-                  )
-                })}
-              </AnimatePresence>
-            </ol>
-          </nav>
-          <button type="button" className={`${s.pill} ${s.tour}`} data-ui aria-pressed={touring} onClick={() => (touring ? setTouring(false) : startTour())}>
-            {touring ? <Square size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-            {touring ? 'Stop tour' : 'Take the tour'}
-          </button>
-          <p className={s.hint}>Scroll to zoom · Drag to pan</p>
-          <div className={s.zoom} data-ui role="group" aria-label="Zoom">
-            <button type="button" aria-label="Zoom out" onClick={() => stepZoom(1 / 1.5)}><Minus size={16} aria-hidden="true" /></button>
-            <span className={s.readout}>{zoomText}×</span>
-            <button type="button" aria-label="Zoom in" onClick={() => stepZoom(1.5)}><Plus size={16} aria-hidden="true" /></button>
-            <button type="button" aria-label="Fit everything" onClick={() => flyTo(COMPANY)}><Maximize2 size={16} aria-hidden="true" /></button>
-          </div>
+          <p className={s.hint}>Wheel or pinch to zoom, drag to move</p>
         </div>
 
-        <aside className={s.side} aria-label={`${roll.level} summary`}>
-          <div className={s.stats}>
-            <div className={s.nameCell}>
-              <p className={s.k}>{roll.level}</p>
-              <p className={s.v}><Swap id={roll.name}>{roll.name}</Swap></p>
-            </div>
-            <div>
-              <p className={s.k}>Open tasks</p>
-              <p className={s.v}><InlineCounter value={roll.open} /></p>
-            </div>
-            <div>
-              <p className={s.k}>Blocked</p>
-              <p className={`${s.v} ${roll.blocked ? s.bad : ''}`}><InlineCounter value={roll.blocked} /></p>
-            </div>
-            <div>
-              <p className={s.k}>Next due</p>
-              <p className={s.v}><Swap id={roll.next}>{roll.next}</Swap></p>
-            </div>
-          </div>
-          <div className={s.progress}>
-            <p className={s.k}>Progress</p>
-            <p className={s.big}><InlineCounter value={roll.progress} suffix="%" /></p>
-            <div className={s.track} role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roll.progress}>
+        <aside className={s.panel} aria-label={`${roll.level} readout`}>
+          <p className={s.level}>{roll.level}</p>
+          <h4 className={s.panelName}><Swap id={roll.name}>{roll.name}</Swap></h4>
+          <div className={s.done}>
+            <span className={s.big}><InlineCounter value={roll.progress} suffix="%" label="Done so far" /></span>
+            <div className={s.track} role="progressbar" aria-label="Done so far" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roll.progress}>
               <motion.div className={s.fill} initial={false} animate={{ scaleX: roll.progress / 100 }} transition={reduced ? transitions.instant : transitions.spring} />
             </div>
           </div>
-          <div className={s.people}>
-            <p className={s.k}>People</p>
-            <p className={s.v}><InlineCounter value={roll.people.length} /></p>
-            <div className={s.stack} role="img" aria-label={`People: ${roll.people.map((n) => data.people[n]).join(', ')}`}>
-              {roll.people.slice(0, 6).map((n) => <img key={n} src={v2Avatar(data.people[n])} alt="" />)}
-              {roll.people.length > 6 && <span className={s.more}>+{roll.people.length - 6}</span>}
+          <dl className={s.stats}>
+            <div>
+              <dt>Jobs still open</dt>
+              <dd><InlineCounter value={roll.open} /></dd>
             </div>
-          </div>
-          <p className={s.foot}>{roll.level === 'Project' ? `${roll.tasks} tasks, ${roll.blocked} blocked` : `${roll.projects} projects, ${roll.attention} need attention`}</p>
+            <div>
+              <dt>Held up</dt>
+              <dd className={roll.blocked ? s.bad : undefined}><InlineCounter value={roll.blocked} /></dd>
+            </div>
+            <div>
+              <dt>Earliest due</dt>
+              <dd><Swap id={roll.next}>{roll.next}</Swap></dd>
+            </div>
+          </dl>
+          <details className={s.crew}>
+            <summary><InlineCounter value={names.length} /> people on this {roll.level === 'Site' ? 'site' : roll.level === 'Crew lane' ? 'lane' : 'cooperative'}</summary>
+            <ul>{names.map((n) => <li key={n}>{n}</li>)}</ul>
+          </details>
+          <p className={s.foot}>{roll.level === 'Site' ? `${roll.tasks} jobs, ${roll.blocked} held up` : `${roll.projects} sites, ${roll.attention} with a held-up job`}</p>
         </aside>
       </div>
       <span className={s.srOnly} role="status" aria-live="polite">{status}</span>

@@ -7,6 +7,7 @@ import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import SegmentedControl from '../segmented-control/segmented-control'
+import { SHEET_FOLDS, SHEET_OUTLINE } from './voice-input-art'
 import styles from './voice-input.module.css'
 
 export type DictationStatus = 'idle' | 'starting' | 'listening' | 'processing' | 'denied' | 'error'
@@ -34,7 +35,7 @@ export class DictationError extends Error {
   }
 }
 
-const SCRIPT = 'Draft a reply to Priya saying the Q4 pricing review moves to Thursday at 2 PM, and ask her to bring the churn numbers from Stripe.'
+const SCRIPT = 'Hold the Harbour Coast atlas run until the new endpaper arrives on Thursday at two, and ask Odile to check the register marks on plate fourteen.'
 
 /** Scripted speech with interim words and speech-like levels. It never touches the microphone. */
 export function createSimulatedRecognizer(options: { script?: string; deny?: boolean; startDelay?: number; finalizeDelay?: number; wordInterval?: number } = {}): DictationRecognizer {
@@ -252,7 +253,7 @@ export function useDictation(options: UseDictationOptions) {
   return { status, transcript, error, startedAt, speechEnded, levelRef, start, confirm, cancel, dismiss }
 }
 
-const BARS = 28
+const BARS = 40
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 
 function Wave({ level, active }: { level: RefObject<number>; active: boolean }) {
@@ -314,7 +315,7 @@ export interface VoiceInputProps {
   autoPlay?: boolean
   /** Seconds before listening stops and inserts on its own. 0 turns the limit off. */
   maxDuration?: number
-  /** Model label at the start of the toolbar. null hides it. */
+  /** Scribe label in the header band. null hides the header. */
   model?: { name: string; mark?: ReactNode } | null
   /** Disables the field, mic and send. */
   disabled?: boolean
@@ -324,23 +325,34 @@ export interface VoiceInputProps {
   className?: string
 }
 
-function ClaudeMark() {
+function SheetMark() {
   return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className={styles.claude}>
-      <path d="M12 2v6M12 16v6M2 12h6M16 12h6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M19.1 4.9l-4.2 4.2M9.1 14.9l-4.2 4.2" />
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true" className={styles.sheet}>
+      <path d={SHEET_OUTLINE} />
+      <path d={SHEET_FOLDS} />
     </svg>
   )
 }
 
+const STATUS_TEXT: Record<DictationStatus, string> = {
+  idle: 'Ready',
+  starting: 'Starting',
+  listening: 'Recording',
+  processing: 'Transcribing',
+  denied: 'Blocked',
+  error: 'Failed',
+}
+
 /**
- * A chat composer with voice input. The mic springs into a recording pill with a live waveform, a timer, and cancel and insert buttons.
- * Words stream into the field as you speak, muted until the recognizer settles them. The default recognizer is simulated.
+ * A note composer for the press floor with voice input. The mic sits in a left margin column and turns into a timer while recording.
+ * A ruler strip of ticks follows the voice level, Cancel and Insert appear in the footer, and words stream into the field as you speak,
+ * muted until the recognizer settles them. The default recognizer is simulated.
  */
 export function VoiceInput({
   value,
   defaultValue = '',
   onValueChange,
-  placeholder = 'Message Claude',
+  placeholder = 'Write a note for the press floor',
   recognizer,
   transcript: script,
   onTranscript,
@@ -350,9 +362,9 @@ export function VoiceInput({
   onStatusChange,
   autoPlay,
   maxDuration = 120,
-  model = { name: 'Claude Sonnet 5.5' },
+  model = { name: 'Bindery Scribe' },
   disabled = false,
-  'aria-label': ariaLabel = 'Message',
+  'aria-label': ariaLabel = 'Press floor note',
   className,
 }: VoiceInputProps) {
   const reduced = useReducedMotion()
@@ -398,21 +410,21 @@ export function VoiceInput({
       if (words) {
         const next = [textRef.current, words].filter(Boolean).join(' ')
         setText(next)
-        setLive(`Inserted ${words.split(/\s+/).length} words`)
+        setLive(`Inserted ${words.split(/\s+/).length} words into the note`)
         if (byUser.current) requestAnimationFrame(() => field.current?.focus())
       }
       onCommit?.(words)
       onInsert?.(words)
     },
     onCancel: () => {
-      setLive('Dictation cancelled')
+      setLive('Recording discarded')
       if (byUser.current) requestAnimationFrame(() => micButton.current?.focus())
     },
     onStatusChange: (next, code) => {
       onStatusChange?.(next, code)
-      if (next === 'listening') setLive(simulated ? 'Listening. Simulated, nothing is recorded' : 'Listening')
-      if (next === 'processing') setLive('Transcribing')
-      if (next === 'denied') setLive('Microphone blocked in site settings')
+      if (next === 'listening') setLive(simulated ? 'Recording. This is a simulation, no sound is captured' : 'Recording')
+      if (next === 'processing') setLive('Turning speech into text')
+      if (next === 'denied') setLive('The microphone is blocked in site settings')
       if (next === 'error') setLive('Dictation failed. Try again')
     },
   })
@@ -439,12 +451,12 @@ export function VoiceInput({
     const done = () => {
       setText('')
       setSending(false)
-      setLive('Message sent')
+      setLive('Note sent')
     }
     if (onSend) {
       void Promise.resolve(onSend(message)).then(done, () => {
         setSending(false)
-        setLive('Message failed to send')
+        setLive('The note did not send')
       })
     } else sendLater(done, 700)
   }, [onSend, sending, sendLater, setText])
@@ -492,45 +504,26 @@ export function VoiceInput({
     }
   }
 
-  const face = listening || status === 'starting' ? 'pill' : status === 'processing' ? 'busy' : status === 'denied' || status === 'error' ? 'error' : 'mic'
+  const face = listening || status === 'starting' ? 'rec' : status === 'processing' ? 'busy' : status === 'denied' || status === 'error' ? 'error' : 'mic'
+  const recording = listening || status === 'starting'
   const settle = { duration: duration.standard, ease: easing.enter }
   const faceMotion = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: duration.instant } } : { initial: { opacity: 0, scale: 0.9 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 0.95 }, transition: transitions.press }
 
   return (
-    <div ref={root} className={[styles.root, className].filter(Boolean).join(' ')} data-listening={listening || undefined} onKeyDown={onKeyDown} onPointerDownCapture={touch} onKeyDownCapture={touch} onFocusCapture={touch}>
-      <div className={styles.fieldWrap}>
-        {listening || status === 'starting' || status === 'processing' ? (
-          <div className={styles.live} role="textbox" aria-readonly="true" aria-label={ariaLabel}>
-            {text && <span>{text} </span>}
-            <span>{transcript.final}</span>
-            {transcript.interim && <span className={styles.interim}> {transcript.interim}</span>}
-            {!text && !transcript.final && !transcript.interim && <span className={styles.hint}>Listening…</span>}
-          </div>
-        ) : (
-          <textarea ref={field} className={styles.field} aria-label={ariaLabel} rows={2} placeholder={placeholder} value={text} disabled={disabled || sending} onChange={(event) => setText(event.target.value)} onKeyDown={fieldKey} />
-        )}
-      </div>
-      <div className={styles.footer}>
-        <div className={styles.left}>
-          {listening ? (
-            <motion.span key="keys" className={styles.keys} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={settle}>
-              <span>
-                <kbd>Enter</kbd> Insert
-              </span>
-              <span>
-                <kbd>Esc</kbd> Cancel
-              </span>
-            </motion.span>
-          ) : (
-            model && (
-              <span className={styles.model}>
-                {model.mark ?? <ClaudeMark />}
-                <span>{model.name}</span>
-              </span>
-            )
-          )}
+    <div ref={root} className={[styles.root, className].filter(Boolean).join(' ')} data-house="" data-listening={listening || undefined} onKeyDown={onKeyDown} onPointerDownCapture={touch} onKeyDownCapture={touch} onFocusCapture={touch}>
+      {model && (
+        <div className={styles.head}>
+          <span className={styles.model}>
+            {model.mark ?? <SheetMark />}
+            <span>{model.name}</span>
+          </span>
+          <span className={styles.state} data-state={status}>
+            {STATUS_TEXT[status]}
+          </span>
         </div>
-        <div className={styles.right}>
+      )}
+      <div className={styles.body}>
+        <div className={styles.margin}>
           <AnimatePresence mode="popLayout" initial={false}>
             {face === 'mic' && (
               <motion.span key="mic" className={styles.face} {...faceMotion}>
@@ -539,38 +532,82 @@ export function VoiceInput({
                 </button>
               </motion.span>
             )}
-            {face === 'pill' && (
-              <motion.div key="pill" className={styles.pill} {...faceMotion}>
-                <button type="button" className={styles.round} aria-label="Cancel" title="Cancel" onClick={dictation.cancel}>
-                  <X size={16} aria-hidden="true" />
-                </button>
-                <Wave level={levelRef} active={listening} />
+            {face === 'rec' && (
+              <motion.span key="rec" className={styles.rec} {...faceMotion}>
+                <span className={styles.dot} aria-hidden="true" />
                 <span className={styles.timer} role="timer" aria-label="Elapsed time">
                   {clock(seconds)}
                 </span>
-                <button ref={insertButton} type="button" className={`${styles.round} ${styles.insert}`} aria-label="Insert" title="Insert" disabled={!listening} onClick={dictation.confirm}>
-                  <Check size={16} aria-hidden="true" />
-                </button>
-              </motion.div>
+              </motion.span>
             )}
             {face === 'busy' && (
-              <motion.div key="busy" className={styles.pill} {...faceMotion}>
+              <motion.span key="busy" className={styles.rec} {...faceMotion}>
                 <span className={styles.spin} role="status" aria-label="Transcribing" />
-                <span className={styles.timer}>Transcribing</span>
-              </motion.div>
+              </motion.span>
             )}
             {face === 'error' && (
-              <motion.div key="error" className={styles.blocked} {...faceMotion}>
-                {status === 'denied' ? <MicOff size={16} aria-hidden="true" /> : <AlertCircle size={16} aria-hidden="true" />}
-                <span>{status === 'denied' ? 'Microphone blocked in site settings' : 'Dictation failed'}</span>
-                <button type="button" className={styles.retry} onClick={() => begin(true)}>
-                  Try again
-                </button>
-              </motion.div>
+              <motion.span key="error" className={styles.face} {...faceMotion}>
+                <span className={styles.blockedIcon}>{status === 'denied' ? <MicOff size={16} aria-hidden="true" /> : <AlertCircle size={16} aria-hidden="true" />}</span>
+              </motion.span>
             )}
           </AnimatePresence>
+        </div>
+        <div className={styles.fieldWrap}>
+          {recording || status === 'processing' ? (
+            <div className={styles.live} role="textbox" aria-readonly="true" aria-label={ariaLabel}>
+              {text && <span>{text} </span>}
+              <span>{transcript.final}</span>
+              {transcript.interim && <span className={styles.interim}> {transcript.interim}</span>}
+              {!text && !transcript.final && !transcript.interim && <span className={styles.hint}>Listening…</span>}
+            </div>
+          ) : (
+            <textarea ref={field} className={styles.field} aria-label={ariaLabel} rows={3} placeholder={placeholder} value={text} disabled={disabled || sending} onChange={(event) => setText(event.target.value)} onKeyDown={fieldKey} />
+          )}
+        </div>
+      </div>
+      <AnimatePresence initial={false}>
+        {recording && (
+          <motion.div key="ruler" className={styles.ruler} initial={reduced ? { opacity: 0 } : { opacity: 0, scaleY: 0.6 }} animate={{ opacity: 1, scaleY: 1 }} exit={{ opacity: 0 }} transition={settle}>
+            <Wave level={levelRef} active={listening} />
+          </motion.div>
+        )}
+        {face === 'error' && (
+          <motion.p key="blocked" className={styles.blocked} role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={settle}>
+            <span>{status === 'denied' ? 'The microphone is blocked in site settings' : 'Dictation failed'}</span>
+            <button type="button" className={styles.retry} onClick={() => begin(true)}>
+              Try again
+            </button>
+          </motion.p>
+        )}
+      </AnimatePresence>
+      <div className={styles.footer}>
+        <div className={styles.left}>
+          {recording && (
+            <span className={styles.keys}>
+              <span>
+                <kbd>Enter</kbd> inserts
+              </span>
+              <span>
+                <kbd>Esc</kbd> cancels
+              </span>
+            </span>
+          )}
+        </div>
+        <div className={styles.right}>
+          {recording && (
+            <>
+              <button type="button" className={styles.text} onClick={dictation.cancel}>
+                <X size={14} aria-hidden="true" />
+                <span>Cancel</span>
+              </button>
+              <button ref={insertButton} type="button" className={`${styles.text} ${styles.insert}`} disabled={!listening} onClick={dictation.confirm}>
+                <Check size={14} aria-hidden="true" />
+                <span>Insert</span>
+              </button>
+            </>
+          )}
           <motion.button type="button" className={styles.send} aria-label={sending ? 'Sending' : 'Send'} disabled={disabled || sending || listening || !text.trim()} whileTap={reduced ? undefined : { scale: 0.94 }} transition={transitions.press} onClick={send}>
-            {sending ? <span className={styles.spin} aria-hidden="true" /> : <ArrowUp size={16} aria-hidden="true" />}
+            {sending ? <span className={styles.spinSm} aria-hidden="true" /> : <ArrowUp size={16} aria-hidden="true" />}
           </motion.button>
         </div>
       </div>
@@ -581,20 +618,20 @@ export function VoiceInput({
   )
 }
 
-/** The composer with the preview switch from the reference: allow or block the simulated microphone. */
+/** The composer with a switch that allows or blocks the simulated microphone, so both paths can be tried. */
 export function VoiceInputDemo(props: VoiceInputProps) {
   const [mic, setMic] = useState('allowed')
   const recognizer = createSimulatedRecognizer({ script: props.transcript, deny: mic === 'blocked' })
   return (
-    <div className={styles.demo}>
+    <div className={styles.demo} data-house="">
       <VoiceInput key={mic} {...props} recognizer={props.recognizer ?? recognizer} autoPlay={props.autoPlay ?? true} />
       <SegmentedControl
         label="Microphone"
         value={mic}
         onValueChange={setMic}
         options={[
-          { value: 'allowed', label: 'Mic allowed' },
-          { value: 'blocked', label: 'Mic blocked' },
+          { value: 'allowed', label: 'Allow microphone' },
+          { value: 'blocked', label: 'Block microphone' },
         ]}
       />
     </div>

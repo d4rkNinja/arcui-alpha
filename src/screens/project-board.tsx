@@ -1,10 +1,10 @@
 'use client'
 import { AnimatePresence, MotionConfig, motion, type PanInfo } from 'motion/react'
 import {
-  CalendarDays, CircleAlert, CircleCheck, CircleDashed, CircleDot, CircleDotDashed, Circle, Database, GitPullRequest, Inbox, Layers, Link2, ListTodo, MessageSquare, Menu, Monitor, Palette, Pin, Plus, Search, SignalHigh, SignalLow, SignalMedium, Tag, TrendingUp, User, X, Timer, Keyboard,
+  CalendarDays, CircleAlert, CircleCheck, CircleDashed, CircleDot, CircleDotDashed, Circle, ClipboardList, Inbox, Keyboard, Layers, Link2, ListTodo, MessageSquare, Pin, Plus, Search, ShieldCheck, Ship, SignalHigh, SignalLow, SignalMedium, Tag, Timer, User, Wrench, X,
 } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { transitions } from '../design-system/motion/presets'
+import { collapse, transitions } from '../design-system/motion/presets'
 import { useReducedMotion } from '../hooks/use-reduced-motion'
 import { InlineCounter } from '../components/kit/kit'
 import { Button } from '../components/actions/button/button'
@@ -30,7 +30,7 @@ export interface KanbanProject {
   /** Prefix for new card ids. */
   key: string
   tone: 'teal' | 'sky' | 'orchid' | 'violet' | 'rose' | 'amber'
-  /** Lists the project under Pinned instead of Boards. */
+  /** Lists the project among the pinned tabs, ahead of the others. */
   pinned?: boolean
 }
 export interface KanbanSubIssue {
@@ -51,77 +51,72 @@ export interface KanbanCard {
   priority: KanbanPriority
   labels: string[]
   project: string
-  /** Due date in the "Nov 12" form. */
+  /** Due date in the "Mar 12" form. */
   due?: string
   estimate: number
-  /** A linked pull request, shown on the card. */
+  /** A linked work order, shown on the card. */
   pr?: { name: string; state: 'open' | 'merged' }
   subs: KanbanSubIssue[]
   comments: KanbanComment[]
 }
 
 const sampleColumns: KanbanColumn[] = [
-  { id: 'backlog', title: 'Backlog', kind: 'backlog' },
-  { id: 'todo', title: 'Todo', kind: 'unstarted' },
-  { id: 'progress', title: 'In progress', kind: 'started', limit: 4 },
-  { id: 'review', title: 'In review', kind: 'review' },
-  { id: 'done', title: 'Done', kind: 'done' },
+  { id: 'reported', title: 'Logged', kind: 'backlog' },
+  { id: 'scheduled', title: 'Booked in', kind: 'unstarted' },
+  { id: 'workshop', title: 'On the bench', kind: 'started', limit: 4 },
+  { id: 'check', title: 'Sign-off', kind: 'review' },
+  { id: 'water', title: 'Afloat again', kind: 'done' },
 ]
 const samplePeople: KanbanPerson[] = [
-  { id: 'emma', name: 'Emma Collins' },
-  { id: 'mara', name: 'Mara Lind' },
-  { id: 'theo', name: 'Theo Park' },
-  { id: 'ines', name: 'Ines Costa' },
-  { id: 'jonas', name: 'Jonas Weber' },
+  { id: 'brynja', name: 'Brynja Solheim' },
+  { id: 'tomas', name: 'Tomas Varga' },
+  { id: 'odalys', name: 'Odalys Ferreira' },
+  { id: 'kwame', name: 'Kwame Adjei' },
+  { id: 'linnea', name: 'Linnea Strand' },
 ]
 const sampleProjects: KanbanProject[] = [
-  { id: 'checkout', name: 'Checkout v3', key: 'CHK', tone: 'sky', pinned: true },
-  { id: 'ios', name: 'iOS 4.2', key: 'IOS', tone: 'orchid' },
-  { id: 'payments', name: 'Payments API', key: 'API', tone: 'violet' },
-  { id: 'design', name: 'Design system', key: 'DSN', tone: 'amber' },
+  { id: 'fleet', name: 'Shell repairs', key: 'SHL', tone: 'sky', pinned: true },
+  { id: 'dock', name: 'Pontoon works', key: 'PON', tone: 'orchid' },
+  { id: 'regatta', name: 'Autumn head race', key: 'HDR', tone: 'violet' },
+  { id: 'house', name: 'Boathouse', key: 'BTH', tone: 'amber' },
 ]
 const sub = (id: string, text: string, done = false): KanbanSubIssue => ({ id, text, done })
-const talk = (n: number): KanbanComment[] => Array.from({ length: n }, (_, i) => ({ id: `t${i}`, who: 'Mara Lind', text: 'Sample comment.' }))
+const talk = (n: number): KanbanComment[] => Array.from({ length: n }, (_, i) => ({ id: `t${i}`, who: 'Tomas Varga', text: 'Checked it again after training.' }))
 const card = (id: string, title: string, status: string, assignee: string, priority: KanbanPriority, project: string, extra: Partial<KanbanCard> = {}): KanbanCard => ({
   id, title, status, assignee, priority, project, labels: [], estimate: 2, subs: [], comments: [], ...extra,
 })
 const sampleCards: KanbanCard[] = [
-  card('CHK-231', 'Save cards for later with network tokens', 'backlog', 'emma', 'medium', 'checkout', { labels: ['Backend'] }),
-  card('CHK-236', 'Address autocomplete for UK postcodes', 'backlog', 'mara', 'low', 'checkout', { labels: ['Frontend'], comments: talk(2) }),
-  card('CHK-240', 'One page checkout for returning buyers', 'backlog', 'theo', 'medium', 'checkout', { labels: ['Growth'] }),
-  card('CHK-242', 'Localise payment errors for nine markets', 'backlog', 'ines', 'low', 'checkout', { labels: ['Frontend'] }),
-  card('CHK-219', 'Apple Pay sheet on product pages', 'todo', 'jonas', 'high', 'checkout', { labels: ['Frontend'], due: 'Nov 18' }),
-  card('CHK-221', 'Retry 3DS challenge when the bank times out', 'todo', 'emma', 'high', 'checkout', { labels: ['Backend'], due: 'Nov 14' }),
-  card('CHK-224', 'Order summary skeleton while totals load', 'todo', 'mara', 'medium', 'checkout', { labels: ['Design'] }),
-  card('CHK-226', 'Tax line for Canadian provinces', 'todo', 'theo', 'medium', 'checkout', { labels: ['Backend'], due: 'Nov 20' }),
-  card('CHK-229', 'Promo code field collapses on small screens', 'todo', 'ines', 'medium', 'checkout', { labels: ['Frontend'], comments: talk(3) }),
-  card('CHK-208', 'Split shipping and billing into separate steps', 'progress', 'theo', 'high', 'checkout', { labels: ['Frontend'], due: 'Nov 13' }),
-  card('CHK-211', 'Idempotency keys for payment intents', 'progress', 'jonas', 'high', 'checkout', { labels: ['Backend'], due: 'Nov 12' }),
-  card('CHK-214', 'New payment method picker', 'progress', 'mara', 'medium', 'checkout', { labels: ['Design'], comments: talk(4) }),
-  card('CHK-216', 'Cart total animates when shipping changes', 'progress', 'ines', 'low', 'checkout', { labels: ['Frontend'] }),
-  card('CHK-203', 'Express pay buttons keep their order', 'review', 'mara', 'medium', 'checkout', { labels: ['Frontend'], subs: [sub('a', 'Apple Pay', true), sub('b', 'Google Pay', true)] }),
-  card('CHK-205', 'Webhook signature check for refunds', 'review', 'jonas', 'high', 'checkout', { labels: ['Backend'] }),
-  card('CHK-207', 'Receipt email layout on narrow clients', 'review', 'ines', 'low', 'checkout', { labels: ['Design'] }),
-  card('CHK-198', 'Remove the legacy coupon endpoint', 'done', 'theo', 'low', 'checkout', { labels: ['Backend'] }),
-  card('IOS-301', 'Sheet snaps back on rotate', 'progress', 'emma', 'high', 'ios', { labels: ['Frontend'] }),
-  card('IOS-304', 'Offline queue for drafts', 'todo', 'theo', 'medium', 'ios', { labels: ['Backend'] }),
-  card('IOS-308', 'Haptics on pull to refresh', 'todo', 'mara', 'low', 'ios', { labels: ['Design'] }),
-  card('IOS-311', 'Widget for open orders', 'backlog', 'ines', 'low', 'ios', { labels: ['Growth'] }),
-  card('IOS-315', 'Biometric prompt copy', 'backlog', 'jonas', 'low', 'ios', { labels: ['Design'] }),
-  card('API-120', 'Proration for seat changes', 'progress', 'emma', 'high', 'payments', { labels: ['Backend'] }),
-  card('API-124', 'Webhook retries with backoff', 'todo', 'jonas', 'medium', 'payments', { labels: ['Backend'] }),
-  card('API-127', 'Tax rates by country', 'todo', 'ines', 'medium', 'payments', { labels: ['Backend'] }),
-  card('API-131', 'Refund reason codes', 'backlog', 'theo', 'low', 'payments', { labels: ['Backend'] }),
-  card('DSN-41', 'Dark theme contrast pass', 'progress', 'mara', 'medium', 'design', { labels: ['Design'] }),
-  card('DSN-44', 'Empty state illustrations', 'todo', 'ines', 'low', 'design', { labels: ['Design'] }),
-  card('DSN-47', 'Keyboard shortcuts sheet', 'backlog', 'theo', 'low', 'design', { labels: ['Design'] }),
+  card('SHL-518', 'Straighten the bent rigger on the Osprey double', 'reported', 'tomas', 'high', 'fleet', { labels: ['Fittings'], comments: talk(1) }),
+  card('SHL-521', 'Sand and reseal the cracked seat runner', 'reported', 'kwame', 'medium', 'fleet', { labels: ['Timber'] }),
+  card('SHL-524', 'List the shells that still lack a bow number', 'reported', 'linnea', 'low', 'fleet', { labels: ['Paperwork'] }),
+  card('SHL-509', 'Replace the stretcher bolts on the Curlew single', 'scheduled', 'odalys', 'medium', 'fleet', { labels: ['Fittings'], due: 'Oct 11' }),
+  card('SHL-512', 'Fit a new heel restraint in the Tern four', 'scheduled', 'brynja', 'urgent', 'fleet', { labels: ['Safety'], due: 'Oct 9' }),
+  card('SHL-515', 'Rub down the scuffed keel on the Wren pair', 'scheduled', 'kwame', 'low', 'fleet', { labels: ['Timber'], due: 'Oct 16' }),
+  card('SHL-497', 'Re-lay the foam on the Osprey cox seat', 'workshop', 'linnea', 'medium', 'fleet', { labels: ['Timber'], due: 'Oct 8' }),
+  card('SHL-500', 'Re-thread the sliding seat wheels on the Tern', 'workshop', 'tomas', 'high', 'fleet', { labels: ['Fittings'], comments: talk(3) }),
+  card('SHL-503', 'Tighten every gate nut on the Wren pair', 'workshop', 'odalys', 'medium', 'fleet', { labels: ['Fittings'] }),
+  card('SHL-488', 'Test the bow buoyancy tank of the Curlew', 'check', 'brynja', 'high', 'fleet', { labels: ['Safety'], pr: { name: 'WO-73', state: 'open' }, subs: [sub('a', 'Fill and hold overnight', true), sub('b', 'Photograph the seal', false)] }),
+  card('SHL-491', 'Fresh sticker set for the Tern outriggers', 'check', 'linnea', 'low', 'fleet', { labels: ['Paperwork'] }),
+  card('SHL-474', 'Retire the split spare scull handle', 'water', 'tomas', 'low', 'fleet', { labels: ['Timber'], pr: { name: 'WO-66', state: 'merged' } }),
+  card('SHL-479', 'Re-tape the Osprey bow canvas', 'water', 'kwame', 'medium', 'fleet', { labels: ['Timber'] }),
+  card('PON-142', 'Second ramp plank flexes under load', 'workshop', 'brynja', 'high', 'dock', { labels: ['Timber'], comments: talk(2) }),
+  card('PON-145', 'Oil the hinge on the landing gate', 'scheduled', 'tomas', 'low', 'dock', { labels: ['Fittings'] }),
+  card('PON-147', 'Mark the safe wading depth on the slip', 'scheduled', 'odalys', 'medium', 'dock', { labels: ['Safety'] }),
+  card('PON-150', 'Ask three yards to quote for a new cleat rail', 'reported', 'linnea', 'low', 'dock', { labels: ['Paperwork'] }),
+  card('HDR-61', 'Pin the turning marker off the lower bridge', 'workshop', 'brynja', 'high', 'regatta', { labels: ['Safety'] }),
+  card('HDR-64', 'Confirm two umpire launches and their drivers', 'scheduled', 'kwame', 'medium', 'regatta', { labels: ['Paperwork'] }),
+  card('HDR-66', 'Print crew numbers 1 to 36', 'scheduled', 'odalys', 'low', 'regatta', { labels: ['Paperwork'] }),
+  card('HDR-69', 'Borrow a second finish line camera', 'reported', 'tomas', 'medium', 'regatta', { labels: ['Fittings'] }),
+  card('BTH-27', 'Mop the flooded bay and check the drain', 'workshop', 'linnea', 'medium', 'house', { labels: ['Timber'] }),
+  card('BTH-30', 'Swap the bulb above the boat rack', 'scheduled', 'odalys', 'low', 'house', { labels: ['Fittings'] }),
+  card('BTH-33', 'Pin the winter outing rota by the door', 'reported', 'tomas', 'low', 'house', { labels: ['Paperwork'] }),
 ]
 const priorities: KanbanPriority[] = ['urgent', 'high', 'medium', 'low']
 const priorityLabel: Record<KanbanPriority, string> = { urgent: 'Urgent', high: 'High', medium: 'Medium', low: 'Low' }
-const labelNames = ['Backend', 'Frontend', 'Growth', 'Design']
+const labelNames = ['Timber', 'Fittings', 'Safety', 'Paperwork']
 const labelIcon = (l: string) => {
   const p = { size: 12, 'aria-hidden': true as const }
-  return l === 'Backend' ? <Database {...p} /> : l === 'Frontend' ? <Monitor {...p} /> : l === 'Growth' ? <TrendingUp {...p} /> : l === 'Design' ? <Palette {...p} /> : <Tag {...p} />
+  return l === 'Timber' ? <Ship {...p} /> : l === 'Fittings' ? <Wrench {...p} /> : l === 'Safety' ? <ShieldCheck {...p} /> : l === 'Paperwork' ? <ClipboardList {...p} /> : <Tag {...p} />
 }
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const dayNo = (d: string) => {
@@ -142,19 +137,19 @@ export interface ProjectBoardProps {
   onCardsChange?: (cards: KanbanCard[]) => void
   /** Start in columns only or in swimlanes by assignee. */
   defaultGroupBy?: 'status' | 'assignee'
-  /** Person id for new cards, comments and the My issues view. */
+  /** Person id for new cards, comments and the My jobs view. */
   currentUser?: string
-  /** Workspace name in the sidebar. */
+  /** Club name in the top band. */
   workspace?: string
-  /** Email shown under the current user at the foot of the sidebar. */
+  /** Email shown beside the current user in the top band. */
   userEmail?: string
   /** Project id shown first, or "all" for every project. */
   defaultProject?: string
-  /** Projects in the sidebar. */
+  /** Projects shown as tabs. */
   projects?: KanbanProject[]
-  /** Today's date in the "Nov 12" form. */
+  /** Today's date in the "Mar 12" form. */
   today?: string
-  /** The running cycle shown at the foot of the sidebar. */
+  /** The running training block shown in the top band. */
   cycle?: { name: string; start: string; end: string }
   /** Extra class on the root. */
   className?: string
@@ -170,7 +165,7 @@ const PriorityIcon = ({ p }: { p: KanbanPriority }) => {
 }
 const Face = ({ name, size }: { name: string; size?: 'lg' }) => <img className={size === 'lg' ? s.faceLg : s.face} src={v2Avatar(name)} alt="" />
 
-/** A project board with projects, filters, drag between columns or lanes, and a details panel. */
+/** A boathouse repair board. Projects and views sit in a rail on the left, filters run along the top of the board, jobs are compact rows with a priority bar that move between hairline columns or crew lanes, and the details dock beside the board. */
 export function ProjectBoard({
   columns = sampleColumns,
   people = samplePeople,
@@ -179,12 +174,12 @@ export function ProjectBoard({
   onCardsChange,
   defaultGroupBy = 'status',
   currentUser,
-  workspace = 'Larkspur',
-  userEmail = 'emma@larkspur.shop',
-  defaultProject = 'checkout',
+  workspace = 'Millrace Rowing Club',
+  userEmail = 'brynja@millrace.club',
+  defaultProject = 'fleet',
   projects = sampleProjects,
-  today = 'Nov 12',
-  cycle = { name: 'Cycle 24', start: 'Nov 9', end: 'Nov 22' },
+  today = 'Oct 8',
+  cycle = { name: 'Autumn block 2', start: 'Oct 1', end: 'Oct 28' },
   className,
 }: ProjectBoardProps) {
   const reduced = useReducedMotion()
@@ -202,7 +197,6 @@ export function ProjectBoard({
   const [openId, setOpenId] = useState<string | null>(null)
   const [activeId, setActiveId] = useState<string>(cards[0]?.id ?? '')
   const [lifted, setLifted] = useState<string | null>(null)
-  const [navOpen, setNavOpen] = useState(false)
   const [help, setHelp] = useState(false)
   const [note, setNote] = useState('')
   const [dragging, setDragging] = useState<string | null>(null)
@@ -212,7 +206,7 @@ export function ProjectBoard({
   const panelRef = useRef<HTMLElement>(null)
   const focusAfter = useRef<string | null>(null)
   const returnFocus = useRef<string | null>(null)
-  const counter = useRef(300)
+  const counter = useRef(600)
 
   const commit = useCallback((next: KanbanCard[]) => {
     if (controlled === undefined) setInner(next)
@@ -250,7 +244,7 @@ export function ProjectBoard({
     const rest = cards.filter((c) => c.id !== id)
     const target = rest.filter((c) => c.status === col && (!lane || c.assignee === lane) && (project === 'all' || c.project === project))
     if (column.limit && moving.status !== col && target.length >= column.limit) {
-      setNote(`${column.title} is at its limit of ${column.limit}.`)
+      setNote(`${column.title} is full at ${column.limit} jobs.`)
       return false
     }
     const next: KanbanCard = { ...moving, status: col, assignee: lane ?? moving.assignee }
@@ -337,10 +331,11 @@ export function ProjectBoard({
     else if (e.key === ' ') { e.preventDefault(); snapshot.current = cards; setLifted(c.id); setNote(`${c.id} lifted. Use arrow keys to move, space to drop, escape to cancel.`) }
   }
 
-  const newIssue = (col = 'todo') => {
+  const newIssue = (col?: string) => {
+    const target = col ?? columns.find((c) => c.kind === 'unstarted')?.id ?? columns[0].id
     const proj = projects.find((p) => p.id === project) ?? projects[0]
     counter.current += 1
-    const created = card(`${proj.key}-${counter.current}`, 'Untitled issue', col, me, 'medium', proj.id, { estimate: 1 })
+    const created = card(`${proj.key}-${counter.current}`, 'Untitled job', target, me, 'medium', proj.id, { estimate: 1 })
     commit([created, ...cards])
     returnFocus.current = created.id
     setOpenId(created.id)
@@ -364,7 +359,6 @@ export function ProjectBoard({
     const typing = t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement
     if (e.key === 'Escape') {
       if (help) { setHelp(false); return }
-      if (navOpen) { setNavOpen(false); return }
       if (openId && !lifted) { closePanel(); return }
     }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return
@@ -387,14 +381,14 @@ export function ProjectBoard({
   const projectCount = (id: string) => cards.filter((c) => c.project === id && columns.find((x) => x.id === c.status)?.kind !== 'done').length
   const mineCount = cards.filter((c) => c.assignee === me && columns.find((x) => x.id === c.status)?.kind !== 'done').length
   const cycleCount = cards.filter((c) => columns.find((x) => x.id === c.status)?.kind !== 'backlog').length
-  const pinned = projects.filter((p) => p.pinned)
-  const boards = projects.filter((p) => !p.pinned)
+  const tabs = [...projects.filter((p) => p.pinned), ...projects.filter((p) => !p.pinned)]
   const meName = person(me)
   const share = () => {
     void navigator.clipboard?.writeText(window.location.href)?.catch(() => undefined)
     setNote('Link copied.')
   }
   const toneVar = (t: KanbanProject['tone']) => `var(--tone-${t})`
+  const wo = (state: 'open' | 'merged') => (state === 'open' ? 'open' : 'signed off')
 
   const due = (c: KanbanCard) => {
     if (!c.due) return null
@@ -415,6 +409,7 @@ export function ProjectBoard({
         layoutId={groupBy === 'assignee' ? `${uid}-${c.id}` : undefined}
         transition={transitions.layout}
         className={s.card}
+        data-priority={c.priority}
         data-card={c.id}
         data-lifted={isLifted || undefined}
         data-dragging={dragging === c.id || undefined}
@@ -429,25 +424,23 @@ export function ProjectBoard({
         dragSnapToOrigin
         dragMomentum={false}
         dragElastic={0.12}
-        whileDrag={reduced ? undefined : { scale: 1.02, boxShadow: 'var(--shadow-floating)', zIndex: 5 }}
+        whileDrag={reduced ? undefined : { scale: 1.02 }}
         onDragStart={() => setDragging(c.id)}
         onDragEnd={(_e, info: PanInfo) => { setDragging(null); dropAt(c.id, info.point.x - window.scrollX, info.point.y - window.scrollY) }}
       >
-        <div className={s.cardTop}>
-          <span className={s.cardId}>{c.id.replace('-', ' · ')}</span>
-          <Face name={person(c.assignee)} />
-        </div>
-        <p className={s.cardTitle}>{c.title}</p>
-        <div className={s.chips}>
-          {(c.priority === 'urgent') && <span className={s.chip} data-p={c.priority}><PriorityIcon p={c.priority} />{priorityLabel[c.priority]}</span>}
-          {c.labels.map((l) => <span key={l} className={s.chip}>{labelIcon(l)}{l}</span>)}
-          <span className={s.cardMeta}>
-            {c.pr && <span className={s.meta} data-state={c.pr.state}><GitPullRequest size={12} aria-hidden="true" />{c.pr.name} {c.pr.state}</span>}
+        <div className={s.cardMain}>
+          <p className={s.cardTitle}>{c.title}</p>
+          <span className={s.cardLine}>
+            <span className={s.cardId}>{c.id}</span>
+            <span className={s.prio} data-p={c.priority}><PriorityIcon p={c.priority} /></span>
+            {c.labels.map((l) => <span key={l} className={s.tag}>{labelIcon(l)}{l}</span>)}
+            {c.pr && <span className={s.meta} data-state={c.pr.state}><Wrench size={12} aria-hidden="true" />{c.pr.name} {wo(c.pr.state)}</span>}
             {c.subs.length > 0 && <span className={s.meta}><ListTodo size={12} aria-hidden="true" />{doneSubs}/{c.subs.length}</span>}
             {d && <span className={s.meta} data-due={d.state}><CalendarDays size={12} aria-hidden="true" />{d.text}{d.hint && <span className={s.sr}>, {d.hint}</span>}</span>}
             {c.comments.length > 0 && <span className={s.meta}><MessageSquare size={12} aria-hidden="true" />{c.comments.length}</span>}
           </span>
         </div>
+        <Face name={person(c.assignee)} />
         <span className={s.sr}>, assigned to {person(c.assignee)}, {priorityLabel[c.priority]} priority</span>
       </motion.div>
     )
@@ -455,120 +448,116 @@ export function ProjectBoard({
 
   return (
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
-      <div ref={rootRef} className={`${s.root} ${className ?? ''}`} data-nav={navOpen || undefined} onKeyDown={onRootKey}>
-        <aside className={s.sidebar} aria-label="Projects">
+      <div ref={rootRef} data-house className={`${s.root} ${className ?? ''}`} onKeyDown={onRootKey}>
+        <header className={s.top}>
           <div className={s.workspace}><span className={s.logo} aria-hidden="true">{workspace[0]}</span><span className={s.wsName}>{workspace}</span></div>
-          <Button size="sm" className={s.newBtn} onClick={() => newIssue()}><Plus size={14} aria-hidden="true" />New issue</Button>
-          <nav className={s.nav} aria-label="Views">
-            <button type="button" className={s.navItem} aria-current={view === 'mine' && project === 'all' ? 'true' : undefined} onClick={() => { setView('mine'); setProject('all'); setNavOpen(false) }}><Inbox size={14} aria-hidden="true" /><span className={s.navText}>My issues</span><span className={s.count}>{mineCount}</span></button>
-            <button type="button" className={s.navItem} onClick={() => { setView('all'); setProject('all'); setGroupBy('status'); setNavOpen(false) }}><Timer size={14} aria-hidden="true" /><span className={s.navText}>Current cycle</span><span className={s.count}>{cycleCount}</span></button>
-            <button type="button" className={s.navItem} aria-current={view === 'all' && project === 'all' ? 'true' : undefined} onClick={() => { setView('all'); setProject('all'); setNavOpen(false) }}><Layers size={14} aria-hidden="true" /><span className={s.navText}>All issues</span></button>
-          </nav>
-          {pinned.length > 0 && <p className={s.sideLabel}><Pin size={12} aria-hidden="true" />Pinned</p>}
-          <nav className={s.nav} aria-label="Pinned projects">
-            {pinned.map((p) => (
-              <button key={p.id} type="button" className={s.navItem} aria-current={project === p.id ? 'true' : undefined} onClick={() => { setProject(p.id); setView('all'); setNavOpen(false) }}>
-                <span className={s.projIcon} style={{ color: toneVar(p.tone) }} aria-hidden="true">{p.key[0]}</span>
-                <span className={s.navText}>{p.name}</span>
-                <span className={s.count}>{projectCount(p.id)}</span>
-              </button>
-            ))}
-          </nav>
-          {boards.length > 0 && <p className={s.sideLabel}>Boards</p>}
-          <nav className={s.nav} aria-label="Boards">
-            {boards.map((p) => (
-              <button key={p.id} type="button" className={s.navItem} aria-current={project === p.id ? 'true' : undefined} onClick={() => { setProject(p.id); setView('all'); setNavOpen(false) }}>
-                <span className={s.projIcon} style={{ color: toneVar(p.tone) }} aria-hidden="true">{p.key[0]}</span>
-                <span className={s.navText}>{p.name}</span>
-                <span className={s.count}>{projectCount(p.id)}</span>
-              </button>
-            ))}
-          </nav>
-          <div className={s.cycleCard}>
-            <div className={s.cycleHead}><span className={s.cycleName}><Timer size={14} aria-hidden="true" />{cycle.name}</span><span className={s.muted}>{daysLeft} days left</span></div>
+          <div className={s.cycle}>
+            <span className={s.cycleName}><Timer size={14} aria-hidden="true" />{cycle.name}</span>
+            <span className={s.muted}>{daysLeft} days left</span>
             <div className={s.bar} role="meter" aria-label={`${cycle.name} progress`} aria-valuemin={0} aria-valuemax={cycleDays} aria-valuenow={cycleDay}>
               <motion.span className={s.barFill} initial={false} animate={{ scaleX: cycleDay / cycleDays }} transition={transitions.spring} />
             </div>
           </div>
+          <span className={s.spacer} />
           <div className={s.user}>
             <Face name={meName} size="lg" />
             <span className={s.userText}><span className={s.userName}>{meName}</span><span className={s.muted}>{userEmail}</span></span>
-            <button type="button" className={s.iconBtn} aria-label="Keyboard shortcuts" aria-expanded={help} onClick={() => setHelp((h) => !h)}><Keyboard size={14} aria-hidden="true" /></button>
+            <button type="button" className={s.iconBtn} aria-label="Keyboard shortcuts" aria-expanded={help} aria-controls={`${uid}-help`} onClick={() => setHelp((h) => !h)}><Keyboard size={14} aria-hidden="true" /></button>
           </div>
-        </aside>
-        <AnimatePresence>{navOpen && <motion.button type="button" aria-label="Close menu" className={s.scrim} onClick={() => setNavOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter} />}</AnimatePresence>
+        </header>
 
-        <main className={s.main}>
-          <header className={s.head}>
-            <div className={s.headRow}>
-              <button type="button" className={s.menuBtn} aria-label="Open menu" onClick={() => setNavOpen(true)}><Menu size={16} aria-hidden="true" /></button>
-              <h1 className={s.h1}>{projects.find((p) => p.id === project)?.name ?? (view === 'mine' ? 'My issues' : 'All issues')}</h1>
-              <span className={s.members} role="img" aria-label={`Members: ${people.slice(0, 4).map((p) => p.name).join(', ')}`}>
-                {people.slice(0, 4).map((p) => <Face key={p.id} name={p.name} />)}
-              </span>
-              <span className={s.spacer} />
-              <button type="button" className={s.pill} onClick={share}><Link2 size={14} aria-hidden="true" />Share</button>
-            </div>
-            <div className={s.filters}>
-              <div className={s.group} role="radiogroup" aria-label="Group by">
-                {(['status', 'assignee'] as const).map((g) => (
-                  <button key={g} type="button" role="radio" aria-checked={groupBy === g} className={s.groupBtn} onClick={() => setGroupBy(g)}>
-                    {groupBy === g && <motion.span layoutId={`${uid}-group`} className={s.groupThumb} transition={transitions.layout} />}
-                    <span className={s.groupText}>{g === 'status' ? 'Status' : 'Assignee'}</span>
-                  </button>
-                ))}
+        <div className={s.work} data-panel={open ? '' : undefined}>
+          <div className={s.rail}>
+            <nav className={s.views} aria-label="Views">
+              <button type="button" className={s.view} aria-current={view === 'mine' && project === 'all' ? 'true' : undefined} onClick={() => { setView('mine'); setProject('all') }}><Inbox size={14} aria-hidden="true" />My jobs<span className={s.count}>{mineCount}</span></button>
+              <button type="button" className={s.view} onClick={() => { setView('all'); setProject('all'); setGroupBy('status') }}><Timer size={14} aria-hidden="true" />This block<span className={s.count}>{cycleCount}</span></button>
+              <button type="button" className={s.view} aria-current={view === 'all' && project === 'all' ? 'true' : undefined} onClick={() => { setView('all'); setProject('all') }}><Layers size={14} aria-hidden="true" />All jobs</button>
+            </nav>
+            <nav className={s.tabs} aria-label="Projects">
+              {tabs.map((p) => (
+                <button key={p.id} type="button" className={s.tab} aria-current={project === p.id ? 'true' : undefined} onClick={() => { setProject(p.id); setView('all') }}>
+                  <span className={s.projIcon} style={{ color: toneVar(p.tone) }} aria-hidden="true">{p.key[0]}</span>
+                  <span className={s.tabText}>{p.name}</span>
+                  {p.pinned && <Pin size={12} aria-label="Pinned" />}
+                  <span className={s.count}>{projectCount(p.id)}</span>
+                </button>
+              ))}
+            </nav>
+            <Button size="sm" variant="secondary" className={s.newJob} onClick={() => newIssue()}><Plus size={14} aria-hidden="true" />New job</Button>
+          </div>
+          <main className={s.main}>
+            <div className={s.head}>
+              <div className={s.headRow}>
+                <h1 className={s.h1}>{projects.find((p) => p.id === project)?.name ?? (view === 'mine' ? 'My jobs' : 'All jobs')}</h1>
+                <span className={s.members} role="img" aria-label={`Crew: ${people.slice(0, 4).map((p) => p.name).join(', ')}`}>
+                  {people.slice(0, 4).map((p) => <Face key={p.id} name={p.name} />)}
+                </span>
+                <span className={s.spacer} />
+                <label className={s.search}><Search size={14} aria-hidden="true" /><input ref={searchRef} type="search" aria-label="Filter jobs" placeholder="Filter jobs" value={query} onChange={(e) => setQuery(e.target.value)} /><kbd className={s.kbd} aria-hidden="true">/</kbd></label>
+                <button type="button" className={s.pill} onClick={share}><Link2 size={14} aria-hidden="true" />Copy link</button>
               </div>
-              <label className={s.pill}><SignalHigh size={14} aria-hidden="true" /><select className={s.pillSelect} aria-label="Priority" value={prio} onChange={(e) => setPrio(e.target.value)}><option value="">Priority</option>{priorities.map((p) => <option key={p} value={p}>{priorityLabel[p]}</option>)}</select></label>
-              <label className={s.pill}><Tag size={14} aria-hidden="true" /><select className={s.pillSelect} aria-label="Label" value={label} onChange={(e) => setLabel(e.target.value)}><option value="">Labels</option>{labelNames.map((l) => <option key={l}>{l}</option>)}</select></label>
-              <label className={s.pill}><User size={14} aria-hidden="true" /><select className={s.pillSelect} aria-label="Assignee" value={who} onChange={(e) => setWho(e.target.value)}><option value="">Assignee</option>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-              <span className={s.filterCount} aria-live="polite">{filtered ? `${filtered} active` : ''}</span>
-              <span className={s.spacer} />
-              <label className={s.search}><Search size={14} aria-hidden="true" /><input ref={searchRef} type="search" aria-label="Filter issues" placeholder="Filter issues" value={query} onChange={(e) => setQuery(e.target.value)} /><kbd className={s.kbd} aria-hidden="true">/</kbd></label>
-            </div>
-          </header>
-
-          <div className={s.board}>
-            {lanes.map((lane) => (
-              <section key={lane.id ?? 'all'} className={s.lane} aria-label={lane.name || 'Board'}>
-                {lane.id && <h2 className={s.laneTitle}><Face name={lane.name} />{lane.name}</h2>}
-                <div className={s.cols}>
-                  {columns.map((col) => {
-                    const list = cellCards(col.id, lane.id)
-                    const total = cards.filter((c) => c.status === col.id && (project === 'all' || c.project === project)).length
-                    const full = !!col.limit && total >= col.limit
-                    return (
-                      <div key={col.id} className={s.col} data-drop="1" data-col={col.id} data-lane={lane.id ?? ''} aria-label={`${col.title}, ${list.length} issues`} role="group">
-                        <div className={s.colHead}>
-                          <span className={s.colIcon} data-kind={col.kind}>{statusIcon(col.kind)}</span>
-                          <h3 className={s.colTitle}>{col.title}</h3>
-                          <span className={s.count} data-full={full || undefined}>
-                            <InlineCounter value={list.length} />{col.limit ? `/${col.limit}` : ''}
-                          </span>
-                          <button type="button" className={s.addBtn} aria-label={`New issue in ${col.title}`} onClick={() => newIssue(col.id)}><Plus size={14} aria-hidden="true" /></button>
-                        </div>
-                        <div className={s.stack}>
-                          {list.map((c) => renderCard(c, lane.id))}
-                          {!list.length && <p className={s.empty}>No issues</p>}
-                          <button type="button" className={s.addRow} onClick={() => newIssue(col.id)}><Plus size={14} aria-hidden="true" />New issue</button>
-                        </div>
-                      </div>
-                    )
-                  })}
+              <div className={s.filters}>
+                <label className={s.pill}><SignalHigh size={14} aria-hidden="true" /><select className={s.pillSelect} aria-label="Priority" value={prio} onChange={(e) => setPrio(e.target.value)}><option value="">Priority</option>{priorities.map((p) => <option key={p} value={p}>{priorityLabel[p]}</option>)}</select></label>
+                <label className={s.pill}><Tag size={14} aria-hidden="true" /><select className={s.pillSelect} aria-label="Label" value={label} onChange={(e) => setLabel(e.target.value)}><option value="">Labels</option>{labelNames.map((l) => <option key={l}>{l}</option>)}</select></label>
+                <label className={s.pill}><User size={14} aria-hidden="true" /><select className={s.pillSelect} aria-label="Assignee" value={who} onChange={(e) => setWho(e.target.value)}><option value="">Assignee</option>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+                <span className={s.filterCount} aria-live="polite">{filtered ? `${filtered} active` : ''}</span>
+                <span className={s.spacer} />
+                <div className={s.group} role="radiogroup" aria-label="Group by">
+                  {(['status', 'assignee'] as const).map((g) => (
+                    <button key={g} type="button" role="radio" aria-checked={groupBy === g} className={s.groupBtn} onClick={() => setGroupBy(g)}>
+                      {groupBy === g && <motion.span layoutId={`${uid}-group`} className={s.groupThumb} transition={transitions.layout} />}
+                      <span className={s.groupText}>{g === 'status' ? 'By stage' : 'By crew'}</span>
+                    </button>
+                  ))}
                 </div>
-              </section>
-            ))}
-          </div>
+              </div>
+            </div>
 
-          <AnimatePresence>
-            {help && (
-              <motion.div className={s.help} role="dialog" aria-label="Keyboard shortcuts" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-                <div className={s.helpHead}><strong>Shortcuts</strong><button type="button" className={s.iconBtn} aria-label="Close shortcuts" onClick={() => setHelp(false)}><X size={14} aria-hidden="true" /></button></div>
-                <dl className={s.keys}>
-                  {[['Arrow keys', 'Move between cards'], ['Enter', 'Open details'], ['Space', 'Lift or drop a card'], ['Shift and arrows', 'Change lane while lifted'], ['J and K', 'Next and previous issue'], ['/', 'Filter issues'], ['C', 'New issue'], ['Escape', 'Cancel or close']].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-                </dl>
-              </motion.div>
-            )}
-          </AnimatePresence>
+            <AnimatePresence initial={false}>
+              {help && (
+                <motion.div id={`${uid}-help`} className={s.help} role="region" aria-label="Keyboard shortcuts" {...collapse}>
+                  <div className={s.helpInner}>
+                    <dl className={s.keys}>
+                      {[['Arrow keys', 'Move between jobs'], ['Enter', 'Open details'], ['Space', 'Lift or drop a job'], ['Shift and arrows', 'Hand over to another crew member while lifted'], ['J and K', 'Next and previous job'], ['/', 'Filter jobs'], ['C', 'New job'], ['Escape', 'Cancel or close']].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+                    </dl>
+                    <button type="button" className={s.iconBtn} aria-label="Close shortcuts" onClick={() => setHelp(false)}><X size={14} aria-hidden="true" /></button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className={s.board}>
+              {lanes.map((lane) => (
+                <section key={lane.id ?? 'all'} className={s.lane} aria-label={lane.name || 'Board'}>
+                  {lane.id && <h2 className={s.laneTitle}><Face name={lane.name} />{lane.name}</h2>}
+                  <div className={s.cols}>
+                    {columns.map((col) => {
+                      const list = cellCards(col.id, lane.id)
+                      const total = cards.filter((c) => c.status === col.id && (project === 'all' || c.project === project)).length
+                      const full = !!col.limit && total >= col.limit
+                      return (
+                        <div key={col.id} className={s.col} data-drop="1" data-col={col.id} data-lane={lane.id ?? ''} aria-label={`${col.title}, ${list.length} jobs`} role="group">
+                          <div className={s.colHead}>
+                            <span className={s.colIcon} data-kind={col.kind}>{statusIcon(col.kind)}</span>
+                            <h3 className={s.colTitle}>{col.title}</h3>
+                            <span className={s.count} data-full={full || undefined}>
+                              <InlineCounter value={list.length} />{col.limit ? `/${col.limit}` : ''}
+                            </span>
+                            <button type="button" className={s.addBtn} aria-label={`New job in ${col.title}`} onClick={() => newIssue(col.id)}><Plus size={14} aria-hidden="true" /></button>
+                          </div>
+                          <div className={s.stack}>
+                            {list.map((c) => renderCard(c, lane.id))}
+                            {!list.length && <p className={s.empty}>Nothing here yet</p>}
+                            <button type="button" className={s.addRow} onClick={() => newIssue(col.id)}><Plus size={14} aria-hidden="true" />New job</button>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </main>
 
           <AnimatePresence>
             {open && (
@@ -578,7 +567,7 @@ export function ProjectBoard({
               </motion.aside>
             )}
           </AnimatePresence>
-        </main>
+        </div>
         <p className={s.sr} role="status" aria-live="polite">{note}</p>
       </div>
     </MotionConfig>
@@ -600,12 +589,14 @@ function Details({ card: c, columns, people, projects, me, personName, patch, on
         <span className={s.cardId}>{c.id}{proj ? `, ${proj.name}` : ''}</span>
         <button type="button" className={s.iconBtn} aria-label="Close details" onClick={onClose}><X size={14} aria-hidden="true" /></button>
       </div>
-      <input className={s.titleInput} aria-label="Title" value={c.title} onChange={(e) => patch({ title: e.target.value })} />
-      <Row label="Status"><select className={s.select} value={c.status} onChange={(e) => patch({ status: e.target.value })}>{columns.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select></Row>
-      <Row label="Priority"><select className={s.select} value={c.priority} onChange={(e) => patch({ priority: e.target.value as KanbanPriority })}>{priorities.map((p) => <option key={p} value={p}>{priorityLabel[p]}</option>)}</select></Row>
-      <Row label="Assignee"><select className={s.select} value={c.assignee} onChange={(e) => patch({ assignee: e.target.value })}>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Row>
-      <Row label="Estimate"><input className={s.select} type="number" min={0} max={40} value={c.estimate} onChange={(e) => patch({ estimate: Math.max(0, Number(e.target.value) || 0) })} /></Row>
-      <Row label="Due"><input className={s.select} value={c.due ?? ''} placeholder="Nov 12" onChange={(e) => patch({ due: e.target.value || undefined })} /></Row>
+      <div className={s.panelFields}>
+        <input className={s.titleInput} aria-label="Title" value={c.title} onChange={(e) => patch({ title: e.target.value })} />
+        <Row label="Status"><select className={s.select} value={c.status} onChange={(e) => patch({ status: e.target.value })}>{columns.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select></Row>
+        <Row label="Priority"><select className={s.select} value={c.priority} onChange={(e) => patch({ priority: e.target.value as KanbanPriority })}>{priorities.map((p) => <option key={p} value={p}>{priorityLabel[p]}</option>)}</select></Row>
+        <Row label="Assignee"><select className={s.select} value={c.assignee} onChange={(e) => patch({ assignee: e.target.value })}>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Row>
+        <Row label="Estimate"><input className={s.select} type="number" min={0} max={40} value={c.estimate} onChange={(e) => patch({ estimate: Math.max(0, Number(e.target.value) || 0) })} /></Row>
+        <Row label="Due"><input className={s.select} value={c.due ?? ''} placeholder="Oct 8" onChange={(e) => patch({ due: e.target.value || undefined })} /></Row>
+      </div>
       <fieldset className={s.labelsSet}><legend className={s.propLabel}>Labels</legend>
         <div className={s.chips}>{labelNames.map((l) => {
           const on = c.labels.includes(l)
@@ -613,15 +604,15 @@ function Details({ card: c, columns, people, projects, me, personName, patch, on
         })}</div>
       </fieldset>
       {c.subs.length > 0 && (
-        <fieldset className={s.labelsSet}><legend className={s.propLabel}>Sub-issues</legend>
+        <fieldset className={s.labelsSet}><legend className={s.propLabel}>Checklist</legend>
           {c.subs.map((x) => (
             <label key={x.id} className={s.subRow}><input type="checkbox" checked={x.done} onChange={() => patch({ subs: c.subs.map((y) => (y.id === x.id ? { ...y, done: !y.done } : y)) })} /><span data-done={x.done || undefined}>{x.text}</span></label>
           ))}
         </fieldset>
       )}
-      <div className={s.labelsSet}><span className={s.propLabel}>Activity</span>
+      <div className={s.labelsSet}><span className={s.propLabel}>Boat log</span>
         <ul className={s.comments}>
-          <li className={s.comment}><Face name={personName(c.assignee)} />{personName(c.assignee)} is assigned to this issue.</li>
+          <li className={s.comment}><Face name={personName(c.assignee)} />{personName(c.assignee)} is looking after this job.</li>
           <AnimatePresence initial={false}>
             {c.comments.map((m) => (
               <motion.li key={m.id} className={s.comment} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={transitions.enter}><Face name={m.who} /><span><strong className={s.who}>{m.who}</strong> {m.text}</span></motion.li>
@@ -629,7 +620,7 @@ function Details({ card: c, columns, people, projects, me, personName, patch, on
           </AnimatePresence>
         </ul>
         <form className={s.commentForm} onSubmit={(e) => { e.preventDefault(); const t = draft.trim(); if (!t) return; patch({ comments: [...c.comments, { id: `n${c.comments.length + 1}`, who: personName(me), text: t }] }); setDraft('') }}>
-          <input className={s.select} aria-label="Add a comment" placeholder="Add a comment" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <input className={s.select} aria-label="Add a note" placeholder="Add a note to the log" value={draft} onChange={(e) => setDraft(e.target.value)} />
           <Button type="submit" size="sm" variant="secondary" disabled={!draft.trim()}>Comment</Button>
         </form>
       </div>

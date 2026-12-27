@@ -1,7 +1,5 @@
 'use client'
-import * as Menu from '@radix-ui/react-dropdown-menu'
-import * as Pop from '@radix-ui/react-popover'
-import { AlertCircle, Check, ChevronDown, Plus, Search, SlidersHorizontal, Upload, X } from 'lucide-react'
+import { AlertCircle, Check, Plus, Search, Upload, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../design-system/motion/presets'
@@ -9,7 +7,8 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import { Switch } from '../../components/inputs/switch/switch'
-import { BrandMark, Roll, Shimmer, type Brand } from './agent-approvals-marks'
+import { Roll, Shimmer } from './agent-approvals-marks'
+import { notebookStack, sourceArt } from './knowledge-base-art'
 import s from './knowledge-base.module.css'
 
 export type SourceKind = 'pdf' | 'notion' | 'drive' | 'web' | 'file'
@@ -67,42 +66,43 @@ export interface RetrievalSettings {
 }
 
 const phases = ['parse', 'chunk', 'embed', 'index'] as const
-const phaseLabel = { parse: 'Parse', chunk: 'Chunk', embed: 'Embed', index: 'Index' } as const
+const phaseLabel = { parse: 'Parse', chunk: 'Chunk', embed: 'Vectorise', index: 'Index' } as const
+const gerund = { parse: 'Parsing', chunk: 'Chunking', embed: 'Vectorising', index: 'Indexing' } as const
 
-/** Five sample sources: three indexed, one failed and one still embedding. */
+/** Five sample sources from a dye studio: three indexed, one stopped and one still embedding. */
 export const sampleSources: KnowledgeSource[] = [
-  { id: 'policy.md', name: 'Refund and cancellation policy.pdf', kind: 'pdf', pages: 12, chunks: 45, tokens: 19800, status: 'indexed', note: 'Uploaded 3 days ago' },
-  { id: 'soc2.md', name: 'SOC 2 Type II report summary.pdf', kind: 'pdf', pages: 38, chunks: 159, tokens: 71200, status: 'indexed', note: 'Uploaded 5 days ago' },
-  { id: 'onboarding.md', name: 'Employee onboarding guide', kind: 'notion', pages: 24, chunks: 82, tokens: 36500, status: 'indexed', note: 'Synced 2h ago' },
-  { id: 'questionnaire.md', name: 'Security questionnaire answers', kind: 'drive', pages: 9, chunks: 68, tokens: 28400, status: 'failed', failedStep: 'embed', progress: 41 / 68, error: 'Embedding timed out after 41 of 68 chunks' },
-  { id: 'copperline', name: 'help.copperline.dev', kind: 'web', pages: 52, chunks: 296, tokens: 118000, status: 'embed', progress: 209 / 296 },
+  { id: 'madder-notes.md', name: 'Madder and weld dye notes.pdf', kind: 'pdf', pages: 11, chunks: 39, tokens: 17600, status: 'indexed', note: 'Added last Monday' },
+  { id: 'mordant-safety.md', name: 'Mordant handling and safety sheet.pdf', kind: 'pdf', pages: 4, chunks: 19, tokens: 8200, status: 'indexed', note: 'Added 9 days ago' },
+  { id: 'fibre-guide.md', name: 'Fibre and yarn weight guide', kind: 'notion', pages: 18, chunks: 62, tokens: 27400, status: 'indexed', note: 'Synced this morning' },
+  { id: 'price-list.md', name: 'Wholesale skein price list', kind: 'drive', pages: 7, chunks: 53, tokens: 22100, status: 'failed', failedStep: 'embed', progress: 21 / 53, error: 'Stopped while vectorising, 21 of 53 chunks done. The model did not answer in time.' },
+  { id: 'larkspur-help', name: 'help.larkspur-dyeworks.example', kind: 'web', pages: 41, chunks: 244, tokens: 96500, status: 'embed', progress: 0.58 },
 ]
 
 /** The sample corpus the built-in retriever searches. */
 export const sampleChunks: KnowledgeChunk[] = [
-  { id: 'c1', sourceId: 'policy.md', index: 0, location: 'p. 2', text: 'Refunds are issued within 5 business days of an approved request, back to the original payment method.' },
-  { id: 'c2', sourceId: 'policy.md', index: 1, location: 'p. 4', text: 'Annual plans can be cancelled at any time. You keep access until the end of the billing period.' },
-  { id: 'c3', sourceId: 'policy.md', index: 2, location: 'p. 5', text: 'Cancellations made within 14 days of purchase qualify for a full refund.' },
-  { id: 'c4', sourceId: 'soc2.md', index: 0, location: 'p. 6', text: 'Our SOC 2 Type II report covers security, availability and confidentiality for the last 12 months.' },
-  { id: 'c5', sourceId: 'soc2.md', index: 1, location: 'p. 11', text: 'Customer data is encrypted at rest with AES-256 and in transit with TLS 1.2 or later.' },
-  { id: 'c6', sourceId: 'soc2.md', index: 2, location: 'p. 19', text: 'Access reviews run every quarter and are signed off by the security lead.' },
-  { id: 'c7', sourceId: 'onboarding.md', index: 0, location: 'Welcome', text: 'New hires get laptop access and a buddy on their first day.' },
-  { id: 'c8', sourceId: 'onboarding.md', index: 1, location: 'Week one', text: 'Complete the security training and the product tour in your first week.' },
-  { id: 'c9', sourceId: 'onboarding.md', index: 2, location: 'Tools', text: 'Request access to the tracker, the wiki and the support console from IT.' },
-  { id: 'c10', sourceId: 'copperline', index: 0, location: '/help/password', text: 'To reset a password, choose Forgot password on the sign in page and follow the emailed link.' },
-  { id: 'c11', sourceId: 'copperline', index: 1, location: '/help/export', text: 'Export your data as CSV or JSON from the workspace settings.' },
+  { id: 'c1', sourceId: 'madder-notes.md', index: 0, location: 'p. 3', text: 'Keep the madder bath at a steady temperature of 70 degrees for two hours. Hotter water turns the red brown.' },
+  { id: 'c2', sourceId: 'madder-notes.md', index: 1, location: 'p. 5', text: 'Weld gives a clear yellow. Simmer chopped stems for an hour, then strain before adding the wool.' },
+  { id: 'c3', sourceId: 'madder-notes.md', index: 2, location: 'p. 9', text: 'Rinse each skein in lukewarm water until it runs clear, then hang it out of direct sun.' },
+  { id: 'c4', sourceId: 'mordant-safety.md', index: 0, location: 'p. 2', text: 'Weigh alum on the covered bench and wear a mask. Never weigh it near an open vat.' },
+  { id: 'c5', sourceId: 'mordant-safety.md', index: 1, location: 'p. 4', text: 'Used mordant baths are cooled overnight and poured into the labelled waste drum.' },
+  { id: 'c6', sourceId: 'mordant-safety.md', index: 2, location: 'p. 5', text: 'Gloves and aprons are washed apart from the studio towels.' },
+  { id: 'c7', sourceId: 'fibre-guide.md', index: 0, location: 'Merino', text: 'Merino takes dye quickly and holds a deep colour, so shorten the bath for pale shades.' },
+  { id: 'c8', sourceId: 'fibre-guide.md', index: 1, location: 'Weights', text: 'Fingering weight runs about 400 metres to 100 grams. Worsted runs about 200.' },
+  { id: 'c9', sourceId: 'fibre-guide.md', index: 2, location: 'Blends', text: 'Silk blends take dye more slowly than the wool in them, so expect a heathered look.' },
+  { id: 'c10', sourceId: 'larkspur-help', index: 0, location: '/help/shipping', text: 'Orders over 60 euros ship free. Parcels leave on Tuesdays and Fridays.' },
+  { id: 'c11', sourceId: 'larkspur-help', index: 1, location: '/help/colour', text: 'Each dye lot varies a little. Buy enough skeins of one lot for the whole project.' },
 ]
 
 const sampleSuggestions: Record<string, string> = {
-  'policy.md': 'When are refunds issued?',
-  'soc2.md': 'Is customer data encrypted?',
-  'onboarding.md': 'What happens in the first week for new hires?',
-  copperline: 'How do I reset a password?',
+  'madder-notes.md': 'What temperature should a madder bath be?',
+  'mordant-safety.md': 'Where do used mordant baths go?',
+  'fibre-guide.md': 'How does merino take dye?',
+  'larkspur-help': 'When do parcels ship?',
 }
 
 const defaultModels = [
-  { value: 'general-v2', label: 'General embed v2' },
-  { value: 'general-v3', label: 'General embed v3' },
+  { value: 'plain-v2', label: 'Plain text embed v2' },
+  { value: 'plain-v3', label: 'Plain text embed v3' },
   { value: 'multilingual-v1', label: 'Multilingual embed v1' },
   { value: 'compact-v1', label: 'Compact embed v1' },
 ]
@@ -110,7 +110,7 @@ const defaultModels = [
 const stop = new Set(['the', 'and', 'for', 'how', 'what', 'does', 'with', 'you', 'your', 'can', 'who', 'why'])
 const words = (query: string) => query.toLowerCase().split(/\W+/).filter((w) => w.length > 2 && !stop.has(w))
 
-/** Ranks the legacy three line corpus by how many query words each line contains. Kept for tests and quick lookups. */
+/** Ranks the sample corpus by how many query words each line contains. Kept for tests and quick lookups. */
 export const rank = (query: string) => {
   const ws = query.toLowerCase().split(/\W+/).filter((w) => w.length > 2)
   return sampleChunks
@@ -143,7 +143,6 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return <>{parts.map((p, i) => (i % 2 ? <mark key={i} className={s.mark}>{p}</mark> : <Fragment key={i}>{p}</Fragment>))}</>
 }
 
-const kindBrand: Record<SourceKind, Brand> = { pdf: 'pdf', notion: 'notion', drive: 'drive', web: 'copperline', file: 'pdf' }
 const bigK = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n))
 const overall = (src: KnowledgeSource) => {
   if (src.status === 'indexed') return 1
@@ -152,44 +151,50 @@ const overall = (src: KnowledgeSource) => {
   return (at + (src.progress ?? 0)) / phases.length
 }
 
-function Pipeline({ src, reduced }: { src: KnowledgeSource; reduced: boolean }) {
-  const label = src.status === 'indexed' ? 'Indexed' : src.status === 'failed' ? `Failed at ${src.failedStep ?? 'embed'}` : src.status === 'queued' ? 'Queued' : `${phaseLabel[src.status]}, step ${phases.indexOf(src.status) + 1} of 4`
+function Mark({ kind }: { kind: SourceKind }) {
+  return <span className={s.sourceMark} aria-hidden="true" dangerouslySetInnerHTML={{ __html: sourceArt[kind] }} />
+}
+
+/** One continuous track with a notch at each step boundary. The word above it says which step is running. */
+function Stage({ src, reduced }: { src: KnowledgeSource; reduced: boolean }) {
+  const pct = Math.round(overall(src) * 100)
+  const stepAt = src.status === 'failed' ? src.failedStep ?? 'embed' : src.status
+  const label = src.status === 'indexed' ? 'Indexed' : src.status === 'failed' ? `Stopped at ${stepAt}` : src.status === 'queued' ? 'Queued' : `${phaseLabel[src.status]}, step ${phases.indexOf(src.status) + 1} of 4`
   return (
-    <div className={s.pipeline} role="progressbar" aria-label={`${src.name} ingestion`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(overall(src) * 100)} aria-valuetext={`${label}, ${Math.round(overall(src) * 100)} percent`}>
-      {phases.map((p, i) => {
-        const current = src.status === 'failed' ? phases.indexOf(src.failedStep ?? 'embed') : phases.indexOf(src.status as (typeof phases)[number])
-        const state = src.status === 'indexed' || (current >= 0 && i < current) ? 'done' : i === current ? (src.status === 'failed' ? 'failed' : 'active') : 'idle'
-        const fill = state === 'done' ? 1 : state === 'idle' ? 0 : src.progress ?? 0
-        return (
-          <span key={p} className={s.seg} data-state={state}>
-            <motion.span className={s.segFill} initial={false} animate={{ scaleX: fill }} transition={reduced ? transitions.instant : transitions.spring} />
-          </span>
-        )
-      })}
+    <div className={s.stage} data-state={src.status === 'failed' ? 'failed' : src.status === 'indexed' ? 'done' : 'active'}>
+      <span className={s.stageWord}>
+        {src.status === 'indexed' ? 'Indexed' : src.status === 'failed' ? `Stopped at ${stepAt}` : src.status === 'queued' ? 'Queued' : <><Shimmer>{gerund[src.status]}</Shimmer> <span className={s.pct}>{pct}%</span></>}
+      </span>
+      <div className={s.track} role="progressbar" aria-label={`${src.name} ingestion`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={`${label}, ${pct} percent`}>
+        <motion.span className={s.trackFill} initial={false} animate={{ scaleX: overall(src) }} transition={reduced ? transitions.instant : transitions.spring} />
+        <span className={s.notch} aria-hidden="true" />
+        <span className={s.notch} aria-hidden="true" />
+        <span className={s.notch} aria-hidden="true" />
+      </div>
     </div>
   )
 }
 
-const addItems: { kind: SourceKind; label: string; brand: Brand }[] = [
-  { kind: 'pdf', label: 'PDF document', brand: 'pdf' },
-  { kind: 'notion', label: 'Notion page', brand: 'notion' },
-  { kind: 'drive', label: 'Google Drive doc', brand: 'drive' },
-  { kind: 'web', label: 'Website crawl', brand: 'web' },
+const addItems: { kind: SourceKind; label: string }[] = [
+  { kind: 'pdf', label: 'Recipe sheet (PDF)' },
+  { kind: 'notion', label: 'Wiki page' },
+  { kind: 'drive', label: 'Shared folder file' },
+  { kind: 'web', label: 'Website crawl' },
 ]
 const sampleFor: Record<SourceKind, Omit<KnowledgeSource, 'id' | 'status'>> = {
-  pdf: { name: 'Pricing and plans.pdf', kind: 'pdf', pages: 8, chunks: 31, tokens: 12400, note: 'Uploaded just now' },
-  notion: { name: 'Product roadmap', kind: 'notion', pages: 14, chunks: 47, tokens: 20100, note: 'Synced just now' },
-  drive: { name: 'Partner agreement draft', kind: 'drive', pages: 17, chunks: 64, tokens: 26800, note: 'Synced just now' },
-  web: { name: 'docs.northwind.dev', kind: 'web', pages: 36, chunks: 188, tokens: 74300, note: 'Crawled just now' },
+  pdf: { name: 'Rinse and fixing guide.pdf', kind: 'pdf', pages: 8, chunks: 31, tokens: 12400, note: 'Uploaded just now' },
+  notion: { name: 'Spring colourway planner', kind: 'notion', pages: 14, chunks: 47, tokens: 20100, note: 'Synced just now' },
+  drive: { name: 'Dye lot register', kind: 'drive', pages: 17, chunks: 64, tokens: 26800, note: 'Synced just now' },
+  web: { name: 'shop.larkspur-dyeworks.example', kind: 'web', pages: 36, chunks: 188, tokens: 74300, note: 'Crawled just now' },
   file: { name: 'Upload', kind: 'file', pages: 6, chunks: 22, tokens: 9300, note: 'Uploaded just now' },
 }
 
-function Reveal({ open, id, children }: { open: boolean; id: string; children: ReactNode }) {
+function Reveal({ open, id, label, children }: { open: boolean; id: string; label?: string; children: ReactNode }) {
   const reduced = useReducedMotion()
   return (
     <AnimatePresence initial={false}>
       {open && (
-        <motion.div id={id} className={s.reveal} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
+        <motion.div id={id} role={label ? 'group' : undefined} aria-label={label} className={s.reveal} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
           {children}
         </motion.div>
       )}
@@ -209,7 +214,7 @@ function Slider({ label, value, min, max, step, onChange, format }: { label: str
 }
 
 export interface KnowledgeBaseProps {
-  /** Heading at the top of the card. */
+  /** Heading of the block. */
   title?: string
   /** The sources to start with. The block simulates their ingestion. */
   sources?: KnowledgeSource[]
@@ -219,7 +224,7 @@ export interface KnowledgeBaseProps {
   settings?: RetrievalSettings
   /** Starting settings when uncontrolled. */
   defaultSettings?: Partial<RetrievalSettings>
-  /** Called on every settings change, including the Rerank switch. Overlap is clamped to half the chunk size. */
+  /** Called on every settings change, including the rerank switch. Overlap is clamped to half the chunk size. */
   onSettingsChange?: (settings: RetrievalSettings) => void
   /** Options for the embedding model select. */
   embeddingModels?: { value: string; label: string }[]
@@ -227,7 +232,7 @@ export interface KnowledgeBaseProps {
   suggestions?: string[]
   /** Runs a retrieval test. Return candidates, ideally more than top k so the reranker can pull one up. Throw to show the error state. */
   onQuery?: (query: string, settings: RetrievalSettings) => Promise<RetrievedChunk[]> | RetrievedChunk[]
-  /** Called by the Add source menu and for dropped or picked files. The block also adds a sample source and ingests it. */
+  /** Called by the Add document strip and for dropped or picked files. The block also adds a sample source and ingests it. */
   onAddSource?: (request: { kind: SourceKind; file?: File }) => void
   /** Called by Retry on a failed source. */
   onRetrySource?: (id: string) => void
@@ -241,13 +246,18 @@ export interface KnowledgeBaseProps {
   className?: string
 }
 
-/** Add sources and watch them parse, chunk, embed and index, then test a question and see which chunks come back and why. Simulated with sample data. */
-export function KnowledgeBase({ title = 'Support knowledge base', sources: initial = sampleSources, chunks = sampleChunks, settings: controlled, defaultSettings, onSettingsChange, embeddingModels = defaultModels, suggestions, onQuery, onAddSource, onRetrySource, onRemoveSource, onReindex, defaultView = 'sources', className }: KnowledgeBaseProps) {
+type View = 'sources' | 'retrieval' | 'tuning'
+
+/** A studio notebook the helper can search: add sources, watch each one parse, chunk, embed and index, then test a question and see which passages come back and why. Simulated with sample data. */
+export function KnowledgeBase({ title = 'Dye studio notebook', sources: initial = sampleSources, chunks = sampleChunks, settings: controlled, defaultSettings, onSettingsChange, embeddingModels = defaultModels, suggestions, onQuery, onAddSource, onRetrySource, onRemoveSource, onReindex, defaultView = 'sources', className }: KnowledgeBaseProps) {
   const reduced = useReducedMotion()
   const uid = useId()
+  const root = useRef<HTMLElement>(null)
+  const opener = useRef<HTMLButtonElement>(null)
   const [sources, setSources] = useState(initial)
-  const [view, setView] = useState(defaultView)
-  const [own, setOwn] = useState<RetrievalSettings>({ chunkSize: 512, overlap: 64, topK: 4, hybrid: true, rerank: false, embeddingModel: 'general-v2', ...defaultSettings })
+  const [view, setView] = useState<View>(defaultView)
+  const [adding, setAdding] = useState(false)
+  const [own, setOwn] = useState<RetrievalSettings>({ chunkSize: 512, overlap: 64, topK: 4, hybrid: true, rerank: false, embeddingModel: 'plain-v2', ...defaultSettings })
   const settings = controlled ?? own
   const [indexed, setIndexed] = useState({ chunkSize: settings.chunkSize, overlap: settings.overlap, embeddingModel: settings.embeddingModel })
   const [query, setQuery] = useState('')
@@ -299,7 +309,7 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
     onSettingsChange?.(next)
     if ('rerank' in patch && phase === 'done') {
       setPhase('reranking')
-      setNote(patch.rerank ? 'Reranking the results' : 'Back to similarity order')
+      setNote(patch.rerank ? 'Reranking the passages' : 'Back to similarity order')
       later(() => { setApplied(Boolean(patch.rerank)); setPhase('done') }, reduced ? 0 : 700)
     } else if ('rerank' in patch) setApplied(Boolean(patch.rerank))
   }
@@ -308,7 +318,7 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
     onReindex?.(settings)
     setIndexed({ chunkSize: settings.chunkSize, overlap: settings.overlap, embeddingModel: settings.embeddingModel })
     setSources((list) => list.map((x): KnowledgeSource => (x.status === 'indexed' ? { ...x, status: 'parse', progress: 0 } : x)))
-    setNote('Re-indexing every source. Search keeps using the current index until each finishes.')
+    setNote('Re-indexing every source. Search keeps using the current index until each one finishes.')
   }
 
   const search = async (text: string) => {
@@ -327,13 +337,14 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
       setCandidates(found)
       setApplied(settings.rerank)
       setPhase('done')
-      setNote(`${Math.min(found.length, settings.topK)} chunks retrieved`)
+      setNote(`${Math.min(found.length, settings.topK)} passages found`)
     } catch (e) {
       if (mine !== run.current) return
-      setError(e instanceof Error ? e.message : 'The retriever did not respond.')
+      setError(e instanceof Error ? e.message : 'The search service did not respond.')
       setPhase('error')
     }
   }
+  const clearQuery = () => { setQuery(''); setAsked(''); setPhase('idle'); setCandidates([]) }
 
   const ordered = useMemo(() => [...candidates].sort((a, b) => b.similarity - a.similarity), [candidates])
   const shown = useMemo(() => {
@@ -350,7 +361,8 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
     const base = sampleFor[kind]
     const src: KnowledgeSource = { ...base, id, name: f?.name ?? base.name, kind: f ? 'file' : kind, status: unsupported ? 'failed' : 'queued', failedStep: unsupported ? 'parse' : undefined, error: unsupported ? 'Unsupported file type' : undefined, progress: 0 }
     setSources((list) => [...list, src])
-    setNote(unsupported ? `${src.name} is not a supported file type` : `${src.name} added. The preview simulates ingestion and keeps files in your browser.`)
+    setView('sources')
+    setNote(unsupported ? `${src.name} is not a supported file type` : `${src.name} added. This preview simulates ingestion and keeps files in your browser.`)
   }
   const onFiles = (files: FileList | null) => { if (files) Array.from(files).forEach((f) => addSource('file', f)) }
   const drop = (e: DragEvent) => { e.preventDefault(); setDragging(false); onFiles(e.dataTransfer.files) }
@@ -361,192 +373,184 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
   }
   const remove = (src: KnowledgeSource) => { onRemoveSource?.(src.id); setSources((list) => list.filter((x) => x.id !== src.id)); setNote(`Removed ${src.name}`) }
 
-  const tabs: { id: 'sources' | 'retrieval'; label: string; count?: number }[] = [{ id: 'sources', label: 'Sources', count: sources.length }, { id: 'retrieval', label: 'Test retrieval' }]
-  const tabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+  const views: { id: View; label: string; count?: number }[] = [{ id: 'sources', label: 'Library', count: sources.length }, { id: 'retrieval', label: 'Try a search' }, { id: 'tuning', label: 'Tuning' }]
+  const viewKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const at = views.findIndex((v) => v.id === view)
+    const to = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? (at + 1) % views.length : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? (at + views.length - 1) % views.length : e.key === 'Home' ? 0 : e.key === 'End' ? views.length - 1 : -1
+    if (to < 0) return
     e.preventDefault()
-    const next = view === 'sources' ? 'retrieval' : 'sources'
-    setView(next)
-    e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button')[next === 'sources' ? 0 : 1]?.focus()
+    setView(views[to].id)
+    e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button')[to]?.focus()
+  }
+  const onRootKey = (e: KeyboardEvent<HTMLElement>) => {
+    if (adding && e.key === 'Escape') { e.preventDefault(); setAdding(false); opener.current?.focus() }
   }
 
   return (
-    <section className={cx(s.root, className)} aria-labelledby={`${uid}-title`}>
+    <section ref={root} data-house className={cx(s.root, className)} aria-labelledby={`${uid}-title`} onKeyDown={onRootKey}>
       <header className={s.head}>
-        <div className={s.headText}>
-          <h3 id={`${uid}-title`} className={s.title}>{title}</h3>
-          <p className={s.meta}>
-            <Roll value={sources.length} /> sources <span aria-hidden="true">•</span> <Roll value={chunkTotal} /> chunks <span aria-hidden="true">•</span> {modelLabel}
-          </p>
+        <h3 id={`${uid}-title`} className={s.title}>{title}</h3>
+        <p className={s.meta}>
+          <Roll value={sources.length} /> sources <span aria-hidden="true">/</span> <Roll value={chunkTotal} /> chunks <span aria-hidden="true">/</span> {modelLabel}
+        </p>
+        <button ref={opener} type="button" className={s.addButton} aria-expanded={adding} aria-controls={`${uid}-add`} onClick={() => setAdding((v) => !v)}><Plus aria-hidden="true" />Add document</button>
+      </header>
+      <Reveal open={adding} id={`${uid}-add`} label="Add a document">
+        <div className={s.addStrip}>
+          {addItems.map((item) => (
+            <button key={item.kind} type="button" className={s.addChoice} onClick={() => { addSource(item.kind); setAdding(false) }}>
+              <span className={s.sourceMark} aria-hidden="true" dangerouslySetInnerHTML={{ __html: sourceArt[item.kind] }} />{item.label}
+            </button>
+          ))}
+          <button type="button" className={s.addChoice} onClick={() => { file.current?.click(); setAdding(false) }}><Upload aria-hidden="true" />Upload from this computer</button>
         </div>
-        <div className={s.headActions}>
-          <Pop.Root>
-            <Pop.Trigger className={s.iconButton} aria-label="Retrieval settings"><SlidersHorizontal aria-hidden="true" /></Pop.Trigger>
-            <Pop.Portal>
-              <Pop.Content className={s.popover} align="end" sideOffset={8}>
-                <p className={s.popTitle}>Retrieval settings</p>
+      </Reveal>
+
+      <div className={s.body}>
+        <div className={s.rail}>
+          <div className={s.tabs} role="tablist" aria-label="Notebook views" aria-orientation="vertical">
+            {views.map((t) => (
+              <button key={t.id} type="button" role="tab" id={`${uid}-tab-${t.id}`} aria-selected={view === t.id} aria-controls={`${uid}-panel`} tabIndex={view === t.id ? 0 : -1} className={s.tab} onClick={() => setView(t.id)} onKeyDown={viewKey}>
+                {view === t.id && <motion.span layoutId={`${uid}-tabbg`} className={s.tabBg} transition={reduced ? transitions.instant : transitions.morph} />}
+                <span className={s.tabLabel}>{t.label}{t.count !== undefined && <span className={s.tabCount}> <Roll value={t.count} /></span>}</span>
+              </button>
+            ))}
+          </div>
+          <AnimatePresence initial={false}>
+            {indexing > 0 && (
+              <motion.span key="indexing" className={s.indexing} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}><span className={s.spin} aria-hidden="true" />{indexing} still indexing</motion.span>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${view}`} className={s.panel}>
+          <AnimatePresence mode="wait" initial={false}>
+            {view === 'sources' && (
+              <motion.div key="sources" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
+                <ul className={s.sources}>
+                  <AnimatePresence initial={false}>
+                    {sources.map((src) => {
+                      const unsupported = src.status === 'failed' && src.error?.startsWith('Unsupported')
+                      const doneChunks = Math.round(src.chunks * (src.progress ?? 0))
+                      return (
+                        <motion.li key={src.id} className={s.source} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
+                          <div className={s.sourceRow}>
+                            <div className={s.sourceText}>
+                              <span className={s.sourceName} title={src.name}><Mark kind={src.kind} />{src.name}</span>
+                              <span className={s.metaSlot}>
+                                <motion.span key={src.status} className={s.sourceMeta} data-failed={src.status === 'failed'} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
+                                  {src.status === 'failed' ? <><AlertCircle aria-hidden="true" />{src.error}</> :
+                                    src.status === 'indexed' ? `${src.pages} pages, ${src.chunks} chunks, ${bigK(src.tokens)} tokens${src.note ? `, ${src.note}` : ''}` :
+                                    src.status === 'queued' ? 'Waiting for a free worker' :
+                                    src.status === 'embed' ? `${doneChunks} of ${src.chunks} chunks embedded` : `${src.pages} pages in this source`}
+                                </motion.span>
+                              </span>
+                              <Stage src={src} reduced={reduced} />
+                            </div>
+                            <div className={s.sourceEnd}>
+                              {src.status === 'indexed' ? <Check className={s.okIcon} aria-label="Indexed" /> :
+                                src.status === 'failed' ? <button type="button" className={s.retry} onClick={() => (unsupported ? remove(src) : retry(src))}>{unsupported ? 'Remove' : 'Retry'}</button> : null}
+                            </div>
+                          </div>
+                        </motion.li>
+                      )
+                    })}
+                  </AnimatePresence>
+                </ul>
+                <div className={s.drop} data-dragging={dragging} onDragOver={(e) => { e.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={drop}>
+                  <Upload className={s.dropIcon} aria-hidden="true" />
+                  <div className={s.dropText}>
+                    <p className={s.dropLine}>Release files onto this strip, or <button type="button" className={s.browse} onClick={() => file.current?.click()}>choose from disk</button></p>
+                    <p className={s.dropHint}>Accepts .pdf, .docx, .md and .txt. Files in this preview never leave your browser.</p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+            {view === 'retrieval' && (
+              <motion.div key="retrieval" className={s.retrieval} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
+                <form className={s.queryRow} onSubmit={(e) => { e.preventDefault(); void search(query) }}>
+                  <label className={s.queryField}>
+                    <Search aria-hidden="true" />
+                    <span className={s.srOnly}>Test a question</span>
+                    <input type="text" value={query} placeholder="Ask something the helper should know" onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); clearQuery() } }} />
+                    {query && <button type="button" className={s.clear} aria-label="Clear question" onClick={clearQuery}><X aria-hidden="true" /></button>}
+                  </label>
+                  <button type="submit" className={s.primary} disabled={!query.trim()}>Search</button>
+                </form>
+                {phase === 'idle' && (
+                  <div className={s.suggestions}>
+                    <p className={s.hint}>Questions to try</p>
+                    {chips.length ? <ul className={s.suggestList}>{chips.map((q) => <li key={q}><button type="button" className={s.suggestion} onClick={() => void search(q)}>{q}</button></li>)}</ul> : <p className={s.hint}>Index a source to get suggestions.</p>}
+                  </div>
+                )}
+                {phase === 'loading' && <div className={s.skeletons} aria-hidden="true">{[0, 1, 2].map((i) => <span key={i} className={s.skeleton} />)}</div>}
+                {phase === 'error' && <p className={s.errorText} role="alert"><AlertCircle aria-hidden="true" />{error}</p>}
+                {(phase === 'done' || phase === 'reranking') && (
+                  <>
+                    <div className={s.resultHead}>
+                      <p className={s.hint}>{shown.length ? `Top ${shown.length} of ${candidates.length} candidates` : 'No passage matches that question.'}</p>
+                      <span className={s.rerank}>{phase === 'reranking' ? <Shimmer>Reranking</Shimmer> : 'Rerank'}<Switch aria-label="Rerank results" checked={settings.rerank} onCheckedChange={(v) => update({ rerank: v })} /></span>
+                    </div>
+                    {!shown.length && <span className={s.emptyArt} aria-hidden="true" dangerouslySetInnerHTML={{ __html: notebookStack }} />}
+                    <ul className={s.results} aria-label="Retrieved passages">
+                      {shown.map(({ c, i, was }) => {
+                        const score = applied ? c.relevance ?? c.similarity : c.similarity
+                        const moved = was - i
+                        const isOpen = openResult === c.id
+                        return (
+                          <motion.li key={c.id} layout={reduced ? false : 'position'} className={s.result} transition={transitions.layout}>
+                            <button type="button" className={s.resultButton} aria-expanded={isOpen} aria-controls={`${uid}-${c.id}`} aria-label={`${i + 1}. ${sourceName(c.sourceId)}${c.location ? `, ${c.location}` : ''}. ${applied ? 'Reranker score' : 'Similarity'} ${score.toFixed(2)}${applied && moved ? `. ${moved > 0 ? `Up ${moved}` : `Down ${-moved}`} after reranking, was ${was + 1}` : ''}`} onClick={() => setOpenResult(isOpen ? null : c.id)}>
+                              <span className={s.rankNum}>{i + 1}</span>
+                              <span className={s.resultBody}>
+                                <span className={cx(s.resultText, !isOpen && s.clamp)}><Highlight text={c.text} query={asked} /></span>
+                                <span className={s.resultMeta}>{sourceName(c.sourceId)}{c.location ? `, ${c.location}` : ''}</span>
+                              </span>
+                              <span className={s.scoreCol}>
+                                <span className={s.score}><Roll value={score.toFixed(2)} /></span>
+                                {applied && moved !== 0 && <span className={s.moved} data-dir={moved > 0 ? 'up' : 'down'}>{moved > 0 ? `Up ${moved}` : `Down ${-moved}`}</span>}
+                              </span>
+                              <span className={s.scoreBar} aria-hidden="true"><motion.span className={s.scoreFill} initial={false} animate={{ scaleX: score }} transition={reduced ? transitions.instant : transitions.spring} /></span>
+                            </button>
+                            <Reveal open={isOpen} id={`${uid}-${c.id}`}>
+                              <div className={s.context}>
+                                {c.before && <p className={s.neighbour}>{c.before}</p>}
+                                <p className={s.focusChunk}><Highlight text={c.text} query={asked} /></p>
+                                {c.after && <p className={s.neighbour}>{c.after}</p>}
+                              </div>
+                            </Reveal>
+                          </motion.li>
+                        )
+                      })}
+                    </ul>
+                  </>
+                )}
+              </motion.div>
+            )}
+            {view === 'tuning' && (
+              <motion.div key="tuning" className={s.tuning} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
+                <h4 className={s.tuneTitle}>How the notebook is cut and searched</h4>
                 <Slider label="Chunk size" value={settings.chunkSize} min={128} max={2048} step={64} onChange={(v) => update({ chunkSize: v })} format={(v) => `${v} tokens`} />
                 <Slider label="Overlap" value={settings.overlap} min={0} max={Math.floor(settings.chunkSize / 2)} step={16} onChange={(v) => update({ overlap: v })} format={(v) => `${v} tokens`} />
-                <Slider label="Top k" value={settings.topK} min={1} max={8} step={1} onChange={(v) => update({ topK: v })} />
-                <div className={s.setRow}><Switch label="Hybrid search" checked={settings.hybrid} onCheckedChange={(v) => update({ hybrid: v })} /></div>
-                <div className={s.setRow}><Switch label="Reranking" checked={settings.rerank} onCheckedChange={(v) => update({ rerank: v })} /></div>
-                <label className={s.selectLabel}>Embedding model
+                <Slider label="Passages to return" value={settings.topK} min={1} max={8} step={1} onChange={(v) => update({ topK: v })} />
+                <div className={s.setRow}><Switch label="Search by keyword and meaning" checked={settings.hybrid} onCheckedChange={(v) => update({ hybrid: v })} /></div>
+                <div className={s.setRow}><Switch label="Rerank the passages" checked={settings.rerank} onCheckedChange={(v) => update({ rerank: v })} /></div>
+                <label className={s.selectLabel}>Vector model
                   <select className={s.select} value={settings.embeddingModel} onChange={(e) => update({ embeddingModel: e.target.value })}>
                     {embeddingModels.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                   </select>
                 </label>
                 {stale && (
                   <div className={s.stale}>
-                    <span>Chunking changed. Re-index to apply it.</span>
+                    <span>The cutting changed. Re-index to apply it.</span>
                     <button type="button" className={s.primarySmall} onClick={reindex}>Re-index</button>
                   </div>
                 )}
-              </Pop.Content>
-            </Pop.Portal>
-          </Pop.Root>
-          <Menu.Root>
-            <Menu.Trigger className={s.addButton}><Plus aria-hidden="true" />Add source<ChevronDown className={s.chevSmall} aria-hidden="true" /></Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Content className={s.menu} align="end" sideOffset={6}>
-                {addItems.map((item) => (
-                  <Menu.Item key={item.kind} className={s.menuItem} onSelect={() => addSource(item.kind)}><BrandMark brand={item.brand} />{item.label}</Menu.Item>
-                ))}
-                <Menu.Separator className={s.menuSep} />
-                <Menu.Item className={s.menuItem} onSelect={() => file.current?.click()}><Upload aria-hidden="true" />Upload from computer</Menu.Item>
-              </Menu.Content>
-            </Menu.Portal>
-          </Menu.Root>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      </header>
-
-      <div className={s.tabRow}>
-        <div className={s.tabs} role="tablist" aria-label="Knowledge base views">
-          {tabs.map((t) => (
-            <button key={t.id} type="button" role="tab" id={`${uid}-tab-${t.id}`} aria-selected={view === t.id} aria-controls={`${uid}-panel`} tabIndex={view === t.id ? 0 : -1} className={s.tab} onClick={() => setView(t.id)} onKeyDown={tabKey}>
-              {view === t.id && <motion.span layoutId={`${uid}-tabbg`} className={s.tabBg} transition={reduced ? transitions.instant : transitions.morph} />}
-              <span className={s.tabLabel}>{t.label}{t.count !== undefined && <span className={s.tabCount}> <Roll value={t.count} /></span>}</span>
-            </button>
-          ))}
-        </div>
-        <AnimatePresence initial={false}>
-          {indexing > 0 && (
-            <motion.span key="indexing" className={s.indexing} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}><span className={s.spin} aria-hidden="true" />{indexing} indexing</motion.span>
-          )}
-        </AnimatePresence>
       </div>
-
-      <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${view}`} className={s.panel}>
-        <AnimatePresence mode="wait" initial={false}>
-          {view === 'sources' ? (
-            <motion.div key="sources" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-              <div className={s.tableHead} aria-hidden="true">
-                <span>Source</span>
-                <span className={s.stepHead}>{phases.map((p) => <span key={p}>{phaseLabel[p]}</span>)}</span>
-                <span />
-              </div>
-              <ul className={s.sources}>
-                <AnimatePresence initial={false}>
-                  {sources.map((src) => {
-                    const pct = Math.round(overall(src) * 100)
-                    const doneChunks = Math.round(src.chunks * (src.progress ?? 0))
-                    const unsupported = src.status === 'failed' && src.error?.startsWith('Unsupported')
-                    return (
-                      <motion.li key={src.id} className={s.source} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
-                        <div className={s.sourceRow}>
-                          <span className={s.sourceMark}><BrandMark brand={kindBrand[src.kind]} size="lg" /></span>
-                          <div className={s.sourceText}>
-                            <span className={s.sourceName} title={src.name}>{src.name}</span>
-                            <AnimatePresence mode="popLayout" initial={false}>
-                              <motion.span key={src.status === 'failed' ? 'failed' : src.status === 'indexed' ? 'indexed' : src.status} className={s.sourceMeta} data-failed={src.status === 'failed'} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-                                {src.status === 'failed' ? <><AlertCircle aria-hidden="true" />{src.error}</> :
-                                  src.status === 'indexed' ? `${src.pages} pages • ${src.chunks} chunks • ${bigK(src.tokens)} tokens${src.note ? ` • ${src.note}` : ''}` :
-                                  src.status === 'queued' ? 'Queued' :
-                                  <><Shimmer>{src.status === 'embed' ? 'Embedding' : src.status === 'index' ? 'Indexing' : src.status === 'chunk' ? 'Chunking' : 'Parsing'}</Shimmer> • {src.status === 'embed' ? `${doneChunks} of ${src.chunks} chunks` : `${src.pages} pages`}</>}
-                              </motion.span>
-                            </AnimatePresence>
-                          </div>
-                          <Pipeline src={src} reduced={reduced} />
-                          <div className={s.sourceEnd}>
-                            {src.status === 'indexed' ? <Check className={s.okIcon} aria-label="Indexed" /> :
-                              src.status === 'failed' ? <button type="button" className={s.retry} onClick={() => (unsupported ? remove(src) : retry(src))}>{unsupported ? 'Remove' : 'Retry'}</button> :
-                              <span className={s.pct}><Roll value={`${pct}%`} /></span>}
-                          </div>
-                        </div>
-                      </motion.li>
-                    )
-                  })}
-                </AnimatePresence>
-              </ul>
-              <div className={s.drop} data-dragging={dragging} onDragOver={(e) => { e.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={drop}>
-                <Upload className={s.dropIcon} aria-hidden="true" />
-                <div className={s.dropText}>
-                  <p className={s.dropLine}>Drop files or <button type="button" className={s.browse} onClick={() => file.current?.click()}>Browse</button></p>
-                  <p className={s.dropHint}>PDF, DOCX, Markdown or TXT. Demo files stay in your browser</p>
-                </div>
-              </div>
-              <input ref={file} className={s.srOnly} type="file" multiple accept=".pdf,.docx,.md,.txt" tabIndex={-1} aria-label="Choose files to upload" onChange={(e) => { onFiles(e.target.files); e.target.value = '' }} />
-            </motion.div>
-          ) : (
-            <motion.div key="retrieval" className={s.retrieval} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-              <form className={s.queryRow} onSubmit={(e) => { e.preventDefault(); void search(query) }}>
-                <label className={s.queryField}>
-                  <Search aria-hidden="true" />
-                  <span className={s.srOnly}>Test a question</span>
-                  <input type="text" value={query} placeholder="Ask a question your assistant should answer" onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setQuery(''); setAsked(''); setPhase('idle'); setCandidates([]) } }} />
-                  {query && <button type="button" className={s.clear} aria-label="Clear question" onClick={() => { setQuery(''); setAsked(''); setPhase('idle'); setCandidates([]) }}><X aria-hidden="true" /></button>}
-                </label>
-                <button type="submit" className={s.primary} disabled={!query.trim()}>Search</button>
-              </form>
-              {phase === 'idle' && (
-                <div className={s.suggestions}>
-                  <p className={s.hint}>Try a question</p>
-                  {chips.length ? chips.map((q) => <button key={q} type="button" className={s.suggestion} onClick={() => void search(q)}>{q}</button>) : <p className={s.hint}>Index a source to get suggestions.</p>}
-                </div>
-              )}
-              {(phase === 'loading') && <div className={s.skeletons} aria-hidden="true">{[0, 1, 2].map((i) => <span key={i} className={s.skeleton} />)}</div>}
-              {phase === 'error' && <p className={s.errorText} role="alert"><AlertCircle aria-hidden="true" />{error}</p>}
-              {(phase === 'done' || phase === 'reranking') && (
-                <>
-                  <div className={s.resultHead}>
-                    <p className={s.hint}>{shown.length ? `Top ${shown.length} of ${candidates.length} candidates` : 'No chunk matches.'}</p>
-                    <span className={s.rerank}>{phase === 'reranking' ? <Shimmer>Reranking</Shimmer> : 'Rerank'}<Switch aria-label="Rerank results" checked={settings.rerank} onCheckedChange={(v) => update({ rerank: v })} /></span>
-                  </div>
-                  <ul className={s.results} aria-label="Retrieved chunks">
-                    {shown.map(({ c, i, was }) => {
-                      const score = applied ? c.relevance ?? c.similarity : c.similarity
-                      const moved = was - i
-                      const isOpen = openResult === c.id
-                      return (
-                        <motion.li key={c.id} layout={reduced ? false : 'position'} className={s.result} transition={transitions.layout}>
-                          <button type="button" className={s.resultButton} aria-expanded={isOpen} aria-controls={`${uid}-${c.id}`} aria-label={`${i + 1}. ${sourceName(c.sourceId)}${c.location ? `, ${c.location}` : ''}. ${applied ? 'Reranker score' : 'Similarity'} ${score.toFixed(2)}${applied && moved ? `. ${moved > 0 ? `Up ${moved}` : `Down ${-moved}`} after reranking, was ${was + 1}` : ''}`} onClick={() => setOpenResult(isOpen ? null : c.id)}>
-                            <span className={s.rankNum}>{i + 1}</span>
-                            <span className={s.resultBody}>
-                              <span className={cx(s.resultText, !isOpen && s.clamp)}><Highlight text={c.text} query={asked} /></span>
-                              <span className={s.resultMeta}>{sourceName(c.sourceId)}{c.location ? ` • ${c.location}` : ''}</span>
-                            </span>
-                            <span className={s.scoreCol}>
-                              <span className={s.score}><Roll value={score.toFixed(2)} /></span>
-                              <span className={s.scoreBar}><motion.span className={s.scoreFill} initial={false} animate={{ scaleX: score }} transition={reduced ? transitions.instant : transitions.spring} /></span>
-                              {applied && moved !== 0 && <span className={s.moved} data-dir={moved > 0 ? 'up' : 'down'}>{moved > 0 ? `Up ${moved}` : `Down ${-moved}`}</span>}
-                            </span>
-                          </button>
-                          <Reveal open={isOpen} id={`${uid}-${c.id}`}>
-                            <div className={s.context}>
-                              {c.before && <p className={s.neighbour}>{c.before}</p>}
-                              <p className={s.focusChunk}><Highlight text={c.text} query={asked} /></p>
-                              {c.after && <p className={s.neighbour}>{c.after}</p>}
-                            </div>
-                          </Reveal>
-                        </motion.li>
-                      )
-                    })}
-                  </ul>
-                </>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+      <input ref={file} className={s.srOnly} type="file" multiple accept=".pdf,.docx,.md,.txt" tabIndex={-1} aria-label="Choose files to upload" onChange={(e) => { onFiles(e.target.files); e.target.value = '' }} />
       <span className={s.srOnly} role="status" aria-live="polite">{note}</span>
     </section>
   )

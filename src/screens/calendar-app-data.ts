@@ -1,5 +1,5 @@
 /** Sample data and date helpers for the calendar app. Dates are plain `YYYY-MM-DD` keys, computed in UTC so they never shift. */
-export interface CalendarInfo { id: string; name: string; account: 'work' | 'icloud' }
+export interface CalendarInfo { id: string; name: string; account: 'work' | 'home' }
 export interface CalendarEvent {
   id: string
   title: string
@@ -20,43 +20,43 @@ export interface CalendarEvent {
 }
 export interface Teammate { name: string; busy: Array<{ date: string; start: number; end: number }> }
 
-export const ACCOUNT_EMAIL = 'emma@northwind.studio'
+export const ACCOUNT_EMAIL = 'ottoline@wickerloft.example'
 export const CALENDARS: CalendarInfo[] = [
-  { id: 'northwind', name: 'Northwind', account: 'work' },
-  { id: 'team', name: 'Team meetings', account: 'work' },
-  { id: 'focus', name: 'Focus time', account: 'work' },
-  { id: 'holidays', name: 'US holidays', account: 'work' },
-  { id: 'personal', name: 'Personal', account: 'icloud' },
-  { id: 'travel', name: 'Travel', account: 'icloud' },
+  { id: 'bench', name: 'Workbench', account: 'work' },
+  { id: 'rehearsal', name: 'Rehearsals', account: 'work' },
+  { id: 'sewing', name: 'Sewing room', account: 'work' },
+  { id: 'closures', name: 'Loft closures', account: 'work' },
+  { id: 'home', name: 'Home', account: 'home' },
+  { id: 'touring', name: 'Touring', account: 'home' },
 ]
 
 const h = (hours: number, minutes = 0) => hours * 60 + minutes
 const ev = (id: string, title: string, date: string, start: number, end: number, calendar: string, extra: Partial<CalendarEvent> = {}): CalendarEvent => ({ id, title, date, start, end, calendar, ...extra })
 
 export const SAMPLE_EVENTS: CalendarEvent[] = [
-  ev('leadership', 'Leadership offsite', '2026-11-12', 0, 0, 'northwind', { allDay: true, endDate: '2026-11-13' }),
-  ev('q1', 'Q1 planning', '2026-11-09', h(9, 30), h(11, 30), 'northwind'),
-  ev('lunch', 'Lunch with Sofia', '2026-11-09', h(12), h(13), 'personal'),
-  ev('debrief', 'Hiring debrief', '2026-11-09', h(15, 30), h(16, 15), 'team'),
-  ev('design', 'Design review', '2026-11-10', h(10), h(11, 30), 'team'),
-  ev('portfolio', 'Portfolio review', '2026-11-10', h(12), h(13), 'team', { tentative: true }),
-  ev('stripe', 'Stripe call', '2026-11-10', h(14, 30), h(15, 30), 'northwind'),
-  ev('dentist', 'Dentist', '2026-11-10', h(17), h(17, 45), 'personal'),
-  ev('sprint', 'Sprint planning', '2026-11-11', h(9, 30), h(10, 30), 'team', { repeat: 'weekly' }),
-  ev('flight-ny', 'Flight to New York', '2026-11-11', h(12, 30), h(18, 5), 'travel', { location: 'SFO · Gate F12' }),
-  ev('strategy', 'Strategy session', '2026-11-12', h(9, 30), h(12), 'northwind', { location: 'Brooklyn Navy Yard', people: ['Marcus Johnson', 'Jasmine Brooks', 'Olivia Bennett', 'Sofia Ramirez'] }),
-  ev('workshop', 'Team workshop', '2026-11-12', h(13), h(16, 30), 'team', { location: 'Brooklyn Navy Yard', people: ['Ryan Sullivan', 'Hannah Walsh', 'Chloe Nguyen'] }),
-  ev('metrics', 'Metrics review', '2026-11-13', h(9), h(10), 'northwind', { repeat: 'weekly' }),
-  ev('github', 'GitHub sync', '2026-11-13', h(11, 30), h(12, 30), 'team', { tentative: true }),
-  ev('flight-sf', 'Flight to SF', '2026-11-13', h(14), h(19, 30), 'travel', { location: 'JFK · Terminal 7' }),
-  ev('market', 'Farmers market', '2026-11-14', h(9, 30), h(11), 'personal'),
-  ev('brunch', 'Brunch', '2026-11-15', h(11), h(12, 30), 'personal'),
+  ev('fair-setup', 'Puppet fair stall build', '2026-11-12', 0, 0, 'bench', { allDay: true, endDate: '2026-11-13' }),
+  ev('carving', 'Carving session', '2026-11-09', h(9, 30), h(11, 30), 'bench'),
+  ev('lunch', 'Lunch with Hester', '2026-11-09', h(12), h(13), 'home'),
+  ev('fitting', 'Costume fitting', '2026-11-09', h(15, 30), h(16, 15), 'sewing'),
+  ev('readthrough', 'Script read-through', '2026-11-10', h(10), h(11, 30), 'rehearsal'),
+  ev('varnish', 'Varnish and glue check', '2026-11-10', h(12), h(13), 'sewing', { tentative: true }),
+  ev('felt', 'Felt supplier call', '2026-11-10', h(14, 30), h(15, 30), 'bench'),
+  ev('cello', 'Cello lesson', '2026-11-10', h(17), h(17, 45), 'home'),
+  ev('huddle', 'Bench huddle', '2026-11-11', h(9, 30), h(10, 30), 'rehearsal', { repeat: 'weekly' }),
+  ev('van-out', 'Van to the coast', '2026-11-11', h(12, 30), h(18, 5), 'touring', { location: 'Harbour depot, bay 4' }),
+  ev('marionettes', 'Marionette stringing', '2026-11-12', h(9, 30), h(12), 'bench', { location: 'Loft stage', people: ['Marguerite Solano', 'Dov Eberhardt', 'Nuala Fairweather', 'Caspian Lowe'] }),
+  ev('open-rehearsal', 'Open rehearsal', '2026-11-12', h(13), h(16, 30), 'rehearsal', { location: 'Loft stage', people: ['Winnie Aldous', 'Fenwick Dray', 'Idris Montclair'] }),
+  ev('stock', 'Stock count', '2026-11-13', h(9), h(10), 'bench', { repeat: 'weekly' }),
+  ev('backdrop', 'Backdrop paint swap', '2026-11-13', h(11, 30), h(12, 30), 'rehearsal', { tentative: true }),
+  ev('van-back', 'Van back to the loft', '2026-11-13', h(14), h(19, 30), 'touring', { location: 'Coast pier, gate 2' }),
+  ev('flea', 'Flea market stall', '2026-11-14', h(9, 30), h(11), 'home'),
+  ev('brunch', 'Brunch with the troupe', '2026-11-15', h(11), h(12, 30), 'home'),
 ]
 
 export const TEAMMATES: Teammate[] = [
-  { name: 'Sofia Ramirez', busy: [{ date: '2026-11-10', start: h(9), end: h(10, 30) }, { date: '2026-11-12', start: h(14), end: h(15) }] },
-  { name: 'Daniel Kim', busy: [{ date: '2026-11-09', start: h(13), end: h(15) }, { date: '2026-11-11', start: h(10), end: h(11) }] },
-  { name: 'Jordan Reyes', busy: [{ date: '2026-11-10', start: h(15), end: h(17) }, { date: '2026-11-13', start: h(10), end: h(12) }] },
+  { name: 'Yusra Bellamy', busy: [{ date: '2026-11-10', start: h(9), end: h(10, 30) }, { date: '2026-11-12', start: h(14), end: h(15) }] },
+  { name: 'Hollis Granger', busy: [{ date: '2026-11-09', start: h(13), end: h(15) }, { date: '2026-11-11', start: h(10), end: h(11) }] },
+  { name: 'Petra Kowalczyk', busy: [{ date: '2026-11-10', start: h(15), end: h(17) }, { date: '2026-11-13', start: h(10), end: h(12) }] },
 ]
 
 const DAY = 86_400_000
@@ -95,10 +95,10 @@ export function clockLabel(minutes: number, meridiem = false) {
   const hour = hh % 12 === 0 ? 12 : hh % 12
   return `${hour}${mm ? `:${pad(mm)}` : ''}${meridiem ? (hh < 12 ? ' AM' : ' PM') : ''}`
 }
-/** `9:30 – 11:30 AM`, or both meridiems when the range crosses noon. */
+/** `9:30 to 11:30 AM`, or both meridiems when the range crosses noon. */
 export function timeRange(start: number, end: number) {
   const same = start < 720 === end <= 720 || (start >= 720 && end >= 720)
-  return same ? `${clockLabel(start)} – ${clockLabel(end, true)}` : `${clockLabel(start, true)} – ${clockLabel(end, true)}`
+  return same ? `${clockLabel(start)} to ${clockLabel(end, true)}` : `${clockLabel(start, true)} to ${clockLabel(end, true)}`
 }
 
 /** Events that fall on a day, including weekly repeats. */

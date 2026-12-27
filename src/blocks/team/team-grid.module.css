@@ -2,6 +2,7 @@
   display: grid;
   gap: var(--space-4);
   justify-items: center;
+  width: 100%;
 }
 
 .switch {
@@ -13,19 +14,35 @@
   width: 100%;
 }
 
-.section {
-  padding: var(--space-12);
+.panel {
   background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-surface);
-  box-shadow: var(--shadow-resting);
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
+  overflow: clip;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--frame-head);
+  border-bottom: var(--frame-border);
 }
 
 .heading {
-  margin: 0 0 var(--space-5);
-  font-size: var(--text-xl);
+  margin: 0;
+  font-size: var(--text-base);
   font-weight: 500;
   color: var(--foreground);
+}
+
+.tally {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .srOnly {
@@ -37,62 +54,79 @@
   white-space: nowrap;
 }
 
-.gallery {
+/* Roster beside profile */
+.split {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(104px, 1fr);
-  gap: var(--space-3);
-  padding: calc(var(--space-1) - 1px);
-  margin: calc((var(--space-1) - 1px) * -1);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  position: relative;
 }
 
-.card {
+.roster {
   display: grid;
-  gap: calc(var(--space-1) / 2);
-  justify-items: start;
   align-content: start;
-  padding: 0;
+  border-right: var(--frame-border);
+}
+
+.rosterRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
   border: 0;
+  border-bottom: 1px solid var(--border-subtle);
   background: none;
   font: inherit;
   text-align: left;
   cursor: pointer;
-  scroll-snap-align: start;
+  transition: background-color var(--duration-instant) var(--ease-standard);
+}
+
+.rosterRow:last-child {
+  border-bottom: 0;
+}
+
+.rosterRow:hover {
+  background: var(--surface-muted);
+}
+
+.rosterRow::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 3px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.rosterRow.selected {
+  background: var(--accent-subtle);
+}
+
+.rosterRow.selected::before {
+  transform: scaleY(1);
+}
+
+.profile {
+  padding: var(--space-6);
   min-width: 0;
 }
 
-.photo {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  margin-bottom: var(--space-2);
-  overflow: hidden;
-  border-radius: var(--radius-panel);
-  outline: 2px solid transparent;
-  outline-offset: 0;
-  transition: outline-color var(--duration-fast) var(--ease-standard);
-}
-
-.photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
+.avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
   object-fit: cover;
 }
 
-.selected .photo,
-.thumb.selected {
-  outline-color: var(--accent);
-}
-
-.card:hover .photo {
-  outline-color: var(--border-strong);
-}
-
-.card.selected:hover .photo {
-  outline-color: var(--accent);
+.itemText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
 }
 
 .cardName {
@@ -101,86 +135,122 @@
   color: var(--foreground);
 }
 
-.selected .cardName {
-  color: color-mix(in oklab, var(--accent) 70%, var(--foreground));
-}
-
 .cardRole {
   font-size: var(--text-xs);
   color: var(--text-secondary);
 }
 
-.rule {
-  margin: var(--space-6) 0;
-  border: 0;
-  border-top: 1px solid var(--border-subtle);
-}
-
+/* Profile content */
 .details {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-4);
+}
+
+.intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.introText {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
 .personName {
   margin: 0;
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   font-weight: 500;
   color: var(--foreground);
 }
 
 .role,
-.location,
 .bio {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 
-.location {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
 .bio {
-  margin-top: var(--space-2);
-  color: var(--text-secondary);
+  max-width: 56ch;
 }
 
-.contact {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
-  margin-top: var(--space-3);
+.piece {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  flex: none;
+}
+
+.piece img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
+}
+
+.pieceLabel {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.ledger {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ledgerRow {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
   font-size: var(--text-sm);
-  color: var(--text-secondary);
 }
 
-.contactItem {
-  display: inline-flex;
+.ledgerRow dt {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.ledgerRow dd {
+  display: flex;
   align-items: center;
   gap: var(--space-2);
+  margin: 0;
   min-width: 0;
+  color: var(--text-secondary);
+}
+
+.value {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .mono {
   font-variant-numeric: tabular-nums;
 }
 
+/* Pager sits in the header band */
 .pager {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-top: var(--space-5);
 }
 
 .pageButton {
   display: inline-grid;
   place-items: center;
-  width: 38px;
+  width: 36px;
   height: 32px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-control);
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
   background: var(--surface);
   color: var(--foreground);
   cursor: pointer;
@@ -198,76 +268,83 @@
 }
 
 .pageCount {
-  min-width: 48px;
+  min-width: 56px;
   text-align: center;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
-.stage {
-  min-height: 260px;
-}
-
-.stageInner {
-  display: grid;
-  grid-template-columns: 160px 1fr;
-  gap: var(--space-6);
-  align-items: start;
-}
-
-.bigPhoto {
-  display: block;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: var(--radius-panel);
-}
-
-.bigPhoto img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
+/* Thumbnail rail over profile */
 .strip {
   display: flex;
   gap: var(--space-2);
-  margin-top: var(--space-5);
-  padding: calc(var(--space-1) - 1px);
-  margin-inline: calc((var(--space-1) - 1px) * -1);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
   overflow-x: auto;
 }
 
 .thumb {
   flex: none;
-  width: 56px;
-  aspect-ratio: 4 / 5;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  border-radius: var(--radius-control);
+  width: 44px;
+  height: 44px;
+  padding: var(--space-1);
+  border: 1px solid transparent;
+  border-radius: var(--frame-radius);
   background: none;
   cursor: pointer;
-  outline: 2px solid transparent;
   opacity: 0.7;
   transition:
     opacity var(--duration-fast) var(--ease-standard),
-    outline-color var(--duration-fast) var(--ease-standard);
-}
-
-.thumb.selected,
-.thumb:hover {
-  opacity: 1;
+    border-color var(--duration-fast) var(--ease-standard);
 }
 
 .thumb img {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: 50%;
   object-fit: cover;
 }
 
+.thumb:hover,
+.thumb.selected {
+  opacity: 1;
+}
+
+.thumb.selected {
+  border-color: var(--accent);
+}
+
+.stage {
+  min-height: 280px;
+  padding: var(--space-6);
+}
+
+.stageInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.bigPortrait {
+  display: block;
+  width: 160px;
+  height: 160px;
+  overflow: hidden;
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
+}
+
+.bigPortrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Ledger of expanding rows */
 .list {
   list-style: none;
   margin: 0;
@@ -294,9 +371,8 @@
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  padding: var(--space-3) var(--space-2);
+  padding: var(--space-3) var(--space-4);
   border: 0;
-  border-radius: var(--radius-control);
   background: none;
   font: inherit;
   text-align: left;
@@ -308,18 +384,10 @@
   background: var(--surface-muted);
 }
 
-.avatar {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.itemText {
-  display: grid;
-  flex: 1;
-  min-width: 0;
+.itemPlace {
+  flex: 0 0 10rem;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 
 .chevron {
@@ -332,40 +400,74 @@
   transform: rotate(180deg);
 }
 
-.panel {
+.region {
   overflow: hidden;
 }
 
-.panelInner {
-  padding: var(--space-2) var(--space-2) var(--space-4) calc(var(--space-2) + 44px + var(--space-3));
+.regionInner {
+  padding: var(--space-2) var(--space-4) var(--space-5) var(--space-16);
 }
 
 @container (max-width: 560px) {
-  .section {
-    padding: var(--space-5) var(--space-4);
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roster {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(10rem, 1fr);
+    border-right: 0;
+    border-bottom: var(--frame-border);
+    overflow-x: auto;
+  }
+
+  .rosterRow {
+    border-bottom: 0;
+    border-right: 1px solid var(--border-subtle);
+  }
+
+  .rosterRow::before {
+    inset-block: auto 0;
+    inset-inline: 0;
+    width: auto;
+    height: 3px;
+    transform: scaleX(0);
+  }
+
+  .rosterRow.selected::before {
+    transform: scaleX(1);
+  }
+
+  .profile,
+  .stage {
+    padding: var(--space-4);
   }
 
   .stageInner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .bigPhoto {
-    width: 140px;
+  .bigPortrait {
+    order: -1;
   }
 
-  .panelInner {
-    padding-left: var(--space-2);
+  .itemPlace {
+    display: none;
   }
-}
 
-@container (max-width: 440px) {
-  .gallery {
-    grid-auto-columns: 112px;
+  .regionInner {
+    padding-left: var(--space-4);
+  }
+
+  .ledgerRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photo,
+  .rosterRow,
+  .rosterRow::before,
   .thumb,
   .chevron,
   .pageButton,

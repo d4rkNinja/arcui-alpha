@@ -1,17 +1,17 @@
-/** Small generated food artwork for the sample menu, as SVG data URIs. */
+/** Small generated cheese artwork for the sample order, as SVG data URIs. */
 const svg = (body: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">${body}</svg>`)}`
 
-const table = '<rect width="112" height="112" fill="#3a2c24"/><path d="M0 0h112v40C70 30 30 50 0 38z" fill="#4b392e"/>'
+const board = '<rect width="112" height="112" fill="#d8c9a8"/><path d="M0 74h112v38H0z" fill="#c9b78f"/><path d="M0 74h112" stroke="#b3a075" stroke-width="2"/>'
 
-export const menuArt = {
-  salmon: svg(
-    `${table}<circle cx="56" cy="58" r="46" fill="#d9d2c5"/><circle cx="56" cy="58" r="36" fill="#ece6da"/><path d="M26 62c6-18 30-26 54-18 8 3 10 12 4 18-10 12-44 14-58 0z" fill="#d9763b"/><path d="M34 60c10-10 26-12 40-8M38 68c10-6 24-8 36-4" stroke="#f1a15f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="34" r="6" fill="#6b8a3a"/><circle cx="82" cy="36" r="5" fill="#8aa04a"/><circle cx="84" cy="84" r="5" fill="#5f7d33"/><circle cx="44" cy="86" r="4" fill="#c64f2d"/>`,
+export const cheeseArt = {
+  tomme: svg(
+    `${board}<ellipse cx="56" cy="62" rx="44" ry="20" fill="#8a6a3c"/><path d="M12 62v-12c0-14 20-24 44-24s44 10 44 24v12c0 11-20 20-44 20S12 73 12 62z" fill="#b99458"/><ellipse cx="56" cy="50" rx="44" ry="20" fill="#d9bb7c"/><path d="M56 50L100 50A44 20 0 0 1 56 70z" fill="#f3e2a9"/><circle cx="74" cy="58" r="3" fill="#d9bb7c"/><circle cx="84" cy="52" r="2" fill="#d9bb7c"/><path d="M24 46c8-6 18-9 28-9" stroke="#efd79b" stroke-width="3" fill="none" stroke-linecap="round"/>`,
   ),
-  plate: svg(
-    `${table}<circle cx="30" cy="32" r="20" fill="#ece6da"/><circle cx="82" cy="34" r="20" fill="#ece6da"/><circle cx="32" cy="82" r="20" fill="#ece6da"/><circle cx="82" cy="82" r="20" fill="#ece6da"/><circle cx="30" cy="32" r="9" fill="#b43f56"/><circle cx="82" cy="34" r="9" fill="#e4a24a"/><circle cx="32" cy="82" r="9" fill="#7a9b45"/><circle cx="82" cy="82" r="9" fill="#d67a5e"/><circle cx="56" cy="56" r="5" fill="#f2d98c"/>`,
+  curd: svg(
+    `<rect width="112" height="112" fill="#cfdde0"/><path d="M0 76h112v36H0z" fill="#bccdd1"/><path d="M22 40h68l-6 52H28z" fill="#f4f1ea"/><path d="M22 40h68l-1 9H23z" fill="#dcd6c8"/><ellipse cx="56" cy="40" rx="34" ry="7" fill="#fbf9f4"/><circle cx="44" cy="38" r="6" fill="#fffdf8"/><circle cx="58" cy="36" r="7" fill="#fffdf8"/><circle cx="70" cy="39" r="5" fill="#fffdf8"/><path d="M34 64h44" stroke="#6a8f6b" stroke-width="5" stroke-linecap="round"/>`,
   ),
-  wine: svg(
-    `<rect width="112" height="112" fill="#cfd2d4"/><path d="M0 70h112v42H0z" fill="#b8bcbf"/><path d="M44 12h24l-2 26c18 8 26 22 26 44 0 16-12 24-36 24s-36-8-36-24c0-22 8-36 26-44z" fill="#e8eaec" opacity=".9"/><path d="M24 70c10-6 22 2 32 0s22-6 32 0c2 20-8 30-32 30S22 90 24 70z" fill="#6e1630"/><path d="M52 14h8" stroke="#fff" stroke-width="3" opacity=".7"/>`,
+  blue: svg(
+    `${board}<ellipse cx="56" cy="62" rx="44" ry="20" fill="#7d7a6e"/><path d="M12 62v-12c0-14 20-24 44-24s44 10 44 24v12c0 11-20 20-44 20S12 73 12 62z" fill="#9b9a8c"/><ellipse cx="56" cy="50" rx="44" ry="20" fill="#e7e4d6"/><path d="M30 48l8 4M44 40l4 9M60 38l-3 10M72 44l-8 6M82 52l-9 2M50 56l8-3" stroke="#4d6f86" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="58" r="2.5" fill="#6f93a8"/><circle cx="68" cy="58" r="2.5" fill="#6f93a8"/>`,
   ),
 }

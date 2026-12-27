@@ -1,6 +1,6 @@
 'use client'
 import * as Menu from '@radix-ui/react-dropdown-menu'
-import { ArrowLeftRight, Boxes, Building2, CalendarDays, Check, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, CircleDollarSign, Download, Globe, GripVertical, Hash, MapPin, Package, Percent, Store, Users } from 'lucide-react'
+import { ArrowLeftRight, Building2, CalendarDays, Check, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Clock, Download, Film, GripVertical, Hash, Layers, Percent, Thermometer, Wrench } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../design-system/motion/presets'
@@ -15,9 +15,9 @@ import s from './pivot-builder.module.css'
 export type { Agg, PivotChip, PivotExclusions, PivotField, PivotLayout, PivotRecord, PivotWell } from './pivot-builder-data'
 
 export type PivotBuilderProps = {
-  /** Flat records to aggregate, one object per row keyed by field id. Defaults to 1,184 sample orders. */
+  /** Flat records to aggregate, one object per row keyed by field id. Defaults to 1,184 sample bench jobs, one per reel. */
   records?: PivotRecord[]
-  /** Fields in the list: dimensions and measures. */
+  /** Fields in the rail: dimensions and measures. */
   fields?: PivotField[]
   /** Lanes the pivot opens with. Pass empty lists to open on the empty state. */
   defaultLayout?: PivotLayout
@@ -27,19 +27,19 @@ export type PivotBuilderProps = {
   title?: string
   /** Line under the heading. Pass an empty string to hide it. */
   description?: string
-  /** Name of the file Export CSV downloads. */
+  /** Name of the file Download CSV saves. */
   fileName?: string
-  /** Called after every committed change to the lanes, an aggregation or heat shading. */
+  /** Called after every committed change to the lanes, an aggregation or the bar overlay. */
   onLayoutChange?: (layout: PivotLayout) => void
   /** Class on the root element. */
   className?: string
 }
 
 const icons: Record<string, ReactNode> = {
-  region: <Globe size={16} />, country: <MapPin size={16} />, channel: <Store size={16} />, category: <Package size={16} />, segment: <Building2 size={16} />,
-  quarter: <CalendarDays size={16} />, revenue: <CircleDollarSign size={16} />, units: <Boxes size={16} />, discount: <Percent size={16} />, customers: <Users size={16} />,
+  site: <Building2 size={16} />, bench: <Wrench size={16} />, format: <Film size={16} />, stock: <Layers size={16} />, condition: <Thermometer size={16} />,
+  quarter: <CalendarDays size={16} />, hours: <Clock size={16} />, frames: <Film size={16} />, shrinkage: <Percent size={16} />, reels: <Hash size={16} />,
 }
-const laneNames: Record<PivotWell, string> = { filters: 'Filters', columns: 'Columns', rows: 'Rows', values: 'Values' }
+const laneNames: Record<PivotWell, string> = { filters: 'Limits', columns: 'Column heads', rows: 'Row heads', values: 'Figures' }
 const wellOrder: PivotWell[] = ['filters', 'columns', 'rows', 'values']
 
 type Drag = { chip: PivotChip; kind: 'dimension' | 'measure'; from: PivotWell | null; over: { well: PivotWell; index: number } | null; outside: boolean }
@@ -78,7 +78,7 @@ function Draggable({ id, disabled, className, onStart, onMove, onEnd, children }
       dragSnapToOrigin
       dragMomentum={false}
       dragElastic={0}
-      whileDrag={reduced ? undefined : { scale: 1.04, boxShadow: 'var(--shadow-floating)', zIndex: 5 }}
+      whileDrag={reduced ? undefined : { scale: 1.03, zIndex: 5 }}
       onDragStart={onStart}
       onDrag={(_, info) => onMove(info.point.x - window.scrollX, info.point.y - window.scrollY)}
       onDragEnd={(_, info) => onEnd(info.point.x - window.scrollX, info.point.y - window.scrollY)}
@@ -88,8 +88,8 @@ function Draggable({ id, disabled, className, onStart, onMove, onEnd, children }
   )
 }
 
-/** A drag and drop pivot table builder with menus for every drag, live preview, subtotals, heat shading and CSV export. Sample data is generated locally. */
-export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defaultLayout = starterLayout, defaultExclusions = {}, title = 'Sales pivot', description = 'Ridgeline Coffee · 2025 orders', fileName = 'ridgeline-sales-pivot.csv', onLayoutChange, className }: PivotBuilderProps) {
+/** A drag and drop pivot builder for a restoration bench log. A field rail sits beside ruled lanes, menus cover every drag, the table previews live, and results export to CSV. Sample data is generated locally. */
+export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defaultLayout = starterLayout, defaultExclusions = {}, title = 'Bench log pivot', description = 'Halden Film Trust, 2025 restoration jobs', fileName = 'halden-bench-log-pivot.csv', onLayoutChange, className }: PivotBuilderProps) {
   const reduced = useReducedMotion()
   const titleId = useId()
   const [layout, setLayout] = useState<PivotLayout>(defaultLayout)
@@ -121,8 +121,8 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
     const to = Math.max(0, Math.min(layout[well].length - 1, i + d))
     if (to !== i) commit(moveChip(layout, chip, well, to), `${label(chip.field)} moved ${d < 0 ? 'earlier' : 'later'} in ${laneNames[well].toLowerCase()}`)
   }
-  const swap = () => { commit({ ...layout, rows: layout.columns, columns: layout.rows }, 'Rows and columns swapped'); setSwaps(swaps + 1) }
-  const clear = () => { commit({ filters: [], columns: [], rows: [], values: [] }, 'Pivot cleared'); setExclusions({}) }
+  const swap = () => { commit({ ...layout, rows: layout.columns, columns: layout.rows }, 'Row heads and column heads flipped'); setSwaps(swaps + 1) }
+  const clear = () => { commit({ filters: [], columns: [], rows: [], values: [] }, 'Bench log table cleared'); setExclusions({}) }
 
   // Drag handling: the table previews the drop, a dashed slot opens in the target lane.
   const start = (chip: PivotChip, kind: Drag['kind'], from: PivotWell | null) => setDrag({ chip, kind, from, over: null, outside: false })
@@ -162,7 +162,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
   const toggleGroup = (key: string) => { setCollapsed(collapsed.includes(key) ? collapsed.filter((k) => k !== key) : [...collapsed, key]); }
 
   const exportCsv = () => {
-    const text = toCsv(result, preview, fields, rowFields.join(' / ') || 'Records')
+    const text = toCsv(result, preview, fields, rowFields.join(' / ') || 'Jobs')
     try {
       const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }))
       const a = document.createElement('a')
@@ -171,7 +171,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
       a.click()
       later(() => URL.revokeObjectURL(url), 1000)
     } catch { /* no download support: the announcement below still reports the export */ }
-    announce(`Exported ${fileName}`)
+    announce(`Downloaded ${fileName}`)
   }
 
   const chipKeys = (well: PivotWell, chip: PivotChip) => (e: KeyboardEvent) => {
@@ -186,7 +186,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
       const total = field?.values?.length ?? new Set(records.map((r) => r[chip.field])).size
       return <>{label(chip.field)} <span className={s.chipMeta}>{hidden ? `${total - hidden} of ${total}` : 'All'}</span></>
     }
-    if (well === 'values') return <>{label(chip.field)} <span className={s.chipMeta}>{aggLabels[chip.agg ?? 'sum'].replace('% of total', '% total')}</span>{chip.heat && <span className={s.heatDot} role="img" aria-label="Heat shading on" />}</>
+    if (well === 'values') return <>{label(chip.field)} <span className={s.chipMeta}>{aggLabels[chip.agg ?? 'sum'].replace('% of total', '% total')}</span>{chip.heat && <span className={s.heatDot} role="img" aria-label="Bars on" />}</>
     return label(chip.field)
   }
 
@@ -215,7 +215,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
               ))}
             </Menu.RadioGroup>
             <Menu.Separator className={s.menuRule} />
-            <Menu.CheckboxItem className={s.menuItem} checked={!!chip.heat} onCheckedChange={(v) => patch(well, chip, { heat: v === true }, `Heat shading ${v ? 'on' : 'off'} for ${field.label}`)}><Menu.ItemIndicator className={s.menuCheck}><Check size={14} /></Menu.ItemIndicator>Heat shading</Menu.CheckboxItem>
+            <Menu.CheckboxItem className={s.menuItem} checked={!!chip.heat} onCheckedChange={(v) => patch(well, chip, { heat: v === true }, `Bars ${v ? 'on' : 'off'} for ${field.label}`)}><Menu.ItemIndicator className={s.menuCheck}><Check size={14} /></Menu.ItemIndicator>Share bars</Menu.CheckboxItem>
           </>
         )}
         {well === 'filters' && field && (
@@ -250,7 +250,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
             <ChevronDown size={14} aria-hidden="true" />
           </button>
         </Menu.Trigger>
-        <Menu.Portal><Menu.Content className={s.menu} align="start" sideOffset={4}>{chipMenu(well, chip)}</Menu.Content></Menu.Portal>
+        <Menu.Portal><Menu.Content className={s.menu} data-house="" align="start" sideOffset={4}>{chipMenu(well, chip)}</Menu.Content></Menu.Portal>
       </Menu.Root>
     </Draggable>
   )
@@ -275,15 +275,15 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
             </button>
           </Menu.Trigger>
           <Menu.Portal>
-            <Menu.Content className={s.menu} align="start" sideOffset={4}>
+            <Menu.Content className={s.menu} data-house="" align="start" sideOffset={4}>
               {field.kind === 'dimension' ? target.map((w) => {
                 const here = layout[w].find((c) => c.field === field.id)
-                return <Menu.Item key={w} className={s.menuItem} onSelect={() => (here ? remove(here) : place(field, w))}>{here ? `Remove from ${w}` : `Add to ${w}`}</Menu.Item>
+                return <Menu.Item key={w} className={s.menuItem} onSelect={() => (here ? remove(here) : place(field, w))}>{here ? `Remove from ${laneNames[w].toLowerCase()}` : `Add to ${laneNames[w].toLowerCase()}`}</Menu.Item>
               }) : (
                 <>
-                  <Menu.Label className={s.menuLabel}>Add to values</Menu.Label>
+                  <Menu.Label className={s.menuLabel}>Add to figures</Menu.Label>
                   {(field.aggs ?? ['sum']).map((a) => (
-                    <Menu.Item key={a} className={s.menuItem} onSelect={() => { seq.current += 1; commit(moveChip(layout, { id: `v-${field.id}-${seq.current}`, field: field.id, agg: a, heat: layout.values.length === 0 }, 'values', layout.values.length), `${field.label} ${aggLabels[a].toLowerCase()} added to values`) }}>{aggLabels[a]}</Menu.Item>
+                    <Menu.Item key={a} className={s.menuItem} onSelect={() => { seq.current += 1; commit(moveChip(layout, { id: `v-${field.id}-${seq.current}`, field: field.id, agg: a, heat: layout.values.length === 0 }, 'values', layout.values.length), `${field.label} ${aggLabels[a].toLowerCase()} added to figures`) }}>{aggLabels[a]}</Menu.Item>
                   ))}
                 </>
               )}
@@ -302,7 +302,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
     return (
       <div className={s.well} data-well={well} data-over={drag?.over?.well === well || undefined} role="group" aria-label={laneNames[well]}>
         <span className={s.wellName}>{laneNames[well]}</span>
-        <div className={s.chips}>{nodes}{items.length === 0 && at < 0 && <span className={s.hint}>Drop here</span>}</div>
+        <div className={s.chips}>{nodes}{items.length === 0 && at < 0 && <span className={s.hint}>Drop a field here</span>}</div>
       </div>
     )
   }
@@ -310,7 +310,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
   const colSpan = Math.max(1, valueFields.length)
   const cellView = (v: number, mi: number, ratio?: number) => {
     const vf = valueFields[mi]
-    if (Number.isNaN(v)) return <span className={s.none} role="img" aria-label="No data">–</span>
+    if (Number.isNaN(v)) return <span className={s.none} role="img" aria-label="No data">·</span>
     const text = formatValue(v, vf.field, vf.chip.agg ?? defaultAgg(vf.field))
     return <span key={text} className={s.value} data-heat={ratio !== undefined || undefined} style={ratio !== undefined ? ({ '--heat': ratio } as CSSProperties) : undefined}><span className={s.valueText}>{text}</span></span>
   }
@@ -321,7 +321,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
   }
 
   return (
-    <section className={`${s.root} ${className ?? ''}`} aria-labelledby={titleId}>
+    <section className={`${s.root} ${className ?? ''}`} data-house="" aria-labelledby={titleId}>
       <header className={s.top}>
         <div className={s.titles}>
           <h2 id={titleId} className={s.title}>{title}</h2>
@@ -329,28 +329,30 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
         </div>
         <div className={s.actions}>
           <button type="button" className={s.ghost} onClick={swap}>
-            <motion.span className={s.swapIcon} animate={{ rotate: swaps * 180 }} transition={reduced ? { duration: 0 } : transitions.spring}><ArrowLeftRight size={16} aria-hidden="true" /></motion.span>Swap
+            <motion.span className={s.swapIcon} animate={{ rotate: swaps * 180 }} transition={reduced ? transitions.instant : transitions.spring}><ArrowLeftRight size={16} aria-hidden="true" /></motion.span>Flip
           </button>
           <button type="button" className={s.ghost} onClick={clear}>Clear</button>
-          <button type="button" className={s.outline} onClick={exportCsv} disabled={empty}><Download size={16} aria-hidden="true" />Export CSV</button>
+          <button type="button" className={s.outline} onClick={exportCsv} disabled={empty}><Download size={16} aria-hidden="true" />Download CSV</button>
         </div>
       </header>
 
-      <div className={s.fields}>
-        <div className={s.fieldGroup}><span className={s.groupName}>Dimensions</span><div className={s.fieldList}>{dimensions.map(fieldChip)}</div></div>
-        <div className={s.fieldGroup}><span className={s.groupName}>Measures</span><div className={s.fieldList}>{measures.map(fieldChip)}</div></div>
-      </div>
+      <div className={s.body}>
+      <aside className={s.rail} aria-label="Field list">
+        <div className={s.fieldGroup}><span className={s.groupName}>Categories</span><div className={s.fieldList}>{dimensions.map(fieldChip)}</div></div>
+        <div className={s.fieldGroup}><span className={s.groupName}>Quantities</span><div className={s.fieldList}>{measures.map(fieldChip)}</div></div>
+      </aside>
 
+      <div className={s.work}>
       <div className={s.wells}>{wellOrder.map((w) => <div key={w} className={s.wellCell} data-lane={w}>{lane(w)}</div>)}</div>
 
       <div className={s.card}>
         {empty ? (
           <div className={s.emptyState}>
-            <p className={s.emptyTitle}>Nothing to calculate yet</p>
-            <p className={s.emptyText}>Add a measure to Values, then a dimension to Rows or Columns. Drag a field, or press Enter on it for a menu.</p>
+            <p className={s.emptyTitle}>No figures yet</p>
+            <p className={s.emptyText}>Put a quantity in Figures, then a category in Row heads or Column heads. Drag a field from the rail, or press Enter on it to open its menu.</p>
           </div>
         ) : (
-          <motion.div key={structure} className={s.scroll} tabIndex={0} role="region" aria-label="Pivot table" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
+          <motion.div key={structure} className={s.scroll} tabIndex={0} role="region" aria-label="Bench log table" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
             <table className={s.table}>
               <thead>
                 <tr>
@@ -359,7 +361,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
                       <button type="button" className={s.iconButton} disabled={groupKeys.length === 0} aria-label={allCollapsed ? 'Expand all groups' : 'Collapse all groups'} onClick={() => { setCollapsed(allCollapsed ? [] : groupKeys); announce(allCollapsed ? 'All groups expanded' : 'All groups collapsed') }}>
                         {allCollapsed ? <ChevronsUpDown size={16} aria-hidden="true" /> : <ChevronsDownUp size={16} aria-hidden="true" />}
                       </button>
-                      <span>{rowFields.join(' / ') || 'Records'}</span>
+                      <span>{rowFields.join(' / ') || 'Jobs'}</span>
                     </span>
                   </th>
                   {result.columns.map((c) => <th key={c.key} className={s.colHead} colSpan={colSpan} scope="colgroup">{c.label}</th>)}
@@ -378,7 +380,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
                       <th scope="row" className={s.rowHead} style={{ paddingInlineStart: `calc(var(--space-4) + ${row.depth} * var(--space-5))` }}>
                         {row.group ? (
                           <button type="button" className={s.groupButton} aria-expanded={!collapsed.includes(row.key)} onClick={() => toggleGroup(row.key)}>
-                            <motion.span className={s.chevron} animate={{ rotate: collapsed.includes(row.key) ? 0 : 90 }} transition={reduced ? { duration: 0 } : transitions.spring}><ChevronRight size={14} aria-hidden="true" /></motion.span>
+                            <motion.span className={s.chevron} animate={{ rotate: collapsed.includes(row.key) ? 0 : 90 }} transition={reduced ? transitions.instant : transitions.spring}><ChevronRight size={14} aria-hidden="true" /></motion.span>
                             {row.label}
                           </button>
                         ) : row.label}
@@ -389,7 +391,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
                   ))}
                 </AnimatePresence>
                 <tr className={s.grandRow}>
-                  <th scope="row" className={s.rowHead}>Grand total</th>
+                  <th scope="row" className={s.rowHead}>Whole log</th>
                   {result.grand.cells.flatMap((cell, ci) => cell.map((v, mi) => <td key={`${result.columns[ci]?.key}-${mi}`} className={s.cell}>{cellView(v, mi)}</td>))}
                   {result.grand.total.map((v, mi) => <td key={`g-${mi}`} className={`${s.cell} ${s.totalCell}`}>{cellView(v, mi)}</td>)}
                 </tr>
@@ -398,23 +400,25 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
           </motion.div>
         )}
         <footer className={s.footer}>
-          <span>{result.count.toLocaleString('en-US')} orders</span>
+          <span>{result.count.toLocaleString('en-US')} reel jobs counted</span>
           {heatChip && (
-            <span className={s.key} aria-label={`${heatChip.field.label} shading from low to high`}>
-              {heatChip.field.label}<span className={s.keyText}>Low</span>
+            <span className={s.key} aria-label={`${heatChip.field.label} bars run from smallest to largest cell`}>
+              {heatChip.field.label}<span className={s.keyText}>Least</span>
               <span className={s.swatches} aria-hidden="true">{[0.1, 0.35, 0.65, 1].map((r) => <i key={r} className={s.swatch} style={{ ['--heat' as string]: r }} />)}</span>
-              <span className={s.keyText}>High</span>
+              <span className={s.keyText}>Most</span>
             </span>
           )}
         </footer>
+      </div>
+      </div>
       </div>
       <p className={s.srOnly} role="status" aria-live="polite">{note}</p>
     </section>
   )
 }
 
-/** Kept for compatibility with earlier callers: a two dimension sum or count over six fixed facts. */
-const facts = [['Europe', 'Web', 'Q1', 40], ['Europe', 'Mobile', 'Q1', 22], ['Asia', 'Web', 'Q1', 31], ['Asia', 'Mobile', 'Q2', 45], ['Europe', 'Web', 'Q2', 52], ['Asia', 'Web', 'Q2', 28]] as const
+/** Kept for compatibility with earlier callers: a two dimension sum or count over six fixed bench facts (site, stage, season, frames in thousands). */
+const facts = [['Annex', 'Scanner', 'Q1', 40], ['Annex', 'Splicer', 'Q1', 22], ['Cold store', 'Scanner', 'Q1', 31], ['Cold store', 'Splicer', 'Q2', 45], ['Annex', 'Scanner', 'Q2', 52], ['Cold store', 'Scanner', 'Q2', 28]] as const
 export function pivot(rows: number, cols: number, agg: 'sum' | 'count') {
   const rk = [...new Set(facts.map((f) => String(f[rows])))], ck = [...new Set(facts.map((f) => String(f[cols])))]
   const cell = (r: string, c: string) => facts.filter((f) => f[rows] === r && f[cols] === c).reduce((a, f) => a + (agg === 'sum' ? f[3] : 1), 0)

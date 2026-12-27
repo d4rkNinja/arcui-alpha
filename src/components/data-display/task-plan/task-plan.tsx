@@ -1,49 +1,77 @@
 'use client'
-import { Reorder } from 'motion/react'
-import { ArrowDown, ArrowUp, GripVertical, X } from 'lucide-react'
+import { Reorder, motion } from 'motion/react'
+import { ArrowDown, ArrowUp, Check, GripVertical, Plus, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { transitions } from '../../../design-system/motion/presets'
+import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
-import { kit, Mark, Meter, Panel, Row, Spinner } from '../../kit/kit'
+import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
 import { AgentPlan } from './agent-plan'
+import s from './task-plan.module.css'
 
 export { AgentPlan, sampleSteps } from './agent-plan'
 export type { AgentPlanProps, AgentPlanStep, AgentPlanStatus, AgentPlanAction, AgentPlanState } from './agent-plan'
 
-/** Agent plan preview: an editable draft that is approved and then runs as a live checklist (simulated). */
+/** Plan preview: an editable draft that is approved and then runs as a live checklist (simulated). */
 export function TaskPlanDemo() {
   return <AgentPlan />
 }
 
-/** Edit and reorder a draft plan, then watch it execute as a checklist. */
-export function TaskPlan({ initial = ['Audit the current tokens', 'Draft the new scale', 'Migrate components'] }: { initial?: string[] }) {
+/** An evening haul-out checklist. Add steps from the top, reorder them, then run the list from the footer and watch the spine fill as each step is ticked off. */
+export function TaskPlan({ initial = ['Rinse the hulls with fresh water', 'Coil and stow the sheets', 'Lock the boatshed and log the keys'] }: { initial?: string[] }) {
+  const reduced = useReducedMotion()
   const [steps, setSteps] = useState(initial)
   const [draft, setDraft] = useState('')
   const [at, setAt] = useState(-1)
+  const [dragging, setDragging] = useState<string | null>(null)
   const running = at >= 0
   useInterval(() => setAt(at + 1), running && at < steps.length ? 900 : null)
-  const move = (i: number, d: number) => { const next = [...steps]; const [s] = next.splice(i, 1); next.splice(i + d, 0, s); setSteps(next) }
+  const move = (i: number, d: number) => { const next = [...steps]; const [item] = next.splice(i, 1); next.splice(i + d, 0, item); setSteps(next) }
   const add = (e: FormEvent) => { e.preventDefault(); const v = draft.trim(); if (v && !steps.includes(v)) { setSteps([...steps, v]); setDraft('') } }
+  const status = running ? (at >= steps.length ? 'All steps complete' : `Step ${at + 1} of ${steps.length}`) : 'Draft. Edit before running.'
+  const finished = Math.min(at, steps.length)
   return (
-    <Panel title="Plan" description={running ? (at >= steps.length ? 'All steps complete' : `Step ${at + 1} of ${steps.length}`) : 'Draft. Edit before running.'}>
-      {running && <Meter label="Plan progress" value={at} max={steps.length} />}
-      <Reorder.Group axis="y" values={steps} onReorder={(v) => !running && setSteps(v)} className={kit.list}>
-        {steps.map((s, i) => (
-          <Reorder.Item key={s} value={s} className={kit.item} drag={running ? false : 'y'}>
-            {running ? (i < at ? <Mark size="var(--icon-md)" /> : i === at ? <Spinner /> : <span style={{ width: 'var(--icon-md)' }} />) : <GripVertical size={16} aria-hidden="true" />}
-            <span className={kit.grow}>{s}</span>
-            {!running && (
-              <>
-                <Button size="sm" iconOnly variant="ghost" aria-label={`Move ${s} up`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={14} /></Button>
-                <Button size="sm" iconOnly variant="ghost" aria-label={`Move ${s} down`} disabled={i === steps.length - 1} onClick={() => move(i, 1)}><ArrowDown size={14} /></Button>
-                <Button size="sm" iconOnly variant="ghost" aria-label={`Remove ${s}`} onClick={() => setSteps(steps.filter((x) => x !== s))}><X size={14} /></Button>
-              </>
-            )}
-          </Reorder.Item>
-        ))}
-      </Reorder.Group>
-      {!running && <form onSubmit={add}><Row><input className={`${kit.input} ${kit.grow}`} aria-label="New step" placeholder="Add a step" value={draft} onChange={(e) => setDraft(e.target.value)} /><Button type="submit" variant="secondary">Add</Button></Row></form>}
-      <Row><Button disabled={!steps.length} onClick={() => setAt(running ? -1 : 0)}>{running ? 'Edit plan' : 'Run plan'}</Button></Row>
-    </Panel>
+    <section data-house="" className={s.plan} aria-label="Haul-out plan">
+      <header className={s.head}>
+        <h3 className={s.title}>Evening haul-out</h3>
+        <span className={s.count}>{steps.length} {steps.length === 1 ? 'step' : 'steps'}</span>
+      </header>
+      {!running && (
+        <form className={s.add} onSubmit={add}>
+          <input className={s.input} aria-label="New step" placeholder="Add a step, such as Empty the bilge" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <Button type="submit" variant="secondary" size="sm"><Plus size={14} aria-hidden="true" />Add</Button>
+        </form>
+      )}
+      <div className={s.listWrap}>
+        {running && (
+          <div className={s.spine} role="progressbar" aria-label="Plan progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={finished} aria-valuetext={`${finished} of ${steps.length} steps done`}>
+            <motion.i className={s.spineFill} initial={false} animate={{ scaleY: steps.length ? finished / steps.length : 0 }} transition={reduced ? transitions.instant : transitions.spring} />
+          </div>
+        )}
+        <Reorder.Group as="ol" axis="y" values={steps} onReorder={(v) => !running && setSteps(v)} className={s.list}>
+          {steps.map((step, i) => (
+            <Reorder.Item key={step} as="li" value={step} className={cx(s.item, running && i === at && s.current)} data-dragging={dragging === step || undefined} drag={running ? false : 'y'} onDragStart={() => setDragging(step)} onDragEnd={() => setDragging(null)}>
+              <span className={s.lead} aria-hidden="true">
+                {running ? (i < at ? <span className={cx(s.badge, s.badgeDone)}><Check size={12} /></span> : i === at ? <span className={cx(s.badge, s.badgeNow)}><span className={s.arc} />{i + 1}</span> : <span className={s.badge}>{i + 1}</span>) : <span className={s.badge}>{i + 1}</span>}
+              </span>
+              <span className={s.text}>{step}</span>
+              {!running && (
+                <span className={s.tools}>
+                  <Button size="sm" iconOnly variant="ghost" aria-label={`Move ${step} up`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={14} /></Button>
+                  <Button size="sm" iconOnly variant="ghost" aria-label={`Move ${step} down`} disabled={i === steps.length - 1} onClick={() => move(i, 1)}><ArrowDown size={14} /></Button>
+                  <Button size="sm" iconOnly variant="ghost" aria-label={`Remove ${step}`} onClick={() => setSteps(steps.filter((x) => x !== step))}><X size={14} /></Button>
+                  <span className={s.grip} aria-hidden="true"><GripVertical size={16} /></span>
+                </span>
+              )}
+            </Reorder.Item>
+          ))}
+        </Reorder.Group>
+      </div>
+      <footer className={s.foot}>
+        <p className={s.status} aria-live="polite">{status}</p>
+        <Button size="sm" disabled={!steps.length} onClick={() => setAt(running ? -1 : 0)}>{running ? 'Edit plan' : 'Run plan'}</Button>
+      </footer>
+    </section>
   )
 }

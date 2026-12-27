@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
-import { clamp, cx, seeded } from '../../../utilities/cx'
+import { clamp, cx } from '../../../utilities/cx'
 import { nowPlayingArt } from './media-player-art'
 import css from './media-player.module.css'
 
@@ -22,21 +22,16 @@ export type Track = {
 }
 
 const sample: Track[] = [
-  { id: 'undertow', title: 'Undertow', artist: 'Hollis Reed', seconds: 214, artwork: nowPlayingArt.undertow },
-  { id: 'low-tide', title: 'Low tide', artist: 'Sample Ensemble', seconds: 187, artwork: nowPlayingArt.lowTide },
-  { id: 'paper-lanterns', title: 'Paper lanterns', artist: 'Demo Trio', seconds: 242, artwork: nowPlayingArt.paperLanterns },
+  { id: 'bean-winter', title: 'Keeping runner beans dry through winter', artist: 'Odalys Pryor', seconds: 214, artwork: nowPlayingArt.beans },
+  { id: 'squash-seed', title: 'Cleaning squash seed at the kitchen table', artist: 'Ferran Whitlock', seconds: 187, artwork: nowPlayingArt.squash },
+  { id: 'sunflower-heads', title: 'Hanging sunflower heads to cure', artist: 'Mirela Dunmore', seconds: 242, artwork: nowPlayingArt.sunflower },
 ]
 
-const BARS = 54
-const rand = seeded(7)
-const heights = Array.from({ length: BARS }, (_, i) => {
-  const envelope = 0.4 + 0.6 * Math.sin(Math.PI * (0.06 + (0.88 * i) / (BARS - 1)))
-  return Math.round((0.3 + 0.7 * rand()) * envelope * 100) / 100
-})
+const TICKS = [1, 2, 3, 4, 5, 6, 7]
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-/** Three level bars that dance while a track plays and rest while paused. */
+/** Three level bars that move while a talk plays and rest while it is paused. */
 export function NowPlayingLevels({ playing, className }: {
   /** Bars move only while true. */
   playing: boolean
@@ -50,7 +45,7 @@ export function NowPlayingLevels({ playing, className }: {
   )
 }
 
-/** A compact player that grows from a mini bar into a full player, with a waveform scrubber. Demo transport: no audio is bundled. */
+/** A player for recorded talks. It folds down to a one line strip and opens into a panel with a header band, a cover beside the title and a ruled position track. Demo transport: no audio is bundled. */
 export function MediaPlayer({
   tracks = sample,
   index,
@@ -62,7 +57,7 @@ export function MediaPlayer({
   currentTime,
   onSeek,
   defaultExpanded = true,
-  label = 'Now playing',
+  label = 'Garden talks',
   className,
 }: {
   /** The queue. */
@@ -79,13 +74,13 @@ export function MediaPlayer({
   defaultPlaying?: boolean
   /** Called on play and pause. */
   onPlayingChange?: (playing: boolean) => void
-  /** Position in seconds from real audio. Ignored while the waveform is being dragged. */
+  /** Position in seconds from real audio. Ignored while the track is being scrubbed. */
   currentTime?: number
   /** Called with the new position in seconds when a seek ends, and when Previous restarts the track. */
   onSeek?: (seconds: number) => void
-  /** Start as the full player rather than the mini bar. */
+  /** Start as the full player rather than the one line strip. */
   defaultExpanded?: boolean
-  /** Accessible name of the player section. */
+  /** Accessible name of the player section, also shown in the header band. */
   label?: string
   /** Extra class on the root. */
   className?: string
@@ -102,7 +97,6 @@ export function MediaPlayer({
   const track = tracks[i] ?? tracks[0]
   const mini = useRef<HTMLDivElement>(null)
   const collapse = useRef<HTMLButtonElement>(null)
-  const wave = useRef<HTMLDivElement>(null)
   const mounted = useRef(false)
   const dragged = useRef(false)
 
@@ -138,7 +132,7 @@ export function MediaPlayer({
     const r = e.currentTarget.getBoundingClientRect()
     return clamp((e.clientX - r.left) / r.width, 0, 1) * track.seconds
   }
-  const onWaveKey = (e: KeyboardEvent<HTMLDivElement>) => {
+  const onTrackKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -30, PageUp: 30 }[e.key]
     if (step !== undefined) { e.preventDefault(); seek(time + step) }
     else if (e.key === 'Home') { e.preventDefault(); seek(0) }
@@ -148,7 +142,7 @@ export function MediaPlayer({
     if (info.offset.y > 64 || info.velocity.y > 500) setOpen(false)
   }
 
-  const progress = shown / track.seconds
+  const progress = clamp(shown / track.seconds, 0, 1)
   const shift = reduced ? transitions.instant : transitions.layout
   const toggle = (
     <button type="button" className={css.play} aria-label={isPlaying ? 'Pause' : 'Play'} onClick={() => setPlay(!isPlaying)}>
@@ -163,12 +157,21 @@ export function MediaPlayer({
   return (
     <motion.section
       layout
+      data-house
       className={cx(css.shell, open && css.open, className)}
       aria-label={label}
       transition={shift}
-      style={{ borderRadius: 'var(--radius-surface)' }}
+      style={{ borderRadius: 'var(--frame-radius)' }}
       onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false) } }}
     >
+      {open && (
+        <motion.div className={css.band} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.instant}>
+          <span className={css.bandTitle}>{label}</span>
+          <button ref={collapse} type="button" className={css.collapse} aria-label="Shrink to mini bar" aria-expanded onClick={() => { if (!dragged.current) setOpen(false) }}>
+            <ChevronDown size={18} aria-hidden="true" />
+          </button>
+        </motion.div>
+      )}
       <motion.div
         layout
         className={css.art}
@@ -181,7 +184,7 @@ export function MediaPlayer({
         onPointerDown={() => { dragged.current = false }}
         onDragStart={() => { dragged.current = true }}
         onDragEnd={onPullEnd}
-        {...(open ? {} : { ref: mini, role: 'button', tabIndex: 0, 'aria-label': 'Expand player', 'aria-expanded': false, onClick: () => setOpen(true), onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true) } } })}
+        {...(open ? {} : { ref: mini, role: 'button', tabIndex: 0, 'aria-label': 'Open full player', 'aria-expanded': false, onClick: () => setOpen(true), onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true) } } })}
       >
         <AnimatePresence initial={false} custom={dir} mode="popLayout">
           <motion.img
@@ -198,11 +201,6 @@ export function MediaPlayer({
             transition={shift}
           />
         </AnimatePresence>
-        {open && (
-          <button ref={collapse} type="button" className={css.collapse} aria-label="Collapse player" aria-expanded onClick={() => { if (!dragged.current) setOpen(false) }}>
-            <ChevronDown size={18} aria-hidden="true" />
-          </button>
-        )}
       </motion.div>
 
       <motion.div layout="position" className={css.meta} transition={shift}>
@@ -217,47 +215,43 @@ export function MediaPlayer({
       <AnimatePresence initial={false} mode="popLayout">
         {open ? (
           <motion.div key="full" className={css.full} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: 0.06 }}>
-            <motion.div
-              ref={wave}
-              className={css.wave}
+            <div
+              className={css.track}
               role="slider"
               tabIndex={0}
-              aria-label="Position"
+              aria-label="Playback position"
               aria-valuemin={0}
               aria-valuemax={Math.round(track.seconds)}
               aria-valuenow={Math.round(shown)}
               aria-valuetext={`${clock(shown)} of ${clock(track.seconds)}`}
-              animate={{ scaleY: scrub !== null && !reduced ? 1.12 : 1 }}
-              transition={transitions.press}
-              onKeyDown={onWaveKey}
+              onKeyDown={onTrackKey}
               onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setScrub(at(e)) }}
               onPointerMove={(e) => { if (scrub !== null) setScrub(at(e)) }}
               onPointerUp={(e) => { if (scrub !== null) { seek(at(e)); setScrub(null) } }}
               onPointerCancel={() => setScrub(null)}
             >
-              {heights.map((h, k) => (
-                <span key={k} className={cx(css.bar, (k + 0.5) / BARS <= progress && css.played)} style={{ height: `${Math.round(h * 100)}%` }} />
-              ))}
-            </motion.div>
-            <div className={css.times} aria-hidden="true">
-              <span>{clock(shown)}</span>
-              <span>{`−${clock(track.seconds - shown)}`}</span>
+              <span className={css.rail} aria-hidden="true">
+                <span className={css.railFill} style={{ transform: `scaleX(${progress})` }} />
+              </span>
+              {TICKS.map((t) => <span key={t} className={css.tick} aria-hidden="true" style={{ left: `${(t / (TICKS.length + 1)) * 100}%` }} />)}
+              <motion.span className={css.handle} aria-hidden="true" style={{ left: `${progress * 100}%` }} animate={{ scale: scrub !== null && !reduced ? 1.25 : 1 }} transition={transitions.press} />
             </div>
             <div className={css.controls}>
-              <button type="button" className={css.skip} aria-label="Previous track" onClick={previous}><SkipBack size={20} /></button>
+              <button type="button" className={css.skip} aria-label="Back one song" onClick={previous}><SkipBack size={20} /></button>
               {toggle}
-              <button type="button" className={css.skip} aria-label="Next track" onClick={() => skip(1)}><SkipForward size={20} /></button>
+              <button type="button" className={css.skip} aria-label="Forward one song" onClick={() => skip(1)}><SkipForward size={20} /></button>
+              <span className={css.times} aria-hidden="true">{clock(shown)} of {clock(track.seconds)}</span>
             </div>
           </motion.div>
         ) : (
           <motion.div key="mini" className={css.miniActions} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
             <NowPlayingLevels playing={isPlaying} />
             {toggle}
-            <button type="button" className={cx(css.skip, css.miniNext)} aria-label="Next track" onClick={() => skip(1)}><SkipForward size={18} /></button>
+            <button type="button" className={cx(css.skip, css.miniNext)} aria-label="Forward one song" onClick={() => skip(1)}><SkipForward size={18} /></button>
           </motion.div>
         )}
       </AnimatePresence>
-      <span className={css.sr} role="status" aria-live="polite">{`${track.title} by ${track.artist}, ${isPlaying ? 'playing' : 'paused'}`}</span>
+      <span className={css.sr} role="status" aria-live="polite">{`${track.title}, ${track.artist}, ${isPlaying ? 'playing' : 'paused'}`}</span>
     </motion.section>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, Copy, Plus, RotateCw, TriangleAlert, X } from 'lucide-react'
-import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
 import { duration, easing, stagger } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -12,9 +12,10 @@ import { ENDPOINTS, STATUS_TEXT, fakeId, formatMs, headersFor, payloadFor, respo
 import s from './webhook-console.module.css'
 
 const RETRY_MS = Math.round(duration.considered * 1000 * 3)
-const AXIS = ['15:00', '21:00', '03:00', '09:00', 'Now']
+const AXIS = ['18:00', '00:00', '06:00', '12:00', 'Now']
+const HOURS = 24
 const pad = (n: number) => String(n).padStart(2, '0')
-const barTime = (i: number) => `${pad(Math.floor(15 + i / 2) % 24)}:${i % 2 ? '30' : '00'}`
+const hourLabel = (h: number) => `${pad((18 + h) % 24)}:00`
 
 const failingOf = (e: Endpoint) => e.deliveries.filter((d) => d.code >= 400).length
 const rateOf = (e: Endpoint) => (e.events === 0 ? null : Math.floor(((e.events - failingOf(e)) / e.events) * 1000) / 10)
@@ -48,7 +49,7 @@ function RetryButton({ label, onDone }: { label: string; onDone: () => void }) {
 }
 
 export interface WebhookConsoleProps {
-  /** Heading shown at the top. */
+  /** Heading shown in the header band. */
   title?: string
   /** Line under the heading. */
   description?: string
@@ -58,8 +59,8 @@ export interface WebhookConsoleProps {
   onRetry?: (endpointId: string, deliveryId: string) => void
 }
 
-/** Endpoints with delivery volume, a delivery history, retries and a payload and headers inspector. Deliveries and retries are simulated. */
-export function WebhookConsole({ title = 'Webhooks', description = 'Where Halden sends events as they happen', endpoints = ENDPOINTS, onRetry }: WebhookConsoleProps) {
+/** A creamery's event hooks, led by the ledger of recent attempts with an hourly bar chart above it. The destinations and the chosen destination's details sit in a side panel. Attempts open in place to show the body and header lines. Deliveries and retries are simulated. */
+export function WebhookConsole({ title = 'Tallowfield event hooks', description = 'Where the dairy floor sends cabinet, order and van news as it happens', endpoints = ENDPOINTS, onRetry }: WebhookConsoleProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const later = useTimeout()
@@ -87,6 +88,7 @@ export function WebhookConsole({ title = 'Webhooks', description = 'Where Halden
   const selIndex = ep && sel ? ep.deliveries.indexOf(sel) : -1
   const detailId = `${uid}-detail`
   const inspId = `${uid}-inspector`
+  const totalFailing = eps.reduce((n, e) => n + failingOf(e), 0)
 
   const patch = (id: string, fn: (e: Endpoint) => Endpoint) => setEps((list) => list.map((e) => (e.id === id ? fn(e) : e)))
 
@@ -101,39 +103,39 @@ export function WebhookConsole({ title = 'Webhooks', description = 'Where Halden
 
   const retry = (endpointId: string, d: Delivery) => {
     onRetry?.(endpointId, d.id)
-    // A gateway timeout fails once more before it clears, so the failure path is visible.
-    const clears = !(d.code === 504 && d.attempt < 2)
+    // A timed out delivery fails once more before it clears, so the failure path is visible.
+    const clears = !(d.code === 408 && d.attempt < 2)
     patch(endpointId, (e) => ({
       ...e,
-      deliveries: e.deliveries.map((x) => (x.id === d.id ? (clears ? { ...x, code: 200, ms: 138, attempt: x.attempt + 1, resolved: true } : { ...x, attempt: x.attempt + 1, ms: x.ms + 120 }) : x)),
+      deliveries: e.deliveries.map((x) => (x.id === d.id ? (clears ? { ...x, code: 200, ms: 96, attempt: x.attempt + 1, resolved: true } : { ...x, attempt: x.attempt + 1, ms: x.ms + 90 }) : x)),
     }))
-    setNote(clears ? `Retry of ${d.type} succeeded.` : `Retry of ${d.type} failed again.`)
+    setNote(clears ? `The ${d.type} attempt went through on retry.` : `The ${d.type} attempt failed again.`)
   }
 
   const sendTest = () => {
     if (!ep) return
     const n = tests + 1
     setTests(n)
-    const fresh: Delivery = { id: fakeId(200 + n), type: 'test.event', code: 200, ms: 84 + n * 7, time: `14:${pad(32 + n)}:${pad((n * 17) % 60)}`, attempt: 1, bar: 47, fresh: true }
+    const fresh: Delivery = { id: fakeId(300 + n), type: 'test.event', code: 200, ms: 72 + n * 9, time: `17:${pad(44 + (n % 15))}:${pad((n * 13) % 60)}`, attempt: 1, bar: 47, fresh: true }
     patch(ep.id, (e) => ({ ...e, events: e.events + 1, bars: e.bars.map((v, i) => (i === 47 ? v + 1 : v)), deliveries: [fresh, ...e.deliveries] }))
     setPicked((p) => ({ ...p, [ep.id]: fresh.id }))
-    setNote('Test event delivered.')
+    setNote('The test event was accepted.')
     settle(() => patch(ep.id, (e) => ({ ...e, deliveries: e.deliveries.map((x) => (x.id === fresh.id ? { ...x, fresh: false } : x)) })), 2400)
   }
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (!name.trim()) return setError('Enter a name for this endpoint.')
-    if (!/^https:\/\/[^\s/]+\.[^\s/]+/.test(url.trim())) return setError('Enter an https URL, like https://hooks.example.com/halden.')
+    if (!name.trim()) return setError('Give the destination a name so you can find it later.')
+    if (!/^https:\/\/[^\s/]+\.[^\s/]+/.test(url.trim())) return setError('Use an https address, like https://hooks.example.com/tallow.')
     const id = `custom-${eps.length}`
-    const next: Endpoint = { id, name: name.trim(), url: url.trim().replace(/^https:\/\//, ''), events: 0, addedBy: 'You', addedOn: 'Sep 22, 2026', secret: `whsec_••••${fakeId(eps.length, '').slice(0, 4)}`, api: '2026-08-01', bars: Array.from({ length: 48 }, () => 0), deliveries: [] }
+    const next: Endpoint = { id, name: name.trim(), url: url.trim().replace(/^https:\/\//, ''), events: 0, addedBy: 'You', addedOn: 'Oct 14, 2026', secret: `whk_••••${fakeId(eps.length, '').slice(0, 4)}`, api: '2026-09-15', bars: Array.from({ length: 48 }, () => 0), deliveries: [] }
     setEps((list) => [...list, next])
     setEpId(id)
     setName('')
     setUrl('')
     setError('')
     setFormOpen(false)
-    setNote(`${next.name} added.`)
+    setNote(`${next.name} is now listed.`)
     addRef.current?.focus()
   }
 
@@ -145,14 +147,14 @@ export function WebhookConsole({ title = 'Webhooks', description = 'Where Halden
 
   if (!ep) return null
 
-  const bars = ep.bars
-  const max = Math.max(1, ...bars)
-  const failedBars = new Set(ep.deliveries.filter((d) => d.code >= 400).map((d) => d.bar))
-  const hoverText = hover === null ? null : `${bars[hover]} events at ${barTime(hover)}`
+  const hourly = Array.from({ length: HOURS }, (_, h) => ({ events: (ep.bars[h * 2] ?? 0) + (ep.bars[h * 2 + 1] ?? 0), fails: ep.deliveries.filter((d) => d.code >= 400 && Math.floor(d.bar / 2) === h).length }))
+  const max = Math.max(1, ...hourly.map((h) => h.events))
+  const failedHours = hourly.filter((h) => h.fails > 0).length
+  const hoverText = hover === null ? null : `${hourly[hover].events} events from ${hourLabel(hover)}${hourly[hover].fails ? `, ${hourly[hover].fails} failed` : ''}`
   const payload = sel ? JSON.stringify(payloadFor(sel, selIndex), null, 2).split('\n') : []
   const headers = sel ? headersFor(sel).map(([k, v]) => `${k}: ${v}`) : []
   const lines = tab === 'payload' ? payload : headers
-  const spring = reduced ? { duration: 0 } : transitions.layout
+  const spring = reduced ? transitions.instant : transitions.layout
   const copy = () => {
     void navigator.clipboard?.writeText(lines.join('\n'))?.catch(() => undefined)
     setCopied(true)
@@ -166,175 +168,197 @@ export function WebhookConsole({ title = 'Webhooks', description = 'Where Halden
     setTab(next === 0 ? 'payload' : 'headers')
     tabRefs.current[next]?.focus()
   }
+  const onHoursKey = (e: KeyboardEvent) => {
+    const at = hover ?? HOURS - 1
+    const map: Record<string, number> = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: HOURS - 1 }
+    if (e.key === 'Escape') { setHover(null); return }
+    if (!(e.key in map)) return
+    e.preventDefault()
+    const n = Math.max(0, Math.min(HOURS - 1, map[e.key]))
+    setHover(n)
+    setNote(`${hourly[n].events} events from ${hourLabel(n)}${hourly[n].fails ? `, ${hourly[n].fails} failed` : ''}.`)
+  }
 
   return (
-    <section className={s.root} aria-label={title}>
+    <section className={s.root} data-house aria-label={title}>
       <header className={s.head}>
-        <div>
+        <div className={s.headText}>
           <h3 className={s.title}>{title}</h3>
           <p className={s.sub}>{description}</p>
         </div>
-        <button ref={addRef} type="button" className={`${s.btn} ${s.btnSolid}`} aria-expanded={formOpen} aria-controls={`${uid}-form`} onClick={() => (formOpen ? closeForm() : setFormOpen(true))}>
-          {formOpen ? <X size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
-          {formOpen ? 'Cancel' : 'Add endpoint'}
-        </button>
+        <p className={s.headNote}>
+          <Swap id={totalFailing > 0 ? `f${totalFailing}` : 'ok'}>
+            {totalFailing > 0 ? <span className={s.status} data-tone="warning"><TriangleAlert size={12} aria-hidden="true" />{totalFailing} attempts need a look</span> : <span className={s.status} data-tone="success"><Check size={12} aria-hidden="true" />Every attempt got through</span>}
+          </Swap>
+        </p>
       </header>
 
-      <Collapse open={formOpen} id={`${uid}-form`}>
-        <form className={s.form} onSubmit={submit} noValidate onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closeForm() } }}>
-          <label className={s.field}>Name<input className={s.input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Billing events" autoFocus aria-invalid={!!error && !name.trim()} /></label>
-          <label className={s.field}>Endpoint URL<input className={s.input} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://hooks.example.com/halden" inputMode="url" aria-invalid={!!error && !!name.trim()} /></label>
-          <div className={s.formActions}>
-            <button type="submit" className={`${s.btn} ${s.btnSolid}`}>Add endpoint</button>
-            {error && <p className={s.error} role="alert">{error}</p>}
-          </div>
-        </form>
-      </Collapse>
-
-      <ul className={s.list} aria-label="Endpoints">
-        {eps.map((e, i) => {
-          const f = failingOf(e)
-          const r = rateOf(e)
-          const active = e.id === ep.id
-          return (
-            <li key={e.id}>
-              <button
-                ref={(node) => { epRefs.current[i] = node }}
-                type="button"
-                className={s.ep}
-                aria-current={active ? 'true' : undefined}
-                aria-controls={detailId}
-                tabIndex={active ? 0 : -1}
-                onClick={() => setEpId(e.id)}
-                onKeyDown={(ev) => moveFocus(epRefs.current, i, eps.length, ev, (t) => setEpId(eps[t].id))}
-              >
-                {active && <motion.span layoutId={`${uid}-ep`} className={s.sel} transition={spring} aria-hidden="true" />}
-                <span className={s.epMain}>
-                  <span className={s.epName}>{e.name}</span>
-                  <span className={s.url}>{e.url}</span>
-                </span>
-                <span className={s.epSide}>
-                  <span className={s.rate}>{r === null ? 'No events' : <InlineCounter value={r} decimals={1} suffix="%" />}</span>
-                  <Swap id={f > 0 ? `f${f}` : r === null ? 'new' : 'ok'}>
-                    {f > 0 ? <span className={s.status} data-tone="warning"><TriangleAlert size={12} aria-hidden="true" />{f} failing</span>
-                      : r === null ? <span className={s.status}>Waiting</span>
-                        : <span className={s.status} data-tone="success"><Check size={12} aria-hidden="true" />Healthy</span>}
-                  </Swap>
-                </span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-
-      <motion.div key={ep.id} id={detailId} className={s.body} role="region" aria-label={`${ep.name} details`} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduced ? { duration: 0 } : { duration: duration.standard, ease: easing.enter }}>
-        <div className={s.detailHead}>
-          <div className={s.detailTop}>
+      <div className={s.layout}>
+        <motion.div key={ep.id} id={detailId} className={s.pane} role="region" aria-label={`${ep.name} attempts`} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduced ? transitions.instant : { duration: duration.standard, ease: easing.enter }}>
+          <div className={s.paneHead}>
             <h4 className={s.detailName}>{ep.name}</h4>
             <button type="button" className={s.btn} onClick={sendTest}>Send test event</button>
           </div>
-          <p className={s.meta}>
-            <img src={v2Avatar(ep.addedBy)} alt="" />
-            <span>Added by {ep.addedBy} on {ep.addedOn}</span>
-            <span className={s.sep} aria-hidden="true">·</span>
-            <span>{ep.secret}</span>
-            <span className={s.sep} aria-hidden="true">·</span>
-            <span>API {ep.api}</span>
-          </p>
-        </div>
 
-        <div className={s.volume}>
-          <p className={s.summary}>
-            <Swap id={hoverText ?? `${ep.events}-${failedBars.size}`}>
-              {hoverText ?? <>{ep.events.toLocaleString('en-US')} events{failedBars.size > 0 && <> <span className={s.failDot} aria-hidden="true" /> {failedBars.size} failed</>}</>}
-            </Swap>
-          </p>
-          <div className={s.bars} aria-hidden="true" onPointerLeave={() => setHover(null)}>
-            {bars.map((v, i) => {
-              const cap = failedBars.has(i)
-              return (
-                <motion.div key={i} className={s.barCol} data-hover={hover === i || undefined} onPointerEnter={() => setHover(i)} initial={reduced ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={reduced ? { duration: 0 } : { ...transitions.spring, delay: i * (stagger.char / 2) }}>
-                  <AnimatePresence initial={false}>{cap && <motion.div key="cap" className={s.barFail} exit={{ opacity: 0 }} transition={{ duration: duration.exit }} />}</AnimatePresence>
-                  <div className={s.barFill} style={{ height: v === 0 ? '1px' : `calc(${(v / max) * 100}% - ${cap ? 4 : 0}px)` }} />
-                </motion.div>
-              )
-            })}
+          <div className={s.pulse}>
+            <p className={s.summary}>
+              <Swap id={hoverText ?? `${ep.events}-${failedHours}`}>
+                {hoverText ?? <>{ep.events.toLocaleString('en-US')} events since yesterday evening{failedHours > 0 && <> <span className={s.failDot} aria-hidden="true" /> {failedHours} {failedHours === 1 ? 'hour' : 'hours'} with a failure</>}</>}
+              </Swap>
+            </p>
+            <div className={s.hours} role="group" tabIndex={0} aria-label="Events per hour for the last day. Left and right arrows read each hour." onKeyDown={onHoursKey} onPointerLeave={() => setHover(null)} onBlur={() => setHover(null)}>
+              {hourly.map((h, i) => {
+                const lvl = h.events === 0 ? 0 : 8 + Math.round((h.events / max) * 92)
+                return (
+                  <div key={i} className={s.slot} data-hover={hover === i || undefined} aria-hidden="true" onPointerEnter={() => setHover(i)}>
+                    <motion.div className={s.col} data-fail={h.fails > 0 || undefined} style={{ '--lvl': `${lvl}%`, transformOrigin: 'bottom' } as CSSProperties} initial={reduced ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: i * stagger.char }} />
+                  </div>
+                )
+              })}
+            </div>
+            <div className={s.axisRow} aria-hidden="true">{AXIS.map((a) => <span key={a}>{a}</span>)}</div>
           </div>
-          <div className={s.axisRow} aria-hidden="true">{AXIS.map((a) => <span key={a}>{a}</span>)}</div>
-        </div>
 
-        <div className={s.split}>
           <div className={s.deliveries}>
-            <h4 className={s.deliveriesTitle}>Recent deliveries</h4>
+            <h4 className={s.deliveriesTitle}>Recent attempts</h4>
             {ep.deliveries.length === 0 ? (
-              <p className={s.empty}>No deliveries yet. Send a test event to see one here.</p>
+              <p className={s.empty}>Nothing has been sent here yet. Send a test event and it will appear in this list.</p>
             ) : (
-              <ul className={s.rows} aria-label="Recent deliveries">
-                <AnimatePresence initial={false}>
-                  {ep.deliveries.map((d, i) => (
-                    <motion.li key={d.id} className={s.dRow} layout={reduced ? false : 'position'} initial={d.fresh && !reduced ? { height: 0, opacity: 0 } : false} animate={{ height: 'auto', opacity: 1 }} transition={reduced ? { duration: 0 } : transitions.collapse}>
-                      {d.fresh && !reduced && <motion.span className={s.flash} initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: duration.considered * 4, ease: easing.standard }} aria-hidden="true" />}
-                      <button
-                        ref={(node) => { dRefs.current[i] = node }}
-                        type="button"
-                        className={s.dBtn}
-                        aria-current={sel?.id === d.id ? 'true' : undefined}
-                        aria-controls={inspId}
-                        tabIndex={sel?.id === d.id ? 0 : -1}
-                        onClick={() => setPicked((p) => ({ ...p, [ep.id]: d.id }))}
-                        onKeyDown={(ev) => moveFocus(dRefs.current, i, ep.deliveries.length, ev, (t) => setPicked((p) => ({ ...p, [ep.id]: ep.deliveries[t].id })))}
-                      >
-                        {sel?.id === d.id && <motion.span layoutId={`${uid}-d`} className={s.dSel} transition={spring} aria-hidden="true" />}
-                        <span className={s.code} data-fail={d.code >= 400 || undefined}>{d.code}</span>
-                        <span className={s.type}>{d.type}</span>
-                        <span className={s.dur}>{formatMs(d.ms)}</span>
-                        <span className={s.time}>{d.time}</span>
-                      </button>
-                      <span className={s.retryWrap}>
-                        {d.code >= 400 ? <RetryButton label={`Retry ${d.type} delivery`} onDone={() => retry(ep.id, d)} />
-                          : d.resolved ? <span className={s.status} data-tone="success"><Check size={12} aria-hidden="true" />Resolved</span> : null}
-                      </span>
-                    </motion.li>
-                  ))}
-                </AnimatePresence>
-              </ul>
+              <>
+                <div className={s.colHead} aria-hidden="true"><span>At</span><span>Event</span><span>Reply</span><span>Took</span></div>
+                <ul className={s.rows} aria-label="Recent attempts">
+                  <AnimatePresence initial={false}>
+                    {ep.deliveries.map((d, i) => {
+                      const isSel = sel?.id === d.id
+                      return (
+                        <motion.li key={d.id} className={s.dRow} data-selected={isSel || undefined} layout={reduced ? false : 'position'} initial={d.fresh && !reduced ? { height: 0, opacity: 0 } : false} animate={{ height: 'auto', opacity: 1 }} transition={reduced ? transitions.instant : transitions.collapse}>
+                          {d.fresh && !reduced && <motion.span className={s.flash} initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: duration.considered * 4, ease: easing.standard }} aria-hidden="true" />}
+                          <div className={s.dLine}>
+                            <button
+                              ref={(node) => { dRefs.current[i] = node }}
+                              type="button"
+                              className={s.dBtn}
+                              aria-current={isSel ? 'true' : undefined}
+                              aria-controls={isSel ? inspId : undefined}
+                              aria-expanded={isSel}
+                              tabIndex={isSel ? 0 : -1}
+                              onClick={() => setPicked((p) => ({ ...p, [ep.id]: d.id }))}
+                              onKeyDown={(ev) => moveFocus(dRefs.current, i, ep.deliveries.length, ev, (t) => setPicked((p) => ({ ...p, [ep.id]: ep.deliveries[t].id })))}
+                            >
+                              <span className={s.time}>{d.time}</span>
+                              <span className={s.type}>{d.type}</span>
+                              <span className={s.code} data-fail={d.code >= 400 || undefined}>{d.code}</span>
+                              <span className={s.dur}>{formatMs(d.ms)}</span>
+                            </button>
+                            <span className={s.retryWrap}>
+                              {d.code >= 400 ? <RetryButton label={`Retry ${d.type} delivery`} onDone={() => retry(ep.id, d)} />
+                                : d.resolved ? <span className={s.status} data-tone="success"><Check size={12} aria-hidden="true" />Cleared</span> : null}
+                            </span>
+                          </div>
+                          {isSel && sel && (
+                            <motion.div key={sel.id} id={inspId} className={s.inspector} role="region" aria-label="Attempt inspector" initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} transition={reduced ? transitions.instant : transitions.collapse}>
+                              <div className={s.inspBody}>
+                                <div className={s.inspTop}>
+                                  <div>
+                                    <p className={s.inspType}>{sel.type}</p>
+                                    <p className={s.inspId}>{sel.id}, try {sel.attempt}</p>
+                                  </div>
+                                  <button type="button" className={s.btn} onClick={copy}>
+                                    <Swap id={copied ? 'copied' : 'copy'}>{copied ? <><Check size={14} aria-hidden="true" /> Copied</> : <><Copy size={14} aria-hidden="true" /> Copy</>}</Swap>
+                                  </button>
+                                </div>
+                                <p className={s.response}>
+                                  <span>Reply</span>
+                                  <span className={s.code} data-fail={sel.code >= 400 || undefined}>{sel.code}</span>
+                                  <span>{STATUS_TEXT[sel.code] ?? 'Reply'} after {formatMs(sel.ms)}</span>
+                                </p>
+                                <p className={s.replyBody}>{responseBody(sel.code)}</p>
+                                <div className={s.tabs} role="tablist" aria-label="Attempt details">
+                                  {(['payload', 'headers'] as const).map((t, ti) => (
+                                    <button key={t} ref={(node) => { tabRefs.current[ti] = node }} id={`${uid}-tab-${t}`} type="button" role="tab" className={s.tab} aria-selected={tab === t} aria-controls={`${uid}-panel`} tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)} onKeyDown={(e) => tabKey(e, ti)}>
+                                      {tab === t && <motion.span layoutId={`${uid}-tab`} className={s.tabLine} transition={spring} aria-hidden="true" />}
+                                      <span className={s.tabLabel}>{t === 'payload' ? 'Body' : 'Header lines'}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                                <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${tab}`} tabIndex={0} className={s.codeBlock}>
+                                  {lines.map((line, li) => (
+                                    <div key={`${tab}-${li}`} className={s.line}><span className={s.ln} aria-hidden="true">{li + 1}</span><span>{tab === 'payload' ? <Json text={line} /> : line}</span></div>
+                                  ))}
+                                </div>
+                              </div>
+                            </motion.div>
+                          )}
+                        </motion.li>
+                      )
+                    })}
+                  </AnimatePresence>
+                </ul>
+              </>
             )}
           </div>
+        </motion.div>
 
-          {sel && (
-            <div id={inspId} className={s.inspector} role="region" aria-label="Delivery inspector">
-              <div className={s.inspTop}>
-                <div>
-                  <p className={s.inspType}>{sel.type}</p>
-                  <p className={s.inspId}>{sel.id}, attempt {sel.attempt}</p>
-                </div>
-                <button type="button" className={s.btn} onClick={copy}>
-                  <Swap id={copied ? 'copied' : 'copy'}>{copied ? <><Check size={14} aria-hidden="true" /> Copied</> : <><Copy size={14} aria-hidden="true" /> Copy</>}</Swap>
-                </button>
-              </div>
-              <p className={s.response}>
-                <span>Response</span>
-                <span className={s.code} data-fail={sel.code >= 400 || undefined}>{sel.code}</span>
-                <span>{STATUS_TEXT[sel.code] ?? 'Response'} in {formatMs(sel.ms)}</span>
-              </p>
-              <p className={s.body500}>{responseBody(sel.code)}</p>
-              <div className={s.tabs} role="tablist" aria-label="Delivery details">
-                {(['payload', 'headers'] as const).map((t, i) => (
-                  <button key={t} ref={(node) => { tabRefs.current[i] = node }} id={`${uid}-tab-${t}`} type="button" role="tab" className={s.tab} aria-selected={tab === t} aria-controls={`${uid}-panel`} tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)} onKeyDown={(e) => tabKey(e, i)}>
-                    {tab === t && <motion.span layoutId={`${uid}-tab`} className={s.tabPill} transition={spring} aria-hidden="true" />}
-                    <span className={s.tabLabel}>{t === 'payload' ? 'Payload' : 'Headers'}</span>
+        <aside className={s.side} aria-label="Destinations and details">
+          <h4 className={s.sideTitle}>Destinations</h4>
+          <ul className={s.list} aria-label="Destinations">
+            {eps.map((e, i) => {
+              const f = failingOf(e)
+              const r = rateOf(e)
+              const active = e.id === ep.id
+              return (
+                <li key={e.id}>
+                  <button
+                    ref={(node) => { epRefs.current[i] = node }}
+                    type="button"
+                    className={s.ep}
+                    aria-current={active ? 'true' : undefined}
+                    aria-controls={detailId}
+                    tabIndex={active ? 0 : -1}
+                    onClick={() => setEpId(e.id)}
+                    onKeyDown={(ev) => moveFocus(epRefs.current, i, eps.length, ev, (t) => setEpId(eps[t].id))}
+                  >
+                    {active && <motion.span layoutId={`${uid}-ep`} className={s.sel} transition={spring} aria-hidden="true" />}
+                    <span className={s.epName}>{e.name}</span>
+                    <span className={s.url}>{e.url}</span>
+                    <span className={s.epMeta}>
+                      <span className={s.rate}>{r === null ? 'No events yet' : <><InlineCounter value={r} decimals={1} suffix="%" />&nbsp;got through</>}</span>
+                      <Swap id={f > 0 ? `f${f}` : r === null ? 'new' : 'ok'}>
+                        {f > 0 ? <span className={s.status} data-tone="warning"><TriangleAlert size={12} aria-hidden="true" />{f} failed</span>
+                          : r === null ? <span className={s.status}>Quiet</span>
+                            : <span className={s.status} data-tone="success"><Check size={12} aria-hidden="true" />Healthy</span>}
+                      </Swap>
+                    </span>
                   </button>
-                ))}
-              </div>
-              <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${tab}`} tabIndex={0} className={s.codeBlock}>
-                {lines.map((line, i) => (
-                  <div key={`${tab}-${i}`} className={s.line}><span className={s.ln} aria-hidden="true">{i + 1}</span><span>{tab === 'payload' ? <Json text={line} /> : line}</span></div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </motion.div>
+                </li>
+              )
+            })}
+          </ul>
+
+          <h4 className={s.sideTitle}>About {ep.name}</h4>
+          <dl className={s.meta}>
+            <div><dt>Owner</dt><dd><img src={v2Avatar(ep.addedBy)} alt="" />{ep.addedBy}</dd></div>
+            <div><dt>Created</dt><dd>{ep.addedOn}</dd></div>
+            <div><dt>Secret hint</dt><dd className={s.mono}>{ep.secret}</dd></div>
+            <div><dt>Payload version</dt><dd className={s.mono}>{ep.api}</dd></div>
+          </dl>
+
+          <div className={s.railFoot}>
+            <button ref={addRef} type="button" className={`${s.btn} ${s.btnWide}`} aria-expanded={formOpen} aria-controls={`${uid}-form`} onClick={() => (formOpen ? closeForm() : setFormOpen(true))}>
+              {formOpen ? <X size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
+              {formOpen ? 'Cancel' : 'Register endpoint'}
+            </button>
+            <Collapse open={formOpen} id={`${uid}-form`}>
+              <form className={s.form} onSubmit={submit} noValidate onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closeForm() } }}>
+                <label className={s.field}>Name<input className={s.input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Cabinet alarms" autoFocus aria-invalid={!!error && !name.trim()} /></label>
+                <label className={s.field}>Endpoint URL<input className={s.input} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://hooks.example.com/tallow" inputMode="url" aria-invalid={!!error && !!name.trim()} /></label>
+                {error && <p className={s.error} role="alert">{error}</p>}
+                <button type="submit" className={`${s.btn} ${s.btnSolid}`}>Register endpoint</button>
+              </form>
+            </Collapse>
+          </div>
+        </aside>
+      </div>
       <span className={s.sr} role="status" aria-live="polite">{note}</span>
     </section>
   )

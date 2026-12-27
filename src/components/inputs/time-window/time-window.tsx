@@ -1,12 +1,12 @@
 'use client'
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from 'motion/react'
 import { TrendingDown, TrendingUp } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { transitions } from '../../../design-system/motion/presets'
 import { spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx, seeded } from '../../../utilities/cx'
 import { InlineCounter, Swap } from '../../kit/kit'
-import SegmentedControl from '../segmented-control/segmented-control'
 import s from './time-window.module.css'
 
 type Range = [number, number]
@@ -27,7 +27,7 @@ export interface TimeWindowProps {
   defaultValue?: Range
   /** Runs on every change while dragging, coasting or pressing keys. */
   onValueChange?: (value: Range) => void
-  /** Runs once the window has settled. Use it to fetch the report for the window. */
+  /** Runs once the window has settled. Use it to fetch the figures for the window. */
   onValueCommit?: (value: Range) => void
   /** Start of the domain. */
   min?: number
@@ -41,21 +41,21 @@ export interface TimeWindowProps {
   minSpan?: number
   /** Widest window as end minus start. Defaults to the whole domain. */
   maxSpan?: number
-  /** Formats the start and end readouts. Defaults to dates counted from 31 Mar. */
+  /** Formats the start and end readouts. Defaults to dates counted from 1 Sep. */
   format?: (value: number) => string
   /** Formats the middle readout from end minus start. Pass null to hide it. */
   formatSpan?: ((span: number) => string) | null
-  /** Labels under the chart. Defaults to the first of each month. */
+  /** Labels under the navigator strip. Defaults to the first of each month. */
   ticks?: readonly { value: number; label: string }[]
   /** Names the group and prefixes the names of the three sliders. */
   label?: string
-  /** Metric name above the total. Pass an empty string to hide the summary. */
+  /** Metric name in the header band. Pass an empty string to hide the summary. */
   title?: string
-  /** Window length buttons. Pass an empty array to hide them. */
+  /** Window length choices in the footer. Pass an empty array to hide them. */
   presets?: TimeWindowPreset[]
   /** Pulses a dot on the latest point. */
   live?: boolean
-  /** Height of the chart in px, from 64 to 240. */
+  /** Height of the bar chart in px, from 64 to 240. */
   height?: number
   /** Dims the control and ignores pointer and keys. */
   disabled?: boolean
@@ -64,33 +64,34 @@ export interface TimeWindowProps {
 }
 
 const DAY = 86_400_000
-const FIRST = Date.UTC(2026, 2, 31)
+const FIRST = Date.UTC(2026, 8, 1)
 const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
 const dateAt = (index: number) => dayFormat.format(FIRST + Math.round(index) * DAY)
 const LAST = 182
 
+/** Daily visitors to the clock hall: closed Mondays, busy at weekends, a surge after the winter chime festival opens. */
 function makeSample(): number[] {
-  const rnd = seeded(11)
-  const week = [0, 0, 0.005, 0, -0.012, -0.07, -0.095]
+  const rnd = seeded(23)
+  const week = [-0.1, 0, 0.005, 0, 0.012, 0.06, 0.085]
   const raw = Array.from({ length: LAST + 1 }, (_, i) => {
-    const spike = i >= 105 ? 0.2 + 0.36 * Math.exp(-(i - 105) / 4) : 0
-    const level = 0.3 + i * 0.0008 + spike + (i >= 105 ? (i - 105) * 0.0003 : 0)
+    const surge = i >= 118 ? 0.14 + 0.2 * Math.exp(-(i - 118) / 6) : 0
+    const level = 0.32 + i * 0.0006 + surge + (i >= 118 ? (i - 118) * 0.0002 : 0)
     return Math.max(0.05, level + week[i % 7] + (rnd() - 0.5) * 0.03)
   })
   const window = raw.slice(153).reduce((a, b) => a + b, 0)
-  const k = 104300 / window
+  const k = 18640 / window
   const data = raw.map((v) => Math.round(v * k))
-  data[LAST] += 104300 - data.slice(153).reduce((a, b) => a + b, 0)
+  data[LAST] += 18640 - data.slice(153).reduce((a, b) => a + b, 0)
   return data
 }
 const sampleData = makeSample()
-const sampleTicks = [31, 62, 92, 123, 154].map((value) => ({ value, label: monthFormat.format(FIRST + value * DAY) }))
-const samplePresets: TimeWindowPreset[] = [{ label: '7d', span: 7 }, { label: '30d', span: 30 }, { label: '90d', span: 90 }]
+const sampleTicks = [30, 61, 91, 122, 153].map((value) => ({ value, label: monthFormat.format(FIRST + value * DAY) }))
+const samplePresets: TimeWindowPreset[] = [{ label: 'One week', span: 7 }, { label: 'One month', span: 30 }, { label: 'Three months', span: 90 }]
 
 const rubber = (v: number, lo: number, hi: number) => (v < lo ? lo - (lo - v) * 0.25 : v > hi ? hi + (v - hi) * 0.25 : v)
 
-/** A movable window over an area chart. Drag its edges to resize, drag or flick it to pan. */
+/** A daily bar chart of the chosen period above a navigator strip. Drag the frame on the strip to pan, drag its edges to resize, or use the length choices in the footer. */
 export function TimeWindow({
   data = sampleData,
   value,
@@ -106,8 +107,8 @@ export function TimeWindow({
   format = dateAt,
   formatSpan = (span: number) => `${Math.round(span) + 1} days`,
   ticks = sampleTicks,
-  label = 'Date range',
-  title = 'Visitors',
+  label = 'Visiting period',
+  title = 'Clock hall visitors',
   presets = samplePresets,
   live = true,
   height = 142,
@@ -115,6 +116,7 @@ export function TimeWindow({
   className,
 }: TimeWindowProps) {
   const reduced = useReducedMotion()
+  const uid = useId()
   const top = max ?? Math.max(min + step, data.length - 1)
   const domain = top - min
   const lo = minSpan ?? step
@@ -135,8 +137,9 @@ export function TimeWindow({
   const idx = (v: number) => clamp(Math.round(((v - min) / domain) * (data.length - 1)), 0, data.length - 1)
   const pct = (v: number) => ((v - min) / domain) * 100
 
-  const left = useTransform(sv, (v) => `${pct(v)}%`)
   const width = useTransform([sv, ev], ([a, b]: number[]) => `${((b - a) / domain) * 100}%`)
+  /** Keeps the frame inside the strip even when the window is narrower than the frame's minimum width. */
+  const framePos = useTransform(sv, (v) => `min(${pct(v)}%, calc(100% - var(--frame-min)))`)
   const clip = useTransform([sv, ev], ([a, b]: number[]) => `inset(0 ${clamp(100 - pct(b), 0, 100)}% 0 ${clamp(pct(a), 0, 100)}%)`)
 
   const emit = (a: number, b: number, fire: boolean) => {
@@ -306,103 +309,172 @@ export function TimeWindow({
   const delta = prevTotal > 0 ? (total / prevTotal - 1) * 100 : null
   const activePreset = presets.find((p) => p.span === len)?.label ?? ''
 
+  const onPresetKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (disabled || presets.length === 0) return
+    const keys = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End']
+    if (!keys.includes(e.key)) return
+    e.preventDefault()
+    const at = presets.findIndex((p) => p.label === activePreset)
+    const last = presets.length - 1
+    const to = e.key === 'Home' ? 0 : e.key === 'End' ? last : e.key === 'ArrowDown' || e.key === 'ArrowRight' ? (at + 1) % presets.length : (at - 1 + presets.length) % presets.length
+    setPreset(presets[to].span)
+    e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[to]?.focus()
+  }
+
   const path = useMemo(() => {
     const peak = Math.max(...data, 1)
     const n = data.length
-    const pts = data.map((v, i) => `${i ? 'L' : 'M'}${((i / Math.max(1, n - 1)) * 1000).toFixed(1)} ${(100 - 6 - (v / peak) * 90).toFixed(1)}`)
-    return { line: pts.join(''), area: `${pts.join('')}L1000 100L0 100Z`, endY: 100 - 6 - ((data[n - 1] ?? 0) / peak) * 90 }
+    const x = (i: number) => ((i / Math.max(1, n - 1)) * 1000).toFixed(1)
+    const y = (v: number) => (100 - 6 - (v / peak) * 90).toFixed(1)
+    // A stepped line: each value holds until the next point.
+    const pts = data.map((v, i) => (i ? `H${x(i)}V${y(v)}` : `M0 ${y(v)}`))
+    return { line: pts.join(''), area: `${pts.join('')}H1000V100H0Z`, endY: 100 - 6 - ((data[n - 1] ?? 0) / peak) * 90 }
   }, [data])
+
+  /** One bar per point inside the window, scaled to the window's own peak. */
+  const bars = useMemo(() => {
+    const slice = data.slice(idx(a), idx(b) + 1)
+    const peak = Math.max(...slice, 1)
+    const slot = 1000 / Math.max(1, slice.length)
+    const gap = Math.min(slot * 0.28, 6)
+    return slice.map((v, i) => `M${(i * slot + gap / 2).toFixed(1)} 100V${(100 - (v / peak) * 94).toFixed(1)}h${(slot - gap).toFixed(1)}V100Z`).join('')
+  }, [data, a, b]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const readout = (text: string) => (dragging ? text : <Swap id={text}>{text}</Swap>)
   const edgeValue = (v: number) => format(v)
+  const pathMove = reduced ? transitions.instant : spring.smooth
 
   const chart = (cls: string, extra?: { clip?: typeof clip }) => (
     <motion.svg className={cls} viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" style={extra?.clip ? { clipPath: extra.clip } : undefined}>
-      <motion.path className={s.area} initial={false} animate={{ d: path.area }} transition={reduced ? { duration: 0 } : spring.smooth} />
-      <motion.path className={s.line} initial={false} animate={{ d: path.line }} transition={reduced ? { duration: 0 } : spring.smooth} fill="none" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+      <motion.path className={s.area} initial={false} animate={{ d: path.area }} transition={pathMove} />
+      <motion.path className={s.line} initial={false} animate={{ d: path.line }} transition={pathMove} fill="none" vectorEffect="non-scaling-stroke" strokeLinejoin="miter" />
     </motion.svg>
   )
 
   return (
-    <section className={cx(s.root, className)} role="group" aria-label={label} aria-disabled={disabled || undefined} data-disabled={disabled || undefined}>
-      {(title || presets.length > 0) && (
+    <section data-house className={cx(s.root, className)} role="group" aria-label={label} aria-disabled={disabled || undefined} data-disabled={disabled || undefined}>
+      {title && (
         <header className={s.head}>
-          {title && (
-            <div className={s.summary}>
-              <span className={s.metric}>{title}</span>
-              <span className={s.total}><InlineCounter value={total} label={`${title} in window`} /></span>
-              {delta !== null && (
-                <span className={s.delta} data-down={delta < 0 || undefined}>
-                  {delta < 0 ? <TrendingDown aria-hidden="true" /> : <TrendingUp aria-hidden="true" />}
-                  <span className={s.deltaValue}>{delta < 0 ? '' : '+'}{delta.toFixed(1)}%</span>
-                  <span className={s.deltaText}>vs previous {len} days</span>
-                </span>
-              )}
-            </div>
-          )}
-          {presets.length > 0 && (
-            <SegmentedControl label="Window length" value={activePreset} onValueChange={(v) => { const p = presets.find((x) => x.label === v); if (p && !disabled) setPreset(p.span) }} options={presets.map((p) => ({ value: p.label, label: p.label }))} />
+          <span className={s.metric}>{title}</span>
+          {delta !== null && (
+            <span className={s.delta} data-down={delta < 0 || undefined}>
+              {delta < 0 ? <TrendingDown aria-hidden="true" /> : <TrendingUp aria-hidden="true" />}
+              <span className={s.deltaValue}>{delta < 0 ? '' : '+'}{delta.toFixed(1)}%</span>
+              <span className={s.deltaText}>against the {len} days before</span>
+            </span>
           )}
         </header>
       )}
 
-      <div className={s.readouts} aria-hidden="true">
-        <span className={s.edgeText}>{readout(format(a))}</span>
-        {formatSpan && <span className={s.span}>{readout(formatSpan(b - a))}</span>}
-        <span className={cx(s.edgeText, s.edgeEnd)}>{readout(format(b))}</span>
-      </div>
-
-      <div ref={plot} className={s.plot} style={{ height: clamp(height, 64, 240) } as CSSProperties} onPointerDown={onPlotDown} onPointerMove={onMove} onPointerUp={up} onPointerCancel={up}>
-        {chart(s.muted)}
-        {chart(s.bright, { clip })}
-        {live && (
-          <span className={s.live} style={{ top: `${path.endY}%` }} aria-hidden="true" />
+      <div className={s.lead}>
+        {title && (
+          <div className={s.summary}>
+            <span className={s.total}><InlineCounter value={total} label={`${title} in window`} /></span>
+            <span className={s.totalNote}>in the chosen period</span>
+          </div>
         )}
-        <motion.div className={s.frame} style={{ left, width }} data-dragging={dragging || undefined}>
-          <span
-            className={cx(s.edge, s.edgeStart)}
-            role="slider"
-            tabIndex={disabled ? -1 : 0}
-            aria-label={`${label} start`}
-            aria-valuemin={Math.max(min, shown[1] - hi)}
-            aria-valuemax={shown[1] - lo}
-            aria-valuenow={a}
-            aria-valuetext={edgeValue(a)}
-            onPointerDown={down('start')}
-            onKeyDown={onKey('start')}
-          />
-          <span
-            className={s.body}
-            role="slider"
-            tabIndex={disabled ? -1 : 0}
-            aria-label={`${label} window`}
-            aria-valuemin={min}
-            aria-valuemax={top - (b - a)}
-            aria-valuenow={a}
-            aria-valuetext={`${edgeValue(a)} to ${edgeValue(b)}`}
-            onPointerDown={down('move')}
-            onKeyDown={onKey('move')}
-          />
-          <span
-            className={cx(s.edge, s.edgeStop)}
-            role="slider"
-            tabIndex={disabled ? -1 : 0}
-            aria-label={`${label} end`}
-            aria-valuemin={shown[0] + lo}
-            aria-valuemax={Math.min(top, shown[0] + hi)}
-            aria-valuenow={b}
-            aria-valuetext={edgeValue(b)}
-            onPointerDown={down('end')}
-            onKeyDown={onKey('end')}
-          />
-        </motion.div>
+        <dl className={s.readouts} aria-hidden="true">
+          <div className={s.cell}>
+            <dt className={s.cellLabel}>From</dt>
+            <dd className={s.cellValue}>{readout(format(a))}</dd>
+          </div>
+          {formatSpan && (
+            <div className={s.cell}>
+              <dt className={s.cellLabel}>Length</dt>
+              <dd className={s.cellValue}>{readout(formatSpan(b - a))}</dd>
+            </div>
+          )}
+          <div className={s.cell}>
+            <dt className={s.cellLabel}>To</dt>
+            <dd className={s.cellValue}>{readout(format(b))}</dd>
+          </div>
+        </dl>
       </div>
 
-      {ticks.length > 0 && (
-        <div className={s.ticks} aria-hidden="true">
-          {ticks.map((t) => (
-            <span key={t.value} className={s.tick} style={{ left: `${pct(t.value)}%` }}>{t.label}</span>
-          ))}
+      <div className={s.daily} style={{ height: clamp(height, 64, 240) } as CSSProperties} aria-hidden="true">
+        <motion.svg className={s.bars} viewBox="0 0 1000 100" preserveAspectRatio="none" initial={reduced ? false : { opacity: 0, scaleY: 0.92 }} animate={{ opacity: 1, scaleY: 1 }} transition={reduced ? transitions.instant : transitions.enter}>
+          <path d={bars} />
+        </motion.svg>
+      </div>
+
+      <div className={s.navigator}>
+        <div ref={plot} className={s.plot} onPointerDown={onPlotDown} onPointerMove={onMove} onPointerUp={up} onPointerCancel={up}>
+          {chart(s.muted)}
+          {chart(s.bright, { clip })}
+          {live && <span className={s.live} style={{ top: `${path.endY}%` }} aria-hidden="true" />}
+          <motion.div className={s.frame} style={{ left: framePos, width }} data-dragging={dragging || undefined}>
+            <span
+              className={cx(s.edge, s.edgeStart)}
+              role="slider"
+              tabIndex={disabled ? -1 : 0}
+              aria-label={`${label} start`}
+              aria-valuemin={Math.max(min, shown[1] - hi)}
+              aria-valuemax={shown[1] - lo}
+              aria-valuenow={a}
+              aria-valuetext={edgeValue(a)}
+              onPointerDown={down('start')}
+              onKeyDown={onKey('start')}
+            />
+            <span
+              className={s.grip}
+              role="slider"
+              tabIndex={disabled ? -1 : 0}
+              aria-label={`${label} window`}
+              aria-valuemin={min}
+              aria-valuemax={top - (b - a)}
+              aria-valuenow={a}
+              aria-valuetext={`${edgeValue(a)} to ${edgeValue(b)}`}
+              onPointerDown={down('move')}
+              onKeyDown={onKey('move')}
+            />
+            <span
+              className={cx(s.edge, s.edgeStop)}
+              role="slider"
+              tabIndex={disabled ? -1 : 0}
+              aria-label={`${label} end`}
+              aria-valuemin={shown[0] + lo}
+              aria-valuemax={Math.min(top, shown[0] + hi)}
+              aria-valuenow={b}
+              aria-valuetext={edgeValue(b)}
+              onPointerDown={down('end')}
+              onKeyDown={onKey('end')}
+            />
+          </motion.div>
+        </div>
+
+        {ticks.length > 0 && (
+          <div className={s.ticks} aria-hidden="true">
+            {ticks.map((t) => (
+              <span key={t.value} className={s.tick} style={{ left: `${pct(t.value)}%` }}>{t.label}</span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {presets.length > 0 && (
+        <div className={s.foot}>
+          <span className={s.footLabel} aria-hidden="true">Period length</span>
+          <div className={s.presets} role="radiogroup" aria-label="Period length" onKeyDown={onPresetKey}>
+            {presets.map((p, i) => {
+              const on = p.label === activePreset
+              return (
+                <button
+                  key={p.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  tabIndex={on || (!activePreset && i === 0) ? 0 : -1}
+                  className={s.preset}
+                  data-on={on || undefined}
+                  disabled={disabled}
+                  onClick={() => { if (!disabled) setPreset(p.span) }}
+                >
+                  {on && <motion.span layoutId={`${uid}-mark`} className={s.mark} transition={reduced ? transitions.instant : transitions.layout} aria-hidden="true" />}
+                  {p.label}
+                </button>
+              )
+            })}
+          </div>
         </div>
       )}
     </section>

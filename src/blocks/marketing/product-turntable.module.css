@@ -1,44 +1,80 @@
 .wrap {
-  display: flex;
-  justify-content: center;
+  display: block;
   width: 100%;
   container-type: inline-size;
 }
 
-.card {
-  --glass: color-mix(in oklab, var(--text-muted) 16%, transparent);
-  --glass-edge: color-mix(in oklab, var(--text-muted) 30%, transparent);
-  --alu: color-mix(in oklab, var(--surface-muted) 70%, var(--border-strong));
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+.panel {
   width: 100%;
-  max-width: 26.25rem;
+  max-width: 48rem;
   min-width: 0;
-  padding: var(--space-4);
+  margin-inline: auto;
+  overflow: hidden;
   background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-surface);
-  box-shadow: var(--shadow-raised);
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
 }
 
-.card[data-finish='clear'] {
-  --glass: color-mix(in oklab, var(--text-muted) 7%, transparent);
-  --glass-edge: color-mix(in oklab, var(--text-muted) 20%, transparent);
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--frame-head);
+  border-bottom: var(--border-width) solid var(--border-subtle);
 }
 
-.card[data-finish='smoked'] {
-  --glass: color-mix(in oklab, black 34%, transparent);
-  --glass-edge: color-mix(in oklab, black 45%, transparent);
+.titleGroup,
+.buy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.chip {
+  padding: 0 var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  background: var(--surface);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.price {
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.add {
+  white-space: nowrap;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .stage {
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 4.6;
+  aspect-ratio: 4 / 4.2;
   overflow: hidden;
-  border-radius: var(--radius-panel);
+  background: var(--surface-muted);
+  border-bottom: var(--border-width) solid var(--border-subtle);
   cursor: ew-resize;
   touch-action: pan-y;
   user-select: none;
@@ -52,11 +88,11 @@
 .shadow {
   position: absolute;
   left: 50%;
-  top: 66%;
-  width: 62%;
-  height: 12%;
+  top: 70%;
+  width: 56%;
+  height: 10%;
   translate: -50% 0;
-  background: color-mix(in oklab, black 30%, transparent);
+  background: color-mix(in oklab, var(--dim) 30%, transparent);
   border-radius: 50%;
   filter: blur(14px);
 }
@@ -74,20 +110,16 @@
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: rotateX(-8deg);
 }
 
 .block {
   position: absolute;
   left: 50%;
+  bottom: var(--bt);
   width: var(--w);
   height: var(--h);
   margin-left: calc(var(--w) / -2);
   transform-style: preserve-3d;
-}
-
-.body {
-  bottom: 38px;
 }
 
 .cyl {
@@ -105,29 +137,20 @@
   left: calc(var(--sw) / -2);
   width: var(--sw);
   height: 100%;
+  background: color-mix(in oklab, var(--lit) calc(8% + var(--shade) * 34%), var(--tone));
   transform: rotateY(var(--a)) translateZ(var(--r));
-}
-
-/* Machined base: brushed aluminium with a perforated grille band. */
-.base .slat {
-  background:
-    radial-gradient(circle, color-mix(in oklab, black 50%, transparent) 0 0.8px, transparent 1.2px) 0 4px / 4px 4px,
-    color-mix(in oklab, white calc(25% + var(--shade) * 75%), var(--text-muted));
-}
-
-.rim .slat {
-  background: color-mix(in oklab, white calc(30% + var(--shade) * 70%), var(--text-muted));
-}
-
-.cap .slat {
-  background: color-mix(in oklab, white calc(20% + var(--shade) * 80%), var(--text-muted));
-}
-
-/* Frosted shell: translucent slats with a brighter edge band. */
-.glass .slat {
-  background: color-mix(in oklab, var(--glass) 100%, transparent);
-  box-shadow: inset 0 0 0 0.5px var(--glass-edge);
   transition: background-color var(--duration-considered) var(--ease-standard);
+}
+
+/* Footing, post and plinth are cut from the chosen stone. The roof tiers use the deeper tone. */
+.base,
+.pillar,
+.plinth {
+  --tone: var(--stone);
+}
+
+.roof {
+  --tone: var(--stone-deep);
 }
 
 .face {
@@ -158,42 +181,48 @@
   transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
 }
 
-/* Speaker body: dark slab with two drivers on the front. */
-.body .face {
-  background: color-mix(in oklab, black 86%, var(--foreground));
-  border-radius: var(--radius-panel);
+/* Lamp house: a stone box with a lit window and a cross lattice on every face. */
+.lamp .face {
+  background: color-mix(in oklab, var(--dim) 12%, var(--stone));
+  transition: background-color var(--duration-considered) var(--ease-standard);
 }
 
-.body .side {
-  background: color-mix(in oklab, black 70%, var(--foreground));
+.lamp .side {
+  background: color-mix(in oklab, var(--dim) 30%, var(--stone));
 }
 
-.tweeter,
-.woofer {
+.window {
   position: absolute;
-  left: 50%;
-  translate: -50% 0;
+  inset: 16% 20%;
+  background:
+    linear-gradient(var(--stone-deep) 0 0) center / 3px 100% no-repeat,
+    linear-gradient(var(--stone-deep) 0 0) center / 100% 3px no-repeat,
+    var(--ember);
+  border: 2px solid var(--stone-deep);
+}
+
+.track {
+  position: absolute;
+  inset: auto var(--space-4) var(--space-8) var(--space-4);
+  height: var(--border-width);
+  background: var(--border-strong);
+  pointer-events: none;
+}
+
+.notch {
+  position: absolute;
+  top: 50%;
+  left: var(--turn);
+  width: var(--space-2);
+  height: var(--space-2);
+  background: var(--accent);
   border-radius: 50%;
-  border: 2px solid color-mix(in oklab, white 25%, transparent);
-  background: radial-gradient(circle, color-mix(in oklab, white 35%, transparent) 0 14%, color-mix(in oklab, black 70%, transparent) 16%);
-}
-
-.tweeter {
-  top: 12px;
-  width: 34px;
-  height: 34px;
-}
-
-.woofer {
-  top: 56px;
-  width: 58px;
-  height: 58px;
-  border-width: 5px;
+  translate: -50% -50%;
 }
 
 .hintCell {
   position: absolute;
-  inset: auto 0 var(--space-1) 0;
+  inset: auto 0 var(--space-2) 0;
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -204,92 +233,87 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
-.info {
+.aside {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding-inline: var(--space-1);
-}
-
-.head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.name {
-  margin: 0;
-  color: var(--foreground);
-  font-size: var(--text-base);
-  font-weight: 500;
-}
-
-.price {
-  color: var(--foreground);
-  font-size: var(--text-base);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  min-width: 0;
 }
 
 .copy {
   margin: 0;
+  padding: var(--space-4);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.specs {
+  margin: 0;
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.specs > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+}
+
+.specs > div + div {
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.specs dt {
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
 
-.specs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-  padding: var(--space-3) var(--space-1);
-  border-block: 1px solid var(--border-subtle);
-}
-
-.specs dt {
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
 .specs dd {
-  margin: var(--space-1) 0 0;
+  margin: 0;
   color: var(--foreground);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 
+.groupLabel {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  background: var(--frame-head);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
 .picker {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: var(--space-1);
-  padding: var(--space-1);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-panel);
+  display: flex;
+  flex-direction: column;
 }
 
 .option {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-width: 0;
-  padding: var(--space-2) var(--space-1);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   color: var(--text-secondary);
   font-size: var(--text-sm);
-  border-radius: var(--radius-control);
   cursor: pointer;
 }
 
+.option + .option {
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
 .option[data-on] {
-  color: color-mix(in oklab, var(--accent-strong) 70%, var(--foreground));
+  color: var(--foreground);
 }
 
 .radio {
@@ -302,36 +326,27 @@
 
 .option:has(.radio:focus-visible) {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 
 .glide {
   position: absolute;
   inset: 0;
   background: var(--accent-subtle);
-  border-radius: var(--radius-control);
 }
 
 .swatch,
-.optionName {
+.optionName,
+.mark {
   position: relative;
 }
 
 .swatch {
-  flex: none;
-  width: 1.375rem;
-  height: 1.375rem;
-  border: 1px solid var(--border);
+  width: 1.25rem;
+  height: 1.25rem;
+  background: linear-gradient(135deg, var(--stone) 0 50%, var(--stone-deep) 50%);
+  border: var(--border-width) solid var(--border-strong);
   border-radius: 50%;
-  background: linear-gradient(135deg, white 0 50%, color-mix(in oklab, var(--text-muted) 70%, white) 50%);
-}
-
-.option[data-finish='clear'] .swatch {
-  background: linear-gradient(135deg, white 0 50%, color-mix(in oklab, var(--text-muted) 40%, white) 50%);
-}
-
-.option[data-finish='smoked'] .swatch {
-  background: linear-gradient(135deg, color-mix(in oklab, var(--text-muted) 60%, white) 0 50%, var(--text-secondary) 50%);
 }
 
 .optionName {
@@ -340,8 +355,11 @@
   white-space: nowrap;
 }
 
-.add {
-  width: 100%;
+.mark {
+  display: grid;
+  width: 1rem;
+  place-items: center;
+  color: var(--accent-strong);
 }
 
 .sr {
@@ -352,14 +370,22 @@
   clip-path: inset(50%);
 }
 
-@container (max-width: 22rem) {
-  .swatch {
-    display: none;
+@container (min-width: 40rem) {
+  .body {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
+  .stage {
+    aspect-ratio: auto;
+    min-height: 22rem;
+    border-bottom: 0;
+    border-inline-end: var(--border-width) solid var(--border-subtle);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glass .slat {
+  .slat,
+  .lamp .face {
     transition: none;
   }
 }

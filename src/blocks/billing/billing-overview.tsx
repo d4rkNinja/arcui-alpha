@@ -1,54 +1,57 @@
 'use client'
 import { AnimatePresence, LayoutGroup, motion, useInView } from 'motion/react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { AlertCircle, AlertTriangle, Check, Clock, Download } from 'lucide-react'
+import { AlertTriangle, Check, Clock, Download, RotateCcw, Undo2 } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { enter, fade, transitions } from '../../design-system/motion/presets'
-import { duration, easing, stagger } from '../../design-system/tokens/tokens'
+import { stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import s from './billing-overview.module.css'
 
 type Period = 'monthly' | 'yearly'
-type InvoiceStatus = 'paid' | 'failed' | 'due'
-interface Plan { id: string; name: string; price: number; seats: number; calls: number; storage: number; callsLabel: string }
+type InvoiceStatus = 'settled' | 'refused' | 'open' | 'credited'
+type TabId = 'charges' | 'allowance'
+interface Plan { id: string; name: string; price: number; volunteers: number; lots: number; frame: number; lotsLabel: string }
 interface Invoice { id: string; date: string; name: string; sub: string; amount: number; status: InvoiceStatus }
 
 const plans: Plan[] = [
-  { id: 'starter', name: 'Starter', price: 49, seats: 5, calls: 100_000, storage: 10, callsLabel: '100K' },
-  { id: 'growth', name: 'Growth', price: 199, seats: 15, calls: 1_000_000, storage: 100, callsLabel: '1M' },
-  { id: 'scale', name: 'Scale', price: 499, seats: 50, calls: 10_000_000, storage: 1000, callsLabel: '10M' },
+  { id: 'seedling', name: 'Seedling', price: 19, volunteers: 4, lots: 120, frame: 6, lotsLabel: '120' },
+  { id: 'sapling', name: 'Sapling', price: 68, volunteers: 12, lots: 480, frame: 30, lotsLabel: '480' },
+  { id: 'canopy', name: 'Canopy', price: 190, volunteers: 36, lots: 2400, frame: 150, lotsLabel: '2,400' },
 ]
-const usage = { seats: 12, calls: 912_480, storage: 38.4 }
-const DAYS_LEFT = 14
+const usage = { volunteers: 9, lots: 452, frame: 12.5 }
+const DAYS_LEFT = 11
 const DAYS_IN_PERIOD = 30
+const SEGMENTS = 20
 const invoiceSeed: Invoice[] = [
-  { id: 'a', date: 'Sep 14, 2026', name: 'Growth plan', sub: 'Sep 14 – Oct 13', amount: 199, status: 'paid' },
-  { id: 'b', date: 'Sep 3, 2026', name: 'Log retention add-on', sub: 'Card declined by the bank', amount: 36, status: 'failed' },
-  { id: 'c', date: 'Aug 28, 2026', name: 'Onboarding workshop', sub: 'Bank transfer, due Sep 27', amount: 600, status: 'due' },
-  { id: 'd', date: 'Aug 14, 2026', name: 'Growth plan', sub: 'Aug 14 – Sep 13', amount: 199, status: 'paid' },
+  { id: 'a', date: '2 Nov 2026', name: 'Sapling plan', sub: 'Covers 2 Nov to 1 Dec', amount: 68, status: 'settled' },
+  { id: 'b', date: '27 Oct 2026', name: 'Second propagation bench', sub: 'The card issuer declined this charge', amount: 14, status: 'refused' },
+  { id: 'c', date: '18 Oct 2026', name: 'Hedge laying course, five places', sub: 'Waiting for a bank transfer by 17 Nov', amount: 180, status: 'open' },
+  { id: 'd', date: '2 Oct 2026', name: 'Sapling plan', sub: 'Covers 2 Oct to 1 Nov', amount: 68, status: 'settled' },
+  { id: 'e', date: '19 Sep 2026', name: 'Returned seed trays', sub: 'Sent back to the card', amount: -22, status: 'credited' },
 ]
-const periodOptions = [{ value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly, save 20%' }]
+const periodOptions = [{ value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly, 20% off' }]
 
 const monthly = (plan: Plan, period: Period) => (period === 'yearly' ? Math.round(plan.price * 0.8) : plan.price)
-const fmt = (n: number, digits = 2) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n)
-const num = (n: number) => new Intl.NumberFormat('en-US').format(n)
+const fmt = (n: number) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)
+const num = (n: number) => new Intl.NumberFormat('en-GB').format(n)
 
-/** Prorated quote for moving from the current plan and period to a new one. Replace with your provider's preview invoice. */
+/** Prorated quote for moving from the current plan and period to a new one. Replace with the figures from your own billing service. */
 function quote(from: Plan, fromPeriod: Period, to: Plan, toPeriod: Period) {
-  if (from.id === to.id && fromPeriod === toPeriod) return { amount: 0, note: 'This is your current plan.' }
+  if (from.id === to.id && fromPeriod === toPeriod) return { amount: 0, note: 'You are already on this plan.' }
   if (fromPeriod === toPeriod) {
     const delta = (monthly(to, toPeriod) - monthly(from, fromPeriod)) * (DAYS_LEFT / DAYS_IN_PERIOD)
     return delta >= 0
-      ? { amount: delta, note: `Prorated for ${DAYS_LEFT} days left in this period.` }
-      : { amount: 0, note: `Takes effect at renewal. Credit of ${fmt(-delta)} stays on the account.` }
+      ? { amount: delta, note: `Covers the ${DAYS_LEFT} days that remain in this period.` }
+      : { amount: 0, note: `Takes effect at the next renewal. ${fmt(-delta)} stays on the account as credit.` }
   }
   const credit = monthly(from, fromPeriod) * (DAYS_LEFT / DAYS_IN_PERIOD)
   const total = toPeriod === 'yearly' ? monthly(to, 'yearly') * 12 : monthly(to, 'monthly')
-  return { amount: Math.max(0, total - credit), note: `New ${toPeriod} period starts today, with ${fmt(credit)} credited for unused time.` }
+  return { amount: Math.max(0, total - credit), note: `A fresh ${toPeriod} period begins today, minus ${fmt(credit)} for the days already paid for.` }
 }
 
 /** Animates height to the natural size of its content. */
@@ -64,7 +67,7 @@ function AutoHeight({ children }: { children: ReactNode }) {
     return () => watch.disconnect()
   }, [])
   return (
-    <motion.div style={{ overflow: 'hidden' }} initial={false} animate={{ height }} transition={reduced ? { duration: 0 } : transitions.collapse}>
+    <motion.div className={s.clip} initial={false} animate={{ height }} transition={reduced ? transitions.instant : transitions.collapse}>
       <div ref={inner}>{children}</div>
     </motion.div>
   )
@@ -83,7 +86,7 @@ function Digits({ value }: { value: string }) {
               initial={reduced ? { opacity: 0 } : { y: '100%', opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={reduced ? { opacity: 0 } : { y: '-100%', opacity: 0 }}
-              transition={reduced ? { duration: 0 } : { ...transitions.number, delay: i * stagger.item }}
+              transition={reduced ? transitions.instant : { ...transitions.number, delay: i * stagger.item }}
             >
               {ch}
             </motion.span>
@@ -94,40 +97,58 @@ function Digits({ value }: { value: string }) {
   )
 }
 
-function UsageMeter({ label, value, max, children, figure, left }: { label: string; value: number; max: number; figure: ReactNode; left: string; children?: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
+/** One row of the allowance table. The scale is a strip of twenty cells that rise in turn when the row scrolls into view. */
+function AllowanceRow({ label, value, max, figure, left }: { label: string; value: number; max: number; figure: ReactNode; left: string }) {
+  const ref = useRef<HTMLTableRowElement>(null)
   const seen = useInView(ref, { once: true, amount: 0.3 })
   const reduced = useReducedMotion()
-  const ratio = Math.min(1, value / max)
+  const ratio = value / max
   const pct = Math.round(ratio * 100)
+  const lit = Math.min(SEGMENTS, Math.round(ratio * SEGMENTS))
   const tone = ratio > 1 ? 'danger' : ratio >= 0.9 ? 'warning' : undefined
   return (
-    <div className={s.meter} ref={ref}>
-      <div className={s.meterHead}><span>{label}</span>{children}</div>
-      <div className={s.figure}>{figure}</div>
-      <div className={s.track} role="meter" aria-label={`${label} used`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-        <motion.div className={s.fill} data-tone={tone} initial={false} animate={{ scaleX: seen || reduced ? ratio : 0 }} transition={reduced ? { duration: 0 } : { duration: duration.considered * 2, ease: easing.enter }} />
-      </div>
-      <p className={s.under}>{pct}% used · {left}</p>
-    </div>
+    <tr ref={ref} className={s.arow}>
+      <th scope="row" className={s.aname}>
+        <span>{label}</span>
+        {tone && <span className={s.badge} data-tone={tone}><AlertTriangle size={12} aria-hidden="true" />{tone === 'danger' ? 'Over the limit' : 'Nearly used up'}</span>}
+      </th>
+      <td className={s.afigure}>{figure}</td>
+      <td className={s.ascale}>
+        <div className={s.strip} role="meter" aria-label={`${label} used`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, pct)}>
+          {Array.from({ length: SEGMENTS }, (_, i) => (
+            <motion.i
+              key={i}
+              className={s.cell}
+              data-on={i < lit || undefined}
+              data-tone={tone}
+              initial={false}
+              animate={{ scaleY: seen || reduced ? 1 : 0.25, opacity: seen || reduced ? 1 : 0.4 }}
+              transition={reduced ? transitions.instant : { ...transitions.number, delay: i * stagger.item }}
+            />
+          ))}
+        </div>
+      </td>
+      <td className={s.aleft}>{pct}% used, {left}</td>
+    </tr>
   )
 }
 
-const statusIcon = { paid: <Check size={12} aria-hidden="true" />, failed: <AlertCircle size={12} aria-hidden="true" />, due: <Clock size={12} aria-hidden="true" /> }
-const statusText = { paid: 'Paid', failed: 'Failed', due: 'Due' }
-const statusTone = { paid: 'success', failed: 'danger', due: 'warning' } as const
+const statusIcon = { settled: <Check size={12} aria-hidden="true" />, refused: <RotateCcw size={12} aria-hidden="true" />, open: <Clock size={12} aria-hidden="true" />, credited: <Undo2 size={12} aria-hidden="true" /> }
+const statusText = { settled: 'Settled', refused: 'Declined', open: 'Awaiting transfer', credited: 'Credited' }
+const statusTone = { settled: 'success', refused: 'danger', open: 'warning', credited: 'neutral' } as const
 
-/** A billing page where the plan card morphs into a picker, and usage, card and invoices follow the choice. Every charge is simulated. */
+/** A billing page for a plant nursery account. Account facts sit in a left margin column. The main area opens on charges as a dated ledger and switches to the allowance table. Changing the plan and the card both open in place. Every charge is simulated. */
 export function BillingOverview() {
   const reduced = useReducedMotion()
   const groupId = useId()
   const later = useTimeout()
-  const [planId, setPlanId] = useState('growth')
+  const [tab, setTab] = useState<TabId>('charges')
+  const [planId, setPlanId] = useState('sapling')
   const [period, setPeriod] = useState<Period>('monthly')
   const [picking, setPicking] = useState(false)
-  const [choice, setChoice] = useState('growth')
+  const [choice, setChoice] = useState('sapling')
   const [choicePeriod, setChoicePeriod] = useState<Period>('monthly')
-  const [card, setCard] = useState({ last4: '7719', exp: '04/28' })
+  const [card, setCard] = useState({ last4: '3068', exp: '08/28' })
   const [editing, setEditing] = useState(false)
   const [number, setNumber] = useState('')
   const [expiry, setExpiry] = useState('')
@@ -138,6 +159,7 @@ export function BillingOverview() {
   const upgradeRef = useRef<HTMLButtonElement>(null)
   const updateRef = useRef<HTMLButtonElement>(null)
   const radios = useRef<Array<HTMLButtonElement | null>>([])
+  const tabs = useRef<Array<HTMLButtonElement | null>>([])
   const wasPicking = useRef(false)
   const wasEditing = useRef(false)
 
@@ -161,11 +183,11 @@ export function BillingOverview() {
     setPlanId(target.id)
     setPeriod(choicePeriod)
     setPicking(false)
-    setStatus(`Plan changed to ${target.name}, billed ${choicePeriod}. Simulated, nothing was charged.`)
+    setStatus(`You are now on ${target.name}, billed ${choicePeriod}. Simulated, nothing was charged.`)
   }
   const pickKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape') { e.stopPropagation(); closePicker(); return }
-    const enabled = plans.map((p, i) => ({ p, i })).filter(({ p }) => usage.seats <= p.seats)
+    const enabled = plans.map((p, i) => ({ p, i })).filter(({ p }) => usage.volunteers <= p.volunteers)
     const at = enabled.findIndex(({ p }) => p.id === choice)
     let next = -1
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (at + 1) % enabled.length
@@ -177,189 +199,209 @@ export function BillingOverview() {
     setChoice(enabled[next].p.id)
     radios.current[enabled[next].i]?.focus()
   }
+  const tabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const order: TabId[] = ['charges', 'allowance']
+    const at = order.indexOf(tab)
+    let next = -1
+    if (e.key === 'ArrowRight') next = (at + 1) % order.length
+    else if (e.key === 'ArrowLeft') next = (at - 1 + order.length) % order.length
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = order.length - 1
+    if (next < 0) return
+    e.preventDefault()
+    setTab(order[next])
+    tabs.current[next]?.focus()
+  }
 
   const saveCard = () => {
     const digits = number.replace(/\D/g, '')
-    if (digits.length < 12) { setCardError('Enter the full card number.'); return }
-    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) { setCardError('Use the expiry format MM/YY.'); return }
+    if (digits.length < 12) { setCardError('Type the whole card number.'); return }
+    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) { setCardError('Type the expiry as MM/YY.'); return }
     setCard({ last4: digits.slice(-4), exp: expiry })
     setEditing(false)
     setNumber('')
     setExpiry('')
     setCardError('')
-    setStatus(`Card ending ${digits.slice(-4)} saved. Simulated, nothing was stored.`)
+    setStatus(`Card ending ${digits.slice(-4)} is now the one on file. Simulated, nothing was stored.`)
   }
 
   const pay = (inv: Invoice) => {
     setPaying(inv.id)
     later(() => {
-      setInvoices((list) => list.map((x) => (x.id === inv.id ? { ...x, status: 'paid', sub: 'Paid with card ending ' + card.last4 } : x)))
+      setInvoices((list) => list.map((x) => (x.id === inv.id ? { ...x, status: 'settled', sub: `Paid with the card ending ${card.last4}` } : x)))
       setPaying(null)
-      setStatus(`Invoice for ${inv.name} paid. Simulated.`)
+      setStatus(`${inv.name} is settled. Simulated.`)
     }, 900)
   }
 
-  const callsLeft = Math.max(0, plan.calls - usage.calls)
-  const seatsLeft = Math.max(0, plan.seats - usage.seats)
-  const storageLeft = Math.max(0, plan.storage - usage.storage)
-  const near = (v: number, max: number) => (v > max ? 'over' : v / max >= 0.9 ? 'near' : null)
-  const flag = (v: number, max: number) => {
-    const k = near(v, max)
-    if (!k) return null
-    return <span className={s.badge} data-tone={k === 'over' ? 'danger' : undefined}><AlertTriangle size={12} aria-hidden="true" />{k === 'over' ? 'Over limit' : 'Near limit'}</span>
-  }
-  const seatsFmt = (v: number) => num(v)
+  const owing = invoices.filter((x) => x.status === 'refused' || x.status === 'open')
+  const owed = owing.reduce((sum, x) => sum + x.amount, 0)
+  const lotsLeft = Math.max(0, plan.lots - usage.lots)
+  const volunteersLeft = Math.max(0, plan.volunteers - usage.volunteers)
+  const frameLeft = Math.max(0, plan.frame - usage.frame)
+  const shownFrame = (p: Plan) => `${p.frame} m²`
+  const swap = reduced ? fade : enter
 
   return (
-    <section className={s.root} aria-labelledby={`${groupId}-t`}>
+    <section className={s.root} data-house="" aria-labelledby={`${groupId}-t`}>
       <header className={s.head}>
-        <h3 id={`${groupId}-t`} className={s.title}>Billing</h3>
-        <span className={`${s.muted} ${s.small}`}>Fieldnote Labs · Demo</span>
+        <h3 id={`${groupId}-t`} className={s.title}>Marrowgate billing</h3>
+        <span className={s.headNote}>Sample account, billed {period}.</span>
       </header>
 
-      <div className={s.sec}>
-        <div className={s.secHead}>
-          <h4 className={s.label}>Current plan</h4>
-          <span className={`${s.muted} ${s.small}`}>Billed {period}</span>
-        </div>
-        <AutoHeight>
-          <AnimatePresence mode="wait" initial={false}>
-            {picking ? (
-              <motion.div key="picker" className={s.picker} {...(reduced ? fade : enter)}>
-                <div className={s.pickerTop}>
-                  <span className={s.label}>Choose a plan</span>
-                  <SegmentedControl label="Billing period" value={choicePeriod} onValueChange={(v) => setChoicePeriod(v as Period)} options={periodOptions} />
-                </div>
-                <LayoutGroup id={groupId}>
-                  <div className={s.plans} role="radiogroup" aria-label="Plans" onKeyDown={pickKey}>
-                    {plans.map((p, i) => {
-                      const blocked = usage.seats > p.seats
-                      const on = p.id === choice
-                      return (
-                        <button key={p.id} ref={(n) => { radios.current[i] = n }} type="button" role="radio" aria-checked={on} disabled={blocked} tabIndex={on ? 0 : -1} className={s.plan} onClick={() => setChoice(p.id)}>
-                          {on && <motion.span layoutId="plan-pick" className={s.planPick} transition={reduced ? { duration: 0 } : transitions.layout} />}
-                          <span className={s.planTitle}>{p.name}</span>
-                          <span className={s.planPrice}>${monthly(p, choicePeriod)} / month</span>
-                          <span className={s.planFacts}>{blocked ? `Fits up to ${p.seats} seats, you use ${usage.seats}` : `${p.seats} seats · ${p.callsLabel} calls · ${p.storage >= 1000 ? '1 TB' : `${p.storage} GB`}`}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </LayoutGroup>
-                <div className={s.quote}>
-                  <div className={s.quoteText} aria-live="polite">
-                    <span className={`${s.muted} ${s.small}`}>Due today</span>
-                    <span className={s.quoteAmount}><InlineCounter value={q.amount} prefix="$" decimals={2} /></span>
-                    <span className={`${s.muted} ${s.small}`}>{q.note}</span>
-                  </div>
-                  <div className={s.quoteActions}>
-                    <Button variant="secondary" size="sm" onClick={closePicker}>Cancel</Button>
-                    <Button size="sm" disabled={unchanged} onClick={confirm}>Confirm change</Button>
-                  </div>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div key="summary" className={s.rowSplit} {...(reduced ? fade : enter)}>
-                <div style={{ minWidth: 0 }}>
-                  <p className={s.planName}>
-                    <AnimatePresence mode="popLayout" initial={false}><motion.span key={plan.name} style={{ display: 'inline-block' }} {...(reduced ? fade : enter)}>{plan.name}</motion.span></AnimatePresence>
-                  </p>
-                  <p className={s.meta}>Renews Oct 14, 2026</p>
-                  <p className={`${s.meta} ${s.metaSmall}`}>{plan.seats} seats · {plan.callsLabel} API calls · {plan.storage >= 1000 ? '1 TB' : `${plan.storage} GB`}</p>
-                </div>
-                <div className={s.right}>
-                  <div className={s.priceLine}>
-                    <span><InlineCounter value={monthly(plan, period)} prefix="$" /></span>
-                    <span className={s.muted}>/ month</span>
-                  </div>
-                  <Button ref={upgradeRef} size="sm" onClick={openPicker}>Upgrade</Button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </AutoHeight>
-      </div>
-
-      <div className={s.sec}>
-        <div className={s.secHead}><h4 className={s.label}>Payment method</h4></div>
-        <AutoHeight>
-          <div className={s.cardRow}>
-            <div className={s.cardFace} aria-hidden="true">
-              <div className={s.cardTop}>
-                <svg className={s.chip} viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.2"><rect x="1" y="1" width="22" height="16" rx="3" /><path d="M1 6h22M1 12h22M8 1v16M16 1v16" /></svg>
-                <span>Business</span>
-              </div>
-              <div>
-                <div className={s.cardHolder}>Fieldnote Labs</div>
-                <div className={s.cardNum}>
-                  <span><span className={s.dots}>••••</span><Digits value={card.last4} /></span>
-                  <span>{card.exp}</span>
-                </div>
-              </div>
-            </div>
-            <div className={s.cardInfo}>
-              <AnimatePresence mode="wait" initial={false}>
-                {editing ? (
-                  <motion.form key="edit" className={s.cardForm} {...(reduced ? fade : enter)} onSubmit={(e) => { e.preventDefault(); saveCard() }} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setEditing(false); setCardError('') } }}>
-                    <div className={s.fields}>
-                      <input className={s.input} aria-label="Card number" inputMode="numeric" autoComplete="off" placeholder="Card number" maxLength={23} value={number} aria-invalid={!!cardError || undefined} onChange={(e) => { setNumber(e.target.value.replace(/[^\d ]/g, '')); setCardError('') }} autoFocus />
-                      <input className={s.input} aria-label="Expiry" inputMode="numeric" autoComplete="off" placeholder="MM/YY" maxLength={5} value={expiry} aria-invalid={!!cardError || undefined} onChange={(e) => { setExpiry(e.target.value.replace(/[^\d/]/g, '')); setCardError('') }} />
-                    </div>
-                    <p className={s.err} role="alert">{cardError}</p>
-                    <div className={s.formActions}>
-                      <Button size="sm" type="submit">Save card</Button>
-                      <Button size="sm" variant="secondary" type="button" onClick={() => { setEditing(false); setCardError('') }}>Cancel</Button>
-                    </div>
-                  </motion.form>
-                ) : (
-                  <motion.div key="view" className={s.cardInfo} {...(reduced ? fade : enter)}>
-                    <p>Card ending {card.last4}</p>
-                    <p className={`${s.muted} ${s.small}`}>Expires {card.exp}</p>
-                    <Button ref={updateRef} className={s.btn} size="sm" variant="secondary" onClick={() => setEditing(true)}>Update</Button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+      <div className={s.body}>
+        <aside className={s.aside} aria-label="Account">
+          <div className={s.band}><h4 className={s.bandTitle}>Plan</h4></div>
+          <div className={s.asideBlock}>
+            <p className={s.planName}>
+              <AnimatePresence mode="popLayout" initial={false}><motion.span key={plan.name} className={s.swap} {...swap}>{plan.name}</motion.span></AnimatePresence>
+            </p>
+            <p className={s.priceLine}>
+              <InlineCounter value={monthly(plan, period)} prefix="£" />
+              <span className={s.priceUnit}>a month</span>
+            </p>
+            <dl className={s.facts}>
+              <div><dt>Renews</dt><dd>2 Dec 2026</dd></div>
+              <div><dt>Volunteers</dt><dd>{plan.volunteers}</dd></div>
+              <div><dt>Plant lots</dt><dd>{plan.lotsLabel}</dd></div>
+              <div><dt>Cold frame</dt><dd>{shownFrame(plan)}</dd></div>
+            </dl>
+            <Button ref={upgradeRef} size="sm" variant="secondary" aria-expanded={picking} onClick={() => (picking ? closePicker() : openPicker())}>Change plan</Button>
           </div>
-        </AutoHeight>
-      </div>
 
-      <div className={s.sec}>
-        <div className={s.secHead}>
-          <h4 className={s.label}>Usage this period</h4>
-          <span className={`${s.muted} ${s.small}`}>Sep 14 – Oct 13</span>
-        </div>
-        <div className={s.usage}>
-          <UsageMeter label="Seats" value={usage.seats} max={plan.seats} left={`${seatsLeft} seats left`} figure={<><strong>{seatsFmt(usage.seats)}</strong><span className={s.muted}>of <InlineCounter value={plan.seats} /></span></>}>{flag(usage.seats, plan.seats)}</UsageMeter>
-          <UsageMeter label="API calls" value={usage.calls} max={plan.calls} left={`${num(callsLeft)} calls left`} figure={<><strong><InlineCounter value={usage.calls} animateOnView /></strong><span className={s.muted}>of {plan.callsLabel}</span></>}>{flag(usage.calls, plan.calls)}</UsageMeter>
-          <UsageMeter label="Storage" value={usage.storage} max={plan.storage} left={`${storageLeft.toFixed(1)} GB left`} figure={<><strong><InlineCounter value={usage.storage} decimals={1} animateOnView /></strong><span>GB</span><span className={s.muted}>of {plan.storage} GB</span></>}>{flag(usage.storage, plan.storage)}</UsageMeter>
-        </div>
-      </div>
+          <div className={s.band}><h4 className={s.bandTitle}>Card</h4></div>
+          <AutoHeight>
+            <AnimatePresence mode="wait" initial={false}>
+              {editing ? (
+                <motion.form key="edit" className={s.cardForm} {...swap} onSubmit={(e) => { e.preventDefault(); saveCard() }} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setEditing(false); setCardError('') } }}>
+                  <input className={s.input} aria-label="Card number" inputMode="numeric" autoComplete="off" placeholder="Card number" maxLength={23} value={number} aria-invalid={!!cardError || undefined} onChange={(e) => { setNumber(e.target.value.replace(/[^\d ]/g, '')); setCardError('') }} autoFocus />
+                  <input className={s.input} aria-label="Expiry" inputMode="numeric" autoComplete="off" placeholder="MM/YY" maxLength={5} value={expiry} aria-invalid={!!cardError || undefined} onChange={(e) => { setExpiry(e.target.value.replace(/[^\d/]/g, '')); setCardError('') }} />
+                  <p className={s.err} role="alert">{cardError}</p>
+                  <div className={s.formActions}>
+                    <Button size="sm" type="submit">Save card</Button>
+                    <Button size="sm" variant="secondary" type="button" onClick={() => { setEditing(false); setCardError('') }}>Cancel</Button>
+                  </div>
+                </motion.form>
+              ) : (
+                <motion.div key="view" className={s.asideBlock} {...swap}>
+                  <p className={s.cardLine}>Ends in <span className={s.dots} aria-hidden="true">••••</span><Digits value={card.last4} /></p>
+                  <p className={s.cardMeta}>Expires {card.exp}</p>
+                  <Button ref={updateRef} size="sm" variant="secondary" onClick={() => setEditing(true)}>Update</Button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </AutoHeight>
 
-      <div className={s.sec}>
-        <div className={s.secHead}>
-          <h4 className={s.label}>Invoices</h4>
-          <span className={s.who}><img className={s.avatar} src={v2Avatar('Emma Collins')} alt="" width={24} height={24} />Emma Collins</span>
+          <div className={s.band}><h4 className={s.bandTitle}>Billing contact</h4></div>
+          <div className={s.who}>
+            <img className={s.avatar} src={v2Avatar('Orla Vandermeer')} alt="" width={32} height={32} />
+            <span>Orla Vandermeer</span>
+          </div>
+        </aside>
+
+        <div className={s.main}>
+          <AutoHeight>
+            <AnimatePresence initial={false}>
+              {picking && (
+                <motion.section key="picker" className={s.picker} aria-label="Choose a plan" {...swap}>
+                  <SegmentedControl label="Billing period" value={choicePeriod} onValueChange={(v) => setChoicePeriod(v as Period)} options={periodOptions} />
+                  <LayoutGroup id={groupId}>
+                    <div className={s.plans} role="radiogroup" aria-label="Plans" onKeyDown={pickKey}>
+                      {plans.map((p, i) => {
+                        const blocked = usage.volunteers > p.volunteers
+                        const on = p.id === choice
+                        return (
+                          <button key={p.id} ref={(n) => { radios.current[i] = n }} type="button" role="radio" aria-checked={on} disabled={blocked} tabIndex={on ? 0 : -1} className={s.plan} onClick={() => setChoice(p.id)}>
+                            {on && <motion.span layoutId="plan-pick" className={s.planPick} transition={reduced ? transitions.instant : transitions.layout} />}
+                            <span className={s.planTitle}>{p.name}</span>
+                            <span className={s.planPrice}>£{monthly(p, choicePeriod)} a month</span>
+                            <span className={s.planFacts}>{blocked ? `Seats ${p.volunteers} volunteers, you have ${usage.volunteers}` : `${p.volunteers} volunteers, ${p.lotsLabel} plant lots, ${shownFrame(p)} of cold frame`}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </LayoutGroup>
+                  <div className={s.quote}>
+                    <div className={s.quoteText} aria-live="polite">
+                      <span className={s.quoteLabel}>To pay today</span>
+                      <span className={s.quoteAmount}><InlineCounter value={q.amount} prefix="£" decimals={2} /></span>
+                      <span className={s.quoteLabel}>{q.note}</span>
+                    </div>
+                    <div className={s.quoteActions}>
+                      <Button variant="secondary" size="sm" onClick={closePicker}>Cancel</Button>
+                      <Button size="sm" disabled={unchanged} onClick={confirm}>Confirm change</Button>
+                    </div>
+                  </div>
+                </motion.section>
+              )}
+            </AnimatePresence>
+          </AutoHeight>
+
+          <LayoutGroup id={`${groupId}-tabs`}>
+            <div className={s.tabbar} role="tablist" aria-label="Billing sections" onKeyDown={tabKey}>
+              <button ref={(n) => { tabs.current[0] = n }} type="button" role="tab" id={`${groupId}-tab-charges`} aria-selected={tab === 'charges'} aria-controls={`${groupId}-panel`} tabIndex={tab === 'charges' ? 0 : -1} className={s.tab} onClick={() => setTab('charges')}>
+                Charges{owing.length > 0 && <span className={s.tabCount}>{owing.length} unpaid</span>}
+                {tab === 'charges' && <motion.span layoutId="billing-tab" className={s.tabLine} transition={reduced ? transitions.instant : transitions.layout} />}
+              </button>
+              <button ref={(n) => { tabs.current[1] = n }} type="button" role="tab" id={`${groupId}-tab-allowance`} aria-selected={tab === 'allowance'} aria-controls={`${groupId}-panel`} tabIndex={tab === 'allowance' ? 0 : -1} className={s.tab} onClick={() => setTab('allowance')}>
+                Allowance
+                {tab === 'allowance' && <motion.span layoutId="billing-tab" className={s.tabLine} transition={reduced ? transitions.instant : transitions.layout} />}
+              </button>
+            </div>
+          </LayoutGroup>
+
+          <div id={`${groupId}-panel`} role="tabpanel" aria-labelledby={`${groupId}-tab-${tab}`}>
+            <AnimatePresence mode="wait" initial={false}>
+              {tab === 'charges' ? (
+                <motion.div key="charges" {...swap}>
+                  <p className={s.balance}>
+                    {owing.length ? <>Open balance <strong>{fmt(owed)}</strong> across {owing.length} {owing.length === 1 ? 'charge' : 'charges'}.</> : 'Nothing is waiting to be paid.'}
+                  </p>
+                  <ul className={s.ledger} aria-label="Charges">
+                    <AnimatePresence initial={false}>
+                      {invoices.map((inv) => {
+                        const [day, mon] = inv.date.split(' ')
+                        const payable = inv.status === 'refused' || inv.status === 'open'
+                        return (
+                          <motion.li key={inv.id} className={s.entry} layout="position" transition={reduced ? transitions.instant : transitions.layout}>
+                            <span className={s.stamp} aria-hidden="true"><span className={s.stampDay}>{day}</span><span className={s.stampMon}>{mon}</span></span>
+                            <span className={s.entryMain}>
+                              <span className={s.entryName}>{inv.name}</span>
+                              <AnimatePresence mode="popLayout" initial={false}><motion.span key={inv.sub} className={s.entrySub} {...swap}>{inv.date}. {inv.sub}</motion.span></AnimatePresence>
+                            </span>
+                            <span className={s.amount}>{fmt(inv.amount)}</span>
+                            <AnimatePresence mode="popLayout" initial={false}>
+                              <motion.span key={inv.status} className={s.pill} data-tone={statusTone[inv.status]} {...swap}>{statusIcon[inv.status]}{statusText[inv.status]}</motion.span>
+                            </AnimatePresence>
+                            <span className={s.entryActions}>
+                              {payable && <Button size="sm" variant="secondary" loading={paying === inv.id} aria-label={`Settle now: ${inv.name}`} onClick={() => pay(inv)}>Settle now</Button>}
+                              <Button size="sm" variant="ghost" iconOnly aria-label={`Download receipt for ${inv.name}, ${inv.date}`} onClick={() => setStatus(`Receipt for ${inv.name}, ${inv.date} downloaded. Simulated.`)}><Download size={16} aria-hidden="true" /></Button>
+                            </span>
+                          </motion.li>
+                        )
+                      })}
+                    </AnimatePresence>
+                  </ul>
+                </motion.div>
+              ) : (
+                <motion.div key="allowance" {...swap}>
+                  <p className={s.balance}>Period from 2 Nov to 1 Dec. Cells fill as the allowance is used.</p>
+                  <div className={s.tableWrap}>
+                    <table className={s.table}>
+                      <caption className={s.sr}>Allowance used in this billing period</caption>
+                      <thead><tr><th scope="col">Allowance</th><th scope="col">Used of limit</th><th scope="col">Scale</th><th scope="col">Remaining</th></tr></thead>
+                      <tbody>
+                        <AllowanceRow label="Volunteers" value={usage.volunteers} max={plan.volunteers} left={`${volunteersLeft} places free`} figure={<><strong>{usage.volunteers}</strong> of <InlineCounter value={plan.volunteers} /></>} />
+                        <AllowanceRow label="Plant lots posted" value={usage.lots} max={plan.lots} left={`${num(lotsLeft)} lots free`} figure={<><strong><InlineCounter value={usage.lots} animateOnView /></strong> of {plan.lotsLabel}</>} />
+                        <AllowanceRow label="Cold frame space" value={usage.frame} max={plan.frame} left={`${frameLeft.toFixed(1)} m² free`} figure={<><strong><InlineCounter value={usage.frame} decimals={1} animateOnView /></strong> of {plan.frame} m²</>} />
+                      </tbody>
+                    </table>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
-        <ul className={s.invoices} aria-label="Invoices">
-          <AnimatePresence initial={false}>
-            {invoices.map((inv) => (
-              <motion.li key={inv.id} className={s.inv} layout="position" transition={reduced ? { duration: 0 } : transitions.layout}>
-                <span className={s.invDate}>{inv.date}</span>
-                <span>
-                  <span className={s.invName}>{inv.name}</span>
-                  <AnimatePresence mode="popLayout" initial={false}><motion.span key={inv.sub} className={s.invSub} {...(reduced ? fade : enter)}>{inv.sub}</motion.span></AnimatePresence>
-                </span>
-                <span className={s.amount}>{fmt(inv.amount)}</span>
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span key={inv.status} className={s.pill} data-tone={statusTone[inv.status]} {...(reduced ? fade : enter)}>{statusIcon[inv.status]}{statusText[inv.status]}</motion.span>
-                </AnimatePresence>
-                {inv.status === 'failed' ? <Button className={s.pay} size="sm" variant="secondary" loading={paying === inv.id} onClick={() => pay(inv)}>Pay now</Button> : <span />}
-                <Button className={s.dl} size="sm" variant="ghost" iconOnly aria-label={`Download invoice ${inv.name}, ${inv.date}`} onClick={() => setStatus(`Invoice ${inv.name}, ${inv.date} downloaded. Simulated.`)}><Download size={16} aria-hidden="true" /></Button>
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </ul>
       </div>
       <p className={s.sr} role="status" aria-live="polite">{status}</p>
     </section>

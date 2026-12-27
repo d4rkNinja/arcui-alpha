@@ -8,6 +8,7 @@ import { fade, transitions } from '../../../design-system/motion/presets'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { kilnMarkPaths } from './diff-review-art'
 import styles from './diff-review.module.css'
 
 export interface CodeSuggestionHunk {
@@ -18,38 +19,33 @@ export interface CodeSuggestionHunk {
   remove: number
   /** The lines that replace them. */
   insert: string[]
-  /** A short reason shown beside Accept and Reject. */
+  /** A short reason shown beside the change in the side list. */
   summary?: string
 }
 export type Hunk = CodeSuggestionHunk
 
 export const sampleCode = [
-  'import type { Invoice } from "./types";',
+  'import type { Firing } from "./types";',
   '',
-  'export async function fetchInvoice(id: string): Promise<Invoice> {',
-  '  const res = await fetch(`/api/invoices/${id}`);',
-  '  if (!res.ok) throw new Error(`Invoice ${id} failed: ${res.status}`);',
-  '  return res.json();',
+  'export function slotsLeft(firing: Firing): number {',
+  '  const used = firing.pieces.length;',
+  '  return firing.shelves - used;',
   '}',
 ].join('\n')
 
 export const sampleHunks: CodeSuggestionHunk[] = [
-  { id: 'a', start: 2, remove: 0, summary: 'Import sleep and add retry constants', insert: ['import { sleep } from "./sleep";', '', 'const MAX_ATTEMPTS = 4;', 'const BASE_DELAY_MS = 250;'] },
+  { id: 'a', start: 2, remove: 0, summary: 'Name the load limit and the weight of a bulky piece', insert: ['', 'const MAX_PIECES = 18;', 'const BULKY_WEIGHT = 3;'] },
   {
     id: 'b',
     start: 4,
     remove: 1,
-    summary: 'Retry rate limits and server errors',
+    summary: 'Skip withdrawn pieces and weigh bulky ones as three',
     insert: [
-      '  let res = await fetch(`/api/invoices/${id}`);',
-      '  for (let attempt = 1; attempt < MAX_ATTEMPTS; attempt++) {',
-      '    if (res.status !== 429 && res.status < 500) break;',
-      '    await sleep(BASE_DELAY_MS * 2 ** (attempt - 1));',
-      '    res = await fetch(`/api/invoices/${id}`);',
-      '  }',
+      '  const live = firing.pieces.filter((p) => !p.withdrawn);',
+      '  const used = live.reduce((sum, p) => sum + (p.bulky ? BULKY_WEIGHT : 1), 0);',
     ],
   },
-  { id: 'c', start: 5, remove: 1, summary: 'Mention retries in the error', insert: ['  if (!res.ok) {', '    throw new Error(`Invoice ${id} failed after retries: ${res.status}`);', '  }'] },
+  { id: 'c', start: 5, remove: 1, summary: 'Stop at the load limit and never go below zero', insert: ['  const room = Math.min(firing.shelves, MAX_PIECES);', '  return Math.max(0, room - used);'] },
 ]
 
 /* A small TypeScript highlighter: enough for a code sample, no dependency. */
@@ -71,12 +67,20 @@ function highlight(line: string): ReactNode {
   return out.length ? out : '\u00a0'
 }
 
-type Row = { key: string; kind: 'ctx' | 'del' | 'add' | 'bar'; text: string; hunk?: string; settled?: boolean }
+/** One aligned row of the comparison: the original line on the left, the line it becomes on the right. */
+type Row = {
+  key: string
+  state: 'ctx' | 'pending' | 'kept' | 'dropped'
+  left?: string
+  leftNum?: number
+  right?: string
+  hunk?: string
+}
 
-function Asterisk() {
+function KilnMark() {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ color: 'var(--tone-amber)' }}>
-      {[0, 45, 90, 135].map((a) => <line key={a} x1="8" y1="1.5" x2="8" y2="14.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" transform={`rotate(${a} 8 8)`} />)}
+    <svg className={styles.kiln} viewBox="0 0 16 16" aria-hidden="true">
+      {kilnMarkPaths.map((d) => <path key={d} d={d} />)}
     </svg>
   )
 }
@@ -86,13 +90,13 @@ export interface DiffReviewProps {
   code?: string
   /** The proposed changes. */
   hunks?: CodeSuggestionHunk[]
-  /** File name on the tab. */
+  /** File name in the path line. */
   fileName?: string
-  /** Folder shown after the file name. */
+  /** Folder shown before the file name. */
   directory?: string
-  /** What the model was asked to do, shown in the header. */
+  /** What the assistant was asked to do, shown in the header band. */
   instruction?: string
-  /** The model that wrote the suggestion. */
+  /** The assistant that wrote the suggestion. */
   model?: { name: string; mark?: ReactNode }
   /** `empty` shows the code with no changes, `error` shows the failure. */
   status?: 'ready' | 'empty' | 'error'
@@ -112,16 +116,16 @@ export interface DiffReviewProps {
   className?: string
 }
 
-/** An AI code edit as inline diff hunks: accept or reject each one, or all at once with Ctrl or Cmd plus Enter. */
+/** An assistant's code edit as a before and after comparison with a list of changes beside it: keep or discard one, or all at once with Ctrl or Cmd plus Enter. */
 export function DiffReview({
   code = sampleCode,
   hunks = sampleHunks,
-  fileName = 'fetch-invoice.ts',
-  directory = 'src/billing',
-  instruction = 'Add retry with backoff',
-  model = { name: 'Claude Sonnet 5.5', mark: <Asterisk /> },
+  fileName = 'kiln-slots.ts',
+  directory = 'src/studio',
+  instruction = 'Cap the kiln load and release withdrawn pieces',
+  model = { name: 'Tamper 3', mark: <KilnMark /> },
   status = 'ready',
-  error = 'The model did not return a valid edit.',
+  error = 'The assistant did not return a valid edit.',
   onRetry,
   onDone,
   onResolve,
@@ -136,6 +140,7 @@ export function DiffReview({
   const [touched, setTouched] = useState(false)
   const [inView, setInView] = useState(true)
   const [announce, setAnnounce] = useState('')
+  const [active, setActive] = useState<string | null>(null)
   const original = useMemo(() => code.split('\n'), [code])
 
   const pending = hunks.filter((h) => decided[h.id] === undefined)
@@ -154,41 +159,44 @@ export function DiffReview({
     return () => io.disconnect()
   }, [])
 
-  // Rows for the current decisions.
-  const { rows } = useMemo(() => {
+  // Aligned rows for the current decisions. A change that is still waiting shows the proposed lines on the right.
+  const rows = useMemo(() => {
     const list: Row[] = []
     const byStart = new Map<number, CodeSuggestionHunk[]>()
     hunks.forEach((h) => byStart.set(h.start, [...(byStart.get(h.start) ?? []), h]))
-    const removedBy = new Map<number, CodeSuggestionHunk>()
-    hunks.forEach((h) => { for (let k = 0; k < h.remove; k += 1) removedBy.set(h.start + k, h) })
+    const owned = new Set<number>()
+    hunks.forEach((h) => { for (let k = 0; k < h.remove; k += 1) owned.add(h.start + k) })
     let revealed = streamed ?? Infinity
-    const finalLines: string[] = []
     const emitHunk = (h: CodeSuggestionHunk) => {
       const d = decided[h.id]
-      const adds = h.insert
-      const shown = d === undefined ? Math.max(0, Math.min(adds.length, revealed)) : adds.length
-      if (d === undefined) revealed -= adds.length
-      if (d === true) adds.forEach((t, j) => { list.push({ key: `a-${h.id}-${j}`, kind: 'add', text: t, hunk: h.id, settled: true }); finalLines.push(t) })
-      else if (d === undefined) {
-        for (let j = 0; j < h.remove; j += 1) list.push({ key: `d-${h.id}-${j}`, kind: 'del', text: original[h.start - 1 + j] ?? '', hunk: h.id })
-        for (let j = 0; j < shown; j += 1) list.push({ key: `a-${h.id}-${j}`, kind: 'add', text: adds[j], hunk: h.id })
-        if (shown >= adds.length) list.push({ key: `bar-${h.id}`, kind: 'bar', text: h.summary ?? '', hunk: h.id })
+      const removed = original.slice(h.start - 1, h.start - 1 + h.remove)
+      const shown = d === undefined ? Math.max(0, Math.min(h.insert.length, revealed)) : h.insert.length
+      if (d === undefined) revealed -= h.insert.length
+      const drafted = d !== undefined || streamed === null || shown > 0 || h.insert.length === 0
+      if (!drafted) {
+        removed.forEach((t, j) => list.push({ key: `c-${h.start + j}`, state: 'ctx', left: t, leftNum: h.start + j, right: t }))
+        return
+      }
+      const right = d === false ? removed : d === true ? h.insert : h.insert.slice(0, shown)
+      const state = d === undefined ? 'pending' : d ? 'kept' : 'dropped'
+      const count = Math.max(removed.length, right.length)
+      for (let j = 0; j < count; j += 1) {
+        list.push({
+          key: `h-${h.id}-${j}`,
+          state,
+          hunk: h.id,
+          left: j < removed.length ? removed[j] : undefined,
+          leftNum: j < removed.length ? h.start + j : undefined,
+          right: j < right.length ? right[j] : undefined,
+        })
       }
     }
     for (let i = 1; i <= original.length + 1; i += 1) {
       byStart.get(i)?.forEach((h) => emitHunk(h))
       if (i > original.length) break
-      const owner = removedBy.get(i)
-      if (!owner) {
-        list.push({ key: `c-${i}`, kind: 'ctx', text: original[i - 1] })
-        finalLines.push(original[i - 1])
-      } else if (decided[owner.id] === false) {
-        const j = i - owner.start
-        list.push({ key: `d-${owner.id}-${j}`, kind: 'ctx', text: original[i - 1], hunk: owner.id })
-        finalLines.push(original[i - 1])
-      } else if (decided[owner.id] === undefined) finalLines.push(original[i - 1])
+      if (!owned.has(i)) list.push({ key: `c-${i}`, state: 'ctx', left: original[i - 1], leftNum: i, right: original[i - 1] })
     }
-    return { rows: list, finalCode: finalLines.join('\n') }
+    return list
   }, [hunks, decided, original, streamed])
 
   const decide = (ids: string[], ok: boolean, label?: string) => {
@@ -196,7 +204,7 @@ export function DiffReview({
     const next = { ...decided }
     ids.forEach((id) => (next[id] = ok))
     setDecided(next)
-    setAnnounce(label ?? `${ids.length} ${ids.length === 1 ? 'change' : 'changes'} ${ok ? 'accepted' : 'rejected'}`)
+    setAnnounce(label ?? `${ids.length} ${ids.length === 1 ? 'change' : 'changes'} ${ok ? 'kept' : 'discarded'}`)
     if (hunks.every((h) => next[h.id] !== undefined)) {
       const yes = hunks.filter((h) => next[h.id]).map((h) => h.id)
       const no = hunks.filter((h) => !next[h.id]).map((h) => h.id)
@@ -215,7 +223,7 @@ export function DiffReview({
 
   const regenerate = () => {
     setDecided({})
-    setAnnounce('Generating a new suggestion')
+    setAnnounce('Drafting a new suggestion')
     if (reduced) setStreamed(null)
     else setStreamed(0)
   }
@@ -247,102 +255,144 @@ export function DiffReview({
     return () => window.clearTimeout(id)
   })
 
-  // Line numbers follow the view: removed lines under review have none.
-  let n = 0
-  const numbered = rows.map((r) => (r.kind === 'del' ? null : r.kind === 'bar' ? null : ++n))
+  const shownRows: Row[] = status === 'empty' ? original.map((t, i): Row => ({ key: `c-${i}`, state: 'ctx', left: t, leftNum: i + 1, right: t })) : rows
+  // Right hand numbers follow the lines the file will have.
+  let rightCount = 0
+  const rightNums = shownRows.map((r) => (r.right === undefined ? null : ++rightCount))
 
-  const footerState = (() => {
-    if (status === 'error') return { icon: <AlertCircle size={16} aria-hidden="true" className={styles.bad} />, text: 'Could not generate a suggestion' }
-    if (status === 'empty' || hunks.length === 0) return { icon: <Check size={16} aria-hidden="true" className={styles.ok} />, text: 'No changes suggested' }
-    if (streaming) return { icon: <span className={styles.spin} aria-hidden="true" />, text: 'Writing the suggestion' }
-    if (done) return { icon: <Check size={16} aria-hidden="true" className={styles.ok} />, text: accepted.length === 0 ? 'All changes rejected' : rejected.length === 0 ? 'All changes applied' : `${accepted.length} accepted, ${rejected.length} rejected` }
-    return { icon: <Eye size={16} aria-hidden="true" />, text: `${pending.length} ${pending.length === 1 ? 'change' : 'changes'} to review` }
+  const stateLine = (() => {
+    if (status === 'error') return { icon: <AlertCircle size={16} aria-hidden="true" className={styles.bad} />, text: 'Could not draft a suggestion' }
+    if (status === 'empty' || hunks.length === 0) return { icon: <Check size={16} aria-hidden="true" className={styles.ok} />, text: 'Nothing to change' }
+    if (streaming) return { icon: <span className={styles.spin} aria-hidden="true" />, text: 'Drafting the suggestion' }
+    if (done) return { icon: <Check size={16} aria-hidden="true" className={styles.ok} />, text: accepted.length === 0 ? 'Every change discarded' : rejected.length === 0 ? 'Every change kept' : `${accepted.length} kept, ${rejected.length} discarded` }
+    return { icon: <Eye size={16} aria-hidden="true" />, text: `${pending.length} ${pending.length === 1 ? 'change' : 'changes'} waiting for you` }
   })()
 
+  const showRail = status === 'ready' && hunks.length > 0
+
   return (
-    <section ref={root} className={cx(styles.card, className)} aria-label="Code suggestion" onPointerDown={() => setTouched(true)} onKeyDown={() => setTouched(true)}>
+    <section ref={root} data-house="" className={cx(styles.card, className)} aria-label="Proposed edit" onPointerDown={() => setTouched(true)} onKeyDown={() => setTouched(true)}>
       <header className={styles.head}>
-        <span className={styles.mark}>{model.mark ?? <Asterisk />}</span>
-        <div>
-          <h3 className={styles.title}>{instruction}</h3>
-          <p className={styles.model}>{model.name}</p>
+        <div className={styles.headText}>
+          <span className={styles.mark}>{model.mark ?? <KilnMark />}</span>
+          <div className={styles.titles}>
+            <h3 className={styles.title}>{instruction}</h3>
+            <p className={styles.model}>
+              {model.name}
+              <span className={styles.path}>
+                <span className={styles.dir}>{directory}/</span>
+                <span className={styles.file}>{fileName}</span>
+              </span>
+            </p>
+          </div>
         </div>
+        <span className={styles.actions}>
+          {status === 'error' ? (
+            onRetry && <Button variant="secondary" onClick={onRetry}>Retry</Button>
+          ) : (done || status === 'empty' || hunks.length === 0) ? (
+            hunks.length > 0 && <Button variant="secondary" onClick={regenerate}><RotateCw size={14} aria-hidden="true" />Draft again</Button>
+          ) : null}
+        </span>
       </header>
 
-      <div className={styles.panel}>
-        <div className={styles.tab}>
-          <span className={styles.lang} aria-hidden="true">TS</span>
-          <span className={styles.file}>{fileName}</span>
-          <span className={styles.dir}>{directory}</span>
-          {status === 'ready' && hunks.length > 0 && (
-            <span className={styles.counts} aria-label={`${totalAdds} lines added, ${totalDels} lines removed`}>
-              <span className={styles.plus}>+{totalAdds}</span>
-              <span className={styles.minus}>{'\u2212'}{totalDels}</span>
-            </span>
-          )}
-        </div>
+      <div className={styles.body} data-rail={showRail || undefined}>
+        {showRail && (
+          <aside className={styles.rail} aria-label="Changes">
+            <div className={styles.railHead}>
+              <div className={styles.railTitle}>
+                <h4 className={styles.railHeading}>Changes</h4>
+                <span className={styles.counts} aria-label={`${totalAdds} lines added, ${totalDels} lines removed`}>
+                  <span className={styles.plus}>+{totalAdds}</span>
+                  <span className={styles.minus}>{'\u2212'}{totalDels}</span>
+                </span>
+              </div>
+              <span className={styles.state}>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span key={stateLine.text} className={styles.stateInner} {...(reduced ? {} : fade)}>{stateLine.icon}{stateLine.text}</motion.span>
+                </AnimatePresence>
+              </span>
+              {!done && (
+                <span className={styles.bulk}>
+                  <Button size="sm" variant="secondary" disabled={streaming || !pending.length} onClick={() => decide(pending.map((h) => h.id), false)}>Discard all</Button>
+                  <Button size="sm" disabled={streaming || !pending.length} onClick={() => decide(pending.map((h) => h.id), true)}>
+                    Keep all<kbd className={styles.kbd}>Ctrl{'\u21b5'}</kbd>
+                  </Button>
+                </span>
+              )}
+            </div>
+            <ol className={styles.list}>
+              {hunks.map((h, index) => {
+                const d = decided[h.id]
+                const label = h.summary ?? `Change ${index + 1}`
+                return (
+                  <li key={h.id} className={styles.item} data-decision={d === undefined ? 'waiting' : d ? 'kept' : 'discarded'} data-active={active === h.id || undefined}>
+                    <button type="button" className={styles.itemTitle} aria-pressed={active === h.id} onClick={() => setActive(active === h.id ? null : h.id)}>
+                      <span className={styles.step}>{index + 1}</span>
+                      <span className={styles.summary}>{label}</span>
+                    </button>
+                    <span className={styles.itemMeta}>
+                      <span className={styles.itemCounts}>
+                        <span className={styles.plus}>+{h.insert.length}</span>
+                        <span className={styles.minus}>{'\u2212'}{h.remove}</span>
+                      </span>
+                      {d === undefined ? (
+                        <span className={styles.choice}>
+                          <Button size="sm" variant="ghost" disabled={streaming} aria-label={`Discard change: ${label}`} onClick={() => decide([h.id], false, `Discarded: ${label}`)}>Discard</Button>
+                          <Button size="sm" disabled={streaming} aria-label={`Keep change: ${label}`} onClick={() => decide([h.id], true, `Kept: ${label}`)}>Keep</Button>
+                        </span>
+                      ) : (
+                        <span className={styles.chip} data-decision={d ? 'kept' : 'discarded'}>{d ? 'Kept' : 'Discarded'}</span>
+                      )}
+                    </span>
+                  </li>
+                )
+              })}
+            </ol>
+            <p className={styles.hint}>Sample suggestion. Nothing is saved.</p>
+          </aside>
+        )}
+
         {status === 'error' ? (
           <div className={styles.errorBox} role="alert">
             <p>{error}</p>
             {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}>Retry</Button>}
           </div>
         ) : (
-          <div className={styles.code} role="region" tabIndex={0} aria-label={`Proposed changes to ${fileName}`}>
-            <AnimatePresence initial={false}>
-              {(status === 'empty' ? original.map((t, i): Row => ({ key: `c-${i}`, kind: 'ctx', text: t })) : rows).map((r, i) => {
-                const num = status === 'empty' ? i + 1 : numbered[i]
-                if (r.kind === 'bar') {
-                  const h = hunks.find((x) => x.id === r.hunk)
+          <div className={styles.compare} role="region" tabIndex={0} aria-label={`Proposed changes to ${fileName}`}>
+            <div className={styles.sheet}>
+              <div className={styles.columns} aria-hidden="true">
+                <span className={styles.columnName}>Before</span>
+                <span className={styles.columnName}>After</span>
+              </div>
+              <AnimatePresence initial={false}>
+                {shownRows.map((r, i) => {
+                  const edited = r.state === 'pending' || r.state === 'kept'
                   return (
-                    <motion.div key={r.key} className={styles.bar} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={transitions.collapse}>
-                      <div className={styles.barInner}>
-                        <span className={styles.summary}>{r.text}</span>
-                        <Button size="sm" variant="ghost" aria-label={`Reject change: ${r.text}`} onClick={() => h && decide([h.id], false, `Rejected: ${r.text}`)}>Reject</Button>
-                        <Button size="sm" aria-label={`Accept change: ${r.text}`} onClick={() => h && decide([h.id], true, `Accepted: ${r.text}`)}>Accept</Button>
+                    <motion.div key={r.key} className={styles.row} data-state={r.state} data-active={(r.hunk && r.hunk === active) || undefined} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={transitions.collapse}>
+                      <div className={styles.cell} data-side="before" data-empty={r.left === undefined || undefined}>
+                        <span className={styles.num} aria-hidden="true">{r.leftNum ?? ''}</span>
+                        <span className={styles.sign} aria-hidden="true">{edited && r.left !== undefined ? '\u2212' : ''}</span>
+                        <code className={styles.text}>
+                          {edited && r.left !== undefined && <span className={styles.srOnly}>Deleted line: </span>}
+                          {r.left !== undefined ? highlight(r.left) : ''}
+                        </code>
+                      </div>
+                      <div className={styles.cell} data-side="after" data-empty={r.right === undefined || undefined}>
+                        <span className={styles.num} aria-hidden="true">{rightNums[i] ?? ''}</span>
+                        <span className={styles.sign} aria-hidden="true">{edited && r.right !== undefined ? '+' : ''}</span>
+                        <code className={styles.text}>
+                          {r.state === 'pending' && r.right !== undefined && <span className={styles.srOnly}>New line: </span>}
+                          {r.right !== undefined ? highlight(r.right) : ''}
+                        </code>
                       </div>
                     </motion.div>
                   )
-                }
-                return (
-                  <motion.div key={r.key} className={styles.row} data-kind={r.kind} data-settled={r.settled || undefined} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={transitions.collapse}>
-                    <div className={styles.line}>
-                      <span className={styles.num} aria-hidden="true">{num ?? ''}</span>
-                      <span className={styles.sign} aria-hidden="true">{r.kind === 'add' && !r.settled ? '+' : r.kind === 'del' ? '\u2212' : ''}</span>
-                      <code className={styles.text}>
-                        {r.kind === 'add' && !r.settled && <span className={styles.srOnly}>Added: </span>}
-                        {r.kind === 'del' && <span className={styles.srOnly}>Removed: </span>}
-                        {highlight(r.text)}
-                      </code>
-                    </div>
-                  </motion.div>
-                )
-              })}
-            </AnimatePresence>
+                })}
+              </AnimatePresence>
+            </div>
           </div>
         )}
       </div>
-
-      <footer className={styles.foot}>
-        <span className={styles.state}>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={footerState.text} className={styles.stateInner} {...(reduced ? {} : fade)}>{footerState.icon}{footerState.text}</motion.span>
-          </AnimatePresence>
-        </span>
-        <span className={styles.actions}>
-          {status === 'error' ? (
-            onRetry && <Button variant="secondary" onClick={onRetry}>Retry</Button>
-          ) : done || status === 'empty' || hunks.length === 0 ? (
-            hunks.length > 0 && <Button variant="secondary" onClick={regenerate}><RotateCw size={14} aria-hidden="true" />Regenerate</Button>
-          ) : (
-            <>
-              <Button variant="secondary" disabled={streaming || !pending.length} onClick={() => decide(pending.map((h) => h.id), false)}>Reject all</Button>
-              <Button disabled={streaming || !pending.length} onClick={() => decide(pending.map((h) => h.id), true)}>
-                Accept all<kbd className={styles.kbd}>Ctrl{'\u21b5'}</kbd>
-              </Button>
-            </>
-          )}
-        </span>
-      </footer>
       <p className={styles.srOnly} role="status" aria-live="polite">{announce}</p>
     </section>
   )
@@ -360,7 +410,7 @@ export function DiffReviewDemo() {
         label="Scenario"
         value={scenario}
         onValueChange={(v) => setScenario(v as Scenario)}
-        options={[{ value: 'suggestion', label: 'Suggestion' }, { value: 'empty', label: 'No changes' }, { value: 'error', label: 'Error' }]}
+        options={[{ value: 'suggestion', label: 'Proposal' }, { value: 'empty', label: 'Already clean' }, { value: 'error', label: 'Error' }]}
       />
       {scenario === 'suggestion' && <DiffReview key={`s${run}`} defaultDecisions={{ a: true, b: true }} autoPlay />}
       {scenario === 'empty' && <DiffReview key="e" status="empty" />}

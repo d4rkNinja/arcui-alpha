@@ -5,15 +5,14 @@ import { transitions } from '../../../design-system/motion/presets'
 import { spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, compact, cx, seeded } from '../../../utilities/cx'
-import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { useWidth } from '../core/chart'
 import { niceTicks } from '../core/scale'
 import styles from './swarm-plot.module.css'
 
-/** A plain named item with one number per metric. Kept for simple use of SwarmPlot. */
+/** A plain named item with one number per metric. Used by SwarmPlot when you pass your own items. */
 export type Item = { name: string; values: Record<string, number> }
 
-/** Greedy dot packing: each dot takes the nearest free offset from the centre line. */
+/** Dot packing: each dot, left to right, takes the free offset closest to the centre line of its row. */
 export function pack(xs: number[], radius: number): number[] {
   const order = xs.map((x, i) => [x, i] as const).sort((a, b) => a[0] - b[0])
   const placed: [number, number][] = []
@@ -128,8 +127,8 @@ function layoutSwarm(items: BeeswarmItem[], metric: BeeswarmMetric, groupBy: str
   return { places, rows, band, scale, radius }
 }
 
-/** Every item as a dot, packed without overlap, that flows to its new place when the metric or rows change, with a brush to select a range. */
-export function Beeswarm({ data, metrics, metric, categories, groupBy = null, groupOrder, label, brush: brushProp, defaultBrush = null, onBrushChange, hiddenCategories, defaultHiddenCategories = [], onHiddenCategoriesChange, summarize, height = 340, emptyLabel = 'Nothing to show', className }: BeeswarmProps) {
+/** Every item as a dot, packed so none overlap. Dots glide to their new place when the measure or the rows change, and a drag across the plot selects a range. */
+export function Beeswarm({ data, metrics, metric, categories, groupBy = null, groupOrder, label, brush: brushProp, defaultBrush = null, onBrushChange, hiddenCategories, defaultHiddenCategories = [], onHiddenCategoriesChange, summarize, height = 340, emptyLabel = 'Every group is switched off', className }: BeeswarmProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const [wrap, width] = useWidth(560)
@@ -300,23 +299,10 @@ export function Beeswarm({ data, metrics, metric, categories, groupBy = null, gr
   const allHidden = shown.length === 0
 
   return (
-    <figure className={cx(styles.figure, className)}>
-      <div className={styles.meta}>
-        <ul className={styles.legend} aria-label="Categories">
-          {categories.map((c) => (
-            <li key={c.key}>
-              <button type="button" className={styles.key} aria-pressed={!hidden.includes(c.key)} onPointerEnter={() => setIsolate(c.key)} onPointerLeave={() => setIsolate(null)} onFocus={() => setIsolate(c.key)} onBlur={() => setIsolate(null)} onClick={() => toggle(c.key)}>
-                <span className={styles.swatch} style={{ background: color(c.key) }} aria-hidden="true" />
-                <span>{c.label}</span>
-                <span className={styles.count}>{data.filter((i) => i.category === c.key).length}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <p className={styles.summary} role="status" aria-live="polite">{summary}</p>
-      </div>
+    <figure className={cx(styles.figure, className)} data-house>
+      <p className={styles.summary} role="status" aria-live="polite">{summary}</p>
       <div ref={wrap} className={styles.plot} style={{ height: height + AXIS }}>
-        <div className={styles.surface} role="group" tabIndex={0} aria-label={`${label}. ${shown.length} dots by ${m.label}. Arrow keys move between dots.`} onKeyDown={onKey}
+        <div className={styles.surface} role="group" tabIndex={0} aria-label={`${label}. ${shown.length} dots plotted by ${m.label}. Arrow keys step between dots. Shift with left or right arrow selects a range.`} onKeyDown={onKey}
           onFocus={() => { if (!focusId) { const id = rowIds.find((r) => r.length)?.[0]; if (id) setFocusId(id) } }} onBlur={() => { setFocusId(null) }}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={() => setHover(null)}>
           <svg className={styles.svg} width={width} height={height + AXIS} viewBox={`0 0 ${width} ${height + AXIS}`} aria-hidden="true">
@@ -330,7 +316,7 @@ export function Beeswarm({ data, metrics, metric, categories, groupBy = null, gr
             {groupBy && layout.rows.map((row, ri) => (
               <g key={row}>
                 {ri > 0 && <line className={styles.rowLine} x1={0} x2={width} y1={layout.band * ri} y2={layout.band * ri} />}
-                <text className={styles.rowLabel} x={PAD} y={layout.band * ri + 14}>{row}</text>
+                <text className={styles.rowLabel} x={width - PAD} y={layout.band * ri + 14} textAnchor="end">{row}</text>
               </g>
             ))}
             {bx && <rect className={styles.brush} x={Math.min(bx[0], bx[1])} y={0} width={Math.abs(bx[1] - bx[0])} height={height} />}
@@ -354,6 +340,17 @@ export function Beeswarm({ data, metrics, metric, categories, groupBy = null, gr
           {allHidden && <p className={styles.empty}>{emptyLabel}</p>}
         </div>
       </div>
+      <ul className={styles.legend} aria-label="Categories">
+        {categories.map((c) => (
+          <li key={c.key}>
+            <button type="button" className={styles.key} aria-pressed={!hidden.includes(c.key)} onPointerEnter={() => setIsolate(c.key)} onPointerLeave={() => setIsolate(null)} onFocus={() => setIsolate(c.key)} onBlur={() => setIsolate(null)} onClick={() => toggle(c.key)}>
+              <span className={styles.swatch} style={{ background: color(c.key) }} aria-hidden="true" />
+              <span className={styles.keyName}>{c.label}</span>
+              <span className={styles.count}>{data.filter((i) => i.category === c.key).length}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
       <span className={styles.sr} role="status" aria-live="polite">{liveText}</span>
       <table className={styles.sr}>
         <caption>{label}</caption>
@@ -364,56 +361,74 @@ export function Beeswarm({ data, metrics, metric, categories, groupBy = null, gr
   )
 }
 
-/* ---------- sample customers ---------- */
-const plans = [
-  { key: 'self', label: 'Self-serve', count: 186 },
-  { key: 'mid', label: 'Mid-market', count: 79 },
-  { key: 'enterprise', label: 'Enterprise', count: 35 },
+/* ---------- sample courier runs ---------- */
+const vehicles = [
+  { key: 'road', label: 'Road bike', count: 150 },
+  { key: 'trike', label: 'Cargo trike', count: 90 },
+  { key: 'assist', label: 'Assist bike', count: 60 },
 ]
-const regionNames = ['North America', 'Europe', 'Asia Pacific', 'Latin America']
-const stems = ['Northwind', 'Lumen', 'Cedar', 'Brightline', 'Harbor', 'Pinecrest', 'Atlas', 'Granite', 'Juniper', 'Summit', 'Quartz', 'Meridian', 'Willow', 'Aster', 'Nimbus', 'Tidewater', 'Orchard', 'Keystone', 'Bluefin', 'Alder']
+const zoneNames = ['Harbour flats', 'Old rail yards', 'Hillside terraces', 'Market quarter']
+const shiftNames = ['Early', 'Midday', 'Evening']
+const stems = ['Fennel Bakery', 'Tarn Print Shop', 'Quill Pharmacy', 'Lowmarket Florist', 'Copper Kettle Cafe', 'Ember Hardware', 'Saltmarsh Books', 'Wren Tailors', 'Anchor Optician', 'Plover Records', 'Kiln Studio', 'Hollis Dental', 'Marrow Butcher', 'Tansy Apothecary', 'Gantry Bike Parts', 'Orrin Law Office', 'Pearl Laundry', 'Sedge Garden Supply', 'Cobble Toys', 'Dovecote Cheese']
 
-/** Three hundred sample customers with plan, region, MRR, seats and tenure. Deterministic. */
+/** Three hundred sample courier runs with vehicle, zone, shift, distance, minutes on the road and parcel load. Deterministic. */
 export function sampleCustomers(): BeeswarmItem[] {
   const r = seeded(29)
   const bell = () => (r() + r() + r() - 1.5) / 0.5
   const out: BeeswarmItem[] = []
   let n = 0
-  for (const plan of plans) {
-    for (let k = 0; k < plan.count; k++, n++) {
+  for (const v of vehicles) {
+    for (let k = 0; k < v.count; k++, n++) {
       const g = bell()
-      const mrr = plan.key === 'self' ? clamp(100 * Math.exp(g * 0.8), 22, 900) : plan.key === 'mid' ? clamp(2800 * Math.exp(g * 0.45), 700, 9000) : clamp(17000 * Math.exp(g * 0.4), 9000, 48000)
-      const seats = plan.key === 'self' ? 1 + Math.floor(r() * 11) : plan.key === 'mid' ? 15 + Math.floor(r() * 105) : 150 + Math.floor(r() * r() * 1050)
+      const km = v.key === 'road' ? clamp(6 * Math.exp(g * 0.5), 1, 22) : v.key === 'trike' ? clamp(4 * Math.exp(g * 0.45), 1, 12) : clamp(11 * Math.exp(g * 0.4), 4, 30)
+      const pace = v.key === 'road' ? 4.2 : v.key === 'trike' ? 6.5 : 3.1
+      const kg = v.key === 'road' ? clamp(2.5 * Math.exp(g * 0.7), 0.3, 12) : v.key === 'trike' ? clamp(40 * Math.exp(g * 0.5), 12, 160) : clamp(5 * Math.exp(g * 0.6), 0.5, 25)
       out.push({
-        id: `c${n + 1}`, label: `${stems[n % stems.length]} ${Math.floor(n / stems.length) + 1}`, category: plan.key,
-        values: { mrr: Math.round(mrr), seats, tenure: 1 + Math.floor(r() * 47) },
-        groups: { plan: plan.label, region: regionNames[Math.floor(r() * regionNames.length)] },
+        id: `r${n + 1}`, label: `${stems[n % stems.length]} drop ${Math.floor(n / stems.length) + 1}`, category: v.key,
+        values: { km: Math.round(km * 10) / 10, minutes: Math.max(6, Math.round(km * pace + r() * 8)), kg: Math.round(kg * 10) / 10 },
+        groups: { zone: zoneNames[Math.floor(r() * zoneNames.length)], shift: shiftNames[Math.floor(r() * shiftNames.length)] },
       })
     }
   }
   return out
 }
-const money = (v: number) => `$${compact(v)}`
-const customerMetrics: BeeswarmMetric[] = [
-  { key: 'mrr', label: 'MRR', scale: 'log', format: money },
-  { key: 'seats', label: 'Seats', scale: 'log' },
-  { key: 'tenure', label: 'Tenure', scale: 'linear', format: (v) => `${Math.round(v)} mo` },
+const num = (v: number) => `${Math.round(v * 10) / 10}`
+const runMetrics: BeeswarmMetric[] = [
+  { key: 'km', label: 'Distance', scale: 'linear', format: (v) => `${num(v)} km`, formatTick: num },
+  { key: 'minutes', label: 'Time on road', scale: 'linear', format: (v) => `${Math.round(v)} min`, formatTick: (v) => `${Math.round(v)}` },
+  { key: 'kg', label: 'Parcel load', scale: 'log', format: (v) => `${num(v)} kg`, formatTick: num },
 ]
-const customerCategories: BeeswarmCategory[] = plans.map((p) => ({ key: p.key, label: p.label }))
-const groupOrderPreset = { plan: ['Self-serve', 'Mid-market', 'Enterprise'], region: regionNames }
-const groupChoices = [{ value: 'all', label: 'All' }, { value: 'plan', label: 'Plan' }, { value: 'region', label: 'Region' }]
+const runCategories: BeeswarmCategory[] = vehicles.map((p) => ({ key: p.key, label: p.label }))
+const groupOrderPreset = { zone: zoneNames, shift: shiftNames }
+const groupChoices = [{ value: 'all', label: 'One row' }, { value: 'zone', label: 'Zone' }, { value: 'shift', label: 'Shift' }]
 
 export type SwarmPlotProps = {
-  /** Plain items to plot instead of the sample customers. Each has a name and one number per metric. */
+  /** Plain items to plot instead of the sample runs. Each has a name and one number per metric. */
   items?: Item[]
   /** Plot height in px. */
   height?: number
-  /** Heading of the card. */
+  /** Heading of the panel. */
   title?: string
 }
 
-/** A customers card: every account as a dot by MRR, seats or tenure, split into rows by plan or region, with a brush to select a range. */
-export function SwarmPlot({ items, height = 260, title = 'Customers' }: SwarmPlotProps) {
+/** One vertical set of choices in the side index. Exactly one option is pressed. */
+function Pick({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
+  return (
+    <div className={styles.pick} role="group" aria-label={label}>
+      <p className={styles.pickLabel}>{label}</p>
+      <ul className={styles.pickList}>
+        {options.map((o) => (
+          <li key={o.value}>
+            <button type="button" className={styles.pickBtn} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>{o.label}</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** A ledger of courier runs: a side index picks the measure and the rows, and every run is a dot you can brush to select a range. */
+export function SwarmPlot({ items, height = 260, title = 'Courier runs' }: SwarmPlotProps) {
   const custom = useMemo(() => {
     if (!items?.length) return null
     const keys = Object.keys(items[0].values)
@@ -423,28 +438,30 @@ export function SwarmPlot({ items, height = 260, title = 'Customers' }: SwarmPlo
       categories: [{ key: 'all', label: title }],
     }
   }, [items, title])
-  const customers = useMemo(() => sampleCustomers(), [])
-  const data = custom?.data ?? customers
-  const metrics = custom?.metrics ?? customerMetrics
-  const categories = custom?.categories ?? customerCategories
+  const runs = useMemo(() => sampleCustomers(), [])
+  const data = custom?.data ?? runs
+  const metrics = custom?.metrics ?? runMetrics
+  const categories = custom?.categories ?? runCategories
   const [metric, setMetric] = useState(metrics[0].key)
   const [group, setGroup] = useState('all')
   const active = metrics.some((m) => m.key === metric) ? metric : metrics[0].key
   const summarize = (list: BeeswarmItem[], brushed: boolean) => {
     if (custom) return brushed ? `${list.length} of ${data.length} selected` : `${list.length} items`
-    const total = list.reduce((s, i) => s + i.values.mrr, 0)
-    return brushed ? `${list.length} selected, ${money(total)} MRR` : `${list.length} customers, ${money(total)} MRR`
+    const total = list.reduce((s, i) => s + i.values.km, 0)
+    return brushed ? `${list.length} runs selected, ${num(total)} km` : `${list.length} runs, ${num(total)} km`
   }
   return (
-    <section className={styles.card} aria-label={title}>
+    <section className={styles.card} aria-label={title} data-house>
       <header className={styles.head}>
         <h3 className={styles.title}>{title}</h3>
-        <div className={styles.controls}>
-          <SegmentedControl label="Metric" value={active} onValueChange={setMetric} options={metrics.map((m) => ({ value: m.key, label: m.label }))} />
-          {!custom && <SegmentedControl label="Rows" value={group} onValueChange={setGroup} options={groupChoices} />}
-        </div>
       </header>
-      <Beeswarm data={data} metrics={metrics} metric={active} categories={categories} groupBy={custom || group === 'all' ? null : group} groupOrder={groupOrderPreset} label={`${title} by ${metrics.find((m) => m.key === active)?.label ?? active}`} height={height} summarize={summarize} />
+      <div className={styles.body}>
+        <nav className={styles.index} aria-label="Plot settings">
+          <Pick label="Measure" value={active} onChange={setMetric} options={metrics.map((m) => ({ value: m.key, label: m.label }))} />
+          {!custom && <Pick label="Split rows by" value={group} onChange={setGroup} options={groupChoices} />}
+        </nav>
+        <Beeswarm data={data} metrics={metrics} metric={active} categories={categories} groupBy={custom || group === 'all' ? null : group} groupOrder={groupOrderPreset} label={`${title} by ${metrics.find((m) => m.key === active)?.label ?? active}`} height={height} summarize={summarize} />
+      </div>
     </section>
   )
 }

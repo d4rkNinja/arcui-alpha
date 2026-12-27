@@ -1,6 +1,6 @@
 .demo {
   display: grid;
-  justify-items: end;
+  justify-items: start;
   gap: var(--space-6);
   width: 100%;
   max-width: 25rem;
@@ -11,11 +11,10 @@
   --paper: var(--ticket-paper, var(--surface-raised));
   position: relative;
   display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 25rem;
-  min-height: 12rem;
   margin-inline: auto;
-  filter: drop-shadow(0 1px 3px color-mix(in oklab, var(--foreground) 16%, transparent));
 }
 
 .body {
@@ -23,35 +22,34 @@
   z-index: 2;
   flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
   background: var(--paper);
   color: var(--foreground);
-  border-radius: var(--radius-surface) 0 0 var(--radius-surface);
-  -webkit-mask:
-    radial-gradient(circle at 100% 0, transparent 0 8px, black 8.5px) top / 100% 51% no-repeat,
-    radial-gradient(circle at 100% 100%, transparent 0 8px, black 8.5px) bottom / 100% 51% no-repeat;
-  mask:
-    radial-gradient(circle at 100% 0, transparent 0 8px, black 8.5px) top / 100% 51% no-repeat,
-    radial-gradient(circle at 100% 100%, transparent 0 8px, black 8.5px) bottom / 100% 51% no-repeat;
+  border: var(--frame-border);
+  border-bottom: 0;
+  border-radius: var(--frame-radius) var(--frame-radius) 0 0;
+}
+
+.root[data-torn] .body {
+  border-bottom: var(--frame-border);
+  border-radius: var(--frame-radius);
 }
 
 .stub {
-  position: relative;
   z-index: 1;
-  flex: 0 0 var(--stub-w, 104px);
+  flex: 0 0 auto;
+  min-height: var(--stub-h, 88px);
   display: flex;
-  background: var(--accent);
-  color: var(--accent-foreground);
-  border-radius: 0 var(--radius-surface) var(--radius-surface) 0;
+  box-sizing: border-box;
+  background: var(--surface-muted);
+  color: var(--foreground);
+  border: var(--frame-border);
+  border-top: 0;
+  border-radius: 0 0 var(--frame-radius) var(--frame-radius);
   cursor: grab;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  -webkit-mask:
-    radial-gradient(circle at 0 0, transparent 0 8px, black 8.5px) top / 100% 51% no-repeat,
-    radial-gradient(circle at 0 100%, transparent 0 8px, black 8.5px) bottom / 100% 51% no-repeat;
-  mask:
-    radial-gradient(circle at 0 0, transparent 0 8px, black 8.5px) top / 100% 51% no-repeat,
-    radial-gradient(circle at 0 100%, transparent 0 8px, black 8.5px) bottom / 100% 51% no-repeat;
 }
 
 .stub:active {
@@ -60,97 +58,104 @@
 
 .perf {
   position: absolute;
-  inset: var(--space-3) auto var(--space-3) 0;
-  width: 4px;
-  background: radial-gradient(circle, var(--accent-foreground) 1.3px, transparent 1.7px) 0 0 / 4px 7px repeat-y;
+  inset: 0 var(--space-3) auto;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--border-strong) 0 8px, transparent 8px 12px);
   pointer-events: none;
 }
 
 .stubContent {
   display: grid;
-  place-items: center;
   align-content: center;
   width: 100%;
-  padding: var(--space-4) var(--space-3);
+  padding: var(--space-4);
 }
 
 .sampleStub {
   display: grid;
-  gap: var(--space-1);
-  justify-items: center;
-  text-align: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'seat number' 'hint hint';
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  text-align: left;
 }
 
 .hint {
-  margin-bottom: var(--space-2);
-  color: var(--accent-foreground);
+  grid-area: hint;
+  color: var(--text-secondary);
   font-size: var(--text-xs);
   font-weight: 400;
 }
 
 .seat {
+  grid-area: seat;
+  color: var(--text-secondary);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.4;
+}
+
+.number {
+  grid-area: number;
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .sample {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: var(--space-5) var(--space-8) var(--space-5);
 }
 
-.sampleTop {
+.band {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.date {
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  font-weight: 400;
-}
-
-.titleBlock {
-  margin-top: var(--space-4);
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--frame-head);
+  border-bottom: var(--frame-border);
 }
 
 .title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
-  font-size: var(--text-xl);
-  font-weight: 400;
-  line-height: 1.2;
+  color: var(--accent-strong);
+  font-size: var(--text-base);
+  font-weight: 500;
 }
 
-.venue {
-  margin: var(--space-1) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  font-weight: 400;
+.ledger {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  gap: var(--space-3) var(--space-4);
 }
 
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
-  margin: auto 0 0;
-  padding-top: var(--space-3);
-  border-top: 1px dashed var(--border);
+.ledger > div {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
-.meta dt {
+.ledger dt {
   color: var(--text-secondary);
   font-size: var(--text-xs);
   font-weight: 400;
 }
 
-.meta dd {
-  margin: var(--space-1) 0 0;
+.ledger dd {
+  margin: 0;
   font-size: var(--text-sm);
   font-weight: 400;
+  overflow-wrap: anywhere;
 }
 
 .visuallyHidden {
@@ -163,7 +168,7 @@
 }
 
 @media (max-width: 420px) {
-  .sample {
-    padding-inline: var(--space-4);
+  .ledger {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

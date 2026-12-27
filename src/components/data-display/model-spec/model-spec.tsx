@@ -4,11 +4,12 @@ import { Brain, Check, FileText, Image as ImageIcon, Mic, Type, Video, Wrench, C
 import { useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
-import { fade } from '../../../design-system/motion/presets'
+import { fade, transitions } from '../../../design-system/motion/presets'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { InlineCounter } from '../../kit/kit'
+import { miniGlyphs } from './model-spec-art'
 import styles from './model-spec.module.css'
 
 export type ModelSpecShape = 'burst' | 'bloom' | 'ring' | 'star' | 'slash'
@@ -17,7 +18,7 @@ export interface ModelSpecModel {
   id: string
   name: string
   provider: string
-  /** Custom mark. Without it a generic mark is drawn from `shape`. */
+  /** Custom mark. Without it a tile mosaic is drawn from `shape`. */
   mark?: ReactNode
   summary?: string
   modalities?: ModelSpecModality[]
@@ -30,7 +31,7 @@ export interface ModelSpecModel {
   pricing?: { input: number; output: number; cachedInput?: number }
   /** Benchmark id to score. */
   scores?: Record<string, number>
-  /** Which generic mark to draw. */
+  /** Which pictured mark to draw. */
   shape?: ModelSpecShape
   /** CSS color for the mark. */
   color?: string
@@ -48,17 +49,17 @@ export interface ModelSpecBenchmark {
 export type ModelSpecView = 'details' | 'compare'
 
 const all: ModelSpecModality[] = ['text', 'image', 'pdf', 'audio', 'video', 'tools', 'reasoning']
-export const sampleModels: Record<'opus' | 'sonnet' | 'gpt' | 'gemini' | 'grok', ModelSpecModel> = {
-  opus: { id: 'claude-opus-5-5', name: 'Opus 5.5', provider: 'Anthropic', summary: 'Long-running agents and research.', modalities: ['text', 'image', 'pdf', 'tools', 'reasoning'], contextWindow: 1_000_000, maxOutput: 128_000, knowledgeCutoff: '2026-03', pricing: { input: 5, output: 25, cachedInput: 0.5 }, scores: { swe: 86.4, gpqa: 89.2, terminal: 68.3 }, shape: 'burst', color: 'color-mix(in oklab, var(--tone-amber) 45%, var(--tone-rose))' },
-  sonnet: { id: 'claude-sonnet-5-5', name: 'Sonnet 5.5', provider: 'Anthropic', summary: 'Balanced for everyday coding and analysis.', modalities: ['text', 'image', 'pdf', 'tools', 'reasoning'], contextWindow: 1_000_000, maxOutput: 64_000, knowledgeCutoff: '2026-03', pricing: { input: 3, output: 15, cachedInput: 0.3 }, scores: { swe: 62.2, gpqa: 68.7, terminal: 32.7 }, shape: 'bloom', color: 'color-mix(in oklab, var(--tone-amber) 45%, var(--tone-rose))' },
-  gpt: { id: 'gpt-6-1-sol', name: 'GPT 6.1 Sol', provider: 'OpenAI', summary: 'General purpose with strong tool use.', modalities: ['text', 'image', 'pdf', 'audio', 'tools', 'reasoning'], contextWindow: 400_000, maxOutput: 128_000, knowledgeCutoff: '2026-01', pricing: { input: 4, output: 20, cachedInput: 0.4 }, scores: { swe: 74, gpqa: 94, terminal: 44.7 }, shape: 'ring', color: 'var(--foreground)' },
-  gemini: { id: 'gemini-4-argon', name: 'Gemini 4 Argon', provider: 'Google', summary: 'Very long context across every modality.', modalities: ['text', 'image', 'pdf', 'audio', 'video', 'tools', 'reasoning'], contextWindow: 2_000_000, maxOutput: 64_000, knowledgeCutoff: '2026-02', pricing: { input: 2.5, output: 15, cachedInput: 0.25 }, scores: { swe: 66.4, gpqa: 84.9, terminal: 28.5 }, shape: 'star', color: 'var(--tone-sky)' },
-  grok: { id: 'grok-4-7', name: 'Grok 4.7', provider: 'xAI', summary: 'Fast reasoning with live search.', modalities: ['text', 'image', 'tools', 'reasoning'], contextWindow: 256_000, maxOutput: 32_000, knowledgeCutoff: '2025-12', pricing: { input: 3, output: 15, cachedInput: 0.75 }, scores: { swe: 56.7, gpqa: 79, terminal: 10.6 }, shape: 'slash', color: 'var(--text-secondary)' },
+export const sampleModels: Record<'ladle' | 'lite' | 'lido' | 'steam' | 'drift', ModelSpecModel> = {
+  ladle: { id: 'kelp-ladle-2', name: 'Ladle 2', provider: 'Kelpwork', summary: 'Answers rules and timetable questions at the front desk.', modalities: ['text', 'image', 'pdf', 'tools', 'reasoning'], contextWindow: 750_000, maxOutput: 96_000, knowledgeCutoff: '2026-08', pricing: { input: 3.6, output: 18.5, cachedInput: 0.45 }, scores: { rota: 86.3, rules: 91.1, queue: 68.9 }, shape: 'burst', color: 'var(--tone-teal)' },
+  lite: { id: 'kelp-ladle-2-lite', name: 'Ladle 2 Lite', provider: 'Kelpwork', summary: 'Quick answers for the lane board and the kiosk.', modalities: ['text', 'image', 'tools'], contextWindow: 500_000, maxOutput: 48_000, knowledgeCutoff: '2026-08', pricing: { input: 1.4, output: 7.5, cachedInput: 0.17 }, scores: { rota: 77.8, rules: 79.5, queue: 52.4 }, shape: 'bloom', color: 'var(--tone-sky)' },
+  lido: { id: 'lido-six-weir', name: 'Lido 6 Weir', provider: 'Lido Labs', summary: 'Good at sorting desk requests and booking changes.', modalities: ['text', 'image', 'pdf', 'audio', 'tools', 'reasoning'], contextWindow: 320_000, maxOutput: 80_000, knowledgeCutoff: '2026-01', pricing: { input: 4.8, output: 24, cachedInput: 0.6 }, scores: { rota: 88.7, rules: 84.2, queue: 61 }, shape: 'ring', color: 'var(--tone-amber)' },
+  steam: { id: 'cabin-steamroom-3', name: 'Steamroom 3', provider: 'Cabinworks', summary: 'Long memory for a whole season of notices.', modalities: ['text', 'image', 'pdf', 'audio', 'video', 'tools'], contextWindow: 1_500_000, maxOutput: 40_000, knowledgeCutoff: '2026-03', pricing: { input: 2.1, output: 11.5, cachedInput: 0.21 }, scores: { rota: 80.1, rules: 83.6, queue: 57.2 }, shape: 'star', color: 'var(--tone-violet)' },
+  drift: { id: 'eddy-drift-1-7', name: 'Drift 1.7', provider: 'Eddy Systems', summary: 'Fast replies with a live view of the lane board.', modalities: ['text', 'tools', 'reasoning'], contextWindow: 128_000, maxOutput: 24_000, knowledgeCutoff: '2025-11', pricing: { input: 2.9, output: 12.4, cachedInput: 0.5 }, scores: { rota: 66.9, rules: 72.3, queue: 41.8 }, shape: 'slash', color: 'var(--tone-rose)' },
 }
 export const sampleBenchmarks: ModelSpecBenchmark[] = [
-  { id: 'swe', name: 'SWE-bench Verified', shortName: 'SWE-bench', description: 'real GitHub issues resolved' },
-  { id: 'gpqa', name: 'GPQA Diamond', shortName: 'GPQA', description: 'graduate level science questions' },
-  { id: 'terminal', name: 'Terminal-Bench 2.0', shortName: 'Terminal-Bench', description: 'command line tasks completed' },
+  { id: 'rota', name: 'Timetable recall', shortName: 'Timetable', description: 'opening hour questions answered correctly' },
+  { id: 'rules', name: 'Rulebook answers', shortName: 'Rulebook', description: 'house rule questions answered correctly' },
+  { id: 'queue', name: 'Desk request triage', shortName: 'Desk triage', description: 'front desk requests sent to the right person' },
 ]
 
 const stops = [1e6, 5e6, 10e6, 25e6, 50e6, 100e6, 250e6, 500e6, 1e9]
@@ -75,10 +76,9 @@ const cutoffText = (v?: string) => {
   const m = /^(\d{4})-(\d{2})$/.exec(v)
   return m ? `${months[Number(m[2]) - 1]} ${m[1]}` : v
 }
-const SPAN = 60
 
-/* Dot matrix ------------------------------------------------------------- */
-const N = 22
+/* Tile mosaic ------------------------------------------------------------ */
+const N = 12
 const smooth = (edge: number, width: number) => Math.min(1, Math.max(0, edge / width))
 function weight(shape: ModelSpecShape, x: number, y: number) {
   const r = Math.hypot(x, y)
@@ -99,22 +99,25 @@ function weights(shape: ModelSpecShape) {
   return out
 }
 
-function DotMark({ shape, color, loading }: { shape: ModelSpecShape; color: string; loading: boolean }) {
+/** Pool tile mosaic: tiles light up and shrink in a wave as the shape changes. */
+function TileMark({ shape, color, loading }: { shape: ModelSpecShape; color: string; loading: boolean }) {
   const w = useMemo(() => weights(loading ? 'ring' : shape), [shape, loading])
   return (
-    <svg className={styles.dots} data-loading={loading || undefined} viewBox={`0 0 ${N * 5} ${N * 5}`} aria-hidden="true" style={{ color }}>
+    <svg className={styles.tiles} data-loading={loading || undefined} viewBox={`0 0 ${N * 6} ${N * 6}`} aria-hidden="true" style={{ color }}>
       {w.map((v, k) => {
         const i = k % N
         const j = Math.floor(k / N)
         const on = v > 0.08
         return (
-          <circle
+          <rect
             key={k}
-            className={styles.dot}
-            cx={i * 5 + 2.5}
-            cy={j * 5 + 2.5}
-            r="2.1"
-            style={{ transform: `scale(${on ? 0.25 + 0.75 * v : 0.3})`, opacity: on ? 1 : 0, ['--d' as string]: (i + j) / (N * 2) }}
+            className={styles.tile}
+            x={i * 6 + 0.8}
+            y={j * 6 + 0.8}
+            width="4.4"
+            height="4.4"
+            rx="0.8"
+            style={{ transform: `scale(${on ? 0.3 + 0.7 * v : 0.3})`, opacity: on ? 1 : 0, ['--d' as string]: (i + j) / (N * 2) }}
           />
         )
       })}
@@ -126,23 +129,20 @@ function MiniMark({ model, size = 16 }: { model: ModelSpecModel; size?: number }
   if (model.mark) return <span className={styles.mini} style={{ width: size, height: size }}>{model.mark}</span>
   const shape = model.shape ?? 'burst'
   return (
-    <svg className={styles.mini} width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" style={{ color: model.color ?? 'var(--foreground)' }}>
-      {(shape === 'burst' || shape === 'bloom') && [0, 45, 90, 135].map((a) => <line key={a} x1="8" y1={shape === 'burst' ? 1.5 : 3} x2="8" y2={shape === 'burst' ? 14.5 : 13} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" transform={`rotate(${a} 8 8)`} />)}
-      {shape === 'star' && <path d="M8 1.5c.6 3.6 2.9 5.9 6.5 6.5-3.6.6-5.9 2.9-6.5 6.5-.6-3.6-2.9-5.9-6.5-6.5C5.1 7.4 7.4 5.1 8 1.5z" fill="currentColor" />}
-      {shape === 'ring' && <><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" strokeWidth="1.4" /></>}
-      {shape === 'slash' && <><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M4 12 12 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></>}
+    <svg className={cx(styles.mini, styles.glyph)} width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+      {miniGlyphs[shape].map((d) => <path key={d} d={d} />)}
     </svg>
   )
 }
 
 const modalityIcons: Record<ModelSpecModality, { label: string; icon: ReactNode }> = {
-  text: { label: 'Text', icon: <Type size={16} aria-hidden="true" /> },
-  image: { label: 'Image', icon: <ImageIcon size={16} aria-hidden="true" /> },
-  pdf: { label: 'PDF', icon: <FileText size={16} aria-hidden="true" /> },
-  audio: { label: 'Audio', icon: <Mic size={16} aria-hidden="true" /> },
-  video: { label: 'Video', icon: <Video size={16} aria-hidden="true" /> },
-  tools: { label: 'Tools', icon: <Wrench size={16} aria-hidden="true" /> },
-  reasoning: { label: 'Reasoning', icon: <Brain size={16} aria-hidden="true" /> },
+  text: { label: 'Prose', icon: <Type size={14} aria-hidden="true" /> },
+  image: { label: 'Pictures', icon: <ImageIcon size={14} aria-hidden="true" /> },
+  pdf: { label: 'PDF', icon: <FileText size={14} aria-hidden="true" /> },
+  audio: { label: 'Audio', icon: <Mic size={14} aria-hidden="true" /> },
+  video: { label: 'Video', icon: <Video size={14} aria-hidden="true" /> },
+  tools: { label: 'Instruments', icon: <Wrench size={14} aria-hidden="true" /> },
+  reasoning: { label: 'Step by step', icon: <Brain size={14} aria-hidden="true" /> },
 }
 
 function useControlled<T>(value: T | undefined, initial: T, notify?: (v: T) => void) {
@@ -152,11 +152,11 @@ function useControlled<T>(value: T | undefined, initial: T, notify?: (v: T) => v
 }
 
 export interface ModelSpecProps {
-  /** The model the card describes. */
+  /** The model the sheet describes. */
   model?: ModelSpecModel
-  /** Other models, marked on every benchmark and pickable in the compare view. */
+  /** Other models, listed under every score and pickable in the compare view. */
   rivals?: ModelSpecModel[]
-  /** Benchmarks in order, one rail each. */
+  /** Benchmarks in order, one bar each. */
   benchmarks?: ModelSpecBenchmark[]
   /** Controlled view. */
   view?: ModelSpecView
@@ -180,7 +180,7 @@ export interface ModelSpecProps {
   currency?: string
   /** Labels prices and scores as sample data. */
   sample?: boolean
-  /** Shows a skeleton and an idling disc. */
+  /** Shows a skeleton and an idling mosaic. */
   loading?: boolean
   /** Replaces the body with an error message. */
   error?: string
@@ -188,7 +188,7 @@ export interface ModelSpecProps {
   onRetry?: () => void
   /** Called after Copy model id writes the id. */
   onCopyId?: (id: string) => void
-  /** Adds a primary select button to the footer. */
+  /** Adds a primary select button beside the prices. */
   onSelect?: (model: ModelSpecModel) => void
   /** Shows the select button as Selected. */
   selected?: boolean
@@ -198,10 +198,10 @@ export interface ModelSpecProps {
   className?: string
 }
 
-/** A model details card: the mark morphs between models, figures roll, a slider estimates monthly cost, benchmarks sit on rails. */
+/** A spec sheet for an assistant model. The monthly cost and its slider lead, prices sit beside them, a capability strip and two views follow: plain spec rows with score bars, or a side by side table against one rival. A tile mosaic changes shape with the model. */
 export function ModelSpec({
-  model = sampleModels.opus,
-  rivals = [sampleModels.sonnet, sampleModels.gpt, sampleModels.gemini, sampleModels.grok],
+  model = sampleModels.ladle,
+  rivals = [sampleModels.lite, sampleModels.lido, sampleModels.steam, sampleModels.drift],
   benchmarks = sampleBenchmarks,
   view: viewProp,
   defaultView = 'details',
@@ -209,7 +209,7 @@ export function ModelSpec({
   compareWith: compareProp,
   defaultCompareWith,
   onCompareWithChange,
-  defaultMonthlyTokens = 100_000_000,
+  defaultMonthlyTokens = 25_000_000,
   onMonthlyTokensChange,
   inputShare = 0.75,
   currency = 'USD',
@@ -241,11 +241,11 @@ export function ModelSpec({
   const volume = stops[stop]
   const monthly = (m: ModelSpecModel) => (m.pricing ? (volume * (inputShare * m.pricing.input + (1 - inputShare) * m.pricing.output)) / 1e6 : undefined)
   const cost = monthly(model)
-  const active = hover ? (pool.find((r) => r.id === hover) ?? model) : model
   const scored = benchmarks.filter((b) => model.scores?.[b.id] !== undefined)
   const comparing = view === 'compare' && !!rival
   const shape = model.shape ?? 'burst'
   const color = model.color ?? 'var(--foreground)'
+  const modalities = new Set(model.modalities ?? [])
 
   const copy = async () => {
     try {
@@ -265,10 +265,32 @@ export function ModelSpec({
 
   const price = (v: number | undefined, digits = 2) => (v === undefined ? <span className={styles.unlisted}>Not listed</span> : <InlineCounter value={v} prefix={symbol} decimals={digits} />)
 
+  const head = (
+    <header className={styles.head}>
+      <div className={styles.titleBox}>
+        <h2 className={styles.name}>{model.name}</h2>
+        <p className={styles.sub}>
+          <span className={styles.provider}>{model.provider}</span>
+          {model.summary && <span className={styles.muted}> {model.summary}</span>}
+        </p>
+        {!error && (
+          <p className={styles.idRow}>
+            <code className={styles.id}>{model.id}</code>
+            <button type="button" className={styles.copy} onClick={copy} aria-live="polite">
+              {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+              {copied ? 'Copied' : 'Copy identifier'}
+            </button>
+          </p>
+        )}
+      </div>
+      <div className={styles.markBox}>{model.mark ?? <TileMark shape={shape} color={color} loading={loading} />}</div>
+    </header>
+  )
+
   if (error) {
     return (
-      <article className={cx(styles.card, className)} aria-label={`${model.name} details`}>
-        <Header model={model} shape={shape} color={color} loading={false} view={view} setView={setView} canCompare={false} uid={uid} />
+      <article data-house="" className={cx(styles.card, className)} aria-label={`${model.name} details`}>
+        {head}
         <div className={styles.error} role="alert">
           <p>{error}</p>
           {onRetry && <Button variant="secondary" size="sm" onClick={onRetry}>Retry</Button>}
@@ -278,8 +300,68 @@ export function ModelSpec({
   }
 
   return (
-    <article className={cx(styles.card, className)} aria-label={`${model.name} details`} aria-busy={loading || undefined}>
-      <Header model={model} shape={shape} color={color} loading={loading} view={view} setView={setView} canCompare={pool.length > 0 && !loading} uid={uid} />
+    <article data-house="" className={cx(styles.card, className)} aria-label={`${model.name} details`} aria-busy={loading || undefined}>
+      {head}
+
+      <ul className={styles.modalities} aria-label="Inputs handled">
+        {all.map((m) => (
+          <li key={m} data-on={modalities.has(m) || undefined}>
+            {modalityIcons[m].icon}
+            <span>{modalityIcons[m].label}</span>
+            {!modalities.has(m) && <span className={styles.srOnly}>, not supported</span>}
+          </li>
+        ))}
+      </ul>
+
+      <section className={styles.hero} aria-label="Monthly estimate">
+        <div className={styles.estimate}>
+          <p className={styles.bill}>
+            <span className={styles.billValue}>{cost === undefined ? <span className={styles.unlisted}>Not listed</span> : <InlineCounter value={Math.round(cost)} prefix={symbol} />}</span>
+            <span className={styles.per}>a month at {tokenText(volume)} tokens</span>
+          </p>
+          <div className={styles.volume}>
+            <div className={styles.volumeHead}>
+              <label htmlFor={`${uid}-volume`}>Tokens per month</label>
+              <span className={styles.muted}>{tokenText(volume)} tokens</span>
+            </div>
+            <input
+              id={`${uid}-volume`}
+              className={styles.slider}
+              type="range"
+              min={0}
+              max={stops.length - 1}
+              step={1}
+              value={stop}
+              aria-valuetext={`${tokenText(volume)} tokens per month`}
+              style={{ ['--fill' as string]: `${(stop / (stops.length - 1)) * 100}%` }}
+              onChange={(e) => {
+                const next = Number(e.target.value)
+                setStop(next)
+                onMonthlyTokensChange?.(stops[next])
+              }}
+            />
+          </div>
+        </div>
+        <div className={styles.prices}>
+          <dl className={styles.priceList}>
+            <div><dt>Prompt side</dt><dd>{price(model.pricing?.input)}</dd></div>
+            <div><dt>Reply side</dt><dd>{price(model.pricing?.output)}</dd></div>
+            {model.pricing?.cachedInput !== undefined && <div><dt>Reused</dt><dd>{price(model.pricing.cachedInput)}</dd></div>}
+          </dl>
+          <p className={styles.unit}>Prices are per million tokens.</p>
+          {onSelect && (
+            <Button aria-pressed={selected} onClick={() => onSelect(model)}>
+              {selected ? <Check size={16} aria-hidden="true" /> : null}
+              {selected ? 'Selected' : selectLabel}
+            </Button>
+          )}
+        </div>
+      </section>
+
+      <div className={styles.views} role="group" aria-label={`${model.name} views`}>
+        <button type="button" className={styles.view} aria-pressed={!comparing} onClick={() => setView('details')}>Details</button>
+        <button type="button" className={styles.view} aria-pressed={comparing} disabled={(pool.length === 0 || loading) && !comparing} onClick={() => setView('compare')}>Side by side</button>
+      </div>
 
       <div className={styles.layers}>
         <div className={styles.layer} data-hidden={comparing || undefined} inert={comparing || undefined} aria-hidden={comparing || undefined}>
@@ -291,9 +373,9 @@ export function ModelSpec({
             <>
               <dl className={styles.facts}>
                 {[
-                  ['Context', tokenText(model.contextWindow)],
-                  ['Max output', tokenText(model.maxOutput)],
-                  ['Knowledge', cutoffText(model.knowledgeCutoff)],
+                  ['Memory window', tokenText(model.contextWindow)],
+                  ['Longest reply', tokenText(model.maxOutput)],
+                  ['Knows up to', cutoffText(model.knowledgeCutoff)],
                 ].map(([k, v]) => (
                   <div key={k} className={styles.fact}>
                     <dt>{k}</dt>
@@ -306,87 +388,48 @@ export function ModelSpec({
                 ))}
               </dl>
 
-              <div className={styles.cost}>
-                <p className={styles.bill}>
-                  <span className={styles.billValue}>{cost === undefined ? <span className={styles.unlisted}>Not listed</span> : <InlineCounter value={Math.round(cost)} prefix={symbol} />}</span>
-                  <span className={styles.per}>/mo</span>
-                </p>
-                <div className={styles.volume}>
-                  <div className={styles.volumeHead}>
-                    <label htmlFor={`${uid}-volume`}>Monthly volume</label>
-                    <span className={styles.muted}>{tokenText(volume)} tokens</span>
-                  </div>
-                  <input
-                    id={`${uid}-volume`}
-                    className={styles.slider}
-                    type="range"
-                    min={0}
-                    max={stops.length - 1}
-                    step={1}
-                    value={stop}
-                    aria-valuetext={`${tokenText(volume)} tokens per month`}
-                    style={{ ['--fill' as string]: `${(stop / (stops.length - 1)) * 100}%` }}
-                    onChange={(e) => {
-                      const next = Number(e.target.value)
-                      setStop(next)
-                      onMonthlyTokensChange?.(stops[next])
-                    }}
-                  />
-                </div>
-                <div className={styles.prices}>
-                  <dl className={styles.priceList}>
-                    <div><dt>Input</dt><dd>{price(model.pricing?.input)}</dd></div>
-                    <div><dt>Output</dt><dd>{price(model.pricing?.output)}</dd></div>
-                    {model.pricing?.cachedInput !== undefined && <div><dt>Cached</dt><dd>{price(model.pricing.cachedInput)}</dd></div>}
-                  </dl>
-                  <p className={styles.unit}>per 1M tokens</p>
-                </div>
-              </div>
-
               {scored.length > 0 && (
-                <section className={styles.bench} aria-label="Benchmarks">
-                  <div className={styles.benchHead}>
-                    <h3>Benchmarks{sample && <span className={styles.muted}> Sample data</span>}</h3>
-                    <span className={styles.activeName}>{active.name}</span>
-                  </div>
+                <section className={styles.bench} aria-label="Scorecards">
+                  <h3 className={styles.benchHead}>Scorecards{sample && <span className={styles.muted}> Illustrative figures</span>}</h3>
                   {scored.map((b) => {
-                    const entries = [model, ...pool].filter((m) => m.scores?.[b.id] !== undefined)
-                    const best = Math.max(...entries.map((m) => m.scores?.[b.id] ?? 0))
-                    const span = (b.max ?? 100) * (SPAN / 100)
-                    const shown = active.scores?.[b.id]
+                    const max = b.max ?? 100
+                    const own = model.scores?.[b.id] ?? 0
+                    const others = pool.filter((m) => m.scores?.[b.id] !== undefined)
+                    const ghost = hover ? pool.find((m) => m.id === hover)?.scores?.[b.id] : undefined
+                    const barStyle = { ['--p' as string]: Math.min(1, Math.max(0, own / max)) } as CSSProperties
                     return (
-                      <div key={b.id} className={styles.rail} title={`${b.name}${b.description ? `: ${b.description}` : ''}`}>
-                        <span className={styles.railLabel}>{b.shortName ?? b.name}</span>
-                        <span className={styles.track}>
-                          <span className={styles.line} aria-hidden="true" />
-                          {[...entries].sort((x, y) => (x.id === model.id ? 1 : y.id === model.id ? -1 : 0)).map((m) => {
-                            const s = m.scores?.[b.id] ?? 0
-                            const p = Math.min(1, Math.max(0, 1 - (best - s) / span))
-                            const own = m.id === model.id
-                            const style = { ['--p' as string]: p } as CSSProperties
-                            const inner = <MiniMark model={m} size={own ? 16 : 14} />
-                            return own ? (
-                              <span key={m.id} className={cx(styles.markWrap, styles.own)} style={style} data-ring="">{inner}<span className={styles.srOnly}>{m.name}: {s.toFixed(1)}</span></span>
-                            ) : (
+                      <div key={b.id} className={styles.row} title={`${b.name}${b.description ? `: ${b.description}` : ''}`}>
+                        <span className={styles.rowLabel}>{b.shortName ?? b.name}</span>
+                        <span className={styles.bar} style={barStyle}>
+                          <motion.span
+                            className={styles.barFill}
+                            initial={reduced ? false : { scaleX: 0 }}
+                            animate={{ scaleX: Math.min(1, Math.max(0, own / max)) }}
+                            transition={reduced ? transitions.instant : transitions.page}
+                          />
+                          {ghost !== undefined && <span className={styles.ghost} aria-hidden="true" style={{ ['--g' as string]: Math.min(1, Math.max(0, ghost / max)) } as CSSProperties} />}
+                        </span>
+                        <span className={styles.score}><InlineCounter value={own} decimals={1} /></span>
+                        <ul className={styles.others} aria-label={`Other models on ${b.shortName ?? b.name}`}>
+                          {others.map((m) => (
+                            <li key={m.id}>
                               <button
-                                key={m.id}
                                 type="button"
-                                className={styles.markWrap}
-                                style={style}
-                                data-ring={hover === m.id ? '' : undefined}
-                                aria-label={`${m.name}: ${s.toFixed(1)} on ${b.shortName ?? b.name}. Compare`}
+                                className={styles.other}
+                                data-on={hover === m.id || undefined}
                                 onPointerEnter={() => setHover(m.id)}
                                 onPointerLeave={() => setHover(null)}
                                 onFocus={() => setHover(m.id)}
                                 onBlur={() => setHover(null)}
                                 onClick={() => pick(m.id)}
                               >
-                                {inner}
+                                <MiniMark model={m} size={14} />
+                                <span>{m.name} {(m.scores?.[b.id] ?? 0).toFixed(1)}</span>
+                                <span className={styles.srOnly}> on {b.shortName ?? b.name}. Open side by side</span>
                               </button>
-                            )
-                          })}
-                        </span>
-                        <span className={styles.score}>{shown === undefined ? '\u2013' : <InlineCounter value={shown} decimals={1} />}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     )
                   })}
@@ -412,54 +455,7 @@ export function ModelSpec({
           )}
         </div>
       </div>
-
-      <footer className={styles.footer}>
-        <code className={styles.id}>{model.id}</code>
-        <span className={styles.footActions}>
-          <Button variant="secondary" onClick={copy} aria-live="polite">
-            {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-            {copied ? 'Copied' : 'Copy model id'}
-          </Button>
-          {onSelect && (
-            <Button aria-pressed={selected} onClick={() => onSelect(model)}>
-              {selected ? <Check size={16} aria-hidden="true" /> : null}
-              {selected ? 'Selected' : selectLabel}
-            </Button>
-          )}
-        </span>
-      </footer>
     </article>
-  )
-}
-
-function Header({ model, shape, color, loading, view, setView, canCompare, uid }: { model: ModelSpecModel; shape: ModelSpecShape; color: string; loading: boolean; view: ModelSpecView; setView: (v: ModelSpecView) => void; canCompare: boolean; uid: string }) {
-  const on = view === 'compare'
-  const modalities = new Set(model.modalities ?? [])
-  return (
-    <header className={styles.header}>
-      <div className={styles.markBox}>{model.mark ?? <DotMark shape={shape} color={color} loading={loading} />}</div>
-      <div className={styles.titleBox}>
-        <h2 className={styles.name}>{model.name}</h2>
-        <p className={styles.sub}>
-          <span className={styles.provider}>{model.provider}</span>
-          {model.summary && <span className={styles.muted}> {model.summary}</span>}
-        </p>
-        <ul className={styles.modalities} aria-label="Modalities">
-          {all.map((m) => (
-            <li key={m} data-on={modalities.has(m) || undefined} title={`${modalityIcons[m].label}: ${modalities.has(m) ? 'supported' : 'not supported'}`}>
-              {modalityIcons[m].icon}
-              <span className={styles.srOnly}>{modalityIcons[m].label}: {modalities.has(m) ? 'supported' : 'not supported'}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className={styles.toggleBox}>
-        <button type="button" id={`${uid}-compare`} role="switch" aria-checked={on} className={styles.switch} disabled={!canCompare && !on} onClick={() => setView(on ? 'details' : 'compare')}>
-          <span className={styles.thumb} />
-        </button>
-        <label htmlFor={`${uid}-compare`} className={styles.toggleLabel}>Compare</label>
-      </div>
-    </header>
   )
 }
 
@@ -467,9 +463,9 @@ function Compare({ model, rival, pool, benchmarks, onPick, symbol, monthly, samp
   type Row = { label: string; a?: number | string; b?: number | string; text: (v: number | string | undefined) => string; kind: 'size' | 'price' | 'score' | 'date' }
   const money = (v: number | string | undefined) => (typeof v === 'number' ? `${symbol}${v.toFixed(v < 100 && v % 1 ? 2 : 0)}` : 'Not listed')
   const rows: Row[] = [
-    { label: 'Context', a: model.contextWindow, b: rival.contextWindow, text: (v) => tokenText(v as number | undefined), kind: 'size' },
-    { label: 'Max output', a: model.maxOutput, b: rival.maxOutput, text: (v) => tokenText(v as number | undefined), kind: 'size' },
-    { label: 'Knowledge', a: model.knowledgeCutoff, b: rival.knowledgeCutoff, text: (v) => cutoffText(v as string | undefined), kind: 'date' },
+    { label: 'Memory window', a: model.contextWindow, b: rival.contextWindow, text: (v) => tokenText(v as number | undefined), kind: 'size' },
+    { label: 'Longest reply', a: model.maxOutput, b: rival.maxOutput, text: (v) => tokenText(v as number | undefined), kind: 'size' },
+    { label: 'Knows up to', a: model.knowledgeCutoff, b: rival.knowledgeCutoff, text: (v) => cutoffText(v as string | undefined), kind: 'date' },
     { label: 'Input price', a: model.pricing?.input, b: rival.pricing?.input, text: money, kind: 'price' },
     { label: 'Output price', a: model.pricing?.output, b: rival.pricing?.output, text: money, kind: 'price' },
     { label: 'Monthly cost', a: monthly(model), b: monthly(rival), text: (v) => (typeof v === 'number' ? `${symbol}${Math.round(v).toLocaleString('en-US')}` : 'Not listed'), kind: 'price' },
@@ -515,26 +511,26 @@ function Compare({ model, rival, pool, benchmarks, onPick, symbol, monthly, samp
           })}
         </tbody>
       </table>
-      {sample && <p className={cx(styles.muted, styles.sampleNote)}>Prices and scores are sample data.</p>}
+      {sample && <p className={cx(styles.muted, styles.sampleNote)}>Sample prices and scores, not a quote.</p>}
     </div>
   )
 }
 
 const demoOrder = [
-  { value: 'opus', label: 'Opus' },
-  { value: 'sonnet', label: 'Sonnet' },
-  { value: 'gpt', label: 'GPT' },
-  { value: 'gemini', label: 'Gemini' },
+  { value: 'ladle', label: 'Ladle' },
+  { value: 'lite', label: 'Lite' },
+  { value: 'lido', label: 'Lido' },
+  { value: 'steam', label: 'Steamroom' },
 ] as const
 
-/** The preview: the card with a switch between four models. */
+/** The preview: the sheet with a switch between four assistants. */
 export function ModelSpecDemo() {
-  const [key, setKey] = useState<keyof typeof sampleModels>('opus')
+  const [key, setKey] = useState<keyof typeof sampleModels>('ladle')
   const model = sampleModels[key]
   const rivals = Object.values(sampleModels).filter((m) => m.id !== model.id)
   return (
     <div className={styles.demo}>
-      <SegmentedControl label="Model" value={key} onValueChange={(v) => setKey(v as keyof typeof sampleModels)} options={demoOrder.map((o) => ({ value: o.value, label: o.label }))} />
+      <SegmentedControl label="Assistant" value={key} onValueChange={(v) => setKey(v as keyof typeof sampleModels)} options={demoOrder.map((o) => ({ value: o.value, label: o.label }))} />
       <ModelSpec model={model} rivals={rivals} />
     </div>
   )

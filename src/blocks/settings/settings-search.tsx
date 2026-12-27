@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { Bell, Building2, CalendarDays, Check, ChevronDown, Clock, CreditCard, Globe, KeyRound, LayoutGrid, Link2, Mail, Palette, Search, Shield, SlidersHorizontal, Type, Users, Zap, type LucideIcon } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { fade, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
@@ -23,7 +23,7 @@ const icons: Record<SettingIcon, LucideIcon> = {
 }
 
 export interface SettingsSearchProps {
-  /** Sections in page order. */
+  /** Sections in rail order. */
   sections?: SettingsSection[]
   /** Every setting, with its kind, options and search keywords. */
   settings?: SettingDefinition[]
@@ -31,9 +31,9 @@ export interface SettingsSearchProps {
   defaultValues?: Record<string, SettingValue>
   /** Setting ids listed in the search before anything is typed. */
   suggested?: string[]
-  /** Heading beside the search field. */
+  /** Heading on the left of the header band. */
   title?: string
-  /** Persists the draft. Resolve to confirm, reject to keep the bar open with Retry. Without it saving is simulated. */
+  /** Persists the draft. Resolve to confirm, reject to keep the Save group in the header with Retry. Without it saving is simulated. */
   onSave?: (values: Record<string, SettingValue>, changed: string[]) => Promise<void> | void
   /** Called on every edit with the full draft. */
   onValuesChange?: (values: Record<string, SettingValue>) => void
@@ -41,12 +41,12 @@ export interface SettingsSearchProps {
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error'
 
-/** Workspace settings on one scrolling page with a section nav, a search that grows into a palette and flies to the matching row, and an unsaved changes bar. Saving is simulated unless onSave is given. */
-export function SettingsSearch({ sections = settingsSections, settings = settingDefinitions, defaultValues = savedSettings, suggested = suggestedSettingIds, title = 'Settings', onSave, onValuesChange }: SettingsSearchProps) {
+/** Settings for a tasting room as a section rail beside one pane at a time. Each pane mixes sliders, radio cards, segmented pickers, switches and fields. A search opens over the header, switches to the right pane and focuses the matching row. Unsaved changes and the Save group sit in the header band. Saving is simulated unless onSave is given. */
+export function SettingsSearch({ sections = settingsSections, settings = settingDefinitions, defaultValues = savedSettings, suggested = suggestedSettingIds, title = 'Tasting room settings', onSave, onValuesChange }: SettingsSearchProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const later = useTimeout()
-  const content = useRef<HTMLDivElement>(null)
+  const pane = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const [baseline, setBaseline] = useState(defaultValues)
   const [values, setValues] = useState(defaultValues)
@@ -77,16 +77,18 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
   }
 
   const jump = (id: string) => {
-    const row = document.getElementById(`${uid}-row-${id}`)
-    const box = content.current
-    if (!row || !box) return
-    const top = row.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 24
-    box.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' })
-    row.querySelector<HTMLElement>('[data-control]')?.focus({ preventScroll: true })
-    setFlash(id)
-    later(() => setFlash(''), 1800)
     const def = settings.find((d) => d.id === id)
-    setMessage(`Jumped to ${def?.label ?? id}`)
+    if (!def) return
+    setSection(def.section)
+    setMessage(`Opened ${def.label} in ${sectionName(def.section)}`)
+    requestAnimationFrame(() => {
+      const row = document.getElementById(`${uid}-row-${id}`)
+      if (!row) return
+      row.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+      row.querySelector<HTMLElement>('[data-control]')?.focus({ preventScroll: true })
+      setFlash(id)
+      later(() => setFlash(''), 1800)
+    })
   }
   const pick = (id: string) => {
     setOpen(false)
@@ -104,29 +106,15 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
     setActive(0)
   }, [open, query])
 
-  const onSpy = () => {
-    const box = content.current
-    if (!box) return
-    const top = box.getBoundingClientRect().top
-    let found = sections[0]?.id ?? ''
-    for (const sec of sections) {
-      const node = document.getElementById(`${uid}-section-${sec.id}`)
-      if (node && node.getBoundingClientRect().top - top <= 48) found = sec.id
-    }
-    setSection(found)
-  }
   const goSection = (id: string) => {
-    const node = document.getElementById(`${uid}-section-${id}`)
-    const box = content.current
-    if (!node || !box) return
     setSection(id)
-    box.scrollTo({ top: node.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 16, behavior: reduced ? 'auto' : 'smooth' })
+    pane.current?.scrollTo({ top: 0, behavior: 'auto' })
   }
 
   const firstInvalid = settings.find((d) => errorOf(d))
   const doSave = async () => {
     if (firstInvalid) {
-      setMessage(`Fix ${firstInvalid.label} before saving`)
+      setMessage(`Correct ${firstInvalid.label} before saving`)
       jump(firstInvalid.id)
       return
     }
@@ -136,18 +124,18 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
       else await new Promise<void>((resolve) => later(resolve, 900))
       setBaseline(values)
       setSave('saved')
-      setMessage('Settings saved')
+      setMessage('Tasting room settings saved')
       later(() => setSave('idle'), 1800)
     } catch {
       setSave('error')
-      setMessage('Could not save settings')
+      setMessage('The settings were not saved')
     }
   }
   const discard = () => {
     setValues(baseline)
     setSave('idle')
     onValuesChange?.(baseline)
-    setMessage('Changes discarded')
+    setMessage('Edits discarded')
   }
 
   const onRootKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -167,15 +155,35 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
     else if (e.key === 'Tab') e.preventDefault()
   }
 
-  const showBar = changed.length > 0 || save === 'saved' || save === 'saving'
-  const barKey = save === 'saved' ? 'saved' : 'dirty'
+  const showDock = changed.length > 0 || save === 'saved' || save === 'saving'
+  const activeSection = sections.find((x) => x.id === section) ?? sections[0]
 
   return (
-    <div className={s.root} onKeyDown={onRootKey}>
+    <div data-house className={s.root} onKeyDown={onRootKey}>
       <header className={s.header}>
         <h3 className={s.title}>{title}</h3>
+        <AnimatePresence initial={false}>
+          {showDock && (
+            <motion.div className={s.dock} role="region" aria-label="Unsaved changes" data-state={save === 'saved' ? 'saved' : 'dirty'} {...fade}>
+              {save === 'saved' ? (
+                <span className={s.dockText}><Check size={14} aria-hidden="true" />Tasting room settings saved</span>
+              ) : (
+                <>
+                  <span className={s.dockText}>
+                    <InlineCounter value={changed.length} /> unsaved {changed.length === 1 ? 'change' : 'changes'}
+                    {save === 'error' && <span className={s.dockError}>Not saved</span>}
+                  </span>
+                  <span className={s.dockActions}>
+                    <button type="button" className={s.discard} onClick={discard} disabled={save === 'saving'}>Discard</button>
+                    <Button size="sm" loading={save === 'saving'} onClick={doSave}>{save === 'error' ? 'Retry' : 'Save'}</Button>
+                  </span>
+                </>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
         {!open && (
-          <motion.div layoutId={`${uid}-search`} className={s.searchWrap} transition={reduced ? { duration: 0 } : transitions.layout} style={{ borderRadius: 'var(--radius-pill)' }}>
+          <motion.div layoutId={`${uid}-search`} className={s.searchWrap} transition={reduced ? transitions.instant : transitions.layout}>
             <button ref={trigger} type="button" className={s.search} aria-haspopup="dialog" onClick={() => setOpen(true)}>
               <Search size={14} aria-hidden="true" /><span className={s.searchText}>Search settings</span><kbd className={s.kbd}>⌘K</kbd>
             </button>
@@ -184,79 +192,56 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
       </header>
 
       <div className={s.body}>
-        <nav className={s.nav} aria-label="Settings sections">
+        <nav className={s.rail} aria-label="Settings sections">
           {sections.map((sec) => {
             const Icon = icons[sec.icon]
-            const dirty = settings.some((d) => d.section === sec.id && changed.includes(d.id))
+            const count = settings.filter((d) => d.section === sec.id && changed.includes(d.id)).length
             return (
-              <button key={sec.id} type="button" className={s.navItem} aria-current={section === sec.id ? 'true' : undefined} onClick={() => goSection(sec.id)}>
-                {section === sec.id && <motion.span layoutId={`${uid}-nav`} className={s.navActive} transition={reduced ? { duration: 0 } : transitions.layout} />}
-                <Icon size={16} aria-hidden="true" /><span>{sec.label}</span>
-                {dirty && <><i className={s.dot} aria-hidden="true" /><span className={s.srOnly}>Edited</span></>}
+              <button key={sec.id} type="button" className={s.railItem} aria-current={section === sec.id ? 'true' : undefined} onClick={() => goSection(sec.id)}>
+                {section === sec.id && <motion.span layoutId={`${uid}-rail`} className={s.railMark} transition={reduced ? transitions.instant : transitions.layout} />}
+                <Icon size={14} aria-hidden="true" />
+                <span className={s.railText}>{sec.label}</span>
+                {count > 0 && <><i className={s.dot} aria-hidden="true" /><span className={s.srOnly}>{count} edited</span></>}
               </button>
             )
           })}
         </nav>
 
-        <div ref={content} className={s.content} onScroll={onSpy}>
-          {sections.map((sec) => (
-            <section key={sec.id} id={`${uid}-section-${sec.id}`} className={s.section} aria-labelledby={`${uid}-h-${sec.id}`}>
-              <h4 id={`${uid}-h-${sec.id}`} className={s.sectionTitle}>{sec.label}</h4>
+        <div ref={pane} className={s.pane}>
+          {activeSection && (
+            <motion.section key={activeSection.id} className={s.panel} aria-labelledby={`${uid}-h-${activeSection.id}`} {...fade}>
+              <header className={s.panelHead}>
+                <h4 id={`${uid}-h-${activeSection.id}`} className={s.panelTitle}>{activeSection.label}</h4>
+                <p className={s.panelHint}>{activeSection.description}</p>
+              </header>
               <div className={s.rows}>
-                {settings.filter((d) => d.section === sec.id).map((d) => {
-                  const Icon = icons[d.icon]
+                {settings.filter((d) => d.section === activeSection.id).map((d) => {
                   const err = errorOf(d)
                   const edited = values[d.id] !== baseline[d.id]
+                  const wide = d.kind === 'slider' || d.kind === 'radio'
                   return (
-                    <div key={d.id} id={`${uid}-row-${d.id}`} className={s.row} data-flash={flash === d.id ? '' : undefined} data-inline={d.kind === 'switch' ? '' : undefined}>
-                      <Icon size={16} className={s.rowIcon} aria-hidden="true" />
+                    <div key={d.id} id={`${uid}-row-${d.id}`} className={s.row} data-wide={wide ? '' : undefined} data-flash={flash === d.id ? '' : undefined}>
                       <div className={s.rowText}>
                         <span id={`${uid}-l-${d.id}`} className={s.rowLabel}>{d.label}{edited && <><i className={s.dot} aria-hidden="true" /><span className={s.srOnly}>Edited</span></>}</span>
                         <span id={`${uid}-d-${d.id}`} className={s.rowHint}>{d.description}</span>
                         {err && <span id={`${uid}-e-${d.id}`} role="alert" className={s.rowError}>{err}</span>}
                       </div>
                       <div className={s.control}>
-                        <Control def={d} value={values[d.id]} onChange={(v) => set(d.id, v)} ids={{ label: `${uid}-l-${d.id}`, desc: `${uid}-d-${d.id}${err ? ` ${uid}-e-${d.id}` : ''}` }} invalid={Boolean(err)} />
+                        <Control def={d} value={values[d.id]} onChange={(v) => set(d.id, v)} name={`${uid}-n-${d.id}`} ids={{ label: `${uid}-l-${d.id}`, desc: `${uid}-d-${d.id}${err ? ` ${uid}-e-${d.id}` : ''}` }} invalid={Boolean(err)} />
                       </div>
                     </div>
                   )
                 })}
               </div>
-            </section>
-          ))}
+            </motion.section>
+          )}
         </div>
       </div>
-
-      <AnimatePresence initial={false}>
-        {showBar && (
-          <motion.div className={s.barWrap} {...(reduced ? fade : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: 8 }, transition: transitions.spring })}>
-            <div className={s.bar} role="region" aria-label="Unsaved changes" data-state={barKey}>
-              <AnimatePresence mode="popLayout" initial={false}>
-                {save === 'saved' ? (
-                  <motion.span key="saved" className={s.barText} {...fade}><Check size={14} aria-hidden="true" />Settings saved</motion.span>
-                ) : (
-                  <motion.span key="dirty" className={s.barText} {...fade}>
-                    <InlineCounter value={changed.length} /> unsaved {changed.length === 1 ? 'change' : 'changes'}
-                    {save === 'error' && <span className={s.barError}>Could not save</span>}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-              {save !== 'saved' && (
-                <span className={s.barActions}>
-                  <button type="button" className={s.discard} onClick={discard} disabled={save === 'saving'}>Discard</button>
-                  <Button size="sm" loading={save === 'saving'} onClick={doSave}>{save === 'error' ? 'Retry' : 'Save'}</Button>
-                </span>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <AnimatePresence>
         {open && (
           <motion.div className={s.overlay} {...fade}>
-            <div className={s.scrim} onClick={close} aria-hidden="true" />
-            <motion.div layoutId={`${uid}-search`} className={s.palette} role="dialog" aria-modal="true" aria-label="Search settings" onKeyDown={onPaletteKey} transition={reduced ? { duration: 0 } : transitions.layout} style={{ borderRadius: 'var(--radius-panel)' }}>
+            <motion.div layoutId={`${uid}-search`} className={s.palette} role="dialog" aria-modal="true" aria-label="Search settings" onKeyDown={onPaletteKey} transition={reduced ? transitions.instant : transitions.layout}>
               <div className={s.paletteInput}>
                 <Search size={16} aria-hidden="true" />
                 <input
@@ -286,6 +271,7 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
                 {q && results.length === 0 && <li role="presentation" className={s.noResults}>No setting matches “{query}”.</li>}
               </ul>
             </motion.div>
+            <div className={s.scrim} onClick={close} aria-hidden="true" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -294,13 +280,58 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
   )
 }
 
-function Control({ def, value, onChange, ids, invalid }: { def: SettingDefinition; value: SettingValue; onChange: (v: SettingValue) => void; ids: { label: string; desc: string }; invalid: boolean }) {
+function Control({ def, value, onChange, ids, name, invalid }: { def: SettingDefinition; value: SettingValue; onChange: (v: SettingValue) => void; ids: { label: string; desc: string }; name: string; invalid: boolean }) {
   const Icon = icons[def.icon]
   if (def.kind === 'switch') {
     return <Switch data-control="" checked={value === true} onCheckedChange={onChange} aria-labelledby={ids.label} aria-describedby={ids.desc} />
   }
   if (def.kind === 'segmented') {
     return <SegmentedControl label={def.label} value={String(value)} onValueChange={onChange} options={def.options ?? []} />
+  }
+  if (def.kind === 'slider') {
+    const min = def.min ?? 0
+    const max = def.max ?? 100
+    const num = Number(value)
+    const pct = max > min ? Math.round(((num - min) / (max - min)) * 100) : 0
+    const text = `${num}${def.unit ?? ''}`
+    return (
+      <div className={s.slider}>
+        <input
+          type="range"
+          data-control=""
+          className={s.range}
+          style={{ '--fill': `${pct}%` } as CSSProperties}
+          min={min}
+          max={max}
+          step={def.step ?? 1}
+          value={num}
+          aria-labelledby={ids.label}
+          aria-describedby={ids.desc}
+          aria-valuetext={text}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <span className={s.sliderEnds} aria-hidden="true"><span>{min}{def.unit}</span><span>{max}{def.unit}</span></span>
+        <output className={s.sliderValue} aria-hidden="true">{text}</output>
+      </div>
+    )
+  }
+  if (def.kind === 'radio') {
+    return (
+      <div className={s.cards} role="radiogroup" aria-labelledby={ids.label} aria-describedby={ids.desc}>
+        {(def.options ?? []).map((o) => {
+          const checked = String(value) === o.value
+          return (
+            <label key={o.value} className={s.card} data-checked={checked ? '' : undefined}>
+              <input type="radio" className={s.radio} name={name} value={o.value} checked={checked} data-control={checked ? '' : undefined} onChange={() => onChange(o.value)} />
+              <span className={s.cardBody}>
+                <span className={s.cardLabel}>{o.label}</span>
+                {o.hint && <span className={s.cardHint}>{o.hint}</span>}
+              </span>
+            </label>
+          )
+        })}
+      </div>
+    )
   }
   if (def.kind === 'select') {
     return (

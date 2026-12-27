@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Bell, Check, GitBranch, Minus, Plus, Search, UserPlus } from 'lucide-react'
+import { ArrowRight, Check, Minus, Plus, UserPlus } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { transitions } from '../../design-system/motion/presets'
 import { duration } from '../../design-system/tokens/tokens'
@@ -9,6 +9,7 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { clamp, cx } from '../../utilities/cx'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
+import { bladeMark, tagMark } from './onboarding-tour-art'
 import s from './onboarding-tour.module.css'
 
 export interface TourStep {
@@ -23,11 +24,10 @@ export interface TourStep {
 }
 
 export const tourSteps: TourStep[] = [
-  { id: 'workspace', title: 'Set up your workspace', body: 'Your workspace name and logo are set.', target: 'brand', done: true },
-  { id: 'project', title: 'Create a project', body: 'Projects hold tasks, files and the people working on them. Start one from here.', target: 'create' },
-  { id: 'invite', title: 'Invite your team', body: 'Teammates see the same projects and can pick up tasks right away.', target: 'invite' },
-  { id: 'github', title: 'Connect GitHub', body: 'Link pull requests to tasks so status updates itself.', target: 'github' },
-  { id: 'notifications', title: 'Tune notifications', body: 'Choose which updates reach you, and which stay quiet.', target: 'notifications' },
+  { id: 'hours', title: 'Set shift hours', body: 'Saw slots are laid out inside these hours.', target: 'hours', done: true },
+  { id: 'slot', title: 'Book a saw slot', body: 'A slot reserves one saw for one block, so nobody cuts over it. Book the first one here.', target: 'book' },
+  { id: 'mason', title: 'Put a mason on the rota', body: 'A mason you add sees the rota and can take a free slot from the shop floor.', target: 'masons' },
+  { id: 'reader', title: 'Pair the slab tag reader', body: 'Each slab tag is read as it reaches a saw, so the block log fills itself.', target: 'reader' },
 ]
 
 export interface OnboardingTourProps {
@@ -43,19 +43,28 @@ export interface OnboardingTourProps {
   className?: string
 }
 
-interface Project {
+interface Booking {
   id: string
-  title: string
-  status: 'On track' | 'At risk' | 'Planning'
-  due: string
-  team: string[]
+  saw: number
+  day: number
+  label: string
+  /** Hours after the shift starts. */
+  at: number
 }
-const initialProjects: Project[] = [
-  { id: 'p1', title: 'Website refresh', status: 'On track', due: 'Oct 14', team: ['Emma Collins', 'Marcus Johnson', 'Jasmine Brooks'] },
-  { id: 'p2', title: 'Atlas mobile 2.0', status: 'At risk', due: 'Nov 2', team: ['Olivia Bennett', 'Sofia Ramirez'] },
-  { id: 'p3', title: 'Q4 pricing test', status: 'Planning', due: 'Dec 1', team: ['Ryan Sullivan', 'Hannah Walsh', 'Chloe Nguyen'] },
+const saws = ['Bridge saw', 'Wire saw', 'Hand bay']
+const days = ['Mon 9', 'Tue 10', 'Wed 11', 'Thu 12', 'Fri 13']
+const shifts = [
+  { id: 'early', label: 'Early', from: 6 },
+  { id: 'late', label: 'Late', from: 12 },
 ]
-const invitees = ['Ava Mitchell', 'Jordan Reyes', 'Mateo Alvarez', 'Tyler Hayes']
+const initialBookings: Booking[] = [
+  { id: 'b1', saw: 0, day: 0, label: 'Quay steps', at: 0 },
+  { id: 'b2', saw: 1, day: 1, label: 'Chapel sill', at: 2 },
+  { id: 'b3', saw: 2, day: 3, label: 'Gate cap', at: 1 },
+]
+const bookable = ['Weir coping', 'Well kerb', 'Stile post', 'Arch voussoir', 'Mill step']
+const startMasons = ['Odalys Fenn', 'Corwin Tate']
+const newcomers = ['Ines Marrow', 'Wystan Dray', 'Brannoch Lowe']
 const PAD = 4
 
 interface Rect {
@@ -65,34 +74,38 @@ interface Rect {
   h: number
 }
 
-function Face({ name, size }: { name: string; size: number }) {
-  return <img className={s.face} src={v2Avatar(name)} alt="" width={size} height={size} style={{ width: size, height: size }} />
+function Face({ name }: { name: string }) {
+  return <img className={s.face} src={v2Avatar(name)} alt="" />
 }
 
-function Ring({ value, max }: { value: number; max: number }) {
+/** A row of short segments, one per step, that fill as steps finish. */
+function Segments({ value, max }: { value: number; max: number }) {
   const reduced = useReducedMotion()
   return (
-    <svg className={s.ring} viewBox="0 0 40 40" aria-hidden>
-      <circle cx="20" cy="20" r="16" className={s.ringTrack} />
-      <motion.circle cx="20" cy="20" r="16" className={s.ringFill} initial={false} animate={{ pathLength: max ? value / max : 0 }} transition={reduced ? { duration: 0 } : transitions.spring} />
-    </svg>
+    <span className={s.segments} aria-hidden>
+      {Array.from({ length: max }, (_, i) => (
+        <span key={i} className={s.segment}>
+          <motion.span className={s.segmentFill} initial={false} animate={{ scaleX: i < value ? 1 : 0 }} transition={reduced ? transitions.instant : transitions.spring} />
+        </span>
+      ))}
+    </span>
   )
 }
 
-function CheckDot({ done }: { done: boolean }) {
+function StepBox({ done }: { done: boolean }) {
   const reduced = useReducedMotion()
   return (
-    <span className={cx(s.dot, done && s.dotDone)} aria-hidden>
+    <span className={cx(s.box, done && s.boxDone)} aria-hidden>
       {done && (
-        <svg viewBox="0 0 16 16" width="16" height="16">
-          <motion.path d="M4 8.5l2.5 2.5L12 5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={reduced ? { duration: 0 } : { duration: duration.considered }} />
+        <svg viewBox="0 0 16 16" width="100%" height="100%">
+          <motion.path d="M4 8.5l2.5 2.5L12 5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={reduced ? transitions.instant : { duration: duration.considered }} />
         </svg>
       )}
     </span>
   )
 }
 
-/** A corner checklist that flies to each part of the app and becomes the tour tooltip, with a progress ring and resume. */
+/** A weekly saw rota with a setup list docked in a right column. The list becomes a tooltip that points at each part of the screen, and folds to a pill you can reopen. */
 export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onProgress, onSkip, className }: OnboardingTourProps) {
   const uid = useId()
   const reduced = useReducedMotion()
@@ -108,14 +121,16 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
   const [note, setNote] = useState('')
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [rect, setRect] = useState<Rect | null>(null)
-  const [projects, setProjects] = useState(initialProjects)
-  const [team, setTeam] = useState<string[]>(['Emma Collins', 'Marcus Johnson', 'Jasmine Brooks'])
-  const [github, setGithub] = useState(false)
-  const [quiet, setQuiet] = useState(false)
+  const [bookings, setBookings] = useState(initialBookings)
+  const [masons, setMasons] = useState<string[]>(startMasons)
+  const [reader, setReader] = useState(false)
+  const [shift, setShift] = useState('early')
 
   const step = active !== null ? steps[active] : null
   const total = steps.length
   const doneCount = steps.filter((x) => completed.includes(x.id)).length
+  const nextOpen = steps.find((x) => !completed.includes(x.id))
+  const from = shifts.find((x) => x.id === shift)?.from ?? 6
 
   const measure = useCallback(() => {
     const f = frame.current
@@ -128,7 +143,7 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
     const r = el.getBoundingClientRect()
     setRect({ x: r.left - fr.left, y: r.top - fr.top, w: r.width, h: r.height })
   }, [step])
-  useLayoutEffect(() => measure(), [measure, projects.length, team.length, github])
+  useLayoutEffect(() => measure(), [measure, bookings.length, masons.length, reader, minimized, shift])
   useEffect(() => {
     const f = frame.current
     if (!f || typeof ResizeObserver === 'undefined') return
@@ -140,9 +155,9 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
     if (step) primary.current?.focus({ preventScroll: true })
   }, [step])
 
-  const advance = (from: number, done: string[], one: boolean) => {
+  const advance = (fromIndex: number, done: string[], one: boolean) => {
     setJustDone(false)
-    const next = one ? -1 : steps.findIndex((x, i) => i > from && !done.includes(x.id))
+    const next = one ? -1 : steps.findIndex((x, i) => i > fromIndex && !done.includes(x.id))
     if (next >= 0) {
       setActive(next)
       setNote(`${steps[next].title}. ${steps[next].body}`)
@@ -150,7 +165,7 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
       setActive(null)
       setSingle(false)
       setResume(null)
-      setNote(done.length >= total ? 'Tour finished. Every step is done.' : 'Tour finished.')
+      setNote(done.length >= total ? 'Walkthrough finished. Every step is done.' : 'Walkthrough finished.')
     }
   }
   const complete = (id: string) => {
@@ -159,7 +174,7 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
     if (!already) {
       setCompleted(nextDone)
       onProgress?.(nextDone)
-      setNote(`${steps.find((x) => x.id === id)?.title ?? id} done. ${nextDone.length} of ${total} done.`)
+      setNote(`${steps.find((x) => x.id === id)?.title ?? id} done. ${nextDone.length} of ${total} steps done.`)
     }
     if (active !== null && steps[active].id === id) {
       if (already) advance(active, nextDone, single)
@@ -183,7 +198,7 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
     setActive(null)
     setSingle(false)
     setJustDone(false)
-    setNote('Tour skipped. Resume from the checklist.')
+    setNote('Walkthrough skipped. Resume it from the setup list.')
   }
   const startTour = () => {
     const resumeAt = resume ? steps.findIndex((x) => x.id === resume) : -1
@@ -193,6 +208,17 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
   const act = (target: string) => {
     const hit = steps.find((x) => x.target === target)
     if (hit) complete(hit.id)
+  }
+  const book = () => {
+    const taken = new Set(bookings.map((b) => `${b.saw}-${b.day}`))
+    let free: { saw: number; day: number } | null = null
+    for (let d = 0; d < days.length && !free; d++) for (let w = 0; w < saws.length && !free; w++) if (!taken.has(`${w}-${d}`)) free = { saw: w, day: d }
+    if (free) {
+      const made: Booking = { id: `b${bookings.length + 1}`, saw: free.saw, day: free.day, label: bookable[(bookings.length - initialBookings.length) % bookable.length], at: bookings.length % 4 }
+      setBookings((p) => [...p, made])
+      setNote(`Booked ${made.label} on the ${saws[made.saw].toLowerCase()}, ${days[made.day]}.`)
+    }
+    act('book')
   }
 
   const shellKeys = (e: KeyboardEvent) => {
@@ -209,61 +235,88 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
     place = { left: clamp(rect.x + rect.w / 2 - tw / 2, 12, Math.max(12, size.w - tw - 12)), width: tw, ...(below ? { top: rect.y + rect.h + 12 } : { bottom: size.h - rect.y + 12 }) }
   }
   const mode = step && place ? 'tip' : minimized ? 'pill' : 'card'
-  const cta = doneCount >= total ? 'Replay tour' : resume ? 'Resume tour' : 'Start tour'
-  const morph = reduced ? { duration: 0 } : transitions.morph
-  const fade = reduced ? { duration: 0 } : transitions.enter
+  const cta = doneCount >= total ? 'Replay walkthrough' : resume ? 'Resume walkthrough' : 'Begin walkthrough'
+  const morph = reduced ? transitions.instant : transitions.morph
+  const fade = reduced ? transitions.instant : transitions.enter
   const shellStyle = mode === 'tip' && place ? place : undefined
+  const nextText = nextOpen ? `Next: ${nextOpen.title}` : 'Setup complete'
 
   return (
-    <div className={cx(s.frame, className)} ref={frame}>
-      <header className={s.top}>
-        <span className={s.brand} data-tour="brand">
-          <span className={s.logo} aria-hidden />
-          <span className={s.brandName}>Northwind</span>
-        </span>
-        <label className={s.search}>
-          <Search size={16} aria-hidden />
-          <input type="search" placeholder="Search" aria-label="Search projects" />
-        </label>
-        <span className={s.grow} />
-        <button type="button" className={s.bell} data-tour="notifications" aria-label={quiet ? 'Notifications tuned' : 'Notifications, 1 unread'} aria-pressed={quiet} onClick={() => { setQuiet(!quiet); act('notifications') }}>
-          <Bell size={18} aria-hidden />
-          {!quiet && <span className={s.unread} aria-hidden />}
-        </button>
-        <button type="button" className={s.invite} data-tour="invite" aria-label="Invite" onClick={() => { setTeam((t) => (t.length < 3 + invitees.length ? [...t, invitees[t.length - 3]] : t)); act('invite') }}>
-          <span className={s.faces}>{team.slice(0, 4).map((n) => <Face key={n} name={n} size={24} />)}</span>
-          <UserPlus size={16} aria-hidden />
-          <span className={s.inviteLabel}>Invite</span>
-        </button>
-        <button type="button" className={s.create} data-tour="create" aria-label="New project" onClick={() => { setProjects((p) => [...p, { id: `p${p.length + 1}`, title: `Untitled project ${p.length - 2}`, status: 'Planning', due: 'Jan 5', team: ['Emma Collins'] }]); act('project') }}>
-          <Plus size={16} aria-hidden />
-          <span className={s.createLabel}>New project</span>
-        </button>
-      </header>
-      <main className={s.body}>
-        <h2 className={s.heading}>Projects <span className={s.muted}>{projects.length} active</span></h2>
-        <div className={s.grid}>
-          <AnimatePresence initial={false}>
-            {projects.map((p) => (
-              <motion.article key={p.id} className={s.project} layout={!reduced} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? { duration: 0 } : transitions.spring}>
-                <h3 className={s.projectTitle}>{p.title}</h3>
-                <div className={s.statusRow}>
-                  <span className={s.status}><i className={cx(s.statusDot, p.status === 'On track' ? s.ok : p.status === 'At risk' ? s.risk : s.plan)} aria-hidden />{p.status}</span>
-                  <span className={s.muted}>Due {p.due}</span>
-                </div>
-                <span className={s.faces}>{p.team.map((n) => <Face key={n} name={n} size={24} />)}</span>
-              </motion.article>
-            ))}
-          </AnimatePresence>
-        </div>
-        <button type="button" className={cx(s.github, github && s.githubOn)} data-tour="github" aria-pressed={github} onClick={() => { setGithub(!github); if (!github) act('github') }}>
-          <GitBranch size={20} aria-hidden />
-          <span>
-            <span className={s.githubTitle}>GitHub{github ? ' connected' : ''}</span>
-            <span className={s.muted}>{github ? 'Pull requests now link to tasks' : 'Link pull requests to tasks'}</span>
+    <div data-house="" className={cx(s.frame, className)} ref={frame}>
+      <div className={s.app} data-dock={mode === 'card' ? '' : undefined}>
+        <header className={s.top}>
+          <span className={s.brand}>
+            <span className={s.logo} aria-hidden dangerouslySetInnerHTML={{ __html: bladeMark }} />
+            <span className={s.brandName}>Hollowtor stoneworks</span>
           </span>
-        </button>
-      </main>
+          <div className={s.shifts} role="group" aria-label="Shift hours" data-tour="hours">
+            {shifts.map((x) => (
+              <button key={x.id} type="button" className={cx(s.shiftBtn, shift === x.id && s.shiftOn)} aria-pressed={shift === x.id} onClick={() => { setShift(x.id); act('hours') }}>
+                {x.label} {String(x.from).padStart(2, '0')}:00
+              </button>
+            ))}
+          </div>
+        </header>
+        <main className={s.body}>
+          <div className={s.headRow}>
+            <h2 className={s.heading}>Saw rota <span className={s.muted}>week of Jun 9, {bookings.length} slots booked</span></h2>
+            <button type="button" className={s.create} data-tour="book" aria-label="Book slot" onClick={book}>
+              <Plus size={16} aria-hidden />
+              <span className={s.createLabel}>Book slot</span>
+            </button>
+          </div>
+          <div className={s.rotaWrap} tabIndex={0} role="region" aria-label="Saw rota, scrolls sideways on narrow screens">
+            <table className={s.rota}>
+              <caption className={s.sr}>Saw bookings for the week of Jun 9</caption>
+              <thead>
+                <tr>
+                  <th scope="col"><span className={s.sr}>Saw</span></th>
+                  {days.map((d) => <th key={d} scope="col">{d}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {saws.map((saw, w) => (
+                  <tr key={saw}>
+                    <th scope="row">{saw}</th>
+                    {days.map((d, di) => {
+                      const b = bookings.find((x) => x.saw === w && x.day === di)
+                      return (
+                        <td key={d}>
+                          <AnimatePresence initial={false}>
+                            {b && (
+                              <motion.span key={b.id} className={s.slot} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.spring}>
+                                <span className={s.slotName}>{b.label}</span>
+                                <span className={s.slotTime}>{String(from + b.at).padStart(2, '0')}:00</span>
+                              </motion.span>
+                            )}
+                          </AnimatePresence>
+                        </td>
+                      )
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className={s.lower}>
+            <div className={s.masons}>
+              <span className={s.faces} role="img" aria-label={`Masons on the rota: ${masons.join(', ')}`}>{masons.map((n) => <Face key={n} name={n} />)}</span>
+              <span className={s.muted}>{masons.length} masons</span>
+              <button type="button" className={s.add} data-tour="masons" aria-label="Add mason" onClick={() => { setMasons((t) => (t.length < startMasons.length + newcomers.length ? [...t, newcomers[t.length - startMasons.length]] : t)); act('mason') }}>
+                <UserPlus size={16} aria-hidden />
+                <span>Add mason</span>
+              </button>
+            </div>
+            <button type="button" className={cx(s.reader, reader && s.readerOn)} data-tour="reader" aria-pressed={reader} onClick={() => { setReader(!reader); if (!reader) act('reader') }}>
+              <span className={s.readMark} aria-hidden dangerouslySetInnerHTML={{ __html: tagMark }} />
+              <span className={s.readText}>
+                <span className={s.readTitle}>Slab tag reader{reader ? ' paired' : ''}</span>
+                <span className={s.muted}>{reader ? 'Tags are logged at each saw' : 'Log slabs as they reach a saw'}</span>
+              </span>
+            </button>
+          </div>
+        </main>
+      </div>
 
       <AnimatePresence>
         {step && rect && size.w > 0 && (
@@ -286,15 +339,15 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
         style={shellStyle}
         role={mode === 'tip' ? 'dialog' : 'region'}
         aria-modal={mode === 'tip' ? false : undefined}
-        aria-label={mode === 'tip' && step ? step.title : 'Get started'}
+        aria-label={mode === 'tip' && step ? step.title : 'Shop setup'}
         onKeyDown={shellKeys}
       >
         {mode === 'tip' && step ? (
           <motion.div key="tip" className={s.tip} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
-            <p className={s.tipCount}>{(active ?? 0) + 1} of {total}</p>
             <h3 className={s.tipTitle}>{step.title}</h3>
             <p className={s.tipBody}>{step.body}</p>
             <div className={s.tipActions}>
+              <span className={s.tipCount}>Step {(active ?? 0) + 1} of {total}</span>
               <button type="button" className={s.skip} onClick={skip}>Skip</button>
               <Button ref={primary} size="sm" onClick={() => complete(step.id)}>
                 {justDone ? <><Check size={14} aria-hidden /> Done</> : single || (active ?? 0) === total - 1 ? 'Finish' : 'Next'}
@@ -302,36 +355,36 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
             </div>
           </motion.div>
         ) : mode === 'pill' ? (
-          <motion.button key="pill" type="button" className={s.pillButton} onClick={() => setMinimized(false)} aria-label={`Open checklist, ${doneCount} of ${total} done`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
-            <Ring value={doneCount} max={total} />
-            <span>{doneCount} of {total} done</span>
+          <motion.button key="pill" type="button" className={s.pillButton} onClick={() => setMinimized(false)} aria-label={`Open setup list. ${nextText}, ${doneCount} of ${total} steps done`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
+            <Segments value={doneCount} max={total} />
+            <span className={s.pillText}>{nextText}</span>
           </motion.button>
         ) : (
-          <motion.div key="card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
+          <motion.div key="card" className={s.card} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
             <div className={s.cardHead}>
-              <Ring value={doneCount} max={total} />
-              <div className={s.cardTitles}>
-                <h3 className={s.cardTitle} id={`${uid}-t`}>Get started</h3>
-                <p className={s.muted}>{doneCount} of {total} done</p>
-              </div>
-              <button type="button" className={s.minimize} aria-label="Minimize checklist" onClick={() => setMinimized(true)}><Minus size={16} aria-hidden /></button>
+              <h3 className={s.cardTitle} id={`${uid}-t`}>Shop setup</h3>
+              <button type="button" className={s.minimize} aria-label="Tuck away the setup list" onClick={() => setMinimized(true)}><Minus size={16} aria-hidden /></button>
             </div>
-            <ul className={s.list} aria-labelledby={`${uid}-t`}>
-              {steps.map((x, i) => {
+            <Segments value={doneCount} max={total} />
+            <p className={s.next}>{nextText}<span className={s.sr}>. {doneCount} of {total} steps done.</span></p>
+            <ol className={s.list} aria-labelledby={`${uid}-t`}>
+              {steps.map((x) => {
                 const done = completed.includes(x.id)
                 return (
                   <li key={x.id} className={s.item}>
-                    <CheckDot done={done} />
-                    <span className={cx(s.itemTitle, done && s.itemDone)}>{x.title}<span className={s.sr}>{done ? ', done' : ''}</span></span>
-                    {!done && (
-                      <button type="button" className={s.show} aria-label={`Show me: ${x.title}`} onClick={() => start(i, true)}>
-                        Show me <ArrowRight size={14} aria-hidden />
-                      </button>
-                    )}
+                    <StepBox done={done} />
+                    <span className={s.itemText}>
+                      <span className={cx(s.itemTitle, done && s.itemDone)}>{x.title}<span className={s.sr}>{done ? ', done' : ''}</span></span>
+                      {!done && (
+                        <button type="button" className={s.show} aria-label={`Point out: ${x.title}`} onClick={() => start(steps.indexOf(x), true)}>
+                          Point out <ArrowRight size={14} aria-hidden />
+                        </button>
+                      )}
+                    </span>
                   </li>
                 )
               })}
-            </ul>
+            </ol>
             <Button className={s.cta} onClick={startTour}>{cta}</Button>
           </motion.div>
         )}

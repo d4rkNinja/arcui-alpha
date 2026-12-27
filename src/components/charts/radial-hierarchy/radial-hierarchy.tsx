@@ -39,41 +39,31 @@ function flatten(root: SunburstNode): Flat[] {
 const leafScale = (n: SunburstNode, k: { i: number }): SunburstNode =>
   n.children ? { ...n, children: n.children.map((c) => leafScale(c, k)) } : { ...n, value: Math.round(((n.value ?? 0) * (0.86 + 0.05 * ((k.i++ * 3) % 5))) / 10) * 10 }
 
+/** One desk group with its rehearsal hours by kind of session. */
+const desk = (id: string, label: string, items: [string, number][]): SunburstNode => ({
+  id,
+  label,
+  children: items.map(([name, value], i) => ({ id: `${id}/${i}`, label: name, value })),
+})
+const mix = (a: number, b: number, c: number): [string, number][] => [['Sectionals', a], ['Full rehearsals', b], ['Coaching', c]]
+
 const sampleData: SunburstNode = {
-  id: 'all',
-  label: 'All teams',
+  id: 'orchestra',
+  label: 'Whole orchestra',
   children: [
-    { id: 'platform', label: 'Platform', children: [
-      { id: 'platform/compute', label: 'Compute', children: [{ id: 'api', label: 'api-cluster', value: 18910 }, { id: 'batch', label: 'batch-workers', value: 8160 }, { id: 'spot', label: 'spot-pool', value: 4280 }] },
-      { id: 'platform/storage', label: 'Storage', children: [{ id: 'object', label: 'object-store', value: 5170 }, { id: 'snap', label: 'snapshots', value: 3500 }] },
-      { id: 'platform/network', label: 'Network', children: [{ id: 'egress', label: 'egress', value: 6100 }, { id: 'inter', label: 'inter-region', value: 3680 }] },
-    ] },
-    { id: 'data', label: 'Data', children: [
-      { id: 'data/warehouse', label: 'Warehouse', children: [{ id: 'wh', label: 'analytics-wh', value: 19000 }, { id: 'etl', label: 'etl-jobs', value: 8020 }, { id: 'adhoc', label: 'ad-hoc', value: 4000 }] },
-      { id: 'data/pipelines', label: 'Pipelines', children: [{ id: 'stream', label: 'streaming', value: 7000 }, { id: 'betl', label: 'batch-etl', value: 5100 }] },
-      { id: 'data/lake', label: 'Lake', children: [{ id: 'lake-store', label: 'lake-store', value: 4000 }, { id: 'catalog', label: 'catalog', value: 2980 }] },
-    ] },
-    { id: 'ml', label: 'ML', children: [
-      { id: 'ml/training', label: 'Training', children: [{ id: 'gpu', label: 'gpu-train', value: 28000 }, { id: 'tune', label: 'tuning', value: 10400 }] },
-      { id: 'ml/inference', label: 'Inference', children: [{ id: 'endpoints', label: 'endpoints', value: 9800 }, { id: 'binf', label: 'batch-infer', value: 5800 }] },
-      { id: 'ml/experiments', label: 'Experiments', children: [{ id: 'notebooks', label: 'notebooks', value: 4800 }, { id: 'tracking', label: 'tracking', value: 3000 }] },
-    ] },
-    { id: 'product', label: 'Product', children: [
-      { id: 'product/web', label: 'Web', children: [{ id: 'cdn', label: 'cdn', value: 5200 }, { id: 'app', label: 'app-servers', value: 4200 }] },
-      { id: 'product/mobile', label: 'Mobile', children: [{ id: 'push', label: 'push', value: 3400 }, { id: 'mbackend', label: 'backend', value: 4800 }] },
-    ] },
-    { id: 'security', label: 'Security', children: [
-      { id: 'security/monitoring', label: 'Monitoring', children: [{ id: 'siem', label: 'siem', value: 3300 }, { id: 'audit', label: 'audit-logs', value: 2000 }] },
-      { id: 'security/identity', label: 'Identity', children: [{ id: 'sso', label: 'sso', value: 2100 }, { id: 'vault', label: 'vault', value: 1500 }] },
-    ] },
+    { id: 'strings', label: 'Strings', children: [desk('violin1', 'First violins', mix(130, 220, 60)), desk('violin2', 'Second violins', mix(100, 220, 50)), desk('low-strings', 'Violas and cellos', mix(150, 220, 70)), desk('basses', 'Basses', mix(60, 220, 30))] },
+    { id: 'woodwinds', label: 'Woodwinds', children: [desk('flutes', 'Flutes and oboes', mix(70, 180, 40)), desk('reeds', 'Clarinets and bassoons', mix(60, 180, 30))] },
+    { id: 'brass', label: 'Brass', children: [desk('horns', 'Horns', mix(60, 160, 30)), desk('trumpets', 'Trumpets and trombones', mix(80, 160, 40)), desk('tuba', 'Tuba', mix(20, 160, 10))] },
+    { id: 'percussion', label: 'Percussion', children: [desk('timpani', 'Timpani', mix(40, 120, 20)), desk('mallets', 'Drum kit and mallets', mix(60, 120, 30))] },
+    { id: 'crew', label: 'Concert crew', children: [desk('stage', 'Stage team', [['Load-ins', 90], ['Sound checks', 60]]), desk('house', 'Front of house', [['Ushers', 40], ['Programmes', 30]])] },
   ],
 }
 const sampleDatasets: SunburstDataset[] = [
-  { id: 'aug', label: 'Aug', subtitle: 'August 2026', data: leafScale(sampleData, { i: 0 }) },
-  { id: 'sep', label: 'Sep', subtitle: 'September 2026', data: sampleData },
+  { id: 'autumn', label: 'Autumn', subtitle: 'Autumn term 2026', data: leafScale(sampleData, { i: 0 }) },
+  { id: 'spring', label: 'Spring', subtitle: 'Spring term 2027', data: sampleData },
 ]
 
-const money = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${(v / 1e3).toFixed(1)}K`)
+const hours = (v: number) => `${Math.round(v).toLocaleString('en-US')} h`
 const GLIDE = (duration.considered * 1000) / 3
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const SHADE = [100, 72, 48, 34]
@@ -112,11 +102,11 @@ function useGlide(target: number[], instant: boolean, initial: number[]) {
 }
 
 export type RadialHierarchyProps = {
-  /** Datasets to switch between. Each has a root: { id, label, value?, children? }. A branch's value is the sum of its children. */
+  /** Terms or periods to switch between. Each has a root: { id, label, value?, children? }. A branch's value is the sum of its children. */
   datasets?: SunburstDataset[]
-  /** What the chart shows. Shown as the title and names the chart for assistive technology. */
+  /** What the chart counts. Shown as the title and names the chart for assistive technology. */
   label?: string
-  /** Formats the centre value, legend, tooltip and table. */
+  /** Formats the centre value, ledger, tooltip and table. */
   formatValue?: (value: number) => string
   /** Rings shown around the centre at once. Fewer levels below a zoomed node fill the full radius. */
   depth?: number
@@ -126,7 +116,7 @@ export type RadialHierarchyProps = {
   focus?: string
   /** Initial centre when uncontrolled. Defaults to the root. */
   defaultFocus?: string
-  /** Called when a segment, breadcrumb, legend row or the centre zooms. */
+  /** Called when a segment, path step, ledger row or the centre changes the zoom. */
   onFocusChange?: (id: string) => void
   /** Controlled dataset id. */
   period?: string
@@ -134,7 +124,7 @@ export type RadialHierarchyProps = {
   defaultPeriod?: string
   /** Called when the dataset changes. */
   onPeriodChange?: (id: string) => void
-  /** Lists the children of the centre with values and shares, synced with the arcs. */
+  /** Shows the ledger of the centre's children with values, shares and share tracks, synced with the arcs. */
   legend?: boolean
   /** Shown in the centre when the total is zero. */
   emptyLabel?: string
@@ -142,11 +132,11 @@ export type RadialHierarchyProps = {
   className?: string
 }
 
-/** A hierarchy in rings: choose a segment and every arc swings around it as the new centre, with a breadcrumb back and a rolling total. */
+/** Rehearsal time in rings: pick a segment and the arcs swing around it, while a ledger beside the ring lists the same groups with share tracks. */
 export function RadialHierarchy({
   datasets = sampleDatasets,
-  label = 'Cloud spend',
-  formatValue = money,
+  label = 'Rehearsal hours',
+  formatValue = hours,
   depth = 3,
   size = 340,
   focus: focusProp,
@@ -156,7 +146,7 @@ export function RadialHierarchy({
   defaultPeriod = datasets[datasets.length - 1]?.id,
   onPeriodChange,
   legend = true,
-  emptyLabel = 'No data yet',
+  emptyLabel = 'No rehearsals logged',
   className,
 }: RadialHierarchyProps) {
   const reduced = useReducedMotion()
@@ -199,8 +189,7 @@ export function RadialHierarchy({
     for (const n of flat) {
       const inside = n.id !== f.id && n.chain.includes(f.id)
       if (!inside) {
-        const collapsed = n.id === f.id ? hole : hole
-        vec.push(n.a0, n.b0, collapsed, collapsed, 0)
+        vec.push(n.a0, n.b0, hole, hole, 0)
         continue
       }
       const a = span > 0 ? (n.a0 - f.a0) / span : 0
@@ -233,7 +222,7 @@ export function RadialHierarchy({
   const describe = (n: Flat) => {
     const parent = n.parent ? byId.get(n.parent) : undefined
     const path = n.chain.map((c) => byId.get(c)?.node.label).join(', ')
-    return `${path}, ${formatValue(n.value)}, ${percent(share(n, parent))} of ${parent?.node.label ?? 'total'}${n.kids.length ? ', press Enter to zoom in' : ''}`
+    return `${path}: ${formatValue(n.value)}, ${percent(share(n, parent))} of ${parent?.node.label ?? 'the total'}${n.kids.length ? '. Enter opens it' : ''}`
   }
   const announce = kb && byId.get(kb) ? describe(byId.get(kb)!) : ''
 
@@ -286,31 +275,19 @@ export function RadialHierarchy({
   const hoverNode = hover ? byId.get(hover) : undefined
   const crumbs = focusNode ? focusNode.chain.map((c) => byId.get(c)!).filter(Boolean) : []
   const empty = rootTotal <= 0
-  const centreSub = !focusNode ? '' : focusNode.parent ? `${percent(share(focusNode, root))} of total` : `${visibleKids.length} groups`
+  const centreSub = !focusNode ? '' : focusNode.parent ? `${percent(share(focusNode, root))} of the orchestra` : `${visibleKids.length} sections`
   const fade = reduced ? transitions.instant : transitions.enter
 
   return (
-    <div className={[s.root, className].filter(Boolean).join(' ')}>
+    <div className={[s.root, className].filter(Boolean).join(' ')} data-house>
       <figure className={s.card}>
         <figcaption className={s.head}>
-          <div>
-            <h3 className={s.title}>{label}</h3>
-            {dataset?.subtitle && <p className={s.subtitle}>{dataset.subtitle}</p>}
-          </div>
-          {datasets.length > 1 && (
-            <SegmentedControl
-              label="Period"
-              options={datasets.map((d) => ({ value: d.id, label: d.label }))}
-              value={dataset?.id ?? ''}
-              onValueChange={(v) => {
-                if (periodProp === undefined) setInnerPeriod(v)
-                onPeriodChange?.(v)
-              }}
-            />
-          )}
+          <h3 className={s.title}>{label}</h3>
+          {dataset?.subtitle && <p className={s.subtitle}>{dataset.subtitle}</p>}
         </figcaption>
 
-        <nav aria-label="Breadcrumb">
+        <nav className={s.pathBand} aria-label="Where you are">
+          <span className={s.pathLabel} aria-hidden="true">Viewing</span>
           <ol className={s.crumbs}>
             {crumbs.map((c, i) => (
               <motion.li key={c.id} initial={reduced ? false : { opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={fade}>
@@ -325,6 +302,48 @@ export function RadialHierarchy({
         </nav>
 
         <div className={s.body}>
+          {legend && (
+            <div className={s.ledger}>
+              <div className={s.ledgerHead} aria-hidden="true">
+                <span />
+                <span>Group</span>
+                <span>Hours</span>
+                <span>Share</span>
+              </div>
+              <ul className={s.list} aria-label="Groups in view">
+                {visibleKids.map((id) => {
+                  const n = byId.get(id)
+                  if (!n) return null
+                  const zoomable = n.kids.length > 0
+                  const fraction = share(n, focusNode)
+                  return (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        className={[s.row, zoomable ? s.rowZoom : '', hot === id ? s.rowOn : ''].filter(Boolean).join(' ')}
+                        style={{ '--hue': fillFor(n) } as CSSProperties}
+                        onClick={() => zoomable && setFocus(id)}
+                        onPointerEnter={() => setHover(id)}
+                        onPointerLeave={() => setHover(null)}
+                        onFocus={() => setHover(id)}
+                        onBlur={() => setHover(null)}
+                      >
+                        <span className={s.dot} aria-hidden="true" />
+                        <span className={s.rowName}>{n.node.label}</span>
+                        <span className={s.rowValue}>{formatValue(n.value)}</span>
+                        <span className={s.rowShare}>{percent(fraction)}</span>
+                        <span className={s.trackLine} aria-hidden="true">
+                          <span className={s.trackFill} style={{ transform: `scaleX(${fraction})` }} />
+                        </span>
+                        {zoomable && <span className={s.srText}>, open</span>}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
+
           <div className={s.stage} ref={stageRef} style={{ height: px }}>
             <div
               ref={ringRef}
@@ -344,7 +363,7 @@ export function RadialHierarchy({
               }}
             >
               <span id={hintId} className={s.live}>
-                Left and right arrows move between segments. Down arrow goes to the first child, up arrow to the parent. Enter zooms in. Escape zooms out.
+                Left and right arrows move between neighbouring segments. Down arrow goes inward to the first child, up arrow back to the parent. Enter opens a segment. Escape goes up one level.
               </span>
               <svg className={s.svg} width={px} height={px} viewBox={`0 0 ${px} ${px}`} aria-hidden="true">
                 {flat.map((n, idx) => {
@@ -405,7 +424,7 @@ export function RadialHierarchy({
                   )
                   const style: CSSProperties = { width: hole * 1.8, height: hole * 1.8 }
                   return focusNode.parent ? (
-                    <button type="button" className={s.center} style={style} aria-label={`Zoom out to ${byId.get(focusNode.parent)?.node.label ?? ''}`} onClick={() => setFocus(focusNode.parent!)}>
+                    <button type="button" className={s.center} style={style} aria-label={`Back out to ${byId.get(focusNode.parent)?.node.label ?? ''}`} onClick={() => setFocus(focusNode.parent!)}>
                       {content}
                     </button>
                   ) : (
@@ -425,49 +444,33 @@ export function RadialHierarchy({
                   transition={reduced ? transitions.instant : transitions.press}
                   aria-hidden="true"
                 >
-                  <b>{hoverNode.node.label}</b> {formatValue(hoverNode.value)}, {percent(share(hoverNode, hoverNode.parent ? byId.get(hoverNode.parent) : undefined))} of {hoverNode.parent ? byId.get(hoverNode.parent)?.node.label : 'total'}
+                  <b>{hoverNode.node.label}</b> {formatValue(hoverNode.value)}, {percent(share(hoverNode, hoverNode.parent ? byId.get(hoverNode.parent) : undefined))} of {hoverNode.parent ? byId.get(hoverNode.parent)?.node.label : 'the total'}
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-
-          {legend && (
-            <ul className={s.list} aria-label="Segments">
-              {visibleKids.map((id) => {
-                const n = byId.get(id)
-                if (!n) return null
-                const zoomable = n.kids.length > 0
-                return (
-                  <li key={id}>
-                    <button
-                      type="button"
-                      className={[s.row, zoomable ? s.rowZoom : '', hot === id ? s.rowOn : ''].filter(Boolean).join(' ')}
-                      style={{ '--hue': fillFor(n) } as CSSProperties}
-                      onClick={() => zoomable && setFocus(id)}
-                      onPointerEnter={() => setHover(id)}
-                      onPointerLeave={() => setHover(null)}
-                      onFocus={() => setHover(id)}
-                      onBlur={() => setHover(null)}
-                    >
-                      <span className={s.dot} aria-hidden="true" />
-                      <span className={s.rowName}>{n.node.label}</span>
-                      <span className={s.rowValue}>{formatValue(n.value)}</span>
-                      <span className={s.rowShare}>{percent(share(n, focusNode))}</span>
-                      {zoomable && <span className={s.srText}>, zoom in</span>}
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
         </div>
+
+        {datasets.length > 1 && (
+          <div className={s.foot}>
+            <SegmentedControl
+              label="Term"
+              options={datasets.map((d) => ({ value: d.id, label: d.label }))}
+              value={dataset?.id ?? ''}
+              onValueChange={(v) => {
+                if (periodProp === undefined) setInnerPeriod(v)
+                onPeriodChange?.(v)
+              }}
+            />
+          </div>
+        )}
 
         <div className={s.live} role="status" aria-live="polite">
           {announce}
         </div>
         <DataTable
           caption={`${label}, ${dataset?.label ?? ''}`}
-          head={['Path', 'Value', 'Share of parent']}
+          head={['Branch', 'Hours', 'Portion of the level above']}
           rows={flat.slice(1).map((n) => [n.chain.map((c) => byId.get(c)?.node.label).join(' / '), formatValue(n.value), percent(share(n, n.parent ? byId.get(n.parent) : undefined))])}
         />
       </figure>

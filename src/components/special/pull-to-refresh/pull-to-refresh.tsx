@@ -1,6 +1,6 @@
 'use client'
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
-import { Check, Receipt } from 'lucide-react'
+import { Check, Receipt, RefreshCw, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -9,12 +9,12 @@ import { cx } from '../../../utilities/cx'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import styles from './pull-to-refresh.module.css'
 
-/** One entry of the sample activity feed. */
+/** One entry of the sample harbour log. */
 export interface ActivityItem {
   id: string
-  /** Visual leading the row: a person's avatar, a check or a receipt. */
+  /** Marker in the trailing column: a person's avatar, a check or a receipt. */
   kind: 'person' | 'check' | 'receipt'
-  /** Who did it, shown in the strong colour. */
+  /** Who or what did it, shown in the strong colour. */
   actor: string
   /** The verb phrase, shown muted. */
   verb: string
@@ -22,39 +22,48 @@ export interface ActivityItem {
   target: string
   /** Optional quote under the sentence. */
   quote?: string
-  /** Source and time, such as "Checkout · 14 min ago". */
+  /** Place and time joined by " · ", such as "Quay office · 14 min ago". The part after the last separator goes in the time column. */
   meta: string
 }
 
 const initialItems: ActivityItem[] = [
-  { id: 'a1', kind: 'person', actor: 'Sarah Mitchell', verb: 'merged', target: 'Retry failed card payments', meta: 'Checkout · 14 min ago' },
-  { id: 'a2', kind: 'check', actor: 'Build 2481', verb: 'passed on', target: 'staging', meta: 'Deploys · 22 min ago' },
-  { id: 'a3', kind: 'person', actor: 'Marcus Reed', verb: 'commented on', target: 'Q4 roadmap', quote: '“Can search move to week 3? Filters depend on it.”', meta: 'Planning · 38 min ago' },
-  { id: 'a4', kind: 'receipt', actor: 'Halden Supply', verb: 'paid invoice', target: 'INV-2043', meta: '$4,820.00 · 1 hr ago' },
-  { id: 'a5', kind: 'person', actor: 'Priya Nair', verb: 'opened', target: 'Webhook retries', meta: 'Platform · 2 hr ago' },
-  { id: 'a6', kind: 'check', actor: 'Build 2480', verb: 'passed on', target: 'production', meta: 'Deploys · 3 hr ago' },
+  { id: 'a1', kind: 'receipt', actor: 'Brannoch Fisheries', verb: 'settled berth fee', target: 'BF-7120', meta: 'NOK 18,240.00 · 9 min ago' },
+  { id: 'a2', kind: 'check', actor: 'Tide gauge test', verb: 'passed at', target: 'Lantern mole', meta: 'Harbour works · 31 min ago' },
+  { id: 'a3', kind: 'check', actor: 'Fuel dock hose check', verb: 'cleared', target: 'Pump 3', meta: 'Safety · 47 min ago' },
+  { id: 'a4', kind: 'person', actor: 'Oskar Veldt', verb: 'asked about', target: 'the night tow', quote: '“Is the 02:10 tug still free once the grain ship docks?”', meta: 'Pilot office · 1 hr ago' },
+  { id: 'a5', kind: 'person', actor: 'Liesl Marchetti', verb: 'moved the ferry to', target: 'Berth 5', meta: 'Quay office · 3 hr ago' },
+  { id: 'a6', kind: 'receipt', actor: 'Saltmarsh Charters', verb: 'paid mooring deposit', target: 'MD-0388', meta: 'NOK 2,900.00 · yesterday' },
 ]
 
 const fresh: ActivityItem[] = [
-  { id: 'n1', kind: 'person', actor: 'Jonas Weber', verb: 'approved', target: 'Billing export', meta: 'Finance · just now' },
-  { id: 'n2', kind: 'check', actor: 'Build 2482', verb: 'passed on', target: 'staging', meta: 'Deploys · just now' },
-  { id: 'n3', kind: 'receipt', actor: 'Northgate Ltd', verb: 'paid invoice', target: 'INV-2044', meta: '$1,260.00 · just now' },
+  { id: 'n1', kind: 'person', actor: 'Torvald Ekeberg', verb: 'closed the swing bridge for', target: 'Pier 2 dredging', meta: 'Bridge cabin · just now' },
+  { id: 'n2', kind: 'receipt', actor: 'Northcape Cold Store', verb: 'paid berth fee', target: 'BF-7121', meta: 'NOK 6,415.00 · just now' },
+  { id: 'n3', kind: 'check', actor: 'Evening fender survey', verb: 'cleared', target: 'Berth 4', meta: 'Harbour works · just now' },
 ]
 
+function splitMeta(meta: string): { where: string; when: string } {
+  const i = meta.lastIndexOf(' · ')
+  return i < 0 ? { where: meta, when: '' } : { where: meta.slice(0, i), when: meta.slice(i + 3) }
+}
+
 function ActivityRow({ item }: { item: ActivityItem }) {
+  const { where, when } = splitMeta(item.meta)
   return (
     <div className={styles.row}>
-      <span className={styles.lead} aria-hidden="true">
-        {item.kind === 'person' && <img src={v2Avatar(item.actor)} alt="" className={styles.avatar} />}
-        {item.kind === 'check' && <Check size={16} className={styles.ok} />}
-        {item.kind === 'receipt' && <Receipt size={16} />}
-      </span>
       <div className={styles.body}>
         <p className={styles.line}>
           <span className={styles.strong}>{item.actor}</span> {item.verb} <span className={styles.strong}>{item.target}</span>
         </p>
         {item.quote && <p className={styles.quote}>{item.quote}</p>}
-        <p className={styles.meta}>{item.meta}</p>
+        <p className={styles.meta}>{where}</p>
+      </div>
+      <div className={styles.trail}>
+        <span className={styles.when}>{when}</span>
+        <span className={styles.marker} aria-hidden="true">
+          {item.kind === 'person' && <img src={v2Avatar(item.actor)} alt="" className={styles.avatar} />}
+          {item.kind === 'check' && <Check size={16} className={styles.ok} />}
+          {item.kind === 'receipt' && <Receipt size={16} />}
+        </span>
       </div>
     </div>
   )
@@ -70,11 +79,11 @@ function FeedRow({ index, pull, reduced, children }: { index: number; pull: Moti
 }
 
 export interface PullToRefreshProps<T = ActivityItem> {
-  /** Heading above the feed. */
+  /** Heading of the log. */
   title?: string
   /** Short status under the heading. A change rises in. */
   subtitle?: string
-  /** Rows in the feed. Leave out to use the built-in sample feed, which grows when refreshed. */
+  /** Rows in the log. Leave out to use the built-in sample log, which grows when refreshed. */
   items?: readonly T[]
   /** Stable key for each row. */
   getKey?: (item: T) => string
@@ -88,23 +97,23 @@ export interface PullToRefreshProps<T = ActivityItem> {
   doneLabel?: string
   /** Result shown when onRefresh rejects. */
   errorLabel?: string
-  /** Accessible name of the refresh button. */
+  /** Visible text and accessible name of the refresh button. */
   refreshLabel?: string
   /** Extra class on the root. */
   className?: string
 }
 
-/** A feed that refreshes when pulled past its top edge. A line in the gap stretches to the threshold, runs while loading, then gives way to the result. */
+/** A harbour log that refreshes when pulled past its top edge. A cable line above the rows fills to the threshold with a small marker riding it, the marker shuttles while loading, then the result replaces the status. The refresh button sits in the footer. */
 export function PullToRefresh<T = ActivityItem>({
-  title = 'Brightline activity',
-  subtitle = 'Updated 14 min ago',
+  title = 'Harbour log',
+  subtitle = 'Last synced 6 min ago',
   items,
   getKey,
   renderItem,
   onRefresh,
   threshold = 72,
-  doneLabel = 'Up to date',
-  errorLabel = 'Couldn’t refresh',
+  doneLabel = 'Log is current',
+  errorLabel = 'Could not refresh the log',
   refreshLabel = 'Refresh',
   className,
 }: PullToRefreshProps<T>) {
@@ -121,6 +130,7 @@ export function PullToRefresh<T = ActivityItem>({
   const max = threshold * 2.4
   const resist = useCallback((d: number) => max * (1 - Math.exp(-d / max)), [max])
   const progress = useTransform(pull, (v) => Math.min(1, v / threshold))
+  const cabinAt = useTransform(progress, (v) => `${v * 100}%`)
   const sheetY = useTransform(pull, (v) => (reduced ? 0 : v))
   const lineOpacity = useTransform(pull, [0, threshold * 0.25], [0, 1])
   const lineY = useTransform(pull, (v) => (reduced ? 0 : v / 2))
@@ -159,7 +169,7 @@ export function PullToRefresh<T = ActivityItem>({
             return batch.length ? [...batch.map((f, i) => ({ ...f, id: `${f.id}-${cur.length}-${i}` })), ...cur] : cur
           })
         }
-        result = '3 new updates'
+        result = '3 new entries'
       }
       const rest = 600 - (Date.now() - started)
       if (rest > 0) await new Promise<void>((resolve) => window.setTimeout(resolve, rest))
@@ -261,7 +271,7 @@ export function PullToRefresh<T = ActivityItem>({
   }
 
   return (
-    <section className={cx(styles.root, className)} aria-label={title}>
+    <section data-house className={cx(styles.root, className)} aria-label={title}>
       <header className={styles.header}>
         <div className={styles.heading}>
           <h2 className={styles.title}>{title}</h2>
@@ -273,21 +283,18 @@ export function PullToRefresh<T = ActivityItem>({
             </AnimatePresence>
           </div>
         </div>
-        <button type="button" className={styles.refresh} aria-label={refreshLabel} aria-disabled={busy} onClick={() => void refresh()}>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="2.6 3.2" aria-hidden="true" className={cx(styles.spinner, busy && styles.spinning)}>
-            <circle cx="12" cy="12" r="9" />
-          </svg>
-        </button>
       </header>
       <div className={styles.stage}>
         <motion.div className={styles.gap} aria-hidden="true" style={{ opacity: lineOpacity, y: lineY }}>
-          <motion.span className={cx(styles.line2, busy && styles.running)} data-armed={armed || undefined} style={busy ? undefined : { scaleX: progress }} />
+          <span className={styles.cable} />
+          <motion.span className={cx(styles.reach, busy && styles.running)} data-armed={armed || undefined} style={busy ? { scaleX: 1 } : { scaleX: progress }} />
+          <motion.span className={cx(styles.car, busy && styles.shuttle)} data-armed={armed || undefined} style={busy ? { left: reduced ? '50%' : 0 } : { left: cabinAt }} />
         </motion.div>
         <div
           ref={feed}
           className={styles.feed}
           role="region"
-          aria-label={`${title} feed`}
+          aria-label={`${title} entries`}
           tabIndex={0}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -305,6 +312,13 @@ export function PullToRefresh<T = ActivityItem>({
           </motion.ul>
         </div>
       </div>
+      <footer className={styles.footer}>
+        <span className={styles.count}>{list.length} entries</span>
+        <button type="button" className={styles.refresh} aria-disabled={busy} onClick={() => void refresh()}>
+          <RefreshCw size={16} aria-hidden="true" className={cx(styles.spinner, busy && styles.spinning)} />
+          {refreshLabel}
+        </button>
+      </footer>
       <p className={styles.srOnly} role="status" aria-live="polite">
         {busy ? 'Refreshing' : status}
       </p>
@@ -312,16 +326,18 @@ export function PullToRefresh<T = ActivityItem>({
   )
 }
 
-/** Preview with the Reset control shown beside the card. */
+/** The log with a Reset button and a hint underneath it, aligned to the left edge. */
 export function PullToRefreshDemo() {
   const [run, setRun] = useState(0)
   return (
-    <div className={styles.demo}>
+    <div data-house className={styles.demo}>
       <PullToRefresh key={run} />
-      <button type="button" className={styles.reset} onClick={() => setRun((n) => n + 1)}>
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="2.6 3.2" aria-hidden="true"><circle cx="12" cy="12" r="9" /></svg>
-        Reset
-      </button>
+      <div className={styles.foot}>
+        <p className={styles.hint}>Pull the log down, or press Refresh.</p>
+        <button type="button" className={styles.reset} onClick={() => setRun((n) => n + 1)}>
+          <RotateCcw size={14} aria-hidden="true" /> Reset
+        </button>
+      </div>
     </div>
   )
 }

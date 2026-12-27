@@ -25,32 +25,32 @@ export type ChordCategory = { id: string; label: string }
 export type ChordDataset = { id: string; label: string; subtitle?: string; matrix: number[][] }
 
 const sampleGroups: ChordGroup[] = [
-  { id: 'design', label: 'Design', category: 'build' },
-  { id: 'product', label: 'Product', category: 'build' },
-  { id: 'engineering', label: 'Engineering', category: 'build' },
-  { id: 'qa', label: 'QA', category: 'build' },
-  { id: 'support', label: 'Support', category: 'market' },
-  { id: 'sales', label: 'Sales', category: 'market' },
-  { id: 'data', label: 'Data', category: 'insight' },
+  { id: 'quayside', label: 'Quayside', category: 'water' },
+  { id: 'ferry', label: 'Ferry Steps', category: 'water' },
+  { id: 'market', label: 'Market Square', category: 'core' },
+  { id: 'rail', label: 'Rail Yard', category: 'core' },
+  { id: 'foundry', label: 'Foundry Yard', category: 'core' },
+  { id: 'hill', label: 'Hillcrest', category: 'hills' },
+  { id: 'orchard', label: 'Orchard Gate', category: 'hills' },
 ]
 const sampleCategories: ChordCategory[] = [
-  { id: 'build', label: 'Build' },
-  { id: 'market', label: 'Go to market' },
-  { id: 'insight', label: 'Insight' },
+  { id: 'water', label: 'Waterside' },
+  { id: 'core', label: 'Town core' },
+  { id: 'hills', label: 'Hill district' },
 ]
-const q3 = [
-  [0, 96, 60, 10, 16, 14, 20],
-  [70, 0, 120, 36, 40, 50, 40],
-  [40, 110, 0, 90, 70, 28, 40],
-  [6, 24, 100, 0, 30, 7, 20],
-  [20, 70, 110, 40, 0, 38, 40],
-  [10, 44, 24, 6, 30, 0, 60],
-  [14, 42, 30, 9, 40, 24, 0],
+const afternoon = [
+  [0, 52, 70, 44, 20, 12, 8],
+  [60, 0, 36, 22, 14, 8, 6],
+  [78, 42, 0, 110, 54, 34, 18],
+  [40, 20, 104, 0, 86, 22, 14],
+  [16, 12, 48, 80, 0, 10, 6],
+  [10, 6, 38, 20, 8, 0, 44],
+  [6, 4, 16, 12, 6, 38, 0],
 ]
-const q2 = q3.map((row, i) => row.map((v, j) => (i === j ? 0 : Math.round(v * (0.7 + 0.06 * ((i * 3 + j * 5) % 7))))))
+const morning = afternoon.map((row, i) => row.map((v, j) => (i === j ? 0 : Math.round(v * (0.7 + 0.06 * ((i * 3 + j * 5) % 7))))))
 const sampleDatasets: ChordDataset[] = [
-  { id: 'q2', label: 'Q2', subtitle: 'Tickets, Q2 2026', matrix: q2 },
-  { id: 'q3', label: 'Q3', subtitle: 'Tickets, Q3 2026', matrix: q3 },
+  { id: 'am', label: 'Morning', subtitle: 'Parcels handed on, morning shift', matrix: morning },
+  { id: 'pm', label: 'Afternoon', subtitle: 'Parcels handed on, afternoon shift', matrix: afternoon },
 ]
 
 const PAD = 0.012
@@ -114,17 +114,17 @@ function useGlide(target: number[], instant: boolean, initial: number[]) {
 }
 
 export type ChordChartProps = {
-  /** The groups around the ring, in order. A stable id keeps each arc across datasets. */
+  /** The depots around the ring, in order. A stable id keeps each arc across datasets. */
   groups?: ChordGroup[]
   /** Datasets to switch between. matrix[i][j] is the flow from groups[i] to groups[j]; the diagonal is ignored. */
   datasets?: ChordDataset[]
-  /** Names and order of the categories. The first four take the series hues and a legend names them. */
+  /** Names and order of the categories. The first four take the series hues and a key names them. */
   categories?: ChordCategory[]
-  /** What flows. Shown as the title and names the chart for assistive technology. */
+  /** What flows. Shown in the header band and names the chart for assistive technology. */
   label?: string
   /** Formats flows and totals. */
   formatValue?: (value: number) => string
-  /** Largest diameter in pixels. The ring is redrawn at the rendered size on narrow screens. */
+  /** Largest ring diameter in pixels. The ring is redrawn at the rendered size on narrow screens. */
   size?: number
   /** Controlled id of the isolated group. */
   active?: string | null
@@ -138,7 +138,7 @@ export type ChordChartProps = {
   defaultPeriod?: string
   /** Called when the dataset changes. */
   onPeriodChange?: (id: string) => void
-  /** Shows groups with what each sends. Rows isolate on hover, focus and click. */
+  /** Shows the margin column listing each group with what it hands on. Rows isolate on hover, focus and click. */
   legend?: boolean
   /** Shown when every flow is zero. */
   emptyLabel?: string
@@ -146,12 +146,12 @@ export type ChordChartProps = {
   className?: string
 }
 
-/** Flows between groups as ribbons around a ring; focus a group to isolate its links and switch periods to morph every arc. */
+/** Flows between groups drawn as ribbons inside a thin ring, with a margin column of totals. Focus a group to isolate its links, and switch datasets to morph every arc. */
 export function ChordChart({
   groups = sampleGroups,
   datasets = sampleDatasets,
   categories = groups === sampleGroups ? sampleCategories : undefined,
-  label = 'Team handoffs',
+  label = 'Parcel handoffs between depots',
   formatValue = String,
   size = 380,
   active: activeProp,
@@ -161,7 +161,7 @@ export function ChordChart({
   defaultPeriod = datasets[datasets.length - 1]?.id,
   onPeriodChange,
   legend = true,
-  emptyLabel = 'No flows yet',
+  emptyLabel = 'No handoffs recorded',
   className,
 }: ChordChartProps) {
   const reduced = useReducedMotion()
@@ -208,7 +208,7 @@ export function ChordChart({
   const px = clamp(Math.min(stageWidth, size), 200, size)
   const cx = px / 2
   const outer = px / 2 - 28
-  const inner = outer - 10
+  const inner = outer - 6
   const rib = inner - 3
   const colorOf = (g: number) => {
     const c = categories?.findIndex((x) => x.id === groups[g]?.category) ?? -1
@@ -262,10 +262,10 @@ export function ChordChart({
       y,
       body: (
         <>
-          <div>{names[g]}</div>
-          <div className={s.tipRow}>Sent<b>{formatValue(sent[g] ?? 0)}</b></div>
-          <div className={s.tipRow}>Received<b>{formatValue(received[g] ?? 0)}</b></div>
-          {top && <div className={s.tipNote}>Most with {names[top.j]}</div>}
+          <div className={s.tipName}>{names[g]}</div>
+          <div className={s.tipRow}>Handed on<b>{formatValue(sent[g] ?? 0)}</b></div>
+          <div className={s.tipRow}>Taken in<b>{formatValue(received[g] ?? 0)}</b></div>
+          {top && <div className={s.tipNote}>Busiest link: {names[top.j]}</div>}
         </>
       ),
     }
@@ -274,7 +274,7 @@ export function ChordChart({
   const announce = ribbonSel
     ? `${names[ribbonSel[0]]} to ${names[ribbonSel[1]]} ${formatValue(matrix[ribbonSel[0]]?.[ribbonSel[1]] ?? 0)}. ${names[ribbonSel[1]]} to ${names[ribbonSel[0]]} ${formatValue(matrix[ribbonSel[1]]?.[ribbonSel[0]] ?? 0)}.`
     : focusGroup !== null
-      ? `${names[focusGroup]}. Sent ${formatValue(sent[focusGroup] ?? 0)}, received ${formatValue(received[focusGroup] ?? 0)}.`
+      ? `${names[focusGroup]}. Handed on ${formatValue(sent[focusGroup] ?? 0)}, taken in ${formatValue(received[focusGroup] ?? 0)}.`
       : ''
 
   const togglePin = (g: number) => setPinned(pinned === groups[g]?.id ? null : (groups[g]?.id ?? null))
@@ -317,7 +317,7 @@ export function ChordChart({
   }
 
   return (
-    <div className={[s.root, className].filter(Boolean).join(' ')}>
+    <div className={[s.root, className].filter(Boolean).join(' ')} data-house>
       <figure className={s.card}>
         <figcaption className={s.head}>
           <div className={s.titles}>
@@ -326,7 +326,7 @@ export function ChordChart({
           </div>
           {datasets.length > 1 && (
             <SegmentedControl
-              label="Period"
+              label="Shift"
               options={datasets.map((d) => ({ value: d.id, label: d.label }))}
               value={dataset?.id ?? ''}
               onValueChange={(v) => {
@@ -338,6 +338,32 @@ export function ChordChart({
         </figcaption>
 
         <div className={s.body}>
+          {legend && (
+            <ul className={s.list} aria-label="Depots">
+              {groups.map((g, i) => (
+                <li key={g.id}>
+                  <button
+                    type="button"
+                    className={[s.row, focusGroup === i ? s.rowOn : '', focusGroup !== null && focusGroup !== i ? s.rowDim : ''].filter(Boolean).join(' ')}
+                    style={{ '--hue': colorOf(i) } as CSSProperties}
+                    aria-pressed={pinned === g.id}
+                    onClick={() => togglePin(i)}
+                    onPointerEnter={() => {
+                      setHoverRibbon(null)
+                      setHover(i)
+                    }}
+                    onPointerLeave={() => setHover(null)}
+                    onFocus={() => setHover(i)}
+                    onBlur={() => setHover(null)}
+                  >
+                    <span className={s.dot} aria-hidden="true" />
+                    <span className={s.rowName}>{g.label}</span>
+                    <span className={s.rowValue}>{formatValue(sent[i] ?? 0)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           <div className={s.stage} ref={stageRef} style={{ height: px }}>
             <div
               className={s.ring}
@@ -354,7 +380,7 @@ export function ChordChart({
               }}
             >
               <span id={hintId} className={s.live}>
-                Left and right arrows move between groups. Up and down arrows walk the ribbons of a group. Enter keeps a group isolated. Escape steps back.
+                Left and right arrows move between depots. Up and down arrows walk the ribbons of a depot. Enter keeps a depot isolated. Escape steps back.
               </span>
               <svg className={s.svg} width={px} height={px} viewBox={`0 0 ${px} ${px}`} aria-hidden="true">
                 <g className={[s.ribbons, ready ? s.ready : ''].filter(Boolean).join(' ')} style={reduced ? { opacity: 1 } : undefined}>
@@ -416,37 +442,10 @@ export function ChordChart({
             )}
             {empty && <div className={s.empty}>{emptyLabel}</div>}
           </div>
-
-          {legend && (
-            <ul className={s.list} aria-label="Groups">
-              {groups.map((g, i) => (
-                <li key={g.id}>
-                  <button
-                    type="button"
-                    className={[s.row, focusGroup === i ? s.rowOn : '', focusGroup !== null && focusGroup !== i ? s.rowDim : ''].filter(Boolean).join(' ')}
-                    style={{ '--hue': colorOf(i) } as CSSProperties}
-                    aria-pressed={pinned === g.id}
-                    onClick={() => togglePin(i)}
-                    onPointerEnter={() => {
-                      setHoverRibbon(null)
-                      setHover(i)
-                    }}
-                    onPointerLeave={() => setHover(null)}
-                    onFocus={() => setHover(i)}
-                    onBlur={() => setHover(null)}
-                  >
-                    <span className={s.dot} aria-hidden="true" />
-                    <span className={s.rowName}>{g.label}</span>
-                    <span className={s.rowValue}>{formatValue(sent[i] ?? 0)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
 
         {categories && (
-          <ul className={s.cats} aria-label="Categories">
+          <ul className={s.cats} aria-label="Districts">
             {categories.map((c, i) => (
               <li key={c.id}>
                 <span className={s.dot} style={{ '--hue': seriesColor(i) } as CSSProperties} aria-hidden="true" />
@@ -459,7 +458,7 @@ export function ChordChart({
         <div className={s.live} role="status" aria-live="polite">
           {announce}
         </div>
-        <DataTable caption={`${label}, ${dataset?.label ?? ''}: flow from row to column`} head={['From', ...names]} rows={matrix.map((r, i) => [names[i] ?? '', ...r])} />
+        <DataTable caption={`${label}, ${dataset?.label ?? ''}: parcels handed on from the row depot to the column depot`} head={['From', ...names]} rows={matrix.map((r, i) => [names[i] ?? '', ...r])} />
       </figure>
     </div>
   )

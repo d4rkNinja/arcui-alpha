@@ -27,6 +27,19 @@ export function buildCss(t: typeof Tokens, type: string): string {
     const dark = name === 'blue' ? `:root[data-theme="dark"]:where(:not([data-accent]), [data-accent="blue"]), ${nested}` : `:root[data-theme="dark"][data-accent="${name}"], ${nested}`
     return `${light} {\n${accentVars(set.light)}\n}\n${dark} {\n${accentVars(set.dark)}\n}`
   })
+  // Values computed at the root keep the root's accent, so the house scope declares the derived ones again.
+  const houseVars = (mode: 'light' | 'dark') =>
+    [
+      accentVars(t.house.accent[mode]),
+      vars({ 'link-accent': t.house.accent[mode].accent, 'v2-blue': 'var(--link-accent)', info: 'var(--v2-blue)', 'accent-soft': t.color[mode]['accent-soft'], 'accent-soft-hover': t.color[mode]['accent-soft-hover'], 'accent-soft-lit': t.color[mode]['accent-soft-lit'], 'accent-soft-ring': t.color[mode]['accent-soft-ring'] }),
+      seriesVars(t.seriesFromAccent[mode]),
+    ].join('\n')
+  const houseBlocks = `:root:where(:not([data-accent]), [data-accent="blue"]) [data-house] {
+${houseVars('light')}
+}
+:root[data-theme="dark"]:where(:not([data-accent]), [data-accent="blue"]) [data-house] {
+${houseVars('dark')}
+}`
   const densityBlocks = Object.entries(t.density)
     .filter(([, v]) => Object.keys(v).length)
     .map(([name, v]) => `:root[data-density="${name}"], [data-density="${name}"] {\n${vars(v)}\n}`)
@@ -42,6 +55,7 @@ ${vars(t.color.light)}
 ${vars(t.aliases)}
 ${vars(t.space, 'space-')}
 ${vars(t.radius, 'radius-')}
+${vars(t.house.frame)}
 ${vars(t.controlHeight, 'control-height-')}
 ${vars(t.size)}
 ${vars(t.fontFamily, 'font-')}
@@ -88,6 +102,7 @@ ${seriesVars(t.seriesFromAccent.light)}
 ${seriesVars(t.seriesFromAccent.dark)}
   }
 }
+${houseBlocks}
 ${densityBlocks.join('\n')}
 ${brandBlocks.join('\n')}
 :focus:not(:focus-visible),

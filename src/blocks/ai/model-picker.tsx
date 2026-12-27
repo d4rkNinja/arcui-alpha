@@ -1,26 +1,30 @@
 'use client'
-import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, ChevronDown, ChevronRight, Gauge, Layers } from 'lucide-react'
-import { useId, useMemo, useState, type ReactNode } from 'react'
+import { Check, ChevronDown } from 'lucide-react'
+import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { duration, easing } from '../../design-system/tokens/tokens'
-import { transitions } from '../../design-system/motion/presets'
+import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
+import { markShapes, type MarkName } from './model-picker-art'
 import s from './model-picker.module.css'
 
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
-export type PickerMark = 'burst' | 'knot' | 'spark' | 'wave' | 'bolt'
+export type PickerMark = MarkName
 
 export interface PickerModel {
   id: string
   name: string
   provider: string
-  /** The one line shown under the name in the menu. */
+  /** The one line shown under the name in the list. */
   blurb: string
-  /** The longer sentence shown in the review. */
+  /** The longer sentence shown in the spec sheet. */
   description: string
   context: string
   price: { input: number; output: number }
+  /** How quickly it answers, for example "Brisk". */
+  speed?: string
+  /** Where the engine runs, for example "Northern isles". */
+  region?: string
   mark?: PickerMark
   effort?: { levels: Effort[]; default: Effort }
 }
@@ -31,59 +35,43 @@ export interface PickerProvider {
 }
 
 const allEfforts: Effort[] = ['low', 'medium', 'high', 'xhigh', 'max']
-const effortLabel: Record<Effort, string> = { low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra high', max: 'Max' }
-const claudeEffort = { levels: ['low', 'medium', 'high', 'xhigh'] as Effort[], default: 'medium' as Effort }
+const effortLabel: Record<Effort, string> = { low: 'Light', medium: 'Standard', high: 'Deep', xhigh: 'Deeper', max: 'Deepest' }
+const ternEffort = { levels: ['low', 'medium', 'high', 'xhigh'] as Effort[], default: 'medium' as Effort }
+
+/** Sample size of one bulletin, in thousands of tokens read and written. */
+const bulletin = { read: 2, write: 0.8 }
 
 export const sampleProviders: PickerProvider[] = [
-  { id: 'Anthropic', name: 'Anthropic', mark: 'burst' },
-  { id: 'Northlight', name: 'Northlight', mark: 'knot' },
-  { id: 'Meridian', name: 'Meridian', mark: 'spark' },
-  { id: 'Tidal', name: 'Tidal', mark: 'wave' },
-  { id: 'Quill', name: 'Quill', mark: 'bolt' },
+  { id: 'Saltmarsh Labs', name: 'Saltmarsh Labs', mark: 'burst' },
+  { id: 'Harbourlight', name: 'Harbourlight', mark: 'knot' },
+  { id: 'Driftwood Audio', name: 'Driftwood Audio', mark: 'spark' },
+  { id: 'Tidepool', name: 'Tidepool', mark: 'wave' },
+  { id: 'Peat Works', name: 'Peat Works', mark: 'bolt' },
 ]
 
 export const sampleModels: PickerModel[] = [
-  { id: 'claude-opus-5-5', name: 'Claude Opus 5.5', provider: 'Anthropic', blurb: 'Coding, agents and analysis', description: 'Coding, agents and analysis.', context: '1M tokens', price: { input: 4, output: 20 }, effort: claudeEffort },
-  { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', provider: 'Anthropic', blurb: 'Fast everyday work', description: 'Fast everyday work.', context: '1M tokens', price: { input: 2, output: 10 }, effort: { levels: ['low', 'medium', 'high'], default: 'medium' } },
-  { id: 'gpt-6.1-sol', name: 'GPT-6.1 Sol', provider: 'Northlight', blurb: 'Text and image reasoning', description: 'Text and image reasoning.', context: '400K tokens', price: { input: 3, output: 15 }, effort: { levels: allEfforts, default: 'medium' } },
-  { id: 'gemini-4-argon', name: 'Gemini 4 Argon', provider: 'Meridian', blurb: 'Read entire repositories', description: 'Read entire repositories.', context: '2M tokens', price: { input: 2.5, output: 12 } },
-  { id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5', provider: 'Anthropic', blurb: 'Lowest latency', description: 'Lowest latency for simple tasks.', context: '500K tokens', price: { input: 0.1, output: 0.5 } },
-  { id: 'grok-4-7', name: 'Grok 4.7', provider: 'Tidal', blurb: 'Live, conversational', description: 'Live, conversational answers.', context: '256K tokens', price: { input: 3, output: 15 } },
-  { id: 'deepseek-v4-flash', name: 'DeepSeek V4.1 Flash', provider: 'Quill', blurb: 'Cheap bulk work', description: 'Cheap bulk work.', context: '128K tokens', price: { input: 0.2, output: 0.8 } },
+  { id: 'tern-large', name: 'Tern Large', provider: 'Saltmarsh Labs', blurb: 'Bulletins, scripts and long edits', description: 'Writes and edits news bulletins, show scripts and long interview cuts.', context: '640K tokens', price: { input: 3.6, output: 18.4 }, speed: 'Steady', region: 'Northern isles', effort: ternEffort },
+  { id: 'tern-small', name: 'Tern Small', provider: 'Saltmarsh Labs', blurb: 'Quick headlines and ad reads', description: 'Turns around headlines, ad reads and sign-off lines in a few seconds.', context: '640K tokens', price: { input: 1.7, output: 8.2 }, speed: 'Brisk', region: 'Northern isles', effort: { levels: ['low', 'medium', 'high'], default: 'medium' } },
+  { id: 'beacon-2', name: 'Beacon 2', provider: 'Harbourlight', blurb: 'Reviews audio and text together', description: 'Listens to a show and checks it against the written run sheet.', context: '360K tokens', price: { input: 2.9, output: 13.5 }, speed: 'Steady', region: 'Eastern shelf', effort: { levels: allEfforts, default: 'medium' } },
+  { id: 'driftwood-archive', name: 'Driftwood Archive', provider: 'Driftwood Audio', blurb: 'Searches years of tapes at once', description: 'Reads the whole tape archive in one pass and finds the right clip.', context: '1.8M tokens', price: { input: 2.2, output: 10.5 }, speed: 'Unhurried', region: 'Cellar vault', effort: undefined },
+  { id: 'peat-mini', name: 'Peat Mini', provider: 'Peat Works', blurb: 'Cheap overnight logging', description: 'Logs overnight automation, track by track, at the lowest cost.', context: '96K tokens', price: { input: 0.15, output: 0.6 }, speed: 'Brisk', region: 'Moorland rack' },
+  { id: 'tidepool-live', name: 'Tidepool Live', provider: 'Tidepool', blurb: 'Captions for live call-ins', description: 'Writes live captions and short on-air replies while a caller is talking.', context: '192K tokens', price: { input: 2.6, output: 12.8 }, speed: 'Instant', region: 'Harbour edge' },
+  { id: 'tern-pocket', name: 'Tern Pocket', provider: 'Saltmarsh Labs', blurb: 'Lowest delay for simple jobs', description: 'The fastest option for short jobs such as time checks and weather lines.', context: '420K tokens', price: { input: 0.08, output: 0.4 }, speed: 'Instant', region: 'Northern isles' },
 ]
 
-const price = (n: number) => `$${n.toFixed(2)}`
+const bulletinCost = (p: { input: number; output: number }) => {
+  const dollars = (p.input * bulletin.read + p.output * bulletin.write) / 1000
+  return dollars < 0.01 ? `${(dollars * 100).toFixed(2)} cents` : `${(dollars * 100).toFixed(1)} cents`
+}
 
-/** A small generic glyph per provider family. Decorative, so it is hidden from assistive technology. */
+/** A small island sign per engine family. Decorative, so it is hidden from assistive technology. */
 export function ModelMark({ mark = 'burst', size = 16 }: { mark?: PickerMark; size?: number }) {
-  const common = { width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true as const, focusable: false as const, className: s.mark }
-  if (mark === 'burst')
-    return (
-      <svg {...common} style={{ color: 'var(--tone-amber)' }}>
-        {Array.from({ length: 10 }, (_, i) => <line key={i} x1="12" y1="12" x2="12" y2="2.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" transform={`rotate(${i * 36} 12 12)`} />)}
-      </svg>
-    )
-  if (mark === 'knot')
-    return (
-      <svg {...common} style={{ color: 'var(--foreground)' }}>
-        {[0, 60, 120].map((r) => <ellipse key={r} cx="12" cy="12" rx="9" ry="4.2" fill="none" stroke="currentColor" strokeWidth="1.6" transform={`rotate(${r} 12 12)`} />)}
-      </svg>
-    )
-  if (mark === 'spark')
-    return (
-      <svg {...common} style={{ color: 'var(--tone-sky)' }}>
-        <path d="M12 2c.8 5.6 4.4 9.2 10 10-5.6.8-9.2 4.4-10 10-.8-5.6-4.4-9.2-10-10 5.6-.8 9.2-4.4 10-10z" fill="currentColor" />
-      </svg>
-    )
-  if (mark === 'wave')
-    return (
-      <svg {...common} style={{ color: 'var(--tone-teal)' }}>
-        <path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    )
+  const shape = markShapes[mark]
   return (
-    <svg {...common} style={{ color: 'var(--tone-violet)' }}>
-      <path d="M13 2 5 13h6l-1 9 9-12h-6z" fill="currentColor" />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden focusable={false} className={s.mark} style={{ color: shape.tone }}>
+      {shape.paths.map((d) => (
+        <path key={d} d={d} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      ))}
     </svg>
   )
 }
@@ -98,8 +86,8 @@ function Fade({ id, children }: { id: string | number; children: ReactNode }) {
         className={s.fade}
         initial={reduce ? false : { opacity: 0, y: 2 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={reduce ? { opacity: 0, transition: { duration: duration.instant * 0 } } : { opacity: 0, transition: { duration: duration.instant, ease: easing.exit } }}
-        transition={reduce ? { duration: duration.instant * 0 } : { duration: duration.fast, ease: easing.enter }}
+        exit={reduce ? { opacity: 0, transition: transitions.instant } : { opacity: 0, transition: { duration: duration.instant, ease: easing.exit } }}
+        transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}
       >
         {children}
       </motion.span>
@@ -116,9 +104,9 @@ const snap = (levels: Effort[], wanted: Effort) => {
 export interface ModelPickerProps {
   /** The catalog. */
   models?: PickerModel[]
-  /** Providers in the order More models groups them. */
+  /** Providers in the order the extra list groups them. */
   providers?: PickerProvider[]
-  /** Model ids listed at the top of the menu. */
+  /** Model ids pinned at the top of the list. */
   featured?: string[]
   /** The chosen model id (controlled). */
   value?: string
@@ -132,19 +120,19 @@ export interface ModelPickerProps {
   defaultEffort?: Effort
   /** Called when the effort changes, including when a new model snaps it. */
   onEffortChange?: (effort: Effort) => void
-  /** Whether the menu is open (controlled). */
+  /** Whether the engine list is open (controlled). */
   open?: boolean
-  /** Opens the menu on first render. */
+  /** Opens the engine list on first render. */
   defaultOpen?: boolean
-  /** Called when the menu opens or closes. */
+  /** Called when the engine list opens or closes. */
   onOpenChange?: (open: boolean) => void
-  /** Shows the review under the pill. */
+  /** Shows the spec sheet for the chosen engine. */
   showSummary?: boolean
   /** Class on the root element. */
   className?: string
 }
 
-/** One quiet pill that opens featured models, a reasoning effort submenu and every other model by provider. */
+/** A spec sheet for the engine behind the newsroom tools: the chosen engine leads, a horizontal depth scale follows, and the list of other engines opens inline underneath. */
 export function ModelPicker({
   models = sampleModels,
   providers = sampleProviders,
@@ -162,14 +150,18 @@ export function ModelPicker({
   className,
 }: ModelPickerProps) {
   const reduce = useReducedMotion()
-  const statusId = useId()
+  const uid = useId()
+  const panelId = `${uid}-panel`
+  const moreId = `${uid}-more`
+  const trigger = useRef<HTMLButtonElement>(null)
   const feat = useMemo(() => {
-    const ids = featured ?? (models === sampleModels ? ['claude-opus-5-5', 'claude-sonnet-5-5', 'gpt-6.1-sol', 'gemini-4-argon'] : models.slice(0, 4).map((m) => m.id))
+    const ids = featured ?? (models === sampleModels ? ['tern-large', 'tern-small', 'beacon-2', 'driftwood-archive'] : models.slice(0, 4).map((m) => m.id))
     return ids.map((id) => models.find((m) => m.id === id)).filter((m): m is PickerModel => !!m)
   }, [featured, models])
   const [innerModel, setInnerModel] = useState(defaultValue ?? feat[0]?.id ?? models[0].id)
   const [innerEffort, setInnerEffort] = useState<Effort | undefined>(defaultEffort)
   const [innerOpen, setInnerOpen] = useState(defaultOpen)
+  const [more, setMore] = useState(false)
   const [status, setStatus] = useState('')
   const id = value ?? innerModel
   const model = models.find((m) => m.id === id) ?? models[0]
@@ -179,7 +171,12 @@ export function ModelPicker({
   const others = models.filter((m) => !feat.includes(m))
   const groups = providers.map((p) => ({ p, items: others.filter((m) => m.provider === p.id) })).filter((g) => g.items.length)
   const markOf = (m: PickerModel) => m.mark ?? providers.find((p) => p.id === m.provider)?.mark ?? 'burst'
+  const grow = { ...collapse, transition: reduce ? transitions.instant : collapse.transition }
 
+  const setOpen = (o: boolean) => {
+    setInnerOpen(o)
+    onOpenChange?.(o)
+  }
   const choose = (next: string) => {
     const m = models.find((x) => x.id === next)
     if (!m || next === id) return
@@ -190,114 +187,139 @@ export function ModelPicker({
       setInnerEffort(snapped)
       if (snapped !== current) onEffortChange?.(snapped)
     }
-    setStatus(`Model changed to ${m.name}`)
+    setStatus(`Engine changed to ${m.name}`)
   }
-  const chooseEffort = (next: string) => {
-    setInnerEffort(next as Effort)
-    onEffortChange?.(next as Effort)
-    setStatus(`Effort set to ${effortLabel[next as Effort]}`)
+  const chooseEffort = (next: Effort) => {
+    setInnerEffort(next)
+    onEffortChange?.(next)
+    setStatus(`Depth set to ${effortLabel[next]}`)
   }
-  const setOpen = (o: boolean) => {
-    setInnerOpen(o)
-    onOpenChange?.(o)
+  const close = () => {
+    setOpen(false)
+    trigger.current?.focus()
   }
 
   const row = (m: PickerModel) => (
-    <Menu.RadioItem key={m.id} value={m.id} className={s.item}>
+    <label key={m.id} className={s.row} data-checked={m.id === id || undefined}>
+      <input
+        type="radio"
+        name={`${uid}-engine`}
+        value={m.id}
+        className={s.radio}
+        checked={m.id === id}
+        onChange={() => choose(m.id)}
+        onClick={(e) => { if (e.detail > 0) close() }}
+        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); close() } }}
+      />
       <ModelMark mark={markOf(m)} size={18} />
-      <span className={s.itemText}>
-        <span className={s.itemName}>{m.name}</span>
-        <span className={s.itemNote}>{m.blurb}</span>
+      <span className={s.rowText}>
+        <span className={s.rowName}>{m.name}</span>
+        <span className={s.rowNote}>{m.blurb}</span>
       </span>
-      <Menu.ItemIndicator className={s.check}><Check size={16} aria-hidden /></Menu.ItemIndicator>
-    </Menu.RadioItem>
+      {m.speed && <span className={s.rowPace}>{m.speed}</span>}
+      <Check size={16} aria-hidden className={s.tick} />
+    </label>
   )
 
+  const at = levels && current ? levels.indexOf(current) : 0
+  const fill = levels && levels.length > 1 ? at / (levels.length - 1) : 1
+
   return (
-    <div className={`${s.root} ${className ?? ''}`}>
-      <Menu.Root open={isOpen} onOpenChange={setOpen}>
-        <Menu.Trigger asChild>
-          <motion.button
-            type="button"
-            layout={!reduce}
-            transition={transitions.spring}
-            className={s.pill}
-          >
-            <Fade id={model.id}>
-              <ModelMark mark={markOf(model)} />
-              <span className={s.pillName}>{model.name}</span>
-            </Fade>
-            {current && <span className={s.pillEffort}><Fade id={current}>{effortLabel[current]}</Fade></span>}
-            <span className={s.sr}>, change model</span>
-            <ChevronDown size={14} aria-hidden className={s.chev} data-open={isOpen || undefined} />
-          </motion.button>
-        </Menu.Trigger>
-        <Menu.Portal>
-          <Menu.Content className={s.menu} sideOffset={6} align="center" collisionPadding={8} aria-label="Choose a model">
-            <Menu.RadioGroup value={id} onValueChange={choose} aria-label="Featured models">
-              {feat.map(row)}
-            </Menu.RadioGroup>
-            <Menu.Separator className={s.sep} />
-            {levels && current && (
-              <Menu.Sub>
-                <Menu.SubTrigger className={s.sub}>
-                  <Gauge size={16} aria-hidden />
-                  <span className={s.grow}>Effort</span>
-                  <span className={s.subValue}>{effortLabel[current]}</span>
-                  <ChevronRight size={14} aria-hidden />
-                </Menu.SubTrigger>
-                <Menu.Portal>
-                  <Menu.SubContent className={s.menu} sideOffset={8} alignOffset={-6} collisionPadding={8}>
-                    <Menu.RadioGroup value={current} onValueChange={chooseEffort} aria-label="Reasoning effort">
-                      {levels.map((l) => (
-                        <Menu.RadioItem key={l} value={l} className={s.item}>
-                          <span className={s.itemText}><span className={s.itemName}>{effortLabel[l]}</span></span>
-                          <Menu.ItemIndicator className={s.check}><Check size={16} aria-hidden /></Menu.ItemIndicator>
-                        </Menu.RadioItem>
-                      ))}
-                    </Menu.RadioGroup>
-                  </Menu.SubContent>
-                </Menu.Portal>
-              </Menu.Sub>
-            )}
-            {groups.length > 0 && (
-              <Menu.Sub>
-                <Menu.SubTrigger className={s.sub}>
-                  <Layers size={16} aria-hidden />
-                  <span className={s.grow}>More models</span>
-                  <ChevronRight size={14} aria-hidden />
-                </Menu.SubTrigger>
-                <Menu.Portal>
-                  <Menu.SubContent className={s.menu} sideOffset={8} alignOffset={-6} collisionPadding={8}>
-                    <Menu.RadioGroup value={id} onValueChange={choose} aria-label="More models">
-                      {groups.map((g) => (
-                        <div key={g.p.id}>
-                          <Menu.Label className={s.group}>{g.p.name}</Menu.Label>
-                          {g.items.map(row)}
-                        </div>
-                      ))}
-                    </Menu.RadioGroup>
-                  </Menu.SubContent>
-                </Menu.Portal>
-              </Menu.Sub>
-            )}
-          </Menu.Content>
-        </Menu.Portal>
-      </Menu.Root>
+    <section
+      className={`${s.root} ${className ?? ''}`}
+      data-house
+      aria-label="Script engine"
+      onKeyDown={(e) => { if (e.key === 'Escape' && isOpen) { e.stopPropagation(); close() } }}
+    >
+      <header className={s.head}>
+        <h3 className={s.title}>Script engine</h3>
+        <span className={s.headNote}>Skerrow FM newsroom</span>
+      </header>
 
       {showSummary && (
-        <section className={s.summary} aria-label="Selected model">
+        <section className={s.sheet} aria-label="Selected engine">
+          <div className={s.sheetTop}>
+            <Fade id={model.id}>
+              <ModelMark mark={markOf(model)} size={28} />
+              <span className={s.sheetName}>
+                <span className={s.big}>{model.name}</span>
+                <span className={s.maker}>by {model.provider}</span>
+              </span>
+            </Fade>
+          </div>
           <p className={s.desc}><Fade id={model.id}>{model.description}</Fade></p>
-          <dl className={s.stats}>
-            <div><dt>Context</dt><dd><Fade id={model.context}>{model.context}</Fade></dd></div>
-            <div><dt>Input</dt><dd><Fade id={model.price.input}>{price(model.price.input)}</Fade></dd></div>
-            <div><dt>Output</dt><dd><Fade id={model.price.output}>{price(model.price.output)}</Fade></dd></div>
-            <div><dt>Effort</dt><dd><Fade id={current ?? 'none'}>{current ? effortLabel[current] : 'Not applicable'}</Fade></dd></div>
+          <dl className={s.specs}>
+            <div className={s.spec}><dt>Pace</dt><dd><Fade id={model.speed ?? 'none'}>{model.speed ?? 'Not listed'}</Fade></dd></div>
+            <div className={s.spec}><dt>Home region</dt><dd><Fade id={model.region ?? 'none'}>{model.region ?? 'Not listed'}</Fade></dd></div>
+            <div className={s.spec}><dt>Memory</dt><dd><Fade id={model.context}>{model.context}</Fade></dd></div>
+            <div className={s.spec}><dt>One bulletin costs</dt><dd><Fade id={`${model.price.input}-${model.price.output}`}>{bulletinCost(model.price)}</Fade></dd></div>
           </dl>
-          <p className={s.foot}>Prices per million tokens. Non-Anthropic prices are sample values</p>
         </section>
       )}
-      <p id={statusId} className={s.sr} role="status" aria-live="polite">{status}</p>
-    </div>
+
+      <fieldset className={s.depth}>
+        <legend className={s.legend}>Thinking depth</legend>
+        {levels && current ? (
+          <div className={s.scale} style={{ gridTemplateColumns: `repeat(${levels.length}, minmax(0, 1fr))`, ['--notch-count' as string]: levels.length * 2 } as CSSProperties}>
+            <span className={s.rail} aria-hidden>
+              <motion.span className={s.railFill} initial={false} animate={{ scaleX: fill }} transition={reduce ? transitions.instant : transitions.spring} />
+            </span>
+            {levels.map((l, i) => (
+              <label key={l} className={s.notch} data-reached={i <= at || undefined} data-checked={l === current || undefined}>
+                <input type="radio" name={`${uid}-effort`} value={l} className={s.radio} checked={l === current} onChange={() => chooseEffort(l)} />
+                <span className={s.notchDot} aria-hidden />
+                <span className={s.notchLabel}>{effortLabel[l]}</span>
+              </label>
+            ))}
+          </div>
+        ) : (
+          <p className={s.none}>This engine has no depth setting.</p>
+        )}
+      </fieldset>
+
+      <button ref={trigger} type="button" className={s.trigger} aria-expanded={isOpen} aria-controls={panelId} onClick={() => setOpen(!isOpen)}>
+        <span className={s.triggerLabel}>Switch engine</span>
+        <span className={s.triggerNow}>{model.name}</span>
+        <ChevronDown size={16} aria-hidden className={s.chev} data-open={isOpen || undefined} />
+      </button>
+
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div key="panel" id={panelId} className={s.panelWrap} {...grow}>
+            <div className={s.panel}>
+              <fieldset className={s.set}>
+                <legend className={s.legend}>Pinned engines</legend>
+                {feat.map(row)}
+              </fieldset>
+              {groups.length > 0 && (
+                <>
+                  <button type="button" className={s.moreBtn} aria-expanded={more} aria-controls={moreId} onClick={() => setMore(!more)}>
+                    <span>Everything else, by maker</span>
+                    <ChevronDown size={14} aria-hidden className={s.chev} data-open={more || undefined} />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {more && (
+                      <motion.div key="more" id={moreId} className={s.moreWrap} {...grow}>
+                        {groups.map((g) => (
+                          <fieldset key={g.p.id} className={s.set}>
+                            <legend className={s.legend}>{g.p.name}</legend>
+                            {g.items.map(row)}
+                          </fieldset>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {showSummary && (
+        <p className={s.foot}>A bulletin is counted as 2,000 tokens read and 800 written. Engines, regions and rates are invented samples, not a quote.</p>
+      )}
+      <p className={s.sr} role="status" aria-live="polite">{status}</p>
+    </section>
   )
 }

@@ -1,6 +1,6 @@
-import { CalendarDays, Flag, Plane, Sparkles, Briefcase, type LucideIcon } from 'lucide-react'
+import { Eye, Film, Flag, Truck, Wrench, type LucideIcon } from 'lucide-react'
 
-/** Sample data and date helpers for the month calendar screen. All people and events are fictional. */
+/** Sample data and date helpers for the month calendar screen. The archive, its crew and every session are fictional. */
 export type CalendarSource = { id: string; name: string; /** Any CSS color. */ color: string; /** Any lucide icon, drawn in the calendar color. */ icon?: LucideIcon }
 export type CalendarPerson = { id: string; name: string; avatar?: string; email?: string }
 export type Rsvp = 'yes' | 'maybe' | 'no' | 'pending'
@@ -24,50 +24,50 @@ export type CalendarEvent = {
 }
 
 export const sampleCalendars: CalendarSource[] = [
-  { id: 'work', name: 'Work', color: 'var(--link-accent)', icon: Briefcase },
-  { id: 'launch', name: 'Launch', color: 'var(--link-accent)', icon: Sparkles },
-  { id: 'personal', name: 'Personal', color: 'var(--link-accent)', icon: CalendarDays },
-  { id: 'travel', name: 'Travel', color: 'var(--link-accent)', icon: Plane },
-  { id: 'holidays', name: 'Holidays', color: 'var(--link-accent)', icon: Flag },
+  { id: 'bench', name: 'Workshop', color: 'var(--link-accent)', icon: Wrench },
+  { id: 'scan', name: 'Capture', color: 'var(--tone-violet)', icon: Film },
+  { id: 'screen', name: 'Showings', color: 'var(--tone-rose)', icon: Eye },
+  { id: 'courier', name: 'Transport', color: 'var(--tone-amber)', icon: Truck },
+  { id: 'closed', name: 'Shutdowns', color: 'var(--success)', icon: Flag },
 ]
 
 export const samplePeople: CalendarPerson[] = [
-  { id: 'emma-collins', name: 'Emma Collins', email: 'emma@copperline.studio' },
-  { id: 'marcus-johnson', name: 'Marcus Johnson', email: 'marcus@copperline.studio' },
-  { id: 'sofia-ramirez', name: 'Sofia Ramirez', email: 'sofia@copperline.studio' },
-  { id: 'ryan-sullivan', name: 'Ryan Sullivan', email: 'ryan@copperline.studio' },
-  { id: 'jordan-reyes', name: 'Jordan Reyes', email: 'jordan@copperline.studio' },
+  { id: 'ilse-marenko', name: 'Ilse Marenko', email: 'ilse@halden-annex.example' },
+  { id: 'tobias-quarrie', name: 'Tobias Quarrie', email: 'tobias@halden-annex.example' },
+  { id: 'wen-aldous', name: 'Wen Aldous', email: 'wen@halden-annex.example' },
+  { id: 'rafe-ostrander', name: 'Rafe Ostrander', email: 'rafe@halden-annex.example' },
+  { id: 'nuala-pike', name: 'Nuala Pike', email: 'nuala@halden-annex.example' },
 ]
 
 const ev = (id: string, title: string, calendarId: string, start: string, extra: Partial<CalendarEvent> = {}): CalendarEvent => ({ id, title, calendarId, start, ...extra })
 const g = (...ids: string[]) => ids.map((id) => ({ id, status: 'yes' as Rsvp }))
-const meet = { provider: 'meet' as const, url: 'https://meet.example/copperline' }
+const video = { provider: 'meet' as const, url: 'https://viewing.example/halden-annex' }
 
 export const sampleEvents: CalendarEvent[] = [
-  ev('e1', 'Halloween', 'holidays', '2026-10-31'),
-  ev('e2', 'Sprint planning', 'work', '2026-11-02', { time: '09:30', endTime: '10:30', attendees: g('marcus-johnson', 'sofia-ramirez'), video: meet }),
-  ev('e3', 'Billing review', 'work', '2026-11-03', { time: '11:00', endTime: '12:00', attendees: g('ryan-sullivan') }),
-  ev('e4', 'Lumen call', 'work', '2026-11-04', { time: '14:00', endTime: '15:00', video: { provider: 'zoom', url: 'https://zoom.example/lumen' } }),
-  ev('e5', 'Pricing freeze', 'launch', '2026-11-05'),
-  ev('e6', 'Weekend in Lucerne', 'travel', '2026-11-07', { end: '2026-11-08', location: 'Lucerne, Switzerland' }),
-  ev('e7', 'Sprint planning', 'work', '2026-11-09', { time: '09:30', endTime: '10:30', attendees: g('marcus-johnson', 'sofia-ramirez'), video: meet }),
-  ev('e8', 'Press kit review', 'work', '2026-11-10', { time: '11:00', endTime: '12:00' }),
-  ev('e9', 'Content freeze', 'launch', '2026-11-11'),
-  ev('e10', 'Quarterly planning', 'work', '2026-11-12', { end: '2026-11-13', notes: 'Bring last quarter metrics and the draft roadmap.', attendees: g('marcus-johnson', 'sofia-ramirez', 'jordan-reyes') }),
-  ev('e11', 'Design crit', 'work', '2026-11-12', { time: '10:00', endTime: '11:00', attendees: g('sofia-ramirez'), video: meet }),
-  ev('e12', 'Interviews', 'work', '2026-11-12', { time: '14:00', endTime: '16:00', location: 'Room 3' }),
-  ev('e13', 'Investors', 'work', '2026-11-13', { time: '11:00', endTime: '12:00', attendees: g('ryan-sullivan') }),
-  ev('e14', 'Launch week', 'launch', '2026-11-16', { end: '2026-11-19' }),
-  ev('e15', 'Lumen sync', 'launch', '2026-11-16', { time: '13:00', endTime: '14:00', rsvp: 'pending', organizer: 'marcus-johnson', attendees: [{ id: 'marcus-johnson', status: 'yes' }, { id: 'emma-collins', status: 'pending' }] }),
-  ev('e16', 'Launch 3.0', 'launch', '2026-11-17', { time: '08:00', endTime: '09:00', attendees: g('ryan-sullivan', 'jordan-reyes') }),
-  ev('e17', 'Hiring panel', 'work', '2026-11-18', { time: '10:00', endTime: '11:00', rsvp: 'pending', organizer: 'sofia-ramirez', attendees: [{ id: 'sofia-ramirez', status: 'yes' }, { id: 'emma-collins', status: 'pending' }] }),
-  ev('e18', 'Launch party', 'launch', '2026-11-19', { time: '19:00', endTime: '22:00', location: 'The Foundry' }),
-  ev('e19', "Ava's birthday", 'personal', '2026-11-21'),
-  ev('e20', 'Config Europe', 'travel', '2026-11-24', { end: '2026-11-26', location: 'Berlin, Germany' }),
-  ev('e21', 'Thanksgiving', 'holidays', '2026-11-26'),
-  ev('e22', 'Brunch', 'personal', '2026-11-28', { time: '10:30', endTime: '12:00', location: 'Cafe Linden' }),
-  ev('e23', 'Sprint planning', 'work', '2026-11-30', { time: '09:30', endTime: '10:30', attendees: g('marcus-johnson', 'sofia-ramirez'), video: meet }),
-  ev('e24', 'Offsite prep', 'work', '2026-12-03', { time: '15:00', endTime: '16:00', rsvp: 'pending', organizer: 'jordan-reyes', attendees: [{ id: 'jordan-reyes', status: 'yes' }, { id: 'emma-collins', status: 'pending' }] }),
+  ev('e1', 'Roof repair, annex shut', 'closed', '2027-02-02', { end: '2027-02-03' }),
+  ev('e2', 'Dehumidifier service', 'bench', '2027-02-04', { time: '13:00', endTime: '14:30' }),
+  ev('e3', 'Shelf walk', 'bench', '2027-02-08', { time: '09:00', endTime: '09:45', attendees: g('tobias-quarrie', 'wen-aldous') }),
+  ev('e4', 'Brannock collection', 'courier', '2027-02-10', { end: '2027-02-11', location: 'Brannock quay' }),
+  ev('e5', 'Lamp swap', 'scan', '2027-02-11', { time: '10:00', endTime: '11:00' }),
+  ev('e6', 'Perforation gauge test', 'bench', '2027-02-12', { time: '15:00', endTime: '16:00', attendees: g('rafe-ostrander') }),
+  ev('e7', 'Shelf walk', 'bench', '2027-02-15', { time: '09:00', endTime: '09:45', attendees: g('tobias-quarrie', 'wen-aldous') }),
+  ev('e8', 'Solvent tank refit', 'bench', '2027-02-15', { end: '2027-02-17', notes: 'The cleaning bench stays closed until the tank passes its leak test.' }),
+  ev('e9', 'Winter shorts scan', 'scan', '2027-02-16', { end: '2027-02-19' }),
+  ev('e10', 'Mould kit supplier call', 'bench', '2027-02-16', { time: '14:00', endTime: '14:30', rsvp: 'pending', organizer: 'nuala-pike', attendees: [{ id: 'nuala-pike', status: 'yes' }, { id: 'ilse-marenko', status: 'pending' }], video }),
+  ev('e11', 'Sound strip line-up', 'scan', '2027-02-17', { time: '10:30', endTime: '12:00', attendees: g('wen-aldous', 'ilse-marenko') }),
+  ev('e12', 'Lunch film club', 'screen', '2027-02-17', { time: '12:30', endTime: '13:30', location: 'Annex tea room' }),
+  ev('e13', 'Donor walkthrough', 'screen', '2027-02-17', { time: '15:00', endTime: '16:30', location: 'Cold store lobby', attendees: g('tobias-quarrie', 'ilse-marenko'), video }),
+  ev('e14', 'Grant report read', 'bench', '2027-02-18', { time: '11:00', endTime: '12:00', rsvp: 'pending', organizer: 'rafe-ostrander', attendees: [{ id: 'rafe-ostrander', status: 'yes' }, { id: 'ilse-marenko', status: 'pending' }] }),
+  ev('e15', 'Reel triage', 'bench', '2027-02-18', { time: '14:00', endTime: '15:30' }),
+  ev('e16', 'Vault key handover', 'bench', '2027-02-19', { time: '08:30', endTime: '09:00', rsvp: 'pending', organizer: 'tobias-quarrie', attendees: [{ id: 'tobias-quarrie', status: 'yes' }, { id: 'ilse-marenko', status: 'pending' }] }),
+  ev('e17', 'Newsreel premiere', 'screen', '2027-02-19', { time: '19:00', endTime: '21:30', location: 'Corn Exchange' }),
+  ev('e18', 'Staff training day', 'closed', '2027-02-22'),
+  ev('e19', 'Volunteer induction', 'bench', '2027-02-23', { time: '10:00', endTime: '12:00' }),
+  ev('e20', 'Heritage fair stand', 'courier', '2027-02-24', { end: '2027-02-26', location: 'Larkhaven' }),
+  ev('e21', 'Print grading', 'scan', '2027-02-25', { time: '13:00', endTime: '15:00', attendees: g('wen-aldous') }),
+  ev('e22', 'Inventory freeze', 'closed', '2027-02-28'),
+  ev('e23', 'Shelf walk', 'bench', '2027-03-01', { time: '09:00', endTime: '09:45', attendees: g('tobias-quarrie', 'wen-aldous') }),
+  ev('e24', 'Splice clinic', 'bench', '2027-03-02', { time: '11:00', endTime: '12:30', rsvp: 'pending', organizer: 'wen-aldous', attendees: [{ id: 'wen-aldous', status: 'yes' }, { id: 'ilse-marenko', status: 'pending' }] }),
 ]
 
 /* Dates are ISO days (YYYY-MM-DD) handled in UTC so results never depend on the viewer's time zone. */
@@ -89,6 +89,13 @@ export function monthGrid(month: string, weekStartsOn: 0 | 1): string[][] {
   const lead = (weekdayIndex(first) - weekStartsOn + 7) % 7
   const start = addDays(first, -lead)
   return Array.from({ length: 6 }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d)))
+}
+
+/** Seven ISO days of the week that holds `iso`, starting on `weekStartsOn`. */
+export function weekOf(iso: string, weekStartsOn: 0 | 1): string[] {
+  const lead = (weekdayIndex(iso) - weekStartsOn + 7) % 7
+  const start = addDays(iso, -lead)
+  return Array.from({ length: 7 }, (_, d) => addDays(start, d))
 }
 
 export const toMinutes = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m }

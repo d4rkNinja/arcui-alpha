@@ -71,7 +71,7 @@ function weight(id: string, layout: VirtualKeyboardLayout, custom: boolean): num
 }
 
 const legends: Record<string, string> = { backspace: '\u232b', shift: '\u21e7', enter: '\u21b5', tab: 'tab', caps: 'caps', ctrl: 'ctrl', opt: 'opt', cmd: 'cmd', space: '' }
-const names: Record<string, string> = { backspace: 'Delete', shift: 'Shift', enter: 'Return', tab: 'Tab', caps: 'Caps lock', ctrl: 'ctrl, Control', opt: 'opt, Option', cmd: 'cmd, Command', space: 'Space' }
+const names: Record<string, string> = { backspace: 'Delete', shift: 'Capital for next key', enter: 'New line', tab: 'Tab', caps: 'caps, Capital lock', ctrl: 'ctrl, Control', opt: 'opt, Option', cmd: 'cmd, Command', space: 'Space bar' }
 const small = new Set(['tab', 'caps', 'ctrl', 'opt', 'cmd', 'backspace', 'enter', 'shift'])
 const shifted: Record<string, string> = { '`': '~', '1': '!', '2': '@', '3': '#', '4': '$', '5': '%', '6': '^', '7': '&', '8': '*', '9': '(', '0': ')', '-': '_', '=': '+', '[': '{', ']': '}', '\\': '|', ';': ':', "'": '"', ',': '<', '.': '>', '/': '?' }
 const codeMap: Record<string, string> = { Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backquote: '`', Space: 'space', Backspace: 'backspace', Enter: 'enter', NumpadEnter: 'enter', Tab: 'tab', CapsLock: 'caps', ShiftLeft: 'shift', ShiftRight: 'shift', ControlLeft: 'ctrl', ControlRight: 'ctrl', AltLeft: 'opt', AltRight: 'opt', MetaLeft: 'cmd', MetaRight: 'cmd' }
@@ -131,10 +131,10 @@ function isTextTarget(t: EventTarget | null): boolean {
   return t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT'
 }
 
-/** A board of sculpted keycaps. Typing and clicks press the matching cap, bloom a faint light under it and add the character to the text above. */
+/** An on screen keyboard for short notes. Typing on a physical keyboard or clicking a key presses the matching cap, lights the key and adds the character to the note above. */
 export function VirtualKeyboard({
   value, defaultValue = '', onValueChange, onChange, layout = 'compact', rows, maxLength = 280,
-  listen = 'focus', placeholder = 'Type anything', showOutput = true, label = 'Keyboard', className,
+  listen = 'focus', placeholder = 'Write a note for the shed door', showOutput = true, label = 'Note keys', className,
 }: VirtualKeyboardProps) {
   const [inner, setInner] = useState(defaultValue)
   const text = value ?? inner
@@ -146,6 +146,7 @@ export function VirtualKeyboard({
   const latchRef = useRef({ shift: false, caps: false })
   latchRef.current = { shift: shiftLatch, caps: capsOn }
   const rootRef = useRef<HTMLDivElement>(null)
+  const outRef = useRef<HTMLDivElement>(null)
 
   const commit = useCallback((next: string) => {
     const clipped = next.length > maxLength ? next.slice(next.length - maxLength) : next
@@ -225,57 +226,77 @@ export function VirtualKeyboard({
   const lines = text.split('\n')
   const cols = Math.max(...board.map((r) => r.reduce((n, id) => n + weight(id, layout, !!rows), 0)))
 
+  useEffect(() => {
+    const el = outRef.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [text])
+
   return (
-    <div ref={rootRef} className={cx(styles.root, className)}>
+    <div ref={rootRef} className={cx(styles.root, className)} data-house>
       {showOutput && (
-        <div className={styles.output} role="textbox" aria-multiline="true" aria-readonly="true" aria-label="Typed text" tabIndex={0}>
-          {text === '' && <span className={styles.placeholder}>{placeholder}</span>}
-          <span className={styles.text}>
-            {lines.map((line, li) => (
-              <span key={li} className={styles.line}>
-                {[...line].map((ch, ci) => <span key={`${li}-${ci}`} className={styles.ch}>{ch}</span>)}
-                {li === lines.length - 1 && <span key={text.length} className={styles.caret} aria-hidden="true" />}
-              </span>
-            ))}
-          </span>
-        </div>
-      )}
-      <div className={styles.frame}>
-        <div className={styles.board} role="group" aria-label={label} style={{ '--cols': cols } as CSSProperties}>
-          {board.map((row, ri) => (
-            <div key={ri} className={styles.row} data-indent={layout === 'letters' && !rows && ri === 1 ? '' : undefined}>
-              {row.map((id, ci) => (
-                <Cap
-                  key={`${id}-${ci}`}
-                  id={id}
-                  flex={weight(id, layout, !!rows)}
-                  pressed={pressed.has(id)}
-                  latched={(id === 'shift' && shiftLatch) || (id === 'caps' && capsOn)}
-                  onDown={down}
-                  onUp={up}
-                  onActivate={activate}
-                />
+        <section className={styles.panel}>
+          <header className={styles.head}>
+            <span className={styles.title}>Note text</span>
+            <span className={styles.count}>{text.length} of {maxLength}</span>
+          </header>
+          <div ref={outRef} className={styles.output} role="textbox" aria-multiline="true" aria-readonly="true" aria-label="Note so far" tabIndex={0}>
+            {text === '' && <span className={styles.placeholder}>{placeholder}</span>}
+            <span className={styles.text}>
+              {lines.map((line, li) => (
+                <span key={li} className={styles.line}>
+                  {[...line].map((ch, ci) => <span key={`${li}-${ci}`} className={styles.ch}>{ch}</span>)}
+                  {li === lines.length - 1 && <span key={text.length} className={styles.caret} aria-hidden="true" />}
+                </span>
               ))}
-            </div>
-          ))}
+            </span>
+          </div>
+        </section>
+      )}
+      <section className={styles.panel}>
+        <header className={styles.head}>
+          <span className={styles.title}>{label}</span>
+          <span className={styles.chips}>
+            <span className={styles.chip} data-on={shiftLatch || undefined}>{shiftLatch ? 'Shift on' : 'Shift off'}</span>
+            <span className={styles.chip} data-on={capsOn || undefined}>{capsOn ? 'Caps on' : 'Caps off'}</span>
+          </span>
+        </header>
+        <div className={styles.frame}>
+          <div className={styles.board} role="group" aria-label={label} style={{ '--cols': cols } as CSSProperties}>
+            {board.map((row, ri) => (
+              <div key={ri} className={styles.row} data-indent={layout === 'letters' && !rows && ri === 1 ? '' : undefined}>
+                {row.map((id, ci) => (
+                  <Cap
+                    key={`${id}-${ci}`}
+                    id={id}
+                    flex={weight(id, layout, !!rows)}
+                    pressed={pressed.has(id)}
+                    latched={(id === 'shift' && shiftLatch) || (id === 'caps' && capsOn)}
+                    onDown={down}
+                    onUp={up}
+                    onActivate={activate}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   )
 }
 
-/** Preview with the Compact and Letters switch from the reference. */
+/** Keyboard with a switch above it to change between the compact and letters boards. */
 export function VirtualKeyboardDemo(props: VirtualKeyboardProps) {
   const [layout, setLayout] = useState<VirtualKeyboardLayout>(props.layout ?? 'compact')
   return (
-    <div className={styles.demo}>
-      <VirtualKeyboard {...props} layout={layout} />
+    <div className={styles.demo} data-house>
       <SegmentedControl
-        label="Layout"
+        label="Board style"
         value={layout}
         onValueChange={(v) => setLayout(v === 'letters' ? 'letters' : 'compact')}
-        options={[{ value: 'compact', label: 'Compact' }, { value: 'letters', label: 'Letters' }]}
+        options={[{ value: 'compact', label: 'With numbers' }, { value: 'letters', label: 'Letters only' }]}
       />
+      <VirtualKeyboard {...props} layout={layout} />
     </div>
   )
 }

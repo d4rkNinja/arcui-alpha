@@ -1,12 +1,13 @@
 'use client'
 import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useTransform } from 'motion/react'
 import { Pause, RotateCcw } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { enter } from '../../design-system/motion/presets'
 import { spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { Button } from '../../components/actions/button/button'
-import { Panel, Pill } from '../../components/kit/kit'
+import { Pill } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { cx } from '../../utilities/cx'
 import { scatterMonths, scatterSeries, scatterXAxis, scatterYAxis, type ScatterAxis, type ScatterPoint, type ScatterSeries } from './connected-scatter-data'
@@ -21,7 +22,7 @@ export interface ConnectedScatterProps {
   xAxis?: ScatterAxis
   /** Vertical axis. */
   yAxis?: ScatterAxis
-  /** Slope of the reference line y = ratio times x. The region above it is shaded as healthy. */
+  /** Slope of the target line y = ratio times x. The strip between break-even (1x) and this line is hatched as a thin margin. */
   targetRatio?: number
   /** Month labels, one per point. */
   months?: string[]
@@ -37,10 +38,10 @@ export interface ConnectedScatterProps {
   className?: string
 }
 
-const whole = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`
+const whole = (v: number) => `£${Math.round(v).toLocaleString('en-GB')}`
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const SAMPLES = 24
-const PAD = { l: 52, r: 14, t: 10, b: 46 }
+const PAD = { l: 56, r: 14, t: 10, b: 30 }
 
 type Px = [number, number]
 interface Geometry { d: string; samples: { x: number; y: number; len: number }[]; fracs: number[] }
@@ -91,14 +92,17 @@ function Num({ value, format }: { value: number; format: (n: number) => string }
   return <motion.span>{text}</motion.span>
 }
 
-const ratioText = (n: number) => `${n.toFixed(1)}x`
+const ratioText = (n: number) => `${n.toFixed(2)}x`
 
-/** Monthly acquisition cost against lifetime value, traced over time with a scrubber, a replay and a shaded 3x target line. */
+/** Weekly outgoings against weekly takings for a pottery studio session, traced month by month. The plot leads, with a month inspector, replay and scrubber in a column beside it and a hatched thin margin strip between break-even and the target. */
 export function ConnectedScatter({
-  series = scatterSeries, defaultSeries, xAxis = scatterXAxis, yAxis = scatterYAxis, targetRatio = 3, months = scatterMonths, formatValue = whole,
-  title = 'CAC and LTV by channel', description = 'Monthly acquisition cost and 12 month lifetime value. Sample data.', onMonthChange, className,
+  series = scatterSeries, defaultSeries, xAxis = scatterXAxis, yAxis = scatterYAxis, targetRatio = 1.25, months = scatterMonths, formatValue = whole,
+  title = 'Outgoings and takings by studio session', description = 'Weekly outgoings against weekly takings for each session, one point per month. Sample data.', onMonthChange, className,
 }: ConnectedScatterProps) {
   const reduced = useReducedMotion()
+  const headId = useId()
+  const clipId = `${useId().replace(/:/g, '')}-clip`
+  const hatchId = `${clipId}-hatch`
   const [channel, setChannel] = useState(defaultSeries ?? series[0].id)
   const current = series.find((x) => x.id === channel) ?? series[0]
   const count = current.points.length
@@ -118,7 +122,7 @@ export function ConnectedScatter({
   }, [])
 
   const narrow = width < 480
-  const height = narrow ? 300 : 330
+  const height = narrow ? 280 : 340
   const pw = width - PAD.l - PAD.r
   const ph = height - PAD.t - PAD.b
   const px = (x: number) => PAD.l + ((x - xAxis.min) / (xAxis.max - xAxis.min)) * pw
@@ -175,9 +179,11 @@ export function ConnectedScatter({
   const point = current.points[at]
   const first = current.points[0]
   const ratio = point.y / point.x
-  const healthy = ratio >= targetRatio
+  const zoneName = ratio >= targetRatio ? 'clear' : ratio >= 1 ? 'thin' : 'under'
+  const zoneText = { clear: `Clear of ${targetRatio}x`, thin: 'In the thin margin', under: 'Below break-even' }[zoneName]
+  const zoneTone = { clear: 'success', thin: 'warning', under: 'danger' }[zoneName] as 'success' | 'warning' | 'danger'
   const delta = (v: number, base: number) => `${v - base >= 0 ? '+' : '\u2212'}${formatValue(Math.abs(v - base))}`
-  const summary = `${months[at]}: ${xAxis.name} ${formatValue(point.x)}, ${yAxis.name} ${formatValue(point.y)}, ${ratio.toFixed(1)}x, ${healthy ? 'above' : 'below'} the ${targetRatio}x target`
+  const summary = `${months[at]}: ${xAxis.name} ${formatValue(point.x)}, ${yAxis.name} ${formatValue(point.y)}, ${ratio.toFixed(2)}x. ${zoneText}`
 
   useEffect(() => { if (!playing) setNote(summary) }, [summary, playing])
 
@@ -195,116 +201,130 @@ export function ConnectedScatter({
     setPlaying(true)
   }
 
-  // Healthy zone: above the line y = ratio * x, clipped to the plot.
-  const yAtMaxX = Math.min(yAxis.max, targetRatio * xAxis.max)
-  const xAtMinY = Math.max(xAxis.min, yAxis.min / targetRatio)
-  const zone = `M${px(xAxis.min)} ${py(yAxis.min)}L${px(xAtMinY)} ${py(yAxis.min)}L${px(xAxis.max)} ${py(yAtMaxX)}L${px(xAxis.max)} ${py(yAxis.max)}L${px(xAxis.min)} ${py(yAxis.max)}Z`
+  // Reference lines y = r * x run across the whole plot and are clipped to it.
+  const lineAt = (r: number) => ({ x1: px(xAxis.min), y1: py(r * xAxis.min), x2: px(xAxis.max), y2: py(r * xAxis.max) })
+  const even = lineAt(1)
+  const goal = lineAt(targetRatio)
+  const strip = `M${even.x1} ${even.y1}L${even.x2} ${even.y2}L${goal.x2} ${goal.y2}L${goal.x1} ${goal.y1}Z`
+  const tagFor = (r: number) => (r * xAxis.max <= yAxis.max && r * xAxis.max >= yAxis.min ? py(r * xAxis.max) : null)
+  const evenTag = tagFor(1)
+  const goalTag = tagFor(targetRatio)
   const xTicks: number[] = []
   for (let v = xAxis.min; v <= xAxis.max; v += xAxis.step) xTicks.push(v)
   const yTicks: number[] = []
   for (let v = yAxis.min; v <= yAxis.max; v += yAxis.step) yTicks.push(v)
-  const kLabel = (v: number) => `$${v / 1000}k`
 
   const angle = (i: number) => {
     const a = geo.samples[i * SAMPLES + SAMPLES / 2 - 1], b = geo.samples[i * SAMPLES + SAMPLES / 2 + 1]
     return (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
   }
   const mid = (i: number) => geo.samples[i * SAMPLES + SAMPLES / 2]
-  const lineEnd = { x: px(xAxis.max), y: py(yAtMaxX) }
-  const lineAngle = (Math.atan2(py(yAtMaxX) - py(yAxis.min), px(xAxis.max) - px(xAtMinY)) * 180) / Math.PI
   const labelOnLeft = h.x - PAD.l > 90
-  const quarters = [0, 3, 6, 9, 12, last].filter((q) => q <= last)
   const progress = last ? (at / last) * 100 : 0
 
   return (
-    <Panel
-      className={cx(s.root, className)}
-      title={title}
-      description={description}
-      actions={<SegmentedControl label="Channel" value={channel} onValueChange={pick} options={series.map((x) => ({ value: x.id, label: x.name }))} />}
-    >
-      <dl className={s.readout}>
-        <div className={s.cell}><dt>Month</dt><dd><Swap text={months[at]} /></dd><dd className={s.sub}>{at + 1} of {count}</dd></div>
-        <div className={s.cell}><dt>{xAxis.name}</dt><dd><Num value={point.x} format={formatValue} /></dd><dd className={s.sub}>{at === 0 ? 'Starting month' : `${delta(point.x, first.x)} vs. ${months[0]}`}</dd></div>
-        <div className={s.cell}><dt>{yAxis.name}</dt><dd><Num value={point.y} format={formatValue} /></dd><dd className={s.sub}>{at === 0 ? 'Starting month' : `${delta(point.y, first.y)} vs. ${months[0]}`}</dd></div>
-        <div className={s.cell}><dt>{yAxis.name} to {xAxis.name}</dt><dd><Num value={ratio} format={ratioText} /></dd><dd className={s.sub}><Pill tone={healthy ? 'success' : 'warning'}>{healthy ? 'Above' : 'Below'} {targetRatio}x target</Pill></dd></div>
-      </dl>
-
-      <div className={s.legend}>
-        <span>{yAxis.title}</span>
-        <span className={s.keys} aria-hidden="true">
-          <span><i className={s.kLine} />{current.name}, in time order</span>
-          <span><i className={s.kDash} />LTV = {targetRatio}x CAC</span>
-          <span><i className={s.kZone} />Healthy zone</span>
-        </span>
-      </div>
-
-      <div ref={box} className={s.chart}>
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${current.name}: ${xAxis.title} against ${yAxis.title} by month, ${months[0]} to ${months[last]}. ${summary}`}>
-          <path d={zone} className={s.zone} />
-          {yTicks.map((v) => <g key={v}><line x1={PAD.l} x2={px(xAxis.max)} y1={py(v)} y2={py(v)} className={s.grid} /><text x={PAD.l - 10} y={py(v)} dy="0.32em" textAnchor="end" className={s.tickText}>{kLabel(v)}</text></g>)}
-          {xTicks.map((v, i) => (narrow && i % 2 ? null : <text key={v} x={px(v)} y={PAD.t + ph + 18} textAnchor={px(v) + 24 > width ? 'end' : 'middle'} className={s.tickText}>{formatValue(v)}</text>))}
-          <text x={px(xAxis.max)} y={height - 6} textAnchor="end" className={s.axisTitle}>{xAxis.title}</text>
-          <text x={PAD.l + 8} y={PAD.t + 16} className={s.zoneLabel}>Healthy, above {targetRatio}x</text>
-          <line x1={px(xAtMinY)} y1={py(yAxis.min)} x2={lineEnd.x} y2={lineEnd.y} className={s.target} />
-          {!narrow && <text transform={`translate(${lineEnd.x - 14} ${lineEnd.y + 14}) rotate(${lineAngle})`} textAnchor="end" className={s.targetText}>{targetRatio}x CAC</text>}
-
-          {/* guides from the head to both axes */}
-          <line x1={PAD.l} x2={h.x} y1={h.y} y2={h.y} className={s.guide} />
-          <line x1={h.x} x2={h.x} y1={h.y} y2={PAD.t + ph} className={s.guide} />
-
-          <path d={geo.d} className={s.future} />
-          <path d={geo.d} pathLength={1} strokeDasharray={`${headFrac} 2`} className={s.path} />
-          {shown.slice(0, -1).map((_, i) => (
-            <path key={`a${i}`} d="M-3 -3L2 0L-3 3" transform={`translate(${mid(i).x} ${mid(i).y}) rotate(${angle(i)})`} className={s.arrow} data-on={i + 1 <= at ? '' : undefined} />
-          ))}
-          {shown.map((p, i) => <circle key={i} cx={px(p.x)} cy={py(p.y)} r={2.5} className={s.dotPoint} data-on={i <= at ? '' : undefined} />)}
-          {!narrow && current.notes?.map((n) => {
-            const p = shown[n.index]
-            const left = n.side === 'left'
-            return <text key={n.index} x={px(p.x) + (left ? -10 : 0)} y={py(p.y) + (left ? 4 : -10)} textAnchor={left ? 'end' : 'middle'} className={s.noteText} style={{ opacity: n.index <= at ? 1 : 0 }}>{n.text}</text>
-          })}
-          <text x={px(shown[0].x) - 10} y={py(shown[0].y) + 4} textAnchor="end" className={s.noteText}>{months[0]}</text>
-
-          <circle cx={h.x} cy={h.y} r={11} className={s.halo} />
-          <circle cx={h.x} cy={h.y} r={5} className={s.head} />
-          {at > 0 && <text x={labelOnLeft ? h.x - 14 : h.x + 14} y={h.y + 4} textAnchor={labelOnLeft ? 'end' : 'start'} className={s.headLabel}>{months[at]}</text>}
-
-          {shown.map((p, i) => <circle key={`h${i}`} cx={px(p.x)} cy={py(p.y)} r={9} className={s.hit} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)} onClick={() => { setPlaying(false); setAt(i) }} />)}
-          {hover !== null && (
-            <text x={Math.min(Math.max(px(shown[hover].x), PAD.l + 70), width - 70)} y={py(shown[hover].y) - 14} textAnchor="middle" className={s.tipText}>
-              {months[hover]}: {formatValue(current.points[hover].x)}, {formatValue(current.points[hover].y)}
-            </text>
-          )}
-        </svg>
-      </div>
-
-      <div className={s.scrub}>
-        <Button variant="secondary" onClick={replay} aria-label={playing ? 'Pause replay' : 'Replay from the start'}>
-          {playing ? <Pause size={16} aria-hidden="true" /> : <RotateCcw size={16} aria-hidden="true" />}
-          {playing ? 'Pause' : 'Replay'}
-        </Button>
-        <div className={s.rail}>
-          <input
-            className={s.range}
-            type="range"
-            min={0}
-            max={last}
-            step={1}
-            value={at}
-            aria-label="Month"
-            aria-valuetext={summary}
-            style={{ ['--p' as string]: `${progress}%` } as CSSProperties}
-            onChange={(e) => { setPlaying(false); setAt(Number(e.target.value)) }}
-            onKeyDown={(e) => { if (e.key === 'PageUp') { e.preventDefault(); setAt(Math.min(last, at + 3)) } else if (e.key === 'PageDown') { e.preventDefault(); setAt(Math.max(0, at - 3)) } }}
-          />
-          <div className={s.quarters} aria-hidden="true">
-            {quarters.map((q) => <span key={q} style={{ left: `${(q / last) * 100}%` }} data-edge={q === 0 ? 'start' : q === last ? 'end' : undefined}>{months[q].startsWith('Jan') || q === 0 || q === last ? months[q] : months[q].slice(0, 3)}</span>)}
-          </div>
+    <motion.section className={cx(s.root, className)} data-house="" aria-labelledby={headId} {...enter}>
+      <header className={s.band}>
+        <div className={s.titles}>
+          <h3 id={headId} className={s.heading}>{title}</h3>
+          {description && <p className={s.desc}>{description}</p>}
         </div>
+        <SegmentedControl label="Studio session" value={channel} onValueChange={pick} options={series.map((x) => ({ value: x.id, label: x.name }))} />
+      </header>
+
+      <div className={s.body}>
+        <div className={s.plotCol}>
+          <p className={s.caption}>{yAxis.title} (up) against {xAxis.title.toLowerCase()} (across)</p>
+
+          <div ref={box} className={s.chart}>
+            <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${current.name}: ${xAxis.title} against ${yAxis.title} by month, ${months[0]} to ${months[last]}. ${summary}`}>
+              <defs>
+                <clipPath id={clipId}><rect x={PAD.l} y={PAD.t} width={pw} height={ph} /></clipPath>
+                <pattern id={hatchId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" className={s.hatch} /></pattern>
+              </defs>
+              {yTicks.map((v) => <g key={v}><line x1={PAD.l} x2={px(xAxis.max)} y1={py(v)} y2={py(v)} className={s.grid} /><text x={PAD.l - 10} y={py(v)} dy="0.32em" textAnchor="end" className={s.tickText}>{formatValue(v)}</text></g>)}
+              {xTicks.map((v, i) => (narrow && i % 2 ? null : <text key={v} x={px(v)} y={PAD.t + ph + 18} textAnchor={px(v) + 24 > width ? 'end' : 'middle'} className={s.tickText}>{formatValue(v)}</text>))}
+              <g clipPath={`url(#${clipId})`}>
+                <path d={strip} fill={`url(#${hatchId})`} />
+                <line {...even} className={s.even} />
+                <line {...goal} className={s.goal} />
+              </g>
+              {evenTag !== null && <text x={px(xAxis.max) - 6} y={evenTag + 14} textAnchor="end" className={s.evenTag}>1x</text>}
+              {goalTag !== null && <text x={px(xAxis.max) - 6} y={goalTag - 6} textAnchor="end" className={s.goalTag}>{targetRatio}x</text>}
+
+              {/* guides from the head to both axes */}
+              <line x1={PAD.l} x2={h.x} y1={h.y} y2={h.y} className={s.guide} />
+              <line x1={h.x} x2={h.x} y1={h.y} y2={PAD.t + ph} className={s.guide} />
+
+              <path d={geo.d} className={s.future} />
+              <path d={geo.d} pathLength={1} strokeDasharray={`${headFrac} 2`} className={s.path} />
+              {shown.slice(0, -1).map((_, i) => (
+                <path key={`a${i}`} d="M-3 -3L2 0L-3 3" transform={`translate(${mid(i).x} ${mid(i).y}) rotate(${angle(i)})`} className={s.arrow} data-on={i + 1 <= at ? '' : undefined} />
+              ))}
+              {shown.map((p, i) => <circle key={i} cx={px(p.x)} cy={py(p.y)} r={2.5} className={s.dotPoint} data-on={i <= at ? '' : undefined} />)}
+              {!narrow && current.notes?.map((n) => {
+                const p = shown[n.index]
+                const left = n.side === 'left'
+                return <text key={n.index} x={px(p.x) + (left ? -10 : 0)} y={py(p.y) + (left ? 4 : -10)} textAnchor={left ? 'end' : 'middle'} className={s.noteText} style={{ opacity: n.index <= at ? 1 : 0 }}>{n.text}</text>
+              })}
+              <text x={px(shown[0].x) - 10} y={py(shown[0].y) + 4} textAnchor="end" className={s.noteText}>{months[0]}</text>
+
+              <circle cx={h.x} cy={h.y} r={11} className={s.halo} />
+              <circle cx={h.x} cy={h.y} r={5} className={s.head} />
+              {at > 0 && <text x={labelOnLeft ? h.x - 14 : h.x + 14} y={h.y + 4} textAnchor={labelOnLeft ? 'end' : 'start'} className={s.headLabel}>{months[at]}</text>}
+
+              {shown.map((p, i) => <circle key={`h${i}`} cx={px(p.x)} cy={py(p.y)} r={9} className={s.hit} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)} onClick={() => { setPlaying(false); setAt(i) }} />)}
+              {hover !== null && (
+                <text x={Math.min(Math.max(px(shown[hover].x), PAD.l + 70), width - 70)} y={py(shown[hover].y) - 14} textAnchor="middle" className={s.tipText}>
+                  {months[hover]}: {formatValue(current.points[hover].x)}, {formatValue(current.points[hover].y)}
+                </text>
+              )}
+            </svg>
+          </div>
+
+          <ul className={s.keys} aria-label="Chart key">
+            <li><i className={s.kLine} />{current.name}, oldest to newest</li>
+            <li><i className={s.kEven} />Break-even, takings equal outgoings</li>
+            <li><i className={s.kGoal} />Target, takings {targetRatio}x outgoings</li>
+            <li><i className={s.kHatch} />Thin margin between the two</li>
+          </ul>
+        </div>
+
+        <aside className={s.inspector} aria-label="Selected month">
+          <div className={s.monthHead}>
+            <p className={s.month}><Swap text={months[at]} /></p>
+            <p className={s.count}>{at + 1} of {count}</p>
+          </div>
+          <dl className={s.readout}>
+            <div className={s.row}><dt>{xAxis.name}</dt><dd><Num value={point.x} format={formatValue} /></dd><dd className={s.sub}>{at === 0 ? 'First month' : `${delta(point.x, first.x)} since ${months[0]}`}</dd></div>
+            <div className={s.row}><dt>{yAxis.name}</dt><dd><Num value={point.y} format={formatValue} /></dd><dd className={s.sub}>{at === 0 ? 'First month' : `${delta(point.y, first.y)} since ${months[0]}`}</dd></div>
+            <div className={s.row}><dt>{yAxis.name} to {xAxis.name.toLowerCase()}</dt><dd><Num value={ratio} format={ratioText} /></dd><dd className={s.sub}><Pill tone={zoneTone}>{zoneText}</Pill></dd></div>
+          </dl>
+
+          <div className={s.transport}>
+            <Button variant="secondary" onClick={replay} aria-label={playing ? 'Pause replay' : 'Replay from the start'}>
+              {playing ? <Pause size={16} aria-hidden="true" /> : <RotateCcw size={16} aria-hidden="true" />}
+              {playing ? 'Pause' : 'Replay'}
+            </Button>
+            <input
+              className={s.range}
+              type="range"
+              min={0}
+              max={last}
+              step={1}
+              value={at}
+              aria-label="Calendar month"
+              aria-valuetext={summary}
+              style={{ ['--p' as string]: `${progress}%` } as CSSProperties}
+              onChange={(e) => { setPlaying(false); setAt(Number(e.target.value)) }}
+              onKeyDown={(e) => { if (e.key === 'PageUp') { e.preventDefault(); setAt(Math.min(last, at + 3)) } else if (e.key === 'PageDown') { e.preventDefault(); setAt(Math.max(0, at - 3)) } }}
+            />
+            <p className={s.ends} aria-hidden="true"><span>{months[0]}</span><span>{months[last]}</span></p>
+          </div>
+        </aside>
       </div>
       <p className={s.sr} role="status" aria-live="polite">{note}</p>
-    </Panel>
+    </motion.section>
   )
 }
 

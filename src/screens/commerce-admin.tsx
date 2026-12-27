@@ -1,6 +1,6 @@
 'use client'
 import { Reorder, AnimatePresence, LayoutGroup, motion, useDragControls } from 'motion/react'
-import { Archive, Armchair, Camera, ChevronLeft, ChevronRight, Download, Globe, GripVertical, Lamp, Layers, Leaf, Music2, Package, Plus, Search, ShoppingBag, SlidersHorizontal, UtensilsCrossed, Warehouse, CircleCheck, CircleDashed } from 'lucide-react'
+import { Anchor, Bell, ChevronLeft, ChevronRight, Compass, Download, Gavel, GripVertical, Handshake, Lamp, Landmark, PanelTop, Plus, Search, SlidersHorizontal, Store, TreePine, Warehouse, X, CircleCheck, CircleDashed, Package, type LucideIcon } from 'lucide-react'
 import { useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Button } from '../components/actions/button/button'
 import { InlineCounter } from '../components/kit/kit'
@@ -11,7 +11,6 @@ import { useTimeout } from '../hooks/use-timers'
 import { cx } from '../utilities/cx'
 import { channelNames, isLow, sampleProducts, totalStock, type ListingChannel, type ListingProduct, type ListingStatus } from './commerce-admin-data'
 import { FilterMenu } from './crm-workspace-menu'
-import { PanelClose, SideAccount, SideBrand, SideItem, SideLabel, WorkspaceShell } from './crm-workspace-shell'
 import styles from './commerce-admin.module.css'
 
 export type { ListingChannel, ListingProduct, ListingStatus } from './commerce-admin-data'
@@ -26,40 +25,54 @@ export interface CommerceAdminProps {
   defaultView?: 'grid' | 'list'
   /** Called after any edit to a product: price, name, status, stock or channels. */
   onProductChange?: (product: ListingProduct) => void
-  /** Store name in the sidebar. */
+  /** Shop name in the header. */
   storeName?: string
-  /** Page title for the full catalog. A scope picked in the sidebar uses its own name. */
+  /** Page title for the full catalog. A scope picked in the navigation strip uses its own name. */
   title?: string
   /** ISO currency for prices. */
   currency?: string
   /** Locale for prices and counts. */
   locale?: string
-  /** Signed in person shown in the sidebar. */
+  /** Signed in person shown beside the shop name. */
   user?: { name: string; email: string }
   /** Extra class on the root. */
   className?: string
 }
 
 type Scope = { type: 'all' } | { type: 'inventory' } | { type: 'collection'; id: string } | { type: 'channel'; id: ListingChannel }
-const collections = [
-  { id: 'Seating', icon: Armchair }, { id: 'Lighting', icon: Lamp }, { id: 'Textiles', icon: Layers }, { id: 'Tableware', icon: UtensilsCrossed }, { id: 'Furniture', icon: Archive },
+const collections: { id: string; icon: LucideIcon }[] = [
+  { id: 'Brass', icon: Bell }, { id: 'Navigation', icon: Compass }, { id: 'Lighting', icon: Lamp }, { id: 'Rope and canvas', icon: Anchor }, { id: 'Timber', icon: TreePine },
 ]
-const channelIcons = { online: Globe, instagram: Camera, tiktok: Music2, amazon: ShoppingBag } as const
+const channelIcons = { shop: Store, auction: Gavel, museum: Landmark, dealers: Handshake } as const
 const sortLabels: Record<ListingSort, string> = { featured: 'Featured', 'best-selling': 'Best selling', newest: 'Newest', 'stock-asc': 'Stock, low to high', 'price-asc': 'Price, low to high', 'price-desc': 'Price, high to low' }
 const statuses: ListingStatus[] = ['active', 'draft', 'archived']
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
-/** A store admin products screen: sales channels and collections, status and collection filters, a photo grid or a list you can reorder, bulk actions with undo and a details panel. */
+type NavButtonProps = { label: string; icon: LucideIcon; count: number; active: boolean; reduced: boolean; onClick: () => void }
+
+/** One entry in the scope strip. The active entry carries a sliding rule. */
+function NavButton({ label, icon: Icon, count, active, reduced, onClick }: NavButtonProps) {
+  return (
+    <button type="button" className={cx(styles.navBtn, active && styles.navBtnOn)} aria-current={active ? 'page' : undefined} onClick={onClick}>
+      <Icon size={14} aria-hidden />
+      <span>{label}</span>
+      <span className={styles.navCount}>{count}</span>
+      {active && <motion.span layoutId="scope-rule" className={styles.navRule} transition={reduced ? transitions.instant : transitions.morph} />}
+    </button>
+  )
+}
+
+/** A shop admin for recovered goods: a scope strip for collections and sales channels, status and collection filters, a contact sheet or a list you can reorder, bulk actions with undo and a details dock under the list. */
 export function CommerceAdmin({
   products: productsProp = sampleProducts,
   defaultSort = 'featured',
   defaultView = 'grid',
   onProductChange,
-  storeName = 'Oakmere',
+  storeName = 'Kestrel Salvage',
   title = 'Products',
   currency = 'USD',
   locale = 'en-US',
-  user = { name: 'Sofia Ramirez', email: 'sofia@oakmere.co' },
+  user = { name: 'Tomasz Rekke', email: 'tomasz@kestrel-salvage.example' },
   className,
 }: CommerceAdminProps) {
   const reduced = useReducedMotion()
@@ -77,6 +90,7 @@ export function CommerceAdmin({
   const [page, setPage] = useState(0)
   const [picked, setPicked] = useState<string[]>([])
   const [openId, setOpenId] = useState<string | null>(null)
+  const [navOpen, setNavOpen] = useState(true)
   const [undo, setUndo] = useState<{ text: string; prev: ListingProduct[] } | null>(null)
   const [announce, setAnnounce] = useState('')
   const [copied, setCopied] = useState(false)
@@ -122,7 +136,7 @@ export function CommerceAdmin({
   const togglePick = (id: string) => setPicked((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]))
   const addProduct = () => {
     const id = `${uid}-new${products.length}`
-    const p: ListingProduct = { id, name: 'Untitled product', detail: 'Draft', price: 0, image: '', alt: 'Untitled product', sku: `OAK-${200 + products.length}`, category: 'Furniture', status: 'draft', stock: { Standard: 0 }, sold30: 0, sales14: Array.from({ length: 14 }, () => 0), channels: [], updated: 'Today', added: 999, rank: 0 }
+    const p: ListingProduct = { id, name: 'Untitled product', detail: 'Draft', price: 0, image: '', alt: 'Untitled product', sku: `KST-${200 + products.length}`, category: 'Brass', status: 'draft', stock: { Polished: 0, Raw: 0 }, sold30: 0, sales14: Array.from({ length: 14 }, () => 0), channels: [], updated: 'Today', added: 999, rank: 0 }
     setProducts([p, ...products.map((x) => ({ ...x, rank: x.rank + 1 }))])
     setOpenId(id)
     setAnnounce('New draft product added.')
@@ -173,22 +187,10 @@ export function CommerceAdmin({
   }
 
   const fade = reduced ? transitions.instant : { duration: duration.fast, ease: easing.standard }
+  const slide = reduced ? transitions.instant : transitions.collapse
   const scopeTitle = scope.type === 'all' ? title : scope.type === 'inventory' ? 'Inventory' : scope.type === 'collection' ? scope.id : channelNames[scope.id]
   const goScope = (s: Scope) => { setScope(s); resetPage() }
   const isScope = (s: Scope) => scope.type === s.type && ('id' in scope && 'id' in s ? scope.id === s.id : true)
-
-  const sidebar = (collapse: ReactNode) => (
-    <>
-      <SideBrand name={storeName} mark={<Leaf size={14} />} collapse={collapse} />
-      <SideItem icon={Package} label="Products" active={isScope({ type: 'all' })} onClick={() => goScope({ type: 'all' })} />
-      <SideItem icon={Warehouse} label="Inventory" count={products.filter(isLow).length} active={isScope({ type: 'inventory' })} onClick={() => goScope({ type: 'inventory' })} />
-      <SideLabel>Collections</SideLabel>
-      {collections.map((c) => <SideItem key={c.id} icon={c.icon} label={c.id} count={products.filter((p) => p.category === c.id).length} active={scope.type === 'collection' && scope.id === c.id} onClick={() => goScope({ type: 'collection', id: c.id })} />)}
-      <SideLabel>Sales channels</SideLabel>
-      {(Object.keys(channelNames) as ListingChannel[]).map((ch) => <SideItem key={ch} icon={channelIcons[ch]} label={channelNames[ch]} count={products.filter((p) => p.channels.includes(ch)).length} active={scope.type === 'channel' && scope.id === ch} onClick={() => goScope({ type: 'channel', id: ch })} />)}
-      <SideAccount name={user.name} email={user.email} />
-    </>
-  )
 
   const price = (p: ListingProduct) => (
     <span className={styles.price}>
@@ -196,7 +198,7 @@ export function CommerceAdmin({
       {p.compareAt && <span className={styles.was}>{fmt.format(p.compareAt)}</span>}
     </span>
   )
-  const stockText = (p: ListingProduct) => { const n = totalStock(p); return n === 0 ? <span className={styles.out}>Out of stock</span> : n <= 10 ? <span className={styles.low}>{n} left</span> : <span>{n} in stock</span> }
+  const stockText = (p: ListingProduct) => { const n = totalStock(p); return n === 0 ? <span className={styles.out}>Out of stock</span> : isLow(p) ? <span className={styles.low}>{n} left</span> : <span>{n} in stock</span> }
   const label = (p: ListingProduct) => `${p.name}, ${fmt.format(p.price)}, ${p.status}, ${totalStock(p)} in stock`
 
   const gridView = (
@@ -221,7 +223,7 @@ export function CommerceAdmin({
     <div role="table" aria-label="Products" className={styles.list}>
       <div role="row" className={styles.listHead}><span /><span /><span role="columnheader">Product</span><span role="columnheader" className={styles.hideNarrow}>Status</span><span role="columnheader">Stock</span><span role="columnheader" className={styles.hideNarrow}>Sold</span><span role="columnheader">Price</span></div>
       {canReorder ? (
-        <Reorder.Group axis="y" values={slice} onReorder={applyOrder} as="div" role="rowgroup" style={{ margin: 0, padding: 0 }}>
+        <Reorder.Group axis="y" values={slice} onReorder={applyOrder} as="div" role="rowgroup" className={styles.rows}>
           {slice.map((p) => <ListRow key={p.id} p={p} reorder open={openId === p.id} picked={picked.includes(p.id)} onOpen={() => setOpenId(p.id)} onPick={() => togglePick(p.id)} onMove={(d) => moveBy(p, d)} price={price(p)} stock={stockText(p)} label={label(p)} reduced={reduced} />)}
         </Reorder.Group>
       ) : (
@@ -231,50 +233,74 @@ export function CommerceAdmin({
   )
 
   return (
-    <WorkspaceShell
-      className={className}
-      label={`${storeName} products`}
-      sidebar={sidebar}
-      title={scopeTitle}
-      meta={<span aria-live="polite">{filtered.length} {filtered.length === 1 ? 'product' : 'products'}</span>}
-      actions={<>
-        <Button size="sm" variant="secondary" onClick={exportCsv} style={{ minWidth: '5.5rem' }}><Download size={14} aria-hidden />{copied ? 'Copied' : 'Export'}</Button>
-        <Button size="sm" onClick={addProduct}><Plus size={14} aria-hidden />Add product</Button>
-      </>}
-      panelLabel="Product details"
-      onPanelClose={() => setOpenId(null)}
-      panel={open ? <Detail key={open.id} p={open} fmt={fmt} reduced={reduced} onClose={() => setOpenId(null)} onPatch={(c) => patch(open.id, c)} onStep={stepOpen} /> : null}
-    >
-      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, position: 'relative', width: '100%', maxWidth: '50rem', marginInline: 'auto' }} onKeyDown={onWrapKey}>
+    <div className={cx(styles.root, className)} data-house role="region" aria-label={`${storeName} products`}>
+      <header className={styles.header}>
+        <button type="button" className={styles.iconButton} aria-label={navOpen ? 'Hide navigation' : 'Show navigation'} aria-expanded={navOpen} aria-controls={`${uid}-nav`} onClick={() => setNavOpen((v) => !v)}>
+          <PanelTop size={16} aria-hidden />
+        </button>
+        <div className={styles.titleBlock}>
+          <h1 className={styles.title}>{scopeTitle}</h1>
+          <p className={styles.headMeta}><span aria-live="polite">{filtered.length} {filtered.length === 1 ? 'listing' : 'listings'}</span><span className={styles.who}> · {storeName}, {user.name}</span></p>
+        </div>
+        <div className={styles.headTools}>
+          <select className={cx(styles.select, styles.sortSelect)} aria-label="Order by" value={sort} onChange={(e) => { setSort(e.target.value as ListingSort); resetPage() }}>
+            {(Object.keys(sortLabels) as ListingSort[]).map((s) => <option key={s} value={s}>{sortLabels[s]}</option>)}
+          </select>
+          <LayoutGroup id={`${uid}-view`}>
+            <div className={styles.seg} role="group" aria-label="View as">
+              {(['grid', 'list'] as const).map((v) => (
+                <button key={v} type="button" className={cx(styles.segBtn, view === v && styles.segOn)} aria-pressed={view === v} onClick={() => { setView(v); resetPage() }}>
+                  {view === v && <motion.span layoutId="seg" className={styles.segThumb} transition={reduced ? transitions.instant : transitions.morph} />}
+                  <span className={styles.segLabel}>{v === 'grid' ? 'Sheet' : 'Rows'}</span>
+                </button>
+              ))}
+            </div>
+          </LayoutGroup>
+          <Button size="sm" variant="secondary" onClick={exportCsv}><Download size={14} aria-hidden />{copied ? 'Copied' : 'Copy as CSV'}</Button>
+          <Button size="sm" onClick={addProduct}><Plus size={14} aria-hidden />New listing</Button>
+        </div>
+      </header>
+
+      <AnimatePresence initial={false}>
+        {navOpen && (
+          <motion.div key="nav" id={`${uid}-nav`} className={styles.navWrap} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
+            <LayoutGroup id={uid}>
+              <nav className={styles.nav} aria-label="Scopes">
+                <div className={styles.navRow}>
+                  <NavButton label="Products" icon={Package} count={products.length} active={isScope({ type: 'all' })} reduced={reduced} onClick={() => goScope({ type: 'all' })} />
+                  <NavButton label="Inventory" icon={Warehouse} count={products.filter(isLow).length} active={isScope({ type: 'inventory' })} reduced={reduced} onClick={() => goScope({ type: 'inventory' })} />
+                </div>
+                <div className={styles.navRow}>
+                  <span className={styles.navLabel}>Collections</span>
+                  {collections.map((c) => <NavButton key={c.id} label={c.id} icon={c.icon} count={products.filter((p) => p.category === c.id).length} active={scope.type === 'collection' && scope.id === c.id} reduced={reduced} onClick={() => goScope({ type: 'collection', id: c.id })} />)}
+                </div>
+                <div className={styles.navRow}>
+                  <span className={styles.navLabel}>Sales channels</span>
+                  {(Object.keys(channelNames) as ListingChannel[]).map((ch) => <NavButton key={ch} label={channelNames[ch]} icon={channelIcons[ch]} count={products.filter((p) => p.channels.includes(ch)).length} active={scope.type === 'channel' && scope.id === ch} reduced={reduced} onClick={() => goScope({ type: 'channel', id: ch })} />)}
+                </div>
+              </nav>
+            </LayoutGroup>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className={styles.work} onKeyDown={onWrapKey}>
         <div className={styles.toolbar}>
           <AnimatePresence initial={false}>
             {picked.length === 0 ? (
               <motion.div key="filters" className={styles.layer} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-                <label className={styles.search}><Search size={14} aria-hidden /><input id={`${uid}-search`} type="search" aria-label="Search name or SKU" placeholder="Search name or SKU" value={query} onChange={(e) => { setQuery(e.target.value); resetPage() }} /><span className={styles.kbd} aria-hidden>/</span></label>
-                <FilterMenu label="Status" icon={CircleCheck} options={statuses.map((s) => ({ id: s, label: `${cap(s)} (${inScope.filter((p) => p.status === s).length})` }))} selected={statusSel} onChange={(v) => { setStatusSel(v); resetPage() }} />
-                <FilterMenu label="Filters" icon={SlidersHorizontal} options={[...collections.map((c) => ({ id: c.id, label: c.id })), { id: 'low', label: 'Low stock only' }]} selected={filterSel} onChange={(v) => { setFilterSel(v); resetPage() }} />
+                <label className={styles.search}><Search size={14} aria-hidden /><input id={`${uid}-search`} type="search" aria-label="Find a listing" placeholder="Name or part number" value={query} onChange={(e) => { setQuery(e.target.value); resetPage() }} /><span className={styles.kbd} aria-hidden>/</span></label>
+                <FilterMenu label="Listing state" icon={CircleCheck} options={statuses.map((s) => ({ id: s, label: `${cap(s)} (${inScope.filter((p) => p.status === s).length})` }))} selected={statusSel} onChange={(v) => { setStatusSel(v); resetPage() }} />
+                <FilterMenu label="Narrow by" icon={SlidersHorizontal} options={[...collections.map((c) => ({ id: c.id, label: c.id })), { id: 'low', label: 'Low stock only' }]} selected={filterSel} onChange={(v) => { setFilterSel(v); resetPage() }} />
                 <span className={styles.spacer} />
-                <select className={cx(styles.select, styles.sortSelect)} aria-label="Sort" value={sort} onChange={(e) => { setSort(e.target.value as ListingSort); resetPage() }}>
-                  {(Object.keys(sortLabels) as ListingSort[]).map((s) => <option key={s} value={s}>{sortLabels[s]}</option>)}
-                </select>
-                <LayoutGroup id={`${uid}-view`}>
-                  <div className={styles.seg} role="group" aria-label="Layout">
-                    {(['grid', 'list'] as const).map((v) => (
-                      <button key={v} type="button" className={cx(styles.segBtn, view === v && styles.segOn)} aria-pressed={view === v} onClick={() => { setView(v); resetPage() }}>
-                        {view === v && <motion.span layoutId="seg" className={styles.segThumb} transition={reduced ? transitions.instant : transitions.morph} />}
-                        <span className={styles.segLabel}>{cap(v)}</span>
-                      </button>
-                    ))}
-                  </div>
-                </LayoutGroup>
                 <span className={styles.pager}>
-                  {filtered.length ? `${cur * pageSize + 1}-${Math.min(filtered.length, cur * pageSize + pageSize)} of ${filtered.length}` : '0 of 0'}
+                  {filtered.length ? `Page ${cur + 1} of ${pages}` : 'No pages'}
                   <button type="button" className={styles.pageBtn} aria-label="Previous page" disabled={cur === 0} onClick={() => setPage(cur - 1)}><ChevronLeft size={14} aria-hidden /></button>
                   <button type="button" className={styles.pageBtn} aria-label="Next page" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)}><ChevronRight size={14} aria-hidden /></button>
                 </span>
               </motion.div>
             ) : (
-              <motion.div key="bulk" className={styles.layer} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade} style={{ justifyContent: 'flex-start' }}>
+              <motion.div key="bulk" className={styles.layer} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
                 <span className={styles.bulkCount}><InlineCounter value={picked.length} /> selected</span>
                 <Button size="sm" variant="secondary" onClick={() => bulk('active')}>Set active</Button>
                 <Button size="sm" variant="secondary" onClick={() => bulk('draft')}>Set draft</Button>
@@ -302,8 +328,16 @@ export function CommerceAdmin({
           )}
         </AnimatePresence>
       </div>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.section key="dock" className={styles.dock} aria-label="Product details" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
+            <Detail key={open.id} p={open} fmt={fmt} reduced={reduced} onClose={() => setOpenId(null)} onPatch={(c) => patch(open.id, c)} onStep={stepOpen} />
+          </motion.section>
+        )}
+      </AnimatePresence>
       <span className={styles.live} role="status" aria-live="polite">{announce}</span>
-    </WorkspaceShell>
+    </div>
   )
 }
 
@@ -320,7 +354,7 @@ function ListRow({ p, open, picked, reorder, onOpen, onPick, onMove, price, stoc
       {p.image ? <img className={styles.thumb} src={p.image} alt="" loading="lazy" /> : <span className={styles.thumb} />}
       <button type="button" className={styles.rowBtn} data-product={p.id} onClick={onOpen}>{p.name}<small>{p.sku}</small></button>
       <span className={cx(styles.statusTag, styles.hideNarrow)}>{p.status === 'active' ? <CircleCheck size={13} aria-hidden /> : <CircleDashed size={13} aria-hidden />}{cap(p.status)}</span>
-      <span>{stock}<span className={styles.meter}><motion.span className={styles.meterFill} style={{ display: 'block' }} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: Math.min(1, total / 60) }} transition={reduced ? transitions.instant : transitions.spring} /></span></span>
+      <span>{stock}<span className={styles.meter}><motion.span className={styles.meterFill} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: Math.min(1, total / 40) }} transition={reduced ? transitions.instant : transitions.spring} /></span></span>
       <span className={styles.hideNarrow}>{p.sold30}</span>
       {price}
     </>
@@ -341,33 +375,44 @@ function Detail({ p, fmt, reduced, onClose, onPatch, onStep }: { p: ListingProdu
       if (e.key.toLowerCase() === 'j') onStep(1)
       if (e.key.toLowerCase() === 'k') onStep(-1)
     }}>
-      <div className={styles.detailHead}><h2 className={styles.detailTitle}>{p.name}</h2><PanelClose onClick={onClose} /></div>
-      {p.image && <img className={styles.detailPhoto} src={p.image} alt={p.alt} />}
-      <label className={styles.field}>Name<input className={styles.input} value={p.name} onChange={(e) => onPatch({ name: e.target.value })} /></label>
-      <div className={styles.twin}>
-        <label className={styles.field}>Price<input className={styles.input} type="number" min={0} value={p.price} onChange={(e) => onPatch({ price: Math.max(0, Number(e.target.value) || 0) })} /></label>
-        <label className={styles.field}>Status<select className={styles.input} value={p.status} onChange={(e) => onPatch({ status: e.target.value as ListingStatus })}>{statuses.map((s) => <option key={s} value={s}>{cap(s)}</option>)}</select></label>
+      <div className={styles.detailHead}>
+        <h2 className={styles.detailTitle}>{p.name}</h2>
+        <span className={styles.detailMeta}>{fmt.format(p.price)} · {p.sku} · Updated {p.updated}</span>
+        <button type="button" className={styles.iconButton} aria-label="Close panel" onClick={onClose}><X size={16} aria-hidden /></button>
       </div>
-      {Object.entries(p.stock).map(([size, n]) => (
-        <label key={size} className={styles.field}>Stock, {size.toLowerCase()}
-          <input className={styles.input} type="number" min={0} value={n} onChange={(e) => onPatch({ stock: { ...p.stock, [size]: Math.max(0, Math.floor(Number(e.target.value) || 0)) } })} />
-        </label>
-      ))}
-      <div>
-        <p className={styles.sectionTitle}>Sales channels</p>
-        {(Object.keys(channelNames) as ListingChannel[]).map((ch) => (
-          <label key={ch} className={styles.switchRow}>{channelNames[ch]}
-            <input type="checkbox" role="switch" checked={p.channels.includes(ch)} onChange={(e) => onPatch({ channels: e.target.checked ? [...p.channels, ch] : p.channels.filter((x) => x !== ch) })} />
-          </label>
-        ))}
-      </div>
-      <div>
-        <p className={styles.sectionTitle} id={`${uid}-sales`}>Sold in 30 days: <InlineCounter value={p.sold30} /></p>
-        <div className={styles.bars} role="img" aria-labelledby={`${uid}-sales`}>
-          {p.sales14.map((v, i) => <motion.span key={i} className={styles.bar} style={{ height: `${Math.max(8, (v / max) * 100)}%` }} initial={reduced ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={reduced ? transitions.instant : transitions.spring} />)}
+      <div className={styles.detailBody}>
+        <div className={styles.detailPhotoCol}>{p.image ? <img className={styles.detailPhoto} src={p.image} alt={p.alt} /> : <span className={styles.detailPhoto} />}</div>
+        <div className={styles.detailForm}>
+          <label className={styles.field}>Name<input className={styles.input} value={p.name} onChange={(e) => onPatch({ name: e.target.value })} /></label>
+          <div className={styles.twin}>
+            <label className={styles.field}>Price<input className={styles.input} type="number" min={0} value={p.price} onChange={(e) => onPatch({ price: Math.max(0, Number(e.target.value) || 0) })} /></label>
+            <label className={styles.field}>Status<select className={styles.input} value={p.status} onChange={(e) => onPatch({ status: e.target.value as ListingStatus })}>{statuses.map((s) => <option key={s} value={s}>{cap(s)}</option>)}</select></label>
+          </div>
+          <div className={styles.twin}>
+            {Object.entries(p.stock).map(([size, n]) => (
+              <label key={size} className={styles.field}>Stock, {size.toLowerCase()}
+                <input className={styles.input} type="number" min={0} value={n} onChange={(e) => onPatch({ stock: { ...p.stock, [size]: Math.max(0, Math.floor(Number(e.target.value) || 0)) } })} />
+              </label>
+            ))}
+          </div>
+        </div>
+        <div className={styles.detailSide}>
+          <div>
+            <p className={styles.sectionTitle}>Sales channels</p>
+            {(Object.keys(channelNames) as ListingChannel[]).map((ch) => (
+              <label key={ch} className={styles.switchRow}>{channelNames[ch]}
+                <input type="checkbox" role="switch" checked={p.channels.includes(ch)} onChange={(e) => onPatch({ channels: e.target.checked ? [...p.channels, ch] : p.channels.filter((x) => x !== ch) })} />
+              </label>
+            ))}
+          </div>
+          <div>
+            <p className={styles.sectionTitle} id={`${uid}-sales`}>Sold in 30 days: <InlineCounter value={p.sold30} /></p>
+            <div className={styles.bars} role="img" aria-labelledby={`${uid}-sales`}>
+              {p.sales14.map((v, i) => <motion.span key={i} className={styles.bar} style={{ height: `${Math.max(8, (v / max) * 100)}%` }} initial={reduced ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={reduced ? transitions.instant : transitions.spring} />)}
+            </div>
+          </div>
         </div>
       </div>
-      <span className={styles.sectionTitle}>{fmt.format(p.price)} · {p.sku} · Updated {p.updated}</span>
     </div>
   )
 }

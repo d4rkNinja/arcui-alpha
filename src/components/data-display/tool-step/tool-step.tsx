@@ -1,12 +1,13 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { Ban, Check, ChevronDown, CircleAlert, Copy, Database, GitBranch, Globe, Hash, Loader, Mail, ShieldAlert, type LucideIcon } from 'lucide-react'
+import { Ban, Check, ChevronDown, CircleAlert, Copy, Loader, RotateCcw, ShieldAlert } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { collapse, item, list } from '../../../design-system/motion/presets'
 import { duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
+import { toolArt, toolMarkViewBox } from './tool-step-art'
 import s from './tool-step.module.css'
 
 export type ToolCallStatus = 'running' | 'success' | 'error' | 'approval' | 'denied'
@@ -16,49 +17,42 @@ export type ToolCallOutput =
   | { type: 'table'; columns: string[]; rows: ToolCallValue[][] }
   | { type: 'json'; value: unknown }
   | { type: 'text'; text: string }
+/** The six built in tools. The ids are kept for compatibility; each one is drawn and named for the farm. */
 export type ToolName = 'github' | 'linear' | 'postgres' | 'slack' | 'gmail' | 'web'
 export type ToolCallData = {
   /** Stable id for the call. */
   id: string
   /** Which tool ran, or a custom name and 16px mark. */
   tool: ToolName | { name: string; mark: ReactNode }
-  /** The settled verb phrase, such as "Searched web issues". */
+  /** The settled verb phrase, such as "Searched shelf notes". */
   title: string
   /** Phrasing per status. Falls back to title. */
   titles?: Partial<Record<ToolCallStatus, string>>
   /** The call's state. */
   status: ToolCallStatus
-  /** The arguments the model passed. */
+  /** The arguments the assistant passed. */
   input?: Record<string, ToolCallValue>
   /** What came back. */
   output?: ToolCallOutput
-  /** Quiet meta before the duration, such as "4 results". */
+  /** Quiet meta before the time taken, such as "4 results". */
   summary?: string
   /** One line under the title: the error reason, or what allowing the call will do. */
   message?: string
-  /** How long the call took. */
+  /** How long the call took, in milliseconds. */
   durationMs?: number
 }
 
-const brandNames: Record<ToolName, string> = { github: 'GitHub', linear: 'Linear', postgres: 'Postgres', slack: 'Slack', gmail: 'Gmail', web: 'Web search' }
-const glyph = (Icon: LucideIcon, tone: string) => <Icon size={16} aria-hidden="true" style={{ color: `var(--${tone})` }} />
-const linearMark = (
-  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ color: 'var(--tone-violet)' }}>
-    <circle cx="8" cy="8" r="7" fill="currentColor" />
-    <path d="M3 9.5 6.5 13M3 7l6 6M4.5 4.5 11.5 11.5M7 3l6 6" stroke="var(--surface)" strokeWidth="1" fill="none" />
-  </svg>
-)
 function markFor(tool: ToolCallData['tool']): { name: string; mark: ReactNode } {
   if (typeof tool !== 'string') return tool
-  const marks: Record<ToolName, ReactNode> = {
-    github: glyph(GitBranch, 'foreground'),
-    linear: linearMark,
-    postgres: glyph(Database, 'tone-sky'),
-    slack: glyph(Hash, 'tone-orchid'),
-    gmail: glyph(Mail, 'tone-rose'),
-    web: glyph(Globe, 'tone-teal'),
+  const art = toolArt[tool]
+  return {
+    name: art.name,
+    mark: (
+      <svg width="16" height="16" viewBox={toolMarkViewBox} aria-hidden="true" fill="none" stroke={`var(--${art.tone})`} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+        {art.paths.map((d) => <path key={d} d={d} />)}
+      </svg>
+    ),
   }
-  return { name: brandNames[tool], mark: marks[tool] }
 }
 
 const fmtMs = (ms: number) => (ms < 1000 ? `${ms}ms` : `${+(ms / 1000).toFixed(1)}s`)
@@ -169,17 +163,17 @@ export type ToolCallProps = Partial<Omit<ToolCallData, 'id'>> & {
 }
 
 const sampleCall: ToolCallData = {
-  id: 'issues',
+  id: 'shelf',
   tool: 'github',
-  title: 'Searched issues in arc-ui/web',
-  titles: { running: 'Searching issues in arc-ui/web' },
+  title: 'Read the shelf log for shelf 3',
+  titles: { running: 'Reading the shelf log for shelf 3' },
   status: 'success',
-  input: { repo: 'arc-ui/web', query: 'is:open label:release-blocker' },
-  output: { type: 'list', items: [{ lead: '#1284', title: 'Checkout button stays disabled after a coupon is removed', tag: 'checkout' }, { lead: '#1291', title: 'Invoice PDF shows the old tax rate', tag: 'billing' }, { lead: '#1297', title: 'Webhook retries stop after three failures', tag: 'api' }, { lead: '#1302', title: 'Dark theme loses focus rings in the menu', tag: 'a11y' }] },
-  durationMs: 1180,
+  input: { shelf: 'shelf-3', since: 'monday', flag: 'pins-stalled' },
+  output: { type: 'list', items: [{ lead: 'S3-12', title: 'Pins stalled on tray 12 after the cold snap', tag: 'pins' }, { lead: 'S3-15', title: 'Tray 15 is drying at the rim', tag: 'humidity' }, { lead: 'S3-19', title: 'Fan on the left bay is running loud', tag: 'airflow' }] },
+  durationMs: 940,
 }
 
-/** One tool call in a transcript: the tool mark, a verb phrase, a live state, and input and output on demand, with approval and retry. Sample data. */
+/** One step on a ladder: a status node on a rail, the tool and a verb phrase beside it, then the time, any approval or retry action and the chevron on the right. Input beside output opens beneath. Sample data. */
 export function ToolCall(props: ToolCallProps) {
   const call: ToolCallData = { ...sampleCall, ...stripUndefined(props), id: props.id ?? sampleCall.id }
   const reduced = useReducedMotion()
@@ -193,41 +187,46 @@ export function ToolCall(props: ToolCallProps) {
   const { name, mark } = markFor(call.tool)
   const title = call.titles?.[status] ?? call.title
   const summary = call.summary ?? derivedSummary(call.output)
-  const meta = [status === 'success' ? summary : '', call.durationMs && status === 'success' ? fmtMs(call.durationMs) : ''].filter(Boolean).join(' · ')
-  const message = status === 'error' || status === 'approval' ? call.message : status === 'denied' ? 'Denied. This call never ran.' : undefined
+  const meta = [status === 'success' ? summary : '', call.durationMs && status === 'success' ? fmtMs(call.durationMs) : ''].filter(Boolean).join(', ')
+  const message = status === 'error' || status === 'approval' ? call.message : status === 'denied' ? 'You denied this call, so it did not run.' : undefined
   const setStatus = (v: ToolCallStatus) => { setLocal(v); props.onStatusChange?.(v) }
   const toggle = () => { setInner(!open); props.onOpenChange?.(!open) }
   const simulate = (text: string) => { setStatus('running'); setNote(`${text} This is a simulation.`); later(() => setStatus('success'), 1300) }
-  const approve = () => (props.onApprove ? props.onApprove() : simulate('Allowed.'))
-  const retry = () => (props.onRetry ? props.onRetry() : simulate('Retrying.'))
-  const deny = () => (props.onDeny ? props.onDeny() : (setStatus('denied'), setNote('Denied the call.')))
+  const approve = () => (props.onApprove ? props.onApprove() : simulate('You allowed it.'))
+  const retry = () => (props.onRetry ? props.onRetry() : simulate('Trying again.'))
+  const deny = () => (props.onDeny ? props.onDeny() : (setStatus('denied'), setNote('Call denied.')))
   const custom = status === 'success' && props.renderOutput ? props.renderOutput({ ...call, status }) : undefined
   const hasPanel = !!call.input || (status === 'success' && !!call.output)
   const full = `${name}: ${title}. ${statusWord[status]}${meta ? `, ${meta}` : ''}`
 
   return (
-    <div className={cx(s.call, props.className)} data-status={status}>
+    <div data-house="" className={cx(s.call, props.className)} data-status={status}>
       <div className={s.row}>
         <button type="button" className={s.toggle} aria-expanded={open} aria-controls={`${uid}-panel`} aria-label={full} onClick={toggle} />
         <div className={s.content}>
-          <span className={s.mark} aria-hidden="true">{mark}</span>
-          <span className={s.text} aria-hidden="true">
-            <span className={cx(s.title, status === 'running' && s.shimmer)}>{title}</span>
-            {message && <span className={s.message}>{message}</span>}
+          <span className={s.node} aria-hidden="true"><StatusIcon status={status} reduced={reduced} /></span>
+          <span className={s.text}>
+            <span className={s.tool} aria-hidden="true"><span className={s.mark}>{mark}</span><span className={s.toolName}>{name}</span></span>
+            <span className={cx(s.title, status === 'running' && s.shimmer)} aria-hidden="true">{title}</span>
+            {message && <span className={s.message} aria-hidden="true">{message}</span>}
           </span>
-          <span className={s.meta} aria-hidden="true">{meta}</span>
-          {status === 'approval' && (
-            <span className={s.actions}>
-              <button type="button" className={cx(s.btn, s.allow)} onClick={approve} aria-label={`Allow: ${title}`}>Allow</button>
-              <button type="button" className={s.btn} onClick={deny} aria-label={`Deny: ${title}`}>Deny</button>
-            </span>
-          )}
-          {status === 'error' && (
-            <span className={s.actions}>
-              <button type="button" className={s.btn} onClick={retry} aria-label={`Retry: ${title}`}><Loader size={14} aria-hidden="true" />Retry</button>
-            </span>
-          )}
-          <StatusIcon status={status} reduced={reduced} />
+          <span className={s.aside}>
+            {status === 'approval' && (
+              <span className={s.actions}>
+                <button type="button" className={s.btn} onClick={deny} aria-label={`Deny: ${title}`}>Deny</button>
+                <button type="button" className={cx(s.btn, s.allow)} onClick={approve} aria-label={`Allow: ${title}`}>Allow</button>
+              </span>
+            )}
+            {status === 'error' && (
+              <button type="button" className={cx(s.btn, s.allow)} onClick={retry} aria-label={`Retry: ${title}`}><RotateCcw size={14} aria-hidden="true" />Retry</button>
+            )}
+            {status !== 'approval' && status !== 'error' && (
+              <span className={s.state} aria-hidden="true">
+                <span className={s.word}>{statusWord[status]}</span>
+                {meta && <span className={s.meta}>{meta}</span>}
+              </span>
+            )}
+          </span>
           <ChevronDown className={s.chevron} data-open={open || undefined} size={16} aria-hidden="true" />
         </div>
       </div>
@@ -271,7 +270,7 @@ export function ToolStep(props: ToolCallProps) {
 export type ToolCallGroupProps = {
   /** The calls in order. */
   calls?: ToolCallData[]
-  /** The agent is still working in this turn. */
+  /** The assistant is still working in this turn. */
   active?: boolean
   /** Whether the list is open on first render. */
   defaultOpen?: boolean
@@ -294,12 +293,12 @@ export type ToolCallGroupProps = {
 }
 
 const sampleCalls: ToolCallData[] = [
-  { ...sampleCall, title: 'Searched web issues', titles: { running: 'Searching web issues' }, input: { repo: 'acme/web', query: 'is:open label:release-blocker' } },
-  { id: 'project', tool: 'linear', title: 'Read Web 2.8 project', titles: { running: 'Reading Web 2.8 project' }, status: 'success', summary: '2 blocked', durationMs: 760, input: { project: 'Web 2.8', state: 'blocked' }, output: { type: 'table', columns: ['Issue', 'State', 'Owner'], rows: [['WEB-412', 'Blocked', 'Dana'], ['WEB-418', 'Blocked', 'Priya']] } },
-  { id: 'migration', tool: 'postgres', title: 'Migration query failed', titles: { running: 'Running the migration query', success: 'Ran the migration query' }, status: 'error', message: 'Connection to app_production timed out after 5s', durationMs: 5000, input: { sql: 'select count(*) from migrations where applied = false', timeout: '5s' }, output: { type: 'json', value: { pending: 2, last_applied: '2026_12_14_add_invoice_index' } } },
+  { ...sampleCall },
+  { id: 'rota', tool: 'linear', title: 'Checked the pick rota', titles: { running: 'Checking the pick rota' }, status: 'success', summary: '3 overdue', durationMs: 610, input: { rota: 'week 51', state: 'overdue' }, output: { type: 'table', columns: ['Tray', 'Due', 'Picker'], rows: [['S3-07', 'Tue', 'Wren'], ['S3-12', 'Tue', 'Tobias'], ['S3-15', 'Wed', 'Wren']] } },
+  { id: 'climate', tool: 'postgres', title: 'Humidity average not loaded', titles: { running: 'Averaging the humidity by hour', success: 'Averaged the humidity by hour' }, status: 'error', message: 'The climate store closed the link after 3 attempts', durationMs: 8000, input: { metric: 'humidity', tent: 'tent-2', window: '48h' }, output: { type: 'json', value: { low_hours: 5, lowest: '03:00' } } },
 ]
 
-/** Several calls from one assistant turn under a quiet header with a stack of marks. Sample data. */
+/** Several calls from one assistant turn as a ladder: a header band with one dot per step, then steps joined by a progress rail. Sample data. */
 export function ToolCallGroup({ calls = sampleCalls, active, defaultOpen, open, onOpenChange, autoCollapse = true, onApprove, onDeny, onRetry, renderOutput, className }: ToolCallGroupProps) {
   const reduced = useReducedMotion()
   const uid = useId()
@@ -312,8 +311,8 @@ export function ToolCallGroup({ calls = sampleCalls, active, defaultOpen, open, 
   const touched = useRef(false)
   const isOpen = open ?? inner
   const failed = statuses.filter((x) => x === 'error').length
+  const finishedCount = statuses.filter((x) => x === 'success').length
   const working = active ?? anyRunning
-  const total = calls.reduce((a, c) => a + (c.durationMs ?? 0), 0)
   const set = (v: boolean, user: boolean) => { if (user) touched.current = true; setInner(v); onOpenChange?.(v) }
 
   useEffect(() => {
@@ -325,23 +324,21 @@ export function ToolCallGroup({ calls = sampleCalls, active, defaultOpen, open, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished])
 
-  const uniqueTools = calls.map((c) => markFor(c.tool)).filter((m, i, a) => a.findIndex((x) => x.name === m.name) === i)
-  const label = `${working ? 'Using' : 'Used'} ${calls.length} ${calls.length === 1 ? 'tool' : 'tools'}`
+  const label = failed > 0 ? `${finishedCount} of ${calls.length} steps done, ${failed} stuck` : `${finishedCount} of ${calls.length} steps done`
   return (
-    <section className={cx(s.group, className)} aria-label="Tool calls">
+    <section data-house="" className={cx(s.group, className)} aria-label="Assistant tool calls">
       <button type="button" className={s.head} aria-expanded={isOpen} aria-controls={`${uid}-list`} onClick={() => set(!isOpen, true)}>
-        <span className={s.stack} aria-hidden="true">{uniqueTools.slice(0, 4).map((m) => <span key={m.name} className={s.stackMark}>{m.mark}</span>)}</span>
+        <span className={s.dots} aria-hidden="true">{statuses.map((st, i) => <span key={calls[i].id} className={s.dot} data-status={st} />)}</span>
         <span className={cx(s.headLabel, working && s.shimmer)}>{label}</span>
         <span className={s.grow} />
-        {failed > 0 ? <span className={s.failed}>{failed} failed</span> : <span className={s.meta}>{fmtMs(total)}</span>}
         <ChevronDown className={s.chevron} data-open={isOpen || undefined} size={16} aria-hidden="true" />
       </button>
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div id={`${uid}-list`} className={s.panelClip} {...(reduced ? { initial: false, animate: { height: 'auto', opacity: 1 }, exit: { height: 0, opacity: 0, transition: { duration: 0 } }, transition: { duration: 0 } } : collapse)}>
-            <motion.ul className={s.calls} variants={reduced ? undefined : list} initial={reduced ? false : 'hidden'} animate="shown">
-              {calls.map((c) => (
-                <motion.li key={c.id} variants={reduced ? undefined : item}>
+            <motion.ol className={s.calls} variants={reduced ? undefined : list} initial={reduced ? false : 'hidden'} animate="shown">
+              {calls.map((c, i) => (
+                <motion.li key={c.id} className={s.callItem} data-status={statuses[i]} variants={reduced ? undefined : item}>
                   <ToolCall
                     {...c}
                     onOpenChange={() => { touched.current = true }}
@@ -353,7 +350,7 @@ export function ToolCallGroup({ calls = sampleCalls, active, defaultOpen, open, 
                   />
                 </motion.li>
               ))}
-            </motion.ul>
+            </motion.ol>
           </motion.div>
         )}
       </AnimatePresence>
@@ -361,12 +358,12 @@ export function ToolCallGroup({ calls = sampleCalls, active, defaultOpen, open, 
   )
 }
 
-/** A short transcript around a group of tool calls, as in the preview. */
+/** A short log around a group of tool calls: each speaker in a margin column. */
 export function ToolStepDemo() {
   return (
-    <div className={s.demo}>
-      <p className={s.user}>What’s blocking 2.8?</p>
-      <p className={s.assistant}>Checking issues and migrations.</p>
+    <div data-house="" className={s.demo}>
+      <p className={s.line}><span className={s.who}>You</span><span>Why did the pins on shelf 3 stall?</span></p>
+      <p className={s.line}><span className={s.who}>Assistant</span><span>Looking at the shelf log, the pick rota and the humidity history.</span></p>
       <ToolCallGroup />
     </div>
   )

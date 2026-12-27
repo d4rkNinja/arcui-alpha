@@ -49,63 +49,61 @@ const add = (n: number, text: string): DiffLine => ({ type: 'add', new: n, text 
 const ctx = (o: number, n: number, text: string): DiffLine => ({ type: 'ctx', old: o, new: n, text })
 const del = (o: number, text: string): DiffLine => ({ type: 'del', old: o, text })
 
-const limiterLines = (withHeaders: boolean): DiffLine[] => [
-  add(1, "import { redis } from '../lib/redis'"),
+const capLines = (withSpare: boolean): DiffLine[] => [
+  add(1, "import { loanBook } from '../lib/loan-book'"),
   add(2, ''),
-  add(3, 'const WINDOW_MS = 60_000'),
-  add(4, 'const LIMIT = 100'),
-  add(5, ''),
-  add(6, 'export async function rateLimit(key: string) {'),
-  add(7, '  const hits = await redis.incr(`rl:${key}`)'),
-  add(8, '  if (hits === 1) await redis.pexpire(`rl:${key}`, WINDOW_MS)'),
-  add(9, withHeaders ? '  return { allowed: hits <= LIMIT, remaining: Math.max(0, LIMIT - hits) }' : '  return { allowed: hits <= LIMIT }'),
-  add(10, '}'),
+  add(3, 'const MAX_OUT = 3'),
+  add(4, ''),
+  add(5, 'export async function canBorrow(borrower: string) {'),
+  add(6, '  const out = await loanBook.countOpen(borrower)'),
+  add(7, withSpare ? '  return { allowed: out < MAX_OUT, spare: Math.max(0, MAX_OUT - out) }' : '  return { allowed: out < MAX_OUT }'),
+  add(8, '}'),
 ]
-const routeLines = (withHeaders: boolean): DiffLine[] => [
-  ctx(11, 11, "import { auth } from '../middleware/auth'"),
+const deskLines = (withSpare: boolean): DiffLine[] => [
+  ctx(11, 11, "import { signIn } from '../desk/sign-in'"),
   del(12, ''),
-  add(12, "import { rateLimit } from '../middleware/rate-limit'"),
+  add(12, "import { canBorrow } from '../loans/borrow-cap'"),
   ctx(13, 13, ''),
-  ctx(14, 14, 'router.use(auth)'),
-  add(15, 'router.use(async (req, res, next) => {'),
-  add(16, '  const result = await rateLimit(req.apiKey)'),
-  ...(withHeaders ? [add(17, "  res.set('X-RateLimit-Remaining', String(result.remaining))")] : []),
-  add(withHeaders ? 18 : 17, "  if (!result.allowed) return res.status(429).set('Retry-After', '60').end()"),
-  add(withHeaders ? 19 : 18, '  next()'),
-  add(withHeaders ? 20 : 19, '})'),
+  ctx(14, 14, 'desk.use(signIn)'),
+  add(15, 'desk.use(async (req, res, next) => {'),
+  add(16, '  const check = await canBorrow(req.borrower)'),
+  ...(withSpare ? [add(17, "  res.set('X-Puppets-Spare', String(check.spare))")] : []),
+  add(withSpare ? 18 : 17, "  if (!check.allowed) return res.status(409).set('Retry-After', '86400').end()"),
+  add(withSpare ? 19 : 18, '  next()'),
+  add(withSpare ? 20 : 19, '})'),
 ]
-const change = (withHeaders: boolean): ProposedChange => ({
-  id: withHeaders ? 'change-2' : 'change-1',
-  summary: withHeaders ? 'Rate limit public routes and report the remaining budget' : 'Rate limit public routes at 100 requests a minute',
+const change = (withSpare: boolean): ProposedChange => ({
+  id: withSpare ? 'change-2' : 'change-1',
+  summary: withSpare ? 'Cap loans per borrower and say how many puppets are still free to take' : 'Cap loans at three puppets per borrower',
   files: [
-    { path: 'src/middleware/rate-limit.ts', status: 'added', lines: limiterLines(withHeaders) },
-    { path: 'src/api/routes.ts', status: 'modified', lines: routeLines(withHeaders) },
+    { path: 'loans/borrow-cap.ts', status: 'added', lines: capLines(withSpare) },
+    { path: 'loans/desk.ts', status: 'modified', lines: deskLines(withSpare) },
   ],
-  outcome: 'changes to 2 files',
+  outcome: 'edits to 2 files',
 })
 
 /** The simulated run. The first six steps are done by 5 seconds, which is where the card starts. */
 export const SAMPLE_SCRIPT: RunScript = {
   steps: [
-    { id: 'plan', mark: 'think', verb: 'Thinking through', target: 'the task', doneVerb: 'Planned', doneTarget: 'the approach', ms: 600, io: { input: 'Add rate limiting to the public API', output: 'Find the routes, check for Redis, add a limiter in front of public routes.' } },
-    { id: 'routes', mark: 'read', verb: 'Reading', target: 'src/api/routes.ts', doneVerb: 'Read', doneTarget: 'src/api/routes.ts', ms: 900, io: { input: 'read_file src/api/routes.ts', output: '86 lines. Public routes are mounted on one router behind auth.' } },
-    { id: 'search-mw', mark: 'search', verb: 'Searching for', target: 'rate limit middleware', doneVerb: 'Searched for', doneTarget: 'rate limit middleware', ms: 1000, io: { input: 'grep -ri "rate.?limit" src', output: 'No matches. There is no existing limiter.' } },
-    { id: 'pkg', mark: 'read', verb: 'Reading', target: 'package.json', doneVerb: 'Read', doneTarget: 'package.json', ms: 700, io: { input: 'read_file package.json', output: 'ioredis 5.4 is already a dependency.' } },
-    { id: 'redis', mark: 'read', verb: 'Reading', target: 'src/lib/redis.ts', doneVerb: 'Read', doneTarget: 'src/lib/redis.ts', ms: 700, io: { input: 'read_file src/lib/redis.ts', output: 'Exports a shared client configured from REDIS_URL.' } },
-    { id: 'search-key', mark: 'search', verb: 'Searching for', target: 'the API key on requests', doneVerb: 'Searched for', doneTarget: 'the API key on requests', ms: 1600, io: { input: 'grep -rn "apiKey" src', output: 'req.apiKey is set in src/middleware/auth.ts.' } },
-    { id: 'auth', mark: 'read', verb: 'Reading', target: 'src/middleware/auth.ts', doneVerb: 'Read', doneTarget: 'src/middleware/auth.ts', ms: 800, io: { input: 'read_file src/middleware/auth.ts', output: 'Keys are checked against the accounts table, then attached to the request.' } },
-    { id: 'write-limiter', mark: 'edit', verb: 'Writing', target: 'src/middleware/rate-limit.ts', doneVerb: 'Wrote', doneTarget: 'src/middleware/rate-limit.ts', ms: 1400, io: { input: 'create_file src/middleware/rate-limit.ts', output: 'Fixed window counter in Redis, 100 requests per key per minute.' } },
-    { id: 'edit-routes', mark: 'edit', verb: 'Editing', target: 'src/api/routes.ts', doneVerb: 'Edited', doneTarget: 'src/api/routes.ts', ms: 900, io: { input: 'edit_file src/api/routes.ts', output: 'Mounted the limiter after auth, answering 429 with Retry-After.' } },
-    { id: 'tests', mark: 'npm', verb: 'Running tests', doneVerb: 'Ran tests', doneTarget: '12 passed', ms: 2400, progressTotal: 12, io: { input: 'npm test', output: 'Test Files  3 passed (3)\n     Tests  12 passed (12)' } },
-    { id: 'review', mark: 'review', verb: 'Writing', target: 'changes to 2 files', doneVerb: 'Approved', doneTarget: 'changes to 2 files', ms: 0, change: change(false), revised: change(true), io: { input: 'propose_change', output: 'Waiting for a decision before writing to disk.' } },
+    { id: 'plan', mark: 'think', verb: 'Working out', target: 'the plan', doneVerb: 'Worked out', doneTarget: 'the plan', ms: 600, io: { input: 'Keep one borrower from clearing the puppet wall', output: 'Find the loan desk, see how loans are counted, add a cap in front of new loans.' } },
+    { id: 'routes', mark: 'read', verb: 'Opening', target: 'loans/desk.ts', doneVerb: 'Opened', doneTarget: 'loans/desk.ts', ms: 900, io: { input: 'read_file loans/desk.ts', output: '64 lines. Every loan request goes through one desk router behind sign in.' } },
+    { id: 'search-mw', mark: 'search', verb: 'Looking for', target: 'an existing borrow cap', doneVerb: 'Looked for', doneTarget: 'an existing borrow cap', ms: 1000, io: { input: 'grep -ri "max.?out|cap" loans', output: 'No matches. Nothing limits a borrower today.' } },
+    { id: 'pkg', mark: 'read', verb: 'Opening', target: 'workshop.config.json', doneVerb: 'Opened', doneTarget: 'workshop.config.json', ms: 700, io: { input: 'read_file workshop.config.json', output: 'The loan book store is already configured.' } },
+    { id: 'redis', mark: 'read', verb: 'Opening', target: 'lib/loan-book.ts', doneVerb: 'Opened', doneTarget: 'lib/loan-book.ts', ms: 700, io: { input: 'read_file lib/loan-book.ts', output: 'Exports countOpen(borrower), which counts puppets not yet returned.' } },
+    { id: 'search-key', mark: 'search', verb: 'Looking for', target: 'where the borrower is set', doneVerb: 'Looked for', doneTarget: 'where the borrower is set', ms: 1600, io: { input: 'grep -rn "req.borrower" loans desk', output: 'req.borrower is set in desk/sign-in.ts.' } },
+    { id: 'auth', mark: 'read', verb: 'Opening', target: 'desk/sign-in.ts', doneVerb: 'Opened', doneTarget: 'desk/sign-in.ts', ms: 800, io: { input: 'read_file desk/sign-in.ts', output: 'Members sign in with a guild card, then the borrower id is attached to the request.' } },
+    { id: 'write-limiter', mark: 'edit', verb: 'Writing', target: 'loans/borrow-cap.ts', doneVerb: 'Wrote', doneTarget: 'loans/borrow-cap.ts', ms: 1400, io: { input: 'create_file loans/borrow-cap.ts', output: 'Counts open loans and allows a new one while fewer than three are out.' } },
+    { id: 'edit-routes', mark: 'edit', verb: 'Editing', target: 'loans/desk.ts', doneVerb: 'Edited', doneTarget: 'loans/desk.ts', ms: 900, io: { input: 'edit_file loans/desk.ts', output: 'Checked the cap after sign in, answering 409 with Retry-After.' } },
+    { id: 'tests', mark: 'npm', verb: 'Running the loan checks', doneVerb: 'Ran the loan checks', doneTarget: '12 passed', ms: 2400, progressTotal: 12, io: { input: 'run-checks loans', output: 'Suites  3 passed (3)\n Checks  12 passed (12)' } },
+    { id: 'review', mark: 'review', verb: 'Preparing', target: 'edits to 2 files', doneVerb: 'Approved', doneTarget: 'edits to 2 files', ms: 0, change: change(false), revised: change(true), io: { input: 'propose_change', output: 'Held until someone approves or returns it. Nothing is saved yet.' } },
   ],
   result: {
-    summary: 'I added a fixed window rate limiter backed by Redis and mounted it after auth on the public routes. Requests over 100 a minute now receive a 429 with a Retry-After header, and all 12 tests pass.',
+    summary: 'I added a borrow cap that counts each member\u2019s open loans and checks it after sign in on the loan desk. A member with three puppets out now gets a 409 with a Retry-After header, and all 12 checks pass.',
     files: [
-      { path: 'src/middleware/rate-limit.ts', additions: 10, deletions: 0 },
-      { path: 'src/api/routes.ts', additions: 5, deletions: 1 },
+      { path: 'loans/borrow-cap.ts', additions: 8, deletions: 0 },
+      { path: 'loans/desk.ts', additions: 5, deletions: 1 },
     ],
-    tests: '12 tests passed',
+    tests: '12 checks passed',
     checks: ['Type check passed', 'Lint passed'],
   },
 }
@@ -150,7 +148,7 @@ function buildPlan(script: RunScript, decisions: Decision[]): Plan {
       if (s.revised && revisions === 0) {
         revisions++
         current = s.revised
-        items.push({ step: { id: `${id}-revise`, mark: 'think', verb: 'Revising', target: 'the change', doneVerb: 'Revised', doneTarget: 'the change', io: { input: d.note ?? 'Sent back', output: 'Adding the remaining budget as a response header.' } }, start: t, end: t + REVISE_MS, kind: 'normal' })
+        items.push({ step: { id: `${id}-revise`, mark: 'think', verb: 'Revising', target: 'the change', doneVerb: 'Revised', doneTarget: 'the change', io: { input: d.note ?? 'Sent back', output: 'Adding the number of puppets still free as a response header.' } }, start: t, end: t + REVISE_MS, kind: 'normal' })
         t += REVISE_MS
         continue
       }

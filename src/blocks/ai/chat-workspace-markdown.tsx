@@ -5,14 +5,15 @@ import { useTimeout } from '../../hooks/use-timers'
 import type { ChatSource } from './chat-workspace-data'
 import s from './chat-workspace.module.css'
 
-const sqlWords = /\b(ALTER|TABLE|ADD|COLUMN|CONSTRAINT|CHECK|NOT|VALID|VALIDATE|SET|DROP|IS|NULL|SELECT|FROM|WHERE|INDEX|CREATE|UPDATE|ON)\b|\b(text|int|bigint|uuid|timestamp)\b/g
+/** Brew cards: the label before each colon is a key and amounts with units are values. */
+const brewWords = /^([a-z][a-z ]*)(?=:)|\b(\d+(?:\.\d+)?\s?(?:g|ml|C|minutes|seconds))\b/gm
 
 function highlight(code: string, lang: string): ReactNode {
-  if (lang !== 'sql') return code
+  if (lang !== 'brew') return code
   const out: ReactNode[] = []
   let last = 0
   let n = 0
-  for (const m of code.matchAll(sqlWords)) {
+  for (const m of code.matchAll(brewWords)) {
     const at = m.index ?? 0
     out.push(code.slice(last, at))
     out.push(<span key={n++} className={m[2] ? s.tType : s.tKeyword}>{m[0]}</span>)
@@ -73,7 +74,9 @@ function CodeBlock({ lang, code, onCopied }: { lang: string; code: string; onCop
   )
 }
 
-type Block = { kind: 'p'; text: string } | { kind: 'ol'; items: string[] } | { kind: 'ul'; items: string[] } | { kind: 'h'; text: string } | { kind: 'code'; lang: string; code: string }
+type Block = { kind: 'p'; text: string } | { kind: 'ol'; items: string[] } | { kind: 'ul'; items: string[] } | { kind: 'h'; text: string } | { kind: 'code'; lang: string; code: string } | { kind: 'table'; rows: string[][] }
+
+const cellsOf = (line: string) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim())
 
 function parse(text: string): Block[] {
   const blocks: Block[] = []
@@ -88,6 +91,10 @@ function parse(text: string): Block[] {
       while (i < lines.length && !lines[i].startsWith('```')) body.push(lines[i++])
       i++
       blocks.push({ kind: 'code', lang: fence[1], code: body.join('\n') })
+    } else if (line.startsWith('|')) {
+      const rows: string[][] = []
+      while (i < lines.length && lines[i].startsWith('|')) rows.push(cellsOf(lines[i++]))
+      blocks.push({ kind: 'table', rows })
     } else if (/^\d+\.\s/.test(line)) {
       const items: string[] = []
       while (i < lines.length && /^\d+\.\s/.test(lines[i])) items.push(lines[i++].replace(/^\d+\.\s/, ''))
@@ -104,7 +111,7 @@ function parse(text: string): Block[] {
     } else {
       const para: string[] = [line]
       i++
-      while (i < lines.length && lines[i].trim() !== '' && !/^(```|\d+\.\s|[-*]\s|#{1,3}\s)/.test(lines[i])) para.push(lines[i++])
+      while (i < lines.length && lines[i].trim() !== '' && !/^(```|\||\d+\.\s|[-*]\s|#{1,3}\s)/.test(lines[i])) para.push(lines[i++])
       blocks.push({ kind: 'p', text: para.join(' ') })
     }
   }
@@ -120,6 +127,17 @@ export function Markdown({ text, sources, onCopied }: { text: string; sources: C
         if (b.kind === 'h') return <h4 key={i} className={s.mdHeading}><Inline text={b.text} sources={sources} /></h4>
         if (b.kind === 'ol') return <ol key={i}>{b.items.map((t, j) => <li key={j}><Inline text={t} sources={sources} /></li>)}</ol>
         if (b.kind === 'ul') return <ul key={i}>{b.items.map((t, j) => <li key={j}><Inline text={t} sources={sources} /></li>)}</ul>
+        if (b.kind === 'table') {
+          const [head, ...body] = b.rows
+          return (
+            <div key={i} className={s.tableWrap} tabIndex={0} role="region" aria-label="Recipe table">
+              <table className={s.recipe}>
+                <thead><tr>{head.map((c, j) => <th key={j} scope="col"><Inline text={c} sources={sources} /></th>)}</tr></thead>
+                <tbody>{body.map((row, r) => <tr key={r}>{row.map((c, j) => (j === 0 ? <th key={j} scope="row"><Inline text={c} sources={sources} /></th> : <td key={j}><Inline text={c} sources={sources} /></td>))}</tr>)}</tbody>
+              </table>
+            </div>
+          )
+        }
         return <CodeBlock key={i} lang={b.lang} code={b.code} onCopied={onCopied} />
       })}
     </div>

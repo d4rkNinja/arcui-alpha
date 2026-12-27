@@ -1,13 +1,14 @@
 'use client'
 import { AnimatePresence, animate, motion } from 'motion/react'
-import { Pencil, Pause, Play, RotateCcw, SkipForward, Split, Zap } from 'lucide-react'
-import { useEffect, useRef, useState, Fragment, type CSSProperties, type ReactNode } from 'react'
+import { ChevronRight, Pencil, Pause, Play, RotateCcw, SkipForward, Split, Zap } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
-import { fade, transitions } from '../../../design-system/motion/presets'
-import { duration, easing, stagger } from '../../../design-system/tokens/tokens'
+import { collapse, fade, transitions } from '../../../design-system/motion/presets'
+import { stagger } from '../../../design-system/tokens/tokens'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
+import { lighthouseShapes } from './cache-visualizer-art'
 import styles from './cache-visualizer.module.css'
 
 export interface PromptCacheSegment {
@@ -50,31 +51,29 @@ export interface PromptCacheResult {
 }
 
 const defaultSegments: PromptCacheSegment[] = [
-  { id: 'tools', label: 'Tools', tokens: 3800 },
-  { id: 'system', label: 'System prompt', tokens: 2400 },
-  { id: 'documents', label: 'Documents', tokens: 36200 },
-  { id: 'conversation', label: 'Conversation', tokens: 6000 },
+  { id: 'charts', label: 'Harbour chart notes', tokens: 5200 },
+  { id: 'rota', label: 'Instructor rota', tokens: 1800 },
+  { id: 'tides', label: 'Tide tables', tokens: 28400 },
+  { id: 'log', label: 'Duty log so far', tokens: 7600 },
 ]
 const defaultRequests: PromptCacheRequest[] = [
-  { message: 'Which refunds are still pending this week?', tokens: 180 },
-  { message: 'Draft a reply to Northwind about their late refund', tokens: 240, gap: 42 },
-  { message: 'Summarize ticket 48213 and the attached invoice', tokens: 410, gap: 35 },
-  { message: 'Which customers asked about SSO in October?', tokens: 150, gap: 51 },
+  { message: 'What time is low water at the quay on Saturday?', tokens: 210 },
+  { message: 'Who is rostered on the rescue boat on Sunday morning?', tokens: 260, gap: 28 },
+  { message: 'Which evenings this month have a high tide after nine?', tokens: 340, gap: 61 },
+  { message: 'Can the junior class launch from the slip at half ebb?', tokens: 180, gap: 44 },
 ]
-const defaultModel: PromptCacheModel = { name: 'Claude Sonnet 5.5', inputPrice: 2, cacheWritePrice: 2.5, cacheReadPrice: 0.2 }
+const defaultModel: PromptCacheModel = { name: 'Plumb Line 3', inputPrice: 1.8, cacheWritePrice: 2.7, cacheReadPrice: 0.27 }
 const tones = ['var(--series-1)', 'var(--tone-violet)', 'var(--tone-teal)', 'var(--tone-amber)']
-const defaultFirstToken = ({ processed, cached }: { processed: number; cached: number }) => 0.42 + processed / 40000 + cached / 500000
+const defaultFirstToken = ({ processed, cached }: { processed: number; cached: number }) => 0.36 + processed / 52000 + cached / 640000
 
 const tokensText = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K` : String(Math.round(n)))
 const dollars = (n: number, digits = 4) => `$${n.toFixed(digits)}`
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-function Asterisk() {
+function Lighthouse() {
   return (
-    <svg className={styles.mark} width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-      {[0, 45, 90, 135].map((a) => (
-        <line key={a} x1="8" y1="1.5" x2="8" y2="14.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" transform={`rotate(${a} 8 8)`} />
-      ))}
+    <svg className={styles.mark} width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      {lighthouseShapes.map((sh) => (sh.kind === 'fill' ? <path key={sh.d} d={sh.d} fill="currentColor" /> : <path key={sh.d} d={sh.d} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />))}
     </svg>
   )
 }
@@ -137,8 +136,7 @@ function Roll({ value, from = 0, format, reduced }: { value: number; from?: numb
       return
     }
     const controls = animate(last.current, value, {
-      duration: duration.considered * 2,
-      ease: easing.enter,
+      ...transitions.page,
       onUpdate: (v) => {
         last.current = v
         setShown(v)
@@ -149,38 +147,35 @@ function Roll({ value, from = 0, format, reduced }: { value: number; from?: numb
   return <span className={styles.num}>{format(shown)}</span>
 }
 
-function Bar({ segments, request, result, reduced }: { segments: PromptCacheSegment[]; request: number; result: PromptCacheResult; reduced: boolean }) {
-  const processedFrom = result.kind === 'write' ? 0 : result.kind === 'partial' ? (result.breakAt ?? 0) : segments.length
+/** One proportional strip per question: tokens reused, tokens stored again and the new question. */
+function Share({ result, request, reduced }: { result: PromptCacheResult; request: number; reduced: boolean }) {
+  const parts = [
+    { key: 'reused', tokens: result.cachedTokens },
+    { key: 'stored', tokens: result.writtenTokens },
+    { key: 'fresh', tokens: request },
+  ]
   return (
-    <div className={styles.bar} aria-hidden="true">
-      {[...segments.map((s, i) => ({ key: s.id, grow: Math.sqrt(s.tokens), color: s.color ?? tones[i % tones.length] })), { key: 'message', grow: Math.sqrt(request), color: 'var(--text-secondary)' }].map((seg, i) => {
-        const isMessage = i === segments.length
-        const fromCache = !isMessage && i < processedFrom
-        const style = { '--c': seg.color, flexGrow: seg.grow, flexBasis: 0 } as CSSProperties
-        return (
-          <Fragment key={seg.key}>
-            {result.kind === 'partial' && i === processedFrom && !isMessage && i > 0 ? <span className={styles.break} /> : null}
-            <motion.span
-              className={cx(styles.seg, isMessage && styles.segMessage)}
-              data-cache={fromCache ? '' : undefined}
-              style={{ ...style, transformOrigin: 'left' }}
-              initial={reduced ? false : fromCache ? { opacity: 0 } : { opacity: 0, scaleX: 0 }}
-              animate={{ opacity: 1, scaleX: 1 }}
-              transition={reduced ? { duration: 0 } : { duration: duration.considered, ease: easing.enter, delay: fromCache ? i * stagger.item : i * stagger.line * 1.5 }}
-            />
-          </Fragment>
-        )
-      })}
-    </div>
+    <motion.div
+      className={styles.share}
+      aria-hidden="true"
+      style={{ transformOrigin: 'left' }}
+      initial={reduced ? false : { opacity: 0, scaleX: 0 }}
+      animate={{ opacity: 1, scaleX: 1 }}
+      transition={reduced ? transitions.instant : transitions.page}
+    >
+      {parts.filter((p) => p.tokens > 0).map((p) => (
+        <span key={p.key} className={styles.part} data-part={p.key} style={{ flexGrow: p.tokens, flexBasis: 0 }} />
+      ))}
+    </motion.div>
   )
 }
 
 export interface PromptCacheProps {
   /** The stable prefix in prompt order. */
   segments?: PromptCacheSegment[]
-  /** One to four requests per round. */
+  /** One to four questions per round. */
   requests?: PromptCacheRequest[]
-  /** The model line and the prices behind every cost. */
+  /** The assistant line and the prices behind every cost. */
   model?: PromptCacheModel
   /** Seconds the cache lives after its last use. */
   ttl?: number
@@ -194,7 +189,7 @@ export interface PromptCacheProps {
   speed?: number
   /** Seconds to the first output token for a prompt. */
   firstToken?: (tokens: { processed: number; cached: number }) => number
-  /** Called when a request finishes. */
+  /** Called when a question finishes. */
   onRequest?: (result: PromptCacheResult) => void
   /** Called when the cache expires. */
   onExpire?: () => void
@@ -202,13 +197,13 @@ export interface PromptCacheProps {
   className?: string
 }
 
-/** An explainer for prompt caching: requests stack up, the prefix is written once, later requests read it and pay a fraction. */
+/** An explainer for prefix caching. Three stat cards sit under the header, the questions run down a timeline with one share strip each, a toolbar holds the playback controls, and prefix parts and prices open from a disclosure at the foot. */
 export function PromptCache({
   segments = defaultSegments,
   requests = defaultRequests,
   model = defaultModel,
-  ttl = 300,
-  changeSegment = 'system',
+  ttl = 240,
+  changeSegment = 'rota',
   autoPlay = true,
   loop = true,
   speed = 1,
@@ -219,6 +214,7 @@ export function PromptCache({
 }: PromptCacheProps) {
   const reduced = useReducedMotion()
   const root = useRef<HTMLElement>(null)
+  const uid = useId()
   const ctx: Ctx = { segments, model, ttl, firstToken }
   const rounds = requests.slice(0, 4)
   const times = rounds.reduce<number[]>((acc, r, i) => [...acc, i === 0 ? 0 : acc[i - 1] + (r.gap ?? 40)], [])
@@ -235,6 +231,7 @@ export function PromptCache({
   const [armed, setArmed] = useState(false)
   const [expired, setExpired] = useState(false)
   const [inView, setInView] = useState(true)
+  const [detail, setDetail] = useState(false)
   const sent = useRef(results.length - 1)
   const n = results.length
   const last = results[n - 1]
@@ -307,174 +304,176 @@ export function PromptCache({
   const speedup = fast ? slow / fast : 0
 
   const kinds = {
-    write: { label: 'Cache write', icon: <Pencil size={14} aria-hidden="true" />, tone: 'write' },
-    hit: { label: 'Cache hit', icon: <Zap size={14} aria-hidden="true" />, tone: 'hit' },
-    partial: { label: 'Partial hit', icon: <Split size={14} aria-hidden="true" />, tone: 'partial' },
+    write: { label: 'Stored in cache', icon: <Pencil size={14} aria-hidden="true" />, tone: 'write' },
+    hit: { label: 'Read from cache', icon: <Zap size={14} aria-hidden="true" />, tone: 'hit' },
+    partial: { label: 'Partly reused', icon: <Split size={14} aria-hidden="true" />, tone: 'partial' },
   } as const
 
-  let note = 'Send a request to see what the cache saves.'
-  if (armed) note = `Edited the ${changeLabel}. The next request matches the cache only up to it.`
-  else if (expired) note = `The cache expired after ${ttl >= 60 ? `${Math.round(ttl / 60)} minutes` : `${ttl} seconds`}. The next request writes it again.`
+  let note = 'Send a question to see what the cache saves.'
+  if (armed) note = `The ${changeLabel} changed. The next question reuses the cache only up to that part.`
+  else if (expired) note = `The cache ran out after ${ttl >= 60 ? `${Math.round(ttl / 60)} minutes` : `${ttl} seconds`}. The next question stores the prefix again.`
   else if (last) {
     const price = model.inputPrice ? model.cacheReadPrice / model.inputPrice : 0
     const wprice = model.inputPrice ? model.cacheWritePrice / model.inputPrice : 0
     const fmtX = (x: number) => String(Number(x.toFixed(2)))
-    if (last.kind === 'hit') note = `Read ${tokensText(last.cachedTokens)} tokens at ${fmtX(price)}x the price and processed ${tokensText(last.processedTokens)} new tokens.`
-    else if (last.kind === 'write') note = `Wrote ${tokensText(last.writtenTokens)} tokens to the cache at ${fmtX(wprice)}x the price and processed ${tokensText(last.processedTokens - last.writtenTokens)} new tokens.`
-    else note = `The cache matched up to ${segments[last.breakAt ?? 0]?.label.toLowerCase()}. Read ${tokensText(last.cachedTokens)} tokens, rewrote ${tokensText(last.writtenTokens)} and processed ${tokensText(last.processedTokens - last.writtenTokens)} new tokens.`
+    if (last.kind === 'hit') note = `Reused ${tokensText(last.cachedTokens)} stored tokens at ${fmtX(price)}x the price. Only ${tokensText(last.processedTokens)} tokens were fresh.`
+    else if (last.kind === 'write') note = `Stored ${tokensText(last.writtenTokens)} tokens at ${fmtX(wprice)}x the price, plus ${tokensText(last.processedTokens - last.writtenTokens)} fresh tokens.`
+    else note = `The cache matched up to the ${segments[last.breakAt ?? 0]?.label.toLowerCase()}. ${tokensText(last.cachedTokens)} tokens were reused, ${tokensText(last.writtenTokens)} stored again and ${tokensText(last.processedTokens - last.writtenTokens)} were fresh.`
   }
 
-  const ring = 14
-  const circumference = 2 * Math.PI * ring
-  const cacheLabel = !last ? 'Empty' : expired ? 'Expired' : `Expires in ${clock(Math.ceil(remaining))}`
+  const cacheLabel = !last ? 'Empty' : expired ? 'Expired' : `Runs out in ${clock(Math.ceil(remaining))}`
+  const fill = live && ttl ? remaining / ttl : 0
 
   return (
-    <section ref={root} className={cx(styles.root, className)} aria-label="Prompt cache">
+    <section ref={root} data-house="" className={cx(styles.root, className)} aria-label="Stored prefix">
       <header className={styles.head}>
-        <div className={styles.headText}>
-          <h3 className={styles.title}>Prompt cache</h3>
-          <p className={styles.sub}>
-            <span className={styles.modelMark}>{model.mark ?? <Asterisk />}</span>
-            <span>{model.name}</span>
-            <span aria-hidden="true">&bull;</span>
-            <span>{ttl % 60 === 0 ? `${ttl / 60} minute cache` : `${ttl} second cache`}</span>
-          </p>
-        </div>
-        <div className={styles.controls}>
-          <Button variant="secondary" iconOnly aria-label={playing ? 'Pause' : 'Play'} aria-pressed={playing} onClick={() => setPlaying(!playing)}>
-            {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-          </Button>
-          <Button variant="secondary" iconOnly aria-label={n >= rounds.length ? 'Expire the cache' : 'Send next request'} onClick={step}>
-            <SkipForward size={16} aria-hidden="true" />
-          </Button>
-          <Button variant="secondary" iconOnly aria-label="Start over" onClick={reset}>
-            <RotateCcw size={16} aria-hidden="true" />
-          </Button>
-        </div>
+        <h3 className={styles.title}>Prefix cache</h3>
+        <p className={styles.sub}>
+          <span className={styles.modelMark}>{model.mark ?? <Lighthouse />}</span>
+          <span>{model.name}</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>{ttl % 60 === 0 ? `stored for ${ttl / 60} minutes` : `stored for ${ttl} seconds`}</span>
+        </p>
       </header>
 
-      <ul className={styles.legend} aria-label="Prompt segments">
-        {segments.map((s, i) => (
-          <li key={s.id} style={{ '--c': s.color ?? tones[i % tones.length] } as CSSProperties}>
-            <i className={styles.swatch} aria-hidden="true" />
-            {s.label} <span className={styles.count}>{tokensText(s.tokens)}</span>
-          </li>
-        ))}
-        <li style={{ '--c': 'var(--text-secondary)' } as CSSProperties}>
-          <i className={styles.swatch} aria-hidden="true" />
-          New message
-        </li>
-      </ul>
-
-      <div className={styles.cache}>
-        <div className={styles.cacheTop}>
-          <svg className={styles.ring} width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-            <circle cx="18" cy="18" r={ring} className={styles.ringTrack} />
-            <circle cx="18" cy="18" r={ring} className={styles.ringFill} strokeDasharray={circumference} strokeDashoffset={circumference * (1 - (live ? remaining / ttl : 0))} transform="rotate(-90 18 18)" />
-          </svg>
-          <div>
-            <p className={styles.cacheName}>Cache</p>
-            <p className={styles.cacheState} aria-live="off">{cacheLabel}</p>
+      <div className={styles.strip} role="group" aria-label="Cache and savings">
+        <div className={styles.cell}>
+          <h4 className={styles.h}>Cache state</h4>
+          <p className={styles.cacheState}>{cacheLabel}</p>
+          <div className={styles.life} aria-hidden="true">
+            <span className={styles.lifeFill} style={{ transform: `scaleX(${fill})` }} />
           </div>
+          <div className={styles.cacheBar} aria-hidden="true" data-live={live || undefined}>
+            {segments.map((sg, i) => (
+              <motion.span
+                key={`${generation}-${sg.id}`}
+                className={styles.seg}
+                style={{ '--c': sg.color ?? tones[i % tones.length], flexGrow: Math.sqrt(sg.tokens), flexBasis: 0 } as CSSProperties}
+                initial={reduced || generation === 0 ? false : { opacity: 0, y: -8 }}
+                animate={{ opacity: live ? 1 : 0.35, y: 0 }}
+                transition={reduced ? transitions.instant : { ...transitions.spring, delay: i * stagger.item }}
+              />
+            ))}
+          </div>
+          <p className={styles.statSub}>{live ? `${tokensText(prefix)} tokens stored` : 'Nothing stored'}</p>
         </div>
-        <div className={styles.cacheBar} aria-hidden="true" data-live={live || undefined}>
-          {segments.map((s, i) => (
-            <motion.span
-              key={`${generation}-${s.id}`}
-              className={cx(styles.seg)}
-              data-cache=""
-              style={{ '--c': s.color ?? tones[i % tones.length], flexGrow: Math.sqrt(s.tokens), flexBasis: 0 } as CSSProperties}
-              initial={reduced || generation === 0 ? false : { opacity: 0, y: -8 }}
-              animate={{ opacity: live ? 1 : 0.35, y: 0 }}
-              transition={reduced ? { duration: 0 } : { ...transitions.spring, delay: i * stagger.item }}
-            />
-          ))}
+        <div className={styles.cell}>
+          <h4 className={styles.h}>Spent on input</h4>
+          <p className={styles.big}>{results.length ? <Roll value={savedPct} format={(v) => `${Math.round(v)}% less`} reduced={reduced} /> : '\u2013'}</p>
+          <p className={styles.statSub}>{results.length ? `${dollars(cost)} against ${dollars(uncached)} with no cache` : 'Waiting for a question'}</p>
         </div>
-        <p className={styles.cached}>{live ? `${tokensText(prefix)} tokens cached` : 'No tokens cached'}</p>
-        <div className={styles.prices}>
-          <dl className={styles.priceList}>
-            <div><dt>Input</dt><dd>{dollars(model.inputPrice, 2)}</dd></div>
-            <div><dt>Cache write</dt><dd>{dollars(model.cacheWritePrice, 2)}</dd></div>
-            <div><dt>Cache read</dt><dd>{dollars(model.cacheReadPrice, 2)}</dd></div>
-          </dl>
-          <p className={styles.per}>Per million tokens</p>
+        <div className={styles.cell}>
+          <h4 className={styles.h}>Time to first word</h4>
+          <p className={styles.big}>{hits.length ? <Roll value={speedup} format={(v) => `${v.toFixed(1)}x quicker`} reduced={reduced} /> : '\u2013'}</p>
+          <p className={styles.statSub}>{hits.length ? `${fast.toFixed(2)}s against ${slow.toFixed(2)}s on cache reads` : 'Waiting for a cache read'}</p>
         </div>
       </div>
 
-      <div className={styles.table}>
-        <div className={styles.tableHead}>
-          <span className={styles.key}>
-            <span><i className={cx(styles.swatch, styles.swatchDark)} aria-hidden="true" />Processed</span>
-            <span><i className={cx(styles.swatch, styles.swatchPale)} aria-hidden="true" />From cache</span>
-          </span>
-          <span className={styles.colHead}>Processed</span>
-          <span className={styles.colHead}>Input cost</span>
-          <span className={styles.colHead}>First token</span>
-        </div>
-        <ol className={styles.rows}>
-          {rounds.map((req, i) => {
-            const r = results[i]
-            const prev = results[i - 1]
-            const k = r ? kinds[r.kind] : null
-            return (
-              <li key={i} className={styles.rowItem} data-empty={r ? undefined : ''}>
-                <div className={styles.main}>
-                  <div className={styles.rowTop}>
-                    <span className={styles.reqName}>Request {i + 1}{r && <span className={styles.reqTime}>{clock(r.time)}</span>}</span>
-                    <AnimatePresence initial={false}>
-                      {r && k && (
-                        <motion.span key={r.kind} className={styles.kind} data-kind={k.tone} {...(reduced ? {} : fade)}>
-                          {k.icon}
-                          {k.label}
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                  {r ? <Bar segments={segments} request={req.tokens} result={r} reduced={reduced} /> : (
-                    <div className={styles.bar} aria-hidden="true">
-                      {[...segments.map((s) => s.tokens), req.tokens].map((tk, j) => <span key={j} className={styles.skeleton} style={{ flexGrow: Math.sqrt(tk), flexBasis: 0 }} />)}
-                    </div>
-                  )}
+      <div className={styles.toolbar} role="toolbar" aria-label="Playback">
+        <Button variant="secondary" size="sm" aria-pressed={playing} onClick={() => setPlaying(!playing)}>
+          {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+          {playing ? 'Pause' : 'Play'}
+        </Button>
+        <Button variant="secondary" size="sm" onClick={step}>
+          <SkipForward size={14} aria-hidden="true" />
+          {n >= rounds.length ? 'Let the cache run out' : 'Send next question'}
+        </Button>
+        <Button variant="secondary" size="sm" onClick={reset}>
+          <RotateCcw size={14} aria-hidden="true" />
+          Start over
+        </Button>
+        {changeSegment && breakIndex >= 0 && (
+          <button type="button" className={styles.change} aria-pressed={armed} onClick={() => setArmed(!armed)}>
+            <Pencil size={14} aria-hidden="true" />
+            Change the {changeLabel}
+          </button>
+        )}
+      </div>
+
+      <ol className={styles.timeline} aria-label="Questions in time order">
+        {rounds.map((req, i) => {
+          const r = results[i]
+          const prev = results[i - 1]
+          const k = r ? kinds[r.kind] : null
+          return (
+            <li key={i} className={styles.event} data-empty={r ? undefined : ''} data-kind={r?.kind}>
+              <span className={styles.when}>{r ? clock(r.time) : '\u2013'}</span>
+              <span className={styles.pin} aria-hidden="true" />
+              <div className={styles.eventBody}>
+                <div className={styles.eventTop}>
+                  <span className={styles.reqName}>Question {i + 1}</span>
+                  <AnimatePresence initial={false}>
+                    {r && k && (
+                      <motion.span key={r.kind} className={styles.kind} data-kind={k.tone} {...(reduced ? {} : fade)}>
+                        {k.icon}
+                        {k.label}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </div>
-                <span className={styles.cell} data-label="Processed">{r ? <Roll value={r.processedTokens} from={prev?.processedTokens ?? 0} format={tokensText} reduced={reduced} /> : '\u2013'}</span>
-                <span className={styles.cell} data-label="Input cost">{r ? <Roll value={r.cost} from={prev?.cost ?? 0} format={(v) => dollars(v)} reduced={reduced} /> : '\u2013'}</span>
-                <span className={styles.cell} data-label="First token">{r ? <Roll value={r.firstToken} from={prev?.firstToken ?? 0} format={(v) => `${v.toFixed(2)}s`} reduced={reduced} /> : '\u2013'}</span>
+                <p className={styles.ask}>{r ? (req.message ?? 'No message text') : 'Not sent yet'}</p>
+                {r ? <Share result={r} request={req.tokens} reduced={reduced} /> : <div className={styles.share} aria-hidden="true"><span className={styles.part} data-part="empty" style={{ flexGrow: 1 }} /></div>}
+                <dl className={styles.metrics}>
+                  <div><dt>Fresh tokens</dt><dd>{r ? <Roll value={r.processedTokens} from={prev?.processedTokens ?? 0} format={tokensText} reduced={reduced} /> : '\u2013'}</dd></div>
+                  <div><dt>Prompt spend</dt><dd>{r ? <Roll value={r.cost} from={prev?.cost ?? 0} format={(v) => dollars(v)} reduced={reduced} /> : '\u2013'}</dd></div>
+                  <div><dt>First word</dt><dd>{r ? <Roll value={r.firstToken} from={prev?.firstToken ?? 0} format={(v) => `${v.toFixed(2)}s`} reduced={reduced} /> : '\u2013'}</dd></div>
+                  <div><dt>With no cache</dt><dd>{r ? dollars(r.uncachedCost) : '\u2013'}</dd></div>
+                </dl>
                 {r && (
                   <span className={styles.srOnly}>
-                    Request {i + 1} at {clock(r.time)}: {kinds[r.kind].label}. Processed {tokensText(r.processedTokens)} tokens, input cost {dollars(r.cost)}, first token {r.firstToken.toFixed(2)} seconds.{r.message ? ` Message: ${r.message}` : ''}
+                    Question {i + 1} at {clock(r.time)}: {k?.label}. Fresh tokens {tokensText(r.processedTokens)}, prompt spend {dollars(r.cost)}, first word after {r.firstToken.toFixed(2)} seconds.
                   </span>
                 )}
-              </li>
-            )
-          })}
-        </ol>
-      </div>
-
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+      <p className={styles.key}>
+        <span><i className={styles.swatch} data-part="reused" aria-hidden="true" />Reused</span>
+        <span><i className={styles.swatch} data-part="stored" aria-hidden="true" />Stored again</span>
+        <span><i className={styles.swatch} data-part="fresh" aria-hidden="true" />New question</span>
+      </p>
       <div className={styles.noteBox} role="status" aria-live="polite">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.p key={note} className={styles.note} {...(reduced ? {} : fade)}>{note}</motion.p>
         </AnimatePresence>
       </div>
 
-      <div className={styles.summary}>
-        <div className={styles.stat}>
-          <p className={styles.big}>{results.length ? <Roll value={savedPct} format={(v) => `${Math.round(v)}%`} reduced={reduced} /> : '\u2013'}</p>
-          <p className={styles.statLabel}>lower input cost</p>
-          <p className={styles.statSub}>{results.length ? `${dollars(cost)} vs ${dollars(uncached)} uncached` : 'Waiting for a request'}</p>
-        </div>
-        <div className={styles.stat}>
-          <p className={styles.big}>{hits.length ? <Roll value={speedup} format={(v) => `${v.toFixed(1)}x`} reduced={reduced} /> : '\u2013'}</p>
-          <p className={styles.statLabel}>faster first token</p>
-          <p className={styles.statSub}>{hits.length ? `${fast.toFixed(2)}s vs ${slow.toFixed(2)}s on cache hits` : 'Waiting for a cache hit'}</p>
-        </div>
-      </div>
-
-      {changeSegment && breakIndex >= 0 && (
-        <button type="button" className={styles.change} aria-pressed={armed} onClick={() => setArmed(!armed)}>
-          <Pencil size={14} aria-hidden="true" />
-          Change the {changeLabel}
+      <div className={styles.more}>
+        <button type="button" className={styles.disclose} aria-expanded={detail} aria-controls={`${uid}-facts`} onClick={() => setDetail(!detail)}>
+          <ChevronRight className={styles.chevron} data-open={detail || undefined} size={14} aria-hidden="true" />
+          Prefix parts and prices
         </button>
-      )}
+        <AnimatePresence initial={false}>
+          {detail && (
+            <motion.div id={`${uid}-facts`} className={styles.clip} {...(reduced ? { initial: false, animate: { height: 'auto', opacity: 1 }, exit: { height: 0, opacity: 0, transition: transitions.instant }, transition: transitions.instant } : collapse)}>
+              <div className={styles.facts}>
+                <section className={styles.block}>
+                  <h4 className={styles.h}>Prefix parts</h4>
+                  <ul className={styles.legend} aria-label="Prefix parts">
+                    {segments.map((sg, i) => (
+                      <li key={sg.id} style={{ '--c': sg.color ?? tones[i % tones.length] } as CSSProperties}>
+                        <i className={cx(styles.swatch, styles.swatchSeg)} aria-hidden="true" />
+                        <span className={styles.legendName}>{sg.label}</span>
+                        <span className={styles.count}>{tokensText(sg.tokens)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+                <section className={styles.block}>
+                  <h4 className={styles.h}>Prices per million tokens</h4>
+                  <dl className={styles.priceList}>
+                    <div><dt>Fresh prompt</dt><dd>{dollars(model.inputPrice, 2)}</dd></div>
+                    <div><dt>Store in cache</dt><dd>{dollars(model.cacheWritePrice, 2)}</dd></div>
+                    <div><dt>Reuse from cache</dt><dd>{dollars(model.cacheReadPrice, 2)}</dd></div>
+                  </dl>
+                </section>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </section>
   )
 }

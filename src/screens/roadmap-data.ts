@@ -1,4 +1,4 @@
-/** Sample plan, types and date helpers for the roadmap screen. Replace the sample data with your own. */
+/** Sample season plan, types and date helpers for the roadmap screen. Replace the sample data with your own. */
 export type GanttZoom = 'day' | 'week' | 'month'
 export type GanttGrouping = 'phase' | 'team' | 'owner'
 
@@ -55,40 +55,42 @@ export interface GanttUpdate {
 }
 export type GanttStatus = 'done' | 'conflict' | 'behind' | 'active' | 'upcoming'
 
-export const TODAY = '2026-11-12'
+export const TODAY = '2026-11-19'
 export const GROUPS: GanttGroup[] = [
-  { id: 'discovery', name: 'Discovery' },
-  { id: 'design', name: 'Design' },
-  { id: 'build', name: 'Build' },
-  { id: 'launch', name: 'Launch' },
+  { id: 'sourcing', name: 'Sourcing' },
+  { id: 'freight', name: 'Sea freight' },
+  { id: 'landing', name: 'Landing and duty' },
+  { id: 'market', name: 'Blend and sale' },
 ]
-export const TEAMS: GanttTeam[] = [{ id: 'research', name: 'Research' }, { id: 'design', name: 'Design' }, { id: 'web', name: 'Web' }, { id: 'mobile', name: 'Mobile' }, { id: 'growth', name: 'Growth' }]
-export const PEOPLE = ['Emma Collins', 'Daniel Kim', 'Sofia Ramirez', 'Marcus Johnson', 'Jasmine Brooks', 'Ryan Sullivan']
+export const TEAMS: GanttTeam[] = [{ id: 'buying', name: 'Sourcing desk' }, { id: 'logistics', name: 'Freight desk' }, { id: 'blending', name: 'Blend house' }, { id: 'room', name: 'Tasting bar' }, { id: 'online', name: 'Web shop' }]
+export const PEOPLE = ['Odette Maramba', 'Kofi Brandvold', 'Leilani Szabo', 'Teodor Ashgrove', 'Nadira Voss', 'Pim Calloway']
 
 export const TASKS: GanttTask[] = [
-  { id: 'd1', name: 'User interviews', group: 'discovery', team: 'research', assignee: 'Jasmine Brooks', start: '2026-10-05', end: '2026-10-09', progress: 1 },
-  { id: 'd2', name: 'Competitive audit', group: 'discovery', team: 'research', assignee: 'Marcus Johnson', start: '2026-10-08', end: '2026-10-12', progress: 1 },
-  { id: 'd3', name: 'Research readout', group: 'discovery', team: 'research', assignee: 'Jasmine Brooks', start: '2026-10-12', end: '2026-10-12', milestone: true, progress: 1, dependsOn: ['d2'] },
-  { id: 'g1', name: 'Design principles', group: 'design', team: 'design', assignee: 'Sofia Ramirez', start: '2026-10-12', end: '2026-10-23', progress: 1 },
-  { id: 'g2', name: 'Core screens', group: 'design', team: 'design', assignee: 'Sofia Ramirez', start: '2026-10-26', end: '2026-11-13', progress: 0.7 },
-  { id: 'g3', name: 'Motion specs', group: 'design', team: 'design', assignee: 'Marcus Johnson', start: '2026-11-02', end: '2026-11-16', progress: 0.45 },
-  { id: 'g4', name: 'Design handoff', group: 'design', team: 'design', assignee: 'Sofia Ramirez', start: '2026-11-16', end: '2026-11-16', milestone: true, progress: 0, dependsOn: ['g2'] },
-  { id: 'api', name: 'API contracts', group: 'build', team: 'web', assignee: 'Daniel Kim', start: '2026-10-26', end: '2026-11-06', progress: 1 },
-  { id: 'sync', name: 'Offline sync', group: 'build', team: 'mobile', assignee: 'Ryan Sullivan', start: '2026-11-09', end: '2026-11-27', progress: 0.2, dependsOn: ['api'] },
-  { id: 'pay', name: 'Payments with Stripe', group: 'build', team: 'web', assignee: 'Daniel Kim', start: '2026-11-09', end: '2026-11-27', progress: 0.35, dependsOn: ['api'] },
-  { id: 'onb', name: 'Onboarding flow', group: 'build', team: 'growth', assignee: 'Emma Collins', start: '2026-11-12', end: '2026-11-24', progress: 0.05, dependsOn: ['api'], atRisk: true },
-  { id: 'ios', name: 'iOS app', group: 'build', team: 'mobile', assignee: 'Ryan Sullivan', start: '2026-11-09', end: '2026-12-04', progress: 0.25, dependsOn: ['api'] },
-  { id: 'and', name: 'Android app', group: 'build', team: 'mobile', assignee: 'Emma Collins', start: '2026-11-18', end: '2026-12-08', progress: 0, dependsOn: ['api'] },
-  { id: 'l1', name: 'Beta program', group: 'launch', team: 'growth', assignee: 'Marcus Johnson', start: '2026-11-16', end: '2026-12-09', progress: 0 },
-  { id: 'l2', name: 'Beta freeze', group: 'launch', team: 'web', assignee: 'Daniel Kim', start: '2026-12-09', end: '2026-12-09', milestone: true, progress: 0 },
-  { id: 'l3', name: 'Docs and changelog', group: 'launch', team: 'growth', assignee: 'Jasmine Brooks', start: '2026-11-30', end: '2026-12-11', progress: 0 },
-  { id: 'l4', name: 'Launch campaign', group: 'launch', team: 'growth', assignee: 'Marcus Johnson', start: '2026-12-01', end: '2026-12-17', progress: 0 },
-  { id: 'l5', name: 'Public launch', group: 'launch', team: 'growth', assignee: 'Emma Collins', start: '2026-12-18', end: '2026-12-18', milestone: true, progress: 0 },
+  { id: 'a1', name: 'Walk the high gardens', group: 'sourcing', team: 'buying', assignee: 'Nadira Voss', start: '2026-09-28', end: '2026-10-02', progress: 1 },
+  { id: 'a2', name: 'Taste and grade the lots', group: 'sourcing', team: 'buying', assignee: 'Teodor Ashgrove', start: '2026-10-05', end: '2026-10-09', progress: 1, dependsOn: ['a1'] },
+  { id: 'a3', name: 'Buying list signed', group: 'sourcing', team: 'buying', assignee: 'Nadira Voss', start: '2026-10-12', end: '2026-10-12', milestone: true, progress: 1, dependsOn: ['a2'] },
+  { id: 'a4', name: 'Garden contracts', group: 'sourcing', team: 'buying', assignee: 'Odette Maramba', start: '2026-10-13', end: '2026-10-23', progress: 1, dependsOn: ['a3'] },
+  { id: 'f1', name: 'Reserve reefer slots', group: 'freight', team: 'logistics', assignee: 'Pim Calloway', start: '2026-10-13', end: '2026-10-21', progress: 1, dependsOn: ['a3'] },
+  { id: 'f5', name: 'Cargo cover letter', group: 'freight', team: 'logistics', assignee: 'Kofi Brandvold', start: '2026-10-26', end: '2026-11-06', progress: 1 },
+  { id: 'f2', name: 'Pack out at the gardens', group: 'freight', team: 'logistics', assignee: 'Pim Calloway', start: '2026-10-26', end: '2026-11-20', progress: 0.8, dependsOn: ['f1'] },
+  { id: 'f3', name: 'Ocean leg', group: 'freight', team: 'logistics', assignee: 'Pim Calloway', start: '2026-11-09', end: '2026-11-27', progress: 0.6 },
+  { id: 'f4', name: 'Ship leaves port', group: 'freight', team: 'logistics', assignee: 'Odette Maramba', start: '2026-11-23', end: '2026-11-23', milestone: true, progress: 0, dependsOn: ['f2'] },
+  { id: 'l1', name: 'Import licence renewal', group: 'landing', team: 'logistics', assignee: 'Kofi Brandvold', start: '2026-11-02', end: '2026-11-13', progress: 1 },
+  { id: 'l2', name: 'Tariff and levy filing', group: 'landing', team: 'logistics', assignee: 'Kofi Brandvold', start: '2026-11-16', end: '2026-12-04', progress: 0.15, dependsOn: ['l1'] },
+  { id: 'l3', name: 'Plant health check', group: 'landing', team: 'logistics', assignee: 'Leilani Szabo', start: '2026-11-16', end: '2026-12-04', progress: 0.4, dependsOn: ['l1'] },
+  { id: 'l4', name: 'Cold store booking', group: 'landing', team: 'logistics', assignee: 'Odette Maramba', start: '2026-11-19', end: '2026-12-02', progress: 0, dependsOn: ['l1'], atRisk: true },
+  { id: 'l5', name: 'Berth and unloading', group: 'landing', team: 'logistics', assignee: 'Teodor Ashgrove', start: '2026-11-16', end: '2026-12-11', progress: 0.05, dependsOn: ['l1'] },
+  { id: 'l6', name: 'Haul to the blend house', group: 'landing', team: 'logistics', assignee: 'Odette Maramba', start: '2026-11-23', end: '2026-12-14', progress: 0, dependsOn: ['l1'] },
+  { id: 'm1', name: 'Blend and tin', group: 'market', team: 'blending', assignee: 'Leilani Szabo', start: '2026-11-23', end: '2026-12-16', progress: 0 },
+  { id: 'm2', name: 'Blend approved', group: 'market', team: 'blending', assignee: 'Teodor Ashgrove', start: '2026-12-16', end: '2026-12-16', milestone: true, progress: 0 },
+  { id: 'm3', name: 'Labels and tasting cards', group: 'market', team: 'room', assignee: 'Pim Calloway', start: '2026-12-07', end: '2026-12-18', progress: 0 },
+  { id: 'm4', name: 'Gift tin pre-sale', group: 'market', team: 'online', assignee: 'Nadira Voss', start: '2026-12-08', end: '2026-12-23', progress: 0 },
+  { id: 'm5', name: 'First pour at the tasting bar', group: 'market', team: 'room', assignee: 'Odette Maramba', start: '2026-12-23', end: '2026-12-23', milestone: true, progress: 0 },
 ]
 export const UPDATES: GanttUpdate[] = [
-  { id: 'u1', person: 'Daniel Kim', text: 'Finished API contracts', at: '2 days ago' },
-  { id: 'u2', person: 'Sofia Ramirez', text: 'Moved Core screens to 70% done', at: 'Yesterday' },
-  { id: 'u3', person: 'Emma Collins', text: 'Flagged Onboarding flow as at risk', at: 'Today' },
+  { id: 'u1', person: 'Kofi Brandvold', text: 'Closed out the import licence renewal', at: '6 days ago' },
+  { id: 'u2', person: 'Pim Calloway', text: 'Set Pack out at the gardens to 80% done', at: 'Yesterday' },
+  { id: 'u3', person: 'Odette Maramba', text: 'Flagged Cold store booking as at risk', at: 'Today' },
 ]
 
 const MS = 86400000

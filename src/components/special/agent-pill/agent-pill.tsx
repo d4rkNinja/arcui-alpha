@@ -1,13 +1,13 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { Asterisk, Check, ExternalLink, FilePen, FileSearch, FlaskConical, GitBranch, Globe, Pause, Play, RotateCcw, Search, ShieldAlert, Square, X, type LucideIcon } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { Check, ChevronDown, Droplets, ExternalLink, FilePen, FileSearch, FlaskConical, Globe, Pause, Play, RotateCcw, Search, ShieldAlert, Square, Sprout, X, type LucideIcon } from 'lucide-react'
+import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
-import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { scoutArt, type ScoutKind } from './agent-pill-art'
 import s from './agent-pill.module.css'
 
 export type AgentStatusName = 'idle' | 'working' | 'needs-input' | 'paused' | 'done' | 'failed' | 'stopped'
@@ -24,39 +24,45 @@ const dur = (ms: number) => (ms < 1000 ? `${ms}ms` : `${(ms / 1000).toFixed(1)}s
 type Stage = { id: string; active: string; done: string; icon: LucideIcon; ms: number; gate?: 'approval' | 'fail'; total?: number }
 type Scenario = { agent: { name: string; mark: ReactNode }; stages: Stage[]; outcome: string; request: string; failure: string; initial: number }
 
+const scoutMark = (kind: ScoutKind, tone: string) => (
+  <svg width="14" height="14" viewBox={scoutArt[kind].viewBox} aria-hidden="true" fill="none" stroke={`var(--${tone})`} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+    {scoutArt[kind].paths.map((d) => <path key={d} d={d} />)}
+  </svg>
+)
+
 const scenarios: Record<'coding' | 'research', Scenario> = {
   coding: {
-    agent: { name: 'Claude Sonnet 5.5', mark: <Asterisk size={12} aria-hidden="true" style={{ color: 'var(--tone-rose)' }} /> },
+    agent: { name: 'Mist keeper', mark: scoutMark('tent', 'tone-rose') },
     stages: [
-      { id: 'read', active: 'Reading 12 files', done: 'Read 12 files', icon: FileSearch, ms: 1400 },
-      { id: 'trace', active: 'Tracing the proration bug', done: 'Traced the proration bug', icon: Search, ms: 1600 },
-      { id: 'edit', active: 'Editing src/billing/invoice.ts', done: 'Edited src/billing/invoice.ts', icon: FilePen, ms: 2500 },
-      { id: 'tests', active: 'Running tests', done: 'Passed 12 of 12 tests', icon: FlaskConical, ms: 2600, total: 12 },
-      { id: 'push', active: 'Pushing the branch', done: 'Pushed the branch', icon: GitBranch, ms: 1200, gate: 'approval' },
+      { id: 'read', active: 'Reading 8 overnight probe logs', done: 'Read 8 overnight probe logs', icon: FileSearch, ms: 1400 },
+      { id: 'trace', active: 'Finding why tent 5 dried out at 03:00', done: 'Found the 03:00 dry spell in tent 5', icon: Search, ms: 1600 },
+      { id: 'edit', active: 'Drafting a gentler night mist plan', done: 'Drafted a gentler night mist plan', icon: FilePen, ms: 2500 },
+      { id: 'tests', active: 'Replaying the plan against 6 nights', done: 'Replayed 6 of 6 nights', icon: FlaskConical, ms: 2600, total: 6 },
+      { id: 'push', active: 'Loading the plan onto the valve box', done: 'Loaded the plan onto the valve box', icon: Droplets, ms: 1200, gate: 'approval' },
     ],
-    outcome: '6 files changed',
-    request: 'Needs your approval to run git push',
+    outcome: '2 tents on the new plan',
+    request: 'Waiting for you to approve the valve change',
     failure: '',
     initial: 3000,
   },
   research: {
-    agent: { name: 'Gemini 4 Argon', mark: <Asterisk size={12} aria-hidden="true" style={{ color: 'var(--link-accent)' }} /> },
+    agent: { name: 'Spawn buyer', mark: scoutMark('spawn', 'link-accent') },
     stages: [
-      { id: 'search', active: 'Searching vendor pricing pages', done: 'Found 3 pricing pages', icon: Search, ms: 1500 },
-      { id: 'fetch', active: 'Fetching 3 pages', done: 'Fetched 3 pages', icon: Globe, ms: 1500, gate: 'fail' },
-      { id: 'compare', active: 'Comparing plans', done: 'Compared 9 plans', icon: FlaskConical, ms: 1800 },
-      { id: 'write', active: 'Writing the summary', done: 'Wrote the summary', icon: FilePen, ms: 1600 },
+      { id: 'search', active: 'Looking up spawn growers near the farm', done: 'Found 4 spawn growers', icon: Search, ms: 1500 },
+      { id: 'fetch', active: 'Collecting 4 quote sheets', done: 'Collected 4 quote sheets', icon: Globe, ms: 1500, gate: 'fail' },
+      { id: 'compare', active: 'Weighing price against colonisation speed', done: 'Ranked 12 spawn lots', icon: FlaskConical, ms: 1800 },
+      { id: 'write', active: 'Drafting the order for review', done: 'Drafted the order for review', icon: FilePen, ms: 1600 },
     ],
-    outcome: '3 vendors compared',
+    outcome: '4 growers ranked',
     request: '',
-    failure: 'A page timed out · 1 error',
+    failure: 'One grower did not answer in time',
     initial: 2000,
   },
 }
 
 type Sim = { clock: number; elapsed: number; resolved: boolean; paused: boolean; stopped: boolean; idle: boolean; note: string }
 
-/** Props the pill takes, produced by the simulation. */
+/** Props the status dock takes, produced by the simulation. */
 export type AgentPillProps = {
   /** The run's state. Leave it out to play the built in simulated run. */
   status?: AgentStatusName
@@ -68,11 +74,11 @@ export type AgentPillProps = {
   elapsedMs?: number
   /** The model or agent and its mark. */
   agent?: { name: string; mark?: ReactNode }
-  /** Shows Pause in the panel while working. */
+  /** Shows Pause in the log footer while working. */
   onPause?: () => void
-  /** Shows Resume in the panel while paused. */
+  /** Shows Resume in the log footer while paused. */
   onResume?: () => void
-  /** Shows Stop in the panel while working or paused. */
+  /** Shows Stop in the log footer while working or paused. */
   onStop?: () => void
   /** Shows Approve while the status is needs-input. */
   onApprove?: () => void
@@ -80,19 +86,21 @@ export type AgentPillProps = {
   onDeny?: () => void
   /** Shows Retry when the run failed. */
   onRetry?: () => void
-  /** Shows an Open run button in the panel. */
+  /** Shows an Open run button in the log footer. */
   onOpenRun?: () => void
-  /** Milliseconds after done or stopped before the pill settles back to Ready. Null keeps the result. */
+  /** Shows a Replay button in the log footer. */
+  onReplay?: () => void
+  /** Milliseconds after done or stopped before the dock settles back to Ready. Null keeps the result. */
   settleAfter?: number | null
-  /** Which edge the panel grows from. */
+  /** Which edge the dock hugs when the container is wide. */
   align?: 'start' | 'center' | 'end'
-  /** Controls the panel. */
+  /** Controls the step log. */
   expanded?: boolean
-  /** Opens the panel on first render when uncontrolled. */
+  /** Opens the step log on first render when uncontrolled. */
   defaultExpanded?: boolean
-  /** Called when the panel opens or closes. */
+  /** Called when the step log opens or closes. */
   onExpandedChange?: (expanded: boolean) => void
-  /** How many of the latest steps the panel lists. */
+  /** How many of the latest steps the log lists. */
   maxSteps?: number
   /** A one-off message for screen readers. */
   notice?: string
@@ -159,30 +167,21 @@ export function useAgentRunSimulation(scenarioId: 'coding' | 'research' = 'codin
 
   return {
     status, activity, steps, elapsedMs: sim.elapsed, agent: sc.agent, notice: sim.note,
-    onPause: () => act({ paused: true }, 'Paused the run'),
-    onResume: () => act({ paused: false }, 'Resumed the run'),
-    onStop: () => act({ stopped: true, paused: false }, 'Stopped the run'),
-    onApprove: gate === 'approval' ? () => act({ resolved: true }, 'Approved. This is a simulation, nothing was pushed') : undefined,
+    onPause: () => act({ paused: true }, 'Run paused'),
+    onResume: () => act({ paused: false }, 'Run resumed'),
+    onStop: () => act({ stopped: true, paused: false }, 'Run stopped'),
+    onApprove: gate === 'approval' ? () => act({ resolved: true }, 'Approved. This is a simulation, no valve was changed') : undefined,
     onDeny: gate === 'approval' ? () => act({ stopped: true, resolved: true }, 'Denied. The run stopped') : undefined,
-    onRetry: gate === 'fail' ? () => act({ resolved: true }, 'Retrying. This is a simulation') : undefined,
-    onOpenRun: () => act({}, 'Open run is only a simulation here'),
+    onRetry: gate === 'fail' ? () => act({ resolved: true }, 'Trying again. This is a simulation') : undefined,
+    onOpenRun: () => act({}, 'Open run only shows this note in the preview'),
+    onReplay: replay,
     replay,
   }
 }
 
 /* ------------------------------------------------------------------ component */
 
-function Ring({ status, reduced }: { status: AgentStatusName; reduced: boolean }) {
-  const closed = status === 'done' || status === 'failed' || status === 'stopped'
-  return (
-    <svg className={s.ring} viewBox="0 0 24 24" aria-hidden="true" data-status={status} data-reduced={reduced || undefined}>
-      <circle className={s.track} cx="12" cy="12" r="10.5" />
-      <circle className={cx(s.arc, closed && s.closed)} cx="12" cy="12" r="10.5" pathLength="100" />
-    </svg>
-  )
-}
-
-/** A live status pill for a running agent that opens into the steps so far. Plays a simulated run when no status is given. */
+/** A docked status bar for a running scout. The bar shows the current line, a segment per step and the time. A step log opens beneath it. Plays a simulated run when no status is given. */
 export function AgentPill(props: AgentPillProps) {
   const sim = useAgentRunSimulation('coding', 900)
   return <AgentPillView {...(props.status ? props : { ...sim, ...stripUndefined(props) })} />
@@ -192,8 +191,8 @@ function stripUndefined<T extends object>(o: T): Partial<T> {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>
 }
 
-/** The presentational pill, driven entirely by props. */
-export function AgentPillView({ status = 'idle', activity = { label: 'Ready' }, steps = [], elapsedMs, agent = { name: 'Agent' }, onPause, onResume, onStop, onApprove, onDeny, onRetry, onOpenRun, settleAfter = 4000, align = 'center', expanded, defaultExpanded = false, onExpandedChange, maxSteps = 5, notice, className }: AgentPillProps) {
+/** The presentational dock, driven entirely by props. */
+export function AgentPillView({ status = 'idle', activity = { label: 'Ready' }, steps = [], elapsedMs, agent = { name: 'Agent' }, onPause, onResume, onStop, onApprove, onDeny, onRetry, onOpenRun, onReplay, settleAfter = 4000, align = 'center', expanded, defaultExpanded = false, onExpandedChange, maxSteps = 5, notice, className }: AgentPillProps) {
   const reduced = useReducedMotion()
   const id = useId()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -220,11 +219,11 @@ export function AgentPillView({ status = 'idle', activity = { label: 'Ready' }, 
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); toggleRef.current?.focus() } }
-    const onDown = (e: PointerEvent) => { if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false) }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && rootRef.current?.contains(document.activeElement)) { setOpen(false); toggleRef.current?.focus() }
+    }
     document.addEventListener('keydown', onKey)
-    document.addEventListener('pointerdown', onDown)
-    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown) }
+    return () => document.removeEventListener('keydown', onKey)
   }, [open, setOpen])
 
   const shown: AgentStatusName = settled ? 'idle' : status
@@ -233,122 +232,122 @@ export function AgentPillView({ status = 'idle', activity = { label: 'Ready' }, 
 
   let label = activity.label
   if (shown === 'idle') label = 'Ready'
-  else if (shown === 'paused') label = `Paused · ${activity.label}`
-  else if (shown === 'done') label = `Done in ${spoken(elapsed)}${activity.label ? ` · ${activity.label}` : ''}`
+  else if (shown === 'paused') label = `Paused: ${activity.label}`
+  else if (shown === 'done') label = `Done in ${spoken(elapsed)}${activity.label ? `, ${activity.label}` : ''}`
   else if (shown === 'stopped') label = `Stopped after ${mmss(elapsed)}`
   const progress = activity.progress && shown === 'working' ? `${activity.progress.value} of ${activity.progress.total}` : ''
   const announce = `${agent.name}: ${label}`
-  const showTime = !((shown === 'needs-input' && onApprove) || (shown === 'failed' && onRetry)) && shown !== 'idle'
+  const decision = (shown === 'needs-input' && !!(onApprove || onDeny)) || (shown === 'failed' && !!onRetry)
+  const showTime = shown !== 'idle'
   const visible = steps.filter((x) => x.status !== 'pending').slice(-maxSteps)
 
   const openRun = () => { onOpenRun?.(); setOpened(true); later(() => setOpened(false), 1600) }
-  const spring = reduced ? { duration: 0 } : transitions.layout
-  const shape = { borderRadius: 'var(--radius-pill)' } as const
-  const pillRadius = { borderRadius: 'var(--radius-surface)' } as const
+  const canPause = shown === 'working' && !!onPause
+  const canResume = shown === 'paused' && !!onResume
+  const canStop = (shown === 'working' || shown === 'paused') && !!onStop
+  const hasActions = canPause || canResume || canStop || !!onOpenRun || !!onReplay
+  const gone = reduced ? { duration: 0 } : { duration: duration.standard, ease: easing.enter }
 
   return (
-    <div ref={rootRef} className={cx(s.root, className)} data-align={align}>
-      <motion.div layout className={s.surface} data-open={open || undefined} data-status={shown} style={open ? pillRadius : shape} transition={spring}>
-        <motion.div layout="position" className={s.row} transition={spring}>
-          <button ref={toggleRef} type="button" className={s.toggle} aria-expanded={open} aria-controls={`${id}-panel`} onClick={() => setOpen(!open)}>
-            <span className={s.mark}>
-              <Ring status={shown} reduced={reduced} />
-              <span className={s.glyph}>
-                <AnimatePresence mode="popLayout" initial={false}>
-                  {shown === 'done' ? <motion.span key="done" {...glyphMotion(reduced)}><Check size={12} aria-hidden="true" /></motion.span>
-                    : shown === 'failed' ? <motion.span key="failed" {...glyphMotion(reduced)}><X size={12} aria-hidden="true" /></motion.span>
-                    : shown === 'needs-input' ? <motion.span key="input" {...glyphMotion(reduced)}><i className={s.dot} /></motion.span>
-                    : <motion.span key="mark" {...glyphMotion(reduced)}>{agent.mark ?? <Asterisk size={12} aria-hidden="true" />}</motion.span>}
-                </AnimatePresence>
-              </span>
+    <div ref={rootRef} data-house="" className={cx(s.root, className)} data-align={align}>
+      <section className={s.surface} data-status={shown} aria-label={`${agent.name} status`}>
+        <div className={s.bar}>
+          <span className={s.stripe} aria-hidden="true" />
+          <div className={s.main}>
+            <span className={s.who}>
+              <span className={s.mark} aria-hidden="true">{agent.mark ?? <Sprout size={14} />}</span>
+              <span className={s.name}>{agent.name}</span>
+              {showTime && <span className={s.time}>{mmss(elapsed)}<span className={s.sr}>, elapsed time</span></span>}
             </span>
             <span className={s.activity} data-working={shown === 'working' || undefined}>
               <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span key={label} className={s.roll} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -8 }} transition={reduced ? { duration: 0 } : { duration: duration.standard, ease: easing.enter }}>
+                <motion.span key={label} className={s.roll} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -8 }} transition={gone}>
                   {Icon && shown !== 'idle' && <Icon className={s.activityIcon} size={14} aria-hidden="true" />}
                   <span className={s.text}>{label}</span>
                   {progress && <span className={s.count}>{progress}</span>}
                 </motion.span>
               </AnimatePresence>
             </span>
-            {showTime && <span className={s.time}>{mmss(elapsed)}</span>}
-            <span className={s.sr}>{`, ${agent.name}${showTime ? ', elapsed time' : ''}`}</span>
-          </button>
-          {shown === 'needs-input' && (onDeny || onApprove) && (
-            <span className={s.inline}>
-              {onDeny && <button type="button" className={cx(s.chip)} onClick={onDeny} aria-label="Deny"><X size={14} aria-hidden="true" /><span className={s.lbl}>Deny</span></button>}
-              {onApprove && <button type="button" className={cx(s.chip, s.accent)} onClick={onApprove} aria-label="Approve"><Check size={14} aria-hidden="true" /><span className={s.lbl}>Approve</span></button>}
-            </span>
+          </div>
+          {steps.length > 0 && (
+            <button ref={toggleRef} type="button" className={s.toggle} aria-expanded={open} aria-controls={`${id}-log`} onClick={() => setOpen(!open)}>
+              <span>{open ? 'Hide steps' : 'Show steps'}</span>
+              <span className={s.tally}>{doneCount}/{steps.length}</span>
+              <ChevronDown className={s.chevron} size={14} aria-hidden="true" />
+            </button>
           )}
-          {shown === 'failed' && onRetry && <span className={s.inline}><button type="button" className={cx(s.chip, s.accent)} onClick={onRetry} aria-label="Retry"><RotateCcw size={14} aria-hidden="true" /><span className={s.lbl}>Retry</span></button></span>}
-        </motion.div>
+        </div>
+        {steps.length > 0 && (
+          <div className={s.meter} role="progressbar" aria-label="Run progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={doneCount} aria-valuetext={`${doneCount} of ${steps.length} steps finished`}>
+            {steps.map((st) => <span key={st.id} className={s.seg} data-status={st.status} />)}
+          </div>
+        )}
+        {decision && (
+          <div className={s.decision}>
+            <span className={s.ask}>{shown === 'failed' ? 'This step did not finish' : 'Your answer is needed'}</span>
+            <span className={s.inline}>
+              {shown === 'needs-input' && onDeny && <button type="button" className={s.chip} onClick={onDeny}><X size={14} aria-hidden="true" />Deny</button>}
+              {shown === 'needs-input' && onApprove && <button type="button" className={cx(s.chip, s.accent)} onClick={onApprove}><Check size={14} aria-hidden="true" />Approve</button>}
+              {shown === 'failed' && onRetry && <button type="button" className={cx(s.chip, s.accent)} onClick={onRetry}><RotateCcw size={14} aria-hidden="true" />Retry</button>}
+            </span>
+          </div>
+        )}
         <AnimatePresence initial={false}>
-          {open && (
-            <motion.div key="panel" id={`${id}-panel`} className={s.panel} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1, transition: reduced ? { duration: 0 } : { duration: duration.standard, delay: duration.instant, ease: easing.enter } }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: { duration: duration.exit } }}>
-              {steps.length > 0 && (
-                <>
-                  <ol className={s.steps}>
-                    <AnimatePresence initial={false}>
-                      {visible.map((st) => {
-                        const SI = st.icon
-                        return (
-                          <motion.li key={st.id} layout={reduced ? false : 'position'} className={s.step} data-status={st.status} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? { duration: 0 } : transitions.spring}>
-                            {SI ? <SI size={14} aria-hidden="true" /> : <span className={s.bullet} />}
-                            <span className={s.stepLabel}>{st.label}</span>
-                            <span className={s.stepMeta}>{st.durationMs ? dur(st.durationMs) : st.status === 'active' ? 'now' : st.status === 'waiting' ? 'waiting' : st.status === 'failed' ? 'failed' : st.status === 'skipped' ? 'skipped' : ''}</span>
-                          </motion.li>
-                        )
-                      })}
-                    </AnimatePresence>
-                  </ol>
-                  <div className={s.segments} role="progressbar" aria-label="Run progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={doneCount} aria-valuetext={`${doneCount} of ${steps.length} steps finished`}>
-                    {steps.map((st) => <span key={st.id} className={s.segment}><motion.span className={s.segFill} initial={false} animate={{ scaleX: st.status === 'done' ? 1 : 0 }} transition={reduced ? { duration: 0 } : transitions.spring} /></span>)}
-                  </div>
-                </>
+          {open && steps.length > 0 && (
+            <motion.div key="log" id={`${id}-log`} className={s.log} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1, transition: gone }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0, transition: { duration: duration.exit } }}>
+              <ol className={s.steps} aria-label="Steps so far">
+                <AnimatePresence initial={false}>
+                  {visible.map((st) => {
+                    const SI = st.icon
+                    return (
+                      <motion.li key={st.id} layout={reduced ? false : 'position'} className={s.step} data-status={st.status} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? { duration: 0 } : transitions.spring}>
+                        <span className={s.meta}>{st.durationMs ? dur(st.durationMs) : st.status === 'active' ? 'running' : st.status === 'waiting' ? 'needs you' : st.status === 'failed' ? 'failed' : st.status === 'skipped' ? 'skipped' : ''}</span>
+                        <span className={s.icon} aria-hidden="true">{SI ? <SI size={14} /> : <span className={s.bullet} />}</span>
+                        <span className={s.stepLabel}>{st.label}</span>
+                      </motion.li>
+                    )
+                  })}
+                </AnimatePresence>
+              </ol>
+              {hasActions && (
+                <div className={s.actions}>
+                  {canPause && <button type="button" className={s.action} onClick={onPause}><Pause size={14} aria-hidden="true" />Pause</button>}
+                  {canResume && <button type="button" className={s.action} onClick={onResume}><Play size={14} aria-hidden="true" />Resume</button>}
+                  {canStop && <button type="button" className={s.action} onClick={onStop}><Square size={14} aria-hidden="true" />Stop</button>}
+                  <span className={s.spacer} />
+                  {onReplay && <button type="button" className={s.action} onClick={onReplay}><RotateCcw size={14} aria-hidden="true" />Replay</button>}
+                  {onOpenRun && <button type="button" className={s.action} onClick={openRun}>{opened ? <Check size={14} aria-hidden="true" /> : <ExternalLink size={14} aria-hidden="true" />}Open run</button>}
+                </div>
               )}
-              <div className={s.actions}>
-                {(shown === 'working' || shown === 'paused') && (shown === 'working' ? onPause : onResume) && (
-                  <button type="button" className={s.action} onClick={shown === 'working' ? onPause : onResume}>
-                    {shown === 'working' ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}{shown === 'working' ? 'Pause' : 'Resume'}
-                  </button>
-                )}
-                {(shown === 'working' || shown === 'paused') && onStop && <button type="button" className={s.action} onClick={onStop}><Square size={14} aria-hidden="true" />Stop</button>}
-                {shown === 'needs-input' && onDeny && <button type="button" className={s.action} onClick={onDeny}><X size={14} aria-hidden="true" />Deny</button>}
-                <span className={s.spacer} />
-                {onOpenRun && <button type="button" className={s.action} onClick={openRun} aria-label="Open run">{opened ? <Check size={14} aria-hidden="true" /> : <ExternalLink size={14} aria-hidden="true" />}<span className={s.lbl}>Open run</span></button>}
-              </div>
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.div>
+      </section>
       <div className={s.sr} role="status" aria-live="polite">{announce}{notice ? `. ${notice}` : ''}</div>
     </div>
   )
 }
 
-const glyphMotion = (reduced: boolean) => ({
-  initial: reduced ? false : { opacity: 0, scale: 0.8 },
-  animate: { opacity: 1, scale: 1 },
-  exit: reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.8 },
-  transition: reduced ? { duration: 0 } : transitions.press,
-  style: { display: 'grid', placeItems: 'center' },
-}) as const
-
-/** The pill with the Coding and Research scenarios and a Replay button, as in the preview. */
+/** The status dock with a run type menu. Replay sits in the step log footer. */
 export function AgentPillDemo() {
   const [scenario, setScenario] = useState<'coding' | 'research'>('coding')
-  return <DemoRun key={scenario} scenario={scenario} onScenario={setScenario} />
-}
-
-function DemoRun({ scenario, onScenario }: { scenario: 'coding' | 'research'; onScenario: (v: 'coding' | 'research') => void }) {
-  const sim = useAgentRunSimulation(scenario, 900)
+  const selectId = useId()
+  const change = (e: ChangeEvent<HTMLSelectElement>) => setScenario(e.target.value === 'research' ? 'research' : 'coding')
   return (
-    <div className={s.demo}>
-      <div className={s.stage}><AgentPillView {...sim} /></div>
-      <div className={s.controls}>
-        <SegmentedControl label="Scenario" value={scenario} onValueChange={(v) => onScenario(v as 'coding' | 'research')} options={[{ value: 'coding', label: 'Coding' }, { value: 'research', label: 'Research' }]} />
-        <button type="button" className={s.replay} onClick={sim.replay}><RotateCcw size={14} aria-hidden="true" />Replay</button>
+    <div data-house="" className={s.demo}>
+      <div className={s.picker}>
+        <label htmlFor={selectId} className={s.pickerLabel}>Run type</label>
+        <select id={selectId} className={s.select} value={scenario} onChange={change}>
+          <option value="coding">Night mist fix</option>
+          <option value="research">Spawn order</option>
+        </select>
       </div>
+      <DemoRun key={scenario} scenario={scenario} />
     </div>
   )
+}
+
+function DemoRun({ scenario }: { scenario: 'coding' | 'research' }) {
+  const sim = useAgentRunSimulation(scenario, 900)
+  return <AgentPillView {...sim} align="start" defaultExpanded />
 }

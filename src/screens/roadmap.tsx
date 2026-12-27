@@ -1,16 +1,16 @@
 'use client'
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react'
 import {
-  AlertCircle, CalendarDays, ChartNoAxesGantt, ChevronDown, ChevronRight, Diamond, List as ListIcon, PanelRight, Plus, RotateCcw, Rss, Search, Share2, Undo2, UserRound, X,
+  AlertCircle, CalendarDays, ChevronDown, ChevronRight, Diamond, PanelBottom, Plus, RotateCcw, Search, Share2, Undo2, UserRound, X,
 } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { fade, sheet, transitions } from '../design-system/motion/presets'
-import { duration } from '../design-system/tokens/tokens'
+import { collapse, fade, sheet, transitions } from '../design-system/motion/presets'
 import { useReducedMotion } from '../hooks/use-reduced-motion'
 import { useTimeout } from '../hooks/use-timers'
 import { v2Avatar } from '../utilities/arc/v2-avatars'
 import { Slider } from '../components/inputs/slider/slider'
 import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
+import { emptyCup, leafLogo } from './roadmap-art'
 import {
   GROUPS, PEOPLE, TASKS, TEAMS, TODAY, UPDATES, addDays, diffDays, formatDate, monthNames, rangeOf, statusLabel, statusOf, toMs,
   type GanttChange, type GanttGroup, type GanttGrouping, type GanttStatus, type GanttTask, type GanttTeam, type GanttUpdate, type GanttZoom,
@@ -22,6 +22,7 @@ export type { GanttChange, GanttGroup, GanttTask, GanttTeam, GanttUpdate, GanttZ
 const ROW = 36
 const HEAD = 56
 const DAY_WIDTH: Record<GanttZoom, number> = { day: 28, week: 8, month: 3 }
+const ME = PEOPLE[0]
 type View = 'timeline' | 'list' | 'updates'
 type Saved = 'all' | 'mine' | 'risk' | 'soon'
 type Lane = { id: string; key: string; name: string; tasks: GanttTask[] }
@@ -29,9 +30,9 @@ type Row = { kind: 'lane'; id: string; lane: Lane } | { kind: 'task'; id: string
 type Preview = { id: string; start: string; end: string }
 
 export interface GanttTimelineProps {
-  /** Project name in the breadcrumbs and header. */
+  /** Plan name in the breadcrumb and header. */
   title?: string
-  /** Workspace name in the sidebar switcher. */
+  /** Business name shown before the plan name. */
   workspace?: string
   /** Phases in display order. */
   groups?: GanttGroup[]
@@ -55,10 +56,10 @@ export interface GanttTimelineProps {
 
 const avg = (tasks: GanttTask[]) => (tasks.length ? tasks.reduce((n, t) => n + (t.progress ?? 0), 0) / tasks.length : 0)
 
-/** A roadmap with a schedulable timeline: drag bars to move or resize them, fold phases, zoom, filter, and open a task to edit it. Sample data, saved in memory only. */
+/** A season plan for a tea import, laid out as a header band with the actions, a toolbar of filters, a milestone strip and a schedulable timeline: drag bars to move or resize them, fold phases, zoom, filter, and open a task to edit it in the drawer at the foot. Sample data, kept in memory only. */
 export function GanttTimeline({
-  title = 'Atlas 4.0', workspace = 'Waypoint', groups = GROUPS, teams = TEAMS, defaultTasks = TASKS, today = TODAY, defaultZoom = 'week',
-  defaultCollapsed = ['discovery', 'design', 'launch'], defaultGrouping = 'phase', updates: seedUpdates = UPDATES, onTasksChange,
+  title = 'Winter blend plan', workspace = 'Lantern Leaf', groups = GROUPS, teams = TEAMS, defaultTasks = TASKS, today = TODAY, defaultZoom = 'week',
+  defaultCollapsed = ['sourcing', 'market'], defaultGrouping = 'phase', updates: seedUpdates = UPDATES, onTasksChange,
 }: GanttTimelineProps) {
   const reduced = useReducedMotion()
   const uid = useId()
@@ -81,7 +82,6 @@ export function GanttTimeline({
   const [ownerOpen, setOwnerOpen] = useState(false)
   const [selected, setSelected] = useState('')
   const [panel, setPanel] = useState(false)
-  const [sidebar, setSidebar] = useState(false)
   const [milestonesOpen, setMilestonesOpen] = useState(true)
   const [preview, setPreview] = useState<Preview | null>(null)
   const [status, setStatus] = useState('')
@@ -98,14 +98,14 @@ export function GanttTimeline({
   const matches = (t: GanttTask) => {
     if (query && !t.name.toLowerCase().includes(query.toLowerCase())) return false
     if (owners.length && !(t.assignee && owners.includes(t.assignee))) return false
-    if (saved === 'mine') return t.assignee === 'Emma Collins'
+    if (saved === 'mine') return t.assignee === ME
     if (saved === 'risk') return ['conflict', 'behind'].includes(statusOf(t, eff, today))
     if (saved === 'soon') return t.end >= today && t.start <= addDays(today, 14) && (t.progress ?? 0) < 1
     return true
   }
   const visible = eff.filter(matches)
   const savedCount = (kind: Saved) => eff.filter((t) => {
-    if (kind === 'mine') return t.assignee === 'Emma Collins'
+    if (kind === 'mine') return t.assignee === ME
     if (kind === 'risk') return ['conflict', 'behind'].includes(statusOf(t, eff, today))
     return t.end >= today && t.start <= addDays(today, 14) && (t.progress ?? 0) < 1
   }).length
@@ -131,7 +131,7 @@ export function GanttTimeline({
     node.style.setProperty('--dw', `${dw.get()}px`)
     node.scrollLeft = Math.max(0, (todayIdx - 14) * dw.get())
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [view])
   useMotionValueEvent(dw, 'change', (v) => scroller.current?.style.setProperty('--dw', `${v}px`))
   const firstZoom = useRef(true)
   useEffect(() => {
@@ -141,7 +141,7 @@ export function GanttTimeline({
     if (!node) { dw.set(target); return undefined }
     const span = node.clientWidth - labelWidth()
     const centre = (node.scrollLeft + span / 2) / dw.get()
-    const controls = animate(dw, target, reduced ? { duration: 0 } : transitions.spring)
+    const controls = animate(dw, target, reduced ? transitions.instant : transitions.spring)
     const stop = dw.on('change', (v) => { node.scrollLeft = centre * v - span / 2 })
     void controls.then(() => stop())
     return () => { controls.stop(); stop() }
@@ -158,7 +158,7 @@ export function GanttTimeline({
     setTasks(next)
     const conflicts = conflictCount(next)
     say(`${text}${conflicts ? `. ${conflicts} conflict${conflicts > 1 ? 's' : ''}` : ''}`)
-    if (change.kind !== 'undo' && change.kind !== 'reset') note('Emma Collins', text)
+    if (change.kind !== 'undo' && change.kind !== 'reset') note(ME, text)
     onTasksChange?.(next, change)
   }
   const setDates = (id: string, start: string, end: string, kind: 'move' | 'resize') => {
@@ -188,14 +188,14 @@ export function GanttTimeline({
     setOwners([])
     setSelected('')
     setPanel(false)
-    say('Plan reset')
+    say('Plan back to its starting state')
     onTasksChange?.(defaultTasks, { id: '', start: '', end: '', kind: 'reset' })
   }
   const addTask = () => {
     const id = `new${nextId.current++}`
     const groupId = grouping === 'phase' ? (lanes.find((l) => !collapsed.includes(l.key))?.id ?? groups[0].id) : groups[0].id
-    const task: GanttTask = { id, name: 'New task', group: groupId, start: today, end: addDays(today, 4), progress: 0, assignee: 'Emma Collins' }
-    commit([...tasks, task], { id, start: task.start, end: task.end, kind: 'add' }, 'Added New task')
+    const task: GanttTask = { id, name: 'Unnamed job', group: groupId, start: today, end: addDays(today, 4), progress: 0, assignee: ME }
+    commit([...tasks, task], { id, start: task.start, end: task.end, kind: 'add' }, 'Added Unnamed job')
     setCollapsed((c) => c.filter((x) => x !== task.group))
     setSelected(id)
     setPanel(true)
@@ -214,7 +214,6 @@ export function GanttTimeline({
     setSaved('all')
     setQuery('')
     setOwners([])
-    setSidebar(false)
     setCollapsed((c) => c.filter((x) => x !== task.group && x !== `team:${task.team}`))
     setSelected(task.id)
     setFlash(task.id)
@@ -222,13 +221,6 @@ export function GanttTimeline({
     scroller.current?.scrollTo({ left: Math.max(0, dayOf(task.start) * dw.get() - (scroller.current.clientWidth - labelWidth()) * 0.3), behavior: reduced ? 'auto' : 'smooth' })
   }
   const toggleLane = (key: string) => setCollapsed((c) => (c.includes(key) ? c.filter((x) => x !== key) : [...c, key]))
-
-  useEffect(() => {
-    if (!ownerOpen) return undefined
-    const close = (e: PointerEvent) => { if (!(e.target as Element).closest?.(`[data-owner-menu="${uid}"]`)) setOwnerOpen(false) }
-    document.addEventListener('pointerdown', close)
-    return () => document.removeEventListener('pointerdown', close)
-  }, [ownerOpen, uid])
 
   const onFrameKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement
@@ -238,7 +230,6 @@ export function GanttTimeline({
       if (ownerOpen) setOwnerOpen(false)
       else if (panel) setPanel(false)
       else if (query) setQuery('')
-      else if (sidebar) setSidebar(false)
     }
   }
 
@@ -253,246 +244,242 @@ export function GanttTimeline({
   })
   const sortBy = (key: 'name' | 'start' | 'end' | 'progress') => setSort((cur) => ({ key, dir: cur.key === key && cur.dir === 1 ? -1 : 1 }))
   const groupName = (task: GanttTask) => groups.find((g) => g.id === task.group)?.name ?? ''
-
-  const navItem = (id: View, label: string, icon: ReactNode, count?: number) => (
-    <button type="button" className={s.navItem} aria-current={view === id ? 'page' : undefined} onClick={() => { setView(id); setSidebar(false) }}>
-      {icon}<span className={s.grow}>{label}</span>{count ? <span className={s.count}>{count}</span> : null}
-    </button>
-  )
+  const swap = reduced ? fade : collapse
 
   return (
-    <div className={s.frame} onKeyDown={onFrameKey}>
-      <aside className={s.sidebar} data-open={sidebar ? '' : undefined} aria-label="Roadmap navigation">
-        <div className={s.switcher}>
-          <span className={s.logo} aria-hidden="true"><ChartNoAxesGantt size={14} /></span>
-          <span className={s.workspace}>{workspace}</span>
-          <ChevronDown size={14} aria-hidden="true" className={s.dim} />
+    <div data-house className={s.frame} onKeyDown={onFrameKey}>
+      <header className={s.header}>
+        <div className={s.titleBlock}>
+          <img className={s.logo} src={leafLogo} alt="" width="32" height="32" />
+          <div className={s.titleText}>
+            <nav aria-label="Breadcrumb" className={s.crumbs}>
+              <span className={s.dim}>{workspace}</span><span className={s.dim}>/</span><h3 className={s.crumbCurrent}>{title}</h3>
+            </nav>
+            <p className={s.hint} role="status" aria-live="polite">{status || 'Drag a bar to shift it. Pull either end to change its length.'}</p>
+          </div>
         </div>
-        <nav className={s.nav} aria-label="Views">
-          {navItem('timeline', 'Timeline', <ChartNoAxesGantt size={16} aria-hidden="true" />)}
-          {navItem('list', 'List', <ListIcon size={16} aria-hidden="true" />)}
-          {navItem('updates', 'Updates', <Rss size={16} aria-hidden="true" />, feed.length)}
-        </nav>
-        <div className={s.group}>
-          <button type="button" className={s.groupHead} aria-expanded={milestonesOpen} onClick={() => setMilestonesOpen(!milestonesOpen)}>
-            <Diamond size={14} aria-hidden="true" />{title} milestones<ChevronDown size={12} aria-hidden="true" className={s.chev} data-open={milestonesOpen ? '' : undefined} />
+        <span className={s.meta}>{tasks.length} jobs, {doneShare}% finished</span>
+        <div className={s.actions}>
+          <SegmentedControl label="Show as" value={view} onValueChange={(v) => setView(v as View)} options={[{ value: 'timeline', label: 'Schedule' }, { value: 'list', label: 'Sheet' }, { value: 'updates', label: 'Log' }]} />
+          <button type="button" className={s.ghost} onClick={() => say('Link to this plan copied (sample)')}><Share2 size={14} aria-hidden="true" /><span className={s.hideNarrow}>Copy link</span></button>
+          <button type="button" className={s.ghost} onClick={undo} disabled={!history.length}><Undo2 size={14} aria-hidden="true" /><span className={s.hideNarrow}>Step back</span></button>
+          <button type="button" className={s.ghost} onClick={reset}><RotateCcw size={14} aria-hidden="true" /><span className={s.hideNarrow}>Start over</span></button>
+          <button type="button" className={s.iconButton} aria-label="Task details" aria-pressed={panel} onClick={() => setPanel(!panel)}><PanelBottom size={16} aria-hidden="true" /></button>
+          <button type="button" className={s.primary} onClick={addTask}><Plus size={14} aria-hidden="true" />Add job</button>
+        </div>
+      </header>
+
+      {view === 'timeline' && (
+        <div className={s.toolbar}>
+          <label className={s.search}>
+            <Search size={14} aria-hidden="true" />
+            <input ref={filterInput} aria-label="Find a job" placeholder="Find a job" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <kbd>/</kbd>
+          </label>
+          <button type="button" className={s.chip} aria-expanded={ownerOpen} aria-controls={`${uid}-owners`} onClick={() => setOwnerOpen(!ownerOpen)}>
+            <UserRound size={14} aria-hidden="true" /><span>Who{owners.length ? ` (${owners.length})` : ''}</span><ChevronDown size={12} aria-hidden="true" className={s.chev} data-open={ownerOpen ? '' : undefined} />
           </button>
-          <AnimatePresence initial={false}>
-            {milestonesOpen && (
-              <motion.ul className={s.milestones} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.collapse}>
+          <label className={s.chip}>
+            <span className={s.srOnly}>Arrange rows by</span>
+            <select value={grouping} onChange={(e) => { setGrouping(e.target.value as GanttGrouping); say(`Rows arranged by ${e.target.value === 'phase' ? 'stage' : e.target.value === 'team' ? 'desk' : 'person'}`) }}>
+              <option value="phase">Stage</option>
+              <option value="team">Desk</option>
+              <option value="owner">Person</option>
+            </select>
+          </label>
+          <span className={s.rule} aria-hidden="true" />
+          {([['mine', 'Mine'], ['risk', 'Needs a look'], ['soon', 'Due in 14 days']] as const).map(([id, label]) => (
+            <button key={id} type="button" className={s.chip} aria-pressed={saved === id} onClick={() => setSaved(saved === id ? 'all' : id)}>
+              {label}<span className={s.count}>{savedCount(id)}</span>
+            </button>
+          ))}
+          <span className={s.spacer} />
+          <SegmentedControl label="Scale" value={zoom} onValueChange={(v) => setZoom(v as GanttZoom)} options={[{ value: 'day', label: 'Days' }, { value: 'week', label: 'Weeks' }, { value: 'month', label: 'Months' }]} />
+          <button type="button" className={s.ghost} onClick={goToday}><CalendarDays size={14} aria-hidden="true" /><span className={s.hideNarrow}>Jump to now</span></button>
+          <button type="button" className={s.ghost} aria-expanded={milestonesOpen} aria-controls={`${uid}-milestones`} onClick={() => setMilestonesOpen(!milestonesOpen)}>
+            <Diamond size={14} aria-hidden="true" /><span className={s.hideNarrow}>Key dates</span><ChevronDown size={12} aria-hidden="true" className={s.chev} data-open={milestonesOpen ? '' : undefined} />
+          </button>
+        </div>
+      )}
+
+      {view === 'timeline' && (
+        <AnimatePresence initial={false}>
+          {ownerOpen && (
+            <motion.div id={`${uid}-owners`} className={s.fold} role="group" aria-label="Filter by owner" {...swap}>
+              <div className={s.owners}>
+                {allOwners.map((p) => (
+                  <label key={p} className={s.owner} data-on={owners.includes(p) ? '' : undefined}>
+                    <input type="checkbox" checked={owners.includes(p)} onChange={(e) => setOwners(e.target.checked ? [...owners, p] : owners.filter((x) => x !== p))} />
+                    <img src={v2Avatar(p)} alt="" className={s.miniAvatar} />{p}
+                  </label>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      )}
+
+      {view === 'timeline' && (
+        <AnimatePresence initial={false}>
+          {milestonesOpen && (
+            <motion.div id={`${uid}-milestones`} className={s.fold} {...swap}>
+              <ul className={s.milestones} aria-label="Key dates">
                 {milestones.map((m) => {
                   const st = statusOf(m, eff, today)
                   return (
                     <li key={m.id}>
                       <button type="button" className={s.milestone} aria-pressed={selected === m.id} onClick={() => jumpTo(m)}>
-                        <i className={s.diamond} data-state={st} aria-hidden="true" /><span className={s.grow}>{m.name}</span><span className={s.dim}>{formatDate(m.start)}</span><span className={s.srOnly}>, {st === 'done' ? 'reached' : st === 'conflict' ? 'in conflict' : 'not reached'}</span>
+                        <i className={s.diamond} data-state={st} aria-hidden="true" /><span className={s.milestoneName}>{m.name}</span><span className={s.dim}>{formatDate(m.start)}</span><span className={s.srOnly}>, {st === 'done' ? 'reached' : st === 'conflict' ? 'in conflict' : 'not reached'}</span>
                       </button>
                     </li>
                   )
                 })}
-              </motion.ul>
-            )}
-          </AnimatePresence>
-        </div>
-        <div className={s.group}>
-          <p className={s.groupHead}>Saved views</p>
-          {([['mine', 'My tasks', <UserRound key="m" size={14} aria-hidden="true" />], ['risk', 'At risk', <AlertCircle key="r" size={14} aria-hidden="true" />], ['soon', 'Next two weeks', <CalendarDays key="s" size={14} aria-hidden="true" />]] as const).map(([id, label, icon]) => (
-            <button key={id} type="button" className={s.navItem} aria-pressed={saved === id} onClick={() => { setSaved(saved === id ? 'all' : id); setView('timeline'); setSidebar(false) }}>
-              {icon}<span className={s.grow}>{label}</span><span className={s.count}>{savedCount(id)}</span>
-            </button>
-          ))}
-        </div>
-        <div className={s.user}>
-          <img className={s.userAvatar} src={v2Avatar('Emma Collins')} alt="" />
-          <span className={s.userText}><span>Emma Collins</span><span className={s.dim}>emma@waypoint.studio</span></span>
-        </div>
-      </aside>
+              </ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      )}
 
-      <div className={s.main}>
-        <header className={s.header}>
-          <button type="button" className={s.menu} aria-label="Open navigation" aria-expanded={sidebar} onClick={() => setSidebar(!sidebar)}><ListIcon size={16} aria-hidden="true" /></button>
-          <nav aria-label="Breadcrumb" className={s.crumbs}>
-            <span className={s.dim}>{title}</span><span className={s.dim}>/</span><h3 className={s.crumbCurrent}>{view === 'timeline' ? 'Timeline' : view === 'list' ? 'List' : 'Updates'}</h3>
-            <span className={s.dim}>{tasks.length} tasks · {doneShare}% done</span>
-          </nav>
-          <button type="button" className={s.ghost} onClick={() => say('Link copied (demo)')}><Share2 size={14} aria-hidden="true" /><span className={s.hideNarrow}>Share</span></button>
-          <button type="button" className={s.iconButton} aria-label="Toggle details" aria-pressed={panel} onClick={() => setPanel(!panel)}><PanelRight size={16} aria-hidden="true" /></button>
-        </header>
-
+      <div className={s.body}>
         {view === 'timeline' && (
-          <div className={s.toolbar}>
-            <label className={s.search}>
-              <Search size={14} aria-hidden="true" />
-              <input ref={filterInput} aria-label="Filter tasks" placeholder="Filter tasks" value={query} onChange={(e) => setQuery(e.target.value)} />
-              <kbd>/</kbd>
-            </label>
-            <div className={s.ownerWrap} data-owner-menu={uid}>
-              <button type="button" className={s.pillButton} aria-haspopup="true" aria-expanded={ownerOpen} onClick={() => setOwnerOpen(!ownerOpen)}>
-                <UserRound size={14} aria-hidden="true" /><span className={s.hideNarrow}>Owner{owners.length ? ` (${owners.length})` : ''}</span><ChevronDown size={12} aria-hidden="true" />
-              </button>
-              <AnimatePresence>
-                {ownerOpen && (
-                  <motion.div className={s.popover} role="group" aria-label="Filter by owner" {...fade}>
-                    {allOwners.map((p) => (
-                      <label key={p} className={s.check}>
-                        <input type="checkbox" checked={owners.includes(p)} onChange={(e) => setOwners(e.target.checked ? [...owners, p] : owners.filter((x) => x !== p))} />
-                        <img src={v2Avatar(p)} alt="" className={s.miniAvatar} />{p}
-                      </label>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-            <label className={s.pillButton}>
-              <span className={s.srOnly}>Group rows</span>
-              <select value={grouping} onChange={(e) => { setGrouping(e.target.value as GanttGrouping); say(`Grouped by ${e.target.value}`) }}>
-                <option value="phase">By phase</option>
-                <option value="team">By team</option>
-                <option value="owner">By owner</option>
-              </select>
-            </label>
-            <span className={s.spacer} />
-            <SegmentedControl label="Zoom" value={zoom} onValueChange={(v) => setZoom(v as GanttZoom)} options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
-            <button type="button" className={s.ghost} onClick={goToday}><CalendarDays size={14} aria-hidden="true" /><span className={s.hideNarrow}>Today</span></button>
+          <div ref={scroller} className={s.scroller} tabIndex={-1}>
+            <motion.div className={s.inner} style={{ width: innerWidth, minHeight: HEAD + rows.length * ROW }}>
+              <div className={s.headRow} style={{ height: HEAD }}>
+                <div className={s.corner}><span className={s.dim}>{visible.length} tasks</span></div>
+                <div className={s.head}>
+                  <HeaderTicks range={range} dw={dw} zoom={zoom} todayIdx={todayIdx} reduced={reduced} />
+                </div>
+              </div>
+              <div className={s.labels} role="list" aria-label="Tasks">
+                <AnimatePresence initial={false} mode="popLayout">
+                  {rows.map((r) => r.kind === 'lane' ? (
+                    <motion.div key={r.id} role="listitem" layout="position" className={s.laneLabel} {...fade} transition={reduced ? transitions.instant : transitions.layout} style={{ height: ROW }}>
+                      <button type="button" className={s.laneToggle} aria-expanded={!collapsed.includes(r.lane.key)} onClick={() => toggleLane(r.lane.key)}>
+                        <ChevronRight size={12} aria-hidden="true" className={s.chev} data-open={!collapsed.includes(r.lane.key) ? '' : undefined} />
+                        <span className={s.laneName}>{r.lane.name}</span><span className={s.dim}>{r.lane.tasks.length}</span>
+                      </button>
+                    </motion.div>
+                  ) : (
+                    <motion.div key={r.id} role="listitem" layout="position" className={s.taskLabel} data-selected={selected === r.id ? '' : undefined} data-flash={flash === r.id ? '' : undefined} {...fade} transition={reduced ? transitions.instant : transitions.layout} style={{ height: ROW }}>
+                      <button type="button" className={s.taskButton} onClick={() => select(r.id)}>
+                        <img className={s.taskAvatar} src={v2Avatar(r.task.assignee ?? ME)} alt="" />
+                        <span className={s.taskName}>{r.task.name}</span>
+                        {['conflict', 'behind'].includes(statusOf(r.task, eff, today)) && <AlertCircle size={12} className={s.risk} aria-label={statusLabel[statusOf(r.task, eff, today)]} />}
+                        <span className={s.taskDate}>{formatDate(r.task.end)}</span>
+                      </button>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+              {rows.length === 0 && (
+                <div className={s.empty}>
+                  <img src={emptyCup} alt="" width="64" height="48" />
+                  <p>No task matches these filters.</p>
+                </div>
+              )}
+              <div className={s.plot} data-plot="" style={{ top: HEAD }}>
+                <span id={`${uid}-keys`} className={s.srOnly}>Hold Alt and press the left or right arrow to move the task by a day. Add Shift to change the end date.</span>
+                <TodayLine dw={dw} idx={todayIdx} />
+                <svg className={s.arrows} aria-hidden="true">
+                  <defs><marker id={`${uid}-ah`} viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z" fill="context-stroke" /></marker></defs>
+                  {taskRows.flatMap((r) => (r.task.dependsOn ?? []).map((dep) => {
+                    const from = effOf(dep)
+                    const fromRow = rowIndex.get(dep)
+                    const toRow = rowIndex.get(r.task.id)
+                    if (!from || fromRow === undefined || toRow === undefined) return null
+                    return <Arrow key={`${dep}-${r.task.id}`} dw={dw} x1={dayOf(from.end) + 1} y1={fromRow * ROW + ROW / 2} x2={dayOf(r.task.start)} y2={toRow * ROW + ROW / 2} conflict={from.end >= r.task.start} marker={`${uid}-ah`} />
+                  }))}
+                </svg>
+                {rows.map((r) => r.kind === 'lane' ? (
+                  <SummaryBar key={r.id} dw={dw} row={rowIndex.get(r.id) ?? 0} lane={r.lane} dayOf={dayOf} />
+                ) : (
+                  <TaskBar
+                    key={r.id}
+                    keysId={`${uid}-keys`}
+                    task={r.task}
+                    row={rowIndex.get(r.id) ?? 0}
+                    dw={dw}
+                    dayOf={dayOf}
+                    status={statusOf(r.task, eff, today)}
+                    selected={selected === r.id}
+                    flash={flash === r.id}
+                    tabbable={selected ? selected === r.id : taskRows[0]?.id === r.id}
+                    reduced={reduced}
+                    onSelect={() => select(r.id)}
+                    onPreview={setPreview}
+                    onCommit={(start, end, kind) => { setPreview(null); setDates(r.id, start, end, kind) }}
+                    onCancel={() => setPreview(null)}
+                  />
+                ))}
+                {preview && rowIndex.get(preview.id) !== undefined && <Ghost dw={dw} row={rowIndex.get(preview.id) ?? 0} start={dayOf(preview.start)} end={dayOf(preview.end) + 1} label={`${formatDate(preview.start)} to ${formatDate(preview.end)}`} />}
+              </div>
+            </motion.div>
           </div>
         )}
 
-        <div className={s.body}>
-          {view === 'timeline' && (
-            <div ref={scroller} className={s.scroller} tabIndex={-1}>
-              <motion.div className={s.inner} style={{ width: innerWidth, minHeight: HEAD + rows.length * ROW }}>
-                <div className={s.headRow} style={{ height: HEAD }}>
-                  <div className={s.corner}><span className={s.dim}>{visible.length} tasks</span></div>
-                  <div className={s.head}>
-                    <HeaderTicks range={range} dw={dw} zoom={zoom} todayIdx={todayIdx} />
-                  </div>
-                </div>
-                <div className={s.labels} role="list" aria-label="Tasks">
-                  <AnimatePresence initial={false} mode="popLayout">
-                    {rows.map((r) => r.kind === 'lane' ? (
-                      <motion.div key={r.id} role="listitem" layout="position" className={s.laneLabel} {...fade} transition={reduced ? { duration: 0 } : transitions.layout} style={{ height: ROW }}>
-                        <button type="button" className={s.laneToggle} aria-expanded={!collapsed.includes(r.lane.key)} onClick={() => toggleLane(r.lane.key)}>
-                          <ChevronRight size={12} aria-hidden="true" className={s.chev} data-open={!collapsed.includes(r.lane.key) ? '' : undefined} />
-                          <span className={s.laneName}>{r.lane.name}</span><span className={s.dim}>{r.lane.tasks.length}</span>
-                        </button>
-                      </motion.div>
-                    ) : (
-                      <motion.div key={r.id} role="listitem" layout="position" className={s.taskLabel} data-selected={selected === r.id ? '' : undefined} data-flash={flash === r.id ? '' : undefined} {...fade} transition={reduced ? { duration: 0 } : transitions.layout} style={{ height: ROW }}>
-                        <button type="button" className={s.taskButton} onClick={() => select(r.id)}>
-                          <img className={s.taskAvatar} src={v2Avatar(r.task.assignee ?? 'Emma Collins')} alt="" />
-                          <span className={s.taskName}>{r.task.name}</span>
-                          {['conflict', 'behind'].includes(statusOf(r.task, eff, today)) && <AlertCircle size={12} className={s.risk} aria-label={statusLabel[statusOf(r.task, eff, today)]} />}
-                          <span className={s.taskDate}>{formatDate(r.task.end)}</span>
-                        </button>
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
-                </div>
-                {rows.length === 0 && <p className={s.empty}>No tasks match the filters.</p>}
-                <div className={s.plot} data-plot="" style={{ top: HEAD }}>
-                  <span id={`${uid}-keys`} className={s.srOnly}>Alt and arrow keys move the task by a day. Add Shift to change the end date.</span>
-                  <TodayLine dw={dw} idx={todayIdx} />
-                  <svg className={s.arrows} aria-hidden="true">
-                    <defs><marker id={`${uid}-ah`} viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z" fill="context-stroke" /></marker></defs>
-                    {taskRows.flatMap((r) => (r.task.dependsOn ?? []).map((dep) => {
-                      const from = effOf(dep)
-                      const fromRow = rowIndex.get(dep)
-                      const toRow = rowIndex.get(r.task.id)
-                      if (!from || fromRow === undefined || toRow === undefined) return null
-                      return <Arrow key={`${dep}-${r.task.id}`} dw={dw} x1={dayOf(from.end) + 1} y1={fromRow * ROW + ROW / 2} x2={dayOf(r.task.start)} y2={toRow * ROW + ROW / 2} conflict={from.end >= r.task.start} marker={`${uid}-ah`} />
-                    }))}
-                  </svg>
-                  {rows.map((r) => r.kind === 'lane' ? (
-                    <SummaryBar key={r.id} dw={dw} row={rowIndex.get(r.id) ?? 0} lane={r.lane} dayOf={dayOf} />
-                  ) : (
-                    <TaskBar
-                      key={r.id}
-                      keysId={`${uid}-keys`}
-                      task={r.task}
-                      row={rowIndex.get(r.id) ?? 0}
-                      dw={dw}
-                      dayOf={dayOf}
-                      status={statusOf(r.task, eff, today)}
-                      selected={selected === r.id}
-                      flash={flash === r.id}
-                      tabbable={selected ? selected === r.id : taskRows[0]?.id === r.id}
-                      reduced={reduced}
-                      onSelect={() => select(r.id)}
-                      onPreview={setPreview}
-                      onCommit={(start, end, kind) => { setPreview(null); setDates(r.id, start, end, kind) }}
-                      onCancel={() => setPreview(null)}
-                    />
+        {view === 'list' && (
+          <div className={s.listWrap}>
+            <table className={s.table}>
+              <caption className={s.srOnly}>Jobs this season</caption>
+              <thead>
+                <tr>
+                  {([['name', 'Task'], ['start', 'Start'], ['end', 'End'], ['progress', 'Progress']] as const).map(([k, label]) => (
+                    <th key={k} scope="col" aria-sort={sort.key === k ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'} data-col={k}>
+                      <button type="button" className={s.sortButton} onClick={() => sortBy(k)}>{label}{sort.key === k ? (sort.dir === 1 ? ' \u2191' : ' \u2193') : ''}</button>
+                    </th>
                   ))}
-                  {preview && rowIndex.get(preview.id) !== undefined && <Ghost dw={dw} row={rowIndex.get(preview.id) ?? 0} start={dayOf(preview.start)} end={dayOf(preview.end) + 1} label={`${formatDate(preview.start)} to ${formatDate(preview.end)}`} />}
-                </div>
-              </motion.div>
-            </div>
-          )}
-
-          {view === 'list' && (
-            <div className={s.listWrap}>
-              <table className={s.table}>
-                <caption className={s.srOnly}>Plan tasks</caption>
-                <thead>
-                  <tr>
-                    {([['name', 'Task'], ['start', 'Start'], ['end', 'End'], ['progress', 'Progress']] as const).map(([k, label]) => (
-                      <th key={k} scope="col" aria-sort={sort.key === k ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'} data-col={k}>
-                        <button type="button" className={s.sortButton} onClick={() => sortBy(k)}>{label}{sort.key === k ? (sort.dir === 1 ? ' \u2191' : ' \u2193') : ''}</button>
-                      </th>
-                    ))}
-                    <th scope="col" data-col="owner">Owner</th>
-                    <th scope="col">Status</th>
+                  <th scope="col" data-col="owner">Owner</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedList.map((t) => (
+                  <tr key={t.id} data-selected={selected === t.id ? '' : undefined} onClick={() => select(t.id)}>
+                    <td><button type="button" className={s.sortButton} onClick={(e) => { e.stopPropagation(); select(t.id) }}>{t.name}</button><span className={s.dim}> {groupName(t)}</span></td>
+                    <td data-col="start">{formatDate(t.start)}</td>
+                    <td data-col="end">{formatDate(t.end)}</td>
+                    <td data-col="progress">{Math.round((t.progress ?? 0) * 100)}%</td>
+                    <td data-col="owner">{t.assignee}</td>
+                    <td><StatusBadge status={statusOf(t, eff, today)} /></td>
                   </tr>
-                </thead>
-                <tbody>
-                  {sortedList.map((t) => (
-                    <tr key={t.id} data-selected={selected === t.id ? '' : undefined} onClick={() => select(t.id)}>
-                      <td><button type="button" className={s.sortButton} onClick={(e) => { e.stopPropagation(); select(t.id) }}>{t.name}</button><span className={s.dim}> {groupName(t)}</span></td>
-                      <td data-col="start">{formatDate(t.start)}</td>
-                      <td data-col="end">{formatDate(t.end)}</td>
-                      <td data-col="progress">{Math.round((t.progress ?? 0) * 100)}%</td>
-                      <td data-col="owner">{t.assignee}</td>
-                      <td><StatusBadge status={statusOf(t, eff, today)} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {view === 'updates' && (
-            <ul className={s.feed} aria-label="Updates">
-              <AnimatePresence initial={false}>
-                {feed.map((u) => (
-                  <motion.li key={u.id} className={s.feedItem} layout="position" initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? { duration: 0 } : transitions.enter}>
-                    <img className={s.taskAvatar} src={v2Avatar(u.person)} alt="" />
-                    <span className={s.grow}><strong>{u.person}</strong> {u.text}</span><span className={s.dim}>{u.at}</span>
-                  </motion.li>
                 ))}
-              </AnimatePresence>
-            </ul>
-          )}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-          <AnimatePresence>
-            {panel && (
-              <motion.aside className={s.panel} aria-label="Task details" {...(reduced ? fade : sheet('right'))}>
-                <div className={s.panelHead}>
-                  <h4 className={s.panelTitle}>{selectedTask ? selectedTask.name : `${title} overview`}</h4>
-                  <button type="button" className={s.iconButton} aria-label="Close details" onClick={() => setPanel(false)}><X size={16} aria-hidden="true" /></button>
-                </div>
-                {selectedTask ? (
-                  <div className={s.fields}>
-                    <label className={s.field}>Name<input value={selectedTask.name} onChange={(e) => patch(selectedTask.id, { name: e.target.value }, `Renamed to ${e.target.value}`)} /></label>
-                    <label className={s.field}>Phase
-                      <select value={selectedTask.group} onChange={(e) => patch(selectedTask.id, { group: e.target.value }, `Moved ${selectedTask.name} to ${groups.find((g) => g.id === e.target.value)?.name ?? ''}`)}>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
-                    </label>
-                    <label className={s.field}>Owner
-                      <select value={selectedTask.assignee ?? ''} onChange={(e) => patch(selectedTask.id, { assignee: e.target.value }, `Assigned ${selectedTask.name} to ${e.target.value}`)}>{PEOPLE.map((p) => <option key={p}>{p}</option>)}</select>
-                    </label>
-                    <div className={s.fieldRow}>
-                      <label className={s.field}>Start<input type="date" value={selectedTask.start} onChange={(e) => e.target.value && setDates(selectedTask.id, e.target.value, selectedTask.milestone || e.target.value > selectedTask.end ? e.target.value : selectedTask.end, 'move')} /></label>
-                      {!selectedTask.milestone && <label className={s.field}>End<input type="date" min={selectedTask.start} value={selectedTask.end} onChange={(e) => e.target.value && setDates(selectedTask.id, selectedTask.start, e.target.value, 'resize')} /></label>}
-                    </div>
+        {view === 'updates' && (
+          <ul className={s.feed} aria-label="Updates">
+            <AnimatePresence initial={false}>
+              {feed.map((u) => (
+                <motion.li key={u.id} className={s.feedItem} layout="position" initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
+                  <img className={s.taskAvatar} src={v2Avatar(u.person)} alt="" />
+                  <span className={s.feedText}><strong>{u.person}</strong> {u.text}</span><span className={s.dim}>{u.at}</span>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+        )}
+
+        <AnimatePresence>
+          {panel && (
+            <motion.aside className={s.panel} aria-label="Task details" {...(reduced ? fade : sheet('bottom'))}>
+              <div className={s.panelHead}>
+                <h4 className={s.panelTitle}>{selectedTask ? selectedTask.name : `${title} overview`}</h4>
+                <button type="button" className={s.iconButton} aria-label="Close details" onClick={() => setPanel(false)}><X size={16} aria-hidden="true" /></button>
+              </div>
+              {selectedTask ? (
+                <div className={s.fields}>
+                  <label className={s.field}>Name<input value={selectedTask.name} onChange={(e) => patch(selectedTask.id, { name: e.target.value }, `Renamed to ${e.target.value}`)} /></label>
+                  <label className={s.field}>Phase
+                    <select value={selectedTask.group} onChange={(e) => patch(selectedTask.id, { group: e.target.value }, `Moved ${selectedTask.name} to ${groups.find((g) => g.id === e.target.value)?.name ?? ''}`)}>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
+                  </label>
+                  <label className={s.field}>Owner
+                    <select value={selectedTask.assignee ?? ''} onChange={(e) => patch(selectedTask.id, { assignee: e.target.value }, `Assigned ${selectedTask.name} to ${e.target.value}`)}>{PEOPLE.map((p) => <option key={p}>{p}</option>)}</select>
+                  </label>
+                  <label className={s.field}>Start<input type="date" value={selectedTask.start} onChange={(e) => e.target.value && setDates(selectedTask.id, e.target.value, selectedTask.milestone || e.target.value > selectedTask.end ? e.target.value : selectedTask.end, 'move')} /></label>
+                  {!selectedTask.milestone && <label className={s.field}>End<input type="date" min={selectedTask.start} value={selectedTask.end} onChange={(e) => e.target.value && setDates(selectedTask.id, selectedTask.start, e.target.value, 'resize')} /></label>}
+                  <div className={s.fieldWide}>
                     <Slider label="Progress" value={Math.round((selectedTask.progress ?? 0) * 100)} onValueChange={(v) => {
                       if (!progressBefore.current) progressBefore.current = tasks
                       setTasks(tasks.map((t) => (t.id === selectedTask.id ? { ...t, progress: v / 100 } : t)))
@@ -501,30 +488,25 @@ export function GanttTimeline({
                       progressBefore.current = null
                       if (before) setHistory((h) => [...h.slice(-29), before])
                       say(`${selectedTask.name} is ${v}% done`)
-                      note('Emma Collins', `Set ${selectedTask.name} to ${v}% done`)
+                      note(ME, `Set ${selectedTask.name} to ${v}% done`)
                     }} />
+                  </div>
+                  <div className={s.fieldFoot}>
                     <StatusBadge status={statusOf(selectedTask, eff, today)} />
                     <button type="button" className={s.danger} onClick={() => removeTask(selectedTask.id)}>Delete task</button>
                   </div>
-                ) : (
-                  <dl className={s.overview}>
-                    <div><dt>Tasks</dt><dd>{tasks.length}</dd></div>
-                    <div><dt>Done</dt><dd>{doneShare}%</dd></div>
-                    <div><dt>At risk</dt><dd>{savedCount('risk')}</dd></div>
-                    <div><dt>Milestones</dt><dd>{milestones.length}</dd></div>
-                  </dl>
-                )}
-              </motion.aside>
-            )}
-          </AnimatePresence>
-        </div>
-
-        <footer className={s.footer}>
-          <button type="button" className={s.primary} onClick={addTask}><Plus size={14} aria-hidden="true" />New task</button>
-          <span className={s.hint} role="status" aria-live="polite">{status || 'Drag to reschedule or resize a task'}</span>
-          <button type="button" className={s.ghost} onClick={undo} disabled={!history.length}><Undo2 size={14} aria-hidden="true" /><span className={s.hideNarrow}>Undo</span></button>
-          <button type="button" className={s.ghost} onClick={reset}><RotateCcw size={14} aria-hidden="true" /><span className={s.hideNarrow}>Reset</span></button>
-        </footer>
+                </div>
+              ) : (
+                <dl className={s.overview}>
+                  <div><dt>Tasks</dt><dd>{tasks.length}</dd></div>
+                  <div><dt>Done</dt><dd>{doneShare}%</dd></div>
+                  <div><dt>At risk</dt><dd>{savedCount('risk')}</dd></div>
+                  <div><dt>Milestones</dt><dd>{milestones.length}</dd></div>
+                </dl>
+              )}
+            </motion.aside>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   )
@@ -534,7 +516,7 @@ function StatusBadge({ status }: { status: GanttStatus }) {
   return <span className={s.badge} data-status={status}>{statusLabel[status]}</span>
 }
 
-function HeaderTicks({ range, dw, zoom, todayIdx }: { range: { start: string; days: number }; dw: MotionValue<number>; zoom: GanttZoom; todayIdx: number }) {
+function HeaderTicks({ range, dw, zoom, todayIdx, reduced }: { range: { start: string; days: number }; dw: MotionValue<number>; zoom: GanttZoom; todayIdx: number; reduced: boolean }) {
   const step = zoom === 'day' ? 1 : zoom === 'week' ? 7 : 28
   const ticks: { idx: number; label: string }[] = []
   const monthsList: { idx: number; label: string }[] = []
@@ -548,7 +530,7 @@ function HeaderTicks({ range, dw, zoom, todayIdx }: { range: { start: string; da
     <>
       <div className={s.tierTop}>{monthsList.map((m) => <TickLabel key={m.idx} idx={m.idx} dw={dw} className={s.month}>{m.label}</TickLabel>)}</div>
       <AnimatePresence initial={false}>
-        <motion.div key={zoom} className={s.tierBottom} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: duration.fast }}>
+        <motion.div key={zoom} className={s.tierBottom} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
           {ticks.map((t) => (Math.abs(t.idx - todayIdx) < Math.max(1, step / 2) && zoom !== 'day' ? null : <TickLabel key={t.idx} idx={t.idx} dw={dw} className={s.tick}>{t.label}</TickLabel>))}
           <TickLabel idx={todayIdx + 0.5} dw={dw} className={s.todayPill} centre>Today</TickLabel>
         </motion.div>
@@ -593,9 +575,12 @@ function SummaryBar({ dw, row, lane, dayOf }: { dw: MotionValue<number>; row: nu
   const x = useTransform(dw, (v) => start * v)
   const w = useTransform(dw, (v) => (end - start) * v)
   return (
-    <motion.div className={s.summary} style={{ x, width: w, top: row * ROW + ROW / 2 - 3 }} aria-hidden="true">
-      <motion.span className={s.summaryFill} initial={false} animate={{ scaleX: avg(lane.tasks) }} transition={transitions.spring} />
-    </motion.div>
+    <>
+      <div className={s.laneBand} style={{ top: row * ROW, height: ROW }} aria-hidden="true" />
+      <motion.div className={s.summary} style={{ x, width: w, top: row * ROW + ROW / 2 - 4 }} aria-hidden="true">
+        <motion.span className={s.summaryFill} initial={false} animate={{ scaleX: avg(lane.tasks) }} transition={transitions.spring} />
+      </motion.div>
+    </>
   )
 }
 
@@ -623,7 +608,7 @@ function TaskBar({ keysId, task, row, dw, dayOf, status, selected, flash, tabbab
   const x = useMotionValue(s0 * dw.get())
   const w = useMotionValue(len * dw.get())
   const drag = useRef<{ mode: 'move' | 'start' | 'end'; px: number; s: number; e: number; moved: boolean; ns: number; ne: number } | null>(null)
-  const spring = reduced ? { duration: 0 } : transitions.gesture
+  const spring = reduced ? transitions.instant : transitions.gesture
 
   useMotionValueEvent(dw, 'change', (v) => {
     if (drag.current) return
@@ -711,17 +696,22 @@ function TaskBar({ keysId, task, row, dw, dayOf, status, selected, flash, tabbab
       style={{ x, width: w }}
       initial={false}
       animate={{ y: row * ROW + 5 }}
-      transition={reduced ? { duration: 0 } : transitions.layout}
+      transition={reduced ? transitions.instant : transitions.layout}
       onPointerDown={down('move')}
       onPointerMove={moveEvt}
       onPointerUp={up}
       onPointerCancel={() => { drag.current = null; onCancel() }}
       onKeyDown={keys}
     >
-      {task.milestone ? <span className={s.diamondBar} /> : (
+      {task.milestone ? (
         <>
-          <span className={s.fill} style={{ transform: `scaleX(${task.progress ?? 0})` }} />
-          <span className={s.percent} style={{ left: (task.progress ?? 0) >= 0.99 ? 0 : `${percent}%` }}>{percent}%</span>
+          <span className={s.diamondBar} />
+          <span className={s.percent}>{formatDate(task.start)}</span>
+        </>
+      ) : (
+        <>
+          <span className={s.rail}><span className={s.fill} style={{ transform: `scaleX(${task.progress ?? 0})` }} /></span>
+          <span className={s.percent}>{percent}%</span>
           <span className={s.handle} data-side="start" onPointerDown={down('start')} />
           <span className={s.handle} data-side="end" onPointerDown={down('end')} />
         </>
@@ -732,7 +722,7 @@ function TaskBar({ keysId, task, row, dw, dayOf, status, selected, flash, tabbab
 
 export default GanttTimeline
 
-/** The roadmap screen with its sample plan. */
+/** The season roadmap screen with its sample plan. */
 export function Roadmap() {
   return <GanttTimeline />
 }

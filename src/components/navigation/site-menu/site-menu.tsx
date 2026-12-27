@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, BookOpen, ChevronDown, CreditCard, Menu, Receipt, Repeat, Terminal, X, Zap } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronDown, ChevronUp, Compass, Map as MapIcon, Menu, Ruler, Scissors, Wind, X } from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -41,48 +41,48 @@ export type MegaMenuDestination = { label: string; href?: string; section?: stri
 /** The first version of the menu data, kept so existing callers still work. */
 export type MenuSection = { label: string; links: { label: string; description: string; href: string }[] }
 
-/** Sample sections of the Tally site. */
+/** Sample sections of the Tidewalk Kite Club site. */
 export const megaMenuSampleItems: MegaMenuItem[] = [
   {
-    value: 'products',
-    label: 'Products',
+    value: 'fly',
+    label: 'Fly',
     groups: [
       {
-        title: 'Payments',
+        title: 'Where we fly',
         links: [
-          { label: 'Checkout', description: 'Hosted pages in 46 currencies', icon: <CreditCard size={16} />, href: '#checkout' },
-          { label: 'Billing', description: 'Subscriptions, usage and invoices', icon: <Repeat size={16} />, href: '#billing' },
-          { label: 'Invoicing', description: 'Send and reconcile invoices', icon: <Receipt size={16} />, href: '#invoicing' },
+          { label: 'Training meadow', description: 'Flat grass for first lines and power kites', icon: <Wind size={16} />, href: '#training-meadow' },
+          { label: 'Cliff launch', description: 'Steady sea wind, members only', icon: <Compass size={16} />, href: '#cliff-launch', badge: 'Windy' },
+          { label: 'Beach lanes', description: 'Marked lanes for buggies and long tails', icon: <MapIcon size={16} />, href: '#beach-lanes' },
         ],
       },
     ],
-    feature: { title: 'Instant payouts in the EU', description: 'Sellers now get paid in seconds, every day of the week.', cta: 'Read the announcement', href: '#payouts' },
+    feature: { title: 'Spring fly-in on Saturday', description: 'Bring any kite. Club pilots will tune lines at the gate from nine.', cta: 'See the day plan', href: '#fly-in' },
   },
   {
-    value: 'developers',
-    label: 'Developers',
+    value: 'build',
+    label: 'Build',
     groups: [
       {
-        title: 'Documentation',
+        title: 'In the workshop',
         links: [
-          { label: 'Quickstart', description: 'Take a first payment in ten minutes', icon: <Zap size={16} />, href: '#quickstart' },
-          { label: 'API reference', description: 'Every endpoint and field', icon: <BookOpen size={16} />, href: '#api' },
-          { label: 'Command line', description: 'Test webhooks from a terminal', icon: <Terminal size={16} />, href: '#cli' },
+          { label: 'Cutting table', description: 'Sail cloth, spars and a hot knife', icon: <Scissors size={16} />, href: '#cutting-table' },
+          { label: 'Pattern library', description: 'Delta, box and rokkaku plans to copy', icon: <Ruler size={16} />, href: '#patterns' },
+          { label: 'Repair guides', description: 'Mend a torn sail or a snapped spar', icon: <BookOpen size={16} />, href: '#repairs' },
         ],
       },
     ],
     footer: (
       <span className={s.status}>
         <span className={s.statusDot} aria-hidden="true" />
-        All systems normal
+        Sample status: workshop open until six
       </span>
     ),
   },
-  { value: 'pricing', label: 'Pricing', href: '#pricing' },
+  { value: 'news', label: 'Club news', href: '#news' },
 ]
 const sampleActions: MegaMenuAction[] = [
-  { label: 'Sign in', href: '#signin', variant: 'quiet' },
-  { label: 'Start now', href: '#start', variant: 'primary' },
+  { label: 'Member log in', href: '#member', variant: 'quiet' },
+  { label: 'Join the club', href: '#join', variant: 'primary' },
 ]
 
 const fromSections = (sections: MenuSection[]): MegaMenuItem[] =>
@@ -90,10 +90,11 @@ const fromSections = (sections: MenuSection[]): MegaMenuItem[] =>
 
 const hasMenu = (item: MegaMenuItem) => !!(item.groups?.length || item.feature)
 
-function TallyMark() {
+function KiteMark() {
   return (
-    <svg viewBox="0 0 20 18" width="20" height="18" aria-hidden="true" fill="currentColor">
-      <path d="M2.5 0H20l-1.6 4.5H0.6zM4 6.2h14.2l-1.5 4.2H2.5zM1.7 12.1h9.1l-1.6 5.4H0z" />
+    <svg viewBox="0 0 24 20" width="24" height="20" aria-hidden="true" fill="currentColor">
+      <path d="M2 2 22 2 12 14z" />
+      <path d="M12 14c-3 2 3 3 0 5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   )
 }
@@ -121,7 +122,7 @@ function Measured({ children, max, onSize, className }: { children: ReactNode; m
   )
 }
 
-/** The links, groups, feature card and footer of one menu. */
+/** The link rows, groups, feature band and footer of one menu. */
 function MenuBody({ item, onPick }: { item: MegaMenuItem; onPick: (d: MegaMenuDestination, e: MouseEvent<HTMLAnchorElement>) => void }) {
   return (
     <>
@@ -134,32 +135,32 @@ function MenuBody({ item, onPick }: { item: MegaMenuItem; onPick: (d: MegaMenuDe
                 <li key={link.label}>
                   <a data-mm-link className={s.link} href={link.href ?? '#'} onClick={(e) => onPick({ label: link.label, href: link.href, section: item.value }, e)}>
                     {link.icon && <span className={s.linkIcon} aria-hidden="true">{link.icon}</span>}
-                    <span className={s.linkText}>
-                      <span className={s.linkLabel}>
-                        {link.label}
-                        {link.badge && <span className={s.badge}>{link.badge}</span>}
-                      </span>
-                      {link.description && <span className={s.linkDesc}>{link.description}</span>}
+                    <span className={s.linkLabel}>
+                      {link.label}
+                      {link.badge && <span className={s.badge}>{link.badge}</span>}
                     </span>
+                    {link.description && <span className={s.linkDesc}>{link.description}</span>}
                   </a>
                 </li>
               ))}
             </ul>
           </div>
         ))}
-        {item.feature && (
-          <a data-mm-link className={s.feature} href={item.feature.href ?? '#'} onClick={(e) => onPick({ label: item.feature?.title ?? '', href: item.feature?.href, section: item.value }, e)}>
+      </div>
+      {item.feature && (
+        <a data-mm-link className={s.feature} href={item.feature.href ?? '#'} onClick={(e) => onPick({ label: item.feature?.title ?? '', href: item.feature?.href, section: item.value }, e)}>
+          <span className={s.featureText}>
             <span className={s.featureTitle}>{item.feature.title}</span>
             {item.feature.description && <span className={s.featureDesc}>{item.feature.description}</span>}
-            {item.feature.cta && (
-              <span className={s.featureCta}>
-                {item.feature.cta}
-                <ArrowRight size={14} aria-hidden="true" />
-              </span>
-            )}
-          </a>
-        )}
-      </div>
+          </span>
+          {item.feature.cta && (
+            <span className={s.featureCta}>
+              {item.feature.cta}
+              <ArrowRight size={14} aria-hidden="true" />
+            </span>
+          )}
+        </a>
+      )}
       {item.footer && <div className={s.footer}>{item.footer}</div>}
     </>
   )
@@ -174,11 +175,11 @@ const inTriangle = (px: number, py: number, a: [number, number], b: [number, num
   return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))
 }
 
-/** A site header whose menus share one floating surface that morphs between sections, and folds into an accordion sheet when narrow. */
+/** A kite club site menu as a floating dock at the bottom edge. The brand mark, the sections and the actions share one row, a tint follows the pointer, menus share one panel that rises above the dock and morphs between sections, and the dock folds into a Menu button with an accordion sheet when narrow. Place it at the bottom of a positioned container. */
 export function SiteMenu({
   sections,
   items,
-  brand = { name: 'Tally', mark: <TallyMark />, href: '#home' },
+  brand = { name: 'Tidewalk', mark: <KiteMark />, href: '#home' },
   actions = sampleActions,
   value,
   defaultValue = null,
@@ -189,7 +190,7 @@ export function SiteMenu({
   collapseBelow = 720,
   showSafeArea = false,
   onNavigate,
-  label = 'Main',
+  label = 'Site sections',
   className,
   style,
 }: {
@@ -215,7 +216,7 @@ export function SiteMenu({
   closeDelay?: number
   /** Header width in px below which the sections fold into the accordion sheet. */
   collapseBelow?: number
-  /** Draws the safe triangle from the pointer to the top corners of the open menu. A tuning aid. */
+  /** Draws the safe triangle from the pointer to the lower corners of the open menu. A tuning aid. */
   showSafeArea?: boolean
   /** Called with every destination. When set, default link navigation is prevented so you can route yourself. */
   onNavigate?: (destination: MegaMenuDestination) => void
@@ -246,7 +247,7 @@ export function SiteMenu({
   const closeTimer = useRef<number | undefined>(undefined)
   const switchTimer = useRef<number | undefined>(undefined)
   const apex = useRef<[number, number] | null>(null)
-  const focusFirst = useRef(false)
+  const focusEdge = useRef<'first' | 'last' | null>(null)
   const polygon = useRef<SVGPolygonElement>(null)
   const openRef = useRef(open)
   useEffect(() => {
@@ -304,9 +305,10 @@ export function SiteMenu({
     if (!folded) setSheet(false)
   }, [folded, setOpen])
   useEffect(() => {
-    if (open !== null && focusFirst.current) {
-      focusFirst.current = false
-      panel.current?.querySelector<HTMLElement>('[data-mm-link]')?.focus()
+    if (open !== null && focusEdge.current) {
+      const all = panel.current?.querySelectorAll<HTMLElement>('[data-mm-link]')
+      if (all && all.length) (focusEdge.current === 'first' ? all[0] : all[all.length - 1]).focus()
+      focusEdge.current = null
     }
   }, [open])
 
@@ -329,7 +331,7 @@ export function SiteMenu({
     const r = el.getBoundingClientRect()
     const pr = p.getBoundingClientRect()
     const a = apex.current
-    polygon.current.setAttribute('points', `${a[0] - r.left},${a[1] - r.top} ${pr.left - r.left},${pr.top - r.top} ${pr.right - r.left},${pr.top - r.top}`)
+    polygon.current.setAttribute('points', `${a[0] - r.left},${a[1] - r.top} ${pr.left - r.left},${pr.bottom - r.top} ${pr.right - r.left},${pr.bottom - r.top}`)
   }
   const hoverTrigger = (item: MegaMenuItem, e: PointerEvent) => {
     if (e.pointerType !== 'mouse' || folded) return
@@ -344,7 +346,7 @@ export function SiteMenu({
     }
     const p = panel.current?.getBoundingClientRect()
     const a = apex.current
-    if (p && a && inTriangle(e.clientX, e.clientY, a, [p.left, p.top], [p.right, p.top])) {
+    if (p && a && inTriangle(e.clientX, e.clientY, a, [p.left, p.bottom], [p.right, p.bottom])) {
       polygon.current?.setAttribute('data-holding', '')
       switchTimer.current = window.setTimeout(() => {
         polygon.current?.removeAttribute('data-holding')
@@ -375,10 +377,12 @@ export function SiteMenu({
     else if (e.key === 'ArrowLeft') moveTrigger(i, -1)
     else if (e.key === 'Home') moveTrigger(i, 'first')
     else if (e.key === 'End') moveTrigger(i, 'last')
-    else if (e.key === 'ArrowDown' && hasMenu(item)) {
-      if (openRef.current === item.value) panel.current?.querySelector<HTMLElement>('[data-mm-link]')?.focus()
-      else {
-        focusFirst.current = true
+    else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && hasMenu(item)) {
+      if (openRef.current === item.value) {
+        const all = panel.current?.querySelectorAll<HTMLElement>('[data-mm-link]')
+        if (all && all.length) (e.key === 'ArrowUp' ? all[all.length - 1] : all[0]).focus()
+      } else {
+        focusEdge.current = e.key === 'ArrowUp' ? 'last' : 'first'
         setOpen(item.value)
       }
     } else return
@@ -389,13 +393,13 @@ export function SiteMenu({
     const at = links.indexOf(document.activeElement as HTMLElement)
     const menus = list.filter(hasMenu)
     const m = menus.findIndex((x) => x.value === openRef.current)
-    if (e.key === 'ArrowDown') links[Math.min(links.length - 1, at + 1)]?.focus()
-    else if (e.key === 'ArrowUp') {
-      if (at <= 0 && openRef.current) focusTrigger(openRef.current)
-      else links[at - 1]?.focus()
+    if (e.key === 'ArrowUp') links[Math.max(0, at - 1)]?.focus()
+    else if (e.key === 'ArrowDown') {
+      if (at >= links.length - 1 && openRef.current) focusTrigger(openRef.current)
+      else links[at + 1]?.focus()
     } else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && menus.length > 1) {
       const next = menus[(m + (e.key === 'ArrowRight' ? 1 : -1) + menus.length) % menus.length]
-      focusFirst.current = true
+      focusEdge.current = 'last'
       setOpen(next.value)
     } else return
     e.preventDefault()
@@ -443,8 +447,10 @@ export function SiteMenu({
 
   return (
     <nav
+      data-house=""
       ref={root}
       aria-label={label}
+      data-folded={folded || undefined}
       className={cx(s.root, className)}
       style={style}
       onKeyDown={onRootKey}
@@ -456,7 +462,7 @@ export function SiteMenu({
       <div ref={bar} className={s.bar}>
         <a className={s.brand} href={brand.href ?? '#'} onClick={(e) => navigate({ label: brand.name, href: brand.href }, e)}>
           <span className={s.mark} aria-hidden="true">{brand.mark}</span>
-          {brand.name}
+          <span className={s.brandName}>{brand.name}</span>
         </a>
         {!folded && (
           <ul className={s.triggers} onPointerLeave={() => setHover(null)}>
@@ -490,7 +496,7 @@ export function SiteMenu({
                       }}
                     >
                       {item.label}
-                      <ChevronDown className={s.chevron} data-open={isOpen || undefined} size={14} aria-hidden="true" />
+                      <ChevronUp className={s.chevron} data-open={isOpen || undefined} size={14} aria-hidden="true" />
                     </button>
                   ) : (
                     <a {...props} href={item.href ?? '#'} aria-current={current === item.value ? 'page' : undefined} onClick={(e) => navigate({ label: item.label, href: item.href, section: item.value }, e)}>
@@ -505,12 +511,13 @@ export function SiteMenu({
         <div className={s.actions}>
           {(folded ? primary : actions).map((a) => actionEl(a, a.variant === 'primary' ? s.primary : s.quiet))}
           {folded && (
-            <button ref={menuButton} type="button" className={s.burger} aria-label={sheet ? 'Close menu' : 'Open menu'} aria-expanded={sheet} aria-controls={`${uid}-sheet`} onClick={() => setSheet((v) => !v)}>
+            <button ref={menuButton} type="button" className={s.burger} aria-expanded={sheet} aria-controls={`${uid}-sheet`} onClick={() => setSheet((v) => !v)}>
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span key={sheet ? 'x' : 'menu'} className={s.burgerIcon} initial={reduced ? { opacity: 0 } : { opacity: 0, rotate: -45 }} animate={{ opacity: 1, rotate: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, rotate: 45 }} transition={transitions.instant}>
-                  {sheet ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+                  {sheet ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
                 </motion.span>
               </AnimatePresence>
+              Menu
             </button>
           )}
         </div>
@@ -531,17 +538,18 @@ export function SiteMenu({
           {menuItem && size && (
             <motion.div
               key="panel"
+              data-house=""
               ref={panel}
               id={`${uid}-panel`}
               className={s.panel}
-              initial={reduced ? { opacity: 0, width: panelW, height: size.h, x: panelX } : { opacity: 0, y: -6, scale: 0.98, width: panelW, height: size.h, x: panelX }}
+              initial={reduced ? { opacity: 0, width: panelW, height: size.h, x: panelX } : { opacity: 0, y: 6, scale: 0.98, width: panelW, height: size.h, x: panelX }}
               animate={{ opacity: 1, y: 0, scale: 1, width: panelW, height: size.h, x: panelX }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
               transition={{ ...spring, opacity: transitions.enter }}
               onKeyDown={onPanelKey}
               onPointerEnter={() => window.clearTimeout(closeTimer.current)}
             >
-              <motion.span className={s.caret} aria-hidden="true" initial={false} animate={{ x: caretX }} transition={spring} />
+              <motion.span className={s.marker} aria-hidden="true" initial={false} animate={{ x: caretX }} transition={spring} />
               <div className={s.clip}>
               <AnimatePresence initial={false} mode="popLayout" custom={dir}>
                 <motion.div
@@ -572,6 +580,7 @@ export function SiteMenu({
         {folded && sheet && (
           <motion.div
             key="sheet"
+            data-house=""
             id={`${uid}-sheet`}
             className={s.sheet}
             initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
@@ -628,7 +637,13 @@ export function SiteMenu({
   )
 }
 
-/** The reference state: a narrow site header that has folded into a menu button, with a switch that draws the safe area. */
+const lineup = [
+  { day: 'Sat 14', title: 'Spring fly-in', place: 'Training meadow' },
+  { day: 'Tue 17', title: 'Rokkaku build night', place: 'Workshop' },
+  { day: 'Thu 19', title: 'Line tuning clinic', place: 'Cliff launch' },
+]
+
+/** The reference state: the club's week as a row of small cards, with the menu docked along the bottom edge and a switch that draws the safe area. */
 export function SiteMenuDemo({ initialSafeArea = false }: {
   /** Whether the safe triangle starts visible. */
   initialSafeArea?: boolean
@@ -637,13 +652,23 @@ export function SiteMenuDemo({ initialSafeArea = false }: {
   return (
     <div className={s.demo}>
       <div className={s.frame}>
-        <SiteMenu showSafeArea={safe} />
         <div className={s.page}>
-          <h3 className={s.pageTitle}>Payments in 46 currencies</h3>
-          <p className={s.pageText}>Explore the menu</p>
+          <h3 className={s.pageTitle}>This week at the field</h3>
+          <ul className={s.cards} aria-label="Sample schedule">
+            {lineup.map((x) => (
+              <li key={x.title} className={s.card}>
+                <span className={s.cardDay}>{x.day}</span>
+                <span className={s.cardTitle}>{x.title}</span>
+                <span className={s.cardPlace}>{x.place}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className={s.dockSlot}>
+          <SiteMenu showSafeArea={safe} />
         </div>
       </div>
-      <Switch className={s.switch} label="Show safe area" checked={safe} onCheckedChange={setSafe} />
+      <Switch className={s.switch} label="Outline hover path" checked={safe} onCheckedChange={setSafe} />
     </div>
   )
 }

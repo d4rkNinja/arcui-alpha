@@ -1,34 +1,33 @@
 'use client'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { duration, easing } from '../../../design-system/tokens/tokens'
+import { fade } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { Button } from '../../actions/button/button'
-import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import styles from './shape-loader.module.css'
 
 export type LoaderState = 'loading' | 'done' | 'error'
 export type ShapeLoaderVariant = 'dots' | 'bars' | 'ring' | 'square'
 
 export type ShapeLoaderProps = {
-  /** Loading shape. Changing it while loading morphs the strokes into the new shape. */
+  /** Which shape the four strokes draw while waiting. Changing it mid wait bends the strokes into the new shape. */
   variant?: ShapeLoaderVariant
-  /** done folds the strokes into a check, error into a cross, loading gathers them back. */
+  /** done folds the strokes into a tick, error into a cross, loading gathers them back into the wait shape. */
   state?: LoaderState
-  /** Rendered size in px. The drawing uses a 24 unit grid. */
+  /** Rendered size in px. The drawing sits on a 24 unit grid. */
   size?: number
-  /** Stroke thickness in grid units for ring, square, check and cross. */
+  /** Stroke thickness in grid units for the ring, square, tick and cross. */
   strokeWidth?: number
-  /** Colors the check with the success color and the cross with the danger color. Off keeps currentColor. */
+  /** Paints the tick in the success colour and the cross in the danger colour. Off keeps the surrounding text colour. */
   tone?: boolean
-  /** Announced while loading. */
+  /** Spoken while the wait goes on. */
   label?: string
-  /** Announced on success. */
+  /** Spoken when the wait ends well. */
   successLabel?: string
-  /** Announced on error. */
+  /** Spoken when the wait ends badly. */
   errorLabel?: string
-  /** Drops the status role and text, for loaders inside a control that announces its own state. */
+  /** Leaves out the status role and text, for loaders inside a control that already announces its own state. */
   decorative?: boolean
   /** Extra class on the root. */
   className?: string
@@ -47,18 +46,20 @@ const wrap = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180
 
 function loadingShape(variant: ShapeLoaderVariant, t: number, sw: number): Stroke[] {
   return [0, 1, 2, 3].map((i): Stroke => {
-    if (variant === 'dots') return i < 3 ? [6 + 6 * i, 12 + 4.5 * Math.sin(TAU * (t / 1.1 - i / 6)), MIN, 0, 0, 4.2] : [12, 12, MIN, 0, 0, 0]
-    if (variant === 'bars') return [4.5 + 5 * i, 12, 4 + 10 * (0.5 + 0.5 * Math.sin(TAU * (t / 1.1 - i / 8))), 90, 0, 2.6]
+    /* Buoys: three floats ride a swell that travels from right to left. */
+    if (variant === 'dots') return i < 3 ? [6 + 6 * i, 12 + 4.5 * Math.sin(TAU * (t / 1.3 + i / 6)), MIN, 0, 0, 4.2] : [12, 12, MIN, 0, 0, 0]
+    /* Tide bars: the water level climbs bar by bar from the left. */
+    if (variant === 'bars') return [4.5 + 5 * i, 12, 4 + 10 * (0.5 + 0.5 * Math.sin(TAU * (t / 1.3 - i / 8))), 90, 0, 2.6]
     if (variant === 'ring') {
-      const a = 45 + 90 * i + (t / 1.1) * 360
-      const half = 36 * (1 + 0.3 * Math.sin(TAU * (t / 1.6) + i * 1.3))
+      const a = 45 + 90 * i - (t / 1.3) * 360
+      const half = 36 * (1 + 0.3 * Math.sin(TAU * (t / 1.9) + i * 1.3))
       const R = 7.5
       const mid = R * Math.cos(half * RAD)
       return [12 + mid * Math.cos(a * RAD), 12 + mid * Math.sin(a * RAD), 2 * R * Math.sin(half * RAD), a + 90, 2 * R * (1 - Math.cos(half * RAD)), sw]
     }
-    const k = Math.floor(t / 0.9), f = t / 0.9 - k
-    const phi = (k + f * f * (3 - 2 * f)) * 90
-    const open = 0.5 + 0.5 * Math.sin(TAU * (t / 1.8))
+    const k = Math.floor(t / 1.1), f = t / 1.1 - k
+    const phi = -(k + f * f * (3 - 2 * f)) * 90
+    const open = 0.5 + 0.5 * Math.sin(TAU * (t / 2.1))
     const off = 90 * i - 90 + phi
     return [12 + 6 * Math.cos(off * RAD), 12 + 6 * Math.sin(off * RAD), 12 - (2 + 3 * open), 90 * i + phi, 0, sw]
   })
@@ -77,8 +78,8 @@ function pathD(p: Stroke) {
 
 type Sim = { cur: number[][]; vel: number[][]; t: number }
 
-/** A tiny loader drawn from four strokes that morph between dots, bars, ring and square, then into a check or a cross. */
-export function ShapeLoader({ variant = 'dots', state = 'loading', size = 24, strokeWidth = 2.5, tone = true, label = 'Loading', successLabel = 'Done', errorLabel = 'Failed', decorative = false, className, style }: ShapeLoaderProps) {
+/** A small wait indicator drawn from four strokes. They bob, rise, circle or turn while waiting, then fold into a tick or a cross. */
+export function ShapeLoader({ variant = 'dots', state = 'loading', size = 24, strokeWidth = 2.5, tone = true, label = 'Reading gauge', successLabel = 'Reading stored', errorLabel = 'Gauge offline', decorative = false, className, style }: ShapeLoaderProps) {
   const reduced = useReducedMotion()
   const paths = useRef<(SVGPathElement | null)[]>([])
   const sim = useRef<Sim | null>(null)
@@ -133,42 +134,74 @@ export function ShapeLoader({ variant = 'dots', state = 'loading', size = 24, st
 
   const color = state === 'done' && tone ? 'var(--success)' : state === 'error' && tone ? 'var(--danger)' : 'currentColor'
   const text = state === 'loading' ? label : state === 'done' ? successLabel : errorLabel
-  const breathe = state === 'loading' && !reduced
   return (
-    <span className={[styles.root, className].filter(Boolean).join(' ')} style={{ width: size, height: size, ...style }} role={decorative ? undefined : 'status'}>
-      <motion.span aria-hidden="true" className={styles.art}
-        animate={breathe ? { scale: [1, 1.06, 1] } : reduced ? { scale: 1 } : { scale: [1, 1.14, 1] }}
-        transition={breathe ? { duration: duration.ambient, ease: easing.inOut, repeat: Infinity } : { duration: duration.considered, ease: easing.enter }}>
+    <span className={[styles.root, className].filter(Boolean).join(' ')} data-house="" style={{ width: size, height: size, ...style }} role={decorative ? undefined : 'status'}>
+      <span key={state} aria-hidden="true" className={styles.art} data-state={state} data-still={reduced || undefined}>
         <svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" strokeLinecap="round" strokeLinejoin="round">
           {initial.map((p, i) => (
             <path key={i} ref={(el) => { paths.current[i] = el }} className={styles.stroke} d={pathD(p)} strokeWidth={p[5]} style={{ stroke: color }} />
           ))}
         </svg>
-      </motion.span>
+      </span>
       {!decorative && <span className={styles.sr}>{text}</span>}
     </span>
   )
 }
 
-const variants: { value: ShapeLoaderVariant; label: string }[] = [{ value: 'dots', label: 'Dots' }, { value: 'bars', label: 'Bars' }, { value: 'ring', label: 'Ring' }, { value: 'square', label: 'Square' }]
+const shapes: { value: ShapeLoaderVariant; label: string; hint: string }[] = [
+  { value: 'dots', label: 'Buoys', hint: 'Three floats on a swell' },
+  { value: 'bars', label: 'Tide bars', hint: 'Water level climbing' },
+  { value: 'ring', label: 'Sweep', hint: 'Radar arcs turning' },
+  { value: 'square', label: 'Frame', hint: 'A window opening and turning' },
+]
+type LogLine = { id: number; text: string }
 
-/** The loader with a shape switch and Succeed and Fail buttons. */
+/** A gauge upload panel: the loader on the left, a shape list, two outcome buttons and a short event log on the right. */
 export function ShapeLoaderDemo() {
+  const reduced = useReducedMotion()
   const [variant, setVariant] = useState<ShapeLoaderVariant>('dots')
   const [state, setState] = useState<LoaderState>('loading')
+  const [log, setLog] = useState<LogLine[]>([{ id: 1, text: 'Upload from Skerry 4 started' }])
   const later = useTimeout()
+  const note = (text: string) => setLog((l) => [{ id: (l[0]?.id ?? 0) + 1, text }, ...l].slice(0, 3))
   const settle = (next: LoaderState) => {
-    setState(state === next ? 'loading' : next)
-    if (state !== next) later(() => setState('loading'), 2600)
+    const again = state === next
+    setState(again ? 'loading' : next)
+    note(again ? 'Upload from Skerry 4 restarted' : next === 'done' ? 'Reading stored in the archive' : 'Gauge did not answer')
+    if (!again) later(() => { setState('loading'); note('Upload from Skerry 4 restarted') }, 2600)
   }
   return (
-    <div className={styles.demo}>
-      <div className={styles.stage}><ShapeLoader variant={variant} state={state} size={80} label="Saving" successLabel="Saved" errorLabel="Could not save" /></div>
-      <div className={styles.controls}>
-        <SegmentedControl label="Shape" value={variant} onValueChange={(v) => { setVariant(v as ShapeLoaderVariant); setState('loading') }} options={variants} />
-        <Button size="sm" variant={state === 'done' ? 'secondary' : 'primary'} onClick={() => settle('done')}>Succeed</Button>
-        <Button size="sm" variant="secondary" onClick={() => settle('error')}>Fail</Button>
+    <section className={styles.demo} data-house="" aria-label="Gauge upload">
+      <header className={styles.head}><h3 className={styles.title}>Skerry 4 tide gauge upload</h3><span className={styles.tag}>Sample data</span></header>
+      <div className={styles.body}>
+        <div className={styles.stage}>
+          <ShapeLoader variant={variant} state={state} size={72} label="Uploading readings" successLabel="Readings stored" errorLabel="Gauge did not answer" />
+          <p className={styles.caption}>{state === 'loading' ? 'Waiting for the 06:00 reading' : state === 'done' ? 'Reading stored' : 'No signal from the gauge'}</p>
+        </div>
+        <div className={styles.side}>
+          <fieldset className={styles.shapes}>
+            <legend className={styles.legend}>Wait animation</legend>
+            {shapes.map((s) => (
+              <label key={s.value} className={styles.shape}>
+                <input type="radio" name="gauge-wait-shape" value={s.value} checked={variant === s.value} onChange={() => { setVariant(s.value); setState('loading') }} />
+                <span className={styles.shapeName}>{s.label}</span>
+                <span className={styles.shapeHint}>{s.hint}</span>
+              </label>
+            ))}
+          </fieldset>
+          <div className={styles.actions}>
+            <Button size="sm" variant={state === 'done' ? 'secondary' : 'primary'} onClick={() => settle('done')}>Store reading</Button>
+            <Button size="sm" variant="secondary" onClick={() => settle('error')}>Report fault</Button>
+          </div>
+          <ul className={styles.log} aria-label="Upload events">
+            <AnimatePresence initial={false}>
+              {log.map((l) => (
+                <motion.li key={l.id} className={styles.logLine} {...(reduced ? { initial: { opacity: 1 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : fade)}>{l.text}</motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+        </div>
       </div>
-    </div>
+    </section>
   )
 }

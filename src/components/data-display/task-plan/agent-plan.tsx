@@ -1,12 +1,13 @@
 'use client'
 import { AnimatePresence, Reorder, motion, useDragControls } from 'motion/react'
-import { FilePlus, FileText, Gauge, Pause, Pencil, Play, Plus, Search, Terminal, X } from 'lucide-react'
+import { ClipboardCheck, Gauge, Pause, Pencil, Phone, Play, Plus, Search, Send, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { draw, fade, transitions } from '../../../design-system/motion/presets'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
+import { anchorShapes } from './task-plan-art'
 import styles from './agent-plan.module.css'
 
 export type AgentPlanState = 'pending' | 'active' | 'done' | 'failed' | 'skipped'
@@ -16,9 +17,9 @@ export interface AgentPlanStep {
   id: string
   title: string
   state?: AgentPlanState
-  /** Short activity lines. The first word (Read, Edited, Created, Searched, Ran) picks the icon. */
+  /** Short activity lines. The first word (Called, Checked, Wrote, Looked, Sent, Measured) picks the icon. */
   substeps?: string[]
-  /** A short label such as "Added by agent". */
+  /** A short label such as "Added by the assistant". */
   note?: string
   /** Why a failed step failed. */
   error?: string
@@ -32,27 +33,27 @@ export interface AgentPlanAction {
 }
 
 export const sampleSteps: AgentPlanStep[] = [
-  { id: 'map', title: 'Map public API routes' },
-  { id: 'limiter', title: 'Add a sliding window limiter' },
-  { id: 'store', title: 'Store counts in Redis' },
-  { id: 'headers', title: 'Set retry headers on 429s' },
-  { id: 'tests', title: 'Test bursts and resets' },
-  { id: 'docs', title: 'Update the API reference' },
+  { id: 'haul', title: 'Haul out the club dinghies' },
+  { id: 'sails', title: 'Strip and label every sail' },
+  { id: 'stays', title: 'Order replacement forestays' },
+  { id: 'bays', title: 'Book the shed bays for sanding' },
+  { id: 'rota', title: 'Send the volunteer rota' },
+  { id: 'budget', title: 'Prepare the refit budget sheet' },
 ]
 
 const simSubsteps: Record<string, string[]> = {
-  map: ['Read routes/index.ts', 'Searched 14 public routes'],
-  limiter: ['Created lib/limiter.ts', 'Edited middleware.ts'],
-  store: ['Read lib/redis.ts', 'Ran 6 tests'],
-  headers: ['Edited middleware.ts', 'Ran 2 tests'],
-  tests: ['Created tests/limits.test.ts', 'Ran 11 tests'],
-  docs: ['Searched docs/api.md', 'Edited docs/api.md'],
+  haul: ['Called the crane operator', 'Wrote 12 lift bookings'],
+  sails: ['Looked up 18 sail tags', 'Wrote the storage labels'],
+  stays: ['Checked the rigging sheet', 'Sent 2 supplier orders'],
+  bays: ['Looked up the bay calendar', 'Wrote 4 bay bookings'],
+  rota: ['Looked up 22 volunteers', 'Sent the rota to everyone'],
+  budget: ['Looked up last winter costs', 'Wrote the new template'],
 }
-const simDuration: Record<string, number> = { map: 12, limiter: 48, store: 41, headers: 22, tests: 95, docs: 57 }
-const suggestions = ['Add a per-key override for trusted partners', 'Log rejected requests with the client id', 'Add a feature flag for gradual rollout']
-const inserted: AgentPlanStep = { id: 'fallback', title: 'Fall back to in-memory counters when Redis is down', note: 'Added by agent', state: 'pending' }
-const stateWord: Record<AgentPlanState, string> = { pending: 'Pending', active: 'In progress', done: 'Done', failed: 'Failed', skipped: 'Skipped' }
-const defaultSummary = 'The limiter is live on every public route, with Redis counters and Retry-After headers on 429s.'
+const simDuration: Record<string, number> = { haul: 14, sails: 36, stays: 52, bays: 24, rota: 88, budget: 61 }
+const suggestions = ['Hold a spare crane day in case of rain', 'Photograph each hull before sanding', 'Ask the Sunday crew to move the trailers']
+const inserted: AgentPlanStep = { id: 'reserve', title: 'Line up a second quote for the forestays', note: 'Added by the assistant', state: 'pending' }
+const stateWord: Record<AgentPlanState, string> = { pending: 'Waiting', active: 'In progress', done: 'Done', failed: 'Failed', skipped: 'Skipped' }
+const defaultSummary = 'The winter refit is lined up, with lifts booked and replacement stays on order.'
 
 const fmt = (seconds: number) => {
   const m = Math.floor(seconds / 60)
@@ -61,14 +62,13 @@ const fmt = (seconds: number) => {
 }
 const stateOf = (s: AgentPlanStep): AgentPlanState => s.state ?? 'pending'
 const finished = (s: AgentPlanStep) => stateOf(s) === 'done' || stateOf(s) === 'skipped'
+const two = (n: number) => String(n).padStart(2, '0')
 
-/** The Claude style asterisk, drawn as eight strokes. */
+/** The school anchor. */
 function Mark({ size = 16 }: { size?: number }) {
   return (
-    <svg className={styles.mark} width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
-      {[0, 45, 90, 135].map((a) => (
-        <line key={a} x1="8" y1="1.5" x2="8" y2="14.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" transform={`rotate(${a} 8 8)`} />
-      ))}
+    <svg className={styles.mark} width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      {anchorShapes.map((sh) => (sh.kind === 'fill' ? <path key={sh.d} d={sh.d} fill="currentColor" /> : <path key={sh.d} d={sh.d} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />))}
     </svg>
   )
 }
@@ -76,40 +76,38 @@ function Mark({ size = 16 }: { size?: number }) {
 function ActivityIcon({ line }: { line: string }) {
   const verb = line.split(' ')[0]
   const props = { size: 12, 'aria-hidden': true } as const
-  if (verb === 'Read') return <FileText {...props} />
-  if (verb === 'Edited') return <Pencil {...props} />
-  if (verb === 'Created') return <FilePlus {...props} />
-  if (verb === 'Searched' || verb === 'Found') return <Search {...props} />
-  if (verb === 'Ran') return <Terminal {...props} />
+  if (verb === 'Called') return <Phone {...props} />
+  if (verb === 'Checked') return <ClipboardCheck {...props} />
+  if (verb === 'Wrote') return <Pencil {...props} />
+  if (verb === 'Looked' || verb === 'Found') return <Search {...props} />
+  if (verb === 'Sent') return <Send {...props} />
   if (verb === 'Measured') return <Gauge {...props} />
   return <span className={styles.dot} aria-hidden="true" />
 }
 
-function StatusIcon({ state, paused, reduced }: { state: AgentPlanState; paused: boolean; reduced: boolean }) {
-  if (state === 'active') {
-    return paused ? (
-      <span className={styles.pauseGlyph} aria-hidden="true"><i /><i /></span>
-    ) : (
-      <span className={styles.arc} aria-hidden="true" />
-    )
-  }
+function Marker({ n, state, paused, reduced }: { n: number; state: AgentPlanState; paused: boolean; reduced: boolean }) {
   if (state === 'done') {
     return (
-      <motion.span className={cx(styles.disc, styles.discDone)} aria-hidden="true" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
+      <motion.span className={cx(styles.badge, styles.badgeDone)} aria-hidden="true" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
         <svg width="10" height="10" viewBox="0 0 10 10">
-          <motion.path d="M2 5.2 4.2 7.4 8 3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...(reduced ? {} : draw)} />
+          <motion.path d="M2 5.200 4.200 7.400 8 3" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" {...(reduced ? {} : draw)} />
         </svg>
       </motion.span>
     )
   }
   if (state === 'failed') {
     return (
-      <span className={cx(styles.disc, styles.discFailed)} aria-hidden="true">
-        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 2v3.4M5 7.6v.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+      <span className={cx(styles.badge, styles.badgeFailed)} aria-hidden="true">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 2v3.400M5 7.600v.1" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" /></svg>
       </span>
     )
   }
-  return <span className={cx(styles.ring, state === 'skipped' && styles.ringSkipped)} aria-hidden="true" />
+  return (
+    <span className={cx(styles.badge, state === 'active' && styles.badgeActive, state === 'skipped' && styles.badgeSkipped)} aria-hidden="true">
+      {state === 'active' && <span className={styles.arc} data-paused={paused || undefined} />}
+      {n}
+    </span>
+  )
 }
 
 function GripDots() {
@@ -140,6 +138,7 @@ interface RowProps {
 function Row({ step, index, total, mode, paused, reduced, hintId, shown, streaming, onRename, onMove, onRemove, onDragEnd, onAction }: RowProps) {
   const controls = useDragControls()
   const [buffer, setBuffer] = useState<string | null>(null)
+  const [dragging, setDragging] = useState(false)
   const start = useRef('')
   const state = stateOf(step)
   const draft = mode === 'draft'
@@ -182,25 +181,20 @@ function Row({ step, index, total, mode, paused, reduced, hintId, shown, streami
       className={cx(styles.row, !draft && styles.rowRun, step.note && styles.wash)}
       data-step={step.id}
       data-state={state}
+      data-dragging={dragging || undefined}
       dragListener={false}
       dragControls={controls}
       drag={draft ? 'y' : false}
-      onDragEnd={onDragEnd}
+      onDragStart={() => setDragging(true)}
+      onDragEnd={() => { setDragging(false); onDragEnd() }}
       initial={reduced ? false : { opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: 'auto' }}
       exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
       transition={transitions.collapse}
-      whileDrag={reduced ? undefined : { boxShadow: 'var(--shadow-raised)', backgroundColor: 'var(--surface)' }}
     >
       <div className={styles.line}>
         <span className={styles.lead}>
-          {draft ? (
-            <button type="button" className={styles.grip} data-focus="grip" aria-label={`Move ${label}, step ${index + 1} of ${total}`} onPointerDown={(e) => controls.start(e)} onKeyDown={gripKeys}>
-              <GripDots />
-            </button>
-          ) : (
-            <StatusIcon state={state} paused={paused} reduced={reduced} />
-          )}
+          {draft ? <span className={styles.num}>{two(index + 1)}</span> : <Marker n={index + 1} state={state} paused={paused} reduced={reduced} />}
         </span>
         {draft ? (
           <input
@@ -208,7 +202,7 @@ function Row({ step, index, total, mode, paused, reduced, hintId, shown, streami
             data-focus="title"
             aria-label={`Step ${index + 1}`}
             aria-describedby={hintId}
-            placeholder="Describe the step"
+            placeholder="What should happen here"
             value={value}
             readOnly={streaming}
             maxLength={120}
@@ -218,7 +212,7 @@ function Row({ step, index, total, mode, paused, reduced, hintId, shown, streami
             onKeyDown={keys}
           />
         ) : (
-          <span className={cx(styles.title, state === 'active' && styles.shimmer, finished(step) && styles.titleDone, state === 'skipped' && styles.titleSkipped)} data-paused={paused || undefined}>
+          <span className={cx(styles.title, state === 'active' && styles.breathe, finished(step) && styles.titleDone, state === 'skipped' && styles.titleSkipped)} data-paused={paused || undefined}>
             <span className={styles.srOnly}>{stateWord[state]}: </span>
             {step.title}
             {state === 'skipped' && <span className={styles.skippedTag}> Skipped</span>}
@@ -226,9 +220,14 @@ function Row({ step, index, total, mode, paused, reduced, hintId, shown, streami
         )}
         <span className={styles.trail}>
           {draft ? (
-            <button type="button" className={styles.remove} aria-label={`Remove ${label}`} onClick={() => onRemove(step.id)}>
-              <X size={14} aria-hidden="true" />
-            </button>
+            <>
+              <button type="button" className={styles.grip} data-focus="grip" aria-label={`Move ${label}, step ${index + 1} of ${total}`} onPointerDown={(e) => controls.start(e)} onKeyDown={gripKeys}>
+                <GripDots />
+              </button>
+              <button type="button" className={styles.remove} aria-label={`Remove ${label}`} onClick={() => onRemove(step.id)}>
+                <X size={14} aria-hidden="true" />
+              </button>
+            </>
           ) : (
             step.duration !== undefined && state === 'done' && <span className={styles.time}>{fmt(step.duration)}</span>
           )}
@@ -254,7 +253,7 @@ function Row({ step, index, total, mode, paused, reduced, hintId, shown, streami
             <div className={styles.failure} role="group" aria-label={`${step.title} failed`}>
               <span className={styles.errorText}>Failed{step.error ? `: ${step.error}` : ''}</span>
               <span className={styles.actions}>
-                <Button size="sm" variant="secondary" onClick={() => onAction?.({ type: 'retry', step })}>Retry</Button>
+                <Button size="sm" variant="secondary" onClick={() => onAction?.({ type: 'retry', step })}>Try again</Button>
                 <Button size="sm" variant="ghost" onClick={() => onAction?.({ type: 'skip', step })}>Skip</Button>
               </span>
             </div>
@@ -272,17 +271,17 @@ export interface AgentPlanProps {
   status?: AgentPlanStatus
   /** What the plan is for. */
   goal?: string
-  /** The model that wrote the plan. */
+  /** The assistant that wrote the plan. */
   model?: { name: string; mark?: ReactNode }
   /** One line shown after the total time when the plan finishes. */
   summary?: string
-  /** Called by Approve plan with the final steps. */
+  /** Called by Start the work with the final steps. */
   onApprove?: (steps: AgentPlanStep[]) => void
   /** Called after each draft edit. */
   onChange?: (steps: AgentPlanStep[]) => void
-  /** Called when a failed step is retried or skipped. */
+  /** Called when a failed step is tried again or skipped. */
   onStepAction?: (action: AgentPlanAction) => void
-  /** Called by Keep planning. */
+  /** Called by Suggest a step. */
   onKeepPlanning?: () => void
   /** Called by Pause (true) and Resume (false). */
   onPauseChange?: (paused: boolean) => void
@@ -290,12 +289,12 @@ export interface AgentPlanProps {
   className?: string
 }
 
-/** The plan an agent writes before it acts: edit it as a draft, approve it, then watch it work through the steps. */
+/** The plan an assistant writes before it acts: append and edit steps as a draft, start the work from the bar at the foot, then follow it down the list. */
 export function AgentPlan({
   steps = sampleSteps,
   status,
-  goal = 'Add rate limiting to the public API',
-  model = { name: 'Claude Opus 5.5', mark: <Mark /> },
+  goal = 'Prepare the winter boat refit',
+  model = { name: 'Anchorage 1', mark: <Mark /> },
   summary,
   onApprove,
   onChange,
@@ -390,7 +389,7 @@ export function AgentPlan({
     const at = Math.max(0, list.length - 1)
     setList([...list.slice(0, at), step, ...list.slice(at)])
     setStream({ id: step.id, full: text.split(' '), n: 0 })
-    setAnnounce('The model is suggesting one more step')
+    setAnnounce('The assistant is suggesting another step')
   }
   useInterval(() => {
     if (!stream) return
@@ -417,7 +416,7 @@ export function AgentPlan({
       setOwn('running')
       insertedOnce.current = false
     }
-    setAnnounce('Plan approved. This preview simulates the agent.')
+    setAnnounce('Work started. This preview simulates the assistant.')
   }
   const togglePause = () => {
     const next = !paused
@@ -440,12 +439,12 @@ export function AgentPlan({
     })
     setList(next)
     if (a.type === 'skip' && !activated && next.every((s) => stateOf(s) !== 'active')) setOwn('done')
-    setAnnounce(a.type === 'retry' ? 'Retrying the step' : 'Step skipped')
+    setAnnounce(a.type === 'retry' ? 'Trying the step again' : 'Step skipped')
   }
   const startOver = () => {
     setList(steps.map((s) => ({ id: s.id, title: s.title })))
     setOwn('draft')
-    setAnnounce('Plan reset to a draft')
+    setAnnounce('Plan cleared back to a draft')
   }
 
   // Built-in simulation: one timer per state change, nothing scheduled while paused or idle.
@@ -454,15 +453,15 @@ export function AgentPlan({
     const idx = list.findIndex((s) => stateOf(s) === 'active')
     if (idx < 0) return
     const active = list[idx]
-    const lines = simSubsteps[active.id] ?? ['Read the relevant files', 'Ran the checks']
+    const lines = simSubsteps[active.id] ?? ['Looked up the relevant notes', 'Checked the result']
     const id = window.setTimeout(() => {
       const have = active.substeps?.length ?? 0
       if (have < lines.length) {
         let next = list.map((s, i) => (i === idx ? { ...s, substeps: [...(s.substeps ?? []), lines[have]] } : s))
-        if (active.id === 'store' && have === 1 && !insertedOnce.current) {
+        if (active.id === 'stays' && have === 1 && !insertedOnce.current) {
           insertedOnce.current = true
           next = [...next.slice(0, idx + 1), inserted, ...next.slice(idx + 1)]
-          setAnnounce('The agent added a step: Fall back to in-memory counters when Redis is down')
+          setAnnounce(`The assistant added a step: ${inserted.title}`)
         }
         setList(next)
         return
@@ -490,29 +489,26 @@ export function AgentPlan({
   const streamShown = stream ? stream.full.slice(0, stream.n).join(' ') : undefined
   const phase = draft ? 'draft' : current === 'done' ? 'done' : 'run'
   const mode = draft ? 'draft' : 'run'
-  const headCount = draft ? `${total} ${total === 1 ? 'step' : 'steps'}` : `${done} of ${total}`
+  const headCount = draft ? `${total} ${total === 1 ? 'step' : 'steps'}` : `${done} of ${total} done`
 
   return (
-    <section ref={root} className={cx(styles.plan, className)} aria-label={`${model.name} plan: ${goal}`}>
+    <section ref={root} data-house="" className={cx(styles.plan, className)} aria-label={`${model.name} plan: ${goal}`}>
       <header className={styles.header}>
-        <span className={styles.headMark}>{model.mark ?? <Mark />}</span>
         <div className={styles.headText}>
-          <div className={styles.headLine}>
-            <span className={styles.headTitle}>Plan <span className={styles.dim}>&middot;</span>{' '}
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span key={headCount} className={styles.count} {...(reduced ? {} : fade)}>{headCount}</motion.span>
-              </AnimatePresence>
-            </span>
-            {draft && <span className={styles.model}>{model.name}</span>}
-          </div>
-          <p className={styles.goal}>{goal}</p>
+          <h3 className={styles.goal}>{goal}</h3>
+          <p className={styles.meta}>
+            <span className={styles.headMark}>{model.mark ?? <Mark />}</span>
+            <span>Written by {model.name}</span>
+          </p>
         </div>
-        {!draft && (
-          <div className={styles.progress} role="progressbar" aria-label="Plan progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-valuetext={`${done} of ${total} steps finished`}>
-            <motion.span className={styles.progressFill} initial={false} animate={{ scaleX: total ? done / total : 0 }} transition={reduced ? { duration: 0 } : transitions.spring} />
-          </div>
-        )}
       </header>
+
+      {draft && (
+        <button type="button" className={styles.add} onClick={addStep}>
+          <Plus size={16} aria-hidden="true" />
+          <span>Append a step</span>
+        </button>
+      )}
 
       <p id={hintId} className={styles.srOnly}>Hold Alt and press the arrow keys to move this step. Press Escape to undo a rename.</p>
 
@@ -540,20 +536,32 @@ export function AgentPlan({
         </AnimatePresence>
       </Reorder.Group>
 
-      {draft && (
-        <button type="button" className={styles.add} onClick={addStep}>
-          <Plus size={16} aria-hidden="true" />
-          <span>Add step</span>
-        </button>
+      {phase === 'done' && (
+        <div className={styles.summaryBand}>
+          <p className={styles.summary}>Done in {fmt(totalTime)}. {typedSummary}</p>
+        </div>
       )}
 
-      <footer className={cx(styles.footer, phase === 'run' && styles.footerRun)}>
+      {!draft && (
+        <div className={styles.segments} role="progressbar" aria-label="Plan progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-valuetext={`${done} of ${total} steps finished`}>
+          {list.map((s) => (
+            <span key={s.id} className={styles.segment} data-state={stateOf(s)} data-paused={paused || undefined}>
+              <motion.i className={styles.segmentFill} initial={false} animate={{ scaleX: finished(s) ? 1 : 0 }} transition={reduced ? transitions.instant : transitions.spring} />
+            </span>
+          ))}
+        </div>
+      )}
+
+      <footer className={styles.bar}>
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div key={phase + (paused ? 'p' : '')} className={styles.footerInner} {...(reduced ? {} : fade)}>
+          <motion.span key={headCount} className={styles.count} {...(reduced ? {} : fade)}>{headCount}</motion.span>
+        </AnimatePresence>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div key={phase + (paused ? 'p' : '')} className={styles.headActions} {...(reduced ? {} : fade)}>
             {phase === 'draft' && (
               <>
-                <Button variant="secondary" disabled={!!stream} onClick={keepPlanning}>Keep planning</Button>
-                <Button disabled={!!stream || !list.some((s) => s.title.trim())} onClick={approve}>Approve plan</Button>
+                <Button variant="secondary" size="sm" disabled={!!stream} onClick={keepPlanning}>Suggest a step</Button>
+                <Button size="sm" disabled={!!stream || !list.some((s) => s.title.trim())} onClick={approve}>Start the work</Button>
               </>
             )}
             {phase === 'run' && (
@@ -562,12 +570,7 @@ export function AgentPlan({
                 {paused ? 'Resume' : 'Pause'}
               </Button>
             )}
-            {phase === 'done' && (
-              <>
-                <p className={styles.summary}>Done in {fmt(totalTime)}. {typedSummary}</p>
-                {!controlled && <Button variant="secondary" size="sm" onClick={startOver}>Start over</Button>}
-              </>
-            )}
+            {phase === 'done' && !controlled && <Button variant="secondary" size="sm" onClick={startOver}>Start over</Button>}
           </motion.div>
         </AnimatePresence>
       </footer>
