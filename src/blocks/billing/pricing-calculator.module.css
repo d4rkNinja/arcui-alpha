@@ -8,6 +8,7 @@
 .ledger { display: flex; flex-direction: column; min-width: 0; }
 .row { position: relative; min-width: 0; border-bottom: var(--border-width) solid var(--border-subtle); }
 .row[data-selected] { background: var(--accent-subtle); }
+.row[data-selected] :is(.per, .unit) { color: var(--text-secondary); }
 .row[data-off] .pick { opacity: var(--opacity-disabled); cursor: default; }
 .mark { position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--space-1); background: var(--accent); pointer-events: none; }
 .pick { position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "dot art ident total" ". . gauge gauge" ". . gtext unit"; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-4); cursor: pointer; }

@@ -45,8 +45,9 @@
 .channelText { display: grid; min-width: 0; }
 .channelName { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--foreground); font-weight: var(--weight-medium); font-size: var(--text-sm); }
 .channelNote { min-width: 0; color: var(--text-secondary); font-size: var(--text-xs); overflow-wrap: anywhere; }
-.sampleBox { min-width: 0; padding-inline-start: var(--space-3); border-inline-start: var(--border-width) solid var(--border); transition: opacity var(--duration-standard) var(--ease-standard); }
-.channelRow[data-off] .sampleBox { opacity: var(--opacity-muted); }
+.sampleBox { min-width: 0; padding-inline-start: var(--space-3); border-inline-start: var(--border-width) solid var(--border); transition: color var(--duration-standard) var(--ease-standard); }
+.channelRow[data-off] .sampleBox { color: var(--text-secondary); }
+.channelRow[data-off] .sampleBox :is(img, svg) { opacity: var(--opacity-muted); }
 .sampleLead { margin: 0; font-weight: var(--weight-medium); }
 .sampleBody { margin: 0; color: var(--text-secondary); }
 .sampleRow { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }

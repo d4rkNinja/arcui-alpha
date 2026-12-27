@@ -507,11 +507,11 @@ export function RequestPath({
                       type="button"
                       data-step=""
                       className={styles.step}
-                      aria-label={`Step ${i + 1} of 6, ${name}`}
+                      aria-label={`${i + 1} ${name}, step ${i + 1} of 6`}
                       aria-current={view.step === i ? 'step' : undefined}
                       onClick={() => jump(i)}
                     >
-                      <span className={styles.stepNo} aria-hidden="true">{i + 1}</span>
+                      <span className={styles.stepNo} aria-hidden="true">{i + 1}</span>{' '}
                       <span className={styles.stepName}>{name}</span>
                       <span className={styles.bar}>
                         <span ref={reg1(`bar${i}`)} className={styles.barFill} />

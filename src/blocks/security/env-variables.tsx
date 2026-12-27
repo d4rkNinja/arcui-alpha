@@ -326,10 +326,12 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
         <button ref={addButton} type="button" className={s.primary} aria-expanded={panel === 'add'} onClick={() => setPanel(panel === 'add' ? null : 'add')}><Plus size={16} aria-hidden="true" />New key</button>
       </header>
 
-      <div className={s.tabs} role="tablist" aria-label="View">
-        {VIEWS.map((o, i) => (
-          <button key={o.value} ref={(el) => { viewButtons.current[i] = el }} id={`${uid}-tab-${o.value}`} type="button" role="tab" aria-selected={view === o.value} aria-controls={`${uid}-panel`} tabIndex={view === o.value ? 0 : -1} className={s.tab} onClick={() => setView(o.value)} onKeyDown={(e) => viewKey(e, i)}>{o.label}</button>
-        ))}
+      <div className={s.tabs}>
+        <div className={s.tabList} role="tablist" aria-label="View">
+          {VIEWS.map((o, i) => (
+            <button key={o.value} ref={(el) => { viewButtons.current[i] = el }} id={`${uid}-tab-${o.value}`} type="button" role="tab" aria-selected={view === o.value} aria-controls={`${uid}-panel`} tabIndex={view === o.value ? 0 : -1} className={s.tab} onClick={() => setView(o.value)} onKeyDown={(e) => viewKey(e, i)}>{o.label}</button>
+          ))}
+        </div>
         <span className={s.tabSpace} />
         <label className={s.search}>
           <Search size={16} aria-hidden="true" />
@@ -427,7 +429,7 @@ export function EnvVariables({ variables = VARIABLES, project = 'dispatch-board'
                           <td className={s.mono}>{vb ? fingerprint(vb.value) : <span className={s.hint}>Not set</span>}</td>
                           <td className={s.compareStatus}>
                             <span className={s.status} data-same={!!same || undefined}>{status}</span>
-                            {va && !same && <button type="button" className={s.link} aria-label={`Copy ${k} from ${a} to ${b}`} onClick={() => copyAcross(k)}>Copy to {b}</button>}
+                            {va && !same && <button type="button" className={s.link} aria-label={`Copy to ${b}: ${k} from ${a}`} onClick={() => copyAcross(k)}>Copy to {b}</button>}
                           </td>
                         </tr>
                       )

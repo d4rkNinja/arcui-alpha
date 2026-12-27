@@ -65,7 +65,7 @@ test('density and accent themes change rendered values', async ({ page }) => {
 
 test('overlays stay on screen and stack above content', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
-  for (const [item, trigger, role] of [['dialog', 'Open dialog', 'dialog'], ['drawer', 'Open drawer', 'dialog'], ['popover', 'Open popover', 'dialog'], ['dropdown-menu', 'Actions', 'menu'], ['inline-confirm', 'Delete project', 'dialog']] as const) {
+  for (const [item, trigger, role] of [['dialog', 'Open dialog', 'dialog'], ['drawer', 'Open drawer', 'dialog'], ['popover', 'Open popover', 'dialog'], ['dropdown-menu', 'Actions', 'menu'], ['inline-confirm', 'Close club', 'dialog']] as const) {
     await page.goto('about:blank')
     await ready(page, `preview/${item}`)
     await page.getByRole('button', { name: trigger }).first().click()

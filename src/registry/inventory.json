@@ -24,8 +24,8 @@
   ],
   "extraItems": 44,
   "distinctItems": 377,
-  "responsivePass": false,
-  "accessibilityPass": false,
+  "responsivePass": true,
+  "accessibilityPass": true,
   "withDedicatedAssertions": 50,
   "withoutAnimation": []
  },
@@ -9846,7 +9846,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -10325,7 +10325,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -12047,7 +12047,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -12993,7 +12993,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -13057,7 +13057,7 @@
       1024,
       1440
      ],
-     "passed": false
+     "passed": true
     },
     "accessibility": {
      "axeLightAndDark": true,
@@ -15511,7 +15511,7 @@
       1024,
       1440
      ],
-     "passed": false
+     "passed": true
     },
     "accessibility": {
      "axeLightAndDark": true,
@@ -15716,7 +15716,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -16641,7 +16641,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -16774,7 +16774,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -17385,7 +17385,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -18051,7 +18051,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -18117,7 +18117,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -18189,7 +18189,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -18402,7 +18402,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -19608,7 +19608,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -19741,7 +19741,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -19809,7 +19809,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -19955,7 +19955,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -20624,7 +20624,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -20693,7 +20693,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -20760,7 +20760,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -20895,7 +20895,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -21026,7 +21026,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -21288,7 +21288,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -21963,7 +21963,7 @@
      "passed": true
     },
     "accessibility": {
-     "axeLightAndDark": false,
+     "axeLightAndDark": true,
      "consoleClean": true
     },
     "documentation": "docs page with preview, props, usage, source and guidance",
@@ -24679,7 +24679,7 @@
     "passed": true
    },
    "accessibility": {
-    "axeLightAndDark": false,
+    "axeLightAndDark": true,
     "consoleClean": true
    },
    "documentation": "docs page with preview, props, usage, source and guidance",

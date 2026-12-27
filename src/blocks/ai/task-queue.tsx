@@ -348,7 +348,7 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
           <h4 className={s.inspTitle}>{t.title}</h4>
           <div className={s.inspMeta}>
             <StatusChip status={t.status} />
-            <span className={s.time} aria-label={isActive(t) ? `Running for ${spoken(t.elapsed)}` : spoken(t.elapsed)}><span aria-hidden="true">{clock(t.elapsed)}</span></span>
+            <span className={s.time}><span className={s.srOnly}>{isActive(t) ? `Running for ${spoken(t.elapsed)}` : spoken(t.elapsed)}</span><span aria-hidden="true">{clock(t.elapsed)}</span></span>
             {m && <span className={s.metaItem}><Art svg={pieceFor(m.id)} className={s.glyph} />{m.name}</span>}
           </div>
           {t.status === 'failed' && <p className={s.fact}>{t.error}</p>}

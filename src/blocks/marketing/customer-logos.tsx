@@ -208,7 +208,7 @@ export function CustomerLogos({ brands = sampleBrands, count = 24000, title = 'W
                   {openId !== brand.id && <motion.span className={s.glyph} layoutId={reduced ? undefined : `logo-${brand.id}`} transition={spring.smooth}><Mark brand={brand} /></motion.span>}
                 </span>
                 <span className={s.names}>
-                  <span className={s.name}>{brand.name}</span>
+                  <span className={s.name}>{brand.name}</span>{' '}
                   {brand.caseStudy && <span className={s.meta}>{brand.caseStudy.stat}</span>}
                 </span>
                 {brand.caseStudy && <ArrowUpRight className={s.arrow} size={14} aria-hidden="true" />}

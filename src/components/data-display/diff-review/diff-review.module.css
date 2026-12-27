@@ -46,7 +46,7 @@
 .chip[data-decision='discarded'] { color: var(--text-secondary); }
 .hint { margin: 0; padding: var(--space-3) var(--space-4); color: var(--text-muted); font-size: var(--text-xs); }
 
-.compare { min-width: 0; overflow-x: auto; font: var(--weight-regular) var(--text-xs) / var(--space-5) var(--font-mono); }
+.compare { position: relative; min-width: 0; overflow-x: auto; font: var(--weight-regular) var(--text-xs) / var(--space-5) var(--font-mono); }
 .sheet { min-width: 36rem; padding-block-end: var(--space-1); }
 .columns { display: grid; grid-template-columns: 1fr 1fr; border-bottom: var(--border-width) solid var(--border-subtle); background: var(--frame-head); }
 .columnName { padding: var(--space-1) var(--space-4); color: var(--text-secondary); font: var(--weight-medium) var(--text-xs) / var(--space-5) var(--font-body); }

@@ -249,7 +249,7 @@ export function RegionMap({ defaultArea = 'main', defaultMetric = 'revenue', tit
                   data-selected={selected === t.id ? '' : undefined}
                   data-recede={selected && selected !== t.id ? '' : undefined}
                   aria-pressed={selected === t.id}
-                  aria-label={`${t.name} (${t.id}): ${metric.format(v)}`}
+                  aria-label={`${t.id}, ${t.name}: ${metric.format(v)}`}
                   style={{ gridColumn: t.x + 1, gridRow: t.y + 1, ['--col' as string]: t.x }}
                   onClick={() => toggle(t)}
                   onPointerEnter={() => setHover(t.id)}
@@ -276,7 +276,7 @@ export function RegionMap({ defaultArea = 'main', defaultMetric = 'revenue', tit
                   type="button"
                   className={s.step}
                   aria-pressed={pinned === i}
-                  aria-label={`${counts[i]} ${area.noun}, ${metric.format(lo)} to ${metric.format(hi)}`}
+                  aria-label={`${metric.format(lo)} to ${metric.format(hi)}, ${counts[i]} ${area.noun}`}
                   onClick={() => setPinned(pinned === i ? null : i)}
                   onPointerEnter={() => setHoverBin(i)}
                   onPointerLeave={() => setHoverBin(null)}
@@ -284,7 +284,7 @@ export function RegionMap({ defaultArea = 'main', defaultMetric = 'revenue', tit
                   onBlur={() => setHoverBin(null)}
                 >
                   <i className={s.swatch} data-bin={i} aria-hidden="true" />
-                  <span className={s.range}>{metric.format(lo)} to {metric.format(hi)}</span>
+                  <span className={s.range}>{metric.format(lo)} to {metric.format(hi)}</span>{' '}
                   <span className={s.count}>{counts[i]}</span>
                 </button>
               )
@@ -314,8 +314,8 @@ export function RegionMap({ defaultArea = 'main', defaultMetric = 'revenue', tit
                     onFocus={() => { setCursor(i); setHover(t.id) }}
                     onBlur={() => setHover(null)}
                   >
-                    <span className={s.rank}>{i + 1}</span>
-                    <span className={s.name}>{t.name}</span>
+                    <span className={s.rank}>{i + 1}</span>{' '}
+                    <span className={s.name}>{t.name}</span>{' '}
                     <span className={s.track} aria-hidden="true">
                       <motion.span className={s.fill} initial={false} animate={{ scaleX: norm(v) }} transition={reduced ? transitions.instant : transitions.chart} />
                     </span>

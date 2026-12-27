@@ -338,7 +338,7 @@ export function InlineConfirmDemo() {
         </p>
         <div className={s.zoneActions}>
           <InlineConfirm
-            label="Hand off treasurer role" icon={<UserMinus size={16} aria-hidden="true" />} title="Hand off the treasurer role?" consequence="Imre Valkonen loses access to dues and receipts right away." confirmLabel="Hand off" pendingLabel="Handing off" successLabel="Handed off"
+            label="Hand off role of treasurer" icon={<UserMinus size={16} aria-hidden="true" />} title="Hand off the treasurer role?" consequence="Imre Valkonen loses access to dues and receipts right away." confirmLabel="Hand off" pendingLabel="Handing off" successLabel="Handed off"
             errorTitle="Imre is still treasurer." tone="neutral" confirmTone="accent" align="start" side="top" onConfirm={act('The roster service did not answer.')}
           >Hand off role</InlineConfirm>
           <InlineConfirm

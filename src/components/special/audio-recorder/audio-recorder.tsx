@@ -234,7 +234,7 @@ export function AudioRecorder({
 
   const blur = (reduced ? { opacity: 0 } : { opacity: 0, filter: 'blur(4px)' }) as { opacity: number; filter?: string }
   const clear = reduced ? { opacity: 1 } : { opacity: 1, filter: 'blur(0px)' }
-  const mainLabel = mode === 'idle' ? 'Start a spoken memo' : mode === 'recording' ? `Stop recording at ${mmss(tenths / 10)}` : 'Send voice note'
+  const mainLabel = mode === 'idle' ? 'Record a spoken memo' : mode === 'recording' ? `Stop recording at ${mmss(tenths / 10)}` : 'Send voice note'
   const mainText = mode === 'idle' ? 'Record' : mode === 'recording' ? 'Stop' : 'Send'
 
   return (

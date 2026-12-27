@@ -8,6 +8,7 @@ This project follows [Semantic Versioning](https://semver.org).
 - Every component and block, vendored Arc files included, now takes spacing, radius, type, line height, layering, colour and timing from the tokens. `check:tokens` rejects literals in all of `src`; a value that is data or artwork is marked `token-ok: <reason>`. Line heights snap to a scale, so some cards are a few pixels taller or shorter. Spacing and type now follow the density setting.
 - New tokens: more space, radius and type steps, line heights, `--line-*`, `--loop-*`, `--static-black`, `--static-white`, `--syntax-*`, `--font-emoji`, and the `morph`, `landing`, `tether` and `jelly` motion values.
 - New skills `ui-catalog-components` and `ui-catalog-blocks` say when to use each item and what to pick instead. `npm run skills` generates them.
+- Fixed the browser sweep in 26 items: contrast, accessible names that did not match the visible text, a keyboard-unreachable scroll area, a mixed tab list and 320px overflow. Ranking race ticks and period label no longer fade through low contrast.
 - Added an action system: `action-system` (declare actions once, with shortcuts, confirm and undo), `action-toolbar`, `action-menu` and `shortcut-sheet`.
 - Added `unsaved-bar`, `save-status`, `connection-banner`, `undo-history`, `upload-queue`, `filter-builder` and `step-rail`.
 - Added `promo-code` and the free Arc `input-group`.

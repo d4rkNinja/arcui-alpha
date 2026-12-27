@@ -1,7 +1,7 @@
 .demo { width: 100%; max-width: 44rem; margin-inline: auto; container-type: inline-size; }
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); align-items: start; gap: var(--space-4); }
 .stage:not(:has(.drawer)) { grid-template-columns: minmax(0, 1fr); }
-.page { display: grid; gap: var(--space-3); min-width: 0; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-width: 0; }
 .drawer { min-width: 0; }
 .bar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border: var(--frame-border); border-radius: var(--frame-radius); background: var(--frame-head); color: var(--foreground); font-size: var(--text-sm); }
 .barIcon { display: grid; place-items: center; color: var(--accent); }

@@ -41,6 +41,7 @@
 .node:hover { background: var(--surface-muted); }
 .node:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nodeBox[data-picked] .node { background: var(--accent-subtle); }
+.nodeBox[data-picked] :is(.number, .kind) { color: var(--text-secondary); }
 .nodeBox[data-state='running'] .node, .nodeBox[data-state='done'] .node { border-color: var(--accent); }
 .nodeBox[data-state='failed'] .node { border-color: var(--danger); }
 .nodeBox[data-off] .node { border-style: dashed; border-color: var(--border); color: var(--text-secondary); }

@@ -346,7 +346,7 @@ export function OrgZoom({ data = STUDIO, title = 'Crew lanes' }: OrgZoomProps) {
                     <span className={s.lineFill} style={{ width: `${team.progress}%` }} />
                   </span>
                   <button type="button" tabIndex={-1} className={s.laneHead} style={{ width: GUTTER }} data-cursor={cursor === `t${ti}`} aria-label={`${team.name}, ${team.progress}% done`} onClick={() => { if (gesture.current.moved < 4) flyIn(ti, null) }}>
-                    <span className={s.laneName}>{team.name}</span>
+                    <span className={s.laneName}>{team.name}</span>{' '}
                     <span className={s.lanePct}>{team.progress}%</span>
                   </button>
                 </div>
@@ -356,10 +356,10 @@ export function OrgZoom({ data = STUDIO, title = 'Crew lanes' }: OrgZoomProps) {
               const r = layout.teams[ti].projects[pj]
               const focused = focus.team === ti && focus.project === pj
               return (
-                <button key={p.id} type="button" tabIndex={-1} className={s.stop} data-cursor={cursor === `p${ti}.${pj}`} aria-label={`${p.name}, ${p.tasks.length} jobs, ${p.progress}% done`} style={{ left: r.x, top: r.y, width: CARD.w, height: CARD.h }} onClick={() => { if (gesture.current.moved < 4) flyIn(ti, pj) }}>
+                <button key={p.id} type="button" tabIndex={-1} className={s.stop} data-cursor={cursor === `p${ti}.${pj}`} aria-label={`${p.name}, ${p.progress}% done, ${p.tasks.length} jobs`} style={{ left: r.x, top: r.y, width: CARD.w, height: CARD.h }} onClick={() => { if (gesture.current.moved < 4) flyIn(ti, pj) }}>
                   <span className={s.mini} aria-hidden="true">
+                    <span className={s.siteName}>{p.name}</span>{' '}
                     <span className={s.ring} style={{ '--pct': p.progress, width: RING, height: RING } as CSSProperties}><b>{p.progress}</b></span>
-                    <span className={s.siteName}>{p.name}</span>
                     <span className={s.strip}>{p.tasks.map((t) => <i key={t.id} data-s={t.status} />)}</span>
                   </span>
                   <span className={s.detail} aria-hidden="true">

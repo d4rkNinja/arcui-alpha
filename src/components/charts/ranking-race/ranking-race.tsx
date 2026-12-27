@@ -331,9 +331,9 @@ export function RankingRace({
               <AnimatePresence initial={false}>
                 <motion.span
                   key={period}
-                  initial={reduced ? false : { opacity: 0, y: 6, filter: 'blur(4px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, filter: 'blur(4px)' }}
+                  initial={reduced ? false : { y: '100%' }}
+                  animate={{ y: '0%' }}
+                  exit={reduced ? { opacity: 0 } : { y: '-100%' }}
                   transition={reduced ? transitions.instant : transitions.enter}
                 >
                   {period}

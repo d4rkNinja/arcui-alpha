@@ -129,7 +129,7 @@ const sheetVariants: Variants = {
 const subOf = (item: MorphItem) => (item.kind === 'piece' ? `by ${item.by}` : item.by)
 const priceOf = (item: MorphItem) => (item.kind === 'piece' ? money(item.price ?? 0) : '')
 const labelOf = (item: MorphItem) =>
-  item.kind === 'piece' ? `${item.name}, ${money(item.price ?? 0)}, made by ${item.by}` : item.kind === 'maker' ? `${item.name}, ${item.by.toLowerCase()} maker` : `Yard note: ${item.name}`
+  item.kind === 'piece' ? `${item.name}, by ${item.by}, ${money(item.price ?? 0)}` : item.kind === 'maker' ? `${item.name}, ${item.by.toLowerCase()} maker` : `${item.note ?? ''} ${item.name}, ${item.by}, yard note`
 
 /** A chandlery catalogue that regroups into a contact sheet, shelves, a price list, a loose pile and a turning ring. A tab strip picks the layout, each card opens into a panel, and anything you add collects in a refit list underneath. */
 export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', title = 'Kelp Row chandlery', collection = 'Autumn refit list', summaryTitle = 'Refit list' }: GalleryLayoutsProps) {
@@ -387,10 +387,10 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
                   onPointerLeave={() => setHot(null)}
                 >
                   {item.picture ? <img className={s.vis} src={item.picture} alt="" draggable={false} /> : item.kind === 'maker' ? <img className={s.vis} src={v2Avatar(item.name)} alt="" draggable={false} /> : item.kind === 'piece' ? <span className={s.swatch} aria-hidden="true" /> : null}
-                  {item.kind === 'note' && <span className={s.noteText} aria-hidden="true">{item.note}</span>}
+                  {item.kind === 'note' && <span className={s.noteText} aria-hidden="true">{item.note}</span>}{' '}
                   <span className={s.meta} aria-hidden="true">
-                    <span className={s.name}>{item.name}</span>
-                    <span className={s.subline}>{subOf(item)}</span>
+                    <span className={s.name}>{item.name}</span>{' '}
+                    <span className={s.subline}>{subOf(item)}</span>{' '}
                     <span className={s.price}>{priceOf(item)}</span>
                   </span>
                 </motion.button>

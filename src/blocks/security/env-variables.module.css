@@ -18,6 +18,7 @@
 .primary:disabled, .outline:disabled { opacity: var(--opacity-disabled); cursor: default; }
 
 .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-1); padding: 0 var(--space-4); border-bottom: var(--border-width) solid var(--border); }
+.tabList { display: flex; gap: var(--space-1); }
 .tab { min-height: var(--control-height-md); padding: 0 var(--space-3); border: 0; border-bottom: var(--space-1) solid transparent; background: none; color: var(--text-secondary); font: var(--weight-regular) var(--text-sm) var(--font-body); cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
 .tab:hover { color: var(--foreground); }
 .tab[aria-selected="true"] { border-bottom-color: var(--link-accent); color: var(--link-accent); font-weight: var(--weight-medium); }

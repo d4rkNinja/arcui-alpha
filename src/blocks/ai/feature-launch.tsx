@@ -363,11 +363,11 @@ export function AiFeatureLaunch({
           <div className={styles.side}>
           <div className={styles.index} role="group" aria-label="Tour" onKeyDown={indexKey}>
             {steps.map((s, i) => (
-              <button key={s.id} type="button" className={styles.entry} data-on={i === at || undefined} aria-label={`Step ${i + 1} of ${steps.length}: ${s.title}`} aria-current={i === at ? 'step' : undefined} tabIndex={i === at ? 0 : -1} onClick={() => go(i, true)}>
+              <button key={s.id} type="button" className={styles.entry} data-on={i === at || undefined} aria-label={`${i + 1} ${s.title}, step ${i + 1} of ${steps.length}`} aria-current={i === at ? 'step' : undefined} tabIndex={i === at ? 0 : -1} onClick={() => go(i, true)}>
                 <span className={styles.rule} aria-hidden="true">
                   <span className={styles.ruleFill} style={{ transform: `scaleY(${i === at ? progress : 0})` }} />
                 </span>
-                <span className={styles.num} aria-hidden="true">{i + 1}</span>
+                <span className={styles.num} aria-hidden="true">{i + 1}</span>{' '}
                 <span className={styles.entryTitle} aria-hidden="true">{s.title}</span>
               </button>
             ))}

@@ -16,7 +16,8 @@
 .item[data-open="true"] { background: var(--surface); }
 .row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--space-4); border-inline-start: var(--space-1) solid transparent; }
 .item[data-open="true"] .row { border-inline-start-color: var(--accent-line, var(--accent)); }
-.row[data-paused="true"] .when, .row[data-paused="true"] .last { opacity: .7; }
+.row[data-paused="true"] .when { color: var(--text-muted); }
+.row[data-paused="true"] .last { border-color: var(--border-subtle); background: transparent; }
 .name { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; padding: 0; border: 0; background: none; color: var(--foreground); font: var(--weight-medium) var(--text-sm) var(--font-body); text-align: start; cursor: pointer; }
 .nameText { min-width: 0; overflow-wrap: anywhere; }
 .nameChev { width: var(--icon-md); height: var(--icon-md); color: var(--text-secondary); transition: transform var(--duration-standard) var(--ease-standard); }

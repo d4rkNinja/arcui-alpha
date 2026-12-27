@@ -65,7 +65,7 @@
 .summary { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-4); }
 .summaryHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--text-sm); }
 .summaryLabel { font-weight: var(--weight-medium); }
-.summaryLabel[data-thinking] { animation: pulse calc(var(--loop-pulse) * 6 / 7) var(--ease-in-out) infinite; }
+.summaryLabel[data-thinking] { animation: pulseText calc(var(--loop-pulse) * 6 / 7) var(--ease-in-out) infinite; }
 .model { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); min-width: 0; }
 .regen { display: inline-grid; place-items: center; width: var(--icon-xl); height: var(--icon-xl); padding: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
 .regen:hover:not(:disabled) { color: var(--foreground); }
@@ -82,6 +82,7 @@
 
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes pulse { 50% { opacity: 0.45; } }
+@keyframes pulseText { 50% { color: var(--text-secondary); } }
 @keyframes fadeIn { from { opacity: 0; } }
 
 @container agency (max-width: 44rem) {

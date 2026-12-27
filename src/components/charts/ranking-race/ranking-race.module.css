@@ -5,7 +5,7 @@
 .title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); color: var(--foreground); }
 .subtitle { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
 .headActions { display: flex; align-items: center; gap: var(--space-3); flex: none; }
-.period { position: relative; display: inline-grid; justify-items: end; min-width: 5rem; font-size: var(--text-sm); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; color: var(--foreground); }
+.period { position: relative; overflow: clip; display: inline-grid; justify-items: end; min-width: 5rem; font-size: var(--text-sm); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; color: var(--foreground); }
 .period > span { grid-area: 1 / 1; }
 .play { display: grid; place-items: center; width: var(--control-height-lg); height: var(--control-height-lg); padding: 0; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--link-accent); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
 .play:active { transform: scale(0.97); }
@@ -58,6 +58,9 @@
 @media (hover: hover) and (pointer: fine) { .play:hover { background: var(--surface-muted); } }
 @media (prefers-reduced-motion: reduce) { .play { transition: none; } .play:active { transform: none; } }
 
-.tick, .line { animation: fade-in var(--duration-standard) var(--ease-enter) both; }
+.line { animation: fade-in var(--duration-standard) var(--ease-enter) both; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* Tick labels rise instead of fading: half-faded text fails contrast, and new ticks mount all through playback. */
+.tick { animation: rise-in var(--duration-standard) var(--ease-enter) both; }
+@keyframes rise-in { from { transform: translateY(var(--space-1)); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tick, .line { animation: none; } }

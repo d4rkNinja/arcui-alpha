@@ -77,7 +77,8 @@ function AutoHeight({ children }: { children: ReactNode }) {
 function Digits({ value }: { value: string }) {
   const reduced = useReducedMotion()
   return (
-    <span className={s.digits} aria-label={value}>
+    <span className={s.digits}>
+      <span className={s.sr}>{value}</span>
       {[...value].map((ch, i) => (
         <span key={i} className={s.digit} aria-hidden="true">
           <AnimatePresence mode="popLayout" initial={false}>

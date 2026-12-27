@@ -54,6 +54,8 @@
 .swatch[data-level='3'], .cell[data-level='3'] { background: color-mix(in oklab, var(--accent) 48%, var(--surface)); }
 .swatch[data-level='4'], .cell[data-level='4'] { background: color-mix(in oklab, var(--accent) 62%, var(--surface)); color: var(--foreground); }
 .swatch[data-level='5'], .cell[data-level='5'] { background: color-mix(in oklab, var(--accent) 76%, var(--surface)); color: var(--foreground); }
+:global([data-theme='dark']) .swatch[data-level='4'], :global([data-theme='dark']) .cell[data-level='4'] { background: color-mix(in oklab, var(--accent) 78%, var(--surface)); }
+:global([data-theme='dark']) .swatch[data-level='5'], :global([data-theme='dark']) .cell[data-level='5'] { background: color-mix(in oklab, var(--accent) 92%, var(--surface)); }
 :global([data-theme='dark']) .cell[data-level='4'], :global([data-theme='dark']) .cell[data-level='5'] { color: var(--accent-foreground); }
 
 .chart { display: grid; gap: var(--space-3); touch-action: pan-y; }

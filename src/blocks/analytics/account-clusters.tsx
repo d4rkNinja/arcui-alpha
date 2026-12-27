@@ -384,12 +384,12 @@ export function AccountClusters({ count = BASE, defaultGroup = 'all', className 
                     className={styles.groupHead}
                     style={flat ? undefined : { height: HEAD }}
                     aria-pressed={sel === gi}
-                    aria-label={`${g.name}: ${g.assets.toLocaleString('en-US')} assets, ${hoursText(g.hours)} of repairs`}
+                    aria-label={`${g.name}, ${metric === 'volume' ? `${hoursText(g.hours)} of repairs, ${g.assets.toLocaleString('en-US')} assets` : `${figure(g)}, ${hoursText(g.hours)} of repairs`}`}
                     onClick={() => choose(sel === gi ? null : gi)}
                     onKeyDown={(event) => headKey(event, gi)}
                     onPointerMove={flat ? (event) => showTip(event, g.name, `${g.assets.toLocaleString('en-US')} assets, ${hoursText(g.hours)} of repairs`) : undefined}
                   >
-                    <span className={styles.gName}>{g.name}</span>
+                    <span className={styles.gName}>{g.name}</span>{' '}
                     <span className={styles.gFig}>{figure(g)}</span>
                   </button>
                 </motion.div>

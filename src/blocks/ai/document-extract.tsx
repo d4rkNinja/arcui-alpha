@@ -407,7 +407,7 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
           <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${tab}`} className={s.panel}>
             <AnimatePresence mode="wait" initial={false}>
               {tab === 'values' && (
-                <motion.div key="values" className={s.values} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>
+                <motion.div key="values" className={s.values} tabIndex={0} role="group" aria-label="Extracted values" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>
                   <AnimatePresence initial={false}>
                     {needs.length > 0 && (
                       <motion.section key="review" className={s.review} aria-label="Check first" initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduce ? transitions.instant : transitions.collapse}>

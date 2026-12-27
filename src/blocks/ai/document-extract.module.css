@@ -37,7 +37,7 @@
 .panel { min-width: 0; min-height: 0; }
 
 /* Values tab */
-.values { max-height: 34rem; overflow-y: auto; overscroll-behavior: contain; padding-bottom: var(--space-3); }
+.values { --focus-outline-offset: calc(var(--focus-outline-width) * -1); max-height: 34rem; overflow-y: auto; overscroll-behavior: contain; padding-bottom: var(--space-3); }
 .review { overflow: hidden; border-bottom: var(--frame-border); background: color-mix(in oklab, var(--warning) 8%, var(--surface)); }
 .reviewTitle { margin: 0; padding: var(--space-2) var(--space-4) 0; font-size: var(--text-xs); font-weight: var(--weight-medium); }
 .reviewList { margin: 0; padding: 0; list-style: none; }
