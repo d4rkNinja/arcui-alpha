@@ -33,7 +33,7 @@
 .tag { position: absolute; left: 0; top: 0; pointer-events: none; transition: opacity var(--duration-considered) var(--ease-standard); }
 .tag::before { content: ''; position: absolute; right: 0; top: 0; width: var(--space-6); border-top: var(--border-width) solid var(--border-strong); }
 .tag::after { content: ''; position: absolute; left: 0; top: 0; width: var(--space-2); height: var(--space-2); translate: -50% -50%; border-radius: 50%; background: var(--foreground); }
-.tagText { position: absolute; right: calc(var(--space-6) + var(--space-2)); top: 0; translate: 0 -50%; display: flex; flex-direction: column; align-items: flex-end; text-align: end; white-space: nowrap; font-size: var(--text-xs); line-height: 1.25; }
+.tagText { position: absolute; right: calc(var(--space-6) + var(--space-2)); top: 0; translate: 0 -50%; display: flex; flex-direction: column; align-items: flex-end; text-align: end; white-space: nowrap; font-size: var(--text-xs); line-height: var(--leading-tight); }
 .tagText strong { font-weight: var(--weight-medium); color: var(--foreground); }
 .tagText small { font-size: var(--text-xs); color: var(--text-secondary); }
 .tag[data-focus] .tagText strong { color: var(--link-accent); }

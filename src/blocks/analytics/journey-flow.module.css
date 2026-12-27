@@ -30,7 +30,7 @@
 .bar[data-tone="paid"] { fill: var(--success); }
 .bar[data-tone="free"] { fill: var(--text-muted); }
 .labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.label { position: absolute; top: 0; left: 0; line-height: 1.25; font-size: var(--text-xs); white-space: nowrap; transition: opacity var(--duration-standard) var(--ease-standard); }
+.label { position: absolute; top: 0; left: 0; line-height: var(--leading-tight); font-size: var(--text-xs); white-space: nowrap; transition: opacity var(--duration-standard) var(--ease-standard); }
 .label[data-dim="true"] { opacity: .3; }
 .labelEnd { display: block; transform: translateX(-100%); text-align: end; }
 .labelName { display: block; font-weight: var(--weight-medium); color: var(--foreground); }
@@ -39,7 +39,7 @@
 .hit { position: absolute; top: 0; left: 0; width: var(--space-6); border: 0; padding: 0; background: none; border-radius: var(--radius-control); cursor: pointer; }
 .hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .hit[aria-pressed="true"] { box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 45%, transparent); }
-.tip { position: absolute; z-index: 5; max-width: 16rem; padding: var(--space-2) var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface-raised); box-shadow: var(--shadow-floating); font-size: var(--text-xs); pointer-events: none; transform: translate(var(--space-3), var(--space-3)); }
+.tip { position: absolute; z-index: calc(var(--z-raised) + 4); max-width: 16rem; padding: var(--space-2) var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface-raised); box-shadow: var(--shadow-floating); font-size: var(--text-xs); pointer-events: none; transform: translate(var(--space-3), var(--space-3)); }
 .tip[data-flip="true"] { transform: translate(calc(-100% - var(--space-3)), var(--space-3)); }
 .tipName { font-weight: var(--weight-medium); }
 .tipMeta { color: var(--text-secondary); font-variant-numeric: tabular-nums; }

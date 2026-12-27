@@ -11,11 +11,11 @@
 /* The writing surface. Everything inside is plain semantic HTML, styled here so pasted and typed content look the same. */
 .editor {
   min-height: 8rem;
-  padding: 2px 0;
+  padding: var(--space-0-5) 0;
   outline: none;
   color: var(--foreground);
   font-size: var(--text-base);
-  line-height: 1.65;
+  line-height: var(--leading-relaxed);
   overflow-wrap: break-word;
   white-space: pre-wrap;
   word-break: break-word;
@@ -30,7 +30,7 @@
 .editor p { margin: 0; }
 .editor h1,
 .editor h2,
-.editor h3 { font-weight: 500; letter-spacing: -.02em; line-height: 1.25; }
+.editor h3 { font-weight: var(--weight-medium); letter-spacing: var(--tracking-tight); line-height: var(--leading-tight); }
 .editor h1 { font-size: var(--text-2xl); }
 .editor h2 { font-size: var(--text-xl); }
 .editor h3 { font-size: var(--text-lg); }
@@ -38,18 +38,18 @@
 .editor > :is(h1, h2, h3):first-child { margin-top: 0; }
 .editor > :is(h1, h2, h3) + * { margin-top: .45em; }
 
-.editor strong { font-weight: 600; }
+.editor strong { font-weight: var(--weight-medium); }
 .editor s { color: var(--text-secondary); text-decoration-thickness: 1px; }
 .editor a { color: var(--accent-strong); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--accent) 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: text; }
 .editor code {
   padding: .12em .38em;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--surface-muted);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: .86em;
 }
 
-.editor blockquote { padding-left: 14px; border-left: 2px solid var(--border-strong); color: var(--text-secondary); }
+.editor blockquote { padding-left: var(--space-3-5); border-left: 2px solid var(--border-strong); color: var(--text-secondary); }
 
 .editor ul,
 .editor ol { margin-block: 0; padding-left: 1.45em; }
@@ -64,14 +64,14 @@
 .editor ol > li::marker { font-variant-numeric: tabular-nums; }
 
 .editor pre {
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-3-5);
   overflow-x: auto;
   border: 1px solid var(--border-subtle);
-  border-radius: 14px;
+  border-radius: var(--radius-2xl);
   background: var(--surface-muted);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: var(--text-sm);
-  line-height: 1.6;
+  line-height: var(--leading-relaxed);
   tab-size: 2;
   white-space: pre;
 }
@@ -92,11 +92,11 @@
 /* Floating toolbar. One surface whose size springs between its two faces. */
 .toolbar {
   position: absolute;
-  z-index: 40;
+  z-index: var(--z-dropdown);
   translate: -50% -100%;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius-3xl);
   background: var(--surface-raised);
   box-shadow: var(--shadow-floating);
 }
@@ -105,21 +105,21 @@
 .face[inert] { pointer-events: none; }
 
 .row,
-.linkRow { display: flex; align-items: center; gap: 2px; padding: 4px; }
-.blockTools { display: flex; align-items: center; gap: 2px; }
+.linkRow { display: flex; align-items: center; gap: var(--space-0-5); padding: var(--space-1); }
+.blockTools { display: flex; align-items: center; gap: var(--space-0-5); }
 /* Narrow editors keep the inline marks; block types stay one slash away. */
 @container (max-width: 330px) { .blockTools { display: none; } }
-.divider { width: 1px; height: 18px; margin: 0 4px; background: var(--border); }
+.divider { width: 1px; height: 18px; margin: 0 var(--space-1); background: var(--border); }
 
 .tool, .apply { flex: none; width: var(--control-height-sm); }
-.toolbar .tool, .toolbar .apply { padding: 0; border-radius: calc(16px - 4px); }
+.toolbar .tool, .toolbar .apply { padding: 0; border-radius: calc(var(--radius-3xl) - var(--radius-xs)); }
 .tool[aria-pressed="true"] { background: var(--accent-subtle); color: var(--accent-strong); }
 
 .linkInput {
   width: min(15rem, 60vw);
   height: 32px;
   min-width: 0;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   border: 0;
   background: transparent;
   color: var(--foreground);
@@ -131,7 +131,7 @@
 /* Slash menu. */
 .slash {
   position: absolute;
-  z-index: 40;
+  z-index: var(--z-dropdown);
   width: 240px;
   max-width: calc(100% - 8px);
   overflow-x: hidden;
@@ -139,22 +139,22 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: calc(var(--radius-3xl) + var(--space-0-5));
   background: var(--surface-raised);
   box-shadow: var(--shadow-floating);
 }
 .slash[data-above] { translate: 0 -100%; }
-.slashBody { padding: 6px; }
+.slashBody { padding: var(--space-1-5); }
 .slashList { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
-.slashHighlight { position: absolute; top: 0; right: 0; left: 0; border-radius: 12px; background: color-mix(in oklab, var(--foreground) 6.5%, transparent); pointer-events: none; }
+.slashHighlight { position: absolute; top: 0; right: 0; left: 0; border-radius: var(--radius-xl); background: color-mix(in oklab, var(--foreground) 6.5%, transparent); pointer-events: none; }
 .slashOption {
   position: relative;
   display: flex;
   height: 34px;
   align-items: center;
-  gap: 10px;
-  padding: 0 10px;
-  border-radius: 12px;
+  gap: var(--space-2-5);
+  padding: 0 var(--space-2-5);
+  border-radius: var(--radius-xl);
   color: var(--text-secondary);
   cursor: pointer;
   font-size: var(--text-sm);
@@ -163,12 +163,12 @@
 }
 .slashOption[aria-selected="true"] { color: var(--foreground); }
 .slashIcon { display: grid; width: 20px; flex: none; place-items: center; }
-.slashLabel { min-width: 0; flex: 1; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.slashLabel { min-width: 0; flex: 1; overflow: hidden; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
 .slashHint { flex: none; color: var(--text-muted); font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: var(--text-xs); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-:root .editor { font-size: var(--text-field); line-height: 1.5; }
+:root .editor { font-size: var(--text-field); line-height: var(--leading-body); }
 :root .editor h1 { font-size: var(--v2-text-title); }
 :root .editor h2 { font-size: var(--v2-text-heading); }
 :root .toolbar .tool[aria-pressed="true"] { background: var(--accent-soft); color: var(--link-accent); }
@@ -180,4 +180,4 @@
   :root .slashOption, :root .linkInput { height: 44px; }
   @container (max-width: 420px) { :root .blockTools { display: none; } }
 }
-:root .editor strong { font-weight: 500; }
+:root .editor strong { font-weight: var(--weight-medium); }

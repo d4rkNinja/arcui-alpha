@@ -13,6 +13,8 @@
   --neutral-9: oklch(34% 0 0);
   --neutral-10: oklch(23% 0 0);
   --neutral-11: oklch(15% 0 0);
+  --static-white: oklch(100% 0 0);
+  --static-black: oklch(0% 0 0);
   --background: oklch(99.2% 0 0);
   --surface: oklch(100% 0 0);
   --surface-raised: oklch(100% 0 0);
@@ -74,12 +76,30 @@
   --space-4: 1rem;
   --space-5: 1.125rem;
   --space-6: 1.25rem;
+  --space-7: 1.375rem;
   --space-8: 1.5rem;
+  --space-9: 1.75rem;
   --space-10: 2rem;
+  --space-11: 2.25rem;
   --space-12: 2.5rem;
+  --space-14: 2.75rem;
   --space-16: 3rem;
   --space-20: 3.5rem;
   --space-24: 4rem;
+  --space-px: 1px;
+  --space-0-5: .125rem;
+  --space-1-5: .375rem;
+  --space-2-5: .625rem;
+  --space-3-5: .875rem;
+  --radius-2xs: .125rem;
+  --radius-xs: .25rem;
+  --radius-sm: .375rem;
+  --radius-md: .5rem;
+  --radius-lg: .625rem;
+  --radius-xl: .75rem;
+  --radius-2xl: .875rem;
+  --radius-3xl: 1rem;
+  --radius-4xl: 1.25rem;
   --radius-control: .875rem;
   --radius-panel: 1.25rem;
   --radius-surface: 1.5rem;
@@ -110,6 +130,8 @@
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --weight-regular: 400;
   --weight-medium: 500;
+  --text-3xs: .625rem;
+  --text-2xs: .6875rem;
   --text-xs: .75rem;
   --text-sm: .8125rem;
   --text-base: .875rem;
@@ -122,9 +144,28 @@
   --text-field: max(var(--text-sm), var(--text-field-floor, 0px));
   --text-field-floor: 0px;
   --tracking-display: -.03em;
+  --tracking-tight: -.02em;
+  --tracking-snug: -.01em;
   --tracking-body: -.005em;
+  --tracking-wide: .05em;
+  --tracking-wider: .08em;
+  --leading-none: 1;
   --leading-display: 1.1;
+  --leading-tight: 1.25;
+  --leading-snug: 1.35;
   --leading-body: 1.45;
+  --leading-relaxed: 1.6;
+  --leading-loose: 1.75;
+  --line-xs: 1rem;
+  --line-sm: 1.25rem;
+  --line-md: 1.5rem;
+  --line-lg: 1.75rem;
+  --line-xl: 2rem;
+  --loop-spin: 700ms;
+  --loop-pulse: 1400ms;
+  --loop-shimmer: 1800ms;
+  --loop-breathe: 2400ms;
+  --loop-drift: 40000ms;
   --opacity-disabled: .5;
   --opacity-muted: .64;
   --opacity-faint: .16;
@@ -157,6 +198,8 @@
   --duration-standard: 180ms;
   --duration-considered: 280ms;
   --duration-spring: 240ms;
+  --duration-slow: 360ms;
+  --duration-deliberate: 480ms;
   --duration-ambient: 1600ms;
   --v2-text-display: var(--text-4xl);
   --v2-text-title: var(--text-2xl);
@@ -601,6 +644,8 @@
   --duration-standard: 0ms;
   --duration-considered: 0ms;
   --duration-spring: 0ms;
+  --duration-slow: 0ms;
+  --duration-deliberate: 0ms;
   --duration-ambient: 0ms;
   }
 }
@@ -614,6 +659,8 @@
   --duration-standard: 0ms;
   --duration-considered: 0ms;
   --duration-spring: 0ms;
+  --duration-slow: 0ms;
+  --duration-deliberate: 0ms;
   --duration-ambient: 0ms;
 }
 :root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after {

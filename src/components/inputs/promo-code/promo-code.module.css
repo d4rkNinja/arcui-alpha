@@ -136,7 +136,7 @@
   color: var(--foreground);
   font: inherit;
   font-size: var(--text-sm);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-wide);
   outline: none;
 }
 
@@ -171,7 +171,7 @@
   white-space: nowrap;
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-wide);
   color: var(--foreground);
 }
 

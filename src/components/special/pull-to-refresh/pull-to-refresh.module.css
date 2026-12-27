@@ -57,7 +57,7 @@
   margin: 0;
   font-size: var(--text-base);
   font-weight: var(--weight-medium);
-  line-height: 1.3;
+  line-height: var(--leading-tight);
 }
 
 .subtitleWrap {
@@ -69,7 +69,7 @@
   margin: 0;
   font-size: var(--text-sm);
   color: var(--text-secondary);
-  line-height: 1.4;
+  line-height: var(--leading-snug);
 }
 
 .refresh {
@@ -198,7 +198,7 @@
 
 .feed {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-raised);
   max-height: 20rem;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -289,7 +289,7 @@
 
 .line {
   font-size: var(--text-sm);
-  line-height: 1.4;
+  line-height: var(--leading-snug);
   color: var(--text-secondary);
 }
 
@@ -301,7 +301,7 @@
 .body .quote {
   margin-top: var(--space-1);
   font-size: var(--text-sm);
-  line-height: 1.45;
+  line-height: var(--leading-body);
   color: var(--text-secondary);
 }
 

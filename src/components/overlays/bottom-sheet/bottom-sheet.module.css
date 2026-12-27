@@ -1,6 +1,6 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* The dim follows the sheet's position in JS; only its color lives here. */
-.overlay { position: fixed; inset: 0; z-index: 50; background: oklch(16% 0 0 / .34); }
+.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: oklch(16% 0 0 / .34); }
 :global(:root[data-theme="dark"]) .overlay { background: oklch(0% 0 0 / .52); }
 /* While it leaves, nothing underneath is blocked and the sheet cannot be grabbed again.
    Radix sets pointer-events: auto inline on the overlay, so only !important lets a click reach the trigger and reverse the exit. */
@@ -9,7 +9,7 @@
 /* The sheet is as tall as its largest detent plus a hidden extension below the fold; detents are translateY offsets from there. */
 .sheet {
   position: fixed;
-  z-index: 51;
+  z-index: calc(var(--z-overlay) + 1);
   right: 0;
   bottom: calc(var(--sheet-extension) * -1);
   left: 0;
@@ -47,10 +47,10 @@
 
 .headRow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .headText { min-width: 0; }
-.title { margin: 0; font-family: var(--font-body); font-size: var(--text-lg); font-weight: 500; letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
-.description { margin: 2px 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
+.title { margin: 0; font-family: var(--font-body); font-size: var(--text-lg); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
+.description { margin: var(--space-0-5) 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
 
-.close { display: grid; flex: none; width: 2rem; height: 2rem; place-items: center; margin-top: -2px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
+.close { display: grid; flex: none; width: 2rem; height: 2rem; place-items: center; margin-top: calc(-1 * var(--space-0-5)); padding: 0; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .close:hover { color: var(--foreground); border-color: var(--border-strong); } }
 .close:active { color: var(--foreground); }
 
@@ -67,7 +67,7 @@
 
 /* The close button is a quiet icon button beside the title, centred on its first line, with an invisible ring for a 40px touch target.
    The comfortable density keeps the earlier bordered chip. */
-:root:not([data-arc-density="comfortable"]) .close { position: relative; margin-top: calc((var(--text-lg) * 1.4 - 2rem) / 2); margin-right: -6px; border-color: transparent; background: transparent; color: var(--text-muted); }
+:root:not([data-arc-density="comfortable"]) .close { position: relative; margin-top: calc((var(--text-lg) * 1.4 - var(--space-10)) / 2); margin-right: calc(-1 * var(--space-1-5)); border-color: transparent; background: transparent; color: var(--text-muted); }
 :root:not([data-arc-density="comfortable"]) .close:active { background: var(--surface-muted); color: var(--foreground); }
 :root:not([data-arc-density="comfortable"]) .close::after { position: absolute; inset: -4px; content: ""; }
 

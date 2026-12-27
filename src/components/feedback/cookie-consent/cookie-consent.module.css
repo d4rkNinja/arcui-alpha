@@ -1,7 +1,7 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* The layer spans the bottom edge and lets clicks through; only the surface takes pointer input. */
-.layer { position: fixed; z-index: 60; right: 16px; bottom: 16px; left: 16px; height: 0; pointer-events: none; font-family: var(--font-body); letter-spacing: var(--tracking-body); }
-.absolute { position: absolute; z-index: 5; }
+.layer { position: fixed; z-index: var(--z-modal); right: 16px; bottom: 16px; left: 16px; height: 0; pointer-events: none; font-family: var(--font-body); letter-spacing: var(--tracking-body); }
+.absolute { position: absolute; z-index: calc(var(--z-raised) + 4); }
 
 /* One surface whose position, size, and corner spring between the bar, the panel, and the reopen button. */
 .surface { position: absolute; bottom: 0; left: 0; overflow: hidden; background: var(--surface-raised); box-shadow: 0 0 0 1px var(--border), var(--shadow-floating); color: var(--foreground); pointer-events: auto; transform-origin: bottom center; will-change: transform, width, height; }
@@ -12,33 +12,33 @@
 .face[data-side="right"] { right: 0; left: auto; }
 .face[inert] { pointer-events: none; }
 
-.bar { container-type: inline-size; padding: 10px 10px 10px 18px; }
+.bar { container-type: inline-size; padding: var(--space-2-5) var(--space-2-5) var(--space-2-5) var(--space-5); }
 .barInner { display: flex; align-items: center; gap: var(--space-4); }
-.barInner[data-stack] { flex-direction: column; align-items: stretch; gap: var(--space-3); padding: 6px 0 0; }
+.barInner[data-stack] { flex-direction: column; align-items: stretch; gap: var(--space-3); padding: var(--space-1-5) 0 0; }
 .message { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); text-wrap: pretty; }
-.barActions { display: flex; flex: none; align-items: center; gap: 6px; }
+.barActions { display: flex; flex: none; align-items: center; gap: var(--space-1-5); }
 .barInner[data-stack] .barActions { display: grid; grid-template-columns: auto 1fr 1fr; }
-.barInner[data-stack] { padding-right: 8px; }
+.barInner[data-stack] { padding-right: var(--space-2); }
 
 a.policy { padding: 0; border: 0; background: none; color: var(--foreground); cursor: pointer; font: inherit; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; transition: text-decoration-color var(--duration-fast) var(--ease-standard); }
 
-.panel { container-type: inline-size; display: grid; gap: var(--space-3); padding: 18px; }
-.panelHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block: -4px -6px; }
-.title { margin: 0; font-size: var(--text-base); font-weight: 500; line-height: var(--leading-body); }
+.panel { container-type: inline-size; display: grid; gap: var(--space-3); padding: var(--space-5); }
+.panelHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block: calc(-1 * var(--space-1)) calc(-1 * var(--space-1-5)); }
+.title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-body); }
 .description { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); text-wrap: pretty; }
 .panelHead .iconButton { padding: 0; width: 32px; flex: none; }
 .categoryIcon { flex: none; color: var(--text-secondary); }
 
-.list { display: grid; max-height: var(--cookie-consent-list-max, min(46vh, 300px)); margin: 0 -6px; padding: 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; scrollbar-width: thin; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 6px; border-top: 1px solid var(--border-subtle); }
+.list { display: grid; max-height: var(--cookie-consent-list-max, min(46vh, 300px)); margin: 0 calc(-1 * var(--space-1-5)); padding: 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; scrollbar-width: thin; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2-5); padding: var(--space-2-5) var(--space-1-5); border-top: 1px solid var(--border-subtle); }
 .row:first-child { border-top: 0; }
-.rowText { flex: 1; display: grid; min-width: 0; gap: 2px; }
-.rowLabel { color: var(--foreground); font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); }
+.rowText { flex: 1; display: grid; min-width: 0; gap: var(--space-0-5); }
+.rowLabel { color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); }
 .rowLabel[for] { cursor: pointer; }
 .rowHint { margin: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
 .always { flex: none; color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; }
 
-.panelActions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: var(--space-2); border-top: 1px solid var(--border-subtle); }
+.panelActions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1-5); padding-top: var(--space-2); border-top: 1px solid var(--border-subtle); }
 .save { grid-column: 1 / -1; }
 
 .chipFace { height: 44px; }

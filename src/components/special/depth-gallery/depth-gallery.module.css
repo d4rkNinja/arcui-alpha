@@ -114,7 +114,7 @@
 .index {
   font-size: var(--text-xl);
   font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+  line-height: var(--leading-display);
 }
 
 .of {

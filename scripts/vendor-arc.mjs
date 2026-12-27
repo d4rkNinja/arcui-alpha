@@ -4,6 +4,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { componentCategory, blockDomain } from './categories.mjs'
+import { tokenize } from './tokenize.mjs'
 
 const ORIGIN = 'https://uiarc.dev/r'
 const get = async (url) => {
@@ -117,6 +118,9 @@ for (const { meta, json } of items) {
     usage: meta.usage ?? '',
   })
 }
+
+// Upstream CSS carries literal values; map them back onto our tokens.
+tokenize([...written].map((local) => path.join('src', local)))
 
 await mkdir('src/registry', { recursive: true })
 await writeFile('src/registry/arc-free.json', JSON.stringify(manifest, null, 1))

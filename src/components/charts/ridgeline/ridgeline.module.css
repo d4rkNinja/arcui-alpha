@@ -24,32 +24,32 @@
 
 .ticks { position: absolute; top: 0; right: 0; left: 0; pointer-events: none; }
 .tick { position: absolute; bottom: 0; left: 0; width: 1px; background: var(--border-subtle); will-change: transform; animation: tickIn var(--duration-standard) var(--ease-standard); }
-.tickLabel { position: absolute; bottom: 0; left: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; translate: -50% 0; }
+.tickLabel { position: absolute; bottom: 0; left: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-none); white-space: nowrap; font-variant-numeric: tabular-nums; translate: -50% 0; }
 @keyframes tickIn { from { opacity: 0; } }
 
 .crosshair { position: absolute; left: 0; width: 1px; background: var(--foreground); opacity: 0; pointer-events: none; transition: opacity var(--duration-instant) var(--ease-standard); }
 .plot[data-cursor] .crosshair { opacity: .35; }
 
 .labels { position: absolute; inset: 0; pointer-events: none; }
-.rowLabel { position: absolute; left: 0; overflow: hidden; color: var(--text-secondary); font-size: var(--text-xs); line-height: 18px; text-overflow: ellipsis; white-space: nowrap; transition: color var(--duration-fast) var(--ease-standard); }
-.rowLabel[data-active] { color: var(--foreground); font-weight: 500; }
+.rowLabel { position: absolute; left: 0; overflow: hidden; color: var(--text-secondary); font-size: var(--text-xs); line-height: calc(var(--line-xs) + var(--space-0-5)); text-overflow: ellipsis; white-space: nowrap; transition: color var(--duration-fast) var(--ease-standard); }
+.rowLabel[data-active] { color: var(--foreground); font-weight: var(--weight-medium); }
 
 .message { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--text-muted); font-size: var(--text-sm); pointer-events: none; }
 
-.tooltip { position: absolute; top: 0; left: 0; z-index: 2; display: grid; min-width: 170px; max-width: min(240px, 100%); gap: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-raised); box-shadow: var(--shadow-floating); opacity: 0; pointer-events: none; scale: .96; transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
+.tooltip { position: absolute; top: 0; left: 0; z-index: calc(var(--z-raised) + 1); display: grid; min-width: 170px; max-width: min(240px, 100%); gap: var(--space-0-5); padding: var(--space-2-5) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--surface-raised); box-shadow: var(--shadow-floating); opacity: 0; pointer-events: none; scale: .96; transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
 .plot[data-active] .tooltip { opacity: 1; scale: 1; }
-.tipTitle { margin: 0 0 2px; color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); }
-.tipValue, .tipRow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tipValue { color: var(--foreground); font-size: var(--text-sm); font-weight: 500; line-height: 1.4; }
+.tipTitle { margin: 0 0 var(--space-0-5); color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); }
+.tipValue, .tipRow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tipValue { color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
 .tipRow { color: var(--foreground); font-size: var(--text-xs); line-height: var(--leading-body); }
-.tipKey { color: var(--text-muted); font-weight: 400; }
+.tipKey { color: var(--text-muted); font-weight: var(--weight-regular); }
 .tipValue .tipKey { font-size: var(--text-xs); }
-.tipNote { margin: 4px 0 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); font-variant-numeric: tabular-nums; }
+.tipNote { margin: var(--space-1) 0 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); font-variant-numeric: tabular-nums; }
 
-.scale { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: var(--space-3); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); font-variant-numeric: tabular-nums; }
-.scaleLabel { margin-right: 4px; color: var(--text-secondary); }
-.steps { display: inline-flex; gap: 2px; }
-.step { width: 18px; height: 10px; border-radius: 3px; background: var(--ridge); }
+.scale { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); font-variant-numeric: tabular-nums; }
+.scaleLabel { margin-right: var(--space-1); color: var(--text-secondary); }
+.steps { display: inline-flex; gap: var(--space-0-5); }
+.step { width: 18px; height: 10px; border-radius: calc(var(--radius-2xs) + var(--space-px)); background: var(--ridge); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

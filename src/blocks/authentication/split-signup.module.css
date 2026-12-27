@@ -129,7 +129,7 @@
   gap: var(--space-2);
   color: var(--foreground);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .brand {
@@ -188,7 +188,7 @@
 
 .quote b {
   display: block;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .quote span > span {
@@ -234,7 +234,7 @@
   margin: 0;
   color: var(--foreground);
   font-size: var(--text-xl);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .lede {
@@ -278,7 +278,7 @@
 .field label {
   color: var(--foreground);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .labelRow {
@@ -377,7 +377,7 @@
 
 .linkStrong {
   color: var(--foreground);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .link:hover,

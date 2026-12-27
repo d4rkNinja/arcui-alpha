@@ -3,7 +3,7 @@
 .panel { overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); min-height: var(--control-height-lg); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--border-subtle); background: var(--frame-head); }
 .titleGroup { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-.label { margin: 0; font-size: var(--text-sm); font-weight: 500; }
+.label { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .chip { display: inline-flex; align-items: center; height: var(--space-6); padding-inline: var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); color: var(--text-secondary); font-size: var(--text-xs); white-space: nowrap; }
 .chipError { border-color: var(--danger); color: var(--danger); }
 .chipOk { border-color: var(--success); color: var(--success); }
@@ -15,7 +15,7 @@
 .stageCrop { border-style: dashed; }
 .dim { position: absolute; max-width: none; opacity: 0.32; pointer-events: none; user-select: none; transition: opacity var(--duration-fast) var(--ease-standard); }
 .dimLit { opacity: 0.6; }
-.window { position: relative; z-index: 1; flex: none; overflow: hidden; border-radius: var(--frame-radius); background: var(--surface-muted); transition: outline-color var(--duration-fast) var(--ease-standard); outline: 2px solid transparent; outline-offset: calc(var(--space-1) * -0.5); }
+.window { position: relative; z-index: var(--z-raised); flex: none; overflow: hidden; border-radius: var(--frame-radius); background: var(--surface-muted); transition: outline-color var(--duration-fast) var(--ease-standard); outline: 2px solid transparent; outline-offset: calc(var(--space-1) * -0.5); }
 .windowCrop { outline-color: var(--accent); }
 .over { outline-color: var(--accent); }
 .portraitButton { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 0; border-radius: var(--frame-radius); background: transparent; color: inherit; cursor: pointer; }
@@ -24,7 +24,7 @@
 .cover { width: 100%; height: 100%; object-fit: cover; user-select: none; }
 .initials { position: relative; display: grid; place-items: end start; width: 100%; height: 100%; background: var(--accent-soft); color: var(--accent); }
 .mark { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.initialsText { position: relative; padding: var(--space-2); font-size: var(--text-lg); font-weight: 500; }
+.initialsText { position: relative; padding: var(--space-2); font-size: var(--text-lg); font-weight: var(--weight-medium); }
 .scrim { position: absolute; inset: 0; background: color-mix(in oklab, var(--surface) 55%, transparent); }
 .caption { position: absolute; inset-inline: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: var(--space-1); padding: var(--space-1); background: color-mix(in oklab, var(--foreground) 78%, transparent); color: var(--background); font-size: var(--text-xs); transition: transform var(--duration-fast) var(--ease-standard); }
 .portraitButton:hover:not(:disabled) .caption, .portraitButton:focus-visible .caption { transform: translateY(-1px); }
@@ -56,9 +56,9 @@
 @keyframes settle { from { opacity: 0.4; } to { opacity: 1; } }
 .trackNote { flex: none; min-width: 4.5rem; color: var(--text-secondary); font-size: var(--text-xs); text-align: right; font-variant-numeric: tabular-nums; }
 
-.action, .primary, .ghost { height: var(--control-height-sm); padding-inline: var(--space-3); border-radius: var(--radius-control); font: inherit; font-size: var(--text-sm); font-weight: 400; cursor: pointer; transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.action, .primary, .ghost { height: var(--control-height-sm); padding-inline: var(--space-3); border-radius: var(--radius-control); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-regular); cursor: pointer; transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .action { border: 1px solid var(--border-strong); background: var(--surface); color: var(--foreground); }
-.primary { border: 0; background: var(--accent); color: var(--accent-foreground); font-weight: 500; padding-inline: var(--space-4); }
+.primary { border: 0; background: var(--accent); color: var(--accent-foreground); font-weight: var(--weight-medium); padding-inline: var(--space-4); }
 .ghost { border: 0; background: transparent; color: var(--text-secondary); }
 .action:hover, .ghost:hover { background: var(--surface-muted); }
 .action:active, .primary:active, .ghost:active { transform: scale(0.97); }

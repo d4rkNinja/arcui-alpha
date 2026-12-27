@@ -108,7 +108,7 @@
   position: absolute;
   top: 50%;
   right: calc(var(--space-4) * -1);
-  z-index: 3;
+  z-index: calc(var(--z-raised) + 2);
   width: 2.375rem;
   height: 1.75rem;
   translate: 0 -50%;

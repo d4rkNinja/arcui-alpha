@@ -19,7 +19,7 @@
 
 .body {
   position: relative;
-  z-index: 2;
+  z-index: calc(var(--z-raised) + 1);
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -36,7 +36,7 @@
 }
 
 .stub {
-  z-index: 1;
+  z-index: var(--z-raised);
   flex: 0 0 auto;
   min-height: var(--stub-h, 88px);
   display: flex;
@@ -84,22 +84,22 @@
   grid-area: hint;
   color: var(--text-secondary);
   font-size: var(--text-xs);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 
 .seat {
   grid-area: seat;
   color: var(--text-secondary);
   font-size: var(--text-sm);
-  font-weight: 400;
-  line-height: 1.4;
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-snug);
 }
 
 .number {
   grid-area: number;
   font-size: var(--text-xl);
-  font-weight: 500;
-  line-height: 1.2;
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
 }
 
@@ -127,7 +127,7 @@
   margin: 0;
   color: var(--accent-strong);
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .ledger {
@@ -148,13 +148,13 @@
 .ledger dt {
   color: var(--text-secondary);
   font-size: var(--text-xs);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 
 .ledger dd {
   margin: 0;
   font-size: var(--text-sm);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   overflow-wrap: anywhere;
 }
 

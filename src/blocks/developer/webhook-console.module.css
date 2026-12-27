@@ -19,7 +19,7 @@
 .ep { position: relative; display: flex; flex-direction: column; gap: var(--space-1); width: 100%; box-sizing: border-box; padding: var(--space-3) var(--space-4); border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .ep:hover { background: var(--surface-muted); }
 .sel { position: absolute; inset: 0; z-index: 0; border-inline-start: 2px solid var(--accent); background: var(--accent-subtle); }
-.ep > :not(.sel) { position: relative; z-index: 1; }
+.ep > :not(.sel) { position: relative; z-index: var(--z-raised); }
 .epName { font-size: var(--text-base); font-weight: var(--weight-medium); }
 .url { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .epMeta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
@@ -60,7 +60,7 @@
 .dRow { position: relative; min-width: 0; border-bottom: var(--border-width) solid var(--border-subtle); }
 .dRow:last-child { border-bottom: 0; }
 .dRow[data-selected="true"] { background: var(--accent-subtle); }
-.dLine { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; align-items: center; gap: var(--space-3); padding-inline-end: var(--space-4); }
+.dLine { position: relative; z-index: var(--z-raised); display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; align-items: center; gap: var(--space-3); padding-inline-end: var(--space-4); }
 .dBtn { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) 3.5rem 5rem; align-items: center; gap: var(--space-3); min-width: 0; box-sizing: border-box; min-height: var(--control-height-md); padding: var(--space-1) 0 var(--space-1) var(--space-4); border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .dBtn:hover { background: color-mix(in oklab, var(--foreground) 4%, transparent); }
 .code { display: inline-flex; align-items: center; justify-content: center; min-width: 2.5rem; box-sizing: border-box; padding: 0 var(--space-2); border: var(--border-width) solid color-mix(in oklab, var(--tone) 30%, var(--surface)); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--tone) 10%, var(--surface)); color: color-mix(in oklab, var(--tone) 70%, var(--foreground)); font-size: var(--text-sm); font-weight: var(--weight-regular); --tone: var(--success); }
@@ -71,7 +71,7 @@
 .flash { position: absolute; inset: 0; background: var(--accent-subtle); pointer-events: none; }
 .spin { animation: spin var(--duration-ambient) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.inspector { position: relative; z-index: 1; overflow: clip; }
+.inspector { position: relative; z-index: var(--z-raised); overflow: clip; }
 .inspBody { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); border-top: var(--border-width) solid var(--border-subtle); min-width: 0; }
 .inspTop { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .inspType { margin: 0; font-family: var(--font-mono); font-size: var(--text-base); }
@@ -83,7 +83,7 @@
 .tab[aria-selected="true"] { color: var(--accent-strong); }
 .tabLine { position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: var(--accent); }
 .tabLabel { position: relative; }
-.codeBlock { margin: 0; max-height: 14.5rem; overflow: auto; border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-control); background: var(--surface); padding: var(--space-3) 0; font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.7; outline-offset: 2px; }
+.codeBlock { margin: 0; max-height: 14.5rem; overflow: auto; border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-control); background: var(--surface); padding: var(--space-3) 0; font-family: var(--font-mono); font-size: var(--text-xs); line-height: var(--leading-loose); outline-offset: 2px; }
 .line { display: flex; white-space: pre; padding-inline-end: var(--space-4); }
 .ln { flex: none; width: 2.5rem; padding-inline-end: var(--space-3); text-align: end; color: var(--text-muted); user-select: none; }
 .tkNum { color: var(--link-accent); }

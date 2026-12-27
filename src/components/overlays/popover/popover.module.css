@@ -4,10 +4,10 @@
 .content {
   --popover-x: 0px;
   --popover-y: -5px;
-  z-index: 80;
+  z-index: var(--z-tooltip);
   min-width: 12rem;
   max-width: min(22rem, calc(100vw - 20px));
-  padding: 1rem;
+  padding: var(--space-4);
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   background: var(--surface-raised);

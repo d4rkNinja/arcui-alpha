@@ -28,7 +28,7 @@
 .cardIcon { flex: none; color: var(--text-secondary); }
 .card[data-open] .cardIcon { color: var(--link-accent); }
 .cardName { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.mutedTag { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.6; }
+.mutedTag { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-relaxed); }
 .card[data-muted] .cardName { color: var(--text-secondary); }
 .pips { display: inline-flex; gap: var(--space-1); }
 .pip { display: inline-grid; place-items: center; width: var(--space-6); height: var(--space-6); border-radius: var(--radius-control); color: var(--text-muted); opacity: var(--opacity-muted); transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }

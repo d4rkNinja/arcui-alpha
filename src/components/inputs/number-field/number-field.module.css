@@ -7,14 +7,14 @@
 :root[data-theme="dark"] .field { --nf-limit: color-mix(in oklab, var(--warning) 88%, var(--foreground)); }
 /* The label row matches the control's width, so the limit note sits over the stepper it answers. */
 .head { display: flex; width: min(100%, var(--nf-width)); align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
-.label { min-width: 0; color: var(--foreground); font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); letter-spacing: var(--tracking-body); }
+.label { min-width: 0; color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); letter-spacing: var(--tracking-body); }
 .field[data-size="sm"] .label { font-size: var(--text-xs); }
-.limit { flex: none; color: var(--nf-limit); font-size: var(--text-xs); font-weight: 500; line-height: var(--leading-body); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.limit { flex: none; color: var(--nf-limit); font-size: var(--text-xs); font-weight: var(--weight-medium); line-height: var(--leading-body); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* A scrubbable label says so with its cursor. Vertical pans still scroll the page on touch. */
 .label[data-scrub] { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 /* A hairline shell. Focus darkens the border only (the library draws no rings); a typed value past a limit tints it with the warning
    role instead, calm rather than alarming. Set --number-field-width to resize the shell. */
-.control { display: flex; align-items: center; width: min(100%, var(--nf-width)); min-height: var(--nf-height); gap: 2px; border: 1px solid var(--border); border-radius: var(--radius-control); padding: var(--nf-inset); background: var(--surface); transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-standard) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
+.control { display: flex; align-items: center; width: min(100%, var(--nf-width)); min-height: var(--nf-height); gap: var(--space-0-5); border: 1px solid var(--border); border-radius: var(--radius-control); padding: var(--nf-inset); background: var(--surface); transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-standard) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .control:hover, .field:has(.label[data-scrub]:hover) .control { border-color: var(--border-strong); } }
 .control[data-scrubbing] { border-color: var(--foreground); }
 .control:has(input:focus) { border-color: var(--foreground); }
@@ -37,8 +37,8 @@
 .valueWrap { position: relative; display: flex; min-width: 0; flex: 1; align-self: stretch; align-items: center; justify-content: center; cursor: text; }
 .control[data-disabled] .valueWrap { cursor: not-allowed; }
 /* The number, its prefix, and its suffix travel as one centered group. Tabular digits keep every column the same width. */
-.value { display: inline-flex; align-items: center; white-space: nowrap; color: var(--foreground); font-size: var(--nf-text); transition: color var(--duration-standard) var(--ease-standard); font-weight: 500; line-height: var(--leading-body); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; }
-.affix { display: inline-flex; color: var(--text-secondary); font-weight: 400; }
+.value { display: inline-flex; align-items: center; white-space: nowrap; color: var(--foreground); font-size: var(--nf-text); transition: color var(--duration-standard) var(--ease-standard); font-weight: var(--weight-medium); line-height: var(--leading-body); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; }
+.affix { display: inline-flex; color: var(--text-secondary); font-weight: var(--weight-regular); }
 .char { display: inline-block; overflow-x: clip; white-space: pre; }
 /* The rolling digits and the real input share one cell. The input only draws the caret and selection; its text is always painted by a span
    (the digits, or the draft mirror while typing), so the value keeps one weight and position whether it is rolling or being edited. */
@@ -46,7 +46,7 @@
 .display { display: inline-flex; grid-area: 1 / 1; }
 .display[data-hidden] { position: absolute; top: 0; left: 0; visibility: hidden; }
 .mirror { grid-area: 1 / 1; white-space: pre; }
-.input { position: absolute; z-index: 1; top: 0; left: 0; width: calc(100% + 1em); height: 100%; margin: 0; border: 0; padding: 0; background: transparent; color: transparent; caret-color: var(--foreground); font: inherit; font-variant-numeric: inherit; letter-spacing: inherit; line-height: inherit; text-align: left; outline: none; }
+.input { position: absolute; z-index: var(--z-raised); top: 0; left: 0; width: calc(100% + 1em); height: 100%; margin: 0; border: 0; padding: 0; background: transparent; color: transparent; caret-color: var(--foreground); font: inherit; font-variant-numeric: inherit; letter-spacing: inherit; line-height: inherit; text-align: left; outline: none; }
 .input:focus-visible { outline: none; }
 .input::selection { background: color-mix(in oklab, var(--foreground) 16%, transparent); color: transparent; }
 .input:disabled { cursor: not-allowed; }
@@ -71,7 +71,7 @@
 }
 
 :root .control:not([data-warn]):focus-within { border-color: var(--accent); }
-:root .control .step { padding: 0; min-height: var(--nf-step); border-radius: max(8px, calc(var(--radius-control) - var(--nf-inset) - 1px)); }
+:root .control .step { padding: 0; min-height: var(--nf-step); border-radius: max(var(--radius-md), calc(var(--radius-control) - var(--nf-inset) - 1px)); }
 @media (pointer: coarse), (max-width: 640px) {
   :root .field[data-size] { --nf-step: 44px; --nf-height: 52px; --nf-width: var(--number-field-width, 216px); }
   :root .valueWrap { min-height: 44px; }
@@ -85,5 +85,5 @@
 :root .field { --nf-text: var(--text-2xl); }
 :root .field[data-size="sm"] { --nf-text: var(--text-lg); }
 :root .field[data-size="lg"] { --nf-text: var(--text-3xl); }
-:root .value { align-items: baseline; line-height: 1.2; }
+:root .value { align-items: baseline; line-height: var(--leading-tight); }
 :root .affix { font-size: max(var(--text-field), .75em); }

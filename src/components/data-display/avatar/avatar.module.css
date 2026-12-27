@@ -10,7 +10,7 @@
   background: var(--surface-muted);
   color: var(--foreground);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .avatar img {
@@ -29,7 +29,7 @@
 
 .fallback { animation: avatar-fallback-in var(--duration-standard) var(--ease-enter) both; }
 
-.sm { width: 28px; height: 28px; font-size: 10px; }
+.sm { width: 28px; height: 28px; font-size: var(--text-3xs); }
 .md { width: 36px; height: 36px; }
 .lg { width: 48px; height: 48px; font-size: var(--text-sm); }
 .xl { width: 88px; height: 88px; font-size: var(--text-xl); }
@@ -38,7 +38,7 @@
   position: absolute;
   right: 0;
   bottom: 0;
-  z-index: 2;
+  z-index: calc(var(--z-raised) + 1);
   width: 10px;
   height: 10px;
   border: 2px solid var(--surface);

@@ -7,7 +7,7 @@
 .anchor {
   position: absolute;
   top: 0;
-  z-index: 5;
+  z-index: calc(var(--z-raised) + 4);
 }
 .root[data-side='top'] .anchor { top: auto; bottom: 0; }
 .root[data-align='start'] .anchor { left: 0; }
@@ -34,7 +34,7 @@
   padding: 0 var(--space-4);
   font: inherit;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--foreground);
   white-space: nowrap;
   background: transparent;
@@ -66,7 +66,7 @@
   background: var(--frame-head);
   border-bottom: var(--border-width) solid var(--border);
 }
-.title { margin: 0; font-size: var(--text-sm); font-weight: 500; }
+.title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .close {
   display: grid;
   place-items: center;
@@ -106,7 +106,7 @@
 .mood:hover { background: var(--surface-muted); }
 .mood[aria-checked='true'] { color: var(--accent-strong); }
 .moodBg { position: absolute; inset: 0; z-index: 0; background: var(--accent-subtle); }
-.moodIcon, .moodLabel, .moodCheck { position: relative; z-index: 1; }
+.moodIcon, .moodLabel, .moodCheck { position: relative; z-index: var(--z-raised); }
 .moodIcon { display: grid; place-items: center; flex: none; }
 .moodLabel { flex: 1; }
 .moodCheck { display: grid; place-items: center; width: var(--space-4); height: var(--space-4); flex: none; }
@@ -151,7 +151,7 @@
   padding: var(--space-2) var(--space-4);
   font: inherit;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--accent-foreground);
   background: var(--accent);
   border: 0;
@@ -182,7 +182,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 4;
+  z-index: calc(var(--z-raised) + 3);
   max-width: calc(100% - var(--space-4));
   background: var(--surface);
   border: var(--frame-border);

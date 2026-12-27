@@ -36,7 +36,7 @@
 .reading .bar { background: color-mix(in oklab, var(--hue) 52%, var(--surface)); }
 .value { text-align: end; color: var(--foreground); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .inname { display: none; }
-.tip { position: absolute; z-index: 5; margin-top: var(--space-3); inset-inline-end: var(--space-4); padding: var(--space-2) var(--space-3); border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface-raised); box-shadow: var(--shadow-floating); font-size: var(--text-xs); white-space: nowrap; pointer-events: none; }
+.tip { position: absolute; z-index: calc(var(--z-raised) + 4); margin-top: var(--space-3); inset-inline-end: var(--space-4); padding: var(--space-2) var(--space-3); border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface-raised); box-shadow: var(--shadow-floating); font-size: var(--text-xs); white-space: nowrap; pointer-events: none; }
 .tip b { font-weight: var(--weight-medium); }
 
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-top: var(--border-width) solid var(--border-subtle); }

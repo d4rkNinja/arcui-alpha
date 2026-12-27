@@ -33,7 +33,7 @@
 .thumb:active { box-shadow: var(--shadow-floating); }
 
 .bubbles { position: absolute; left: 0; right: 0; top: 86px; height: 34px; pointer-events: none; }
-.bubble { position: absolute; top: 0; left: 0; display: inline-block; padding: 0 var(--space-3); border-radius: var(--radius-control); background: var(--link-accent); color: var(--surface); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: 28px; white-space: nowrap; font-variant-numeric: tabular-nums; translate: -50% 0; }
+.bubble { position: absolute; top: 0; left: 0; display: inline-block; padding: 0 var(--space-3); border-radius: var(--radius-control); background: var(--link-accent); color: var(--surface); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--line-lg); white-space: nowrap; font-variant-numeric: tabular-nums; translate: -50% 0; }
 .bubble::after { content: ""; position: absolute; left: 50%; top: -3px; width: 8px; height: 8px; background: inherit; border-radius: calc(var(--radius-control) / 7) 0 0 0; transform: translateX(-50%) rotate(45deg); }
 
 @container (max-width: 480px) {

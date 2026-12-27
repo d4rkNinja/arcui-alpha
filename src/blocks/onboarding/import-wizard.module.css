@@ -31,7 +31,7 @@
   background: var(--frame-head);
   border-bottom: var(--frame-border);
 }
-.title { margin: 0; font-size: var(--text-base); font-weight: 500; }
+.title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 
 /* Margin column with the vertical step index */
@@ -71,7 +71,7 @@
 .line { position: relative; flex: 1; width: 1px; margin: var(--space-1) 0; background: var(--border-strong); overflow: hidden; }
 .lineFill { position: absolute; inset: 0; background: var(--accent); transform-origin: top center; }
 .stepText, .stepButton { padding-top: var(--space-1); color: var(--text-secondary); }
-.stepCurrent { color: var(--foreground); font-weight: 500; }
+.stepCurrent { color: var(--foreground); font-weight: var(--weight-medium); }
 .stepButton {
   appearance: none;
   border: 0;
@@ -88,7 +88,7 @@
 .tally { margin: 0; border-top: 1px solid var(--border); }
 .tallyRow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--border-subtle); }
 .tallyRow dt { color: var(--text-secondary); }
-.tallyRow dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tallyRow dd { margin: 0; font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 .danger { color: var(--danger); }
 
 /* Main column */
@@ -116,7 +116,7 @@
 .input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .dropIcon { color: var(--accent); flex: none; }
 .dropText { display: grid; gap: var(--space-1); }
-.dropTitle { font-weight: 500; }
+.dropTitle { font-weight: var(--weight-medium); }
 .choose { color: var(--foreground); border-bottom: 1px solid var(--border-strong); }
 .sampleRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
 
@@ -125,7 +125,7 @@
 .fileHead { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: 1px solid var(--border); }
 .fileIcon { color: var(--accent); flex: none; }
 .fileMeta { display: grid; flex: 1; min-width: 0; }
-.fileName { overflow-wrap: anywhere; font-weight: 500; }
+.fileName { overflow-wrap: anywhere; font-weight: var(--weight-medium); }
 .fileMeta .muted { font-size: var(--text-xs); }
 .remove {
   appearance: none;
@@ -143,7 +143,7 @@
 .scroll { overflow: auto; max-height: calc(var(--space-16) * 4); }
 .file .scroll { border: 0; }
 .table { border-collapse: collapse; width: 100%; white-space: nowrap; }
-.table th { text-align: left; font-weight: 400; color: var(--text-secondary); padding: var(--space-3); position: sticky; top: 0; background: var(--surface); z-index: 1; border-bottom: 1px solid var(--border); }
+.table th { text-align: left; font-weight: var(--weight-regular); color: var(--text-secondary); padding: var(--space-3); position: sticky; top: 0; background: var(--surface); z-index: var(--z-raised); border-bottom: 1px solid var(--border); }
 .table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-subtle); }
 .rowNo { color: var(--text-secondary); width: var(--space-10); font-variant-numeric: tabular-nums; }
 .foot { margin: 0; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); color: var(--text-secondary); font-size: var(--text-xs); }
@@ -160,7 +160,7 @@
 .maps { list-style: none; margin: 0; padding: 0; }
 .mapRow { padding: var(--space-3) 0; border-bottom: 1px solid var(--border-subtle); }
 .mapSource { display: grid; min-width: 0; }
-.mapName { font-weight: 500; overflow-wrap: anywhere; }
+.mapName { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .mapSource .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); }
 .conf { display: grid; gap: var(--space-1); min-width: 0; }
 .confText { font-size: var(--text-xs); color: var(--text-secondary); overflow-wrap: anywhere; }
@@ -211,7 +211,7 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 .summaryRow dt { color: var(--text-secondary); }
-.summaryNum { margin: 0; font-size: var(--text-xl); font-weight: 500; font-variant-numeric: tabular-nums; }
+.summaryNum { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 .summaryTrack { grid-column: 1 / -1; height: 2px; margin-top: var(--space-2); background: var(--border); overflow: hidden; }
 .summaryFill { display: block; height: 100%; background: var(--accent); transform-origin: left center; }
 

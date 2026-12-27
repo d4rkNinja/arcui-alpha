@@ -32,7 +32,7 @@
 .heading {
   margin: 0;
   font-size: var(--text-xl);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .cols {
@@ -80,7 +80,7 @@
 
 .entryOn {
   color: var(--foreground);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .entryMark {
@@ -302,7 +302,7 @@ textarea.field {
   color: var(--foreground);
   font: inherit;
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   text-align: left;
   cursor: pointer;
 }
@@ -334,7 +334,7 @@ textarea.field {
   background: var(--surface-muted);
   color: var(--text-secondary);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .tagplanned {

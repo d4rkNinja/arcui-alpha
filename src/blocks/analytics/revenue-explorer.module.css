@@ -48,7 +48,7 @@
 .prevNew { stroke: color-mix(in oklab, var(--series-1) 70%, transparent); }
 .prevExp { stroke: color-mix(in oklab, var(--series-1) 40%, transparent); }
 .prevChurn { stroke: color-mix(in oklab, var(--danger) 55%, transparent); }
-.tip { position: absolute; top: 0; z-index: 5; min-width: 9rem; padding: var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface-raised); box-shadow: var(--shadow-floating); font-size: var(--text-xs); pointer-events: none; transform: translateX(-50%); }
+.tip { position: absolute; top: 0; z-index: calc(var(--z-raised) + 4); min-width: 9rem; padding: var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface-raised); box-shadow: var(--shadow-floating); font-size: var(--text-xs); pointer-events: none; transform: translateX(-50%); }
 .tip[data-flip="left"] { transform: translateX(calc(-100% - var(--space-3))); }
 .tip[data-flip="right"] { transform: translateX(var(--space-3)); }
 .tipHead { margin-bottom: var(--space-2); font-weight: var(--weight-medium); font-size: var(--text-sm); }

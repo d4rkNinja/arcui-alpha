@@ -18,7 +18,7 @@
 .art { grid-area: art; width: var(--space-8); height: var(--space-8); }
 .ident { grid-area: ident; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
 .planName { font-size: var(--text-base); font-weight: var(--weight-medium); }
-.badge { padding: 0 var(--space-2); border: var(--border-width) solid color-mix(in oklab, var(--accent) 30%, var(--surface)); border-radius: var(--radius-pill); background: var(--surface); color: var(--accent-strong); font-size: var(--text-xs); font-weight: var(--weight-medium); line-height: 1.7; white-space: nowrap; }
+.badge { padding: 0 var(--space-2); border: var(--border-width) solid color-mix(in oklab, var(--accent) 30%, var(--surface)); border-radius: var(--radius-pill); background: var(--surface); color: var(--accent-strong); font-size: var(--text-xs); font-weight: var(--weight-medium); line-height: var(--leading-loose); white-space: nowrap; }
 .total { grid-area: total; text-align: end; font-size: var(--text-lg); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .per { color: var(--text-muted); font-size: var(--text-xs); }
 .gauge { grid-area: gauge; display: block; height: var(--space-1); border-radius: var(--radius-control); background: var(--surface-muted); overflow: hidden; }
@@ -26,7 +26,7 @@
 .gaugeFill[data-over] { background: var(--danger); }
 .gaugeText { grid-area: gtext; color: var(--text-secondary); font-size: var(--text-xs); }
 .unit { grid-area: unit; color: var(--text-muted); font-size: var(--text-xs); text-align: end; }
-.trim { position: relative; z-index: 1; margin: 0 var(--space-4) var(--space-3) var(--space-16); min-height: var(--control-height-md); padding: 0; border: 0; background: none; color: var(--link-accent); font: inherit; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: var(--space-1); cursor: pointer; }
+.trim { position: relative; z-index: var(--z-raised); margin: 0 var(--space-4) var(--space-3) var(--space-16); min-height: var(--control-height-md); padding: 0; border: 0; background: none; color: var(--link-accent); font: inherit; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: var(--space-1); cursor: pointer; }
 .covers { padding: var(--space-4); }
 .coversHead { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-secondary); }
 .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-2) var(--space-6); margin: 0; padding: 0; list-style: none; }

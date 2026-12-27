@@ -1,7 +1,7 @@
 .root { container-type: inline-size; position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
 
 .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border-subtle); }
-.title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: 1.3; }
+.title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
 .desc { margin: 0; flex: 1 1 16rem; min-width: 0; font-size: var(--text-xs); color: var(--text-secondary); }
 
 .body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "timeline"; min-width: 0; }

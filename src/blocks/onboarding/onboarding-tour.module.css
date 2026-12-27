@@ -124,7 +124,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  z-index: 2;
+  z-index: calc(var(--z-raised) + 1);
   pointer-events: none;
   border-radius: var(--radius-control);
   box-shadow: 0 0 0 calc(var(--border-width) * 2) var(--accent), 0 0 0 100vmax var(--scrim);
@@ -133,7 +133,7 @@
 /* Shell: docked setup list, pill and tooltip are one element */
 .shell {
   position: absolute;
-  z-index: 3;
+  z-index: calc(var(--z-raised) + 2);
   background: var(--surface);
   overflow: hidden;
 }

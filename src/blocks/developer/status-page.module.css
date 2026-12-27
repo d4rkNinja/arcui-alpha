@@ -6,9 +6,9 @@
   overflow: hidden;
 }
 .head { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-2) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border-subtle); }
-.headTitle { margin: 0; font-size: var(--text-sm); font-weight: 500; margin-inline-end: auto; }
+.headTitle { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); margin-inline-end: auto; }
 .grow { flex: 1 1 8rem; min-width: 0; display: grid; gap: calc(var(--space-1) / 2); }
-.title { margin: 0; font-size: var(--text-sm); font-weight: 500; }
+.title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .muted { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
 .status { margin: 0; display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--danger); }
 .status[data-ok] { color: var(--success); }
@@ -26,8 +26,8 @@
 .service { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 8rem 4rem; align-items: center; column-gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: var(--border-width) solid var(--border-subtle); }
 .service:first-child { border-top: 0; }
 .highlight { position: absolute; inset: 0; background: color-mix(in oklab, var(--accent-subtle) 60%, var(--surface)); z-index: 0; box-shadow: inset 2px 0 0 var(--accent); }
-.name, .weeks, .pct { position: relative; z-index: 1; }
-.name { display: inline-flex; align-items: center; gap: var(--space-2); justify-self: start; min-width: 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--text-sm); font-weight: 500; color: var(--foreground); cursor: pointer; border-radius: var(--frame-radius); transition: color var(--duration-fast) var(--ease-standard); text-align: start; }
+.name, .weeks, .pct { position: relative; z-index: var(--z-raised); }
+.name { display: inline-flex; align-items: center; gap: var(--space-2); justify-self: start; min-width: 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--foreground); cursor: pointer; border-radius: var(--frame-radius); transition: color var(--duration-fast) var(--ease-standard); text-align: start; }
 .service[data-selected] .name { color: var(--accent-strong); }
 .pct { font-size: var(--text-sm); font-variant-numeric: tabular-nums; text-align: end; }
 .weeks { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: calc(var(--space-1) / 2); height: 1.25rem; }
@@ -54,7 +54,7 @@
 .cell[data-level='down'] { background: var(--danger); }
 .cell[data-active] { outline-color: var(--foreground); }
 .readout { margin: 0; min-height: 1.5rem; font-size: var(--text-sm); color: var(--text-secondary); }
-.readout strong { font-weight: 500; color: var(--foreground); }
+.readout strong { font-weight: var(--weight-medium); color: var(--foreground); }
 
 .legend { margin: 0; padding: var(--space-3) var(--space-4) 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
 .legend dt { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--text-secondary); }
@@ -79,13 +79,13 @@
 .incident[data-level='down'] { box-shadow: inset 2px 0 0 var(--danger); }
 .incident[data-mine] { background: color-mix(in oklab, var(--accent-subtle) 40%, var(--surface)); }
 .incidentHead { width: 100%; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; }
-.incidentTitle { font-size: var(--text-sm); font-weight: 500; }
+.incidentTitle { font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .chev { flex: none; color: var(--text-secondary); transition: transform var(--duration-fast) var(--ease-standard); }
 .chev[data-open] { transform: rotate(180deg); }
 .clip { overflow: hidden; }
 .updates { list-style: none; margin: 0; padding: 0 var(--space-4) var(--space-3); display: grid; gap: var(--space-3); font-size: var(--text-sm); }
 .updates p { margin: var(--space-1) 0 0; color: var(--text-secondary); }
-.updateLabel { font-weight: 500; }
+.updateLabel { font-weight: var(--weight-medium); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @keyframes blockIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
 @container (max-width: 760px) {

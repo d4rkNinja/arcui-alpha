@@ -51,6 +51,7 @@ ${houseVars('dark')}
 :root {
   color-scheme: light;
 ${vars(t.neutral, 'neutral-')}
+${vars(t.staticColor, 'static-')}
 ${vars(t.color.light)}
 ${vars(t.aliases)}
 ${vars(t.space, 'space-')}
@@ -65,6 +66,8 @@ ${vars(t.fontSize, 'text-')}
   --text-field-floor: 0px;
 ${vars(t.tracking, 'tracking-')}
 ${vars(t.leading, 'leading-')}
+${vars(t.lineBox, 'line-')}
+${vars(Object.fromEntries(Object.entries(t.loop).map(([k, v]) => [k, `${Math.round(v * 1000)}ms`])), 'loop-')}
 ${vars(t.opacity, 'opacity-')}
 ${vars(t.zIndex, 'z-')}
 ${vars(t.interaction)}

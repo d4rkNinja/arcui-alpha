@@ -19,7 +19,7 @@
 @keyframes routeIn { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes routeOut { from { opacity: 1; } to { opacity: 0; } }
 
-.node { position: absolute; z-index: 1; display: grid; place-items: center; width: var(--space-6); height: var(--space-6); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--foreground); transform: translate(-50%, -50%); cursor: pointer; }
+.node { position: absolute; z-index: var(--z-raised); display: grid; place-items: center; width: var(--space-6); height: var(--space-6); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--foreground); transform: translate(-50%, -50%); cursor: pointer; }
 .dot { display: block; width: var(--space-2); height: var(--space-2); border-radius: 50%; background: var(--foreground); transition: transform var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
 .node[data-on] .dot { transform: scale(1.6); }
 .node[data-dim] .dot { opacity: 0.45; }
@@ -28,11 +28,11 @@
 .node:focus-visible { outline: 2px solid var(--accent); }
 .nodeLabel { position: absolute; left: 100%; top: 50%; padding: 0 var(--space-1); transform: translateY(-50%); border-radius: var(--radius-control); background: color-mix(in oklab, var(--surface) 85%, transparent); color: var(--foreground); font-size: var(--text-xs); white-space: nowrap; pointer-events: none; }
 @keyframes ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
-.rail { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 2; display: flex; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); overflow: hidden; }
+.rail { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: calc(var(--z-raised) + 1); display: flex; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); overflow: hidden; }
 .rail button { display: grid; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); padding: 0; border: 0; border-left: var(--border-width) solid var(--border-subtle); background: transparent; color: var(--text-secondary); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
 .rail button:first-child { border-left: 0; }
 .rail button:hover { background: var(--surface-muted); color: var(--foreground); }
-.tip { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; display: flex; flex-direction: column; padding: var(--space-2) var(--space-3); border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); box-shadow: var(--shadow-floating); font-size: var(--text-xs); white-space: nowrap; }
+.tip { position: absolute; left: 0; top: 0; z-index: calc(var(--z-raised) + 2); pointer-events: none; display: flex; flex-direction: column; padding: var(--space-2) var(--space-3); border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); box-shadow: var(--shadow-floating); font-size: var(--text-xs); white-space: nowrap; }
 .tipName { font-weight: var(--weight-medium); }
 .tipValue { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 

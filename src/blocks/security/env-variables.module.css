@@ -64,7 +64,7 @@
 .key { display: block; overflow-wrap: anywhere; color: var(--foreground); font: var(--weight-medium) var(--text-xs) var(--font-mono); }
 .valueCell { grid-area: value; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; }
 .valueSlot { display: grid; align-items: center; min-width: 0; min-height: var(--space-8); flex: 1 1 auto; }
-.masked, .valueText { grid-area: 1 / 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--weight-regular) var(--text-xs) var(--font-mono); letter-spacing: .08em; }
+.masked, .valueText { grid-area: 1 / 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--weight-regular) var(--text-xs) var(--font-mono); letter-spacing: var(--tracking-wider); }
 .masked { color: var(--text-secondary); }
 .valueText { letter-spacing: 0; color: var(--foreground); }
 .valueActions { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; }

@@ -1,5 +1,5 @@
 .root { position: relative; flex: none; }
-.surface { position: absolute; top: 0; right: 0; z-index: 4; overflow: hidden; background: var(--accent); color: var(--accent-foreground); border: var(--border-width) solid transparent; border-radius: var(--frame-radius); box-sizing: border-box; transition: background-color var(--duration-considered) var(--ease-standard), border-color var(--duration-considered) var(--ease-standard); }
+.surface { position: absolute; top: 0; right: 0; z-index: calc(var(--z-raised) + 3); overflow: hidden; background: var(--accent); color: var(--accent-foreground); border: var(--border-width) solid transparent; border-radius: var(--frame-radius); box-sizing: border-box; transition: background-color var(--duration-considered) var(--ease-standard), border-color var(--duration-considered) var(--ease-standard); }
 .root[data-corner='start'] .surface { right: auto; left: 0; }
 .surface[data-phase='menu'], .surface[data-phase='compose'] { background: var(--surface-raised); color: var(--foreground); border: var(--frame-border); box-shadow: var(--shadow-floating); }
 .surface[data-phase='done'] { background: var(--success); }
@@ -19,7 +19,7 @@
 .item { position: relative; display: grid; grid-template-columns: var(--space-6) var(--space-8) minmax(0, 1fr); align-items: center; column-gap: var(--space-2); width: 100%; padding: var(--space-2) var(--space-3); border: 0; border-bottom: var(--border-width) solid var(--border-subtle); border-radius: 0; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-base); text-align: left; cursor: pointer; outline-offset: -2px; box-sizing: border-box; }
 .item:last-child { border-bottom: 0; }
 .hot { position: absolute; inset: 0; background: var(--surface-muted); z-index: 0; }
-.item > :not(.hot) { position: relative; z-index: 1; }
+.item > :not(.hot) { position: relative; z-index: var(--z-raised); }
 .kbd { display: inline-grid; place-items: center; height: var(--space-6); border: var(--border-width) solid var(--border-strong); border-radius: calc(var(--frame-radius) / 3); color: var(--text-secondary); font: inherit; font-size: var(--text-xs); }
 .itemIcon { display: grid; place-items: center; color: var(--accent-strong); }
 .itemText { display: grid; min-width: 0; }

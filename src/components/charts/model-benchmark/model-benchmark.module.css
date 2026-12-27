@@ -35,7 +35,7 @@
 .boat { position: absolute; top: 50%; width: var(--space-3); height: var(--space-3); transform: translate(-50%, -50%) rotate(45deg); background: var(--lane); transition: transform var(--duration-standard) var(--ease-standard); }
 .boat[data-done] { transform: translate(-50%, -50%) rotate(45deg) scale(1.25); }
 .cursor { position: absolute; inset-block: 0; width: var(--border-width); background: var(--text-secondary); pointer-events: none; }
-.text { min-height: calc(var(--lines) * 1.45em); max-height: calc(var(--lines) * 1.45em); margin: 0; overflow-y: auto; line-height: 1.45; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.text { min-height: calc(var(--lines) * 1.45em); max-height: calc(var(--lines) * 1.45em); margin: 0; overflow-y: auto; line-height: var(--leading-body); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .caret { display: inline-block; width: 2px; height: 1em; margin-inline-start: 1px; vertical-align: text-bottom; background: var(--foreground); animation: blink calc(var(--duration-ambient) * .6) steps(1, end) infinite; }
 .err { color: var(--danger); }
 .retry { margin-inline-start: var(--space-2); padding: 0; border: 0; background: transparent; color: var(--link-accent); font: inherit; text-decoration: underline; cursor: pointer; }

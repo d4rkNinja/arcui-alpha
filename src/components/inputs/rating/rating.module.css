@@ -1,16 +1,16 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-.field { display: grid; justify-items: start; gap: 6px; min-width: 0; }
-.label { color: var(--foreground); font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); letter-spacing: var(--tracking-body); }
-.row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; max-width: 100%; }
+.field { display: grid; justify-items: start; gap: var(--space-1-5); min-width: 0; }
+.label { color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); letter-spacing: var(--tracking-body); }
+.row { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); row-gap: var(--space-0-5); max-width: 100%; }
 /* Cells are wider than their stars; the negative inline margin lines the first star up with the label. */
-.stars { --cell: 36px; --glyph: 24px; display: inline-flex; gap: 2px; margin-inline: calc((var(--glyph) - var(--cell)) / 2); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.stars { --cell: 36px; --glyph: 24px; display: inline-flex; gap: var(--space-0-5); margin-inline: calc((var(--glyph) - var(--cell)) / 2); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .sm .stars { --cell: 28px; --glyph: 18px; }
 .lg .stars { --cell: 44px; --glyph: 30px; }
-.cell { position: relative; display: grid; width: var(--cell); height: var(--cell); flex: none; place-items: center; border-radius: calc(var(--radius-control) - 6px); }
+.cell { position: relative; display: grid; width: var(--cell); height: var(--cell); flex: none; place-items: center; border-radius: calc(var(--radius-control) - var(--radius-sm)); }
 /* The radio covers the cell; with half stars a second radio takes the leading half. */
 .hit { position: absolute; inset: 0; margin: 0; border: 0; border-radius: inherit; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hit:focus-visible { outline: none; }
-.half { z-index: 1; inset-inline-end: 50%; border-start-end-radius: 0; border-end-end-radius: 0; }
+.half { z-index: var(--z-raised); inset-inline-end: 50%; border-start-end-radius: 0; border-end-end-radius: 0; }
 .hit:disabled { cursor: default; }
 .lift { display: grid; width: var(--glyph); height: var(--glyph); pointer-events: none; }
 .base, .kept, .fill { display: grid; grid-area: 1 / 1; }

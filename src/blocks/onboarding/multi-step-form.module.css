@@ -25,7 +25,7 @@
 .title {
   margin: 0;
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--foreground);
 }
 
@@ -98,7 +98,7 @@
   border: 1px solid var(--border-strong);
   background: var(--surface);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--text-secondary);
   transition:
     background-color var(--duration-fast) var(--ease-standard),
@@ -113,7 +113,7 @@
 
 .current {
   color: var(--foreground);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .current .marker,
@@ -148,7 +148,7 @@
   padding: 0;
   margin-bottom: var(--space-1);
   font-size: var(--text-xl);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--foreground);
   outline: none;
 }
@@ -198,7 +198,7 @@
 .successTitle {
   margin: 0;
   font-size: var(--text-xl);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   outline: none;
 }
 

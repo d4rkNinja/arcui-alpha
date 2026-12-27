@@ -27,13 +27,13 @@
 
 .title {
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .count {
   color: var(--text-secondary);
   font-size: var(--text-xs);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   font-variant-numeric: tabular-nums;
 }
 
@@ -108,7 +108,7 @@
   border-left: var(--frame-border);
   color: var(--text-secondary);
   font-size: var(--text-xs);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   pointer-events: none;
 }
 

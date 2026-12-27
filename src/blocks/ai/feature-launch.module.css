@@ -39,7 +39,7 @@
 .noteRow { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: start; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-6); }
 .slice { display: block; width: 3.5rem; height: 2.625rem; color: var(--text-secondary); }
 .noteRow .docBody { padding: 0; }
-.docBody { margin: 0; padding: var(--space-4); font-size: var(--text-sm); line-height: 1.5; }
+.docBody { margin: 0; padding: var(--space-4); font-size: var(--text-sm); line-height: var(--leading-body); }
 .sel { border-radius: calc(var(--radius-control) / 6); background: color-mix(in oklab, var(--accent) 22%, transparent); color: inherit; }
 .working { color: var(--text-secondary); animation: pulse var(--duration-ambient) ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.45; } }

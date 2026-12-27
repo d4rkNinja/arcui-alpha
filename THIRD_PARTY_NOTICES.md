@@ -7,6 +7,7 @@ The free Arc components and blocks are MIT licensed according to Arc's published
 Local changes to vendored files:
 
 - Imports rewritten to this layout; `useReducedMotion` comes from the shared hook.
+- Literal spacing, radius, type, colour, layering and timing values replaced with tokens. `npm run vendor` re-applies the CSS rewrite; edits to `.tsx` files have to be reapplied by hand.
 - `calendar.module.css`: outside days keep full opacity for contrast.
 - `context-menu.tsx`: the trigger wrapper has `role="group"` and no `aria-expanded`.
 - `chat-thread.tsx`: the message list keeps list semantics (no `role="log"`), and the read receipt stack is `role="img"` so its label is allowed.

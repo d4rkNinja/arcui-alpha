@@ -241,7 +241,7 @@
   box-shadow: 0 0 0 var(--border-width) var(--cart-fly-ring);
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
-  line-height: 1;
+  line-height: var(--leading-none);
 }
 
 .cartLabel {
@@ -250,7 +250,7 @@
 
 .flying {
   position: fixed;
-  z-index: 9;
+  z-index: calc(var(--z-raised) + 8);
   pointer-events: none;
   background-size: cover;
   background-position: center;

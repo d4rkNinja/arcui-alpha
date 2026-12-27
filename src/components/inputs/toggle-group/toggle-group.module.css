@@ -6,8 +6,8 @@
 .group[aria-disabled="true"] { opacity: .52; }
 :global(:root[data-theme="dark"]) .group { --tg-fill: color-mix(in oklab, var(--control-on) 14%, var(--surface)); }
 
-.item { position: relative; display: inline-flex; min-width: var(--tg-h); height: var(--tg-h); flex: 0 0 auto; align-items: center; justify-content: center; border: 0; border-radius: var(--tg-radius); padding: 0 10px; background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
-.sm .item { padding: 0 8px; font-size: var(--text-xs); }
+.item { position: relative; display: inline-flex; min-width: var(--tg-h); height: var(--tg-h); flex: 0 0 auto; align-items: center; justify-content: center; border: 0; border-radius: var(--tg-radius); padding: 0 var(--space-2-5); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-none); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.sm .item { padding: 0 var(--space-2); font-size: var(--text-xs); }
 .item:disabled { cursor: not-allowed; opacity: .45; }
 @media (hover: hover) and (pointer: fine) {
   .item:hover:not(:disabled) { color: var(--foreground); }
@@ -18,7 +18,7 @@
 .item[data-state="on"]:focus-visible { background: transparent; }
 
 /* Label and icon give a small press; the item box itself never scales, so neighbours stay put. */
-.content { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; transition: transform var(--duration-spring) var(--ease-spring); }
+.content { position: relative; z-index: var(--z-raised); display: inline-flex; align-items: center; gap: var(--space-1-5); transition: transform var(--duration-spring) var(--ease-spring); }
 .content svg { flex: none; width: 16px; height: 16px; stroke-width: 1.75; }
 .sm .content svg { width: 14px; height: 14px; }
 .item:active:not(:disabled) .content { transform: scale(var(--press-scale, .96)); transition-duration: var(--duration-fast); transition-timing-function: var(--ease-standard); }

@@ -42,7 +42,7 @@
 .scrubLine { stroke: var(--text-muted); stroke-width: 1; }
 .scrubDot { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
 .scrubPrev { fill: var(--surface); stroke: var(--text-muted); stroke-width: 1.5; }
-.plot { position: absolute; z-index: 1; touch-action: pan-y; cursor: crosshair; border-radius: var(--radius-control); }
+.plot { position: absolute; z-index: var(--z-raised); touch-action: pan-y; cursor: crosshair; border-radius: var(--radius-control); }
 .readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-control); }
 .readout > div { min-width: 0; padding: var(--space-2) var(--space-3); }
 .readout > div + div { border-inline-start: var(--border-width) solid var(--border-subtle); }

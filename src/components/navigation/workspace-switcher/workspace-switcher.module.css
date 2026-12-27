@@ -1,15 +1,15 @@
 .demo { width: 100%; display: flex; justify-content: flex-start; align-items: flex-start; min-height: 30rem; padding-top: var(--space-6); }
 .root { position: relative; align-self: flex-start; width: 100%; max-width: 30rem; font-family: var(--font-body); font-size: var(--text-base); letter-spacing: var(--tracking-body); color: var(--foreground); }
-.tile { flex: none; display: inline-grid; place-items: center; width: var(--tile); height: var(--tile); font-size: var(--tile-font); border-radius: var(--radius-control); line-height: 1; overflow: hidden; }
-.tileBare { border: 1px solid var(--border-subtle); font-weight: 500; }
+.tile { flex: none; display: inline-grid; place-items: center; width: var(--tile); height: var(--tile); font-size: var(--tile-font); border-radius: var(--radius-control); line-height: var(--leading-none); overflow: hidden; }
+.tileBare { border: 1px solid var(--border-subtle); font-weight: var(--weight-medium); }
 .trigger { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; height: 3.5rem; padding: 0 var(--space-4) 0 var(--space-3); background: var(--surface); border: var(--frame-border); border-radius: var(--frame-radius); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
 .trigger:hover:not(:disabled) { background: var(--surface-muted); }
 .trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .trigger:disabled { opacity: 0.6; cursor: not-allowed; }
 .triggerOpen { border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: var(--frame-head); }
 .triggerMain { min-width: 0; display: flex; align-items: center; gap: var(--space-3); }
-.triggerText, .rowText { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
-.name, .rowName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-base); font-weight: 500; }
+.triggerText, .rowText { min-width: 0; display: flex; flex-direction: column; line-height: var(--leading-tight); }
+.name, .rowName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-base); font-weight: var(--weight-medium); }
 .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-size: var(--text-sm); }
 .shimmer { background: linear-gradient(90deg, var(--text-muted) 30%, var(--foreground) 50%, var(--text-muted) 70%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer calc(var(--duration-ambient)) linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
@@ -21,7 +21,7 @@
 .panel { display: block; }
 .view { display: flex; flex-direction: column; min-height: 20rem; }
 .band { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 2.5rem; padding: var(--space-1) var(--space-3); background: var(--frame-head); border-bottom: 1px solid var(--border-subtle); }
-.bandTitle { margin: 0; font-family: var(--font-display); font-size: var(--text-sm); font-weight: 500; }
+.bandTitle { margin: 0; font-family: var(--font-display); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .bandActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); }
 .action { display: inline-flex; align-items: center; gap: var(--space-2); height: 1.75rem; padding: 0 var(--space-2); border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); white-space: nowrap; cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
 .action:hover { color: var(--foreground); background: var(--accent-soft); }
@@ -37,7 +37,7 @@
 .list { position: relative; max-height: 15rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; scrollbar-width: none; }
 .list::-webkit-scrollbar { display: none; }
 .highlight { position: absolute; z-index: 0; top: 0; left: 0; right: 0; background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); pointer-events: none; list-style: none; }
-.row { position: relative; z-index: 1; box-sizing: border-box; border-bottom: 1px solid var(--border-subtle); cursor: pointer; }
+.row { position: relative; z-index: var(--z-raised); box-sizing: border-box; border-bottom: 1px solid var(--border-subtle); cursor: pointer; }
 .rowMain { min-width: 0; display: flex; align-items: center; gap: var(--space-3); }
 .rowText { flex: 1; }
 .rowSelected .rowName { color: var(--link-accent); }
@@ -52,7 +52,7 @@
 .input { flex: 1; min-width: 10rem; height: 2.5rem; padding: 0 var(--space-3); background: var(--surface); border: var(--frame-border); border-radius: var(--frame-radius); color: var(--foreground); font: inherit; outline: 0; }
 .input:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
 .input[aria-invalid='true'] { border-color: var(--danger); }
-.submit { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 2.5rem; padding: 0 var(--space-5); border: 0; border-radius: var(--frame-radius); background: var(--accent); color: var(--accent-foreground); font: inherit; font-weight: 500; cursor: pointer; transition: background var(--duration-fast) var(--ease-standard); }
+.submit { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 2.5rem; padding: 0 var(--space-5); border: 0; border-radius: var(--frame-radius); background: var(--accent); color: var(--accent-foreground); font: inherit; font-weight: var(--weight-medium); cursor: pointer; transition: background var(--duration-fast) var(--ease-standard); }
 .submit:hover { background: var(--accent-strong); }
 .submit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -9,7 +9,7 @@
 .list:focus-visible { outline: none; }
 .row { position: relative; isolation: isolate; overflow: hidden; }
 /* The content follows the finger by transform only; vertical pans stay with the page. */
-.content { position: relative; z-index: 10; display: flex; min-height: 64px; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); background: var(--surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.content { position: relative; z-index: var(--z-sticky); display: flex; min-height: 64px; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); background: var(--surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .content::after { position: absolute; right: 0; bottom: 0; left: var(--swipe-actions-inset, var(--space-4)); height: 1px; background: var(--border); content: ""; pointer-events: none; }
 .content img { -webkit-user-drag: none; }
 .body { min-width: 0; flex: 1 1 auto; }
@@ -33,17 +33,17 @@
 .anchor { position: absolute; top: 0; bottom: 0; width: 0; }
 .layer[data-side="trailing"] .anchor { left: 0; }
 .layer[data-side="leading"] .anchor { right: 0; }
-.glyph { position: absolute; top: 0; bottom: 0; left: calc(var(--swipe-action-width) / -2); display: flex; width: var(--swipe-action-width); flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.glyph { position: absolute; top: 0; bottom: 0; left: calc(var(--swipe-action-width) / -2); display: flex; width: var(--swipe-action-width); flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--space-0-5) + var(--space-px)); }
 .icon { display: grid; place-items: center; }
 .icon svg { width: 20px; height: 20px; }
-.label { font-size: var(--text-xs); font-weight: 500; letter-spacing: var(--tracking-body); line-height: var(--leading-body); white-space: nowrap; }
+.label { font-size: var(--text-xs); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-body); white-space: nowrap; }
 
 /* The menu grows from its trigger, matching the library dropdown. */
-.menu { --menu-x: 0px; --menu-y: -5px; position: relative; z-index: 60; min-width: 11rem; padding: 5px; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-raised); transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
+.menu { --menu-x: 0px; --menu-y: -5px; position: relative; z-index: var(--z-modal); min-width: 11rem; padding: calc(var(--space-1) + var(--space-px)); border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-raised); transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
 .menu[data-side="top"] { --menu-y: 5px; }
 .menu[data-state="open"] { animation: menu-fade-in var(--duration-fast) var(--ease-enter) both, menu-rise-in var(--duration-spring) var(--ease-spring) both; }
 .menu[data-state="closed"] { animation: menu-out var(--duration-instant) var(--ease-standard) both; }
-.item { position: relative; display: flex; min-height: 36px; align-items: center; gap: 10px; padding: 0 11px; border-radius: calc(var(--radius-panel) - 6px); color: var(--foreground); font-size: var(--text-sm); cursor: pointer; outline: none; transition: background-color var(--duration-instant) var(--ease-standard); }
+.item { position: relative; display: flex; min-height: 36px; align-items: center; gap: var(--space-2-5); padding: 0 calc(var(--space-2-5) + var(--space-px)); border-radius: calc(var(--radius-panel) - var(--radius-sm)); color: var(--foreground); font-size: var(--text-sm); cursor: pointer; outline: none; transition: background-color var(--duration-instant) var(--ease-standard); }
 .item[data-highlighted] { background: var(--surface-muted); }
 .item[data-tone="danger"] { color: var(--danger); }
 .item[data-tone="danger"][data-highlighted] { background: color-mix(in oklab, var(--danger) 8%, var(--surface-raised)); }

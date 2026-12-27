@@ -10,7 +10,7 @@
 .transcript { position: relative; display: grid; grid-template-columns: 5ch minmax(0, 1fr); column-gap: var(--space-3); align-items: start; min-height: calc(var(--text-lg) * 1.45 * 4); }
 .who { padding-top: calc(var(--space-1) / 2); color: var(--text-secondary); font-size: var(--text-xs); }
 .lineWrap { position: relative; min-width: 0; }
-.line { margin: 0; color: var(--foreground); font-size: var(--text-lg); line-height: 1.45; text-wrap: pretty; }
+.line { margin: 0; color: var(--foreground); font-size: var(--text-lg); line-height: var(--leading-body); text-wrap: pretty; }
 .transcript[data-speaker='user'] .line { color: var(--text-secondary); }
 .transcript[data-speaker='system'] .line { color: var(--text-muted); font-size: var(--text-sm); }
 .word { display: inline-block; }

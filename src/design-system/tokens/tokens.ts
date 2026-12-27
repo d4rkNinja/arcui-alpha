@@ -163,10 +163,18 @@ export const accent: Record<AccentName, { light: AccentSet; dark: AccentSet }> =
 }
 
 export const space = {
-  1: '.25rem', 2: '.5rem', 3: '.75rem', 4: '1rem', 5: '1.125rem', 6: '1.25rem', 8: '1.5rem',
-  10: '2rem', 12: '2.5rem', 16: '3rem', 20: '3.5rem', 24: '4rem',
+  px: '1px', '0-5': '.125rem', 1: '.25rem', '1-5': '.375rem', 2: '.5rem', '2-5': '.625rem', 3: '.75rem', '3-5': '.875rem',
+  4: '1rem', 5: '1.125rem', 6: '1.25rem', 7: '1.375rem', 8: '1.5rem', 9: '1.75rem', 10: '2rem', 11: '2.25rem',
+  12: '2.5rem', 14: '2.75rem', 16: '3rem', 20: '3.5rem', 24: '4rem',
 } as const
-export const radius = { control: '.875rem', panel: '1.25rem', surface: '1.5rem', pill: '9999px' } as const
+/**
+ * `control`, `panel`, `surface` and `pill` are the semantic radii that brand themes override. The t-shirt steps are fixed
+ * radii for details nested inside them, so a rounded brand does not turn every chip and swatch into a circle.
+ */
+export const radius = {
+  '2xs': '.125rem', xs: '.25rem', sm: '.375rem', md: '.5rem', lg: '.625rem', xl: '.75rem', '2xl': '.875rem', '3xl': '1rem', '4xl': '1.25rem',
+  control: '.875rem', panel: '1.25rem', surface: '1.5rem', pill: '9999px',
+} as const
 export const controlHeight = { xs: '1.75rem', sm: '2rem', md: '2.375rem', lg: '2.625rem' } as const
 export const size = {
   'icon-sm': '.875rem', 'icon-md': '1rem', 'icon-lg': '1.25rem', 'icon-xl': '1.5rem',
@@ -182,11 +190,15 @@ export const fontFamily = {
 } as const
 export const fontWeight = { regular: '400', medium: '500' } as const
 export const fontSize = {
-  xs: '.75rem', sm: '.8125rem', base: '.875rem', lg: '.9375rem', xl: '1.125rem',
+  '3xs': '.625rem', '2xs': '.6875rem', xs: '.75rem', sm: '.8125rem', base: '.875rem', lg: '.9375rem', xl: '1.125rem',
   '2xl': '1.25rem', '3xl': '1.5rem', '4xl': '2rem', '5xl': '2.5rem',
 } as const
-export const tracking = { display: '-.03em', body: '-.005em' } as const
-export const leading = { display: '1.1', body: '1.45' } as const
+export const tracking = { display: '-.03em', tight: '-.02em', snug: '-.01em', body: '-.005em', wide: '.05em', wider: '.08em' } as const
+export const leading = { none: '1', display: '1.1', tight: '1.25', snug: '1.35', body: '1.45', relaxed: '1.6', loose: '1.75' } as const
+/** Fixed line boxes, for rows that must align to a pixel height instead of scaling with their font size. */
+export const lineBox = { xs: '1rem', sm: '1.25rem', md: '1.5rem', lg: '1.75rem', xl: '2rem' } as const
+/** Pure black and white, identical in every theme: masks, QR codes and edges drawn over media. */
+export const staticColor = { white: 'oklch(100% 0 0)', black: 'oklch(0% 0 0)' } as const
 export const opacity = { disabled: '.5', muted: '.64', faint: '.16', wash: '.08' } as const
 export const zIndex = { base: '0', raised: '1', sticky: '10', header: '20', dropdown: '40', overlay: '50', modal: '60', toast: '70', tooltip: '80' } as const
 export const breakpoint = { xs: 320, sm: 375, md: 768, lg: 1024, xl: 1440 } as const
@@ -194,7 +206,9 @@ export const interaction = { 'press-scale': '.97', 'press-scale-icon': '.97', 'h
 export const accessibility = { 'focus-outline-width': '2px', 'focus-outline-offset': '2px', 'min-target': '2.75rem', 'min-contrast-text': '4.5' } as const
 
 /** Seconds for Motion, emitted as ms for CSS. */
-export const duration = { instant: 0.08, fast: 0.14, exit: 0.12, standard: 0.18, considered: 0.28, spring: 0.24, ambient: 1.6 } as const
+export const duration = { instant: 0.08, fast: 0.14, exit: 0.12, standard: 0.18, considered: 0.28, spring: 0.24, slow: 0.36, deliberate: 0.48, ambient: 1.6 } as const
+/** Periods for looping CSS animations. Kept out of `duration` because reduced motion zeroes those, and a loop needs its own branch. */
+export const loop = { spin: 0.7, pulse: 1.4, shimmer: 1.8, breathe: 2.4, drift: 40 } as const
 export const easing = {
   enter: [0.16, 1, 0.3, 1],
   standard: [0.22, 1, 0.36, 1],
@@ -234,6 +248,8 @@ export const spring = {
   resize: { type: 'spring', stiffness: 1156, damping: 68 },
   collapse: { type: 'spring', stiffness: 1764, damping: 84 },
   roll: { type: 'spring', visualDuration: 0.6, bounce: 0 },
+  /** A handle trailing the pointer on a soft tether. */
+  tether: { type: 'spring', stiffness: 420, damping: 36, mass: 0.7 },
   /** Gestures and celebratory moments only. */
   playful: { type: 'spring', visualDuration: 0.36, bounce: 0.22 },
 } as const
@@ -259,7 +275,7 @@ export const density: Record<Density, Record<string, string>> = {
 }
 
 /**
- * The house style of the original items (blocks, screens and the components that are not vendored from Arc).
+ * The house style of the original items (blocks and the components that are not vendored from Arc).
  * Their roots carry `data-house`: a squared, hairline framed look with its own pine accent. The accent applies only while
  * the app keeps the default one, so choosing any other accent still recolours everything.
  */

@@ -1,14 +1,14 @@
 .card { container-type: inline-size; width: 100%; max-width: 46rem; overflow: hidden; background: var(--surface); border: var(--frame-border); border-radius: var(--frame-radius); color: var(--foreground); font-family: var(--font-body); font-size: var(--text-base); letter-spacing: var(--tracking-body); }
 .band { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: 1px solid var(--border-subtle); }
 .bandText { min-width: 0; }
-.title { margin: 0; font-family: var(--font-display); font-size: var(--text-base); font-weight: 500; line-height: 1.3; }
+.title { margin: 0; font-family: var(--font-display); font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
 .description { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
 .version { flex: none; color: var(--text-secondary); font-size: var(--text-sm); }
 .body { display: grid; grid-template-columns: 11rem minmax(0, 1fr); }
 .fwTabs { display: flex; flex-direction: column; border-right: 1px solid var(--border-subtle); background: var(--surface); }
 .fwTab, .pmTab { position: relative; display: inline-flex; align-items: center; min-width: 0; border: 0; background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
 .fwTab { height: 2.75rem; padding: 0 var(--space-4); border-bottom: 1px solid var(--border-subtle); text-align: left; }
-.pmTab { height: 2rem; padding: 0 var(--space-3); font-size: var(--text-sm); font-weight: 500; }
+.pmTab { height: 2rem; padding: 0 var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .fwTab:hover, .pmTab:hover { color: var(--foreground); }
 .fwTab:focus-visible, .pmTab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .tabOn { color: var(--foreground); }
@@ -16,7 +16,7 @@
 .thumb { position: absolute; z-index: 0; pointer-events: none; }
 .fwThumb { inset: 0; background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
 .pmThumb { inset: auto 0 0 0; height: 2px; background: var(--accent); }
-.tabInner { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; white-space: nowrap; }
+.tabInner { position: relative; z-index: var(--z-raised); display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; white-space: nowrap; }
 .mark { flex: none; }
 .pmTabs { display: flex; }
 .content { min-width: 0; }
@@ -27,12 +27,12 @@
 .stepIcon { display: inline-grid; place-items: center; align-self: stretch; border-right: 1px solid var(--border-subtle); color: var(--text-secondary); }
 .stepIconInner { display: inline-grid; place-items: center; }
 .stepText { min-width: 0; padding: var(--space-2) 0; }
-.stepTitle { margin: 0; font-size: var(--text-base); font-weight: 500; line-height: 1.3; }
-.stepDesc { margin: 0; min-height: 1.1rem; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.3; }
+.stepTitle { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
+.stepDesc { margin: 0; min-height: 1.1rem; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-tight); }
 .descInner { display: inline-flex; align-items: center; gap: var(--space-1); }
 .descError { color: var(--danger); }
 .stepTools { display: flex; align-items: center; gap: var(--space-2); }
-.generate { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 7rem; height: 2rem; padding: 0 var(--space-3); border: 0; border-radius: var(--frame-radius); background: var(--accent); color: var(--accent-foreground); font: inherit; font-size: var(--text-sm); font-weight: 500; cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
+.generate { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 7rem; height: 2rem; padding: 0 var(--space-3); border: 0; border-radius: var(--frame-radius); background: var(--accent); color: var(--accent-foreground); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
 .generate:hover:not(:disabled) { background: var(--accent-strong); }
 .generate:active:not(:disabled) { transform: scale(0.98); }
 .generate:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -46,7 +46,7 @@
 .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .copyGlyph { display: inline-grid; place-items: center; }
 .blockBody { min-height: calc(var(--lines, 1) * 1.6em + var(--space-6)); overflow: hidden; background: var(--surface); }
-.pre { margin: 0; padding: var(--space-3) var(--space-4); overflow-x: auto; font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.6; letter-spacing: 0; tab-size: 2; color: var(--foreground); }
+.pre { margin: 0; padding: var(--space-3) var(--space-4); overflow-x: auto; font-family: var(--font-mono); font-size: var(--text-sm); line-height: var(--leading-relaxed); letter-spacing: 0; tab-size: 2; color: var(--foreground); }
 .pre:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .pre code { display: block; width: max-content; min-width: 100%; font: inherit; }
 .codeLine { display: flex; }
@@ -60,7 +60,7 @@
 .tName { color: color-mix(in oklab, var(--tone-orchid) 55%, var(--foreground)); }
 .tEnv { color: color-mix(in oklab, var(--tone-amber) 60%, var(--foreground)); }
 .tCmd { color: color-mix(in oklab, var(--tone-sky) 60%, var(--foreground)); }
-.tSub { font-weight: 500; }
+.tSub { font-weight: var(--weight-medium); }
 .keyChip { display: inline-block; vertical-align: bottom; overflow: hidden; white-space: nowrap; border-radius: var(--radius-control); background: var(--accent-soft); color: var(--link-accent); }
 .keyFresh { animation: tint calc(var(--duration-ambient) * 2) var(--ease-standard) both; }
 @keyframes tint { 0%, 60% { background: color-mix(in oklab, var(--link-accent) 18%, var(--surface)); } 100% { background: transparent; } }

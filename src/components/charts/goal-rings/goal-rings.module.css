@@ -142,7 +142,7 @@
 
 .big {
   font-size: var(--text-3xl);
-  line-height: 1.1;
+  line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
   font-variant-numeric: tabular-nums;
 }

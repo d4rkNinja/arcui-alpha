@@ -8,26 +8,26 @@
 }
 .band { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3) var(--space-4); flex-wrap: wrap; padding: var(--space-3) var(--space-5); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border); }
 .grow { flex: 1 1 14rem; min-width: 0; }
-.title { margin: 0; font-size: var(--text-base); font-weight: 500; }
+.title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
 .muted { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
 .layout { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); }
 .margin { display: grid; align-content: start; border-inline-end: var(--border-width) solid var(--border-subtle); }
 .kpis { margin: 0; display: grid; }
 .kpi { display: grid; gap: var(--space-1); align-content: start; padding: var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); min-width: 0; }
-.kpi dt { font-size: var(--text-sm); font-weight: 500; }
+.kpi dt { font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .kpi dd { margin: 0; }
-.big { font-size: var(--text-2xl); line-height: 1.2; }
+.big { font-size: var(--text-2xl); line-height: var(--leading-tight); }
 .delta { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); color: color-mix(in oklab, var(--success) 70%, var(--foreground)); }
 .delta[data-down] { color: var(--danger); }
 .delta[data-down] svg { transform: scaleY(-1); }
 .note { margin: 0; font-size: var(--text-xs); color: var(--text-secondary); }
 .reading { display: grid; gap: var(--space-2); padding: var(--space-4); }
-.readingTitle { margin: 0; font-size: var(--text-sm); font-weight: 500; }
+.readingTitle { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .readout { margin: 0; min-height: 3.5rem; font-size: var(--text-sm); color: var(--text-secondary); }
 
 .plot { min-width: 0; display: grid; align-content: start; }
 .plotBar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); }
-.plotTitle { font-size: var(--text-sm); font-weight: 500; }
+.plotTitle { font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .scroll { overflow-x: auto; overflow-y: hidden; padding: var(--space-4); overscroll-behavior-x: contain; scrollbar-width: thin; }
 .stage { min-width: 32rem; padding-inline-end: var(--space-4); }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
@@ -35,7 +35,7 @@
 .rowLabel { font-size: var(--text-sm); color: var(--text-secondary); white-space: nowrap; }
 .size { font-size: var(--text-sm); color: var(--text-secondary); text-align: end; padding-inline-end: var(--space-3); }
 .avg { margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--border-width) solid var(--border); }
-.avg .rowLabel, .avg .size { color: var(--foreground); font-weight: 500; }
+.avg .rowLabel, .avg .size { color: var(--foreground); font-weight: var(--weight-medium); }
 .axis { padding-bottom: var(--space-1); border-bottom: var(--border-width) solid var(--border-subtle); }
 .axis .axisTitle { grid-column: 1 / span 2; font-size: var(--text-xs); color: var(--text-secondary); }
 .axisNum { text-align: center; font-size: var(--text-xs); color: var(--text-secondary); }

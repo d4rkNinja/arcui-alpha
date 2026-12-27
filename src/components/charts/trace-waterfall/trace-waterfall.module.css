@@ -39,14 +39,14 @@
   pointer-events: none;
 }
 .grid { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--border-subtle); }
-.playhead { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--trace); z-index: 2; }
-.link { position: absolute; width: 0; z-index: 1; }
+.playhead { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--trace); z-index: calc(var(--z-raised) + 1); }
+.link { position: absolute; width: 0; z-index: var(--z-raised); }
 .linkBase,
 .linkLit { position: absolute; inset: 0; border-left: 1px dashed var(--border-strong); }
 .linkLit { border-left: 2px solid var(--trace); }
 .joint {
   position: absolute;
-  z-index: 1;
+  z-index: var(--z-raised);
   width: var(--space-2);
   height: var(--space-2);
   margin-left: calc(var(--space-1) * -1);
@@ -125,7 +125,7 @@
 .marker {
   position: absolute;
   top: var(--bar-y);
-  z-index: 3;
+  z-index: calc(var(--z-raised) + 2);
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -162,7 +162,7 @@
   position: absolute;
   top: 100%;
   right: var(--space-3);
-  z-index: 4;
+  z-index: calc(var(--z-raised) + 3);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-control);
   background: var(--foreground);
@@ -200,7 +200,7 @@
   .who { grid-area: 1 / 1; padding-top: var(--space-2); }
   .time { grid-area: 1 / 2; padding-top: var(--space-2); }
   .track { grid-area: 1 / 1 / -1 / -1; height: 100%; }
-  .who, .time { position: relative; z-index: 1; }
+  .who, .time { position: relative; z-index: var(--z-raised); }
   .axis { grid-template-columns: minmax(0, 1fr); }
   .axis > span:first-child, .axis > span:last-child { display: none; }
 }

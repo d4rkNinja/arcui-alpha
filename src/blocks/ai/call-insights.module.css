@@ -30,7 +30,7 @@
 
 /* Written note */
 .noteBody { padding: var(--space-3) var(--space-4) var(--space-4); }
-.summary { position: relative; margin: 0; font-size: var(--text-base); line-height: 1.55; }
+.summary { position: relative; margin: 0; font-size: var(--text-base); line-height: var(--leading-relaxed); }
 .w { opacity: 0; }
 .w[data-read] { opacity: 1; }
 .w[data-fresh][data-read] { animation: wfade var(--duration-fast) var(--ease-enter); }
@@ -84,7 +84,7 @@
 .qHead { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }
 .qType { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--accent-strong); font-weight: var(--weight-medium); }
 .qAt { font-variant-numeric: tabular-nums; }
-.qText { margin: var(--space-2) 0 0; min-height: 6em; font-size: var(--text-lg); line-height: 1.45; }
+.qText { margin: var(--space-2) 0 0; min-height: 6em; font-size: var(--text-lg); line-height: var(--leading-body); }
 .qBy { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--text-xs); }
 .qAvatar { flex: none; border-radius: 50%; object-fit: cover; }
 .qName { font-weight: var(--weight-medium); }

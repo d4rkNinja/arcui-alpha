@@ -1,9 +1,9 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* Every shape is the same box with different settings, so a status change is a morph rather than a swap. */
-.root { --sd-size: 10px; --sd-stroke: 1.5px; --sd-cutout: var(--status-dot-cutout, var(--surface)); display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); letter-spacing: var(--tracking-body); vertical-align: middle; white-space: nowrap; }
-.sm { --sd-size: 8px; --sd-stroke: 1.25px; gap: 6px; font-size: var(--text-xs); }
+.root { --sd-size: 10px; --sd-stroke: 1.5px; --sd-cutout: var(--status-dot-cutout, var(--surface)); display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); letter-spacing: var(--tracking-body); vertical-align: middle; white-space: nowrap; }
+.sm { --sd-size: 8px; --sd-stroke: 1.25px; gap: var(--space-1-5); font-size: var(--text-xs); }
 .md { --sd-size: 10px; }
-.lg { --sd-size: 12px; --sd-stroke: 1.75px; gap: 8px; }
+.lg { --sd-size: 12px; --sd-stroke: 1.75px; gap: var(--space-2); }
 
 .root[data-tone="success"] { --sd-tone: var(--success); }
 .root[data-tone="info"] { --sd-tone: var(--info, var(--accent)); }

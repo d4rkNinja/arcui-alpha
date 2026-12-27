@@ -13,7 +13,7 @@
 .head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border-strong); }
 .mark { display: grid; place-items: center; width: var(--icon-xl); height: var(--icon-xl); flex: none; }
 .who { min-width: 0; flex: 1; }
-.name { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: 1.35; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.name { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sub { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .badge {

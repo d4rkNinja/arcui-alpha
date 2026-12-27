@@ -178,7 +178,7 @@
 
 .caption { display: grid; gap: var(--space-2); padding: var(--space-4); min-height: 7rem; align-content: start; }
 .captionTitle { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--foreground); }
-.captionLine { font-size: var(--text-sm); line-height: 1.45; color: var(--text-secondary); text-wrap: pretty; }
+.captionLine { font-size: var(--text-sm); line-height: var(--leading-body); color: var(--text-secondary); text-wrap: pretty; }
 
 @keyframes chipIn {
   from { opacity: 0; transform: translateY(4px); }

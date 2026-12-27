@@ -1,5 +1,5 @@
 .root { position: relative; flex: none; display: inline-block; }
-.surface { position: absolute; top: 0; z-index: 4; overflow: hidden; box-sizing: border-box; background: var(--surface); color: var(--foreground); border: var(--border-width) solid var(--border-strong); border-radius: var(--frame-radius); transition: background-color var(--duration-considered) var(--ease-standard), border-color var(--duration-considered) var(--ease-standard), box-shadow var(--duration-considered) var(--ease-standard); }
+.surface { position: absolute; top: 0; z-index: calc(var(--z-raised) + 3); overflow: hidden; box-sizing: border-box; background: var(--surface); color: var(--foreground); border: var(--border-width) solid var(--border-strong); border-radius: var(--frame-radius); transition: background-color var(--duration-considered) var(--ease-standard), border-color var(--duration-considered) var(--ease-standard), box-shadow var(--duration-considered) var(--ease-standard); }
 .surface[data-phase='panel'], .surface[data-phase='sent'] { background: var(--surface-raised); color: var(--foreground); border: var(--frame-border); box-shadow: var(--shadow-floating); }
 .face { position: absolute; top: 0; right: 0; transform-origin: top right; }
 .root[data-align='start'] .face { right: auto; left: 0; transform-origin: top left; }
@@ -81,7 +81,7 @@
 .sentText { margin: 0; font-size: var(--text-sm); min-width: 0; }
 .done { height: 32px; padding: 0 var(--space-4); border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); cursor: pointer; }
 
-.sheetLayer { position: fixed; inset: 0; z-index: 9; }
+.sheetLayer { position: fixed; inset: 0; z-index: calc(var(--z-raised) + 8); }
 .scrim { position: absolute; inset: 0; background: var(--scrim); }
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 90vh; overflow: auto; background: var(--surface-raised); color: var(--foreground); border-top: var(--frame-border); border-radius: var(--frame-radius) var(--frame-radius) 0 0; box-shadow: var(--shadow-floating); }
 .grabber { display: grid; place-items: center; height: 24px; cursor: grab; touch-action: none; }

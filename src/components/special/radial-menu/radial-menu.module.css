@@ -9,7 +9,7 @@
 
 .trigger {
   position: relative;
-  z-index: 4;
+  z-index: calc(var(--z-raised) + 3);
   display: grid;
   place-items: center;
   width: 100%;
@@ -48,7 +48,7 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  z-index: 3;
+  z-index: calc(var(--z-raised) + 2);
   width: 0;
   height: 0;
   pointer-events: none;
@@ -126,7 +126,7 @@
 
 .pillAnchor {
   position: absolute;
-  z-index: 2;
+  z-index: calc(var(--z-raised) + 1);
   transform: translate(-50%, -50%);
 }
 

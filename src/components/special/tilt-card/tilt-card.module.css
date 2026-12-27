@@ -49,17 +49,17 @@
 
 .front { position: relative; display: flex; flex-direction: column; height: 100%; box-sizing: border-box; }
 .band { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: var(--frame-border); }
-.society { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 500; color: var(--foreground); }
-.badge { padding: var(--space-1) var(--space-3); font-size: var(--text-xs); font-weight: 500; color: var(--accent-strong); background: var(--accent-subtle); border-radius: var(--radius-pill); }
+.society { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--foreground); }
+.badge { padding: var(--space-1) var(--space-3); font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--accent-strong); background: var(--accent-subtle); border-radius: var(--radius-pill); }
 .body { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: var(--space-4); }
 .map { display: block; width: 100%; height: auto; aspect-ratio: 200 / 110; object-fit: cover; border: var(--frame-border); border-radius: var(--frame-radius); }
 .identity { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-4); }
-.name { font-size: var(--text-lg); font-weight: 500; color: var(--foreground); }
+.name { font-size: var(--text-lg); font-weight: var(--weight-medium); color: var(--foreground); }
 .tier { font-size: var(--text-sm); color: var(--text-secondary); }
 .ledger { margin: auto 0 0; font-size: var(--text-sm); }
 .ledger div { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: var(--frame-border); }
 .ledger dt { color: var(--text-secondary); }
-.ledger dd { margin: 0; font-weight: 500; }
+.ledger dd { margin: 0; font-weight: var(--weight-medium); }
 
 .rules { margin: 0; padding: 0; list-style: none; counter-reset: rule; font-size: var(--text-sm); }
 .rules li { display: grid; grid-template-columns: var(--space-6) 1fr; padding: var(--space-3) 0; border-bottom: var(--frame-border); counter-increment: rule; }

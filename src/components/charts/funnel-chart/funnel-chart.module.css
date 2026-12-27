@@ -11,7 +11,7 @@
 .rowName { padding: var(--space-1) 0; color: var(--text-muted); font-size: var(--text-xs); }
 .cells { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); min-width: 0; }
 .cell { overflow: hidden; padding: var(--space-1) var(--space-2); color: var(--foreground); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; transition: background-color var(--duration-fast) var(--ease-standard); }
-.cellHead { color: var(--text-secondary); white-space: normal; overflow-wrap: break-word; text-wrap: balance; line-height: 1.25; }
+.cellHead { color: var(--text-secondary); white-space: normal; overflow-wrap: break-word; text-wrap: balance; line-height: var(--leading-tight); }
 .cellOn { background: var(--surface-muted); }
 .cellOn.cellHead { color: var(--foreground); font-weight: var(--weight-medium); }
 .heads { display: flex; flex-direction: column; min-width: 0; }

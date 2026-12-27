@@ -229,14 +229,14 @@
 
 .dots {
   font-size: var(--text-xs);
-  letter-spacing: 0.1em;
+  letter-spacing: var(--tracking-wider);
   color: var(--ink-soft);
 }
 
 .last {
   font-family: var(--font-mono);
   font-size: var(--text-xl);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-wide);
 }
 
 .activity {

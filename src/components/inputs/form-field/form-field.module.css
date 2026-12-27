@@ -1,8 +1,8 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 .field { display: grid; align-content: start; min-width: 0; }
-.label { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); color: var(--foreground); font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); letter-spacing: var(--tracking-body); }
+.label { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); letter-spacing: var(--tracking-body); }
 .field[data-disabled] .label { color: var(--text-muted); }
-.marker { color: var(--text-muted); font-size: var(--text-xs); font-weight: 400; }
+.marker { color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-regular); }
 
 /* Native controls take the same shape as Input, Textarea and Select, so a field looks the same with or without the wrapper. */
 .control { position: relative; display: grid; min-width: 0; }
@@ -28,9 +28,9 @@
 .footer { display: flex; align-items: flex-start; gap: var(--space-3); padding-top: var(--space-2); font-size: var(--text-xs); line-height: var(--leading-body); }
 .messageSlot { flex: 1; min-width: 0; min-height: calc(var(--text-xs) * 1.4); }
 .messageStack { display: grid; }
-.message { display: flex; grid-area: 1 / 1; align-items: flex-start; gap: 6px; min-width: 0; margin: 0; color: var(--text-muted); }
+.message { display: flex; grid-area: 1 / 1; align-items: flex-start; gap: var(--space-1-5); min-width: 0; margin: 0; color: var(--text-muted); }
 /* Centers the 14px icon on the first 1.4 line of xs text. */
-.message > svg { flex: 0 0 auto; margin-top: calc((var(--text-xs) * 1.4 - 14px) / 2); }
+.message > svg { flex: 0 0 auto; margin-top: calc((var(--text-xs) * 1.4 - var(--space-3-5)) / 2); }
 .message[data-tone="error"] { color: var(--danger); }
 .message[data-tone="success"] { color: var(--success); }
 .message > span { min-width: 0; overflow-wrap: anywhere; }

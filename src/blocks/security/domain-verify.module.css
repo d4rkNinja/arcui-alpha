@@ -29,8 +29,8 @@
 .title {
   margin: 0;
   font-size: var(--text-base);
-  font-weight: 500;
-  line-height: 1.4;
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
 }
 
 .desc {
@@ -72,7 +72,7 @@
 
 .railItem[data-state='active'] {
   color: var(--foreground);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .railItem[data-state='done'] {
@@ -194,8 +194,8 @@
 
 .domainName {
   font-size: var(--text-base);
-  font-weight: 500;
-  line-height: 1.3;
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -318,7 +318,7 @@
   border-radius: var(--frame-radius);
   background: var(--frame-head);
   color: var(--text-secondary);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .recText {
@@ -335,7 +335,7 @@
 }
 
 .nameCell {
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .valueCell {
@@ -407,7 +407,7 @@
 }
 
 .hintInner strong {
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--foreground);
 }
 

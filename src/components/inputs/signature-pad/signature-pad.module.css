@@ -3,7 +3,7 @@
   --ink-black: var(--foreground);
   --ink-blue: oklch(46% .17 262);
   --ink-violet: oklch(49% .2 292);
-  display: grid; gap: 10px; width: 100%; min-width: 0; font-family: var(--font-body); letter-spacing: var(--tracking-body);
+  display: grid; gap: var(--space-2-5); width: 100%; min-width: 0; font-family: var(--font-body); letter-spacing: var(--tracking-body);
 }
 :global(:root[data-theme="dark"]) .root { --ink-blue: oklch(76% .12 258); --ink-violet: oklch(77% .13 295); }
 
@@ -34,7 +34,7 @@
 /* The squeegee edge that clears the ink as it crosses the pad. */
 .sweep { position: absolute; inset: 0; pointer-events: none; }
 .sweep::before {
-  content: ""; position: absolute; top: 8%; bottom: 8%; left: -1px; width: 2px; border-radius: 2px;
+  content: ""; position: absolute; top: 8%; bottom: 8%; left: -1px; width: 2px; border-radius: var(--radius-2xs);
   background: var(--foreground); opacity: .5;
 }
 .sweep::after {
@@ -42,11 +42,11 @@
   background: linear-gradient(to right, transparent, color-mix(in oklab, var(--foreground) 5%, transparent));
 }
 
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.group { display: flex; align-items: center; gap: 2px; }
-.divider { width: 1px; height: 20px; margin: 0 6px; background: var(--border); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.group { display: flex; align-items: center; gap: var(--space-0-5); }
+.divider { width: 1px; height: 20px; margin: 0 var(--space-1-5); background: var(--border); }
 
-.choice { display: flex; align-items: center; gap: 2px; }
+.choice { display: flex; align-items: center; gap: var(--space-0-5); }
 .option {
   position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-pill);
   background: transparent; color: var(--foreground); cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -60,10 +60,10 @@
 .toolbar .iconButton { width: 36px; padding: 0; }
 .swap { display: grid; place-items: center; }
 
-.exports { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-.exportLabel { margin-right: 4px; color: var(--text-muted); font-size: var(--text-xs); }
+.exports { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1-5); }
+.exportLabel { margin-right: var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }
 .exports .export { width: 88px; }
-.exportContent { display: inline-flex; grid-area: 1 / 1; align-items: center; justify-content: center; gap: 6px; }
+.exportContent { display: inline-flex; grid-area: 1 / 1; align-items: center; justify-content: center; gap: var(--space-1-5); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -77,6 +77,6 @@
   .toolbar { justify-content: center; }
   .toolbar .iconButton, .option { width: 44px; height: 44px; }
   .choice, .group { gap: 0; }
-  .divider { margin: 0 4px; }
+  .divider { margin: 0 var(--space-1); }
   .exports { justify-content: center; }
 }

@@ -35,10 +35,10 @@
   background: var(--badge-background);
   font-family: var(--font-body);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.005em;
-  line-height: 1;
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-none);
   white-space: nowrap;
   /* Clip keeps the corners clean while the badge morphs around swapped text. */
   overflow: clip;
@@ -50,12 +50,12 @@
 :global(:root[data-theme="dark"]) .outline { --badge-border: color-mix(in oklab, var(--badge-tone) 22%, var(--border)); }
 
 /* Sizes on the four point grid. The leading edge tightens beside a mark so the visual padding matches the trailing edge. */
-.sm { --badge-height: 20px; --badge-radius: 8px; --badge-pad: 8px; --badge-gap: 4px; --badge-icon: 12px; --badge-dot: 5px; font-size: 11px; }
+.sm { --badge-height: 20px; --badge-radius: 8px; --badge-pad: 8px; --badge-gap: 4px; --badge-icon: 12px; --badge-dot: 5px; font-size: var(--text-2xs); }
 .md { --badge-height: 24px; --badge-radius: 8px; --badge-pad: 10px; --badge-gap: 5px; --badge-icon: 14px; --badge-dot: 6px; }
 .lg { --badge-height: 28px; --badge-radius: 7px; --badge-pad: 12px; --badge-gap: 6px; --badge-icon: 16px; --badge-dot: 7px; font-size: var(--text-sm); }
 /* Full round ends, the original look. Declared after the sizes so it wins over their radius. */
 .pill { --badge-radius: var(--radius-pill); }
-.withIcon { padding-inline-start: calc(var(--badge-pad) - 2px); }
+.withIcon { padding-inline-start: calc(var(--badge-pad) - var(--space-0-5)); }
 .withDot { padding-inline-start: calc(var(--badge-pad) - 1px); }
 
 /* Flex all the way down: an inline box here would sit on a text baseline and push the label off centre. */
@@ -126,7 +126,7 @@
     border-color: color-mix(in oklab, var(--v2-ink) 38%, transparent);
   }
 }
-:root .sm { --badge-height: 18px; --badge-pad: 6px; --badge-icon: 12px; font-size: 11px; }
+:root .sm { --badge-height: 18px; --badge-pad: 6px; --badge-icon: 12px; font-size: var(--text-2xs); }
 :root .md { --badge-height: 22px; --badge-pad: var(--space-2); --badge-icon: 14px; font-size: var(--v2-text-caption); }
 :root .lg { --badge-height: 26px; --badge-pad: 10px; --badge-icon: 16px; font-size: var(--v2-text-label); }
 :root .withDot { padding-inline-start: var(--badge-pad); }
@@ -135,8 +135,8 @@
 /* Leave the shared Button's enlarged touch target outside the pill. */
 :root .badge:has(> .remove) {
   overflow: visible;
-  padding-inline-end: 2px;
-  gap: 2px;
+  padding-inline-end: var(--space-0-5);
+  gap: var(--space-0-5);
 }
 :root .badge > .remove:enabled {
   --button-size: calc(var(--badge-height) - 6px);

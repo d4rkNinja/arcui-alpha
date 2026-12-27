@@ -19,7 +19,7 @@
   background: var(--frame-head);
   border-bottom: var(--border-width) solid var(--border);
 }
-.title { margin: 0; font-size: var(--text-sm); font-weight: 500; }
+.title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .primary, .ghost {
   display: inline-flex;
@@ -29,7 +29,7 @@
   padding: var(--space-2) var(--space-3);
   font: inherit;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   border-radius: var(--frame-radius);
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard);
@@ -54,14 +54,14 @@
   gap: var(--space-2);
   margin: 0;
   font-size: var(--text-4xl);
-  font-weight: 500;
-  line-height: 1.1;
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-display);
   font-variant-numeric: tabular-nums;
 }
 .roll { display: inline-flex; }
 .slot { position: relative; display: inline-flex; overflow: hidden; }
 .digit { display: inline-block; }
-.suffix { font-size: var(--text-xs); font-weight: 500; color: var(--text-secondary); }
+.suffix { font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-secondary); }
 .count { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
 
 .ledger { display: grid; border-top: var(--border-width) solid var(--border); }
@@ -135,8 +135,8 @@
 .icon { display: grid; place-items: center; flex: none; color: var(--text-secondary); }
 .work { color: var(--success); }
 .who { display: grid; flex: 1; min-width: 0; }
-.name { font-size: var(--text-sm); font-weight: 500; }
-.tag { margin-inline-start: var(--space-1); font-size: var(--text-xs); font-weight: 400; color: var(--text-secondary); }
+.name { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.tag { margin-inline-start: var(--space-1); font-size: var(--text-xs); font-weight: var(--weight-regular); color: var(--text-secondary); }
 .sub { font-size: var(--text-xs); color: var(--text-secondary); }
 .chip {
   flex: none;
@@ -153,7 +153,7 @@
   gap: var(--space-1);
   flex: none;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
 }
 .lane {

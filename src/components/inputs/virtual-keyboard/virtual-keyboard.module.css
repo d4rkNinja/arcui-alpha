@@ -36,7 +36,7 @@
 .title {
   color: var(--foreground);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .count {
@@ -72,8 +72,8 @@
   padding: var(--space-3) var(--space-4);
   color: var(--foreground);
   font-size: var(--text-lg);
-  font-weight: 400;
-  line-height: 1.4;
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-snug);
   text-align: left;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -151,7 +151,7 @@
   color: var(--foreground);
   font: inherit;
   font-size: var(--text-sm);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -179,7 +179,7 @@
 }
 
 .legend {
-  line-height: 1;
+  line-height: var(--leading-none);
 }
 
 .small .face {

@@ -38,12 +38,12 @@
   margin: 0;
   font-size: var(--text-base);
   font-weight: var(--weight-medium);
-  line-height: 1.4;
+  line-height: var(--leading-snug);
   color: var(--foreground);
   overflow-wrap: anywhere;
 }
 .number { color: var(--text-secondary); font-weight: var(--weight-regular); }
-.facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: var(--space-2) 0 0; color: var(--text-secondary); line-height: 1.6; overflow-wrap: anywhere; }
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: var(--space-2) 0 0; color: var(--text-secondary); line-height: var(--leading-relaxed); overflow-wrap: anywhere; }
 .ref {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -200,7 +200,7 @@
   background: var(--surface-muted);
   color: var(--text-muted);
   padding: var(--space-2) var(--space-5);
-  line-height: 1.5;
+  line-height: var(--leading-body);
   font-family: var(--font-body);
 }
 .row {
@@ -218,7 +218,7 @@
 .gutter {
   position: sticky;
   inset-inline-start: 0;
-  z-index: 1;
+  z-index: var(--z-raised);
   appearance: none;
   border: 0;
   background: var(--gutter-bg);
@@ -288,7 +288,7 @@
   grid-template-columns: var(--space-8) minmax(0, 1fr);
   gap: var(--space-3);
 }
-.who { line-height: 1.4; }
+.who { line-height: var(--leading-snug); }
 .body { margin: var(--space-1) 0 0; color: var(--text-secondary); overflow-wrap: anywhere; }
 .suggestion {
   margin-inline-start: calc(var(--space-8) + var(--space-3));

@@ -16,7 +16,7 @@
 .field:focus-within { border-color: var(--accent); }
 .input { flex: 1 1 8rem; min-width: 0; height: var(--space-8); border: 0; outline: 0; background: none; color: var(--foreground); font: inherit; font-size: var(--text-sm); }
 .input::placeholder { color: var(--text-muted); }
-.list { position: absolute; inset-inline: 0; top: calc(100% + var(--space-1)); z-index: 5; display: flex; flex-direction: column; margin: 0; padding: var(--space-1); list-style: none; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface-raised); box-shadow: var(--shadow-floating); transform-origin: top; }
+.list { position: absolute; inset-inline: 0; top: calc(100% + var(--space-1)); z-index: calc(var(--z-raised) + 4); display: flex; flex-direction: column; margin: 0; padding: var(--space-1); list-style: none; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface-raised); box-shadow: var(--shadow-floating); transform-origin: top; }
 .option { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); cursor: pointer; }
 .option[data-active] { background: var(--accent-subtle); }
 .option[aria-disabled="true"] { cursor: default; opacity: var(--opacity-disabled); }

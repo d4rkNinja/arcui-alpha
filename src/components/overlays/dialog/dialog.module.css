@@ -1,7 +1,7 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-.overlay { position: fixed; inset: 0; z-index: 50; background: oklch(10% 0 0 / .46); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: oklch(10% 0 0 / .46); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
 /* Centered with auto margins (like a native modal dialog) so transform stays free for the entrance spring. */
-.content { position: fixed; z-index: 51; inset: 0; width: min(calc(100vw - var(--space-8)), 440px); height: fit-content; max-height: calc(100vh - var(--space-8)); max-height: calc(100dvh - var(--space-8)); margin: auto; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); }
+.content { position: fixed; z-index: calc(var(--z-overlay) + 1); inset: 0; width: min(calc(100vw - var(--space-8)), 440px); height: fit-content; max-height: calc(100vh - var(--space-8)); max-height: calc(100dvh - var(--space-8)); margin: auto; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); }
 /* Motion animates both layers. Keyframes only run when DialogContent sits under a bare Radix root. */
 .keyframes.overlay[data-state="open"] { animation: overlay-in var(--duration-standard) var(--ease-enter) both; }
 .keyframes.overlay[data-state="closed"] { animation: overlay-out var(--duration-fast) var(--ease-standard) both; }
@@ -11,13 +11,13 @@
 /* While the layers leave, clicks pass through, so the trigger can reopen the dialog mid-exit. Radix sets pointer-events inline on the overlay. */
 .overlay[data-state="closed"], .content[data-state="closed"] { pointer-events: none !important; }
 .header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-5); padding: var(--space-6); border-bottom: 1px solid var(--border); }
-.title { margin: 0; font-family: var(--font-body); font-size: var(--text-lg); font-weight: 500; letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
+.title { margin: 0; font-family: var(--font-body); font-size: var(--text-lg); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
 .description { margin: var(--space-2) 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
 .title, .description { position: relative; overflow-wrap: anywhere; }
 .swap { display: block; }
 /* Line height sits on the text itself, so a page-level heading reset cannot shrink the title and pull the close button off its line. */
 .title .swap { line-height: var(--leading-body); }
-.header .close { margin-top: -4px; }
+.header .close { margin-top: calc(-1 * var(--space-1)); }
 .body { padding: var(--space-6); font-size: var(--text-sm); line-height: var(--leading-body); }
 @keyframes overlay-in { from { opacity: 0; } }
 @keyframes overlay-out { to { opacity: 0; } }
@@ -25,7 +25,7 @@
 @keyframes content-rise-in { from { transform: translateY(8px) scale(.96); } }
 @keyframes content-out { to { opacity: 0; transform: translateY(4px) scale(.98); } }
 @keyframes content-fade-out { to { opacity: 0; } }
-@media (pointer: coarse) { .header .close { width: 44px; height: 44px; margin: -10px -6px 0 0; } }
+@media (pointer: coarse) { .header .close { width: 44px; height: 44px; margin: calc(-1 * var(--space-2-5)) calc(-1 * var(--space-1-5)) 0 0; } }
 @media (prefers-reduced-motion: reduce) {
   .keyframes.overlay[data-state="open"], .keyframes.content[data-state="open"] { animation: overlay-in var(--duration-instant) var(--ease-standard) both; }
   .keyframes.overlay[data-state="closed"] { animation: overlay-out var(--duration-instant) var(--ease-standard) both; }

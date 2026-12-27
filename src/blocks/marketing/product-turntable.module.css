@@ -38,7 +38,7 @@
   margin: 0;
   color: var(--foreground);
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .chip {
@@ -54,7 +54,7 @@
 .price {
   color: var(--foreground);
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
 }
 
@@ -286,7 +286,7 @@
   padding: var(--space-2) var(--space-4);
   color: var(--foreground);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   background: var(--frame-head);
   border-bottom: var(--border-width) solid var(--border-subtle);
 }

@@ -81,7 +81,6 @@ export function ActivitySurface({ title = 'Shop rhythm by hour', subtitle = 'Nov
     line += ` L${last[0].toFixed(1)} ${last[1].toFixed(1)}`
     return { line, area: `${line} L${last[0].toFixed(1)} ${base(d)} L${pts[0][0].toFixed(1)} ${base(d)} Z` }
   }
-  const morph = reduced ? calm : transitions.chart
 
   const pick = (e: PointerEvent<HTMLElement>): Cell => {
     const rect = e.currentTarget.getBoundingClientRect()

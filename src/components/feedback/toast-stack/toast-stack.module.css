@@ -1,10 +1,10 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* The region only holds the list; it never blocks clicks outside the toasts themselves. */
-.viewport { position: fixed; z-index: 60; bottom: var(--space-6); width: min(22.5rem, calc(100% - var(--space-8))); pointer-events: none; }
+.viewport { position: fixed; z-index: var(--z-modal); bottom: var(--space-6); width: min(22.5rem, calc(100% - var(--space-8))); pointer-events: none; }
 .bottom-right { right: var(--space-6); }
 .bottom-left { left: var(--space-6); }
 .bottom-center { right: 0; left: 0; margin-inline: auto; }
-.contained { position: absolute; z-index: 2; bottom: var(--space-4); }
+.contained { position: absolute; z-index: calc(var(--z-raised) + 1); bottom: var(--space-4); }
 .contained.bottom-right { right: var(--space-4); }
 .contained.bottom-left { left: var(--space-4); }
 @media (max-width: 30rem) { .viewport:not(.contained) { right: 0; bottom: var(--space-4); left: 0; margin-inline: auto; } }
@@ -30,18 +30,18 @@
 /* The spinner turns only while something is loading; the icon swap is its stop. */
 .spinner { display: block; width: 15px; height: 15px; border: 1.75px solid currentColor; border-right-color: transparent; border-radius: var(--radius-pill); animation: spin .8s linear infinite; }
 
-.copy { position: relative; min-width: 0; flex: 1; font-size: var(--text-sm); letter-spacing: var(--tracking-body); line-height: 20px; }
-.title { position: relative; display: block; font-weight: 500; }
+.copy { position: relative; min-width: 0; flex: 1; font-size: var(--text-sm); letter-spacing: var(--tracking-body); line-height: var(--line-sm); }
+.title { position: relative; display: block; font-weight: var(--weight-medium); }
 .line { display: block; }
-.description { display: block; margin-top: 2px; color: var(--text-secondary); }
+.description { display: block; margin-top: var(--space-0-5); color: var(--text-secondary); }
 
 /* Clips only while its width folds, so the focus ring stays whole at rest. */
-.actionSlot { display: flex; flex: none; justify-content: flex-end; margin-top: -4px; }
+.actionSlot { display: flex; flex: none; justify-content: flex-end; margin-top: calc(-1 * var(--space-1)); }
 .actionSlot[data-moving="true"] { overflow: hidden; }
 /* A narrow toast keeps its copy wide: the action drops under the copy instead of squeezing it. */
 @container (max-width: 21rem) {
   .content { flex-wrap: wrap; row-gap: var(--space-2); }
-  .actionSlot { order: 1; flex-basis: 100%; justify-content: flex-start; margin-top: 0; padding-left: calc(18px + var(--space-3)); }
+  .actionSlot { order: 1; flex-basis: 100%; justify-content: flex-start; margin-top: 0; padding-left: calc(var(--space-5) + var(--space-3)); }
 }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -51,8 +51,8 @@
   .spinner { animation: none; }
 }
 
-.close.close { margin: -6px -4px -6px 0; }
+.close.close { margin: calc(-1 * var(--space-1-5)) calc(-1 * var(--space-1)) calc(-1 * var(--space-1-5)) 0; }
 .copy { overflow-wrap: anywhere; }
 @media (pointer: coarse) {
-  .close.close { width: 44px; min-height: 44px; margin: -12px -8px -12px 0; }
+  .close.close { width: 44px; min-height: 44px; margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0; }
 }

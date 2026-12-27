@@ -89,7 +89,7 @@
 
 .trigger {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-raised);
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -215,7 +215,7 @@
   position: absolute;
   bottom: calc(100% + var(--space-2));
   left: 0;
-  z-index: 3;
+  z-index: calc(var(--z-raised) + 2);
   border: var(--frame-border);
   border-radius: var(--frame-radius);
   background: var(--surface-raised);
@@ -227,7 +227,7 @@
   position: absolute;
   bottom: calc(var(--border-width) * -1);
   left: calc(var(--space-6) / -2);
-  z-index: 1;
+  z-index: var(--z-raised);
   width: var(--space-6);
   height: calc(var(--border-width) * 2);
   background: var(--accent);
@@ -389,7 +389,7 @@
   position: absolute;
   bottom: calc(100% + var(--space-2));
   inset-inline: var(--space-3);
-  z-index: 3;
+  z-index: calc(var(--z-raised) + 2);
   max-height: min(var(--mm-sheet-max, 70vh), 100vh);
   overflow-y: auto;
   border: var(--frame-border);
@@ -470,7 +470,7 @@
 .safe {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: calc(var(--z-raised) + 3);
   width: 100%;
   height: 100%;
   overflow: visible;

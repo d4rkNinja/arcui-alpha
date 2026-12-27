@@ -3,7 +3,7 @@
 @container (max-width: 34rem) {
   .axis, .rows { --name-w: 5.5rem; --val-w: 2.75rem; --gap: var(--space-2); }
   .axisTrack span:nth-child(even) { display: none; }
-  .name { white-space: normal; line-height: 1.2; }
+  .name { white-space: normal; line-height: var(--leading-tight); }
 }
 
 .band { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3) var(--space-6); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border-strong); }

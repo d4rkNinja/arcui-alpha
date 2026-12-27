@@ -2,7 +2,7 @@
 /* Set --ruler-height to resize. Tick spacing and label rhythm come from the `spacing` and `majorEvery` props. */
 .root { --ruler-height: 4.5rem; --tick: color-mix(in oklab, var(--foreground) 20%, transparent); --tick-major: color-mix(in oklab, var(--foreground) 48%, transparent); display: grid; width: 100%; min-width: 0; justify-items: center; gap: var(--space-1); color: var(--foreground); font-size: var(--text-sm); line-height: var(--leading-body); letter-spacing: var(--tracking-body); user-select: none; -webkit-user-select: none; }
 .label { color: var(--text-secondary); }
-.readout { display: inline-flex; align-items: baseline; gap: .3em; margin-bottom: var(--space-3); font-size: var(--text-2xl); font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.readout { display: inline-flex; align-items: baseline; gap: .3em; margin-bottom: var(--space-3); font-size: var(--text-2xl); font-weight: var(--weight-medium); line-height: var(--leading-display); font-variant-numeric: tabular-nums; }
 .unit { color: var(--text-secondary); font-size: var(--text-base); }
 /* The tape is the whole control: drag, flick, or tap it. Vertical pans still scroll the page on touch. */
 .viewport { position: relative; width: 100%; height: var(--ruler-height); overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); cursor: grab; outline: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
