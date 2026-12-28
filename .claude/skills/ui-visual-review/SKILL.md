@@ -17,6 +17,17 @@ node scripts/visual.mjs --base http://localhost:5173 --paths /,/settings --densi
 
 It writes screenshots and `sheet-*.png` contact sheets to `ui-review/`, and reports console errors, controls of different heights sharing a row, and text clipped without an ellipsis. In the library repository pass `--items button,input` to review preview pages.
 
+## Unstyled markup first
+
+```bash
+node scripts/check-classes.mjs src/features          # what you wrote
+node scripts/check-classes.mjs src/features --strict # exit 1 on any finding
+```
+
+A class name that the stylesheet never defines type-checks and renders, then shows up as rows run together or a list with
+bullets. Run it on your own files before taking screenshots. Every finding on markup you wrote is a bug: define the
+class or remove it.
+
 ## Look
 
 Open every sheet. For states behind interaction (open menu or dialog, hover, focus, selected, loading, empty, error) drive the page with Playwright and screenshot those too.

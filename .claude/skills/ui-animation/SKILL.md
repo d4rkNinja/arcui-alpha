@@ -74,6 +74,16 @@ import { ElasticIndicator, GlideHighlight } from '../design-system/motion/indica
 - A field draws its focus edge from the centre and shakes once when it becomes invalid.
 - A chevron rotates when its panel opens; a tick draws when something is chosen.
 - Menu rows enter a few milliseconds apart; long lists cap the cascade at 8.
+- Plain CSS lists that need an entrance use `@starting-style` with a `--delay-follow` step, so no script is involved:
+
+```css
+.rows > li { transition: opacity var(--duration-considered) var(--ease-enter), translate var(--duration-considered) var(--ease-enter); }
+.rows > li:nth-child(2) { transition-delay: var(--delay-follow); }
+@starting-style { .rows > li { opacity: 0; translate: 0 var(--distance-sm); } }
+```
+
+  An entrance animation on a wrapper you do not own uses `animation-fill-mode: backwards`, so nothing of it outlives the
+  entrance and overrides the child's own transform.
 
 ## Reduced motion
 

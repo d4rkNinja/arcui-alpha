@@ -2,7 +2,7 @@
 import { iconSize } from '../design-system/tokens/tokens'
 import { useState, type ComponentType, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Archive, CircleDashed, Copy, CreditCard, Folder, HardDrive, HelpCircle, Link2, MoreHorizontal, PanelRight, Pencil, Plus, Rocket, Settings, SkipForward, Trash2, Upload, User, UserPlus, X } from 'lucide-react'
+import { Archive, Bold, CircleDashed, Italic, Copy, CreditCard, Folder, HardDrive, HelpCircle, Link2, MoreHorizontal, PanelRight, Pencil, Plus, Rocket, Settings, SkipForward, Trash2, Upload, User, UserPlus, X } from 'lucide-react'
 import { enter } from '../design-system/motion/presets'
 import { Button } from '../components/actions/button/button'
 import { Avatar } from '../components/data-display/avatar/avatar'
@@ -37,21 +37,38 @@ import d from './demo-overlays.module.css'
 
 const later = (ms = 900) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
+const pageTasks = [
+  { name: 'Checkout copy', owner: 'Emma Collins', state: 'In review', tone: 'info' as const },
+  { name: 'Address autofill', owner: 'Daniel Kim', state: 'Building', tone: 'neutral' as const },
+  { name: 'Receipt email', owner: 'Ava Mitchell', state: 'Done', tone: 'success' as const },
+  { name: 'Empty cart art', owner: 'Marcus Johnson', state: 'Blocked', tone: 'warning' as const },
+]
+
 /** A sample app page that overlays sit on top of. */
 function MockPage({ className, action, children }: { className: string; action?: ReactNode; children?: ReactNode }) {
   return (
     <div className={`${d.page} ${className}`}>
       <div className={d.topbar}>
-        <span className={`${d.bar} ${d.logo}`} /><span className={`${d.bar} ${d.nav}`} /><span className={`${d.bar} ${d.nav}`} /><span className={`${d.bar} ${d.nav}`} />
-        <span className={d.dot} />
+        <span className={d.mark} aria-hidden="true">N</span>
+        <strong>Northwind</strong>
+        <span className={d.topnav}><span data-current="">Projects</span><span>Team</span><span>Billing</span></span>
+        <span className={d.who}><Avatar name="Emma Collins" src={v2Avatar('Emma Collins')} size="sm" /></span>
       </div>
       <div className={d.body}>
         <div className={d.head}>
-          <div className={d.heading} aria-hidden="true"><span className={`${d.bar} ${d.barLg}`} /><span className={`${d.bar} ${d.barSm}`} /></div>
+          <div className={d.heading}><h2>Atlas web app</h2><p>Sample project · updated 2 hours ago</p></div>
           {action}
         </div>
-        <div className={d.tiles3} aria-hidden="true"><span className={d.tileBox} /><span className={d.tileBox} /><span className={d.tileBox} /></div>
-        <div className={d.block} aria-hidden="true" />
+        <dl className={d.stats}>
+          <div><dt>Open issues</dt><dd>9</dd></div>
+          <div><dt>In review</dt><dd>3</dd></div>
+          <div><dt>Due</dt><dd>Oct 14</dd></div>
+        </dl>
+        <ul className={d.table}>
+          {pageTasks.map((task) => (
+            <li key={task.name}><span>{task.name}</span><span>{task.owner}</span><Badge tone={task.tone}>{task.state}</Badge></li>
+          ))}
+        </ul>
       </div>
       {children}
     </div>
@@ -134,7 +151,7 @@ function DrawerDemo() {
     <Drawer>
       <MockPage
         className={d.pageSheet}
-        action={<DrawerTrigger asChild><Button variant="secondary" aria-label="Open details (open drawer)"><PanelRight size={iconSize.md} /> Project details</Button></DrawerTrigger>}
+        action={<DrawerTrigger asChild><Button variant="secondary" aria-label="Project details, open drawer"><PanelRight size={iconSize.md} /> Project details</Button></DrawerTrigger>}
       />
       <DrawerContent
         title="Project details"
@@ -379,9 +396,115 @@ function StepperDemo() {
 function ToastDemo() {
   const [open, set] = useState(false)
   return (
-    <Center>
-      <Button size="sm" onClick={() => set(true)}>Save a draft</Button>
+    <Center width="lg">
+      <Window title="Release notes" width="lg">
+        <Meta><Pencil size={iconSize.sm} aria-hidden="true" /> Sample draft · edited a moment ago</Meta>
+        <Title detail="Saved views, faster search and a calmer sidebar.">What changed in 4.0</Title>
+        <Lines count={3} />
+        <Foot>
+          <Muted>Undo closes the message.</Muted>
+          <span data-push=""><Button size="sm" onClick={() => set(true)}>Save a draft</Button></span>
+        </Foot>
+      </Window>
       <Toast title="Draft saved" description="Stored in this demo only." open={open} onOpenChange={set} action={{ label: 'Undo', onClick: () => set(false) }} />
+    </Center>
+  )
+}
+
+const projects = [
+  { name: 'Atlas web app', detail: 'Edited 12 minutes ago' },
+  { name: 'Borealis mobile', detail: 'Edited yesterday' },
+  { name: 'Cinder analytics', detail: 'Edited last week' },
+]
+function DropdownDemo() {
+  const [last, setLast] = useState('')
+  const pick = (label: string) => () => setLast(`${label} chosen for Atlas web app`)
+  return (
+    <Center width="lg">
+      <Window title="Projects" width="lg">
+        <ul className={d.fileList}>
+          {projects.map((project, i) => (
+            <li key={project.name} className={d.fileRow}>
+              <span className={d.stack}><strong>{project.name}</strong><span>{project.detail}</span></span>
+              {i === 0 ? (
+                <DropdownMenu label="Project actions" icon={<MoreHorizontal size={iconSize.sm} />} title="Atlas web app" items={[{ label: 'Rename', icon: <Pencil size={iconSize.sm} />, shortcut: 'R', onSelect: pick('Rename') }, { label: 'Duplicate', icon: <Copy size={iconSize.sm} />, shortcut: 'D', onSelect: pick('Duplicate') }, { label: 'Archive', icon: <Archive size={iconSize.sm} />, description: 'Hide it from the sidebar', onSelect: pick('Archive') }, { label: 'Delete', icon: <Trash2 size={iconSize.sm} />, destructive: true, separatorBefore: true, onSelect: pick('Delete') }]} />
+              ) : <span>Sample</span>}
+            </li>
+          ))}
+        </ul>
+        <Muted>{last || 'Open the actions menu on the first project.'}</Muted>
+      </Window>
+      <p className={d.hidden} role="status" aria-live="polite">{last}</p>
+    </Center>
+  )
+}
+
+const jasmine = <HoverCardProfile name="Jasmine Brooks" role="Design lead" avatar={v2Avatar('Jasmine Brooks', 192)} bio="Works on the design system and motion." stats={[{ label: 'Projects', value: 12 }, { label: 'Reviews', value: 48 }]} meta="Sample profile. Lisbon, 14:20" />
+const daniel = <HoverCardProfile name="Daniel Kim" role="Engineer" avatar={v2Avatar('Daniel Kim', 192)} bio="Builds the chart core and the registry." stats={[{ label: 'Projects', value: 7 }, { label: 'Reviews', value: 31 }]} meta="Sample profile. Seoul, 22:20" />
+function HoverCardDemo() {
+  return (
+    <Center width="lg">
+      <Window title="Motion review" width="lg">
+        <ul className={d.fileList}>
+          <li className={d.comment}>
+            <Avatar name="Emma Collins" src={v2Avatar('Emma Collins')} size="sm" />
+            <p>The sheet lands well now. <HoverCard content={jasmine}><a className={d.mention} href="#jasmine">@Jasmine Brooks</a></HoverCard> can you check the exit timing?</p>
+          </li>
+          <li className={d.comment}>
+            <Avatar name="Jasmine Brooks" src={v2Avatar('Jasmine Brooks')} size="sm" />
+            <p>Exit is faster than entry. <HoverCard content={daniel}><a className={d.mention} href="#daniel">@Daniel Kim</a></HoverCard> has the chart side.</p>
+          </li>
+        </ul>
+        <Muted>Hover or focus a name to see who it is.</Muted>
+      </Window>
+    </Center>
+  )
+}
+
+const tools = [
+  { label: 'Bold', key: 'B', icon: <Bold size={iconSize.md} /> },
+  { label: 'Italic', key: 'I', icon: <Italic size={iconSize.md} /> },
+  { label: 'Add link', key: 'K', icon: <Link2 size={iconSize.md} /> },
+  { label: 'Project visibility', key: 'V', icon: <HelpCircle size={iconSize.md} /> },
+]
+function TooltipDemo() {
+  const [on, setOn] = useState<string[]>([])
+  return (
+    <Center width="lg">
+      <Window title="Release notes" width="lg">
+        <div className={d.toolbar} role="toolbar" aria-label="Formatting">
+          {tools.map((tool) => (
+            <Tooltip key={tool.label} content={tool.label} shortcut={tool.key}>
+              <Button iconOnly size="sm" variant={on.includes(tool.label) ? 'secondary' : 'ghost'} aria-label={tool.label} aria-pressed={on.includes(tool.label)} onClick={() => setOn((all) => (all.includes(tool.label) ? all.filter((x) => x !== tool.label) : [...all, tool.label]))}>{tool.icon}</Button>
+            </Tooltip>
+          ))}
+        </div>
+        <Lines count={4} />
+        <Muted>Hover or focus a tool to see its name and key.</Muted>
+      </Window>
+    </Center>
+  )
+}
+
+function UserMenuDemo() {
+  return (
+    <Center width="lg">
+      <div className={`${d.page} ${d.pageAccount}`}>
+        <div className={d.topbar}>
+          <span className={d.mark} aria-hidden="true">N</span>
+          <strong>Northwind</strong>
+          <span className={d.who}><UserMenu showName align="end" user={{ name: 'Emma Collins', email: 'emma@example.com', plan: 'Pro', avatarSrc: v2Avatar('Emma Collins') }} items={[{ label: 'Profile', icon: <User size={iconSize.sm} />, keys: ['⌘', 'P'] }, { label: 'Settings', icon: <Settings size={iconSize.sm} />, keys: ['⌘', ','] }, { label: 'Billing', icon: <CreditCard size={iconSize.sm} /> }]} signOutKeys={['⇧', '⌘', 'Q']} onSignOut={() => later(800)} /></span>
+        </div>
+        <div className={d.body}>
+          <div className={d.heading}><h2>Good afternoon, Emma</h2><p>Sample workspace · 3 reviews are waiting for you</p></div>
+          <ul className={d.table}>
+            {pageTasks.slice(0, 3).map((task) => (
+              <li key={task.name}><span>{task.name}</span><span>{task.owner}</span><Badge tone={task.tone}>{task.state}</Badge></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <Muted>Sample account. Signing out is simulated.</Muted>
     </Center>
   )
 }
@@ -431,22 +554,11 @@ export const overlayDemos: Record<string, ComponentType> = {
   'context-menu': ContextDemo,
   dialog: DialogDemo,
   drawer: DrawerDemo,
-  'dropdown-menu': () => <Center><DropdownMenu label="Project actions" icon={<MoreHorizontal size={iconSize.sm} />} title="Atlas web app" items={[{ label: 'Rename', icon: <Pencil size={iconSize.sm} />, shortcut: 'R' }, { label: 'Duplicate', icon: <Copy size={iconSize.sm} />, shortcut: 'D' }, { label: 'Archive', icon: <Archive size={iconSize.sm} />, description: 'Hide it from the sidebar' }, { label: 'Delete', icon: <Trash2 size={iconSize.sm} />, destructive: true, separatorBefore: true }]} /></Center>,
-  'hover-card': () => (
-    <Center>
-      <HoverCard content={<HoverCardProfile name="Jasmine Brooks" role="Design lead" avatar={v2Avatar('Jasmine Brooks', 192)} bio="Works on the design system and motion." stats={[{ label: 'Projects', value: 12 }, { label: 'Reviews', value: 48 }]} meta="Sample profile. Lisbon, 14:20" />}>
-        <a className={d.plain} href="#jasmine"><Avatar name="Jasmine Brooks" src={v2Avatar('Jasmine Brooks')} size="sm" />Jasmine Brooks</a>
-      </HoverCard>
-    </Center>
-  ),
+  'dropdown-menu': DropdownDemo,
+  'hover-card': HoverCardDemo,
   popover: PopoverDemo,
-  tooltip: () => (
-    <Center>
-      <Tooltip content="Project visibility" shortcut="V"><Button iconOnly size="sm" variant="secondary" aria-label="Project visibility"><HelpCircle size={iconSize.md} /></Button></Tooltip>
-      <Muted>Project visibility</Muted>
-    </Center>
-  ),
-  'user-menu': () => <Center className={d.account}><UserMenu showName align="center" defaultOpen user={{ name: 'Emma Collins', email: 'emma@example.com', plan: 'Pro', avatarSrc: v2Avatar('Emma Collins') }} items={[{ label: 'Profile', icon: <User size={iconSize.sm} />, keys: ['⌘', 'P'] }, { label: 'Settings', icon: <Settings size={iconSize.sm} />, keys: ['⌘', ','] }, { label: 'Billing', icon: <CreditCard size={iconSize.sm} /> }]} signOutKeys={['⇧', '⌘', 'Q']} onSignOut={() => later(800)} /></Center>,
+  tooltip: TooltipDemo,
+  'user-menu': UserMenuDemo,
   alert: AlertDemo,
   'announcement-bar': AnnouncementDemo,
   'cookie-consent': CookieDemo,

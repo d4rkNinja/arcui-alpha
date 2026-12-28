@@ -63,7 +63,14 @@ export function SaveStatus({ status = 'saved', savedAt, onRetry, settleAfter = 1
   const sizer = useRef<HTMLSpanElement>(null)
   const [width, setWidth] = useState<number | null>(null)
   useLayoutEffect(() => {
-    if (sizer.current) setWidth(sizer.current.offsetWidth)
+    const node = sizer.current
+    if (!node) return
+    setWidth(node.offsetWidth)
+    // Web fonts and density changes resize the text after the first measure.
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => setWidth(node.offsetWidth))
+    observer.observe(node)
+    return () => observer.disconnect()
   }, [label])
 
   const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: reduced ? { duration: 0 } : transitions.instant }

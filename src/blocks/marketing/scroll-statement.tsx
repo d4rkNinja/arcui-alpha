@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { animate, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
-import { duration, easing, spring, stagger } from '../../design-system/tokens/tokens'
+import { distance, duration, easing, spring, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../utilities/cx'
 import s from './scroll-statement.module.css'
@@ -62,8 +62,7 @@ function parse(sentences: string[]): { words: WordInfo[]; last: number[] } {
 
 function Word({ word, pos, locked, reduced }: { word: WordInfo; pos: MotionValue<number>; locked: boolean; reduced: boolean }) {
   const lit = useTransform(pos, (p) => clamp((p - word.index) / WINDOW, 0, 1))
-  const y = useTransform(lit, (v) => (reduced ? 0 : (1 - v) * 10))
-  const rotate = useTransform(lit, (v) => (reduced ? 0 : (1 - v) * (word.index % 2 ? 1.6 : -1.6)))
+  const y = useTransform(lit, (v) => (reduced ? 0 : (1 - v) * distance.sm))
   const fade = useMotionValue(1)
   const hide = locked && !word.marked
   useEffect(() => {
@@ -77,7 +76,7 @@ function Word({ word, pos, locked, reduced }: { word: WordInfo; pos: MotionValue
   return (
     <motion.span
       className={s.word}
-      style={{ y, rotate }}
+      style={{ y }}
       initial={false}
       animate={locked && !reduced ? { scale: [1, 0.94, 1] } : { scale: 1 }}
       transition={{ duration: duration.considered, ease: easing.enter, delay: stagger.item * 0.6 * word.inSentence }}

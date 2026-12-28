@@ -16,7 +16,7 @@ import { Streamgraph } from '../components/charts/streamgraph/streamgraph'
 import { Treemap } from '../components/charts/treemap/treemap'
 import { WaffleChart } from '../components/charts/waffle-chart/waffle-chart'
 import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
-import { Center, Row, Surface, Title } from './stage'
+import { Row, Surface, Title } from './stage'
 import c from './demo-charts.module.css'
 
 /** Deterministic noise in 0..1 so charts look alive but render the same every time. */
@@ -141,16 +141,26 @@ function DonutDemo() {
   )
 }
 
+const healthChecks = ['Uptime monitor', 'Nightly backup', 'Dependency audit', 'Error budget', 'Access review']
 function GaugeDemo() {
   const [passing, set] = useState(15)
+  const each = Math.ceil(20 / healthChecks.length)
   return (
-    <Center>
-      <Gauge value={passing * 5} label="Workspace health" detail={`${passing} of 20 checks passing`} thresholds={[{ from: 0, tone: 'danger', label: 'At risk' }, { from: 50, tone: 'warning', label: 'Watch' }, { from: 70, tone: 'success', label: 'Healthy' }]} />
-      <Row>
-        <Button iconOnly size="sm" variant="secondary" aria-label="One check fails" disabled={passing <= 0} onClick={() => set(passing - 3 < 0 ? 0 : passing - 3)}><Minus size={iconSize.md} /></Button>
-        <Button iconOnly size="sm" variant="secondary" aria-label="One check passes" disabled={passing >= 20} onClick={() => set(passing + 3 > 20 ? 20 : passing + 3)}><Plus size={iconSize.md} /></Button>
-      </Row>
-    </Center>
+    <Surface width="lg">
+      <Row between><Title detail="Sample checks, run every hour">Release health</Title><Row>
+        <Button iconOnly size="sm" variant="secondary" aria-label="One check fails" disabled={passing <= 0} onClick={() => set(Math.max(0, passing - 3))}><Minus size={iconSize.md} /></Button>
+        <Button iconOnly size="sm" variant="secondary" aria-label="One check passes" disabled={passing >= 20} onClick={() => set(Math.min(20, passing + 3))}><Plus size={iconSize.md} /></Button>
+      </Row></Row>
+      <div className={c.health}>
+        <Gauge value={passing * 5} label="Workspace health" detail={`${passing} of 20 checks passing`} thresholds={[{ from: 0, tone: 'danger', label: 'At risk' }, { from: 50, tone: 'warning', label: 'Watch' }, { from: 70, tone: 'success', label: 'Healthy' }]} />
+        <ul className={c.checks}>
+          {healthChecks.map((name, i) => {
+            const count = Math.max(0, Math.min(each, passing - i * each))
+            return <li key={name} data-state={count === each ? 'ok' : count ? 'partial' : 'down'}><span>{name}</span><span>{count} of {each}</span></li>
+          })}
+        </ul>
+      </div>
+    </Surface>
   )
 }
 
@@ -203,12 +213,14 @@ const users = { '1W': [2260, 2350, 2310, 2420, 2400, 2350, 2486], '1M': [1980, 2
 function SparkDemo() {
   const [range, setRange] = useState<keyof typeof users>('1W')
   return (
-    <Center width="lg">
-      <div className={c.narrow}>
-        <Sparkline label="Daily active users" value="2,486" change="+7.2%" tone="success" data={users[range]} width={360} height={88} />
-        <SegmentedControl label="Period" value={range} onValueChange={(v) => setRange(v as '1W')} options={pick('1W', '1M', '1Y')} />
+    <Surface width="lg">
+      <Row between><Title detail="Sample product data">Audience</Title><SegmentedControl label="Period" value={range} onValueChange={(v) => setRange(v as '1W')} options={pick('1W', '1M', '1Y')} /></Row>
+      <Sparkline label="Daily active users" value="2,486" change="+7.2%" tone="success" data={users[range]} width={480} height={96} />
+      <div className={c.pair}>
+        <Sparkline label="New signups" value="318" change="+3.1%" tone="accent" data={[...users[range]].map((v, i) => Math.round(v / 8 + (i % 3) * 14))} width={220} height={48} />
+        <Sparkline label="Churned" value="24" change="−1.4%" tone="danger" data={[...users[range]].reverse().map((v, i) => Math.round(v / 90 + (i % 2) * 3))} width={220} height={48} />
       </div>
-    </Center>
+    </Surface>
   )
 }
 

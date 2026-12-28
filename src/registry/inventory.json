@@ -561,7 +561,7 @@
       "motion"
      ]
     },
-    "registry": "generated, resolution checked"
+    "registry": "install verified in clean projects"
    }
   },
   {
@@ -629,7 +629,7 @@
       "popover"
      ]
     },
-    "registry": "generated, resolution checked"
+    "registry": "install verified in clean projects"
    }
   },
   {
@@ -5628,7 +5628,7 @@
      ],
      "registry": []
     },
-    "registry": "generated, resolution checked"
+    "registry": "install verified in clean projects"
    }
   },
   {
@@ -10438,6 +10438,8 @@
     "kind": "chart",
     "category": "charts",
     "path": [
+     "src/components/charts/ranking-race/ranking-race-demo.module.css",
+     "src/components/charts/ranking-race/ranking-race-demo.tsx",
      "src/components/charts/ranking-race/ranking-race.module.css",
      "src/components/charts/ranking-race/ranking-race.tsx"
     ],
@@ -10570,6 +10572,8 @@
     "kind": "chart",
     "category": "charts",
     "path": [
+     "src/components/charts/radial-hierarchy/radial-hierarchy-demo.module.css",
+     "src/components/charts/radial-hierarchy/radial-hierarchy-demo.tsx",
      "src/components/charts/radial-hierarchy/radial-hierarchy.module.css",
      "src/components/charts/radial-hierarchy/radial-hierarchy.tsx"
     ],
@@ -10612,6 +10616,7 @@
     ],
     "dependencies": {
      "npm": [
+      "lucide-react",
       "motion"
      ],
      "registry": [
@@ -10635,6 +10640,8 @@
     "kind": "chart",
     "category": "charts",
     "path": [
+     "src/components/charts/sankey-chart/sankey-chart-demo.module.css",
+     "src/components/charts/sankey-chart/sankey-chart-demo.tsx",
      "src/components/charts/sankey-chart/sankey-chart.module.css",
      "src/components/charts/sankey-chart/sankey-chart.tsx"
     ],
@@ -10770,6 +10777,8 @@
     "kind": "chart",
     "category": "charts",
     "path": [
+     "src/components/charts/radar-chart/radar-chart-demo.module.css",
+     "src/components/charts/radar-chart/radar-chart-demo.tsx",
      "src/components/charts/radar-chart/radar-chart.module.css",
      "src/components/charts/radar-chart/radar-chart.tsx"
     ],
@@ -10813,6 +10822,7 @@
     ],
     "dependencies": {
      "npm": [
+      "lucide-react",
       "motion"
      ],
      "registry": [
@@ -12167,6 +12177,7 @@
     "category": "data-display",
     "path": [
      "src/components/data-display/request-path/request-path-art.ts",
+     "src/components/data-display/request-path/request-path-demo.tsx",
      "src/components/data-display/request-path/request-path.module.css",
      "src/components/data-display/request-path/request-path.tsx"
     ],
@@ -12298,6 +12309,8 @@
     "category": "charts",
     "path": [
      "src/components/charts/run-timeline/run-timeline-art.ts",
+     "src/components/charts/run-timeline/run-timeline-demo.module.css",
+     "src/components/charts/run-timeline/run-timeline-demo.tsx",
      "src/components/charts/run-timeline/run-timeline.module.css",
      "src/components/charts/run-timeline/run-timeline.tsx"
     ],
@@ -12772,6 +12785,8 @@
     "category": "data-display",
     "path": [
      "src/components/data-display/agent-log/agent-log-art.ts",
+     "src/components/data-display/agent-log/agent-log-demo.module.css",
+     "src/components/data-display/agent-log/agent-log-demo.tsx",
      "src/components/data-display/agent-log/agent-log.module.css",
      "src/components/data-display/agent-log/agent-log.tsx"
     ],
@@ -12915,6 +12930,8 @@
     "category": "data-display",
     "path": [
      "src/components/data-display/cache-visualizer/cache-visualizer-art.ts",
+     "src/components/data-display/cache-visualizer/cache-visualizer-demo.module.css",
+     "src/components/data-display/cache-visualizer/cache-visualizer-demo.tsx",
      "src/components/data-display/cache-visualizer/cache-visualizer.module.css",
      "src/components/data-display/cache-visualizer/cache-visualizer.tsx"
     ],
@@ -13399,6 +13416,7 @@
     "category": "data-display",
     "path": [
      "src/components/data-display/redaction-preview/redaction-preview-art.ts",
+     "src/components/data-display/redaction-preview/redaction-preview-demo.tsx",
      "src/components/data-display/redaction-preview/redaction-preview.module.css",
      "src/components/data-display/redaction-preview/redaction-preview.tsx"
     ],
@@ -13606,6 +13624,7 @@
     "path": [
      "src/components/data-display/secret-manager/provider-marks.tsx",
      "src/components/data-display/secret-manager/secret-manager-art.ts",
+     "src/components/data-display/secret-manager/secret-manager-demo.tsx",
      "src/components/data-display/secret-manager/secret-manager.module.css",
      "src/components/data-display/secret-manager/secret-manager.tsx"
     ],
@@ -13792,6 +13811,7 @@
       "arc-v2-avatars",
       "foundation",
       "motion",
+      "switch",
       "utils"
      ]
     },
@@ -13876,6 +13896,8 @@
     "category": "data-display",
     "path": [
      "src/components/data-display/batch-column/batch-column-art.ts",
+     "src/components/data-display/batch-column/batch-column-demo.module.css",
+     "src/components/data-display/batch-column/batch-column-demo.tsx",
      "src/components/data-display/batch-column/batch-column.module.css",
      "src/components/data-display/batch-column/batch-column.tsx"
     ],
@@ -14152,6 +14174,7 @@
     "category": "data-display",
     "path": [
      "src/components/data-display/service-status/service-status-art.ts",
+     "src/components/data-display/service-status/service-status-demo.tsx",
      "src/components/data-display/service-status/service-status.module.css",
      "src/components/data-display/service-status/service-status.tsx"
     ],
@@ -15105,6 +15128,7 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/time-window/time-window-demo.tsx",
      "src/components/inputs/time-window/time-window.module.css",
      "src/components/inputs/time-window/time-window.tsx"
     ],
@@ -15154,6 +15178,7 @@
       "foundation",
       "kit",
       "motion",
+      "segmented-control",
       "utils"
      ]
     },
@@ -16363,9 +16388,11 @@
      ],
      "registry": [
       "button",
+      "checkbox",
       "foundation",
       "input",
       "motion",
+      "radio-cards",
       "utils"
      ]
     },
@@ -23102,6 +23129,8 @@
    "kind": "chart",
    "category": "charts",
    "path": [
+    "src/components/charts/area-chart/area-chart-demo.module.css",
+    "src/components/charts/area-chart/area-chart-demo.tsx",
     "src/components/charts/area-chart/area-chart.tsx"
    ],
    "origin": "original (MIT)",
@@ -23120,7 +23149,7 @@
      "reduced motion"
     ]
    },
-   "animation": "through chart-core",
+   "animation": "through chart-core, segmented-control",
    "responsive": {
     "widths": [
      320,
@@ -23143,9 +23172,13 @@
     "dedicated behaviour or visual assertions"
    ],
    "dependencies": {
-    "npm": [],
+    "npm": [
+     "lucide-react"
+    ],
     "registry": [
-     "chart-core"
+     "chart-core",
+     "foundation",
+     "segmented-control"
     ]
    },
    "registry": "generated, resolution checked"
@@ -23155,6 +23188,7 @@
    "kind": "chart",
    "category": "charts",
    "path": [
+    "src/components/charts/candlestick-chart/candlestick-chart-demo.module.css",
     "src/components/charts/candlestick-chart/candlestick-chart.tsx"
    ],
    "origin": "original (MIT)",
@@ -23212,6 +23246,8 @@
    "kind": "chart",
    "category": "charts",
    "path": [
+    "src/components/charts/comparison-chart/comparison-chart-demo.module.css",
+    "src/components/charts/comparison-chart/comparison-chart-demo.tsx",
     "src/components/charts/comparison-chart/comparison-chart.tsx"
    ],
    "origin": "original (MIT)",
@@ -23252,9 +23288,12 @@
     "browser interaction smoke"
    ],
    "dependencies": {
-    "npm": [],
+    "npm": [
+     "lucide-react"
+    ],
     "registry": [
      "chart-core",
+     "foundation",
      "segmented-control"
     ]
    },
@@ -23265,6 +23304,8 @@
    "kind": "chart",
    "category": "charts",
    "path": [
+    "src/components/charts/heatmap-chart/heatmap-chart-demo.module.css",
+    "src/components/charts/heatmap-chart/heatmap-chart-demo.tsx",
     "src/components/charts/heatmap-chart/heatmap-chart.module.css",
     "src/components/charts/heatmap-chart/heatmap-chart.tsx"
    ],
@@ -23306,9 +23347,12 @@
     "browser interaction smoke"
    ],
    "dependencies": {
-    "npm": [],
+    "npm": [
+     "lucide-react"
+    ],
     "registry": [
      "chart-core",
+     "foundation",
      "utils"
     ]
    },
@@ -23319,6 +23363,8 @@
    "kind": "chart",
    "category": "charts",
    "path": [
+    "src/components/charts/horizon-chart/horizon-chart-demo.module.css",
+    "src/components/charts/horizon-chart/horizon-chart-demo.tsx",
     "src/components/charts/horizon-chart/horizon-chart.module.css",
     "src/components/charts/horizon-chart/horizon-chart.tsx"
    ],
@@ -23361,10 +23407,12 @@
    ],
    "dependencies": {
     "npm": [
+     "lucide-react",
      "motion"
     ],
     "registry": [
      "chart-core",
+     "foundation",
      "motion",
      "segmented-control",
      "utils"
@@ -23377,6 +23425,8 @@
    "kind": "chart",
    "category": "charts",
    "path": [
+    "src/components/charts/network-graph/network-graph-demo.module.css",
+    "src/components/charts/network-graph/network-graph-demo.tsx",
     "src/components/charts/network-graph/network-graph.module.css",
     "src/components/charts/network-graph/network-graph.tsx"
    ],
@@ -23419,11 +23469,13 @@
    ],
    "dependencies": {
     "npm": [
+     "lucide-react",
      "motion"
     ],
     "registry": [
      "button",
      "chart-core",
+     "foundation",
      "motion",
      "utils"
     ]
@@ -23435,6 +23487,8 @@
    "kind": "chart",
    "category": "charts",
    "path": [
+    "src/components/charts/radial-chart/radial-chart-demo.module.css",
+    "src/components/charts/radial-chart/radial-chart-demo.tsx",
     "src/components/charts/radial-chart/radial-chart.module.css",
     "src/components/charts/radial-chart/radial-chart.tsx"
    ],
@@ -23477,6 +23531,7 @@
    ],
    "dependencies": {
     "npm": [
+     "lucide-react",
      "motion"
     ],
     "registry": [
@@ -23492,6 +23547,8 @@
    "kind": "chart",
    "category": "charts",
    "path": [
+    "src/components/charts/scatter-chart/scatter-chart-demo.module.css",
+    "src/components/charts/scatter-chart/scatter-chart-demo.tsx",
     "src/components/charts/scatter-chart/scatter-chart.tsx"
    ],
    "origin": "original (MIT)",
@@ -23510,7 +23567,7 @@
      "reduced motion"
     ]
    },
-   "animation": "through chart-core",
+   "animation": "through chart-core, segmented-control",
    "responsive": {
     "widths": [
      320,
@@ -23532,9 +23589,13 @@
     "browser interaction smoke"
    ],
    "dependencies": {
-    "npm": [],
+    "npm": [
+     "lucide-react"
+    ],
     "registry": [
-     "chart-core"
+     "chart-core",
+     "foundation",
+     "segmented-control"
     ]
    },
    "registry": "generated, resolution checked"
@@ -23544,6 +23605,8 @@
    "kind": "chart",
    "category": "charts",
    "path": [
+    "src/components/charts/small-multiples-chart/small-multiples-chart-demo.module.css",
+    "src/components/charts/small-multiples-chart/small-multiples-chart-demo.tsx",
     "src/components/charts/small-multiples-chart/small-multiples-chart.module.css",
     "src/components/charts/small-multiples-chart/small-multiples-chart.tsx"
    ],
@@ -23586,10 +23649,12 @@
    ],
    "dependencies": {
     "npm": [
+     "lucide-react",
      "motion"
     ],
     "registry": [
      "chart-core",
+     "foundation",
      "motion",
      "segmented-control",
      "switch",
@@ -23768,6 +23833,7 @@
    "kind": "component",
    "category": "data-display",
    "path": [
+    "src/components/data-display/kanban/kanban-demo.tsx",
     "src/components/data-display/kanban/kanban.module.css",
     "src/components/data-display/kanban/kanban.tsx"
    ],
@@ -23816,6 +23882,7 @@
     ],
     "registry": [
      "arc-v2-avatars",
+     "avatar-group",
      "button",
      "foundation",
      "kit",
@@ -23830,6 +23897,8 @@
    "kind": "component",
    "category": "data-display",
    "path": [
+    "src/components/data-display/virtual-list/virtual-list-demo.module.css",
+    "src/components/data-display/virtual-list/virtual-list-demo.tsx",
     "src/components/data-display/virtual-list/virtual-list.module.css",
     "src/components/data-display/virtual-list/virtual-list.tsx"
    ],
@@ -24065,6 +24134,7 @@
    "kind": "component",
    "category": "inputs",
    "path": [
+    "src/components/inputs/code-editor/code-editor-demo.tsx",
     "src/components/inputs/code-editor/code-editor.module.css",
     "src/components/inputs/code-editor/code-editor.tsx"
    ],
@@ -24108,11 +24178,15 @@
    ],
    "dependencies": {
     "npm": [
+     "lucide-react",
      "motion"
     ],
     "registry": [
+     "button",
      "copy-button",
-     "motion"
+     "foundation",
+     "motion",
+     "utils"
     ]
    },
    "registry": "generated, resolution checked"
@@ -24122,6 +24196,7 @@
    "kind": "component",
    "category": "inputs",
    "path": [
+    "src/components/inputs/filter-builder/filter-builder-demo.tsx",
     "src/components/inputs/filter-builder/filter-builder.module.css",
     "src/components/inputs/filter-builder/filter-builder.tsx"
    ],
@@ -24242,6 +24317,7 @@
    "kind": "component",
    "category": "inputs",
    "path": [
+    "src/components/inputs/upload-queue/upload-queue-demo.tsx",
     "src/components/inputs/upload-queue/upload-queue.module.css",
     "src/components/inputs/upload-queue/upload-queue.tsx"
    ],
@@ -24419,6 +24495,7 @@
    "kind": "component",
    "category": "typography",
    "path": [
+    "src/components/typography/streaming-text/streaming-text.module.css",
     "src/components/typography/streaming-text/streaming-text.tsx"
    ],
    "origin": "original (MIT)",
@@ -24460,6 +24537,7 @@
    ],
    "dependencies": {
     "npm": [
+     "lucide-react",
      "motion"
     ],
     "registry": [
@@ -24609,7 +24687,11 @@
    "license": "MIT",
    "status": "implemented (original)",
    "variants": {
-    "own": [],
+    "own": [
+     "accent",
+     "ok",
+     "warn"
+    ],
     "showcase": false,
     "global": [
      "light",

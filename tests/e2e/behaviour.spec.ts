@@ -38,7 +38,7 @@ test('global search, viewport switching, appearance and source copy work', async
 
 test('a single token change propagates to components', async ({ page }) => {
   await ready(page, 'preview/button')
-  const button = page.getByRole('button', { name: 'Upload file' })
+  const button = page.getByRole('button', { name: 'Publish report' })
   const before = await button.evaluate((el) => getComputedStyle(el).borderRadius)
   await page.evaluate(() => document.documentElement.style.setProperty('--radius-control', '2px'))
   await page.evaluate(() => document.documentElement.style.setProperty('--radius-pill', '2px'))
@@ -90,7 +90,7 @@ test('rapid repeated interaction leaves a consistent state', async ({ page }) =>
   page.on('pageerror', (e) => errors.push(e.message))
   await ready(page, 'preview/app-shell')
   for (let i = 0; i < 30; i++) await page.getByRole('navigation', { name: 'Primary' }).getByRole('button').nth(i % 3).click({ delay: 0 })
-  await expect(page.getByText('Settings content')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Studio reports' })).toBeVisible()
   await expect(page.locator('[aria-current="page"]')).toHaveCount(1)
   expect(errors).toEqual([])
 })

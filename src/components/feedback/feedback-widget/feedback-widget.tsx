@@ -340,7 +340,7 @@ export function FeedbackWidget({
 
 /** A class summary page with the feedback widget resting in its footer. The small options disclosure controls the growth direction and the simulated result. */
 export function FeedbackWidgetDemo() {
-  const [up, setUp] = useState(true)
+  const [up, setUp] = useState(false)
   const [fails, setFails] = useState(false)
   const submit = useCallback(
     () =>

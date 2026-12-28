@@ -1,0 +1,4 @@
+.scene { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: calc(var(--unit) * 140); margin-inline: auto; }
+.id { flex: none; min-width: 12ch; font-size: var(--text-sm); }
+.route { flex: 1; min-width: 0; overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); text-overflow: ellipsis; }
+.note { margin: 0; color: var(--text-muted); font-size: var(--text-xs); text-align: center; }

@@ -50,7 +50,7 @@ export function Collaborators() {
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
 Built from: `avatar`, `button`, `popover`.
-Used by: `page-header`.
+Used by: `kanban`, `page-header`.
 
 ## Tokens
 

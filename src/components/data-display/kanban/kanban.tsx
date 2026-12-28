@@ -147,3 +147,5 @@ export function Kanban({ columns = defaultColumns, cards: initial = sample, onMo
     </LayoutGroup>
   )
 }
+
+export { KanbanDemo } from './kanban-demo'

@@ -37,7 +37,7 @@ import { Kanban } from './components/ui-system/components/data-display/kanban/ka
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Built from: `button`.
+Built from: `avatar-group`, `button`.
 Used by: `crm-app`, `productivity-workspace`.
 
 ## Tokens

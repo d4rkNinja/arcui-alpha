@@ -201,7 +201,7 @@ function ArchiveDemo() {
 }
 
 function ColorDemo() {
-  const [hex, setHex] = useState('#2F6BFF') // token-ok: the sample colour is data passed through the picker, not a design value
+  const [hex, setHex] = useState('#2563EB') // token-ok: the sample colour is data passed through the picker, not a design value
   return (
     <Center width="md">
       <Window title="Appearance" width="md" className={d.roomy}>
@@ -215,8 +215,8 @@ function ColorDemo() {
         </div>
         <div className={d.previewBox}>
           <span className={d.previewLabel}>Preview</span>
-          <p className={d.previewText}>The report is ready. <span className={d.previewLink} style={{ color: hex }}>Open the report</span> or share it with the team.</p>
-          <span className={d.previewBtn} style={{ background: hex }}>Sample action</span>
+          <p className={d.previewText}>The report is ready. <span className={d.previewLink} style={{ color: `color-mix(in oklab, ${hex} 72%, var(--foreground))` }}>Open the report</span> or share it with the team.</p>
+          <span className={d.previewBtn} style={{ background: hex, color: `oklch(from ${hex} clamp(0, (0.66 - l) * 1000, 1) 0 0)` }}>{/* token-ok: black or white chosen from the picked colour */}Sample action</span>
         </div>
       </Window>
       <Muted>Sample settings. Nothing is applied.</Muted>

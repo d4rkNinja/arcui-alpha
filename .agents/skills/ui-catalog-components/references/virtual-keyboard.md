@@ -68,6 +68,7 @@ Follows the density mode through `--space-16`, `--space-3`, `--space-4`.
 
 ## Responsive
 
+- Adapts to its container width.
 - Has breakpoints for narrow screens.
 
 ## Anti-patterns

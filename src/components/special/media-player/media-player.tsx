@@ -283,7 +283,6 @@ export function MediaPlayerDemo() {
                 className={css.episode}
                 data-current={current || undefined}
                 aria-current={current ? 'true' : undefined}
-                aria-label={`${current ? (playing ? 'Pause' : 'Play') : 'Play'} ${track.title}`}
                 onClick={() => {
                   if (current) setPlaying((value) => !value)
                   else {
@@ -292,6 +291,7 @@ export function MediaPlayerDemo() {
                   }
                 }}
               >
+                <span className={css.sr}>{current && playing ? 'Pause' : 'Play'} </span>
                 <span className={css.episodeNumber}>{String(n + 1).padStart(2, '0')}</span>
                 <span className={css.episodeCopy}>
                   <span className={css.episodeTitle}>{track.title}</span>

@@ -4,6 +4,13 @@ This project follows [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+Preview polish.
+
+- Thirty-odd component previews are composed scenes with real sample content instead of a control on an empty canvas or grey placeholder blocks, and previews arrive with a short settle (none under reduced motion). `Kanban` and `VirtualList` ship a demo of their own.
+- Fixed rows that ran together with bullets in the alert, progress, popover and context menu previews, keys overlapping on the phone-width virtual keyboard, loader dots overlapping their labels in compact density, clipped text in `SaveStatus` after web fonts load, tab labels that no longer hid in a narrow `Quickstart`, and low contrast or missing visible text in accessible names in five previews.
+- `ScrollStatement` words rise 4px as they light instead of rising 10px and tilting.
+- `ui-visual-review` has `scripts/check-classes.mjs`, which finds CSS module classes written on markup but never defined.
+
 Consistent layout.
 
 - Spacing follows one 4-point scale (2, 4, 8, 12, 16, 24, 32, 48, 64). Default and large control heights are 40px and 48px, buttons have 24px side padding, and card and dialog padding goes from 16px on phones to 24px on wide screens.

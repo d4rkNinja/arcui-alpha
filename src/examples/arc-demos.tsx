@@ -721,7 +721,7 @@ function BreadcrumbDemo() {
           <motion.div key={path.join('/')} {...enter} className={x.filePanel}>
             {children.map((node) => (
               // reuse-ok: the whole file row is one hit area
-              <button key={node.label} type="button" className={x.crumbRow} onClick={() => setPath([...path, node.label])} aria-label={`Open ${node.label}`}>
+              <button key={node.label} type="button" className={x.crumbRow} onClick={() => setPath([...path, node.label])}>
                 {node.kind === 'folder' ? <Folder size={iconSize.sm} aria-hidden="true" /> : <FileText size={iconSize.sm} aria-hidden="true" />}
                 <span>{node.label}</span><small>{node.meta}</small><ChevronRight size={iconSize.sm} aria-hidden="true" />
               </button>

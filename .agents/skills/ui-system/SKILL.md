@@ -49,6 +49,7 @@ Run all that apply. A change is not done while one fails.
 | Token compliance | `ui-verify-tokens` | `node ui-verify-tokens/scripts/check-tokens.mjs src` |
 | Component reuse | `ui-verify-reuse` | `node ui-verify-reuse/scripts/check-reuse.mjs src` |
 | Animation quality | `ui-verify-motion` | `node ui-verify-motion/scripts/check-motion.mjs src` |
+| Unstyled markup | `ui-visual-review` | `node ui-visual-review/scripts/check-classes.mjs src --strict` |
 | Visual consistency | `ui-visual-review` | `node ui-visual-review/scripts/visual.mjs --base <url> --paths /` |
 | Responsiveness | `ui-responsive` | `node ui-responsive/scripts/responsive.mjs --base <url> --paths /` |
 | Accessibility | `ui-accessibility` | `node ui-accessibility/scripts/accessibility.mjs --base <url> --paths /` |

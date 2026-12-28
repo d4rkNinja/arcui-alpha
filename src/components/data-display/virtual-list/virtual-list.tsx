@@ -88,3 +88,5 @@ export function VirtualList({ count = 10000, rowHeight, height = 240, renderRow 
     </Panel>
   )
 }
+
+export { VirtualListDemo } from './virtual-list-demo'

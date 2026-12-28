@@ -29,8 +29,8 @@
 .file { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--text-secondary); font-size: var(--text-sm); }
 .file strong { color: var(--foreground); font-weight: var(--weight-medium); font-family: var(--font-mono); font-size: var(--text-xs); }
 .chip { display: inline-flex; align-items: center; height: var(--chip-height); padding-inline: var(--chip-pad-x); border-radius: var(--radius-pill); font-size: var(--text-2xs); font-weight: var(--weight-medium); transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
-.chipSaved { background: color-mix(in oklab, var(--success) 12%, transparent); color: var(--success); }
-.chipDirty { background: color-mix(in oklab, var(--warning) 14%, transparent); color: var(--warning); }
+.chipSaved { background: color-mix(in oklab, var(--success) 12%, transparent); color: color-mix(in oklab, var(--success) 80%, var(--foreground)); }
+.chipDirty { background: color-mix(in oklab, var(--warning) 14%, transparent); color: color-mix(in oklab, var(--warning) 80%, var(--foreground)); }
 .headMeta { display: inline-flex; align-items: center; gap: var(--space-1-5); margin-inline-start: auto; color: var(--text-muted); font-size: var(--text-xs); }
 .editorWrap { padding: var(--space-3) var(--space-4); }
 .panelFoot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: var(--border-width) solid var(--border-subtle); }

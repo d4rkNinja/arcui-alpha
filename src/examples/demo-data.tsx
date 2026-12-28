@@ -437,13 +437,27 @@ function MetricDemo() {
   )
 }
 
+const sprintPlan: ReorderableItem[] = [
+  { id: '1', title: 'Clarify onboarding', detail: 'Product brief' },
+  { id: '2', title: 'Review empty states', detail: 'Design system' },
+  { id: '3', title: 'Ship the update', detail: 'Release checklist' },
+  { id: '4', title: 'Record the walkthrough', detail: 'Help center' },
+]
 function ReorderDemo() {
-  const [items, set] = useState<ReorderableItem[]>([
-    { id: '1', title: 'Clarify onboarding', detail: 'Product brief' },
-    { id: '2', title: 'Review empty states', detail: 'Design system' },
-    { id: '3', title: 'Ship the update', detail: 'Release checklist' },
-  ])
-  return <Column width="lg" style={{ maxWidth: 'calc(var(--unit) * 115)' }}><ReorderableList items={items} onReorder={set} /></Column>
+  const [items, set] = useState(sprintPlan)
+  const moved = items.filter((item, i) => sprintPlan[i].id !== item.id).length
+  return (
+    <Center width="lg">
+      <Window title="This week, in order" width="lg">
+        <Meta><ListFilter size={iconSize.sm} aria-hidden="true" /> Sample plan · drag a row or use its arrows</Meta>
+        <ReorderableList items={items} onReorder={set} />
+        <Foot>
+          <Muted>{moved ? `Next up: ${items[0].title}` : 'Matches the agreed order.'}</Muted>
+          <span data-push=""><Button size="sm" variant="ghost" disabled={!moved} onClick={() => set(sprintPlan)}><RotateCcw size={iconSize.sm} /> Reset order</Button></span>
+        </Foot>
+      </Window>
+    </Center>
+  )
 }
 
 type Project = { name: string; owner: string; status: string; due: string; order: number; score: number } & Record<string, unknown>
@@ -456,13 +470,31 @@ const tableRows: Project[] = [
 ]
 const tone: Record<string, 'neutral' | 'info' | 'success' | 'warning'> = { Done: 'neutral', 'In review': 'info', 'On track': 'success', 'At risk': 'warning' }
 
+const presence = [
+  { name: 'Emma Collins', role: 'Reviewing checkout copy', status: 'online' },
+  { name: 'Daniel Kim', role: 'In a pairing session', status: 'busy' },
+  { name: 'Ava Mitchell', role: 'Back at 2 pm', status: 'away' },
+  { name: 'Marcus Johnson', role: 'Offline since yesterday', status: 'offline' },
+]
 function StatusDemo() {
   const [status, setStatus] = useState('online')
+  const around = presence.filter((person) => person.status === 'online').length + (status === 'online' ? 1 : 0)
   return (
-    <Surface style={{ maxWidth: 'calc(var(--unit) * 89.5)' }}>
-      <Row><Avatar name="Chloe Nguyen" src={v2Avatar('Chloe Nguyen')} status={status === 'online' ? 'online' : status === 'offline' ? 'offline' : undefined} /><div><Title>Chloe Nguyen</Title><StatusDot status={status} showLabel announce /></div></Row>
-      <SegmentedControl label="Status" fullWidth value={status} onValueChange={setStatus} options={['online', 'away', 'busy', 'offline'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
-    </Surface>
+    <Center width="lg">
+      <Window title="Studio presence" width="lg">
+        <div className={d.you}>
+          <Avatar name="Chloe Nguyen" src={v2Avatar('Chloe Nguyen')} status={status === 'online' ? 'online' : status === 'offline' ? 'offline' : undefined} />
+          <div className={d.youText}><Title>Chloe Nguyen (you)</Title><StatusDot status={status} showLabel announce /></div>
+        </div>
+        <SegmentedControl label="Your status" fullWidth value={status} onValueChange={setStatus} options={['online', 'away', 'busy', 'offline'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
+        <ul className={d.peopleList}>
+          {presence.map((person) => (
+            <li key={person.name}><div>{face(person.name)}</div><Title detail={person.role}>{person.name}</Title><span><StatusDot status={person.status} showLabel /></span></li>
+          ))}
+        </ul>
+        <Muted>{around} available now. Sample team.</Muted>
+      </Window>
+    </Center>
   )
 }
 
@@ -545,28 +577,74 @@ const files = [
   { id: 'readme', label: 'README.md', icon: <FileText size={iconSize.sm} /> },
 ]
 
+const fileNotes: Record<string, { title: string; detail: string; lines: number }> = {
+  src: { title: 'src', detail: 'Application source, 3 files', lines: 0 },
+  components: { title: 'components', detail: 'Shared building blocks, 2 files', lines: 0 },
+  btn: { title: 'button.tsx', detail: 'Edited 4 minutes ago by Emma Collins', lines: 118 },
+  css: { title: 'button.module.css', detail: 'Edited yesterday by Daniel Kim', lines: 64 },
+  page: { title: 'page.tsx', detail: 'Edited last week by Ava Mitchell', lines: 42 },
+  readme: { title: 'README.md', detail: 'Edited Sep 2 by Marcus Johnson', lines: 27 },
+}
+function TreeDemo() {
+  const [picked, setPicked] = useState('btn')
+  const note = fileNotes[picked] ?? fileNotes.btn
+  return (
+    <Center width="xl">
+      <Window title="Atlas web app" width="xl">
+        <div className={d.explorer}>
+          <TreeView nodes={files} defaultExpandedIds={['src', 'components']} onSelect={(node) => setPicked(node.id)} />
+          <div className={d.inspector} aria-live="polite">
+            <Title detail={note.detail}>{note.title}</Title>
+            {note.lines > 0 ? <><Lines count={6} /><Muted>{note.lines} lines · sample file</Muted></> : <Muted>Open a file to preview it.</Muted>}
+          </div>
+        </div>
+      </Window>
+    </Center>
+  )
+}
+
 const titles = ['Make progress visible', 'Small motions, clear causes', 'Built to be reused']
 function TitleDemo() {
   const [variant, setVariant] = useState('blur')
   const [run, setRun] = useState(0)
   return (
-    <Column width="xl" className={d.left} style={{ maxWidth: 'calc(var(--unit) * 163)' }}>
-      <div className={d.display}><InViewTitle key={`${variant}-${run}`} text={titles[run % titles.length]} variant={variant as InViewTitleVariant} /></div>
-      <Row>
-        <SegmentedControl label="Reveal style" value={variant} onValueChange={setVariant} options={[['blur', 'Blur'], ['word', 'Words'], ['line', 'Lines'], ['tracking', 'Tracking'], ['wipe', 'Wipe']].map(([value, label]) => ({ value, label }))} />
-        <Button size="sm" variant="secondary" onClick={() => setRun(run + 1)}><RefreshCw size={iconSize.sm} /> Replay</Button>
-      </Row>
-    </Column>
+    <Center width="xl">
+      <Window title="Landing page, section two" width="xl">
+        <div className={d.headline}>
+          <InViewTitle key={`${variant}-${run}`} text={titles[run % titles.length]} variant={variant as InViewTitleVariant} />
+          <p>The title arrives once, when the section scrolls into view. The body stays put so reading never waits.</p>
+        </div>
+        <Lines count={3} />
+        <Foot>
+          <SegmentedControl label="Reveal style" fullWidth value={variant} onValueChange={setVariant} options={[['blur', 'Blur'], ['word', 'Words'], ['line', 'Lines'], ['tracking', 'Tracking'], ['wipe', 'Wipe']].map(([value, label]) => ({ value, label }))} />
+          <span data-push=""><Button size="sm" variant="secondary" onClick={() => setRun(run + 1)}><RefreshCw size={iconSize.sm} /> Replay</Button></span>
+        </Foot>
+      </Window>
+    </Center>
   )
 }
 
-const statuses = ['Publish', 'Publishing', 'Published', 'Unpublish']
+const publishSteps = [
+  { status: 'Draft', action: 'Publish', note: 'Only you can see it.', icon: <Send size={iconSize.sm} /> },
+  { status: 'Publishing', action: 'Finish publishing', note: 'Building the page.', icon: <Clock size={iconSize.sm} /> },
+  { status: 'Published', action: 'Unpublish', note: 'Live for everyone in this sample.', icon: <Check size={iconSize.sm} /> },
+]
 function MorphTextDemo() {
   const [i, set] = useState(0)
+  const step = publishSteps[i]
   return (
-    <Center>
-      <div className={d.display}><TextMorph>{statuses[i]}</TextMorph></div>
-      <Button size="sm" onClick={() => set((i + 1) % statuses.length)}>Next status <ArrowRight size={iconSize.sm} /></Button>
+    <Center width="lg">
+      <Window title="Release notes 4.0" width="lg">
+        <div className={d.statusLine}>
+          <span className={d.statusDot} data-step={i} aria-hidden="true" />
+          <span className={d.statusWord}><TextMorph>{step.status}</TextMorph></span>
+        </div>
+        <Lines count={4} />
+        <Foot>
+          <Muted>{step.note}</Muted>
+          <span data-push=""><Button size="sm" onClick={() => set((i + 1) % publishSteps.length)}>{step.icon}<TextMorph>{step.action}</TextMorph></Button></span>
+        </Foot>
+      </Window>
     </Center>
   )
 }
@@ -575,9 +653,17 @@ function RevealDemo() {
   const lines = ['A little light before dawn', 'One system, every screen', 'Motion that explains']
   const [run, set] = useState(0)
   return (
-    <Center>
-      <div className={d.display}><TextReveal key={run} text={lines[run % lines.length]} /></div>
-      <Button size="sm" onClick={() => set(run + 1)}><RefreshCw size={iconSize.sm} /> Replay</Button>
+    <Center width="lg">
+      <Window title="Announcement preview" width="lg">
+        <div className={d.headline}>
+          <TextReveal key={run} text={lines[run % lines.length]} />
+          <p>Sample announcement. The headline reveals once, then holds still.</p>
+        </div>
+        <Foot>
+          <Muted>Headline {(run % lines.length) + 1} of {lines.length}</Muted>
+          <span data-push=""><Button size="sm" variant="secondary" onClick={() => set(run + 1)}><RefreshCw size={iconSize.sm} /> Replay</Button></span>
+        </Foot>
+      </Window>
     </Center>
   )
 }
@@ -585,9 +671,21 @@ function RevealDemo() {
 function ShimmerDemo() {
   const [active, set] = useState(true)
   return (
-    <Center>
-      <div style={{ fontSize: 'var(--text-lg)' }}><TextShimmer active={active}>{active ? 'Generating summary' : 'Summary ready'}</TextShimmer></div>
-      <Button className={d.wideBtn} onClick={() => set(!active)}>{active ? 'Finish' : 'Start again'}</Button>
+    <Center width="lg">
+      <Window title="Weekly research notes" width="lg">
+        <div className={d.statusLine}><TextShimmer active={active}>{active ? 'Generating summary' : 'Summary ready'}</TextShimmer></div>
+        {active ? <Lines count={3} /> : (
+          <ul className={d.points}>
+            <li>Checkout drop-off fell after the address step was merged.</li>
+            <li>Two interviews asked for saved views before anything else.</li>
+            <li>The empty cart illustration is still missing.</li>
+          </ul>
+        )}
+        <Foot>
+          <Muted>Sample summary. No model runs here.</Muted>
+          <span data-push=""><Button size="sm" variant={active ? 'primary' : 'secondary'} onClick={() => set(!active)}>{active ? 'Finish' : 'Start again'}</Button></span>
+        </Foot>
+      </Window>
     </Center>
   )
 }
@@ -595,9 +693,16 @@ function ShimmerDemo() {
 function WaveDemo() {
   const [variant, setVariant] = useState('wave')
   return (
-    <Center>
-      <WaveText key={variant} as="p" className={s.big} text="Ride the wave" variant={variant as WaveTextVariant} />
-      <div className={d.waveCtl}><SegmentedControl label="Wave style" fullWidth value={variant} onValueChange={setVariant} options={['wave', 'bounce', 'scatter'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} /></div>
+    <Center width="lg">
+      <Window title="Inbox" width="lg">
+        <div className={d.headline}>
+          <WaveText key={variant} as="p" className={s.big} text="All caught up" variant={variant as WaveTextVariant} />
+          <p>Nothing is waiting on you. Hover the words to send a ripple through them.</p>
+        </div>
+        <Foot>
+          <SegmentedControl label="Wave style" value={variant} onValueChange={setVariant} options={['wave', 'bounce', 'scatter'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
+        </Foot>
+      </Window>
     </Center>
   )
 }
@@ -715,7 +820,7 @@ export const dataDemos: Record<string, ComponentType> = {
   'status-dot': StatusDemo,
   timeline: TimelineDemo,
   'tree-table': TreeTableDemo,
-  'tree-view': () => <Column width="md" style={{ maxWidth: 'calc(var(--unit) * 97)' }}><TreeView nodes={files} defaultExpandedIds={['src', 'components']} /></Column>,
+  'tree-view': TreeDemo,
   'in-view-title': TitleDemo,
   'text-morph': MorphTextDemo,
   'text-reveal': RevealDemo,

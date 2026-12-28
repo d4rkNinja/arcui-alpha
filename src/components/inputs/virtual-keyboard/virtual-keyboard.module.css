@@ -251,3 +251,9 @@
   .face,
   .cap[data-pressed] .face { transition: background-color var(--duration-instant) linear, color var(--duration-instant) linear; transform: none; }
 }
+
+@container (max-width: 30rem) {
+  .cap { font-size: var(--text-2xs); }
+  .small .face { place-items: center; padding: 0; overflow: hidden; }
+  .small .legend { font-size: var(--text-3xs); letter-spacing: var(--tracking-tight); }
+}
