@@ -32,11 +32,23 @@ async function open(page: Page, name: string, query: string) {
   await page.waitForTimeout(700)
 }
 
-async function violations(page: Page, name: string) {
+async function scan(page: Page) {
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
-  return result.violations
-    .filter((v) => (v.impact === 'serious' || v.impact === 'critical') && !(v.id === 'label-content-name-mismatch' && labelInNameExceptions[name]))
-    .map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} :: ${n.failureSummary?.split('\n').slice(1, 2).join(' ')}`) }))
+  return result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+}
+
+async function violations(page: Page, name: string) {
+  let found = (await scan(page)).filter((v) => !(v.id === 'label-content-name-mismatch' && labelInNameExceptions[name]))
+  // Self-playing previews fade text in, so a scan can land mid-fade. A contrast failure counts only if
+  // the same element still fails in two later scans.
+  for (let retry = 0; retry < 2 && found.some((v) => v.id === 'color-contrast'); retry++) {
+    await page.waitForTimeout(500)
+    const again = new Set((await scan(page)).filter((v) => v.id === 'color-contrast').flatMap((v) => v.nodes.map((n) => n.target.join(' '))))
+    found = found
+      .map((v) => (v.id === 'color-contrast' ? { ...v, nodes: v.nodes.filter((n) => again.has(n.target.join(' '))) } : v))
+      .filter((v) => v.nodes.length)
+  }
+  return found.map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} :: ${n.failureSummary?.split('\n').slice(1, 2).join(' ')}`) }))
 }
 
 for (const item of items) {
