@@ -542,6 +542,8 @@ export function RequestPath({
 /** Same component under the reference name. */
 export const DnsResolution = RequestPath
 
+export { RequestPathDemo } from './request-path-demo'
+
 /* ---------- pure state for a moment in the cycle ---------- */
 
 function stepAt(time: number) {

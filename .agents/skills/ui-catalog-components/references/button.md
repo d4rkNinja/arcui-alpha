@@ -50,7 +50,7 @@ export function SaveBar() {
 
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
-Used by: `access-panel`, `account-clusters`, `account-health`, `action-button`, `action-menu`, `action-swap`, `action-system`, `action-toolbar`, `activity-feed`, `add-to-cart`, `agent-approvals`, `agent-session` and 169 more.
+Used by: `access-panel`, `account-clusters`, `account-health`, `action-button`, `action-menu`, `action-swap`, `action-system`, `action-toolbar`, `activity-feed`, `add-to-cart`, `agent-approvals`, `agent-session` and 170 more.
 
 ## Tokens
 

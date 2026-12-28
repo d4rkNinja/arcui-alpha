@@ -482,3 +482,5 @@ export function PromptCache({
 export function CacheVisualizer(props: PromptCacheProps) {
   return <PromptCache {...props} />
 }
+
+export { CacheVisualizerDemo } from './cache-visualizer-demo'

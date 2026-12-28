@@ -41,11 +41,11 @@ Built from: `action-system`, `button`, `input`.
 
 ## Tokens
 
-`--dialog-pad`, `--foreground`, `--menu-item-pad-x`, `--radius-control`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-modal`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--border-strong`, `--dialog-pad`, `--foreground`, `--menu-item-pad-x`, `--radius-control`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-modal`, `--shadow-resting`, `--surface`, `--surface-raised`, `--surface-sunken`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--dialog-pad`, `--radius-control`, `--radius-surface`, `--row-height`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--dialog-pad`, `--radius-control`, `--radius-surface`, `--row-height`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 

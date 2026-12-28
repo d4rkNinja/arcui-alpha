@@ -1,4 +1,4 @@
-.root { --console-height: calc(var(--unit) * 88); container-type: inline-size; position: relative; display: flex; flex-direction: column; width: 100%; max-width: calc(var(--unit) * 184); margin-inline: auto; min-width: 0; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
+.root { --console-height: calc(var(--unit) * 78); container-type: inline-size; position: relative; display: flex; flex-direction: column; width: 100%; max-width: calc(var(--unit) * 184); margin-inline: auto; min-width: 0; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
 
 .head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--frame-head); }
 .logo { display: grid; place-items: center; flex: none; color: var(--link-accent); }
@@ -10,9 +10,10 @@
 .chip[data-status='done'] .dot { background: var(--success); }
 
 .progress { position: relative; height: calc(var(--unit) * 0.5); overflow: hidden; background: var(--border); pointer-events: none; }
-.runner { position: absolute; inset-block: 0; left: 0; width: 24%; background: var(--accent); opacity: 0; transition: opacity var(--duration-considered) var(--ease-standard); }
-.progress[data-lit] .runner { opacity: 1; animation: pass calc(var(--loop-shimmer) * 16 / 9) var(--ease-in-out) infinite alternate; }
-.pulse { position: absolute; inset: 0; background: var(--accent); transform-origin: left; animation: pulse calc(var(--duration-considered) * 2) var(--ease-enter) both; }
+.runner { position: absolute; inset-block: 0; left: 0; width: 100%; background: var(--accent); opacity: 0; transform-origin: left; transition: transform var(--duration-considered) var(--ease-standard), opacity var(--duration-considered) var(--ease-standard); }
+.progress[data-lit] .runner, .root[data-status='done'] .runner, .root[data-status='stopped'] .runner { opacity: 1; }
+.progress[data-lit] .runner { animation: beat calc(var(--loop-pulse) * 8 / 7) var(--ease-in-out) infinite; }
+.pulse { position: absolute; inset: 0; background: var(--accent); transform-origin: left; animation: pulse calc(var(--duration-considered) * 2) var(--ease-enter) both; pointer-events: none; }
 
 .split { display: grid; grid-template-columns: minmax(0, calc(var(--unit) * 60)) minmax(0, 1fr); height: var(--console-height); min-width: 0; }
 .railBox { min-height: 0; border-inline-end: var(--border-width) solid var(--border); background: var(--surface-muted); }
@@ -39,7 +40,7 @@
 .follow:hover { background: var(--surface-muted); }
 .follow:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(var(--unit) * 0.5); }
 
-.card { min-width: 0; border: var(--frame-border); border-radius: var(--frame-radius); overflow: hidden; }
+.card { min-width: 0; border: var(--frame-border); border-radius: var(--radius-control); overflow: hidden; }
 .cardHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-3); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border); }
 .mark { display: grid; place-items: center; width: var(--space-4); height: var(--space-4); }
 .cardTitle { flex: 1 1 calc(var(--unit) * 32); min-width: 0; margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
@@ -77,7 +78,6 @@
   .railBox { border-inline-end: 0; border-bottom: var(--border-width) solid var(--border); }
 }
 
-@keyframes pass { from { transform: translateX(0); } to { transform: translateX(320%); } }
 @keyframes pulse { from { transform: scaleX(0); opacity: var(--opacity-near); } to { transform: scaleX(1); opacity: 0; } }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 @keyframes spin { to { transform: rotate(360deg); } }

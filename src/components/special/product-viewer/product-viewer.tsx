@@ -194,7 +194,7 @@ export function ProductViewer({
 
   const photoFade = reduced
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: STILL }
-    : { initial: { opacity: 0, filter: 'blur(6px)' }, animate: { opacity: 1, filter: 'blur(0px)' }, exit: { opacity: 0 }, transition: transitions.enter }
+    : { initial: { opacity: 0, scale: 0.985 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0 }, transition: transitions.enter }
 
   const label = `${name}, ${current.label.toLowerCase()}`
   const move = reduced ? STILL : transitions.layout
@@ -415,5 +415,19 @@ function Viewer({ open, onOpenChange, index, step, setIndex, swatch, label, zoom
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
+  )
+}
+
+/** A sample restoration catalogue moment. The large viewer stays closed until someone chooses the photo. */
+export function ProductViewerDemo() {
+  return (
+    <div data-house className={styles.demo}>
+      <div className={styles.demoContext}>
+        <p className={styles.demoPlace}>Workshop catalogue</p>
+        <p className={styles.demoMetaText}>Restoration batch 12 · sample listing</p>
+      </div>
+      <ProductViewer />
+      <p className={styles.demoNote}>Sample listing. Reservations stay in this preview.</p>
+    </div>
   )
 }

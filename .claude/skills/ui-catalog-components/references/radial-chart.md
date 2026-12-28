@@ -44,17 +44,21 @@ A chart card: title, the headline number, the chart, then a legend people can to
 
 ## Tokens
 
-`--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--row-height`, `--success`, `--surface-muted`, `--text-muted`, `--warning`
+`--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--row-height`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--row-height`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--radius-control`, `--row-height`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 
 - Presets: `transitions`.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
+
+## Responsive
+
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

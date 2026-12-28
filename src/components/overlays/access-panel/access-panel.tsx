@@ -462,30 +462,38 @@ export function AccessPanel({
   )
 }
 
-const agenda = [
-  'Warm up: five minutes of small talk, no English',
-  'Menu words: ordering at a bakery',
-  'Pairs: describe your week',
-  'Homework: one voice note to the group',
+const agenda: [string, string][] = [
+  ['Warm up', 'Five minutes of small talk, no English'],
+  ['Menu words', 'Ordering at a bakery, prices and allergy questions'],
+  ['Pairs', 'Describe your week, then repeat your partner’s back'],
+  ['Homework', 'One voice note to the group before Thursday'],
 ]
 
 /** The reference state: the table's notes page with a Share button in its toolbar. The share drawer opens beside the notes, and folds under them when the space is narrow. */
 export function AccessPanelDemo() {
   const reduced = useReducedMotion()
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false)
   return (
     <div data-house="" className={s.demo}>
       <div className={s.stage}>
         <div className={s.page}>
-          <div className={s.bar}>
-            <span className={s.barIcon}><Coffee size={iconSize.md} aria-hidden="true" /></span>
-            <span className={s.barTitle}>Thursday Spanish table</span>
-            <span className={s.barCount}><Users size={iconSize.sm} aria-hidden="true" />4</span>
-            <Button size="sm" variant={open ? 'soft' : 'secondary'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>Share</Button>
+          <div className={s.notesCard}>
+            <div className={s.bar}>
+              <span className={s.barIcon}><Coffee size={iconSize.md} aria-hidden="true" /></span>
+              <span className={s.barTitle}>Thursday Spanish table</span>
+              <span className={s.barCount}><Users size={iconSize.sm} aria-hidden="true" />4</span>
+              <Button size="sm" variant={open ? 'soft' : 'secondary'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>Share</Button>
+            </div>
+            <ol className={s.agenda} aria-label="Sample notes">
+              {agenda.map(([step, line]) => (
+                <li key={step} className={s.agendaItem}>
+                  <span className={s.agendaStep}>{step}</span>
+                  <span className={s.agendaLine}>{line}</span>
+                </li>
+              ))}
+            </ol>
+            <p className={s.pageNote}>Sample notes. Sharing goes nowhere.</p>
           </div>
-          <ol className={s.agenda} aria-label="Sample notes">
-            {agenda.map((line) => <li key={line}>{line}</li>)}
-          </ol>
         </div>
         <AnimatePresence initial={false}>
           {open && (

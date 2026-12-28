@@ -26,8 +26,9 @@ import { StreamingText } from './components/ui-system/components/typography/stre
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `text` | `string` | `'Streaming keeps people oriented while a longer answer is produced. The caret leaves when the response is complete.'` |  |
-| `replay` | `boolean` | `true` |  |
+| `text` | `string` | `'Streaming keeps people oriented while a longer answer is produced. The caret leaves when the response is complete.'` | The full response. It is revealed a few characters at a time. |
+| `replay` | `boolean` | `true` | Shows a small Replay button that streams the response again. |
+| `className` | `string` |  | Class on the text block. |
 
 ## Composition
 
@@ -37,11 +38,16 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`
+`--accent`, `--accent-soft`, `--border-strong`, `--chip-height`, `--chip-pad-x`, `--field-border-hover`, `--foreground`, `--radius-control`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Sizes are fixed artwork or inherit from its container.
+Follows the density mode through `--chip-height`, `--radius-control`, `--space-12`, `--space-3`, `--space-4`, `--space-6`.
+
+## Motion
+
+- State changes also transition in CSS with the motion tokens.
+- Has an explicit reduced motion branch.
 
 ## Accessibility
 

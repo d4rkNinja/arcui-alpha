@@ -42,7 +42,7 @@ One signature piece per page, with a plain alternative path to the same result.
 
 ## Tokens
 
-`--accent`, `--accent-subtle`, `--foreground`, `--surface-muted`, `--surface-raised`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-strong`, `--accent-subtle`, `--foreground`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--surface-sunken`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -53,11 +53,16 @@ Follows the density mode through `--space-3`, `--space-4`, `--space-8`.
 - Presets: `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
+- State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
 ## Accessibility
 
 - Handles `ArrowRight`, `ArrowLeft`.
+
+## Responsive
+
+- Adapts to its container width.
 
 ## Anti-patterns
 

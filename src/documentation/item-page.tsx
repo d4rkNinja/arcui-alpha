@@ -36,8 +36,11 @@ export function ItemPage({ name }: { name: string }) {
 function ItemView({ item }: { item: Item }) {
   const theme = useTheme()
   const [width, setWidth] = useState('fit')
-  const [mode, setMode] = useState<string>(theme.resolved)
-  const [density, setDensity] = useState<string>(theme.density)
+  // The preview follows the app theme and density until the visitor picks otherwise.
+  const [modeOverride, setModeOverride] = useState<string | null>(null)
+  const [densityOverride, setDensityOverride] = useState<string | null>(null)
+  const mode = modeOverride ?? theme.resolved
+  const density = densityOverride ?? theme.density
   const [reduced, setReduced] = useState(theme.reducedMotion)
   const [replay, setReplay] = useState(0)
   const [view, setView] = useState('demo')
@@ -55,6 +58,17 @@ function ItemView({ item }: { item: Item }) {
   const general = guidance[item.kind]
   const description = item.description || docComment(source, component) || general.summary
   const query = new URLSearchParams({ theme: mode, density, accent: theme.accent, brand: theme.brand, ...(reduced ? { motion: 'reduced' } : {}), ...(view === 'variants' ? { view } : {}) })
+  const [frameHeight, setFrameHeight] = useState(0)
+  useEffect(() => {
+    setFrameHeight(0)
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return
+      const data = event.data as { type?: string; name?: string; height?: number }
+      if (data?.type === 'preview-height' && data.name === item.name && data.height) setFrameHeight(Math.min(data.height, 1200))
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [item.name, item.path])
   const importPath = `@/components/ui-system/${item.path.replace('../', '').replace('.tsx', '')}`
   const usage = `import { ${component} } from '${importPath}'\n\nexport function Example() {\n  return <${component}${props.filter((p) => !p.optional).map((p) => ` ${p.name}={${p.name}}`).join('')} />\n}`
   const related = items.filter((i) => i.category === item.category && i.kind === item.kind && i.name !== item.name).slice(0, 6)
@@ -71,14 +85,14 @@ function ItemView({ item }: { item: Item }) {
         <div className={s.toolbar}>
           {variantDemos[item.name] && <SegmentedControl label="Preview" value={view} onValueChange={setView} options={[{ value: 'demo', label: 'Demo' }, { value: 'variants', label: 'Variants and sizes' }]} />}
           <SegmentedControl label="Viewport width" value={width} onValueChange={setWidth} options={widths.map((w) => ({ value: w, label: w === '375' ? '375 mobile' : w === 'fit' ? 'Fit' : w }))} />
-          <SegmentedControl label="Appearance" value={mode} onValueChange={setMode} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
-          <SegmentedControl label="Density" value={density} onValueChange={setDensity} options={['compact', 'default', 'comfortable'].map((d) => ({ value: d, label: d }))} />
+          <SegmentedControl label="Appearance" value={mode} onValueChange={setModeOverride} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
+          <SegmentedControl label="Density" value={density} onValueChange={setDensityOverride} options={['compact', 'default', 'comfortable'].map((d) => ({ value: d, label: d }))} />
           <Switch label="Reduced motion" checked={reduced} onCheckedChange={setReduced} />
           <Button variant="secondary" size="sm" onClick={() => setReplay(replay + 1)}>Replay animation</Button>
           <Button variant="secondary" size="sm" onClick={() => window.open(`#/preview/${item.name}?${query}`, '_blank', 'noopener')}>Open full screen</Button>
         </div>
         <div className={s.frameWrap}>
-          <iframe key={`${replay}${query}`} className={s.frame} title={width === 'fit' ? `${item.title} preview` : `${item.title} preview at ${width} pixels`} style={{ width: width === 'fit' ? '100%' : `${width}px` }} src={`#/preview/${item.name}?${query}`} />
+          <iframe key={`${replay}${query}`} className={s.frame} title={width === 'fit' ? `${item.title} preview` : `${item.title} preview at ${width} pixels`} style={{ width: width === 'fit' ? '100%' : `${width}px`, ...(frameHeight ? { height: `${frameHeight}px` } : {}) }} src={`#/preview/${item.name}?${query}`} />
         </div>
       </section>
 

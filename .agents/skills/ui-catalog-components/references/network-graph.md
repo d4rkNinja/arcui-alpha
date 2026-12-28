@@ -41,11 +41,11 @@ Used by: `security-dashboard`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--chip-height`, `--chip-pad-x`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--ring`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--chip-height`, `--chip-pad-x`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--ring`, `--series-1`, `--series-2`, `--series-3`, `--series-4`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--chip-height`, `--control-height-sm`, `--radius-panel`, `--space-6`.
+Follows the density mode through `--chip-height`, `--control-height-sm`, `--radius-panel`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
@@ -58,6 +58,10 @@ Follows the density mode through `--chip-height`, `--control-height-sm`, `--radi
 
 - Handles `Escape`, `Enter`, `Space`.
 - Announces results to screen readers.
+
+## Responsive
+
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

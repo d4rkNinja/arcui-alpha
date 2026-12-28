@@ -80,3 +80,5 @@ export function HeatmapChart({ rows = days, columns = hours, values = sample, ti
     </figure>
   )
 }
+
+export { HeatmapChartDemo } from './heatmap-chart-demo'

@@ -31,6 +31,8 @@ import { InvitePeople } from './components/ui-system/blocks/team/invite-people'
 | `directory` | `Person[]` | `sampleDirectory` | People offered as suggestions. |
 | `plans` | `InvitePlan[]` | `invitePlans` | Plan limits, smallest first. Moving up picks the next one. |
 | `title` | `string` | `'Add to the crew'` | Heading of the panel. |
+| `initialBatch` | `string` | `''` | Entries parsed into the first batch before render. Useful for demos and returning to a saved draft. |
+| `guidance` | `ReactNode` | `defaultGuidance` | Extra guidance under the batch. Pass null to hide it. |
 
 ## Composition
 

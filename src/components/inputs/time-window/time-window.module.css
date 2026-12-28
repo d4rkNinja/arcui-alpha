@@ -62,3 +62,9 @@
 
 @container (max-width: 360px) { .deltaText { display: none; } .tick:nth-child(even) { display: none; } .cell { padding-inline: var(--space-3); } }
 @media (prefers-reduced-motion: reduce) { .live::after { animation: none; opacity: var(--opacity-disabled); } .preset { transition: none; } }
+
+/* The demo scene: the visitor insights page with the hall switch above the panel. */
+.demo { width: 100%; max-width: calc(var(--unit) * 176); margin-inline: auto; }
+.demoHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: 0 var(--space-1) var(--space-2-5); }
+.demoTitle { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.sampleNote { margin: var(--space-2) 0 0; padding-inline: var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }

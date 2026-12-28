@@ -40,11 +40,11 @@ A chart card: title, the headline number, the chart, then a legend people can to
 
 ## Tokens
 
-`--accent`, `--control-height-xs`, `--foreground`, `--series-1`, `--surface-muted`, `--text-muted`
+`--accent`, `--control-height-xs`, `--foreground`, `--series-1`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-xs`, `--space-4`.
+Follows the density mode through `--control-height-xs`, `--space-3`, `--space-4`.
 
 ## Motion
 

@@ -52,11 +52,11 @@ One signature piece per page, with a plain alternative path to the same result.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--border-strong`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--foreground`, `--radius-control`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-sunken`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-16`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-lg`, `--radius-control`, `--space-16`, `--space-3`, `--space-4`.
 
 ## Motion
 
@@ -73,6 +73,7 @@ Follows the density mode through `--radius-control`, `--space-16`, `--space-3`, 
 
 ## Responsive
 
+- Adapts to its container width.
 - Has breakpoints for narrow screens.
 
 ## Anti-patterns

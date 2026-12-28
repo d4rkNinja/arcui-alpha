@@ -42,13 +42,15 @@ import { InlineTranslate } from './components/ui-system/components/typography/in
 
 Use once per view, on the thing that changed or the thing to read first. Body text stays still.
 
+Built from: `switch`.
+
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--space-3`, `--space-4`.
 
 ## Motion
 

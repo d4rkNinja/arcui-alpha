@@ -38,6 +38,8 @@
 .crumbPage > span { display: inline-block; }
 .actions { display: flex; flex: none; align-items: center; gap: var(--space-2); }
 .themeIcon { display: grid; place-items: center; }
+.notifyIcon { position: relative; display: inline-grid; place-items: center; }
+.notifyDot { position: absolute; top: calc(var(--space-1) * -1); inset-inline-end: calc(var(--space-1) * -1); width: var(--space-2); height: var(--space-2); border: var(--border-width) solid var(--surface); border-radius: var(--radius-pill); background: var(--accent); }
 
 .content { display: flex; flex-direction: column; gap: var(--card-gap); box-sizing: border-box; width: 100%; min-width: 0; max-width: var(--width-page); margin-inline: auto; padding: var(--shell-pad); }
 .pageHeader { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
@@ -45,6 +47,47 @@
 .title { margin: 0; font: var(--weight-medium) var(--text-2xl) / var(--leading-tight) var(--font-display); letter-spacing: var(--tracking-tight); }
 .description { max-width: var(--width-prose); margin: var(--space-1) 0 0; color: var(--text-muted); }
 .pageActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+/* Fallback scene: a compact studio dashboard, so the shell previews as a working product surface instead of empty placeholder copy. */
+.metricGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--unit) * 44), 1fr)); gap: var(--space-3); }
+.metric { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-4); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
+.metricTop { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.metricTop p { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
+.metricIcon { display: inline-grid; flex: none; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: var(--radius-control); background: var(--accent-subtle); color: var(--accent-strong); }
+.metricIcon[data-tone="ok"] { background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); color: var(--success); }
+.metricIcon[data-tone="warn"] { background: color-mix(in oklab, var(--warning) var(--v2-tint), var(--surface)); color: var(--warning); }
+.metricValue { margin: 0; font: var(--weight-medium) var(--text-3xl) / var(--leading-display) var(--font-display); letter-spacing: var(--tracking-tight); }
+.metricMeta { display: flex; align-items: center; gap: var(--space-1); margin: 0; color: var(--accent-strong); font-size: var(--text-xs); }
+.metricMeta[data-tone="ok"] { color: var(--success); }
+.metricMeta[data-tone="warn"] { color: var(--warning); }
+
+.panel { min-width: 0; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
+.panelHead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); border-bottom: var(--border-width) solid var(--border); }
+.panelHead h3 { margin: 0; font: var(--weight-medium) var(--text-lg) / var(--leading-snug) var(--font-display); letter-spacing: var(--tracking-snug); }
+.panelHead p { max-width: var(--width-prose); margin: var(--space-1) 0 0; color: var(--text-muted); font-size: var(--text-xs); }
+.panelMeta { display: inline-flex; flex: none; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--chip-height); white-space: nowrap; }
+.boardList { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.boardList li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: calc(var(--control-height-lg) + var(--space-3)); padding: var(--space-2) var(--space-4); }
+.boardList li + li { border-top: var(--border-width) solid var(--border-subtle); }
+.rowStatus { display: inline-grid; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: var(--radius-control); background: var(--accent-subtle); color: var(--accent-strong); }
+.rowStatus[data-tone="ok"] { background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); color: var(--success); }
+.rowStatus[data-tone="warn"] { background: color-mix(in oklab, var(--warning) var(--v2-tint), var(--surface)); color: var(--warning); }
+.rowText { display: flex; flex-direction: column; min-width: 0; }
+.rowText strong { overflow: hidden; color: var(--foreground); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.rowText span { overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.rowMeta { color: var(--text-secondary); font-size: var(--text-xs); white-space: nowrap; }
+.reportGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--unit) * 48), 1fr)); gap: var(--space-3); padding: var(--space-4); }
+.reportGrid .metric { background: var(--surface-muted); }
+.settingsList { display: grid; margin: 0; padding: var(--space-2) var(--space-4); }
+.settingsList p { display: flex; justify-content: space-between; gap: var(--space-4); margin: 0; padding: var(--space-3) 0; }
+.settingsList p + p { border-top: var(--border-width) solid var(--border-subtle); }
+.settingsList strong { font-weight: var(--weight-medium); }
+.settingsList span { color: var(--text-muted); text-align: end; }
+.account { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.accountAvatar { display: inline-grid; flex: none; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: var(--radius-pill); background: var(--accent-subtle); color: var(--accent-strong); font-size: var(--text-2xs); font-weight: var(--weight-medium); }
+.accountText { display: flex; flex-direction: column; min-width: 0; line-height: var(--leading-tight); }
+.accountText strong { overflow: hidden; color: var(--foreground); font-size: var(--text-xs); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.accountText span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .drawer .link { min-height: var(--control-height-lg); }
 .wide { display: none; }

@@ -6,6 +6,30 @@
   margin-inline: auto;
 }
 
+.demoContext {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding-inline: var(--space-1);
+}
+
+.demoContext p {
+  margin: 0;
+}
+
+.demoPlace {
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.demoMetaText {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
 .foot {
   display: flex;
   flex-wrap: wrap;

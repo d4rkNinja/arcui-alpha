@@ -48,16 +48,25 @@ function reducer<T>(state: HistoryState<T>, action: HistoryAction<T>): HistorySt
   }
 }
 
-export interface UseHistoryOptions {
+export interface UseHistoryOptions<T = unknown> {
   /** Most entries kept. The oldest are dropped first. */
   limit?: number
-  /** Label of the first entry. */
+  /** Label of the first entry. Ignored when initialEntries is supplied. */
   initialLabel?: string
+  /** A ready-made starting timeline, oldest first. Useful when opening an existing document. */
+  initialEntries?: readonly { label: string; value: T }[]
 }
 
 /** Keeps an undo and redo stack of labelled values. Setting a new value drops anything that was undone. */
-export function useHistory<T>(initial: T, { limit = 100, initialLabel = 'Initial state' }: UseHistoryOptions = {}) {
-  const [state, dispatch] = useReducer(reducer<T>, undefined, () => ({ entries: [{ id: 0, label: initialLabel, value: initial }], index: 0, nextId: 1 }))
+export function useHistory<T>(initial: T, { limit = 100, initialLabel = 'Initial state', initialEntries }: UseHistoryOptions<T> = {}) {
+  const [state, dispatch] = useReducer(reducer<T>, undefined, () => {
+    const seed = initialEntries?.length ? initialEntries.slice(-limit) : [{ label: initialLabel, value: initial }]
+    return {
+      entries: seed.map((entry, id) => ({ id, label: entry.label, value: entry.value })),
+      index: seed.length - 1,
+      nextId: seed.length,
+    }
+  })
   const set = useCallback((value: T | ((previous: T) => T), label = 'Change') => dispatch({ type: 'set', value, label, limit }), [limit])
   const undo = useCallback(() => dispatch({ type: 'undo' }), [])
   const redo = useCallback(() => dispatch({ type: 'redo' }), [])
@@ -221,7 +230,14 @@ export function UndoHistory({ entries = sample, index, onUndo, onRedo, onJump, t
 
 /** A small shopping list whose every edit is recorded in an UndoHistory timeline. */
 export function UndoHistoryDemo() {
-  const history = useHistory<string[]>(['Milk', 'Eggs'])
+  const history = useHistory<string[]>(['Milk', 'Eggs'], {
+    initialEntries: [
+      { label: 'Started the list', value: ['Milk', 'Eggs'] },
+      { label: 'Added "Butter"', value: ['Milk', 'Eggs', 'Butter'] },
+      { label: 'Added "Oat milk"', value: ['Milk', 'Eggs', 'Butter', 'Oat milk'] },
+      { label: 'Added "Coffee"', value: ['Milk', 'Eggs', 'Butter', 'Oat milk', 'Coffee'] },
+    ],
+  })
   const [draft, setDraft] = useState('')
   const items = history.value
 

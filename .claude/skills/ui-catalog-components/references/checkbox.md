@@ -43,7 +43,7 @@ export function TermsCheckbox() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `call-insights`, `code-review`, `env-variables`, `notification-preferences`, `quick-create`, `record-table`, `release-readiness`, `roles-permissions`, `security-settings`, `selection-toolbar`, `signup-form`, `tree-table` and 1 more.
+Used by: `call-insights`, `code-review`, `env-variables`, `multi-step-form`, `notification-preferences`, `quick-create`, `record-table`, `release-readiness`, `roles-permissions`, `security-settings`, `selection-toolbar`, `signup-form` and 2 more.
 
 ## Tokens
 

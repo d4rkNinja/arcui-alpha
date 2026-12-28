@@ -54,7 +54,7 @@ Built from: `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--border-strong`, `--control-height-xs`, `--foreground`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--border-strong`, `--control-height-xs`, `--foreground`, `--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -76,6 +76,7 @@ Follows the density mode through `--control-height-xs`, `--space-3`, `--space-4`
 ## Responsive
 
 - Adapts to its container width.
+- Has breakpoints for narrow screens.
 - Grows targets to 44px on touch screens.
 
 ## Anti-patterns

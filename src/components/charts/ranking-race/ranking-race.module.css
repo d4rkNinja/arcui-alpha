@@ -52,6 +52,7 @@
   .name { width: 0; padding: 0; visibility: hidden; }
   .track { height: var(--space-5); }
   .inname { position: absolute; inset-inline: var(--space-2) var(--space-2); top: 50%; translate: 0 -50%; display: block; overflow: hidden; color: var(--foreground); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
+  .inname[data-out] { inset-inline-start: calc(var(--fill) + var(--space-2)); color: var(--text-secondary); }
   .value { font-size: var(--text-xs); }
 }
 @media (pointer: coarse) { .slider { height: var(--touch-target); } }

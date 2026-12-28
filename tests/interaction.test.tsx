@@ -210,7 +210,7 @@ describe('blocks', () => {
   it('switches app shell pages', async () => {
     const { user } = setup(<AppShell />)
     await user.click(screen.getAllByRole('button', { name: /Projects/ })[0])
-    expect(await screen.findByText('Projects content')).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Current projects' })).toBeTruthy()
   })
   it('validates each login step', async () => {
     const submit = vi.fn(async () => {})
@@ -254,9 +254,10 @@ describe('blocks', () => {
   })
   it('keeps answers when stepping back through a form', async () => {
     const { user } = setup(<MultiStepForm />)
-    await user.type(screen.getByRole('textbox'), 'Ana{Enter}')
+    await user.type(screen.getByRole('textbox', { name: /Student name/ }), 'Ana')
+    await user.type(screen.getByRole('textbox', { name: /Email/ }), 'ana@example.com{Enter}')
     await user.click(await screen.findByRole('button', { name: 'Back' }))
-    await waitFor(() => expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('Ana'))
+    await waitFor(() => expect((screen.getByRole('textbox', { name: /Student name/ }) as HTMLInputElement).value).toBe('Ana'))
   })
   it('shows a new secret exactly once', async () => {
     const { user } = setup(<ApiKeys />)

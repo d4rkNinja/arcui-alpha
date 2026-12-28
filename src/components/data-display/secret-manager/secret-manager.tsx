@@ -426,7 +426,7 @@ export function SecretManager({
                   <RefreshCw size={iconSize.md} aria-hidden="true" />
                   Rotate
                 </button>
-                <button type="button" className={styles.tool} aria-label={`Remove the ${meta.name} key`} onClick={() => remove(key)}>
+                <button type="button" className={styles.tool} data-danger="" aria-label={`Remove the ${meta.name} key`} onClick={() => remove(key)}>
                   <Trash2 size={iconSize.md} aria-hidden="true" />
                   Remove
                 </button>
@@ -481,3 +481,5 @@ export function SecretManager({
     </section>
   )
 }
+
+export { SecretManagerDemo } from './secret-manager-demo'

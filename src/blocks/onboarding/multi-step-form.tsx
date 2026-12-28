@@ -8,6 +8,8 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
 import { Button } from '../../components/actions/button/button'
 import { Input } from '../../components/inputs/input/input'
+import { Checkbox } from '../../components/inputs/checkbox/checkbox'
+import { RadioCards } from '../../components/inputs/radio-cards/radio-cards'
 import styles from './multi-step-form.module.css'
 
 /** One step: the title becomes the fieldset legend and the label in the side index. */
@@ -170,12 +172,56 @@ function Wizard({ steps, onComplete, nextLabel, completeLabel, initialStep, clas
 /** Sample questions with answers held in parent state, so stepping back keeps them. */
 function SampleForm(props: Omit<WizardProps, 'steps'>) {
   const [name, setName] = useState('')
-  const [workshop, setWorkshop] = useState('')
+  const [email, setEmail] = useState('')
+  const [workshop, setWorkshop] = useState('goblets')
+  const [apron, setApron] = useState(true)
+  const [glazing, setGlazing] = useState(false)
   const [notes, setNotes] = useState('')
   const steps: FormStep[] = [
-    { id: 'student', title: 'Your details', description: 'The name we will put on the bench roster.', content: <Input label="Student name" value={name} placeholder="Name on the roster" required autoComplete="name" onChange={(e) => setName(e.target.value)} /> },
-    { id: 'workshop', title: 'Pick a workshop', description: 'Which class do you want a bench in?', content: <Input label="Workshop" value={workshop} placeholder="For example, Beginner goblets" required onChange={(e) => setWorkshop(e.target.value)} /> },
-    { id: 'access', title: 'Studio access', description: 'Optional. Tell us what to prepare before you arrive.', content: <Input label="Access notes" value={notes} placeholder="Heat sensitivity, mobility, left handed tools" onChange={(e) => setNotes(e.target.value)} /> },
+    {
+      id: 'student',
+      title: 'Your details',
+      description: 'The name and email we use for the bench roster and firing notice.',
+      content: (
+        <>
+          <Input label="Student name" value={name} placeholder="Name on the roster" required autoComplete="name" onChange={(e) => setName(e.target.value)} />
+          <Input label="Email" type="email" value={email} placeholder="you@example.com" required autoComplete="email" description="Only used for this sample enrolment." onChange={(e) => setEmail(e.target.value)} />
+        </>
+      ),
+    },
+    {
+      id: 'workshop',
+      title: 'Pick a workshop',
+      description: 'Choose the bench you want. Places and times are sample data.',
+      content: (
+        <RadioCards
+          aria-label="Workshop"
+          name="workshop"
+          required
+          layout="grid"
+          minColumnWidth={150}
+          value={workshop}
+          onValueChange={setWorkshop}
+          options={[
+            { value: 'goblets', label: 'Beginner goblets', description: 'Throwing basics, trimming and a first glaze.', meta: 'Sat 10:00' },
+            { value: 'bowls', label: 'Wide bowls', description: 'Centring larger clay and controlled pulling.', meta: 'Sun 14:00' },
+            { value: 'glaze', label: 'Glaze clinic', description: 'Test tiles, layering and kiln-safe finishes.', meta: 'Wed 18:30' },
+          ]}
+        />
+      ),
+    },
+    {
+      id: 'access',
+      title: 'Studio access',
+      description: 'Optional. Tell us what to prepare before you arrive.',
+      content: (
+        <>
+          <Checkbox label="Borrow an apron" description="We will put one on your bench." checked={apron} onCheckedChange={(checked) => setApron(checked === true)} />
+          <Checkbox label="Stay for glazing" description="Add the finishing hour after the main session." checked={glazing} onCheckedChange={(checked) => setGlazing(checked === true)} />
+          <Input label="Access notes" value={notes} placeholder="Heat sensitivity, mobility, left handed tools" onChange={(e) => setNotes(e.target.value)} />
+        </>
+      ),
+    },
   ]
   return <Wizard steps={steps} {...props} />
 }

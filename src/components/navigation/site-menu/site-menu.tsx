@@ -664,12 +664,22 @@ export function SiteMenuDemo({ initialSafeArea = false }: {
               </li>
             ))}
           </ul>
+          <div className={s.notice}>
+            <Wind size={iconSize.md} aria-hidden="true" />
+            <div className={s.noticeText}>
+              <strong>Westerly lifting to force four by Saturday.</strong>
+              <span>Good training wind. The cliff launch opens for members once the anemometer holds steady.</span>
+            </div>
+          </div>
         </div>
         <div className={s.dockSlot}>
-          <SiteMenu showSafeArea={safe} />
+          <SiteMenu showSafeArea={safe} collapseBelow={560} />
         </div>
       </div>
-      <Switch className={s.switch} label="Outline hover path" checked={safe} onCheckedChange={setSafe} />
+      <div className={s.demoFoot}>
+        <span className={s.demoNote}>Sample site. Hover or focus Fly to open its menu.</span>
+        <Switch className={s.switch} label="Outline hover path" checked={safe} onCheckedChange={setSafe} />
+      </div>
     </div>
   )
 }

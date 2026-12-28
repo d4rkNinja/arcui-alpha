@@ -8,6 +8,13 @@
   touch-action: pan-y;
 }
 
+.root:focus-visible,
+.flag:focus-visible,
+.stop:focus-visible {
+  outline: var(--border-width-thick) solid var(--link-accent);
+  outline-offset: calc(var(--unit) * 0.5);
+}
+
 .stage {
   position: relative;
   overflow: hidden;
@@ -156,6 +163,7 @@
   overflow: hidden;
   border: var(--frame-border);
   border-radius: var(--frame-radius);
+  box-shadow: var(--shadow-resting);
   background: var(--surface);
   color: var(--foreground);
   font-family: var(--font-body);
@@ -211,10 +219,28 @@
   padding: var(--space-4);
 }
 
+.ledgerCard {
+  align-self: start;
+  overflow: hidden;
+  background: var(--surface-muted);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-panel);
+}
+
+.ledgerTitle {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  background: var(--frame-head);
+  border-bottom: var(--border-width) solid var(--border);
+}
+
 .ledger {
   display: grid;
   align-content: start;
   margin: 0;
+  padding: 0 var(--space-4);
 }
 
 .ledger > div {
@@ -223,6 +249,10 @@
   gap: var(--space-4);
   padding: var(--space-3) 0;
   border-bottom: var(--frame-border);
+}
+
+.ledger > div:last-child {
+  border-bottom: 0;
 }
 
 .ledger dt {
@@ -234,6 +264,15 @@
   margin: 0;
   font-size: var(--text-base);
   font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.sampleNote {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
 }
 
 @media (min-width: 48rem) {

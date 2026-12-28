@@ -45,3 +45,45 @@
 
 .caption { transition: opacity var(--duration-fast) var(--ease-standard); }
 [inert] > .slide > .caption { opacity: 0; }
+
+/* Counter scene: the figure is the bright element, facts sit quiet beside it. */
+.reportHero { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-4); align-items: center; padding: var(--space-2) 0; }
+.counterPanel { display: grid; gap: var(--space-1); }
+.metricName { color: var(--text-muted); font-size: var(--text-sm); }
+.counterValue { font-size: var(--text-3xl); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-tight); }
+.reportFacts { display: grid; grid-template-columns: repeat(3, auto); gap: var(--space-4); margin: 0; justify-content: end; }
+.reportFacts div { display: grid; gap: var(--space-1); }
+.reportFacts dt { color: var(--text-muted); font-size: var(--text-xs); }
+.reportFacts dd { margin: 0; font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
+
+/* People scenes. */
+.personFeature { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); background: var(--surface-sunken); border-radius: var(--radius-panel); }
+.peopleList { margin: 0; padding: 0; list-style: none; }
+.peopleList li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-top: var(--border-width) solid var(--border-subtle); font-size: var(--text-sm); }
+.peopleList li:first-child { border-top: 0; }
+.peopleList li > span { margin-inline-start: auto; color: var(--text-muted); font-size: var(--text-xs); text-align: end; }
+.sharePanel { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+.sharePanel p { margin: var(--space-1) 0 0; color: var(--text-muted); font-size: var(--text-sm); }
+
+/* Triage scenes. */
+.toolbarLine { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.issueList { margin: 0; padding: 0; list-style: none; }
+.issueList li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-top: var(--border-width) solid var(--border-subtle); }
+.issueList li:first-child { border-top: 0; }
+.issueList li > :last-child { margin-inline-start: auto; flex-shrink: 0; }
+.issueCopy { display: grid; gap: 1px; min-width: 0; }
+.issueCopy strong { font-weight: var(--weight-medium); font-size: var(--text-sm); }
+.issueCopy span { color: var(--text-muted); font-size: var(--text-xs); }
+.filterText { color: var(--text-muted); font-size: var(--text-xs); }
+
+/* Card scene: result plus curator rail, stacking on narrow widths. */
+.cardScene { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-4); align-items: start; }
+.cardNotes { display: grid; gap: var(--space-3); padding: var(--space-3); background: var(--surface-sunken); border-radius: var(--radius-panel); font-size: var(--text-sm); }
+.noteFact { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.noteFact strong { font-weight: var(--weight-regular); color: var(--text-muted); font-size: var(--text-xs); }
+.noteFact span { text-align: end; }
+
+@media (max-width: 560px) {
+  .reportHero, .cardScene { grid-template-columns: 1fr; }
+  .reportFacts { justify-content: start; }
+}

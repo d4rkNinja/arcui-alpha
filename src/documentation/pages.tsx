@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { ElasticIndicator, GlideHighlight } from '../design-system/motion/indicator'
-import { enter, item as rise, list, press, lift, pop, collapse, shake, success, draw, staggered, transitions } from '../design-system/motion/presets'
+import { enter, item as rise, press, lift, pop, collapse, shake, success, draw, staggered, transitions } from '../design-system/motion/presets'
 import * as tokens from '../design-system/tokens/tokens'
 import { useTheme } from '../design-system/themes/theme-provider'
 import { Button } from '../components/actions/button/button'
@@ -11,7 +11,10 @@ import { Input } from '../components/inputs/input/input'
 import { SearchField } from '../components/inputs/search-field/search-field'
 import { ChipGroup } from '../components/inputs/chip-group/chip-group'
 import { CodeBlock } from '../components/data-display/code-block/code-block'
-import { items, type Item, type Kind } from '../examples/catalog'
+import { MetricCard } from '../components/data-display/metric-card/metric-card'
+import { StatusDot } from '../components/data-display/status-dot/status-dot'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/disclosure/tabs/tabs'
+import { findItem, items, type Item, type Kind } from '../examples/catalog'
 import changelog from '../../CHANGELOG.md?raw'
 import { installCommand, REGISTRY_URL } from './item-page'
 import s from './docs.module.css'
@@ -25,16 +28,125 @@ const Page = ({ title, lead, children }: { title: string; lead: string; children
 const Code = ({ children, language = 'bash' }: { children: string; language?: string }) => <CodeBlock code={children} language={language} />
 const count = (kind: Kind) => items.filter((i) => i.kind === kind).length
 
-export function Overview() {
+/** The panel on the overview: a small workspace composed from the library itself, live and interactive. */
+function HeroPanel() {
+  const [tab, setTab] = useState('revenue')
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle')
+  const [alerts, setAlerts] = useState(true)
+  const weeks = ['Nov 3', 'Nov 10', 'Nov 17', 'Nov 24', 'Dec 1', 'Dec 8', 'Dec 15', 'Dec 22']
+  const series: Record<string, { value: number; change: string; trend: number[]; goal: number }> = {
+    revenue: { value: 48200, change: '+12% vs last month', trend: [31, 34, 33, 38, 41, 39, 44, 48], goal: 60000 },
+    usage: { value: 1840, change: '+6% vs last month', trend: [1520, 1610, 1580, 1690, 1730, 1810, 1790, 1840], goal: 2400 },
+    activity: { value: 312, change: '+3% vs last month', trend: [260, 280, 255, 290, 300, 295, 305, 312], goal: 400 },
+  }
+  const publish = () => {
+    setStatus('loading')
+    window.setTimeout(() => setStatus('success'), 1100)
+    window.setTimeout(() => setStatus('idle'), 3000)
+  }
   return (
-    <Page title="One system for every interface" lead="Components, charts, blocks and templates that share one token file and one motion engine. Install one item or a whole application.">
-      <motion.ul className={s.cards} {...staggered} variants={list}>
-        {([['components', 'component', 'Components'], ['charts', 'chart', 'Charts'], ['blocks', 'block', 'Blocks'], ['templates', 'template', 'Templates']] as const).map(([path, kind, label]) => (
-          <motion.li key={path} variants={rise}><motion.a className={s.card} href={`#/${path}`} {...lift}><span className={s.h1}>{count(kind)}</span><span>{label}</span></motion.a></motion.li>
+    <Tabs value={tab} onValueChange={setTab}>
+      <div className={s.heroPanel}>
+        <div className={s.heroPanelHead}>
+          <TabsList aria-label="Panel metric">
+            <TabsTrigger value="revenue">Revenue</TabsTrigger>
+            <TabsTrigger value="usage">Usage</TabsTrigger>
+            <TabsTrigger value="activity">Activity</TabsTrigger>
+          </TabsList>
+          <span style={{ marginInlineStart: 'auto', display: 'inline-flex' }}><StatusDot status="online" label="Live" pulse size="sm" /></span>
+        </div>
+        <div className={s.heroPanelBody}>
+          {Object.entries(series).map(([key, data]) => (
+            <TabsContent key={key} value={key}>
+              <MetricCard
+                label={key === 'revenue' ? 'Monthly revenue' : key === 'usage' ? 'Active people' : 'Sessions today'}
+                value={data.value}
+                prefix={key === 'revenue' ? '$' : undefined}
+                context="Sample data, last 8 weeks"
+                change={data.change}
+                trend={data.trend}
+                trendLabels={weeks}
+                goal={data.goal}
+              />
+            </TabsContent>
+          ))}
+        </div>
+        <div className={s.heroPanelFoot}>
+          <Button size="sm" status={status} successLabel="Published" onClick={publish}>Publish report</Button>
+          <Button size="sm" variant="secondary">Share</Button>
+          <span style={{ marginInlineStart: 'auto', display: 'inline-flex' }}><Switch label="Alerts" checked={alerts} onCheckedChange={setAlerts} /></span>
+        </div>
+      </div>
+    </Tabs>
+  )
+}
+
+/** One item rendered live inside a listing card, inert and cropped. Mounts when it nears the viewport. */
+function Thumb({ item }: { item: Item }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) {
+        setNear(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: '320px' })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+  const Demo = item.Demo
+  return (
+    <div className={s.crop} ref={ref}>
+      <div className={s.cropInner} data-kind={item.kind} inert>
+        {near && (
+          <Suspense fallback={null}>
+            <Demo />
+          </Suspense>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function Overview() {
+  const featured = ['button', 'line-chart', 'dialog', 'kanban', 'command-palette', 'sortable-data-table', 'morph-select', 'animated-counter'].map((n) => findItem(n)).filter((i): i is Item => !!i)
+  return (
+    <motion.div className={s.page} {...enter}>
+      <div className={s.hero}>
+        <div className={s.heroCopy}>
+          <h1>One system for every interface</h1>
+          <p className={s.lead}>Components, charts, blocks and templates that share one token file and one motion engine. Install one item or a whole application.</p>
+          <ul className={s.heroStats}>
+            <li><strong>{count('component')}</strong> components</li>
+            <li><strong>{count('chart')}</strong> charts</li>
+            <li><strong>{count('block')}</strong> blocks</li>
+            <li><strong>{count('template')}</strong> templates</li>
+          </ul>
+          <div className={s.heroActions}>
+            <Button onClick={() => { window.location.hash = '#/getting-started' }}>Get started</Button>
+            <Button variant="secondary" onClick={() => { window.location.hash = '#/components' }}>Browse components</Button>
+          </div>
+        </div>
+        <HeroPanel />
+      </div>
+      <section>
+        <h2 className={s.h2}>Everything renders live</h2>
+        <p className={s.lead}>Every item on this site is the item itself, running on the same tokens and motion you install.</p>
+      </section>
+      <ul className={s.previewGrid}>
+        {featured.map((i) => (
+          <li key={i.name}>
+            <a className={s.previewCard} href={`#/item/${i.name}`}>
+              <Thumb item={i} />
+              <span className={s.previewMeta}><strong>{i.title}</strong><span>{i.category}</span></span>
+            </a>
+          </li>
         ))}
-      </motion.ul>
-      <Code>{`${installCommand('button')}\n${installCommand('saas-app')}`}</Code>
-    </Page>
+      </ul>
+    </motion.div>
   )
 }
 
@@ -101,13 +213,42 @@ export function Themes() {
   const css = `:root {\n${Object.entries(custom).filter(([, v]) => v).map(([k, v]) => `  --${k}: ${v};`).join('\n')}\n}`
   return (
     <Page title="Themes" lead="Appearance, accent, density, brand shape and motion apply to everything on this site at once.">
-      <div className={s.toolbar}>
-        <SegmentedControl label="Appearance" value={theme.appearance} onValueChange={(v) => theme.set({ appearance: v as typeof theme.appearance })} options={['system', 'light', 'dark'].map((v) => ({ value: v, label: v }))} />
-        <SegmentedControl label="Density" value={theme.density} onValueChange={(v) => theme.set({ density: v as typeof theme.density })} options={Object.keys(tokens.density).map((v) => ({ value: v, label: v }))} />
-        <SegmentedControl label="Brand shape" value={theme.brand} onValueChange={(v) => theme.set({ brand: v })} options={Object.keys(tokens.brands).map((v) => ({ value: v, label: v }))} />
-      </div>
-      <ChipGroup label="Accent" multiple={false} value={[theme.accent]} onValueChange={(v) => v[0] && theme.set({ accent: v[0] as typeof theme.accent })} options={Object.keys(tokens.accent).map((a) => ({ value: a, label: a }))} />
-      <Switch label="Reduced motion" checked={theme.reducedMotion} onCheckedChange={(v) => theme.set({ reducedMotion: v })} />
+      <section className={s.themeControls} aria-label="Theme controls">
+        <div className={s.toolbar}>
+          <SegmentedControl label="Appearance" value={theme.appearance} onValueChange={(v) => theme.set({ appearance: v as typeof theme.appearance })} options={['system', 'light', 'dark'].map((v) => ({ value: v, label: v }))} />
+          <SegmentedControl label="Density" value={theme.density} onValueChange={(v) => theme.set({ density: v as typeof theme.density })} options={Object.keys(tokens.density).map((v) => ({ value: v, label: v }))} />
+          <SegmentedControl label="Brand shape" value={theme.brand} onValueChange={(v) => theme.set({ brand: v })} options={Object.keys(tokens.brands).map((v) => ({ value: v, label: v }))} />
+        </div>
+        <ChipGroup label="Accent" multiple={false} value={[theme.accent]} onValueChange={(v) => v[0] && theme.set({ accent: v[0] as typeof theme.accent })} options={Object.keys(tokens.accent).map((a) => ({ value: a, label: a }))} />
+        <Switch label="Reduced motion" checked={theme.reducedMotion} onCheckedChange={(v) => theme.set({ reducedMotion: v })} />
+      </section>
+      <section aria-label="Live preview of the current theme">
+        <h2 className={s.h2}>Every choice, everywhere at once</h2>
+        <div className={s.proofGrid}>
+          <div className={s.proofCard}>
+            <MetricCard label="Monthly revenue" value={48200} prefix="$" context="Sample data, last 8 weeks" change="+12% vs last month" trend={[31, 34, 33, 38, 41, 39, 44, 48]} goal={60000} />
+          </div>
+          <div className={s.proofCard}>
+            <div className={s.proofStack}>
+              <strong className={s.proofTitle}>Publish report</strong>
+              <Input label="Report name" defaultValue="Weekly revenue" />
+              <div className={s.proofRow}>
+                <Button size="sm">Publish</Button>
+                <Button size="sm" variant="soft">Save draft</Button>
+                <span style={{ marginInlineStart: 'auto' }}><Switch label="Alerts" defaultChecked /></span>
+              </div>
+            </div>
+          </div>
+          <div className={s.proofCard}>
+            <div className={s.proofStack}>
+              <strong className={s.proofTitle}>Team status</strong>
+              {([['online', 'Emma Collins', 'In the studio'], ['busy', 'Ava Mitchell', 'In a review'], ['away', 'Noah Park', 'Back Monday']] as const).map(([status, name, note]) => (
+                <span key={name} className={s.proofRow}><StatusDot status={status} size="sm" /><span>{name}</span><span className={s.muted} style={{ marginInlineStart: 'auto' }}>{note}</span></span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
       <h2 className={s.h2}>Edit tokens live</h2>
       <div className={s.cols}>
         {['radius-control', 'radius-panel', 'space-4', 'text-sm', 'duration-standard', 'link-accent'].map((t) => <Input key={t} label={`--${t}`} placeholder="CSS value" value={custom[t] ?? ''} onChange={(e) => set(t, e.target.value)} />)}
@@ -164,8 +305,15 @@ export function Listing({ title, lead, kinds, animated }: { title: string; lead:
       <ChipGroup label="Category" multiple={false} value={[category]} onValueChange={(v) => setCategory(v[0] ?? 'all')} options={categories.map((c) => ({ value: c, label: c }))} />
       <div><SegmentedControl label="Origin" value={origin} onValueChange={setOrigin} options={[{ value: 'all', label: 'All sources' }, { value: 'arc', label: 'Arc (MIT)' }, { value: 'original', label: 'Original' }]} /></div>
       <p className={s.muted} role="status">{shown.length} shown</p>
-      <ul className={s.cards}>
-        {shown.map((i) => <li key={i.name}><motion.a className={s.card} href={`#/item/${i.name}`} {...lift}><strong>{i.title}</strong><span className={s.muted}>{i.category}</span>{i.description && <span className={s.muted}>{i.description}</span>}</motion.a></li>)}
+      <ul className={s.previewGrid}>
+        {shown.map((i) => (
+          <li key={i.name}>
+            <a className={s.previewCard} href={`#/item/${i.name}`}>
+              <Thumb item={i} />
+              <span className={s.previewMeta}><strong>{i.title}</strong><span>{i.category}{i.description ? ` · ${i.description}` : ''}</span></span>
+            </a>
+          </li>
+        ))}
       </ul>
     </Page>
   )
@@ -200,4 +348,41 @@ export function AiIntegration() {
   )
 }
 
-export const Changelog = () => <Page title="Changelog" lead="Release notes."><pre className={s.code} tabIndex={0} style={{ whiteSpace: 'pre-wrap' }}>{changelog}</pre></Page>
+/** Renders the release notes markdown as styled prose: headings, bold, links, bullets and code spans. */
+function Markdown({ md }: { md: string }) {
+  const inline = (text: string, keyBase: string): React.ReactNode[] => {
+    const parts: React.ReactNode[] = []
+    let rest = text
+    let k = 0
+    const pattern = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`/
+    while (rest) {
+      const m = rest.match(pattern)
+      if (!m || m.index === undefined) { parts.push(rest); break }
+      if (m.index > 0) parts.push(rest.slice(0, m.index))
+      if (m[1] !== undefined) parts.push(<a key={keyBase + k++} href={m[2]}>{m[1]}</a>)
+      else if (m[3] !== undefined) parts.push(<strong key={keyBase + k++}>{m[3]}</strong>)
+      else if (m[4] !== undefined) parts.push(<code key={keyBase + k++}>{m[4]}</code>)
+      rest = rest.slice(m.index + m[0].length)
+    }
+    return parts
+  }
+  const nodes: React.ReactNode[] = []
+  const lines = md.split('\n')
+  let list: string[] = []
+  const flush = (key: string) => {
+    if (list.length) { nodes.push(<ul key={key} className={s.mdList}>{list.map((item, i) => <li key={i}>{inline(item, key + i)}</li>)}</ul>); list = [] }
+  }
+  lines.forEach((line, i) => {
+    const key = `l${i}`
+    if (line.startsWith('- ')) { list.push(line.slice(2)); return }
+    flush(`${key}u`)
+    if (line.startsWith('### ')) nodes.push(<h3 key={key}>{inline(line.slice(4), key)}</h3>)
+    else if (line.startsWith('## ')) nodes.push(<h2 key={key} className={s.h2}>{inline(line.slice(3), key)}</h2>)
+    else if (line.startsWith('# ')) return
+    else if (line.trim()) nodes.push(<p key={key}>{inline(line, key)}</p>)
+  })
+  flush('end')
+  return <article className={s.prose}>{nodes}</article>
+}
+
+export const Changelog = () => <Page title="Changelog" lead="Release notes."><Markdown md={changelog} /></Page>

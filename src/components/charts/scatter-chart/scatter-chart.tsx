@@ -6,3 +6,5 @@ import { months, sampleSeries } from '../core/sample'
 export function ScatterChart({ labels = months, series = sampleSeries, title = 'Samples by month', ...rest }: Partial<CartesianProps>) {
   return <CartesianChart {...rest} labels={labels} title={title} series={series.map((s) => ({ ...s, type: 'scatter' }))} />
 }
+
+export { ScatterChartDemo } from './scatter-chart-demo'

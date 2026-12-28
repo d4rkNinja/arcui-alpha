@@ -1,4 +1,5 @@
 'use client'
+export { FilterBuilderDemo } from './filter-builder-demo'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, ChevronDown, Copy, Plus, X } from 'lucide-react'

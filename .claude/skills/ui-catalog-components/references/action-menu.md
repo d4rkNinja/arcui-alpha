@@ -45,11 +45,11 @@ Used by: `action-toolbar`, `answer-card`, `mail-sidebar`, `roles-permissions`.
 
 ## Tokens
 
-`--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-y`, `--radius-panel`, `--ring`, `--shadow-floating`, `--surface-muted`, `--surface-raised`, `--text-muted`
+`--border-strong`, `--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-y`, `--radius-panel`, `--ring`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--menu-item-height`, `--radius-panel`, `--space-3`.
+Follows the density mode through `--menu-item-height`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 
@@ -64,6 +64,7 @@ Follows the density mode through `--menu-item-height`, `--radius-panel`, `--spac
 
 ## Responsive
 
+- Has breakpoints for narrow screens.
 - Grows targets to 44px on touch screens.
 
 ## Anti-patterns

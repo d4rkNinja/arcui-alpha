@@ -39,6 +39,8 @@ export interface NotificationCenterProps {
 
 type View = "all" | "unread";
 
+const previewText = (item: NotificationItem) => item.description ?? (item.actor ? `From ${item.actor.name}` : "View update details");
+
 const enter: Transition = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
 const exitFast: Transition = { duration: motionTokens.duration.exit, ease: [...motionTokens.ease.standard] };
 const instant: Transition = { duration: 0 };
@@ -168,14 +170,14 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
               <article className={[styles.item, item.read ? styles.itemRead : "", expandedId === item.id ? styles.itemExpanded : ""].filter(Boolean).join(" ")}>
                 <div className={styles.itemMain}>
                   <NotificationVisual item={item} />
-                  {/* reuse-ok: a two-line row title and preview is one disclosure hit area; Button centres a single-line label */}
-                  <button ref={(node) => { if (node) itemRefs.current.set(item.id, node); else itemRefs.current.delete(item.id); }} type="button" className={styles.itemToggle} aria-expanded={expandedId === item.id} aria-label={`${item.title}${item.read ? "" : ", unread"}. ${expandedId === item.id ? "Hide details" : "Show details"}`} onClick={() => setExpandedId((current) => current === item.id ? null : item.id)}>
+                  {/* reuse-ok: a two-line row title and preview is one disclosure hit area; Button centres a single-line label. accessibility-fix: the name starts with all visible text for WCAG 2.5.3. */}
+                  <button ref={(node) => { if (node) itemRefs.current.set(item.id, node); else itemRefs.current.delete(item.id); }} type="button" className={styles.itemToggle} aria-expanded={expandedId === item.id} aria-label={`${item.title} ${previewText(item)}${item.read ? "" : ", unread"}. ${expandedId === item.id ? "Hide details" : "Show details"}`} onClick={() => setExpandedId((current) => current === item.id ? null : item.id)}>
                     <span className={styles.itemTitle}><strong>{item.title}</strong>
                       <AnimatePresence initial={false}>{!item.read && <motion.span key="dot" className={styles.unreadDot} aria-hidden="true"
                         variants={{ exit: reduce ? fadeOut : { opacity: 0, scale: .7, transition: { ...exitFast } } }}
                         initial={reduce ? { opacity: 0 } : { opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1 }} exit="exit" transition={reduce ? instant : motionTokens.spring.snappy} />}</AnimatePresence>
                     </span>
-                    <span className={styles.itemPreview}>{item.description ?? (item.actor ? `From ${item.actor.name}` : "View update details")}</span>
+                    <span className={styles.itemPreview}>{previewText(item)}</span>
                   </button>
                   <time className={styles.time}>{item.time}</time>
                 </div>

@@ -58,7 +58,7 @@ One signature piece per page, with a plain alternative path to the same result.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--accent-soft-hover`, `--border-strong`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-soft-hover`, `--accent-strong`, `--border-strong`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--shadow-accent`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-sunken`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

@@ -416,3 +416,17 @@ export function QuickSettings({
     </section>
   )
 }
+
+/** A seed library desk shift with the settings panel in place. Every control is live; nothing starts on its own. */
+export function QuickSettingsDemo() {
+  return (
+    <div data-house className={css.demo}>
+      <div className={css.demoContext}>
+        <p className={css.demoPlace}>Seed library desk</p>
+        <p className={css.demoMetaText}>Saturday shift · sample workspace</p>
+      </div>
+      <QuickSettings />
+      <p className={css.demoNote}>Sample settings. Changes stay in this preview.</p>
+    </div>
+  )
+}

@@ -525,11 +525,42 @@ export function BookingFlow({
   )
 }
 
-/** Preview: the button sits near the bottom of its stage and opens upward. */
+/** Preview: the morphing reservation flow lives in the footer of a class listing. It stays closed until the reserve action is pressed. */
 export function BookingFlowDemo() {
+  const uid = useId()
   return (
-    <div className={styles.stage} data-house>
-      <BookingFlow />
+    <div className={styles.demoShell} data-house>
+      <section className={styles.classCard} aria-labelledby={`${uid}-title`}>
+        <header className={styles.classHead}>
+          <div className={styles.classHeading}>
+            <h3 id={`${uid}-title`} className={styles.classTitle}>Evening wheel throwing</h3>
+            <p className={styles.classSub}>Fennel Lane Clay Studio · upstairs room</p>
+          </div>
+          <span className={styles.availability}>6 seats free</span>
+        </header>
+        <div className={styles.classBody}>
+          <dl className={styles.lessonFacts}>
+            <div><dt>Schedule</dt><dd>Thursday evenings</dd></div>
+            <div><dt>Length</dt><dd>2 hours</dd></div>
+            <div><dt>Level</dt><dd>Beginner friendly</dd></div>
+          </dl>
+          <div className={styles.teacher}>
+            <span className={styles.teacherMark} aria-hidden="true">IV</span>
+            <div className={styles.teacherCopy}>
+              <span className={styles.teacherName}>Led by Imogen Valdis</span>
+              <span className={styles.teacherNote}>Centering, pulling walls and trimming basics</span>
+            </div>
+          </div>
+        </div>
+        <footer className={styles.bookingBar}>
+          <div className={styles.price}>
+            <span className={styles.priceValue}>$42</span>
+            <span className={styles.priceNote}>per seat</span>
+          </div>
+          <BookingFlow className={styles.demoBooking} />
+        </footer>
+      </section>
+      <p className={styles.sampleNote}>Sample class. Booking is simulated and reserves nothing.</p>
     </div>
   )
 }

@@ -48,7 +48,7 @@ A heading row with filters, then the table or list, then the selection bar. Numb
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--accent-strong`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-strong`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -68,6 +68,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 ## Responsive
 
 - Adapts to its container width.
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

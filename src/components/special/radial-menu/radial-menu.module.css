@@ -31,7 +31,14 @@
 }
 
 .trigger:active {
-  transform: scale(0.97);
+  transform: scale(var(--press-scale));
+}
+
+.trigger:focus-visible,
+.action:focus-visible,
+.reset:focus-visible {
+  outline: var(--border-width-thick) solid var(--accent);
+  outline-offset: calc(var(--unit) * 0.5);
 }
 
 .trigger[aria-disabled='true'] {
@@ -81,7 +88,7 @@
 .arc path {
   fill: none;
   stroke: var(--border-strong);
-  stroke-width: 1.5;
+  stroke-width: var(--border-width-thick);
   stroke-dasharray: 2 6;
   stroke-linecap: butt;
 }
@@ -113,7 +120,12 @@
   cursor: pointer;
   touch-action: none;
   pointer-events: auto;
-  transition: color var(--duration-fast) var(--ease-standard);
+  transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+}
+
+.action:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
 }
 
 .action[data-tone='danger'] {

@@ -226,6 +226,7 @@ function ContactForm({ topics, onSubmit, reduced }: { topics: string[]; onSubmit
 }
 
 const hannah = { name: "Hannah Walsh", src: v2Avatar("hannah-walsh") };
+const jordan = { name: "Jordan Reyes", src: v2Avatar("jordan-reyes") };
 
 /** A demo action that confirms in place: the label morphs, and the result stays visible below it. */
 function ConfirmAction({ idle, busy, done, note }: { idle: string; busy?: boolean; done: string; note?: ReactNode }) {
@@ -254,7 +255,7 @@ export const contactExampleChannels: ContactChannel[] = [
     detail: <>
       <h3>Chat with support</h3>
       <p>Ask Hannah or Jordan about setup, themes or components.</p>
-      <ConfirmAction idle="Start a chat" busy done="Chat started" note={<span className={styles.agent}><Avatar name={hannah.name} src={hannah.src} size="sm" /><span><strong>{hannah.name}</strong> joined the chat. Say hello.</span></span>} />
+      <ConfirmAction idle="Start a chat" busy done="Chat started" note={<span className={styles.agent}><Avatar name={hannah.name} src={hannah.src} size="sm" /><Avatar name={jordan.name} src={jordan.src} size="sm" /><span><strong>{hannah.name}</strong> and <strong>{jordan.name}</strong> are in the chat. Say hello.</span></span>} />
     </>,
   },
   {

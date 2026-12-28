@@ -25,3 +25,15 @@ export const Lines = ({ count = 3 }: { count?: number }) => (
   <div className={s.lines} aria-hidden="true">{Array.from({ length: count }, (_, i) => <span key={i} />)}</div>
 )
 export const Photo = ({ src, alt = '', className }: { src: string; alt?: string; className?: string }) => <img className={cx(s.photo, className)} src={src} alt={alt} draggable={false} />
+
+/** Footer row inside a card, the natural home of its actions. Children with data-push sit at the far end. */
+export const Foot = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cx(s.foot, className)}>{children}</div>
+/** A small caption line with an optional leading icon. */
+export const Meta = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cx(s.meta, className)}>{children}</div>
+/** A window-like frame: title bar plus padded body, for demos that read as a piece of an application. */
+export const Window = ({ title, children, width = 'md', className }: { title: ReactNode; children: ReactNode; width?: Width; className?: string }) => (
+  <div className={cx(s.window, s[width], className)}>
+    <div className={s.windowBar}><strong>{title}</strong></div>
+    <div className={s.windowBody}>{children}</div>
+  </div>
+)

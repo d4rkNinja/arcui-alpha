@@ -80,6 +80,10 @@ export const sampleSocialProofEvents: SocialProofEvent[] = [
   { id: 'e7', name: 'Noor', action: 'booked a kids night', meta: 'Kids wall', time: '23 min ago', avatar: v2Avatar('Noor Hadley') },
 ]
 
+const demoActivityEvents = sampleSocialProofEvents.map((event) =>
+  event.id === 'e3' ? { ...event, action: 'graded the roof', meta: 'Roof', verified: 'Checked' } : event,
+)
+
 interface Toast { key: string; event: SocialProofEvent }
 
 const GAP = 10
@@ -268,5 +272,38 @@ export function ActivityPopups({
       </ul>
       <span className={styles.srOnly} role="status" aria-live="polite">{status}</span>
     </div>
+  )
+}
+
+/** A gym shift board with the activity pile resting in its side rail. The feed starts paused; hovering or focusing fans the pile out, and the control starts the cycle. */
+export function ActivityPopupsDemo() {
+  const [paused, setPaused] = useState(true)
+  return (
+    <section className={styles.demo} data-house aria-label="Gym shift board">
+      <header className={styles.demoHead}>
+        <div className={styles.demoTitle}>
+          <h3>Granite Yard shift board</h3>
+          <p>Sample activity. No visits are recorded.</p>
+        </div>
+        <button type="button" className={styles.demoToggle} aria-pressed={!paused} onClick={() => setPaused((value) => !value)}>
+          {paused ? 'Resume activity' : 'Pause activity'}
+        </button>
+      </header>
+      <div className={styles.demoGrid}>
+        <div className={styles.demoBoard} aria-hidden="true">
+          <div className={styles.demoBoardRow}><span>Slab wall</span><strong>Reset tonight</strong></div>
+          <div className={styles.demoBoardRow}><span>Lead wall</span><strong>Open</strong></div>
+          <div className={styles.demoBoardRow}><span>Roof cave</span><strong>Setting in progress</strong></div>
+          <div className={styles.demoBoardRow}><span>Kids wall</span><strong>Open</strong></div>
+        </div>
+        <aside className={styles.demoRail} aria-label="Latest gym activity">
+          <div className={styles.demoRailHead}>
+            <strong>Latest at the gym</strong>
+            <span>{paused ? 'Paused' : 'Live'}</span>
+          </div>
+          <ActivityPopups events={demoActivityEvents} paused={paused} prefill={3} maxVisible={3} loop={false} />
+        </aside>
+      </div>
+    </section>
   )
 }

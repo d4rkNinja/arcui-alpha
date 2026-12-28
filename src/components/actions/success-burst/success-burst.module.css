@@ -1,7 +1,7 @@
 .demo {
   container-type: inline-size;
   width: 100%;
-  max-width: var(--width-dialog);
+  max-width: calc(var(--unit) * 144);
   overflow: clip;
   border: var(--frame-border);
   border-radius: var(--frame-radius);
@@ -40,7 +40,7 @@
   padding-block-end: var(--space-8);
 }
 
-@container (min-width: 30rem) {
+@container (min-width: 28rem) {
   .body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-8);

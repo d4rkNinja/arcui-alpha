@@ -247,7 +247,7 @@ export function SketchBoard({
   const [snap, setSnap] = useState(defaultSnap)
   const [live, setLive] = useState<{ pts: Pt[]; widths: number[] } | null>(null)
   const [cursor, setCursor] = useState<Pt>([597, 390])
-  const [toast, setToast] = useState<{ id: number; label: string } | null>(sample ? { id: 1, label: 'Circle' } : null)
+  const [toast, setToast] = useState<{ id: number; label: string } | null>(null)
   const [trail, setTrail] = useState<Trail[]>([])
   const [now, setNow] = useState(0)
   const [announce, setAnnounce] = useState('')
@@ -486,6 +486,20 @@ export function SketchBoard({
       <span id={`${uid}-summary`} className={s.srOnly}>{summary}</span>
       <span className={s.srOnly} role="status" aria-live="polite">{announce}</span>
     </section>
+  )
+}
+
+/** A museum workshop planning moment. The sketch is still until someone draws, points or uses the tools. */
+export function SketchBoardDemo() {
+  return (
+    <div data-house className={s.demo}>
+      <div className={s.demoContext}>
+        <p className={s.demoPlace}>Museum workshop</p>
+        <p className={s.demoMetaText}>Clock hall conservation · sample sketch</p>
+      </div>
+      <SketchBoard />
+      <p className={s.demoNote}>Sample sketch. Marks stay in this preview.</p>
+    </div>
   )
 }
 

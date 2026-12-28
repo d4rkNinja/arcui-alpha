@@ -163,7 +163,7 @@ export function UnsavedBar({
 export function UnsavedBarDemo() {
   const base = { name: 'Avery Stone', email: 'avery@example.com', digest: true }
   const [saved, setSaved] = useState(base)
-  const [draft, setDraft] = useState(base)
+  const [draft, setDraft] = useState({ ...base, name: 'Avery J. Stone' })
   const [failNext, setFailNext] = useState(false)
   const dirty = draft.name !== saved.name || draft.email !== saved.email || draft.digest !== saved.digest
   const later = useTimeout()

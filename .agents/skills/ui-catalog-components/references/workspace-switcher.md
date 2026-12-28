@@ -58,11 +58,11 @@ One primary navigation per screen. Mark the current place with `aria-current`; t
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-hover`, `--accent-line`, `--accent-soft`, `--button-height`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-accent`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-hover`, `--accent-line`, `--accent-soft`, `--button-height`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--menu-item-radius`, `--menu-pad`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-accent`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--button-height`, `--control-height-sm`, `--control-height-xs`, `--field-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-10`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--button-height`, `--control-height-sm`, `--control-height-xs`, `--field-height`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-10`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
@@ -78,7 +78,7 @@ Follows the density mode through `--button-height`, `--control-height-sm`, `--co
 
 ## Responsive
 
-- Has breakpoints for narrow screens.
+- Adapts to its container width.
 - Grows targets to 44px on touch screens.
 
 ## Anti-patterns

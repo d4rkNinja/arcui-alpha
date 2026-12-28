@@ -47,7 +47,7 @@ Built from: `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-sunken`, `--text-muted`, `--text-secondary`
 
 ## Density
 

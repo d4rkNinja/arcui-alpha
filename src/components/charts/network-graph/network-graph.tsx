@@ -83,3 +83,5 @@ export function NetworkGraph({ nodes = nodeSample, links = linkSample, title = '
     </figure>
   )
 }
+
+export { NetworkGraphDemo } from './network-graph-demo'

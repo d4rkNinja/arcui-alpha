@@ -48,11 +48,11 @@ Each data region has `skeleton` while loading, `empty-state` when there is nothi
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--foreground`, `--shadow-floating`, `--surface-muted`, `--surface-raised`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--control-height-sm`, `--foreground`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--surface-sunken`, `--table-row-height`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-sm`, `--space-3`, `--space-4`, `--space-6`, `--table-row-height`.
 
 ## Motion
 
@@ -67,6 +67,7 @@ Follows the density mode through `--space-3`, `--space-4`, `--space-6`.
 
 ## Responsive
 
+- Adapts to its container width.
 - Has breakpoints for narrow screens.
 
 ## Anti-patterns

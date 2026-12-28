@@ -180,15 +180,29 @@ export function ActionToolbar({ actions = sampleActions, controller, shortcuts =
   )
 }
 
-/** The toolbar with a width slider, so the move into the More menu can be seen. */
+/** The toolbar in a document workspace, with a width slider so the move into the More menu can be seen. */
 export function ActionToolbarDemo() {
-  const [width, setWidth] = useState(520)
+  const [width, setWidth] = useState(560)
   return (
     <div className={s.demo}>
-      <Slider label="Preview width" min={200} max={640} step={10} value={width} onValueChange={setWidth} format={(value) => `${value}px`} />
-      <div className={s.frame} style={{ width: `min(100%, ${width}px)` }}>
-        <ActionToolbar />
+      <div className={s.demoControl}>
+        <Slider label="Preview width" min={240} max={680} step={10} value={width} onValueChange={setWidth} format={(value) => `${value}px`} />
       </div>
+      <section className={s.demoWindow} style={{ width: `min(100%, ${width}px)` }} aria-label="Document workspace preview">
+        <header className={s.demoWindowBar}>
+          <strong>Harbour survey</strong>
+          <span>Sample document</span>
+        </header>
+        <div className={s.demoToolbarBand}>
+          <ActionToolbar />
+        </div>
+        <div className={s.demoPage} aria-hidden="true">
+          <span className={s.demoDocTitle} />
+          <span className={s.demoLine} />
+          <span className={s.demoLine} />
+          <span className={s.demoLine} />
+        </div>
+      </section>
     </div>
   )
 }

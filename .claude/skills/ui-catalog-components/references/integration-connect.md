@@ -53,7 +53,7 @@ One signature piece per page, with a plain alternative path to the same result.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-sunken`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -63,7 +63,6 @@ Follows the density mode through `--control-height-sm`, `--radius-control`, `--s
 
 - Presets: `transitions`.
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
@@ -71,6 +70,10 @@ Follows the density mode through `--control-height-sm`, `--radius-control`, `--s
 
 - Handles `Escape`.
 - Announces results to screen readers.
+
+## Responsive
+
+- Adapts to its container width.
 
 ## Anti-patterns
 

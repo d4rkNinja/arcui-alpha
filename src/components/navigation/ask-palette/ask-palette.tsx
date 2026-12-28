@@ -469,8 +469,28 @@ export function AskPaletteDemo(props: AiCommandProps) {
   const [fail, setFail] = useState(false)
   return (
     <div className={s.demo} data-house="">
-      <div className={s.grow}><AiCommand {...props} failures={fail} /></div>
-      <label className={s.switchRow}><Switch checked={fail} onCheckedChange={setFail} aria-label="Force failures" />Force failures</label>
+      <div className={s.appFrame}>
+        <div className={s.appBar}>
+          <span className={s.appBrand}><TypeSlug size={14} />Reelnote</span>
+          <span className={s.appBarAction} aria-hidden="true"><Search size={iconSize.sm} aria-hidden="true" />Find or ask<span className={s.kbd}>Ctrl K</span></span>
+        </div>
+        <div className={s.appBody} aria-hidden="true">
+          <div className={s.appHeading}><span className={s.appTitle}>Press schedule, week 45</span><span className={s.appMeta}>Night shift</span></div>
+          <ul className={s.appRows}>
+            <li><span>Press two</span><span>Posters, heavy coverage</span><span>Running</span></li>
+            <li><span>Press five</span><span>Reel 4417, felt change</span><span>Held</span></li>
+            <li><span>Press seven</span><span>Letterpress cards</span><span>Ink up</span></li>
+          </ul>
+        </div>
+        <div className={s.scrim} aria-hidden="true" />
+        <div className={s.paletteLayer}>
+          <AiCommand height={204} elevated autoPlay={false} {...props} failures={fail} />
+        </div>
+      </div>
+      <div className={s.demoFoot}>
+        <p className={s.demoNote}>Sample desk. Answers and steps are simulated; press Tab inside the box to ask.</p>
+        <label className={s.appSwitch}><Switch checked={fail} onCheckedChange={setFail} aria-label="Force failures" />Force failures</label>
+      </div>
     </div>
   )
 }

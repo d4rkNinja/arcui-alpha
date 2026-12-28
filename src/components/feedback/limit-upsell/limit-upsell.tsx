@@ -228,12 +228,18 @@ export function LimitUpsell({
             <div className={s.gauge}>
               <UsageGauge value={used} max={limit} label={usageLabel} />
               <div className={s.gaugeText}>
-                <span className={s.big}>{used}</span>
-                <span className={s.small}>of {limit}</span>
-                <span className={s.badge} data-tone={atLimit ? 'warning' : 'neutral'}>
-                  {atLimit && <CircleAlert size={iconSize.sm} aria-hidden="true" />}
-                  {atLimit ? 'Allowance spent' : `${fmt(left)} left`}
-                </span>
+                <div className={s.gaugeMeta}>
+                  <span>Season allowance</span>
+                  <small>Resets {resetsOn}</small>
+                </div>
+                <div className={s.gaugeNumbers}>
+                  <span className={s.big}>{used}</span>
+                  <span className={s.small}>of {limit}</span>
+                  <span className={s.badge} data-tone={atLimit ? 'warning' : 'neutral'}>
+                    {atLimit && <CircleAlert size={iconSize.sm} aria-hidden="true" />}
+                    {atLimit ? 'Allowance spent' : `${fmt(left)} left`}
+                  </span>
+                </div>
               </div>
             </div>
             <div className={s.offer}>
@@ -279,9 +285,15 @@ export function LimitUpsell({
             <div className={s.gauge}>
               <UsageGauge value={view === 'done' ? used : limit} max={view === 'done' ? plan.limit : limit} label={`${used} of ${fmt(plan.limit)} ${unit} used`} />
               <div className={s.gaugeText}>
-                <span className={s.big}>{used}</span>
-                <span className={s.small}>of {fmt(plan.limit)}</span>
-                <span className={s.badge} data-tone="neutral">{`${fmt(plan.limit - used)} left`}</span>
+                <div className={s.gaugeMeta}>
+                  <span>Plan allowance</span>
+                  <small>{plan.name}</small>
+                </div>
+                <div className={s.gaugeNumbers}>
+                  <span className={s.big}>{used}</span>
+                  <span className={s.small}>of {fmt(plan.limit)}</span>
+                  <span className={s.badge} data-tone="neutral">{`${fmt(plan.limit - used)} left`}</span>
+                </div>
               </div>
             </div>
             <div className={s.offer}>
@@ -311,3 +323,29 @@ export function LimitUpsell({
 }
 
 export { LimitUpsell as UpgradePrompt }
+
+/** A membership settings page with the limit prompt as its main content. The upgrade is simulated unless a real handler is supplied. */
+export function LimitUpsellDemo() {
+  return (
+    <section className={s.demo} data-house aria-label="Membership settings">
+      <header className={s.demoHead}>
+        <div className={s.demoTitle}>
+          <h3>Membership</h3>
+          <p>Sample account. No payment is taken.</p>
+        </div>
+        <span className={s.demoChip}>Free plan</span>
+      </header>
+      <div className={s.demoBody}>
+        <nav className={s.demoNav} aria-label="Settings sections">
+          <span aria-current="page">Membership</span>
+          <span>Apiaries</span>
+          <span>Club seats</span>
+          <span>Billing</span>
+        </nav>
+        <div className={s.demoContent}>
+          <LimitUpsell />
+        </div>
+      </div>
+    </section>
+  )
+}

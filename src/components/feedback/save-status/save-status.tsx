@@ -200,6 +200,7 @@ export function SaveStatusDemo() {
           <input type="checkbox" checked={failNext} onChange={(e) => toggleFail(e.target.checked)} />
           <span>Fail the next save</span>
         </label>
+        <span className={s.demoSample}>Sample draft. Autosave is simulated.</span>
       </div>
     </div>
   )

@@ -1,4 +1,11 @@
-.demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); width: 100%; min-width: 0; }
+.demo { display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0; }
+.demoScene { width: min(100%, calc(var(--unit) * 188)); margin-inline: auto; padding: var(--space-3); border: var(--frame-border); border-radius: var(--radius-surface); background: var(--surface-muted); color: var(--foreground); }
+.demoHead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3) var(--space-5); padding: var(--space-1) var(--space-1) var(--space-3); }
+.demoText { display: grid; gap: var(--space-1); min-width: 0; }
+.demoTitle { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
+.demoMeta { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.demoNote { margin: var(--space-2) var(--space-1) 0; color: var(--text-muted); font-size: var(--text-xs); }
+.demoScene .panel { max-width: none; }
 .panel { container-type: inline-size; width: 100%; max-width: calc(var(--unit) * 176); min-width: 0; display: flex; flex-direction: column; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); overflow: hidden; }
 .question { margin: 0; padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); background: var(--frame-head); font-weight: var(--weight-medium); }
 .caption { margin: 0; padding: var(--space-2) var(--space-4); border-top: var(--border-width) solid var(--border-subtle); color: var(--text-muted); font-size: var(--text-xs); }
@@ -17,6 +24,7 @@
 @keyframes turn { to { transform: rotate(360deg); } }
 .toggle { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; min-height: var(--space-8); padding: 0 var(--space-2); border: 0; border-radius: var(--frame-radius); background: none; color: var(--text-secondary); font: inherit; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .toggle:hover { color: var(--foreground); background: var(--surface); }
+.toggle:focus-visible, .cite:focus-visible, .entry:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(var(--unit) * 0.5); }
 .chevron { transition: transform var(--duration-standard) var(--ease-standard); }
 .chevron[data-open] { transform: rotate(180deg); }
 
@@ -25,7 +33,7 @@
 .answer { min-width: 0; padding: var(--space-4); }
 .answerText { margin: 0; line-height: var(--leading-relaxed); overflow-wrap: anywhere; }
 .answerText code { padding: 0 var(--space-1); border-radius: var(--frame-radius); background: var(--surface-muted); font-family: var(--font-mono); font-size: var(--text-xs); }
-.cite { display: inline-grid; place-items: center; min-width: var(--space-5); height: var(--space-5); margin-inline: var(--space-1); padding: 0 var(--space-1); border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-secondary); font: var(--weight-regular) var(--text-xs) / 1 var(--font-body); font-variant-numeric: tabular-nums; vertical-align: baseline; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.cite { display: inline-grid; place-items: center; min-width: var(--space-5); height: var(--space-5); margin-inline: var(--space-1); padding: 0 var(--space-1); border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-secondary); font: var(--weight-regular) var(--text-xs) / var(--leading-none) var(--font-body); font-variant-numeric: tabular-nums; vertical-align: baseline; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
 .cite:hover { color: var(--foreground); border-color: var(--border-strong); }
 .cite[data-active] { border-color: var(--accent); background: var(--accent-subtle); color: var(--accent-strong); }
 @media (pointer: coarse) { .cite { position: relative; } .cite::after { content: ''; position: absolute; inset: calc(var(--space-2) * -1); } }
@@ -68,6 +76,9 @@
   .split > .answer { border-inline-end: var(--border-width) solid var(--border-subtle); }
 }
 @media (max-width: 420px) {
+  .demoScene { padding: var(--space-2); }
+  .demoHead { padding-inline: 0; }
+  .demoNote { margin-inline: 0; }
   .answer { padding: var(--space-3); }
 }
 

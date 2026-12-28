@@ -49,11 +49,11 @@ Each data region has `skeleton` while loading, `empty-state` when there is nothi
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--danger`, `--foreground`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--control-height-sm`, `--danger`, `--foreground`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--table-row-height`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-10`, `--space-12`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-sm`, `--space-10`, `--space-12`, `--space-3`, `--space-4`, `--space-6`, `--space-8`, `--table-row-height`.
 
 ## Motion
 
@@ -67,6 +67,10 @@ Follows the density mode through `--space-10`, `--space-12`, `--space-3`, `--spa
 
 - Handles `Escape`, `Enter`, `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`, `Home`, `End`.
 - Announces results to screen readers.
+
+## Responsive
+
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

@@ -110,3 +110,38 @@ export function ShortcutSheet({ actions = sampleActions, title = 'Keyboard short
     </Dialog.Root>
   )
 }
+
+/** A writing workspace with the shortcut sheet trigger in its header. The dialog itself only opens from the button or the ? key. */
+export function ShortcutSheetDemo() {
+  return (
+    <section className={s.demo} data-house aria-label="Writing workspace">
+      <header className={s.demoHead}>
+        <div className={s.demoTitle}>
+          <h3>Harbour notes</h3>
+          <p>Sample workspace</p>
+        </div>
+        <ShortcutSheet />
+      </header>
+      <div className={s.demoBody}>
+        <div className={s.demoDoc} aria-hidden="true">
+          <span className={s.demoDocTitle} />
+          <span className={s.demoLine} />
+          <span className={s.demoLine} />
+          <span className={s.demoLine} />
+          <span className={s.demoLine} />
+          <span className={s.demoLine} />
+        </div>
+        <aside className={s.demoSide} aria-label="Document outline">
+          <strong>Outline</strong>
+          <span>Tide table</span>
+          <span>Repairs</span>
+          <span>Crew notes</span>
+        </aside>
+      </div>
+      <footer className={s.demoFoot}>
+        <span>Press ? outside a field for the sheet.</span>
+        <span>Nothing is saved.</span>
+      </footer>
+    </section>
+  )
+}

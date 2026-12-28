@@ -368,3 +368,5 @@ export function RadarChart({
     </div></ChartFrame>
   )
 }
+
+export { RadarChartDemo } from './radar-chart-demo'

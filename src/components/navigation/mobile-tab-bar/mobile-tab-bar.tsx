@@ -253,26 +253,74 @@ export function MobileTabBar({
   )
 }
 
-/** The tab strip docked under its panel, with a switch for how tab labels show. */
+function PanelRows({ rows }: { rows: [string, string][] }) {
+  return (
+    <ul className={css.rows}>
+      {rows.map(([name, note]) => (
+        <li key={name} className={css.rowItem}><span className={css.rowName}>{name}</span><span className={css.rowNote}>{note}</span></li>
+      ))}
+    </ul>
+  )
+}
+
+const desk: TabItem[] = [
+  {
+    ...sample[0],
+    panel: <PanelRows rows={[['Runner beans', 'Repack into small envelopes'], ['Chard, perpetual', 'Repack, twelve left'], ['Cosmos, mixed', 'Stock fine until spring']]} />,
+  },
+  {
+    ...sample[1],
+    panel: <PanelRows rows={[['Saved squash seed', 'In from the Tuesday box'], ['Tomato, plum', 'Out to the school garden'], ['Sweet pea, mixed', 'Logged by the desk']]} />,
+  },
+  {
+    ...sample[2],
+    panel: <PanelRows rows={[['Kestrel lane allotment', 'Three packets, waiting'], ['Tuesday gardening club', 'Two packets, waiting'], ['The seed library itself', 'Restock envelope']]} />,
+  },
+  {
+    ...sample[3],
+    panel: <PanelRows rows={[['Saturday, nine to noon', 'You are on the front desk'], ['Tuesday packing night', 'Two volunteers short'], ['AGM, first of the month', 'Bring the rota printout']]} />,
+  },
+]
+
+/** The reference state: the volunteer desk as a narrow app screen, the tab strip docked at the bottom and a control for how tab labels show. */
 export function MobileTabBarDemo() {
   const id = useId()
+  const reduced = useReducedMotion()
   const [value, setValue] = useState('shelves')
   const [labels, setLabels] = useState<TabLabels>('active')
-  const current = sample.find((s) => s.value === value) ?? sample[0]
+  const current = desk.find((s) => s.value === value) ?? desk[0]
   return (
-    <div data-house className={css.demo}>
-      <div className={css.screenHead}>
-        <span className={css.screenTitle}>Volunteer desk</span>
+    <div data-house className={css.demoWrap}>
+      <div className={css.demo}>
+        <div className={css.screenHead}>
+          <span className={css.screenTitle}>Volunteer desk</span>
+          <span className={css.screenMeta}>Seed library</span>
+        </div>
+        <motion.div
+          key={value}
+          className={css.panel}
+          role="tabpanel"
+          id={liquidPanelId(id, value)}
+          aria-labelledby={liquidTabId(id, value)}
+          aria-live="polite"
+          initial={reduced ? false : { opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={reduced ? transitions.instant : transitions.enter}
+        >
+          {current.panel}
+        </motion.div>
+        <div className={css.dock}>
+          <MobileTabBar id={id} items={desk} value={value} onChange={setValue} labels={labels} />
+        </div>
+      </div>
+      <div className={css.demoFoot}>
+        <span className={css.demoNote}>Sample screen. Drag the strip or use the arrow keys.</span>
         <SegmentedControl
           label="Tab labels"
           value={labels}
           onValueChange={(v) => setLabels(v as TabLabels)}
-          options={[{ value: 'active', label: 'Selected only' }, { value: 'always', label: 'Every tab' }, { value: 'none', label: 'Icons only' }]}
+          options={[{ value: 'active', label: 'Selected' }, { value: 'always', label: 'Every tab' }, { value: 'none', label: 'Icons' }]}
         />
-      </div>
-      <p className={css.panel} role="tabpanel" id={liquidPanelId(id, value)} aria-labelledby={liquidTabId(id, value)} aria-live="polite">{current.panel}</p>
-      <div className={css.dock}>
-        <MobileTabBar id={id} items={sample} value={value} onChange={setValue} labels={labels} />
       </div>
     </div>
   )

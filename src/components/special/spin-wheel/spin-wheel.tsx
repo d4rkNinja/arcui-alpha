@@ -651,3 +651,17 @@ export function SpinWheel({
     </div>
   )
 }
+
+/** A bakery counter draw. The wheel is parked until someone swipes it or holds Draw. */
+export function SpinWheelDemo() {
+  return (
+    <div data-house className={s.demo}>
+      <div className={s.demoContext}>
+        <p className={s.demoPlace}>Mill bakery counter</p>
+        <p className={s.demoMetaText}>Saturday opening draw · sample prizes</p>
+      </div>
+      <SpinWheel title="Mill counter draw" label="Bakery prize wheel" speed={0} showOdds />
+      <p className={s.demoNote}>Sample draw. Prize codes stay in this preview.</p>
+    </div>
+  )
+}

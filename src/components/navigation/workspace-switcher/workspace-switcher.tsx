@@ -1,7 +1,7 @@
 'use client'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertCircle, ArrowLeft, Check, ChevronsUpDown, Link2, Loader2, Plus, Search } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Check, ChevronsUpDown, Link2, Loader2, NotebookText, Plus, Route, Search, Settings, Users } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -478,11 +478,60 @@ export function WorkspaceSwitcher({
   )
 }
 
-/** The switcher with its gym list unfolded. */
+const demoNav = [
+  { icon: <Route size={iconSize.md} aria-hidden="true" />, label: 'Route board', current: true },
+  { icon: <Users size={iconSize.md} aria-hidden="true" />, label: 'Setting crew', current: false },
+  { icon: <NotebookText size={iconSize.md} aria-hidden="true" />, label: 'Logbook', current: false },
+  { icon: <Settings size={iconSize.md} aria-hidden="true" />, label: 'Settings', current: false },
+]
+
+const demoLanes = [
+  { lane: 'Lane one', detail: 'Slab wall · yellow reset', count: '6 problems' },
+  { lane: 'Lane two', detail: 'Vertical wall · circuit', count: '9 problems' },
+  { lane: 'The cave', detail: 'Steep · holds washing', count: 'closed' },
+]
+
+/** The reference state: the switcher in the gym app sidebar, its list unfolded. Switching gyms retitles the route board beside it. */
 export function WorkspaceSwitcherDemo(props: WorkspaceSwitcherProps) {
+  const [gym, setGym] = useState<Workspace>(sampleWorkspaces[0])
   return (
-    <div className={styles.demo}>
-      <WorkspaceSwitcher defaultOpen {...props} />
+    <div data-house className={styles.demo}>
+      <div className={styles.appFrame}>
+        <div className={styles.sidebar}>
+          <WorkspaceSwitcher
+            defaultOpen
+            {...props}
+            onValueChange={(id, w) => {
+              setGym(w)
+              props.onValueChange?.(id, w)
+            }}
+          />
+          <nav className={styles.sideNav} aria-label="Gym sections">
+            {demoNav.map((item) => (
+              <a key={item.label} className={styles.sideLink} href={`#${item.label}`} aria-current={item.current ? 'page' : undefined} onClick={(e) => e.preventDefault()}>
+                {item.icon}
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </nav>
+        </div>
+        <div className={styles.board}>
+          <header className={styles.boardHead}>
+            <h2 className={styles.boardTitle}>Route board</h2>
+            <p className={styles.boardMeta}>{gym.name} · Saturday reset</p>
+          </header>
+          <ul className={styles.lanes} aria-label="Sample lanes">
+            {demoLanes.map((x) => (
+              <li key={x.lane} className={styles.lane}>
+                <span className={styles.laneName}>{x.lane}</span>
+                <span className={styles.laneDetail}>{x.detail}</span>
+                <span className={styles.laneCount}>{x.count}</span>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.boardNote}>Sample board. Nothing here is saved.</p>
+        </div>
+      </div>
     </div>
   )
 }

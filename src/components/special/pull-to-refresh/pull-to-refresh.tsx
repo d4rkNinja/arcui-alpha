@@ -332,9 +332,13 @@ export function PullToRefreshDemo() {
   const [run, setRun] = useState(0)
   return (
     <div data-house className={styles.demo}>
+      <div className={styles.demoContext}>
+        <p className={styles.demoPlace}>Harbour operations</p>
+        <p className={styles.demoMetaText}>Morning tide watch · sample log</p>
+      </div>
       <PullToRefresh key={run} />
       <div className={styles.foot}>
-        <p className={styles.hint}>Pull the log down, or press Refresh.</p>
+        <p className={styles.hint}>Sample harbour log. Pull it down, or press Refresh.</p>
         <button type="button" className={styles.reset} onClick={() => setRun((n) => n + 1)}>
           <RotateCcw size={iconSize.sm} aria-hidden="true" /> Reset
         </button>

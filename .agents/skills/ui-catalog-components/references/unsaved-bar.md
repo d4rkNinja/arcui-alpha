@@ -47,7 +47,7 @@ Each data region has `skeleton` while loading, `empty-state` when there is nothi
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-16`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-16`, `--space-20`, `--space-3`, `--space-4`.
 
 ## Motion
 
@@ -55,6 +55,10 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
+
+## Responsive
+
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

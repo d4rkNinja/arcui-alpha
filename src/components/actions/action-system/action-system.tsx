@@ -470,3 +470,23 @@ export function ActionSystem({ actions = sampleActions, title = 'Document action
     </section>
   )
 }
+
+/** A document workspace with the action system embedded as its command panel. The actions are the shared samples and change nothing. */
+export function ActionSystemDemo() {
+  return (
+    <div className={s.demo} data-house>
+      <header className={s.demoBar}>
+        <strong>Harbour survey</strong>
+        <span>Sample document</span>
+      </header>
+      <div className={s.demoContext} aria-hidden="true">
+        <div className={s.demoContextText}>
+          <strong>Draft for Friday</strong>
+          <span>Harbour wall measurements and repair notes</span>
+        </div>
+        <span className={s.demoDocLine} />
+      </div>
+      <ActionSystem className={s.demoPanel} />
+    </div>
+  )
+}

@@ -33,6 +33,7 @@ import { CodeDiffStepper } from './components/ui-system/components/special/code-
 | `defaultValue` | `number` | `1` | Revision shown first when uncontrolled. |
 | `onValueChange` | `(index: number) => void` |  | Called when a move toward another revision begins, or when a drag commits to one. |
 | `autoPlay` | `boolean` | `true` | Plays through the revisions and loops. Stops as soon as someone steps, drags or pauses. |
+| `defaultPlaying` | `boolean` | `autoPlay` | Whether autoplay starts on its own. Leave false in demos so the first render rests until the play control is pressed. Defaults to autoPlay for existing usage. |
 | `interval` | `number` | `3.2` | Seconds a revision stays before autoplay moves on. |
 | `speed` | `number` | `1` | Scales how fast each move runs. |
 | `paused` | `boolean` | `false` | Holds autoplay in place. Manual steps still animate. |
@@ -49,7 +50,7 @@ Used by: `docs-starter`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--accent-subtle`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-strong`, `--accent-subtle`, `--danger`, `--foreground`, `--radius-control`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

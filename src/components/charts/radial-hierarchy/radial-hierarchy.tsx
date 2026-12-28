@@ -479,3 +479,5 @@ export function RadialHierarchy({
     </div></ChartFrame>
   )
 }
+
+export { RadialHierarchyDemo } from './radial-hierarchy-demo'

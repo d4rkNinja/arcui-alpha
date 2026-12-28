@@ -813,3 +813,5 @@ export function RunTimeline({
 
 /** Same component under the reference name. */
 export const AgentTimeline = RunTimeline
+
+export { RunTimelineDemo } from './run-timeline-demo'

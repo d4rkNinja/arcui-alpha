@@ -39,11 +39,11 @@ Built from: `avatar`, `button`, `text-morph`, `tooltip`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--control-height-xs`, `--foreground`, `--radius-control`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--chip-height`, `--control-height-lg`, `--control-height-md`, `--control-height-xs`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-xs`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--chip-height`, `--control-height-lg`, `--control-height-md`, `--control-height-xs`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 
@@ -58,6 +58,11 @@ Follows the density mode through `--control-height-lg`, `--control-height-md`, `
 - Built on Radix primitives for focus and keyboard behaviour.
 - Handles `ArrowUp`, `ArrowDown`, `Escape`.
 - Announces results to screen readers.
+
+## Responsive
+
+- Adapts to its container width.
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

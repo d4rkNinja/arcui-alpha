@@ -28,11 +28,11 @@ Used by: `security-dashboard`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--border-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-strong`, `--border-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--control-height-sm`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 
@@ -48,6 +48,7 @@ Follows the density mode through `--control-height-sm`, `--space-3`, `--space-4`
 ## Responsive
 
 - Adapts to its container width.
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

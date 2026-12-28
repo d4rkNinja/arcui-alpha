@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, AtSign, Check, CreditCard, Phone, RotateCcw, Send, Shield, Square, User, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
+import { iconSize, duration, easing, scale } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
@@ -446,7 +446,7 @@ export function RedactionPreview({
               Reset
             </button>
           )}
-          <motion.button type="button" className={styles.primary} data-variant={phase === 'done' ? 'outline' : 'solid'} whileTap={reduced ? undefined : { scale: 0.97 }} transition={transitions.press} onClick={primary} disabled={phase === 'idle' && !message.trim()}>
+          <motion.button type="button" className={styles.primary} data-variant={phase === 'done' ? 'outline' : 'solid'} whileTap={reduced ? undefined : { scale: scale.press }} transition={transitions.press} onClick={primary} disabled={phase === 'idle' && !message.trim()}>
             <PrimaryIcon size={iconSize.sm} aria-hidden="true" />
             <span>{label}</span>
           </motion.button>
@@ -609,3 +609,5 @@ export function RedactionPreview({
     </div>
   )
 }
+
+export { RedactionPreviewDemo } from './redaction-preview-demo'

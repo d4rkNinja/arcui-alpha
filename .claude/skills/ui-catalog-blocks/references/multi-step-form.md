@@ -37,7 +37,7 @@ import { MultiStepForm } from './components/ui-system/blocks/onboarding/multi-st
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `input`.
+Built from: `button`, `checkbox`, `input`, `radio-cards`.
 
 ## Tokens
 
@@ -51,6 +51,7 @@ Follows the density mode through `--space-3`, `--space-4`, `--space-8`.
 
 - Presets: `draw`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
+- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

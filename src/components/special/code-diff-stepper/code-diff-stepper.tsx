@@ -34,6 +34,8 @@ export interface CodeDiffStepperProps {
   onValueChange?: (index: number) => void
   /** Plays through the revisions and loops. Stops as soon as someone steps, drags or pauses. */
   autoPlay?: boolean
+  /** Whether autoplay starts on its own. Leave false in demos so the first render rests until the play control is pressed. Defaults to autoPlay for existing usage. */
+  defaultPlaying?: boolean
   /** Seconds a revision stays before autoplay moves on. */
   interval?: number
   /** Scales how fast each move runs. */
@@ -70,6 +72,7 @@ export function CodeDiffStepper({
   defaultValue = 1,
   onValueChange,
   autoPlay = true,
+  defaultPlaying = autoPlay,
   interval = 3.2,
   speed = 1,
   paused = false,
@@ -86,7 +89,7 @@ export function CodeDiffStepper({
   const meta = useMemo(() => parsed.map((t, i) => ({ ...lineDiff(i > 0 ? parsed[i - 1].lines : null, t.lines), lines: t.lines.length })), [parsed])
   const cols = useMemo(() => Math.max(...parsed.map((t) => t.cols)), [parsed])
   const [model, setModel] = useState<Model>(() => staticModel(parsed[clamp(value ?? defaultValue, 0, count - 1)], clamp(value ?? defaultValue, 0, count - 1)))
-  const [playing, setPlaying] = useState(autoPlay && !reduced)
+  const [playing, setPlaying] = useState(autoPlay && defaultPlaying && !reduced)
   const [hold, setHold] = useState(false)
   const [visible, setVisible] = useState(true)
   const [dragging, setDragging] = useState(false)
@@ -498,6 +501,16 @@ export function CodeDiffStepper({
         </div>
       </div>
       <span className={s.live} role="status" aria-live="polite">{announce}</span>
+    </div>
+  )
+}
+
+/** Preview: a patch review fragment at rest. Step manually, drag across the code, or deliberately press play. */
+export function CodeDiffStepperDemo() {
+  return (
+    <div className={s.demoShell}>
+      <CodeDiffStepper autoPlay defaultPlaying={false} />
+      <p className={s.sampleNote}>Sample revisions. Drag sideways, use arrow keys, or press play.</p>
     </div>
   )
 }

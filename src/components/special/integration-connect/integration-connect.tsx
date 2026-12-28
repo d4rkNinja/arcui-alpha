@@ -1,7 +1,7 @@
 'use client'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, CircleAlert, LoaderCircle, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Check, CircleAlert, LoaderCircle, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -104,11 +104,9 @@ function Tile({ c, s, open, inspectId, onConnect, onCancel, onToggle }: {
   return (
     <motion.li
       className={cx(styles.tile, connected && open && styles.tileOpen)}
-      layout={reduced ? false : 'position'}
-      transition={transitions.layout}
+      transition={transitions.enter}
       initial={reduced ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
     >
       <div className={styles.tileTop}>
         <ConnectorMark mark={c.mark} />
@@ -164,6 +162,7 @@ export function IntegrationConnect({
 }: IntegrationConnectProps) {
   const reduced = useReducedMotion()
   const [states, setStates] = useState<Record<string, State>>(() => Object.fromEntries(connectors.map((c) => [c.id, defaultConnected.includes(c.id) ? { ...idleState, phase: 'connected' as const, synced: c.sync?.count ?? 0 } : idleState])))
+  const [arrivals, setArrivals] = useState<string[]>(defaultConnected)
   const [query, setQuery] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
   const [confirmId, setConfirmId] = useState<string | null>(null)
@@ -180,6 +179,16 @@ export function IntegrationConnect({
   const get = (id: string) => states[id] ?? idleState
   const set = (id: string, patch: Partial<State>) => setStates((p) => ({ ...p, [id]: { ...(p[id] ?? idleState), ...patch } }))
   const connectedIds = connectors.filter((c) => get(c.id).phase === 'connected').map((c) => c.id)
+  const connectedKey = connectedIds.join(',')
+
+  useEffect(() => {
+    const ids = connectedKey ? connectedKey.split(',') : []
+    setArrivals((current) => {
+      const kept = current.filter((id) => ids.includes(id))
+      const next = [...kept, ...ids.filter((id) => !kept.includes(id))]
+      return next.length === current.length && next.every((id, i) => id === current[i]) ? current : next
+    })
+  }, [connectedKey])
 
   useEffect(() => {
     const key = connectedIds.join(',')
@@ -246,7 +255,8 @@ export function IntegrationConnect({
 
   const q = query.trim().toLowerCase()
   const shown = connectors.filter((c) => !q || [c.name, c.description, c.account ?? ''].some((v) => v.toLowerCase().includes(q)))
-  const onList = shown.filter((c) => get(c.id).phase === 'connected')
+  const arrivalOrder = new Map(arrivals.map((id, index) => [id, index]))
+  const onList = shown.filter((c) => get(c.id).phase === 'connected').sort((a, b) => (arrivalOrder.get(a.id) ?? connectors.length) - (arrivalOrder.get(b.id) ?? connectors.length))
   const offList = shown.filter((c) => get(c.id).phase !== 'connected')
   const open = connectors.find((c) => c.id === openId && get(c.id).phase === 'connected')
 
@@ -331,6 +341,29 @@ export function IntegrationConnect({
         <span className={styles.count}>{done} of {connectors.length} tools connected</span>
       </footer>
       <span role="status" className={styles.sr}>{message}</span>
+    </section>
+  )
+}
+
+/** Preview: the connector panel sits in a crew-settings workspace. The scripted approval sequence only runs after its control is pressed. */
+export function IntegrationConnectDemo() {
+  const uid = useId()
+  const [walkthrough, setWalkthrough] = useState(0)
+
+  return (
+    <section className={styles.demo} data-house aria-labelledby={`${uid}-title`}>
+      <header className={styles.demoBar}>
+        <div className={styles.demoHeading}>
+          <h3 id={`${uid}-title`} className={styles.demoTitle}>Nightjar operations</h3>
+          <p className={styles.demoSub}>Crew assistant settings · night desk</p>
+        </div>
+        <button type="button" className={styles.demoAction} onClick={() => setWalkthrough((n) => n + 1)}>
+          <RotateCcw size={iconSize.sm} aria-hidden="true" />
+          {walkthrough ? 'Replay sample flow' : 'Show sample flow'}
+        </button>
+      </header>
+      <IntegrationConnect key={walkthrough} autoPlay={walkthrough > 0} className={styles.demoPanel} />
+      <p className={styles.sampleNote}>Sample tools. Linking and syncing are simulated; nothing leaves this page.</p>
     </section>
   )
 }

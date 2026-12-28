@@ -28,8 +28,19 @@
 .tipName { font-weight: var(--weight-medium); }
 .tipDescription { color: var(--text-secondary); }
 
-.demo { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--space-4); width: 100%; max-width: calc(var(--unit) * 160); margin-inline: auto; }
-.frame { min-width: 0; max-width: 100%; margin-inline: auto; }
+/* Demo scene: the responsive toolbar where a document workspace would put it. */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; min-width: 0; gap: var(--space-4); width: 100%; max-width: calc(var(--unit) * 176); margin-inline: auto; }
+.demoControl { width: min(100%, calc(var(--unit) * 136)); }
+.demoWindow { min-width: 0; max-width: 100%; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); }
+.demoWindowBar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control-height-sm); padding-inline: var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); color: var(--text-muted); font-size: var(--text-xs); }
+.demoWindowBar strong { overflow: hidden; color: var(--text-secondary); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.demoWindowBar span { flex: none; }
+.demoToolbarBand { padding: var(--space-2); border-bottom: var(--border-width) solid var(--border); background: var(--frame-head); }
+.demoPage { display: grid; gap: var(--space-3); padding: var(--space-5) var(--space-4); }
+.demoDocTitle { width: 42%; height: var(--space-3); border-radius: var(--radius-pill); background: var(--border-strong); }
+.demoLine { display: block; width: 100%; height: var(--space-2); border-radius: var(--radius-pill); background: var(--border); }
+.demoLine:nth-of-type(3) { width: 84%; }
+.demoLine:nth-of-type(4) { width: 62%; }
 
 @media (prefers-reduced-motion: reduce) {
   .tip { transition: none; }

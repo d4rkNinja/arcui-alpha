@@ -71,11 +71,11 @@ Used by: `action-menu`, `action-toolbar`, `shortcut-sheet`, `undo-history`.
 
 ## Tokens
 
-`--button-height`, `--card-pad`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-panel`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--button-height`, `--card-pad`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-panel`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-sunken`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--button-height`, `--card-pad`, `--control-height-sm`, `--radius-panel`, `--space-3`.
+Follows the density mode through `--button-height`, `--card-pad`, `--control-height-md`, `--control-height-sm`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 

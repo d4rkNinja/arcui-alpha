@@ -28,8 +28,12 @@
 .title { flex: 1; min-width: 0; margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
 
 .body { display: grid; grid-template-columns: minmax(0, calc(var(--unit) * 44)) minmax(0, 1fr); }
-.gauge { display: flex; align-items: stretch; gap: var(--space-4); padding: var(--space-4) var(--space-4); border-right: var(--border-width) solid var(--border); }
-.gaugeText { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: var(--space-1); min-width: 0; }
+.gauge { display: flex; align-items: stretch; gap: var(--space-4); padding: var(--space-4); border-right: var(--border-width) solid var(--border); }
+.gaugeText { display: flex; flex: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: var(--space-4); min-width: 0; }
+.gaugeMeta { display: grid; gap: var(--space-1); max-width: 100%; font-size: var(--text-xs); }
+.gaugeMeta span { color: var(--text-secondary); font-weight: var(--weight-medium); }
+.gaugeMeta small { color: var(--text-muted); font-size: var(--text-xs); }
+.gaugeNumbers { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: var(--space-1); min-width: 0; }
 .big { font-size: var(--text-4xl); line-height: var(--leading-none); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 .small { font-size: var(--text-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .badge {
@@ -102,11 +106,31 @@
 .grow { flex: 1; width: 100%; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Demo scene: the prompt in the membership settings page where it would appear. */
+.demo { container-type: inline-size; width: 100%; max-width: calc(var(--unit) * 200); margin-inline: auto; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); }
+.demoHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border); background: var(--frame-head); }
+.demoTitle { display: grid; gap: var(--space-0-5); min-width: 0; }
+.demoTitle h3 { margin: 0; overflow: hidden; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
+.demoTitle p { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
+.demoChip { flex: none; padding: var(--space-0-5) var(--space-2); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-pill); color: var(--text-secondary); font-size: var(--text-xs); }
+.demoBody { display: grid; grid-template-columns: calc(var(--unit) * 38) minmax(0, 1fr); }
+.demoNav { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-3); border-right: var(--border-width) solid var(--border-subtle); background: var(--surface-sunken); color: var(--text-muted); font-size: var(--text-sm); }
+.demoNav span { min-height: var(--control-height-sm); display: flex; align-items: center; padding-inline: var(--space-2); border-radius: var(--radius-control); }
+.demoNav span[aria-current='page'] { background: var(--surface); color: var(--foreground); font-weight: var(--weight-medium); box-shadow: inset 0 0 0 var(--border-width) var(--border-subtle); }
+.demoContent { min-width: 0; padding: var(--space-3); }
+
+@container (max-width: 38rem) {
+  .demoBody { grid-template-columns: minmax(0, 1fr); }
+  .demoNav { display: none; }
+  .demoContent { padding: var(--space-2); }
+}
+
 @container (max-width: 30rem) {
   .body { grid-template-columns: minmax(0, 1fr); }
   .gauge { border-right: 0; border-bottom: var(--border-width) solid var(--border); }
   .meter { min-height: calc(var(--unit) * 20); }
-  .gaugeText { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: var(--space-2); align-self: flex-end; }
+  .gaugeText { flex-direction: row; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-2); align-self: flex-end; }
+  .gaugeNumbers { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
   .badge { margin-top: 0; }
   .summary > :last-child { flex: 1 1 100%; }
 }

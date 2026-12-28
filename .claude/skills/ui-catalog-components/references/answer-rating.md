@@ -68,7 +68,7 @@ Built from: `switch`.
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--space-20`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--control-height-sm`, `--space-20`, `--space-3`, `--space-4`.
 
 ## Motion
 

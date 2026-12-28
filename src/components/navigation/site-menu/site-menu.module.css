@@ -492,16 +492,60 @@
 .demo {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   width: 100%;
-  max-width: calc(var(--unit) * 163);
+  max-width: calc(var(--unit) * 178);
   margin-inline: auto;
+  font-family: var(--font-body);
+}
+
+.demoFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-inline: var(--space-2);
+}
+
+.demoNote {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--frame-border);
+  border-radius: var(--frame-radius);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.notice svg {
+  flex: none;
+  margin-top: var(--space-0-5);
+  color: var(--link-accent);
+}
+
+.noticeText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.noticeText strong {
+  color: var(--foreground);
+  font-weight: var(--weight-medium);
 }
 
 .frame {
   --mm-sheet-max: calc(var(--unit) * 60);
   position: relative;
-  height: calc(var(--unit) * 97.6);
+  height: calc(var(--unit) * 86);
   overflow: hidden;
   border: var(--frame-border);
   border-radius: var(--frame-radius);
@@ -565,8 +609,7 @@
 }
 
 .switch {
-  align-self: flex-start;
-  margin-left: var(--space-2);
+  flex: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

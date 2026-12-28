@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, ChevronDown, Globe, SearchX } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { useInterval, useTimeout } from '../../../hooks/use-timers'
+import { useTimeout } from '../../../hooks/use-timers'
 import { fade, transitions } from '../../../design-system/motion/presets'
 import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { cx } from '../../../utilities/cx'
@@ -396,18 +396,6 @@ export function CitationListSimulation({ scenario = 'live', stream = false, clas
   const [sentences, setSentences] = useState(settled ? 2 : 0)
   const [expanded, setExpanded] = useState(false)
   const [highlighted, setHighlighted] = useState<number | null>(settled ? 2 : null)
-  const [touched, setTouched] = useState(false)
-  const [phase, setPhase] = useState(0)
-  const [visible, setVisible] = useState(true)
-  const root = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const node = root.current
-    if (!node || typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver(([entry]) => entry && setVisible(entry.isIntersecting))
-    io.observe(node)
-    return () => io.disconnect()
-  }, [])
 
   useEffect(() => {
     if (settled && run === 0) return
@@ -418,8 +406,6 @@ export function CitationListSimulation({ scenario = 'live', stream = false, clas
     setSentences(0)
     setExpanded(false)
     setHighlighted(null)
-    setTouched(false)
-    setPhase(0)
     const count = scenario === 'live' ? sampleSources.length : scenario === 'error' ? 2 : 0
     for (let i = 1; i <= count; i += 1) at(500 + i * 320, () => setSources(sampleSources.slice(0, i)))
     const end = 500 + count * 320 + 400
@@ -435,28 +421,11 @@ export function CitationListSimulation({ scenario = 'live', stream = false, clas
     return () => timers.forEach((id) => window.clearTimeout(id))
   }, [scenario, run, settled])
 
-  // Tour two citations until someone interacts.
-  const touring = scenario === 'live' && status === 'done' && sentences === 2 && !touched && visible
-  useInterval(() => {
-    const next = phase + 1
-    setPhase(next)
-    if (next % 2 === 1) {
-      setHighlighted(6)
-      setExpanded(true)
-    } else {
-      setHighlighted(2)
-      setExpanded(false)
-    }
-  }, touring ? 3400 : null)
-
   const done = status === 'done' && scenario === 'live'
   return (
     <div
-      ref={root}
       data-house=""
       className={cx(styles.panel, className)}
-      onPointerDown={() => setTouched(true)}
-      onKeyDown={() => setTouched(true)}
     >
       <p className={styles.question}>{question}</p>
       <SourceCards
@@ -468,15 +437,9 @@ export function CitationListSimulation({ scenario = 'live', stream = false, clas
         duration={1600}
         error="The notice index did not reply within 8 s."
         expanded={expanded}
-        onExpandedChange={(v) => {
-          setExpanded(v)
-          setTouched(true)
-        }}
+        onExpandedChange={setExpanded}
         highlighted={highlighted}
-        onHighlightChange={(n) => {
-          setHighlighted(n)
-          setTouched(true)
-        }}
+        onHighlightChange={setHighlighted}
         onSourceClick={() => undefined}
         onRetry={() => setRun((r) => r + 1)}
       >
@@ -504,16 +467,25 @@ export function CitationListDemo() {
   const [touched, setTouched] = useState(false)
   return (
     <div className={styles.demo}>
-      <SegmentedControl
-        label="Scenario"
-        value={scenario}
-        onValueChange={(v) => {
-          setTouched(true)
-          setScenario(v as 'live' | 'error' | 'empty')
-        }}
-        options={[{ value: 'live', label: 'Live' }, { value: 'error', label: 'Failed' }, { value: 'empty', label: 'Nothing matched' }]}
-      />
-      <CitationListSimulation scenario={scenario} stream={touched} />
+      <div className={styles.demoScene}>
+        <header className={styles.demoHead}>
+          <div className={styles.demoText}>
+            <h2 className={styles.demoTitle}>Member question</h2>
+            <p className={styles.demoMeta}>Answer composed from sample pool notices</p>
+          </div>
+          <SegmentedControl
+            label="Scenario"
+            value={scenario}
+            onValueChange={(v) => {
+              setTouched(true)
+              setScenario(v as 'live' | 'error' | 'empty')
+            }}
+            options={[{ value: 'live', label: 'Live' }, { value: 'error', label: 'Failed' }, { value: 'empty', label: 'Nothing matched' }]}
+          />
+        </header>
+        <CitationListSimulation scenario={scenario} stream={touched} />
+        <p className={styles.demoNote}>Sample notices. Links and the lookup are simulated.</p>
+      </div>
     </div>
   )
 }

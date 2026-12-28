@@ -52,7 +52,7 @@ export function RangeToggle() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `account-clusters`, `account-health`, `activity-feed`, `activity-surface`, `api-keys`, `billing-overview`, `budget-variance`, `candlestick-chart`, `chord-chart`, `citation-list`, `cohort-retention`, `collab-cursors` and 59 more.
+Used by: `account-clusters`, `account-health`, `activity-feed`, `activity-surface`, `api-keys`, `area-chart`, `billing-overview`, `budget-variance`, `candlestick-chart`, `chord-chart`, `citation-list`, `cohort-retention` and 62 more.
 
 ## Tokens
 

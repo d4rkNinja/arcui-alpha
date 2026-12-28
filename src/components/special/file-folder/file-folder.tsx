@@ -88,7 +88,7 @@ export function FolderStack({ items = SAMPLE, label = 'Spring inspections', open
   const s = clamp(width / 520, 0.55, 1)
   const cw = Math.round(128 * s)
   const ch = Math.round(150 * s)
-  const gapX = 76 * s
+  const gapX = 92 * s
   const fanned = open && !picked
   const pickedItem = items.find((i) => i.id === picked) ?? null
 
@@ -222,4 +222,28 @@ export function FileFolder({ name = 'Spring inspections', files, ...rest }: Omit
   files?: FolderStackItem[]
 }) {
   return <FolderStack label={name} items={files} {...rest} />
+}
+
+/** Preview: the paper folder sits on a records desk with room above it for the fan. It stays shut until hovered or pressed. */
+export function FileFolderDemo() {
+  const uid = useId()
+  return (
+    <section className={styles.demo} data-house aria-labelledby={`${uid}-title`}>
+      <header className={styles.demoHead}>
+        <div className={styles.demoHeading}>
+          <h3 id={`${uid}-title`} className={styles.demoTitle}>Allotment inspection records</h3>
+          <p className={styles.demoSub}>Spring photo batch · north plot</p>
+        </div>
+        <span className={styles.demoCount}>7 files</span>
+      </header>
+      <div className={styles.demoWorkspace}>
+        <div className={styles.workspaceNote}>
+          <span className={styles.workspaceTitle}>Photo folder</span>
+          <span className={styles.workspaceHint}>Hover or press the folder to fan the cards. Pick one to inspect it.</span>
+        </div>
+        <FileFolder className={styles.demoFolder} />
+      </div>
+      <p className={styles.sampleNote}>Sample records. Previews stay inside this scene.</p>
+    </section>
+  )
 }

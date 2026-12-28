@@ -50,11 +50,11 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-sm`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-10`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--space-10`, `--space-3`, `--space-4`.
 
 ## Motion
 

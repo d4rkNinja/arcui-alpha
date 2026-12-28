@@ -37,7 +37,7 @@ export function NotificationsToggle() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `answer-rating`, `ask-palette`, `comparison-table`, `cookie-consent`, `feature-launch`, `funnel-chart`, `generation-canvas`, `knowledge-base`, `mcp-servers`, `model-compare`, `nested-sheets`, `notification-preferences` and 14 more.
+Used by: `answer-rating`, `ask-palette`, `comparison-table`, `cookie-consent`, `feature-launch`, `funnel-chart`, `generation-canvas`, `inline-translate`, `knowledge-base`, `mcp-servers`, `model-compare`, `nested-sheets` and 15 more.
 
 ## Tokens
 

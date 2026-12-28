@@ -199,7 +199,8 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
       {/* reuse-ok: chromeless combobox inside the palette frame; Input and SearchField add a visible label and field border */}
       <input ref={inputRef} id={inputId} role="combobox" aria-autocomplete="list" title={placeholder} aria-expanded="true" aria-controls={`${inputId}-results`} aria-activedescendant={activeId ? `${inputId}-${activeId}` : undefined} value={query} onChange={event => { keyboardMove.current = true; setQuery(event.target.value); setActiveIndex(null); }} onKeyDown={handleKeyDown} placeholder={placeholder} autoComplete="off"/>
       <Button iconOnly variant="ghost" size="sm" className={styles.clearButton} type="button" aria-label="Clear search" hidden={!query} onClick={() => { setQuery(""); setActiveIndex(null); inputRef.current?.focus(); }}><Icon icon={Eraser01Icon} /></Button>
-      {onClose ? <Button size="sm" variant="ghost" className={styles.closeButton} type="button" aria-label="Close command palette" onClick={onClose}><span className={styles.escape}>Esc</span><Icon icon={Cancel01Icon} className={styles.closeIcon} /></Button> : null}
+      {/* accessibility-fix: keep the visible Esc label inside the accessible name for WCAG 2.5.3. */}
+      {onClose ? <Button size="sm" variant="ghost" className={styles.closeButton} type="button" aria-label="Esc to close command palette" onClick={onClose}><span className={styles.escape}>Esc</span><Icon icon={Cancel01Icon} className={styles.closeIcon} /></Button> : null}
       <Kbd size="sm" keys="mod+k" className={styles.commandKey} />
     </div>
     {/* Typing updates the rows in place at once; only the frame height follows, on the snappy spring, so nothing slides under the highlight. */}

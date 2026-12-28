@@ -230,8 +230,10 @@ const rowIcon = (kind: Row['kind']) => (kind === 'measure' ? <Ruler size={iconSi
 /** A bench log whose entries are added from the round trigger in its header band, with the last addition easy to take back. */
 export function SpeedDialDemo() {
   const [rows, setRows] = useState<Row[]>([
-    { id: 1, name: 'Seat frame measured, 41 cm deep', time: '10:20', kind: 'measure' },
-    { id: 2, name: 'Cracked rail clamped overnight', time: '9:05', kind: 'note' },
+    { id: -1, name: 'Seat frame measured, 41 cm deep', time: '10:20', kind: 'measure' },
+    { id: 0, name: 'Oak spline dry-fitted', time: '9:45', kind: 'part' },
+    { id: 1, name: 'Cracked rail clamped overnight', time: '9:05', kind: 'note' },
+    { id: 2, name: 'Edge photo filed for the client', time: '8:30', kind: 'photo' },
   ])
   const [open, setOpen] = useState(false)
   const next = useRef(3)

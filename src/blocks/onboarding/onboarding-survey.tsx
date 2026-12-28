@@ -85,7 +85,7 @@ export interface OnboardingSurveyProps {
   onAnswer?: (questionId: string, value: string | undefined, answers: OnboardingAnswers) => void
   /** Runs when the finish button is pressed. Without it the finish is simulated. */
   onComplete?: (answers: OnboardingAnswers) => void | Promise<void>
-  /** Plays a sample run and loops. Stops on the first pointer or key press. */
+  /** Plays a sample run and loops. Defaults off so the first render waits for the person; stops on the first pointer or key press. */
   autoPlay?: boolean
   /** Title of the final step. */
   doneTitle?: string
@@ -103,7 +103,7 @@ export interface OnboardingSurveyProps {
 export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, setupSteps, personalize, onAnswer, onComplete, autoPlay, doneTitle = 'Your greenhouse is ready', doneDescription = 'Your dashboard is set up. Change any answer below.', finishLabel = 'Open dashboard', 'aria-label': ariaLabel = 'Greenhouse setup survey', className }: OnboardingSurveyProps) {
   const questions = questionsProp ?? onboardingSurveySampleQuestions
   const sample = !questionsProp
-  const play = autoPlay ?? sample
+  const play = autoPlay ?? false
   const reduced = useReducedMotion()
   const baseId = useId()
   const tickT = useTimeout()

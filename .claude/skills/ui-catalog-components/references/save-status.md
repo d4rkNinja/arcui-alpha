@@ -43,7 +43,7 @@ Each data region has `skeleton` while loading, `empty-state` when there is nothi
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--border-strong`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-control`, `--shadow-control-hover`, `--shadow-resting`, `--success`, `--surface`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--border-strong`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-control`, `--shadow-control-hover`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

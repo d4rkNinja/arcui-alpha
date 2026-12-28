@@ -52,7 +52,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--danger`, `--foreground`, `--success`, `--surface`, `--text-secondary`
+`--accent`, `--border-strong`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-sunken`, `--text-secondary`
 
 ## Density
 

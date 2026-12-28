@@ -55,7 +55,7 @@ A chart card: title, the headline number, the chart, then a legend people can to
 
 ## Tokens
 
-`--accent-subtle`, `--border-strong`, `--control-height-lg`, `--foreground`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent-subtle`, `--border-strong`, `--control-height-lg`, `--foreground`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -75,6 +75,7 @@ Follows the density mode through `--control-height-lg`, `--space-3`, `--space-4`
 ## Responsive
 
 - Adapts to its container width.
+- Has breakpoints for narrow screens.
 - Grows targets to 44px on touch screens.
 
 ## Anti-patterns

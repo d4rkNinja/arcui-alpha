@@ -64,3 +64,5 @@ export function SmallMultiplesChart({ panels = sample, title = 'Sales by region'
     </figure>
   )
 }
+
+export { SmallMultiplesChartDemo } from './small-multiples-chart-demo'

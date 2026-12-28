@@ -33,6 +33,7 @@
   background: var(--surface);
   border: var(--frame-border);
   border-radius: var(--frame-radius);
+  box-shadow: var(--shadow-resting);
   color: var(--foreground);
   font-family: var(--font-body);
   font-size: var(--text-base);
@@ -70,11 +71,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-8) var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-3);
+  background: var(--surface-sunken);
   border-right: var(--border-width) solid var(--border);
 }
-.stageNote { font-size: var(--text-sm); color: var(--text-muted); text-align: center; }
+.owlFrame { display: grid; place-items: center; padding: var(--space-3); background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); box-shadow: var(--shadow-resting); }
+.stageNote { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--foreground); text-align: center; }
+.stageHint { max-width: calc(var(--unit) * 40); font-size: var(--text-xs); color: var(--text-muted); text-align: center; }
 .list { display: flex; flex-direction: column; min-width: 0; }
 .row {
   position: relative;

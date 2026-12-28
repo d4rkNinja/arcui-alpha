@@ -24,9 +24,19 @@ import { ScatterChart } from './components/ui-system/components/charts/scatter-c
 
 A chart card: title, the headline number, the chart, then a legend people can toggle. Keep the period control in the header.
 
+Built from: `segmented-control`.
+
+## Tokens
+
+`--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
+
 ## Density
 
-Sizes are fixed artwork or inherit from its container.
+Follows the density mode through `--space-3`, `--space-4`.
+
+## Responsive
+
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

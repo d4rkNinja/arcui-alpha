@@ -230,9 +230,8 @@ export function FeedbackWidget({
     if (e.key === 'Escape') {
       e.stopPropagation()
       close()
+      return
     }
-  }
-  const onAreaKey = (e: KeyboardEvent) => {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
       e.preventDefault()
       void send()
@@ -309,7 +308,6 @@ export function FeedbackWidget({
                       value={message}
                       placeholder={active?.prompt ?? placeholder}
                       onChange={(e) => setMessage(e.target.value)}
-                      onKeyDown={onAreaKey}
                     />
                     {error && <p className={styles.error}>The note did not go through. Your words are still here.</p>}
                   </div>
@@ -340,7 +338,7 @@ export function FeedbackWidget({
   )
 }
 
-/** Preview with the widget in the lower corner and a small options disclosure, top left, for the growth direction and the simulated result. */
+/** A class summary page with the feedback widget resting in its footer. The small options disclosure controls the growth direction and the simulated result. */
 export function FeedbackWidgetDemo() {
   const [up, setUp] = useState(true)
   const [fails, setFails] = useState(false)
@@ -368,9 +366,33 @@ export function FeedbackWidgetDemo() {
           </div>
         </div>
       </details>
-      <div className={styles.stage} data-side={side}>
-        <FeedbackWidget side={side} align="end" onSubmit={submit} />
-      </div>
+      <section className={styles.classCard} aria-label="Thursday throwing class">
+        <header className={styles.classHead}>
+          <div className={styles.classTitle}>
+            <h3>Thursday throwing class</h3>
+            <p>Sample class. Feedback goes nowhere.</p>
+          </div>
+          <span className={styles.classChip}>Attended</span>
+        </header>
+        <div className={styles.classBody}>
+          <dl className={styles.classFacts}>
+            <div><dt>Studio</dt><dd>Wheel room 2</dd></div>
+            <div><dt>Teacher</dt><dd>Mirela Dunsmore</dd></div>
+            <div><dt>Time</dt><dd>18:30 to 20:30</dd></div>
+          </dl>
+          <div className={styles.classNotes} aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        </div>
+        <footer className={styles.classFoot}>
+          <span className={styles.classFootNote}>Finished 40 minutes ago</span>
+          <div className={styles.widgetDock}>
+            <FeedbackWidget side={side} align="end" onSubmit={submit} />
+          </div>
+        </footer>
+      </section>
     </div>
   )
 }

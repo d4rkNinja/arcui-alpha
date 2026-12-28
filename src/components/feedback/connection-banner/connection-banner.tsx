@@ -141,9 +141,9 @@ export function ConnectionBanner({ online, onRetry, retryEvery = 10, backDuratio
   )
 }
 
-/** A page strip with a button that simulates losing the connection. The first retry fails and the second succeeds. */
+/** A project board whose connection banner is already resting in its offline state. The first retry fails and the second succeeds. */
 export function ConnectionBannerDemo() {
-  const [offline, setOffline] = useState(false)
+  const [offline, setOffline] = useState(true)
   const attempts = useRef(0)
 
   const goOffline = () => {
@@ -159,13 +159,23 @@ export function ConnectionBannerDemo() {
 
   return (
     <div className={s.demo}>
-      <ConnectionBanner online={!offline} onRetry={retry} retryEvery={8} />
-      <div className={s.page}>
+      <header className={s.windowBar}>
         <h3 className={s.pageTitle}>Project board</h3>
-        <p className={s.pageText}>The banner also responds to the browser's own online and offline events. Turn off your network to try it.</p>
-        <button type="button" className={s.simulate} onClick={goOffline} disabled={offline}>
-          Simulate going offline
-        </button>
+        <span>Sample board</span>
+      </header>
+      <ConnectionBanner online={!offline} onRetry={retry} retryEvery={12} />
+      <div className={s.page}>
+        <div className={s.boardRows} aria-hidden="true">
+          <div className={s.boardRow}><span>Brand audit</span><strong>In review</strong></div>
+          <div className={s.boardRow}><span>Checkout copy</span><strong>Drafting</strong></div>
+          <div className={s.boardRow}><span>Release checklist</span><strong>Ready</strong></div>
+        </div>
+        <div className={s.pageFoot}>
+          <p className={s.pageText}>Retries are simulated. The first one fails and the second reconnects.</p>
+          <button type="button" className={s.simulate} onClick={goOffline} disabled={offline}>
+            {offline ? 'Offline simulation active' : 'Simulate going offline'}
+          </button>
+        </div>
       </div>
     </div>
   )

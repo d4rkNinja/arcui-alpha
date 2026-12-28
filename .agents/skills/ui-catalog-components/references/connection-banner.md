@@ -39,11 +39,11 @@ Each data region has `skeleton` while loading, `empty-state` when there is nothi
 
 ## Tokens
 
-`--border-strong`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
+`--border-strong`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--table-row-height`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-surface`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-surface`, `--space-3`, `--space-4`, `--table-row-height`.
 
 ## Motion
 

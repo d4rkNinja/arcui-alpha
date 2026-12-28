@@ -40,11 +40,11 @@ Built from: `action-menu`, `action-system`, `button`, `slider`.
 
 ## Tokens
 
-`--button-gap`, `--danger`, `--foreground`, `--indicator-radius`, `--radius-control`, `--ring`, `--ring-strong`, `--shadow-floating`, `--surface-muted`, `--surface-raised`, `--text-secondary`
+`--border-strong`, `--button-gap`, `--control-height-sm`, `--danger`, `--foreground`, `--indicator-radius`, `--radius-control`, `--ring`, `--ring-strong`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

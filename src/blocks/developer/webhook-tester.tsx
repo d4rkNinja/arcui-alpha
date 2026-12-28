@@ -560,3 +560,8 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
     </section>
   )
 }
+
+/** Preview starts with its delivery history; sending a new event is an explicit action. */
+export function WebhookTesterDemo() {
+  return <WebhookTester autoPlay={false} />
+}

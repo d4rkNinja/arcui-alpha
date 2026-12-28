@@ -65,11 +65,11 @@ Built from: `button`, `switch`.
 
 ## Tokens
 
-`--accent-soft`, `--border-strong`, `--danger`, `--foreground`, `--shadow-floating`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent-soft`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--shadow-control`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-10`, `--space-12`, `--space-16`, `--space-20`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--radius-control`, `--space-10`, `--space-12`, `--space-16`, `--space-20`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

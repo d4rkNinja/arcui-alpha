@@ -1,3 +1,5 @@
+.demo { display: grid; gap: var(--space-3); width: 100%; }
+.demoNote { margin: 0; padding-inline: var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }
 .card { container-type: inline-size; width: 100%; max-width: calc(var(--unit) * 184); overflow: hidden; background: var(--surface); border: var(--frame-border); border-radius: var(--frame-radius); color: var(--foreground); font-family: var(--font-body); font-size: var(--text-base); letter-spacing: var(--tracking-body); }
 .band { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border-subtle); }
 .bandText { min-width: 0; }
@@ -41,8 +43,9 @@
 .subRow { display: flex; align-items: center; min-height: calc(var(--unit) * 8); padding: 0 var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); }
 .subRow:has(.pmTabs) { padding: 0 var(--space-2); }
 .file { color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--text-xs); }
-.copy { position: relative; display: inline-flex; align-items: center; justify-content: center; width: calc(var(--unit) * 8); height: calc(var(--unit) * 8); padding: 0; border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); cursor: pointer; transition: background var(--duration-fast) var(--ease-standard); }
+.copy { position: relative; display: inline-flex; align-items: center; justify-content: center; width: calc(var(--unit) * 8); height: calc(var(--unit) * 8); padding: 0; border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
 .copy:hover { background: var(--accent-soft); color: var(--foreground); }
+.copy:active { transform: scale(var(--press-scale-icon)); }
 .copy:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: 1px; }
 .copyGlyph { display: inline-grid; place-items: center; }
 .blockBody { min-height: calc(var(--lines, 1) * 1.6em + var(--space-6)); overflow: hidden; background: var(--surface); }
@@ -75,11 +78,11 @@
   .fwThumb { box-shadow: inset 0 calc(-1 * calc(var(--unit) * 0.5)) 0 var(--accent); }
 }
 @container (max-width: 460px) {
-  .pmTab .tabLabel { display: none; }
   .version { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .keyFresh, .spin { animation: none; }
   .generate, .copy, .fwTab, .pmTab { transition: none; }
-  .generate:active:not(:disabled) { transform: none; }
+  .generate:active:not(:disabled),
+  .copy:active { transform: none; }
 }

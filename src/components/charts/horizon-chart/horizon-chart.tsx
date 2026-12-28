@@ -59,3 +59,5 @@ export function HorizonChart({ series = sample, title = 'Load by service', loadi
     </figure>
   )
 }
+
+export { HorizonChartDemo } from './horizon-chart-demo'

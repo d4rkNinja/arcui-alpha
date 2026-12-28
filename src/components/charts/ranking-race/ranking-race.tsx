@@ -416,6 +416,7 @@ export function RankingRace({
               const shownRow = r.rank < visible
               const isHigh = r.it.id === highlight
               const isRead = r.it.id === readingId
+              const fill = clamp((r.v / domain) * 100, 0, 100)
               return (
                 <motion.div
                   key={r.it.id}
@@ -430,8 +431,8 @@ export function RankingRace({
                   <span className={s.place} aria-hidden="true">{r.rank + 1}</span>
                   <span className={s.name}>{r.it.label}</span>
                   <span className={s.track}>
-                    <span className={s.bar} style={{ width: `${clamp((r.v / domain) * 100, 0, 100)}%` }} />
-                    <span className={s.inname}>{r.it.label}</span>
+                    <span className={s.bar} style={{ width: `${fill}%` }} />
+                    <span className={s.inname} data-out={fill < 55 || undefined} style={{ '--fill': `${fill}%` } as CSSProperties}>{r.it.label}</span>
                   </span>
                   <span className={s.value}>{formatValue(r.v)}</span>
                 </motion.div>
@@ -482,3 +483,5 @@ export function RankingRace({
     </div></ChartFrame>
   )
 }
+
+export { RankingRaceDemo } from './ranking-race-demo'

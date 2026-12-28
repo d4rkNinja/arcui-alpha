@@ -29,6 +29,7 @@ import { FileExplorer } from './components/ui-system/components/navigation/file-
 | `files` | `FsNode[]` | `sample` |  |
 | `title` | `string` | `'Files'` | Heading over the tree. |
 | `defaultOpen` | `string[]` |  | Folder paths that start open. Defaults to the first folder. |
+| `defaultSelected` | `string` |  | Path of the file open on first render, the way an editor restores the last file. |
 | `onSelect` | `(path: string, node: FsNode) => void` |  | Called when a file is chosen. |
 | `searchable` | `boolean` | `true` | Shows a box that narrows the tree by name. |
 
@@ -40,7 +41,7 @@ Built from: `copy-button`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 

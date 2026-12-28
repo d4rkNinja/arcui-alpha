@@ -16,6 +16,8 @@ export function ComparisonChart(props: Props) {
   )
 }
 
+export { ComparisonChartDemo } from './comparison-chart-demo'
+
 function Comparison({ labels = months, current = sampleSeries[0], previous = sampleSeries[1], loading, emptyLabel }: Props) {
   const [mode, setMode] = useState('value')
   const [hover] = useHoverIndex()

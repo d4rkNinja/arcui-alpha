@@ -50,11 +50,11 @@ Built from: `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--space-24`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-24`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
@@ -71,6 +71,7 @@ Follows the density mode through `--control-height-lg`, `--control-height-md`, `
 ## Responsive
 
 - Adapts to its container width.
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

@@ -322,17 +322,20 @@ export function AudioRecorder({
   )
 }
 
-/** Preview with a start over control in the header. */
+/** Preview: a studio conversation with a start over control in the header. Recording and playback are simulated only when you press the controls. */
 export function AudioRecorderDemo() {
   const [run, setRun] = useState(0)
   return (
-    <AudioRecorder
-      key={run}
-      headerAction={
-        <button type="button" className={styles.reset} aria-label="Start over" onClick={() => setRun((n) => n + 1)}>
-          <RotateCcw size={iconSize.sm} aria-hidden="true" />
-        </button>
-      }
-    />
+    <div className={styles.demoShell}>
+      <AudioRecorder
+        key={run}
+        headerAction={
+          <button type="button" className={styles.reset} aria-label="Start over" onClick={() => setRun((n) => n + 1)}>
+            <RotateCcw size={iconSize.sm} aria-hidden="true" />
+          </button>
+        }
+      />
+      <p className={styles.sampleNote}>Sample voice notes. Recording and playback are simulated.</p>
+    </div>
   )
 }

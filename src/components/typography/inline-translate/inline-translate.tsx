@@ -6,6 +6,7 @@ import { iconSize, duration, easing } from '../../../design-system/tokens/tokens
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
+import { Switch } from '../../inputs/switch/switch'
 import { cx } from '../../../utilities/cx'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { FEATHER_ART } from './inline-translate-art'
@@ -262,16 +263,16 @@ export function InlineTranslate({
   )
 }
 
-/** The note with a Force an error switch beside it, to show the error state. */
+/** The reference state: the shift note as it arrives, already translated. Picking a language in the index streams it into the note; the switch makes every translation fail. */
 export function InlineTranslateDemo() {
   const [fail, setFail] = useState(false)
   return (
     <div className={styles.demo} data-house="">
-      <InlineTranslate simulateFailure={fail} />
-      <button type="button" role="switch" aria-checked={fail} className={styles.switch} onClick={() => setFail(!fail)}>
-        <span className={styles.track}><span className={styles.thumb} /></span>
-        Force an error
-      </button>
+      <InlineTranslate autoPlay={false} simulateFailure={fail} />
+      <div className={styles.demoFoot}>
+        <span className={styles.demoNote}>Sample note. Translations are simulated, nothing is sent.</span>
+        <label className={styles.demoSwitch}><Switch checked={fail} onCheckedChange={setFail} aria-label="Force an error" />Force an error</label>
+      </div>
     </div>
   )
 }

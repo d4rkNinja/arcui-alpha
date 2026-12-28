@@ -397,7 +397,7 @@ export function Quickstart({
                   <h4 className={styles.stepTitle}>Paste your key{done.key ? <span className={styles.srOnly}>, done</span> : null}</h4>
                   <p className={cx(styles.stepDesc, phase === 'error' && styles.descError)}>
                     <motion.span key={phase === 'error' ? 'err' : hasKey ? 'key' : 'demo'} className={styles.descInner} {...fade}>
-                      {phase === 'error' ? <><AlertCircle size={iconSize.sm} aria-hidden="true" />The key was not created</> : apiKey !== undefined ? 'Your key' : generated ? 'Your new key' : 'Sample key'}
+                      {phase === 'error' ? <><AlertCircle size={iconSize.sm} aria-hidden="true" />The key was not created</> : apiKey !== undefined ? 'Your key' : generated ? (generateKey ? 'Your new key' : 'New sample key') : 'Sample key'}
                     </motion.span>
                   </p>
                 </div>
@@ -448,5 +448,15 @@ export function Quickstart({
       </div>
       <span id={`${uid}-live`} className={styles.srOnly} role="status" aria-live="polite">{status}</span>
     </section>
+  )
+}
+
+/** Routelog onboarding in its docs-home context. Create key is explicit and locally simulated. */
+export function QuickstartDemo() {
+  return (
+    <div data-house className={styles.demo}>
+      <Quickstart version="SDK 2.4" />
+      <p className={styles.demoNote}>Sample onboarding. Keys and copies stay in this preview.</p>
+    </div>
   )
 }

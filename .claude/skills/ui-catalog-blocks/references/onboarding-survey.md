@@ -32,7 +32,7 @@ import { OnboardingSurvey } from './components/ui-system/blocks/onboarding/onboa
 | `personalize` | `(answers: OnboardingAnswers, signal: AbortSignal) => Promise<void>` |  | Your real setup work. The last checklist item waits for it; a rejection shows Try again. |
 | `onAnswer` | `(questionId: string, value: string \| undefined, answers: OnboardingAnswers) => void` |  | Fires on every pick. value is undefined when a question is skipped. |
 | `onComplete` | `(answers: OnboardingAnswers) => void \| Promise<void>` |  | Runs when the finish button is pressed. Without it the finish is simulated. |
-| `autoPlay` | `boolean` |  | Plays a sample run and loops. Stops on the first pointer or key press. |
+| `autoPlay` | `boolean` |  | Plays a sample run and loops. Defaults off so the first render waits for the person; stops on the first pointer or key press. |
 | `doneTitle` | `string` | `'Your greenhouse is ready'` | Title of the final step. |
 | `doneDescription` | `string` | `'Your dashboard is set up. Change any answer below.'` | Line under the final title. |
 | `finishLabel` | `string` | `'Open dashboard'` | Label of the finish button. |

@@ -2,7 +2,7 @@
 import { iconSize } from '../design-system/tokens/tokens'
 import { useState, type ComponentType } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Bookmark, CalendarDays, Check, Clock, Copy, FileText, Folder, Plane, Plus, RefreshCw, RotateCcw, Save, Send, SquarePen, Sun, Trash2, TrendingUp, TriangleAlert, User, UserMinus, UserPlus, Wallet, WifiOff, X } from 'lucide-react'
+import { ArrowRight, Bookmark, CalendarDays, Check, Clock, Copy, FileText, Folder, ListFilter, Plane, Plus, RefreshCw, RotateCcw, Save, Search, Send, Share2, SquarePen, Sun, Trash2, TrendingUp, TriangleAlert, User, UserMinus, UserPlus, Users, Wallet, WifiOff, X } from 'lucide-react'
 import { enter } from '../design-system/motion/presets'
 import { Button } from '../components/actions/button/button'
 import { AnimatedCounter } from '../components/data-display/animated-counter/animated-counter'
@@ -50,7 +50,7 @@ import { StatsBandBlock } from '../blocks/marketing/stats-band/stats-band'
 import { EmptyStates } from '../blocks/onboarding/empty-states/empty-states'
 import { v2Avatar } from '../utilities/arc/v2-avatars'
 import { art } from '../utilities/art'
-import { Center, Column, Muted, Photo, Row, Surface, Title } from './stage'
+import { Center, Column, Foot, Lines, Meta, Muted, Photo, Row, Surface, Title, Window } from './stage'
 import s from './stage.module.css'
 import d from './demo-data.module.css'
 
@@ -62,33 +62,67 @@ const face = (name: string, size: 'sm' | 'md' = 'sm') => <Avatar name={name} src
 function CounterDemo() {
   const [v, set] = useState(12840)
   return (
-    <Center>
-      <AnimatedCounter value={v} label="Total responses" animateOnView />
-      <Row>
-        <Button size="sm" onClick={() => set(v + 240)}><Plus size={iconSize.sm} /> 240 responses</Button>
-      </Row>
+    <Center width="lg">
+      <Window title="Response report" width="lg">
+        <Meta><FileText size={iconSize.sm} aria-hidden="true" /> Sample survey · updated 4 minutes ago</Meta>
+        <div className={d.reportHero}>
+          <div className={d.counterPanel}>
+            <span className={d.metricName}>Total responses</span>
+            <span className={d.counterValue}><AnimatedCounter value={v} animateOnView /></span>
+          </div>
+          <dl className={d.reportFacts}>
+            <div><dt>Completion</dt><dd>68%</dd></div>
+            <div><dt>Today</dt><dd>240</dd></div>
+            <div><dt>Target</dt><dd>18,000</dd></div>
+          </dl>
+        </div>
+        <Lines count={2} />
+        <Foot>
+          <Button size="sm" onClick={() => set(v + 240)}><Plus size={iconSize.sm} aria-hidden="true" /> Add 240 responses</Button>
+          <span data-push=""><Badge tone="info">Sample data</Badge></span>
+        </Foot>
+      </Window>
+      <Muted>Sample analytics. Importing only changes this preview.</Muted>
     </Center>
   )
 }
 
 function AvatarDemo() {
+  const reviewers = [
+    { name: 'Emma Collins', role: 'Product design', note: 'Reviewing copy', status: 'online' as const, size: 'md' as const },
+    { name: 'Marcus Johnson', role: 'Engineering', note: 'Offline until Monday', status: 'offline' as const, size: 'md' as const },
+    { name: 'Ava Mitchell', role: 'Research', note: 'Away in interviews', status: 'away' as const, size: 'md' as const },
+  ]
   return (
-    <div className={d.avatarRow}>
-      {([['Emma', 'sm', 'online'], ['Marcus', 'md', 'offline'], ['Ava', 'lg', 'away']] as const).map(([name, size, status]) => (
-        <div key={name} className={d.avatarItem}>
-          <div className={d.avatarSlot}><Avatar name={name} src={v2Avatar(name, 96)} size={size} status={status} /></div>
-          <span>{name}</span>
+    <Center width="lg">
+      <Window title="Launch reviewers" width="lg">
+        <Meta><Users size={iconSize.sm} aria-hidden="true" /> Sample team directory · 4 reviewers</Meta>
+        <div className={d.personFeature}>
+          <Avatar name="Priya Shah" size="lg" status="busy" />
+          <Title detail="Design lead · final approval">Priya Shah</Title>
+          <Badge tone="warning">Busy</Badge>
         </div>
-      ))}
-      <div className={d.avatarItem}>
-        <div className={d.avatarSlot}><Avatar name="Priya Shah" size="lg" status="busy" /></div>
-        <span>Priya</span>
-      </div>
-      <div className={d.avatarItem}>
-        <div className={d.avatarSlot}><Avatar name="Design System" size="lg" shape="square" /></div>
-        <span>Team</span>
-      </div>
-    </div>
+        <ul className={d.peopleList}>
+          {reviewers.map((person) => (
+            <li key={person.name}>
+              <Avatar name={person.name} src={v2Avatar(person.name)} size={person.size} status={person.status} />
+              <Title detail={person.role}>{person.name}</Title>
+              <span>{person.note}</span>
+            </li>
+          ))}
+          <li>
+            <Avatar name="Design System" size="md" shape="square" />
+            <Title detail="Shared team">Design system reviewers</Title>
+            <span>12 members</span>
+          </li>
+        </ul>
+        <Foot>
+          <Muted>Approval is due Friday.</Muted>
+          <span data-push=""><Button size="sm" variant="secondary">Manage reviewers</Button></span>
+        </Foot>
+      </Window>
+      <Muted>Sample people. Presence is illustrative only.</Muted>
+    </Center>
   )
 }
 
@@ -96,12 +130,24 @@ const crew = ['Emma Collins', 'Marcus Johnson', 'Ava Mitchell', 'Sofia Ramirez',
 function AvatarGroupDemo() {
   const [n, setN] = useState(5)
   return (
-    <Center>
-      <AvatarGroup members={crew.slice(0, n)} size="md" expandable />
-      <Row>
-        <Button size="sm" variant="secondary" className={d.square} aria-label="Remove one" disabled={n <= 1} onClick={() => setN(n - 1)}><UserMinus size={iconSize.sm} /></Button>
-        <Button size="sm" variant="secondary" className={d.square} aria-label="Add one" disabled={n >= crew.length} onClick={() => setN(n + 1)}><UserPlus size={iconSize.sm} /></Button>
-      </Row>
+    <Center width="lg">
+      <Window title="Checkout flows v3" width="lg">
+        <Meta><FileText size={iconSize.sm} aria-hidden="true" /> Design file · edited 12 minutes ago</Meta>
+        <div className={d.sharePanel}>
+          <div>
+            <Title detail={`${n} of ${crew.length} reviewers can edit`}>Shared with the launch crew</Title>
+            <p>Open the group to see everyone already inside the file.</p>
+          </div>
+          <AvatarGroup members={crew.slice(0, n)} size="md" expandable />
+        </div>
+        <Lines count={2} />
+        <Foot>
+          <Button size="sm" variant="secondary" disabled={n <= 1} onClick={() => setN(n - 1)}><UserMinus size={iconSize.sm} aria-hidden="true" /> Remove</Button>
+          <Button size="sm" variant="secondary" disabled={n >= crew.length} onClick={() => setN(n + 1)}><UserPlus size={iconSize.sm} aria-hidden="true" /> Add reviewer</Button>
+          <span data-push=""><Button size="sm"><Share2 size={iconSize.sm} aria-hidden="true" /> Share file</Button></span>
+        </Foot>
+      </Window>
+      <Muted>Sample sharing controls. Nobody is invited from this preview.</Muted>
     </Center>
   )
 }
@@ -110,49 +156,73 @@ function BadgeDemo() {
   const [variant, setVariant] = useState('soft')
   const [tags, setTags] = useState(['Design'])
   const v = variant as 'soft' | 'outline'
+  const issues = [
+    { id: 'CHK-136', title: 'Add edit links to the review step', owner: 'Emma Collins', status: 'In review', tone: 'info' as const, icon: <Clock size={iconSize.xs} aria-hidden="true" /> },
+    { id: 'CHK-135', title: 'Wallet sheet opens twice after retry', owner: 'Marcus Johnson', status: 'Pending', tone: 'warning' as const, icon: <TriangleAlert size={iconSize.xs} aria-hidden="true" /> },
+    { id: 'CHK-131', title: 'Show delivery estimates before payment', owner: 'Ava Mitchell', status: 'Draft', tone: 'neutral' as const, icon: <SquarePen size={iconSize.xs} aria-hidden="true" /> },
+    { id: 'CHK-127', title: 'Preselect the last used card', owner: 'Daniel Kim', status: 'Done', tone: 'success' as const, icon: <Check size={iconSize.xs} aria-hidden="true" /> },
+  ]
   return (
-    <Surface width="lg" className={d.badgeCard}>
-      <SegmentedControl label="Badge style" fullWidth value={variant} onValueChange={setVariant} options={[{ value: 'soft', label: 'Soft' }, { value: 'outline', label: 'Outline' }]} />
-      <Row className={d.cRow}>
-        <Badge variant={v} icon={<SquarePen size={iconSize.xs} />}>Draft</Badge>
-        <Badge variant={v} tone="info" icon={<Clock size={iconSize.xs} />}>In review</Badge>
-        <Badge variant={v} tone="success" icon={<Check size={iconSize.xs} />}>Done</Badge>
-        <Badge variant={v} tone="warning" icon={<TriangleAlert size={iconSize.xs} />}>Pending</Badge>
-        <Badge variant={v} tone="danger" icon={<X size={iconSize.xs} />}>Failed</Badge>
-      </Row>
-      <Row className={d.cRow}>
-        <Badge variant={v} size="sm">Private</Badge>
-        <Badge variant={v} size="sm" tone="info">New</Badge>
-        <Badge variant={v} size="sm" tone="success">Active</Badge>
-        <Badge variant={v} size="sm" tone="warning">Paused</Badge>
-        <Badge variant={v} size="sm" tone="danger">Expired</Badge>
-      </Row>
-      <Row className={`${d.cRow} ${d.divider}`}>
-        <Badge variant={v} tone="info">12</Badge>
-        <Badge variant={v} color="violet">Pro</Badge>
-        <Badge variant={v} icon={<img className={d.mini} src={v2Avatar('Emma Collins')} alt="" />}>Emma</Badge>
-        {tags.map((t) => <Badge key={t} variant={v} tone="info" removeLabel={`Remove ${t}`} onRemove={() => setTags(tags.filter((x) => x !== t))}>{t}</Badge>)}
-        {tags.length < 1 && <Button size="sm" variant="ghost" onClick={() => setTags(['Design'])}>Restore tags</Button>}
-      </Row>
-    </Surface>
+    <Center width="xl">
+      <Window title="Release triage" width="xl">
+        <div className={d.toolbarLine}>
+          <Meta><ListFilter size={iconSize.sm} aria-hidden="true" /> 4 sample issues · checkout launch</Meta>
+          <SegmentedControl label="Badge style" value={variant} onValueChange={setVariant} options={[{ value: 'soft', label: 'Soft' }, { value: 'outline', label: 'Outline' }]} />
+        </div>
+        <ul className={d.issueList}>
+          {issues.map((issue) => (
+            <li key={issue.id}>
+              <div className={d.issueCopy}><strong>{issue.title}</strong><span>{issue.id} · {issue.owner}</span></div>
+              <Badge variant={v} tone={issue.tone} icon={issue.icon}>{issue.status}</Badge>
+            </li>
+          ))}
+        </ul>
+        <Foot>
+          <span className={d.filterText}>Active label</span>
+          {tags.map((t) => <Badge key={t} variant={v} tone="info" removeLabel={`Remove ${t}`} onRemove={() => setTags(tags.filter((x) => x !== t))}>{t}</Badge>)}
+          {tags.length < 1 && <Button size="sm" variant="ghost" onClick={() => setTags(['Design'])}>Restore label</Button>}
+          <span data-push=""><Badge variant={v} tone="info">12 open</Badge></span>
+        </Foot>
+      </Window>
+      <Muted>Sample triage. Removing the label affects only this preview.</Muted>
+    </Center>
   )
 }
 
 function CardDemo() {
   const [saved, setSaved] = useState(false)
   return (
-    <Column width="md" style={{ maxWidth: 'calc(var(--unit) * 85)' }}>
-      <Card
-        title="Lobby lounge"
-        description="Cobalt velvet, chrome and walnut."
-        media={<div className={d.media}><Photo src={art.chair} alt="Blue velvet lounge chair" /></div>}
-        avatar={face('Sofia Ramirez')}
-        meta="Sofia Ramirez"
-        details={<p>Cobalt velvet over a walnut frame, with a chrome side table. Sample content for the quick look.</p>}
-        status={saved ? 'Saved just now' : '2 hours ago'}
-        action={<Button size="sm" aria-pressed={saved} onClick={() => setSaved(!saved)}><Bookmark size={iconSize.sm} /> {saved ? 'Saved' : 'Save'}</Button>}
-      />
-    </Column>
+    <Center width="xl">
+      <Window title="Collection results" width="xl">
+        <Row between>
+          <Meta><Search size={iconSize.sm} aria-hidden="true" /> 18 sample pieces · lobby suite</Meta>
+          <Badge tone="info">Quick look</Badge>
+        </Row>
+        <div className={d.cardScene}>
+          <Card
+            title="Lobby lounge"
+            description="Cobalt velvet, chrome and walnut."
+            media={<div className={d.media}><Photo src={art.chair} alt="Blue velvet lounge chair" /></div>}
+            avatar={face('Sofia Ramirez')}
+            meta="Sofia Ramirez"
+            details={<p>Cobalt velvet over a walnut frame, with a chrome side table. Sample content for the quick look.</p>}
+            status={saved ? 'Saved just now' : '2 hours ago'}
+            action={<Button size="sm" aria-pressed={saved} onClick={() => setSaved(!saved)}><Bookmark size={iconSize.sm} aria-hidden="true" /> {saved ? 'Saved' : 'Save'}</Button>}
+          />
+          <aside className={d.cardNotes} aria-label="Curator notes">
+            <Title detail="Sofia Ramirez">Curator note</Title>
+            <Lines count={4} />
+            <div className={d.noteFact}><strong>Palette</strong><span>Cobalt, walnut, chrome</span></div>
+            <div className={d.noteFact}><strong>Placement</strong><span>North lounge wall</span></div>
+          </aside>
+        </div>
+        <Foot>
+          <Muted>Result 2 of 18 in this sample collection.</Muted>
+          <span data-push=""><Button size="sm" variant="ghost">Next result <ArrowRight size={iconSize.sm} data-nudge="" aria-hidden="true" /></Button></span>
+        </Foot>
+      </Window>
+      <Muted>Sample collection. Saving stays inside this preview.</Muted>
+    </Center>
   )
 }
 
@@ -162,46 +232,71 @@ const trips = [
   { id: 'INN', city: 'Innsbruck', country: 'Austria', dates: '9 to 12 Dec', flight: '1h 20m direct from Berlin', weather: '2° and snow', price: 'From €520 per person' },
 ]
 function CardStackDemo() {
+  const [last, setLast] = useState('Drag a card, use the arrow keys, or choose an action.')
   return (
-    <Column>
-      <CardStack
-        label="Trips"
-        items={trips}
-        getKey={(t) => t.id}
-        getLabel={(t) => t.city}
-        labels={{ left: 'Skip', right: 'Shortlist' }}
-        renderCard={(t) => (
-          <div className={d.deck}>
-            <Row between><Badge tone="info">{t.id}</Badge><Muted>{t.dates}</Muted></Row>
-            <div className={d.deckTitle}><Title detail={t.country}>{t.city}</Title></div>
-            <ul className={d.facts}>
-              <li className={d.fact}><Plane size={iconSize.sm} aria-hidden="true" />{t.flight}</li>
-              <li className={d.fact}><Sun size={iconSize.sm} aria-hidden="true" />{t.weather}</li>
-              <li className={d.fact}><Wallet size={iconSize.sm} aria-hidden="true" />{t.price}</li>
-            </ul>
-          </div>
-        )}
-      />
-    </Column>
+    <Center width="lg">
+      <Window title="Trip shortlist" width="lg">
+        <Row between>
+          <Meta><Plane size={iconSize.sm} aria-hidden="true" /> 3 sample destinations · team offsite</Meta>
+          <Badge tone="info">Round 1</Badge>
+        </Row>
+        <CardStack
+          label="Trips"
+          items={trips}
+          getKey={(t) => t.id}
+          getLabel={(t) => t.city}
+          labels={{ left: 'Skip', right: 'Shortlist' }}
+          onDecide={(t, decision) => setLast(`${t.city} ${decision === 'right' ? 'shortlisted' : 'skipped'}, simulated`)}
+          onUndo={(t) => setLast(`${t.city} is back in the deck`)}
+          onReset={() => setLast('The sample deck was restored')}
+          renderCard={(t) => (
+            <div className={d.deck}>
+              <Row between><Badge tone="info">{t.id}</Badge><Muted>{t.dates}</Muted></Row>
+              <div className={d.deckTitle}><Title detail={t.country}>{t.city}</Title></div>
+              <ul className={d.facts}>
+                <li className={d.fact}><Plane size={iconSize.sm} aria-hidden="true" />{t.flight}</li>
+                <li className={d.fact}><Sun size={iconSize.sm} aria-hidden="true" />{t.weather}</li>
+                <li className={d.fact}><Wallet size={iconSize.sm} aria-hidden="true" />{t.price}</li>
+              </ul>
+            </div>
+          )}
+        />
+        <Foot>
+          <Muted>{last}</Muted>
+          <span data-push=""><Badge>Sample trips</Badge></span>
+        </Foot>
+      </Window>
+    </Center>
   )
 }
 
 const products = [['Writing desk', '$920', 'Solid ash', art.desk], ['Opal table lamp', '$640', 'Dimmable glass', art.lamp], ['Wool throw', '$180', 'Saffron weave', art.throw], ['Stoneware vase', '$240', 'Cobalt glaze', art.vase], ['Velvet lounge chair', '$1,480', 'Cobalt fabric', art.chair]] as const
 function CarouselDemo() {
   return (
-    <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 163)' }}>
-      <Carousel label="Featured products" slideSize="min(38cqw, 16rem)" defaultIndex={1} interval={3600}>
-        {products.map(([name, price, note, src]) => (
-          <figure key={name} className={d.slide}>
-            <div className={d.slideArt}><Photo src={src} alt={name} /></div>
-            <figcaption className={d.caption}>
-              <div className={d.slideHead}><strong>{name}</strong><span>{price}</span></div>
-              <span className={d.slideNote}>{note}</span>
-            </figcaption>
-          </figure>
-        ))}
-      </Carousel>
-    </Column>
+    <Center width="xl">
+      <Window title="Autumn catalogue" width="xl">
+        <Row between>
+          <Meta><FileText size={iconSize.sm} aria-hidden="true" /> Featured furniture · sample products</Meta>
+          <Badge tone="info">5 pieces</Badge>
+        </Row>
+        <Carousel label="Featured products" slideSize="min(38cqw, calc(var(--unit) * 64))" defaultIndex={1} interval={3600}>
+          {products.map(([name, price, note, src]) => (
+            <figure key={name} className={d.slide}>
+              <div className={d.slideArt}><Photo src={src} alt={name} /></div>
+              <figcaption className={d.caption}>
+                <div className={d.slideHead}><strong>{name}</strong><span>{price}</span></div>
+                <span className={d.slideNote}>{note}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </Carousel>
+        <Foot>
+          <Muted>Drag, swipe, use the arrows, or start rotation from the carousel controls.</Muted>
+          <span data-push=""><Button size="sm" variant="ghost">View catalogue <ArrowRight size={iconSize.sm} data-nudge="" aria-hidden="true" /></Button></span>
+        </Foot>
+      </Window>
+      <Muted>Sample catalogue. Rotation starts only after pressing play.</Muted>
+    </Center>
   )
 }
 

@@ -142,3 +142,28 @@ export function ActionMenu({
     </>
   )
 }
+
+/** A release document with the menu trigger in the header action row. The sample actions only wait; nothing is saved or deleted. */
+export function ActionMenuDemo() {
+  return (
+    <section className={s.demo} data-house aria-label="Release notes document">
+      <header className={s.demoHead}>
+        <div className={s.demoTitle}>
+          <h3>Release notes</h3>
+          <p>Draft · edited this morning</p>
+        </div>
+        <ActionMenu align="end" />
+      </header>
+      <div className={s.demoBody} aria-hidden="true">
+        <span className={s.demoDocTitle} />
+        <span className={s.demoLine} />
+        <span className={s.demoLine} />
+        <span className={s.demoLine} />
+      </div>
+      <footer className={s.demoFoot}>
+        <span>3 sections drafted</span>
+        <span>Sample document. Actions go nowhere.</span>
+      </footer>
+    </section>
+  )
+}

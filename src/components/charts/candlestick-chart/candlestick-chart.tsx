@@ -30,9 +30,10 @@ export function CandlestickChart({ data = sample, height = 260, title = 'Sample 
   const shown = data.slice(-Number(range))
   const empty = shown.length === 0
   const ticks = niceTicks(Math.min(...shown.map((c) => c.low)), Math.max(...shown.map((c) => c.high)))
-  const volume = 44
+  const volume = 40
+  const labelsH = 16
   const axis = 44
-  const y = linear(ticks[0], ticks[ticks.length - 1], height - volume - 16, 8)
+  const y = linear(ticks[0], ticks[ticks.length - 1], height - volume - labelsH - 8, 8)
   const slot = (width - axis) / Math.max(1, shown.length)
   const x = (i: number) => slot * (i + 0.5)
   const maxVol = Math.max(1, ...shown.map((c) => c.volume))
@@ -46,6 +47,9 @@ export function CandlestickChart({ data = sample, height = 260, title = 'Sample 
   const reference = c ? c.open : (shown[0]?.open ?? 0)
   const travel = reduced || keyboard ? { duration: 0 } : transitions.glide
   const body = Math.min(16, Math.max(1, slot * 0.64))
+  // Sparse date labels: the stride grows as slots narrow, so labels never collide at any width.
+  const widest = Math.max(3, ...shown.map((k) => k.label.length)) * 5.5 + 12
+  const everyL = Math.max(1, Math.ceil(widest / Math.max(1, slot)))
 
   return (
     <figure className={s.figure} aria-busy={loading || undefined}>
@@ -67,9 +71,17 @@ export function CandlestickChart({ data = sample, height = 260, title = 'Sample 
             <svg className={s.svg} viewBox={`0 0 ${width} ${height}`} role="application" aria-label={`${title}. Arrow keys inspect days.`} tabIndex={0} onKeyDown={key} onBlur={() => setAt(null)}
               onPointerLeave={() => setAt(null)}
               onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(); setKeyboard(false); setAt(clamp(Math.floor((((e.clientX - b.left) / (b.width || width)) * width) / slot), 0, shown.length - 1)) }}>
-              {ticks.map((t) => <motion.g key={t} initial={false} animate={{ y: y(t) }} transition={transitions.chart}><line className={s.grid} x1="0" x2={width - axis} /><text className={s.axis} x={width} dy="0.32em" textAnchor="end">{t}</text></motion.g>)}
-              <line className={s.baseline} x1="0" x2={width - axis} y1={height - 0.5} y2={height - 0.5} />
-              <motion.rect className={s.band} rx="4" y="0" height={height} width={slot} initial={false} animate={{ x: x(at ?? shown.length - 1) - slot / 2, opacity: at === null ? 0 : 1 }} transition={travel} />
+              {ticks.map((t) => (
+                // The last-price pill owns the axis gutter, so a tick that would collide with it steps aside.
+                <motion.g key={t} initial={false} animate={{ y: y(t) }} transition={transitions.chart}>
+                  <line className={s.grid} x1="0" x2={width - axis} />
+                  {head && Math.abs(y(t) - y(head.close)) > 11 && <text className={s.axis} x={width} dy="0.32em" textAnchor="end">{t}</text>}
+                </motion.g>
+              ))}
+              {shown.map((k, i) => i % everyL !== 0 ? null : (
+                <text key={k.label} className={s.axis} x={clamp(x(i), k.label.length * 3 + 2, width - axis - k.label.length * 3)} y={height - 4} textAnchor="middle">{k.label}</text>
+              ))}
+              <motion.rect className={s.band} rx="4" y="0" height={height - labelsH} width={slot} initial={false} animate={{ x: x(at ?? shown.length - 1) - slot / 2, opacity: at === null ? 0 : 1 }} transition={travel} />
               <g className={s.wipe} key={range}>
                 {shown.map((k, i) => {
                   const up = k.close >= k.open
@@ -78,7 +90,7 @@ export function CandlestickChart({ data = sample, height = 260, title = 'Sample 
                     <g key={k.label}>
                       <line stroke={color} x1={x(i)} x2={x(i)} y1={y(k.high)} y2={y(k.low)} />
                       <rect rx="1" stroke={color} fill={up ? 'var(--surface)' : color} x={x(i) - body / 2} width={body} y={y(Math.max(k.open, k.close))} height={Math.max(1, Math.abs(y(k.open) - y(k.close)))} />
-                      <rect rx="1" fill={color} opacity={at === i ? 0.8 : 0.32} x={x(i) - body / 2} width={body} height={(k.volume / maxVol) * volume} y={height - (k.volume / maxVol) * volume} />
+                      <rect rx="1" fill={color} opacity={at === i ? 0.8 : 0.32} x={x(i) - body / 2} width={body} height={(k.volume / maxVol) * volume} y={height - labelsH - (k.volume / maxVol) * volume} />
                     </g>
                   )
                 })}

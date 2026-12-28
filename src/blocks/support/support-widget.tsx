@@ -250,3 +250,8 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
     </div>
   )
 }
+
+/** Preview starts at the docked launcher; the help panel opens only when the launcher is used. */
+export function SupportWidgetDemo() {
+  return <SupportWidget defaultOpen={false} />
+}

@@ -330,6 +330,7 @@ export function NestedSheets({ defaultMode = 'auto', name = 'Tobias Wren' }: Nes
               <img className={styles.avatar} src={avatar} alt="" width={56} height={56} />
               <span className={styles.name}>{name}</span>
               <span className={styles.role}>Customer</span>
+              <span className={styles.marginMeta}>Three repairs since 2023</span>
             </div>
             <div className={styles.main}>
               <div className={styles.ticketHead}>
@@ -340,6 +341,9 @@ export function NestedSheets({ defaultMode = 'auto', name = 'Tobias Wren' }: Nes
                 <div className={styles.fact}><dt>Item</dt><dd>Ladder back chair</dd></div>
                 <div className={styles.fact}><dt>Repair</dt><dd>{repair}</dd></div>
                 <div className={styles.fact}><dt>Status</dt><dd>Waiting for the glue press</dd></div>
+                <div className={styles.fact}><dt>Received</dt><dd>Tuesday 10:40, at the side door</dd></div>
+                <div className={styles.fact}><dt>Promised</dt><dd>Friday, week 46</dd></div>
+                <div className={styles.fact}><dt>Bench</dt><dd>Steam room, second trestle</dd></div>
               </dl>
               <p className={styles.note}>Sample ticket. Nothing is saved or sent.</p>
             </div>

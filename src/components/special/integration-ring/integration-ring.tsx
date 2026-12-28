@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { Anchor, Archive, Bell, Check, ChevronLeft, ChevronRight, Compass, CreditCard, ExternalLink, Fuel, Landmark, LayoutGrid, Mail, MessageSquare, Radio, Ticket, Users, Waves, Wrench, X, CloudSun } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { iconSize, duration, easing, loop } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -385,7 +385,7 @@ export function IntegrationRing({
   const pillMove = reduced ? { duration: duration.instant } : transitions.morph
 
   return (
-    <div className={[s.root, className].filter(Boolean).join(' ')} style={style} data-house="">
+    <div className={[s.root, className].filter(Boolean).join(' ')} style={style} data-house="" data-drift={(speed !== 0 && !paused && !hold && !reduced) || undefined}>
       <header className={s.head}>
         <h3 className={s.title}>{label}</h3>
         <span className={s.summary}>{connectedCount} of {total} connected</span>
@@ -506,5 +506,31 @@ export function IntegrationRing({
       </div>
       <span className={s.live} role="status" aria-live="polite">{announce}</span>
     </div>
+  )
+}
+
+/** Preview: the service lanes sit inside a harbour operations workspace. They rest until a service is chosen or the drift control is switched on. */
+export function IntegrationRingDemo() {
+  const uid = useId()
+  const [drift, setDrift] = useState(false)
+
+  return (
+    <section className={s.demo} data-house aria-labelledby={`${uid}-title`}>
+      <header className={s.demoBar}>
+        <div className={s.demoHeading}>
+          <h3 id={`${uid}-title`} className={s.demoTitle}>Harbour link-up board</h3>
+          <p className={s.demoSub}>Evening ferry operations · service connections</p>
+        </div>
+        <div className={s.driftControl} role="group" aria-label="Lane drift">
+          <span className={s.driftLabel}>Lane drift</span>
+          <span className={s.driftButtons}>
+            <button type="button" className={s.driftButton} aria-pressed={!drift} onClick={() => setDrift(false)}>Still</button>
+            <button type="button" className={s.driftButton} aria-pressed={drift} onClick={() => setDrift(true)}>Drift</button>
+          </span>
+        </div>
+      </header>
+      <IntegrationRing speed={drift ? 0.75 : 0} className={s.demoRing} />
+      <p className={s.sampleNote}>Sample services. Connections are simulated; no external accounts are contacted.</p>
+    </section>
   )
 }

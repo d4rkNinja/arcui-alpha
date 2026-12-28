@@ -4,7 +4,7 @@
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); }
 .add { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-height-md); padding-inline: var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-foreground); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; cursor: pointer; transition: transform var(--duration-fast) var(--ease-standard); }
-.add:active { transform: scale(0.98); }
+.add:active { transform: scale(var(--press-scale)); }
 .input { display: none; }
 .hint { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
 
@@ -30,12 +30,20 @@
 .statusError { color: var(--danger); }
 .actions { display: flex; flex: none; gap: var(--space-1); }
 .icon_btn { display: grid; place-items: center; width: calc(var(--unit) * 8); height: calc(var(--unit) * 8); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
-.icon_btn:hover { background: var(--surface-muted); color: var(--foreground); }
 .empty { margin: 0; padding-block: var(--space-4); color: var(--text-muted); text-align: center; }
 
+@media (hover: hover) and (pointer: fine) { .icon_btn:hover { background: var(--surface-muted); color: var(--foreground); } }
 @media (max-width: 420px) {
   .drop { padding: var(--space-3); }
 }
 @media (prefers-reduced-motion: reduce) {
   .drop, .add, .fill, .icon_btn { transition: none; }
+  .add:active { transform: none; }
 }
+
+/* The demo scene: the queue inside its shared drive folder. */
+.demo { width: 100%; max-width: calc(var(--unit) * 128); margin-inline: auto; }
+.demoHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-1) var(--space-2-5); }
+.demoTitle { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.demoPath { color: var(--text-muted); font-size: var(--text-xs); }
+.muted { margin: var(--space-2) 0 0; padding-inline: var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }

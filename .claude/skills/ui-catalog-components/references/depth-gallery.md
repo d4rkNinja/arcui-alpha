@@ -42,11 +42,11 @@ Used by: `portfolio-site`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--border-strong`, `--foreground`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--border-strong`, `--foreground`, `--radius-panel`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-16`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--radius-panel`, `--space-16`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 

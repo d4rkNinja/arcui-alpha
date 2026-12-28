@@ -684,3 +684,5 @@ export function SankeyChart({
     </div></ChartFrame>
   )
 }
+
+export { SankeyChartDemo } from './sankey-chart-demo'

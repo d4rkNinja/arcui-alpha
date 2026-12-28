@@ -103,7 +103,9 @@ export function AgentLog({ title = 'Which orchard rows should be picked first th
   const list = steps ?? derive(clock)
   const totalTokens = tokens ?? (simulated ? Math.round(2140 + clock * 2.9) : undefined)
   const totalCost = cost ?? (totalTokens !== undefined && simulated ? +(totalTokens * 0.000011).toFixed(2) : undefined)
+  const toolCount = list.filter((x) => x.type === 'tool').length
   const doneTools = list.filter((x) => x.type === 'tool' && x.state !== 'running').length
+  const progress = toolCount ? doneTools / toolCount : shownStatus === 'done' ? 1 : 0
   const lastAnswer = [...list].reverse().find((x) => x.type === 'answer')
   const handleStop = onStop ?? (simulated ? () => setStopped(true) : undefined)
   const handleResume = onResume ?? (simulated ? () => setStopped(false) : undefined)
@@ -171,7 +173,7 @@ export function AgentLog({ title = 'Which orchard rows should be picked first th
         <span className={s.chip} data-status={shownStatus}><i className={s.dot} aria-hidden="true" />{statusWord[shownStatus]}</span>
       </header>
       <div className={s.progress} data-lit={lit || undefined} aria-hidden="true">
-        <i className={s.runner} />
+        <i className={s.runner} style={{ transform: `scaleX(${progress})` }} />
         <i key={doneTools} className={s.pulse} />
       </div>
       <div className={s.split}>
@@ -220,3 +222,5 @@ export function AgentLog({ title = 'Which orchard rows should be picked first th
     </section>
   )
 }
+
+export { AgentLogDemo } from './agent-log-demo'

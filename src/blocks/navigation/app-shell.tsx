@@ -1,7 +1,7 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { Menu, Moon, PanelLeft, Sun } from 'lucide-react'
+import { ArrowUpRight, BarChart3, Bell, CheckCircle2, Clock3, Download, FolderKanban, LayoutDashboard, Menu, Moon, PanelLeft, Plus, Settings, Sun, Users } from 'lucide-react'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { enter, swap } from '../../design-system/motion/presets'
 import { GlideHighlight } from '../../design-system/motion/indicator'
@@ -35,7 +35,172 @@ export type AppShellProps = {
   /** Starts with the sidebar collapsed to its icons. */
   defaultRail?: boolean
 }
-const sample: NavItem[] = [{ id: 'overview', label: 'Overview', content: <p>Overview content</p> }, { id: 'projects', label: 'Projects', content: <p>Projects content</p> }, { id: 'settings', label: 'Settings', content: <p>Settings content</p> }]
+type SampleTone = 'accent' | 'ok' | 'warn'
+
+function Metric({ label, value, meta, tone = 'accent', icon }: { label: string; value: string; meta: string; tone?: SampleTone; icon: ReactNode }) {
+  return (
+    <div className={shell.metric}>
+      <div className={shell.metricTop}>
+        <p>{label}</p>
+        <span className={shell.metricIcon} data-tone={tone} aria-hidden="true">{icon}</span>
+      </div>
+      <p className={shell.metricValue}>{value}</p>
+      <p className={shell.metricMeta} data-tone={tone}>{meta}</p>
+    </div>
+  )
+}
+
+const boardRows = [
+  { name: 'Fernhill campaign system', owner: 'Mina Rahal', status: 'On track', tone: 'ok' as const, icon: <CheckCircle2 size={iconSize.md} aria-hidden="true" /> },
+  { name: 'Oakbrook booking flow', owner: 'Theo Watts', status: 'Review Friday', tone: 'accent' as const, icon: <Clock3 size={iconSize.md} aria-hidden="true" /> },
+  { name: 'Mossline retail launch', owner: 'June Park', status: 'Needs copy', tone: 'warn' as const, icon: <Bell size={iconSize.md} aria-hidden="true" /> },
+]
+
+function OverviewContent() {
+  return (
+    <>
+      <div className={shell.metricGrid}>
+        <Metric label="Active briefs" value="18" meta="3 new this week" icon={<FolderKanban size={iconSize.md} />} />
+        <Metric label="People in studio" value="12" meta="4 in reviews now" tone="ok" icon={<Users size={iconSize.md} />} />
+        <Metric label="Launch window" value="9 days" meta="Next release 14 June" tone="warn" icon={<Clock3 size={iconSize.md} />} />
+      </div>
+      <section className={shell.panel} aria-labelledby="sample-board-title">
+        <div className={shell.panelHead}>
+          <div>
+            <h3 id="sample-board-title">Launch board</h3>
+            <p>Sample studio data. Navigation is real; project actions are illustrative.</p>
+          </div>
+          <span className={shell.panelMeta}><ArrowUpRight size={iconSize.sm} aria-hidden="true" /> 82% ready</span>
+        </div>
+        <ul className={shell.boardList}>
+          {boardRows.map((row) => (
+            <li key={row.name}>
+              <span className={shell.rowStatus} data-tone={row.tone}>{row.icon}</span>
+              <span className={shell.rowText}><strong>{row.name}</strong><span>{row.owner}</span></span>
+              <span className={shell.rowMeta}>{row.status}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  )
+}
+
+function ProjectsContent() {
+  return (
+    <section className={shell.panel} aria-labelledby="sample-projects-title">
+      <div className={shell.panelHead}>
+        <div>
+          <h3 id="sample-projects-title">Current projects</h3>
+          <p>Grouped client work with owners and next milestones.</p>
+        </div>
+      </div>
+      <ul className={shell.boardList}>
+        {boardRows.map((row) => (
+          <li key={row.name}>
+            <span className={shell.rowStatus} data-tone={row.tone}>{row.icon}</span>
+            <span className={shell.rowText}><strong>{row.name}</strong><span>{row.owner}</span></span>
+            <span className={shell.rowMeta}>{row.status}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function ReportsContent() {
+  return (
+    <section className={shell.panel} aria-labelledby="sample-reports-title">
+      <div className={shell.panelHead}>
+        <div>
+          <h3 id="sample-reports-title">Studio reports</h3>
+          <p>Monthly summaries ready for the operations review.</p>
+        </div>
+        <span className={shell.panelMeta}>May</span>
+      </div>
+      <div className={shell.reportGrid}>
+        <Metric label="Utilisation" value="76%" meta="4 points above target" tone="ok" icon={<BarChart3 size={iconSize.md} />} />
+        <Metric label="Open invoices" value="7" meta="2 waiting on clients" icon={<Download size={iconSize.md} />} />
+      </div>
+    </section>
+  )
+}
+
+function SettingsContent() {
+  return (
+    <section className={shell.panel} aria-labelledby="sample-settings-title">
+      <div className={shell.panelHead}>
+        <div>
+          <h3 id="sample-settings-title">Workspace settings</h3>
+          <p>Studio preferences, billing and access live here in a real app.</p>
+        </div>
+      </div>
+      <div className={shell.settingsList}>
+        <p><strong>Workspace</strong><span>Northline Studio, London</span></p>
+        <p><strong>Plan</strong><span>Studio, 12 of 15 seats used</span></p>
+        <p><strong>Access</strong><span>Single sign-on required for clients</span></p>
+      </div>
+    </section>
+  )
+}
+
+function SampleActions() {
+  const [unread, setUnread] = useState(true)
+  return (
+    <Button iconOnly variant="ghost" size="sm" aria-label={unread ? 'View notifications, 3 unread' : 'Notifications read'} onClick={() => setUnread(false)}>
+      <span className={shell.notifyIcon}><Bell size={iconSize.md} aria-hidden="true" />{unread && <span className={shell.notifyDot} aria-hidden="true" />}</span>
+    </Button>
+  )
+}
+
+const sampleActions = <SampleActions />
+
+const sampleFooter = (
+  <div className={shell.account}>
+    <span className={shell.accountAvatar} aria-hidden="true">MR</span>
+    <span className={shell.accountText}><strong>Mina Rahal</strong><span>Studio admin</span></span>
+  </div>
+)
+
+const sample: NavItem[] = [
+  {
+    id: 'overview',
+    label: 'Overview',
+    group: 'Studio',
+    icon: <LayoutDashboard size={iconSize.md} />,
+    description: 'A quick read on the work moving through Northline this week.',
+    actions: <><Button variant="secondary" size="sm"><Download size={iconSize.md} aria-hidden="true" /> Export</Button><Button size="sm"><Plus size={iconSize.md} aria-hidden="true" /> New brief</Button></>,
+    content: <OverviewContent />,
+  },
+  {
+    id: 'projects',
+    label: 'Projects',
+    group: 'Studio',
+    icon: <FolderKanban size={iconSize.md} />,
+    badge: 18,
+    description: 'Client work grouped by owner, status and the next milestone.',
+    actions: <Button size="sm"><Plus size={iconSize.md} aria-hidden="true" /> New project</Button>,
+    content: <ProjectsContent />,
+  },
+  {
+    id: 'reports',
+    label: 'Reports',
+    group: 'Insights',
+    icon: <BarChart3 size={iconSize.md} />,
+    badge: 2,
+    description: 'Utilisation, invoicing and delivery summaries for studio leads.',
+    actions: <Button variant="secondary" size="sm"><Download size={iconSize.md} aria-hidden="true" /> Download</Button>,
+    content: <ReportsContent />,
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    group: 'Workspace',
+    icon: <Settings size={iconSize.md} />,
+    description: 'Workspace preferences, access and billing details.',
+    content: <SettingsContent />,
+  },
+]
 
 const moves: Record<string, (at: number, count: number) => number> = {
   ArrowDown: (at, count) => (at + 1) % count,
@@ -56,7 +221,7 @@ function walk(event: KeyboardEvent<HTMLElement>) {
 }
 
 /** Responsive application frame: collapsible sidebar on wide screens, a drawer on phones, a page header and animated page changes. */
-export function AppShell({ brand = 'Acme', items = sample, actions, initial, footer, defaultRail = false }: AppShellProps) {
+export function AppShell({ brand = 'Northline', items = sample, actions = sampleActions, initial, footer = sampleFooter, defaultRail = false }: AppShellProps) {
   const [active, setActive] = useState(initial ?? items[0].id)
   const [open, setOpen] = useState(false)
   const [rail, setRail] = useState(defaultRail)

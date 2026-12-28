@@ -28,6 +28,10 @@
 .check { display: flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); cursor: pointer; }
 .check input { accent-color: var(--accent); }
 
+@media (max-width: 480px) {
+  .demo { padding-bottom: calc(var(--space-20) + var(--space-16)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation-duration: calc(var(--duration-ambient) * 2); }
   .discard, .save { transition: none; }

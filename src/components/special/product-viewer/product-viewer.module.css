@@ -1,3 +1,39 @@
+.demo {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.demoContext {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding-inline: var(--space-1);
+}
+
+.demoContext p,
+.demoNote {
+  margin: 0;
+}
+
+.demoPlace {
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.demoMetaText,
+.demoNote {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.demoNote {
+  padding-inline: var(--space-1);
+}
+
 .root {
   container-type: inline-size;
   display: flex;

@@ -382,7 +382,10 @@ export function AnswerRatingDemo(props: AnswerRatingProps) {
   return (
     <div className={styles.demo} data-house="">
       <AnswerRating onFeedback={onFeedback} {...props} />
-      <Switch label="Fail the next send" checked={fail} onCheckedChange={setFail} />
+      <div className={styles.demoControls}>
+        <p>Sample answer. Feedback is simulated.</p>
+        <Switch label="Fail the next send" checked={fail} onCheckedChange={setFail} />
+      </div>
     </div>
   )
 }

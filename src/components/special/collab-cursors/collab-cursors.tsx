@@ -446,7 +446,7 @@ export function CollabCursors({
   const rootStyle = { ...(color ? { '--agent': color } : null), ...(collaborator?.color ? { '--collab': collaborator.color } : null) } as CSSProperties
   const collabFirst = collaborator?.name.split(' ')[0] ?? ''
   const collabSrc = collaborator ? collaborator.avatar ?? v2Avatar(collaborator.name) : ''
-  const statusText = label || (autoPlay ? ' ' : `Ask ${agent.name} to proof the notice`)
+  const statusText = label || (autoPlay ? ' ' : `Ask ${agent.name} to proofread the notice`)
   const tone = phase === 'error' ? 'danger' : phase === 'accepted' ? 'success' : undefined
   const markNode = agent.mark ?? <InkDrop size={16} />
   const dur = reduced ? 0 : duration.standard
@@ -576,8 +576,12 @@ export function CollabCursorsDemo(props: CollabCursorsProps) {
   )
   return (
     <div className={s.demo}>
-      <CollabCursors key={mode} {...props} run={mode === 'error' ? fail : props.run} loop={mode === 'error' ? false : props.loop} />
-      <SegmentedControl label="Scenario" value={mode} onValueChange={setMode} options={[{ value: 'success', label: 'Success' }, { value: 'error', label: 'Dropped link' }]} />
+      <CollabCursors key={mode} {...props} autoPlay={false} run={mode === 'error' ? fail : props.run} loop={false} />
+      <div className={s.demoBar}>
+        <span className={s.demoLabel}>Sample assistant scenario</span>
+        <SegmentedControl label="Scenario" value={mode} onValueChange={setMode} options={[{ value: 'success', label: 'Success' }, { value: 'error', label: 'Dropped link' }]} />
+      </div>
+      <p className={s.sampleNote}>Simulated editing. Ask Tidemark to start; nothing is saved.</p>
     </div>
   )
 }

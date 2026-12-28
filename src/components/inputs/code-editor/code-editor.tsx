@@ -1,4 +1,5 @@
 'use client'
+export { CodeEditorDemo } from './code-editor-demo'
 import { motion } from 'motion/react'
 import { useId, useState, type KeyboardEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'

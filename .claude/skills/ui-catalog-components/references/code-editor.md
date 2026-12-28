@@ -35,15 +35,15 @@ import { CodeEditor } from './components/ui-system/components/inputs/code-editor
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `copy-button`.
+Built from: `button`, `copy-button`.
 
 ## Tokens
 
-`--accent-line`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-panel`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--chip-height`, `--chip-pad-x`, `--control-height-lg`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-panel`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--radius-panel`, `--space-3`.
+Follows the density mode through `--chip-height`, `--control-height-lg`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 
@@ -57,6 +57,7 @@ Follows the density mode through `--radius-panel`, `--space-3`.
 
 ## Responsive
 
+- Has breakpoints for narrow screens.
 - Grows targets to 44px on touch screens.
 
 ## Anti-patterns

@@ -2,7 +2,7 @@
 import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, LayoutGroup, animate, motion } from 'motion/react'
 import { ClipboardList, Pencil, RotateCcw, Send, X } from 'lucide-react'
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { enter, fade, pop, shake, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
@@ -37,20 +37,55 @@ export interface InvitePeopleProps {
   plans?: InvitePlan[]
   /** Heading of the panel. */
   title?: string
+  /** Entries parsed into the first batch before render. Useful for demos and returning to a saved draft. */
+  initialBatch?: string
+  /** Extra guidance under the batch. Pass null to hide it. */
+  guidance?: ReactNode
 }
 
 const roleOptions = inviteRoles.map((r) => ({ value: r, label: r }))
 
+function batchFromText(raw: string, directory: Person[], team: Person[], pending: Pending[], existing: Iterable<string>, startId: number) {
+  const chips: Chip[] = []
+  const seen = new Set(existing)
+  let id = startId
+  for (const entry of splitList(raw)) {
+    const token = parseToken(entry, directory)
+    if (token.kind === 'error') {
+      chips.push({ id: id++, text: token.text, role: 'Member', reason: token.reason })
+      continue
+    }
+    const email = token.person.email
+    const reason = team.some((t) => t.email === email) ? 'Already on the crew' : pending.some((x) => x.person.email === email) ? 'Already invited' : seen.has(email) ? 'Listed twice' : ''
+    seen.add(email)
+    chips.push(reason ? { id: id++, text: entry, role: 'Member', reason } : { id: id++, text: entry, person: token.person, role: 'Member' })
+  }
+  return { chips, nextId: id }
+}
+
+const defaultGuidance = (
+  <section className={s.panel} aria-label="Role guide">
+    <h4 className={s.panelHead}>Role guide</h4>
+    <dl className={s.roleGuide}>
+      <div><dt>Admin</dt><dd>Can manage people, seats and studio settings.</dd></div>
+      <div><dt>Member</dt><dd>Can use the workshop and manage their own work.</dd></div>
+      <div><dt>Guest</dt><dd>Can visit shared projects without a full seat.</dd></div>
+    </dl>
+    <p className={s.guideNote}>Pending invites hold seats while they wait. Nudge sends again; cancel releases the seat.</p>
+  </section>
+)
+
 /** Adds people to a crew by name or email, with a role for each. A two column ledger: the form and the queue on the left, seats, the crew and waiting invites on the right. Sending, resending and revoking are simulated. */
-export function InvitePeople({ team = sampleTeam, pending: initialPending = samplePending, directory = sampleDirectory, plans = invitePlans, title = 'Add to the crew' }: InvitePeopleProps) {
+export function InvitePeople({ team = sampleTeam, pending: initialPending = samplePending, directory = sampleDirectory, plans = invitePlans, title = 'Add to the crew', initialBatch = '', guidance = defaultGuidance }: InvitePeopleProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const input = useRef<HTMLInputElement>(null)
   const noticeScope = useRef<HTMLParagraphElement>(null)
-  const nextId = useRef(1)
+  const [seeded] = useState(() => batchFromText(initialBatch, directory, team, initialPending, [], 1))
+  const nextId = useRef(seeded.nextId)
   const later = useTimeout()
   const [text, setText] = useState('')
-  const [chips, setChips] = useState<Chip[]>([])
+  const [chips, setChips] = useState<Chip[]>(seeded.chips)
   const [pendingList, setPendingList] = useState<Pending[]>(initialPending)
   const [planIndex, setPlanIndex] = useState(0)
   const [open, setOpen] = useState(false)
@@ -77,21 +112,10 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
   const say = (value: string) => setMessage(value)
 
   const commit = (raw: string) => {
-    const entries = splitList(raw)
-    if (!entries.length) return false
-    const added: Chip[] = []
-    const seen = new Set(chips.map((c) => c.person?.email))
-    for (const entry of entries) {
-      const token = parseToken(entry, directory)
-      if (token.kind === 'error') {
-        added.push({ id: nextId.current++, text: token.text, role: 'Member', reason: token.reason })
-        continue
-      }
-      const email = token.person.email
-      const reason = team.some((t) => t.email === email) ? 'Already on the crew' : pendingList.some((x) => x.person.email === email) ? 'Already invited' : seen.has(email) ? 'Listed twice' : ''
-      seen.add(email)
-      added.push(reason ? { id: nextId.current++, text: entry, role: 'Member', reason } : { id: nextId.current++, text: entry, person: token.person, role: 'Member' })
-    }
+    if (!splitList(raw).length) return false
+    const batch = batchFromText(raw, directory, team, pendingList, chips.flatMap((c) => c.person ? [c.person.email] : []), nextId.current)
+    const added = batch.chips
+    nextId.current = batch.nextId
     setChips((c) => [...c, ...added])
     say(`${added.filter((c) => c.person).length} queued, ${added.filter((c) => !c.person).length} need a fix`)
     return true
@@ -158,7 +182,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
     }, 900)
   }
   const reset = () => {
-    setChips([])
+    setChips(seeded.chips)
     setText('')
     setPendingList(initialPending)
     setPlanIndex(0)
@@ -292,6 +316,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
               </ul>
               {chips.length === 0 && <p className={s.empty}>The batch is empty. Choose a suggestion or type a name above.</p>}
             </section>
+            {guidance}
           </div>
 
           <div className={s.side}>
@@ -366,6 +391,16 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
         <p className={s.srOnly} role="status" aria-live="polite">{message}</p>
       </section>
     </LayoutGroup>
+  )
+}
+
+/** A ready batch makes the ledger, role controls and send action visible immediately; sending still stays simulated. */
+export function InvitePeopleDemo() {
+  return (
+    <div className={s.demo}>
+      <InvitePeople initialBatch="Saoirse Lindqvist, dov.kessler@loft.example, Anselm Okafor" />
+      <p className={s.demoNote}>Sample crew data. Sending, nudging and cancelling stay in this preview.</p>
+    </div>
   )
 }
 

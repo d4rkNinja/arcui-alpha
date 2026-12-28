@@ -57,6 +57,8 @@ export type BatchColumnProps = {
   onColumnChange?: (column: { name: string; prompt: string }) => void
   /** Fills one stop. Reject to mark it failed with the error's message. Simulated when omitted. */
   enrich?: (row: EnrichRow, context: EnrichContext) => Promise<EnrichResult>
+  /** Cells restored before the first run, useful when a sheet already has answers. */
+  initialCells?: Record<string, EnrichCell>
   /** How many stops run at once. */
   concurrency?: number
   /** Runs the column once when it first scrolls into view. */
@@ -137,6 +139,7 @@ export function BatchColumn({
   defaultColumn = { name: 'Next depot visit and open faults', prompt: 'Find the next depot visit and list any open faults' },
   onColumnChange,
   enrich,
+  initialCells,
   concurrency = 2,
   autoRun = false,
   model = { name: 'Lampwick 2', detail: 'Depot sheet search' },
@@ -150,9 +153,9 @@ export function BatchColumn({
   const [column, setColumn] = useState(defaultColumn)
   const [draft, setDraft] = useState(defaultColumn)
   const [editing, setEditing] = useState(false)
-  const [cells, setCells] = useState<Record<string, EnrichCell>>({})
-  const [message, setMessage] = useState('')
-  const [ranOnce, setRanOnce] = useState(false)
+  const [cells, setCells] = useState<Record<string, EnrichCell>>(() => initialCells ?? {})
+  const [message, setMessage] = useState(() => (initialCells && Object.keys(initialCells).length ? 'Restored answers from the sheet.' : ''))
+  const [ranOnce, setRanOnce] = useState(() => Boolean(initialCells && Object.keys(initialCells).length))
   const ctl = useRef<AbortController | null>(null)
   const timers = useRef<number[]>([])
   const attempts = useRef<Record<string, number>>({})
@@ -368,8 +371,13 @@ export function BatchColumn({
           </AnimatePresence>
           <button type="button" className={cx(styles.run, running && styles.halt)} onClick={running ? stop : runAll}>
             {running ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}
-            {running ? 'Stop' : ranOnce && done ? 'Run again' : 'Check all stops'}
+            {running ? 'Stop' : ranOnce && done === rows.length ? 'Run again' : 'Check all stops'}
           </button>
+          <dl className={styles.runSummary} aria-label="Run summary">
+            <div><dt>Answered</dt><dd>{done}</dd></div>
+            <div><dt>Needs retry</dt><dd>{failedCount}</dd></div>
+            <div><dt>Not settled</dt><dd>{Math.max(0, rows.length - done - failedCount)}</dd></div>
+          </dl>
         </div>
         <ol className={styles.route}>
           {rows.map((r) => {
@@ -418,3 +426,5 @@ export function BatchColumn({
     </section>
   )
 }
+
+export { BatchColumnDemo } from './batch-column-demo'

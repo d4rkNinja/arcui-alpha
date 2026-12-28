@@ -305,7 +305,7 @@ export function DotLoaderDemo() {
         <button type="button" className={s.replay} onClick={replay}><RotateCw aria-hidden="true" />Replay</button>
       </header>
       <div className={s.controls}>
-        <SegmentedControl label="Batch state" value={mode} onValueChange={pick} options={[{ value: 'loading', label: 'Loading' }, { value: 'progress', label: 'Progress' }, { value: 'success', label: 'Success' }, { value: 'error', label: 'Error' }]} />
+        <SegmentedControl label="Batch state" value={mode} onValueChange={pick} options={[{ value: 'loading', label: 'Wait' }, { value: 'progress', label: 'Progress' }, { value: 'success', label: 'Done' }, { value: 'error', label: 'Error' }]} />
       </div>
       <ul className={s.list}>
         {demoVariants.map((d, i) => (

@@ -71,3 +71,5 @@ export function RadialGauge({ value = 68, label = 'Health score' }: { value?: nu
     </svg>
   )
 }
+
+export { RadialChartDemo } from './radial-chart-demo'

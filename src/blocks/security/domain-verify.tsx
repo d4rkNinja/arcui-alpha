@@ -505,3 +505,8 @@ export function DomainVerify({ defaultDomain = 'climate.brightfen.farm', title =
     </section>
   )
 }
+
+/** Preview waits for the Add domain action; verification motion is driven by the person using it. */
+export function DomainVerifyDemo() {
+  return <DomainVerify autoPlay={false} />
+}

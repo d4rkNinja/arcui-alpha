@@ -148,9 +148,29 @@
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.demo { display: grid; gap: var(--space-4); justify-items: end; width: 100%; max-width: calc(var(--unit) * 160); margin-inline: auto; }
-.demo .grow { justify-self: stretch; }
-.switchRow { display: inline-flex; align-items: center; gap: var(--space-3); font-size: var(--text-base); }
+.demo { display: grid; gap: var(--space-3); width: 100%; max-width: calc(var(--unit) * 172); margin-inline: auto; font-family: var(--font-body); }
+.demoFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding-inline: var(--space-2); }
+.demoNote { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
+
+.appFrame { position: relative; min-height: calc(var(--unit) * 94); overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--background); color: var(--foreground); box-shadow: var(--shadow-resting); }
+.appBar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--border); background: var(--frame-head); }
+.appBrand { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--link-accent); font-size: var(--text-base); font-weight: var(--weight-medium); }
+.appBarAction { display: inline-flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; padding: var(--space-1) var(--space-2); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--text-secondary); font-size: var(--text-xs); box-shadow: var(--shadow-control); }
+.appSwitch { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--text-xs); }
+
+.appBody { display: grid; gap: var(--space-3); padding: var(--space-4); }
+.appHeading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.appTitle { font-size: var(--text-lg); font-weight: var(--weight-medium); letter-spacing: var(--tracking-snug); }
+.appMeta { color: var(--text-muted); font-size: var(--text-xs); }
+.appRows { display: grid; margin: 0; padding: 0; list-style: none; border-top: var(--border-width) solid var(--border); }
+.appRows li { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: var(--border-width) solid var(--border); font-size: var(--text-sm); }
+.appRows li span:first-child { font-weight: var(--weight-medium); white-space: nowrap; }
+.appRows li span:nth-child(2) { overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.appRows li span:last-child { color: var(--text-muted); font-size: var(--text-xs); }
+
+.scrim { position: absolute; inset: 0; z-index: var(--z-overlay); background: var(--scrim); pointer-events: none; }
+.paletteLayer { position: absolute; inset: 0; z-index: var(--z-modal); display: flex; align-items: flex-start; justify-content: center; padding: var(--space-6) var(--space-3); pointer-events: none; }
+.paletteLayer .root { max-width: calc(var(--unit) * 148); pointer-events: auto; }
 
 .trigger { display: inline-flex; align-items: center; gap: var(--space-3); }
 .status { color: var(--text-muted); font-size: var(--text-sm); }

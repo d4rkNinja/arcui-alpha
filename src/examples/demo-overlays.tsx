@@ -30,7 +30,8 @@ import Toast from '../components/feedback/toast/toast'
 import { ToastStack, ToastStackProvider, useToastStack } from '../components/feedback/toast-stack/toast-stack'
 import { UsageMeter } from '../components/feedback/usage-meter/usage-meter'
 import { v2Avatar } from '../utilities/arc/v2-avatars'
-import { Center, Column, Lines, Muted, Row, Surface, Title } from './stage'
+import { Badge } from '../components/data-display/badge/badge'
+import { Center, Column, Foot, Lines, Meta, Muted, Row, Surface, Title, Window } from './stage'
 import s from './stage.module.css'
 import d from './demo-overlays.module.css'
 
@@ -77,14 +78,32 @@ function ContextDemo() {
   const [last, setLast] = useState('')
   const item = (id: string, label: string, icon: React.ReactNode, extra: { destructive?: boolean; shortcut?: string; separatorBefore?: boolean; description?: string } = {}) => ({ id, label, icon, ...extra, onSelect: () => setLast(`${label} chosen`) })
   return (
-    <Center>
-      <ContextMenu title="Quarterly launch" items={[item('rename', 'Rename', <Pencil size={iconSize.sm} />, { shortcut: 'R' }), item('copy', 'Copy link', <Link2 size={iconSize.sm} />), item('dup', 'Duplicate', <Copy size={iconSize.sm} />, { shortcut: 'D' }), item('archive', 'Archive', <Archive size={iconSize.sm} />, { description: 'Hide it from the sidebar' }), item('delete', 'Delete', <Trash2 size={iconSize.sm} />, { destructive: true, separatorBefore: true })]}>
-        <div className={d.ctx} tabIndex={0}>
-          <span>Quarterly launch</span>
-          <span className={d.ctxAction}><MoreHorizontal size={iconSize.sm} aria-hidden="true" /> Open actions</span>
-        </div>
-      </ContextMenu>
+    <Center width="lg">
+      <Window title="Project files" width="lg">
+        <Meta><Folder size={iconSize.sm} aria-hidden="true" /> Sample files · quarterly launch</Meta>
+        <ul className={d.fileList}>
+          {['Launch brief', 'Keynote draft'].map((name) => (
+            <li key={name} className={d.fileRow}><span>{name}</span><span>Edited last week</span></li>
+          ))}
+          <li>
+            <ContextMenu title="Quarterly launch" items={[item('rename', 'Rename', <Pencil size={iconSize.sm} />, { shortcut: 'R' }), item('copy', 'Copy link', <Link2 size={iconSize.sm} />), item('dup', 'Duplicate', <Copy size={iconSize.sm} />, { shortcut: 'D' }), item('archive', 'Archive', <Archive size={iconSize.sm} />, { description: 'Hide it from the sidebar' }), item('delete', 'Delete', <Trash2 size={iconSize.sm} />, { destructive: true, separatorBefore: true })]}>
+              <div className={`${d.fileRow} ${d.fileTarget}`} tabIndex={0}>
+                <span>Quarterly launch</span>
+                <span className={d.ctxAction}><MoreHorizontal size={iconSize.sm} aria-hidden="true" /> Right-click or press Enter</span>
+              </div>
+            </ContextMenu>
+          </li>
+          {['Budget numbers'].map((name) => (
+            <li key={name} className={d.fileRow}><span>{name}</span><span>Edited yesterday</span></li>
+          ))}
+        </ul>
+        <Foot>
+          <Muted>Right-click the highlighted row, or focus it and press Enter.</Muted>
+          <span data-push=""><Badge tone="info">Sample data</Badge></span>
+        </Foot>
+      </Window>
       <p className={d.hidden} role="status" aria-live="polite">{last}</p>
+      <Muted>Sample files. Actions only report back here.</Muted>
     </Center>
   )
 }
@@ -92,10 +111,9 @@ function ContextDemo() {
 function DialogDemo() {
   const [name, set] = useState('Atlas web app')
   return (
-    <Center>
-      <Dialog>
-        <DialogTrigger asChild><Button aria-label="Review changes, open dialog">Review changes</Button></DialogTrigger>
-        <DialogContent
+    <Dialog>
+      <MockPage className={d.pageSheet} action={<DialogTrigger asChild><Button aria-label="Rename project, open dialog">Rename project</Button></DialogTrigger>} />
+      <DialogContent
           title="Rename project"
           description="Choose a short name your team will recognise."
           icon={<Pencil />}
@@ -107,34 +125,34 @@ function DialogDemo() {
         >
           <Input label="Project name" value={name} onChange={(e) => set(e.target.value)} maxLength={40} showCount />
         </DialogContent>
-      </Dialog>
-    </Center>
+    </Dialog>
   )
 }
 
 function DrawerDemo() {
   return (
-    <div className={d.drawerStage}>
-      <Drawer>
-        <DrawerTrigger asChild><Button variant="secondary" aria-label="Open details (open drawer)"><PanelRight size={iconSize.md} /> Open details</Button></DrawerTrigger>
-        <DrawerContent
-          title="Project details"
-          description="Sample record. Nothing here is saved."
-          icon={<PanelRight />}
-          footer={<>
-            <span data-start="">Sample data</span>
-            <DrawerClose asChild><Button variant="ghost">Close</Button></DrawerClose>
-            <DrawerClose asChild><Button>Done</Button></DrawerClose>
-          </>}
-        >
-          <ul className={s.list}>
-            {[['Owner', 'Emma Collins'], ['Status', 'In review'], ['Due', 'October 14'], ['Issues', '9 open'], ['Files', '8']].map(([k, v]) => (
-              <li key={k} className={s.item}><span>{k}</span><span>{v}</span></li>
-            ))}
-          </ul>
-        </DrawerContent>
-      </Drawer>
-    </div>
+    <Drawer>
+      <MockPage
+        className={d.pageSheet}
+        action={<DrawerTrigger asChild><Button variant="secondary" aria-label="Open details (open drawer)"><PanelRight size={iconSize.md} /> Project details</Button></DrawerTrigger>}
+      />
+      <DrawerContent
+        title="Project details"
+        description="Sample record. Nothing here is saved."
+        icon={<PanelRight />}
+        footer={<>
+          <span data-start="">Sample data</span>
+          <DrawerClose asChild><Button variant="ghost">Close</Button></DrawerClose>
+          <DrawerClose asChild><Button>Done</Button></DrawerClose>
+        </>}
+      >
+        <ul className={s.list}>
+          {[['Owner', 'Emma Collins'], ['Status', 'In review'], ['Due', 'October 14'], ['Issues', '9 open'], ['Files', '8']].map(([k, v]) => (
+            <li key={k} className={s.item}><span>{k}</span><span>{v}</span></li>
+          ))}
+        </ul>
+      </DrawerContent>
+    </Drawer>
   )
 }
 
@@ -161,17 +179,37 @@ function CountdownDemo() {
 
 function PopoverDemo() {
   return (
-    <Center>
-      <Popover>
-        <PopoverTrigger asChild><Button variant="secondary" aria-label="Why in review? Open popover"><HelpCircle size={iconSize.sm} /> Why in review?</Button></PopoverTrigger>
-        <PopoverContent aria-label="Why in review">
-          <PopoverHeader icon={<HelpCircle />} title="Why is this in review?" description="Two reviewers need to approve before it can ship. One has approved so far." />
-          <PopoverFooter>
-            <span data-start="">Sample data</span>
-            <PopoverClose asChild><Button size="sm" variant="secondary">Got it</Button></PopoverClose>
-          </PopoverFooter>
-        </PopoverContent>
-      </Popover>
+    <Center width="lg">
+      <Window title="Checkout redesign" width="lg">
+        <Meta><Rocket size={iconSize.sm} aria-hidden="true" /> Sample project · shipping Friday</Meta>
+        <ul className={d.fileList}>
+          <li className={d.fileRow}><span>Payments pass</span><span>Done</span></li>
+          <li className={d.fileRow}><span>Copy review</span><span>Done</span></li>
+          <li>
+            <div className={d.fileRow}>
+              <span>Launch approval</span>
+              <span className={d.reviewCell}>
+                <Badge tone="warning">In review</Badge>
+                <Popover>
+                  <PopoverTrigger asChild><Button size="sm" variant="ghost" aria-label="Why in review? Open popover"><HelpCircle size={iconSize.sm} /> Why?</Button></PopoverTrigger>
+                  <PopoverContent aria-label="Why in review">
+                    <PopoverHeader icon={<HelpCircle />} title="Why is this in review?" description="Two reviewers need to approve before it can ship. One has approved so far." />
+                    <PopoverFooter>
+                      <span data-start="">Sample data</span>
+                      <PopoverClose asChild><Button size="sm" variant="secondary">Got it</Button></PopoverClose>
+                    </PopoverFooter>
+                  </PopoverContent>
+                </Popover>
+              </span>
+            </div>
+          </li>
+        </ul>
+        <Foot>
+          <Muted>Open the popover next to the review status.</Muted>
+          <span data-push=""><Badge tone="info">Sample data</Badge></span>
+        </Foot>
+      </Window>
+      <Muted>Sample launch. Nothing here is approved for real.</Muted>
     </Center>
   )
 }
@@ -184,17 +222,30 @@ function AlertDemo() {
   }
   const done = state === 'done'
   return (
-    <Column width="lg" style={{ maxWidth: 'calc(var(--unit) * 130)' }}>
-      <Alert
-        tone={done ? 'success' : 'warning'}
-        title={done ? 'Back online' : 'Sync paused'}
-        action={done
-          ? <Button size="sm" variant="secondary" onClick={() => setState('paused')}>Simulate drop</Button>
-          : <Button size="sm" loading={state === 'busy'} onClick={reconnect}>Reconnect</Button>}
-      >
-        {done ? 'All 3 changes are synced in this demo.' : '3 changes saved locally.'}
-      </Alert>
-    </Column>
+    <Center width="lg">
+      <Window title="Offline notes" width="lg">
+        <Meta><HardDrive size={iconSize.sm} aria-hidden="true" /> Sample workspace · syncs in the background</Meta>
+        <Alert
+          tone={done ? 'success' : 'warning'}
+          title={done ? 'Back online' : 'Sync paused'}
+          action={done
+            ? <Button size="sm" variant="secondary" onClick={() => setState('paused')}>Simulate drop</Button>
+            : <Button size="sm" loading={state === 'busy'} onClick={reconnect}>Reconnect</Button>}
+        >
+          {done ? 'All 3 changes are synced in this demo.' : '3 changes saved locally.'}
+        </Alert>
+        <ul className={d.fileList}>
+          <li className={d.fileRow}><span>Opening keynote</span><span>Edited offline</span></li>
+          <li className={d.fileRow}><span>Venue shortlist</span><span>Edited offline</span></li>
+          <li className={d.fileRow}><span>Catering headcount</span><span>Edited offline</span></li>
+        </ul>
+        <Foot>
+          <Muted>Reconnecting is simulated and takes about a second.</Muted>
+          <span data-push=""><Badge tone="info">Sample data</Badge></span>
+        </Foot>
+      </Window>
+      <Muted>Sample sync states. Nothing leaves this preview.</Muted>
+    </Center>
   )
 }
 
@@ -249,26 +300,44 @@ function ChecklistDemo() {
 function ProgressDemo() {
   const [v, set] = useState(68)
   return (
-    <Column style={{ maxWidth: 'calc(var(--unit) * 96)' }}>
-      <Progress value={v} label="Preparing your workspace" showValue />
-      <Row><Button size="lg" variant="secondary" onClick={() => set(v >= 100 ? 0 : Math.min(100, v + 16))}>{v >= 100 ? 'Start over' : 'Advance'}</Button></Row>
-    </Column>
+    <Center width="lg">
+      <Window title="Upload to shoot selects" width="lg">
+        <Meta><Upload size={iconSize.sm} aria-hidden="true" /> Sample uploads · 4 of 6 files finished</Meta>
+        <ul className={d.fileList}>
+          <li className={d.fileRow}><span>ceremony-0142.raw</span><span>Uploaded</span></li>
+          <li className={d.fileRow}><span>ceremony-0155.raw</span><span>Uploaded</span></li>
+        </ul>
+        <Progress value={v} label="reception-0031.raw" showValue />
+        <Foot>
+          <Button size="sm" variant="secondary" onClick={() => set(v >= 100 ? 12 : Math.min(100, v + 16))}>{v >= 100 ? 'Restart upload' : 'Simulate progress'}</Button>
+          <span data-push=""><Badge tone="info">Sample data</Badge></span>
+        </Foot>
+      </Window>
+      <Muted>Sample upload. Progress is stepped by hand, never in a loop.</Muted>
+    </Center>
   )
 }
 
 function SkeletonDemo() {
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const reload = () => {
     setLoading(true)
     void later(1600).then(() => setLoading(false))
   }
   return (
-    <Surface width="md" style={{ maxWidth: 'calc(var(--unit) * 94)' }}>
-      <Skeleton loading={loading} lines={2} avatar>
-        <Row><Avatar name="Emma Collins" src={v2Avatar('Emma Collins')} /><Title detail="Emma shared three files for review.">Quarterly launch</Title></Row>
-      </Skeleton>
-      <div className={d.foot}><Row between><Muted>{loading ? 'Loading' : 'Updated just now'}</Muted><Button size="sm" variant="secondary" onClick={reload}>Reload</Button></Row></div>
-    </Surface>
+    <Center width="md">
+      <Window title="Shared with you" width="md">
+        <Meta><Folder size={iconSize.sm} aria-hidden="true" /> Sample share · arrives in a moment</Meta>
+        <Skeleton loading={loading} lines={2} avatar>
+          <Row><Avatar name="Emma Collins" src={v2Avatar('Emma Collins')} /><Title detail="Emma shared three files for review.">Quarterly launch</Title></Row>
+        </Skeleton>
+        <Foot>
+          <Muted>{loading ? 'Loading the sample share…' : 'Arrived just now. Reloading replays the skeleton.'}</Muted>
+          <span data-push=""><Button size="sm" variant="secondary" onClick={() => (loading ? setLoading(false) : reload())}>{loading ? 'Skip wait' : 'Reload'}</Button></span>
+        </Foot>
+      </Window>
+      <Muted>Sample loading state. Nothing is fetched for real.</Muted>
+    </Center>
   )
 }
 

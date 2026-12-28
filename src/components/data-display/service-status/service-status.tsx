@@ -348,7 +348,7 @@ export function ServiceStatus({
           </ul>
         ) : (
           <ul className={s.cards} aria-label="Sections">
-            {providers.map((p) => {
+            {providers.length === 0 ? <li className={s.empty}>No sections are being watched yet.</li> : providers.map((p) => {
               const days = normalize(p.days)
               const pct = average(days)
               const inc = p.incident
@@ -494,3 +494,5 @@ function DrawerBody({ provider, incident, closeRef, onClose, onShiftLog, sample,
     </>
   )
 }
+
+export { ServiceStatusDemo } from './service-status-demo'

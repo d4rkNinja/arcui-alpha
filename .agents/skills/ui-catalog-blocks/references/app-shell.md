@@ -26,11 +26,11 @@ import { AppShell } from './components/ui-system/blocks/navigation/app-shell'
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `brand` | `string` | `'Acme'` |  |
+| `brand` | `string` | `'Northline'` |  |
 | `items` | `NavItem[]` | `sample` |  |
-| `actions` | `ReactNode` |  | Controls at the end of the top bar. |
+| `actions` | `ReactNode` | `sampleActions` | Controls at the end of the top bar. |
 | `initial` | `string` |  |  |
-| `footer` | `ReactNode` |  | Pinned to the bottom of the sidebar, such as the signed in account. |
+| `footer` | `ReactNode` | `sampleFooter` | Pinned to the bottom of the sidebar, such as the signed in account. |
 | `defaultRail` | `boolean` | `false` | Starts with the sidebar collapsed to its icons. |
 
 ## Composition
@@ -41,11 +41,11 @@ Built from: `button`, `drawer`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--border-strong`, `--card-gap`, `--card-pad`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-accent`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--card-gap`, `--card-pad`, `--chip-height`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-accent`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--chip-height`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 

@@ -108,10 +108,10 @@ export type AgentPillProps = {
   className?: string
 }
 
-/** The scripted runs behind the preview. Nothing runs for real: approvals, retries and Open run only change local state. */
-export function useAgentRunSimulation(scenarioId: 'coding' | 'research' = 'coding', startDelay = 900): Required<Pick<AgentPillProps, 'status' | 'activity' | 'steps' | 'elapsedMs' | 'agent'>> & AgentPillProps & { replay: () => void } {
+/** The scripted runs behind the preview. Nothing runs for real: approvals, retries and Open run only change local state. Pass startIdle when a demo wants the run to wait for a deliberate Start. */
+export function useAgentRunSimulation(scenarioId: 'coding' | 'research' = 'coding', startDelay = 900, startIdle = false): Required<Pick<AgentPillProps, 'status' | 'activity' | 'steps' | 'elapsedMs' | 'agent'>> & AgentPillProps & { replay: () => void } {
   const sc = scenarios[scenarioId]
-  const [sim, setSim] = useState<Sim>({ clock: sc.initial, elapsed: sc.initial, resolved: false, paused: false, stopped: false, idle: false, note: '' })
+  const [sim, setSim] = useState<Sim>({ clock: startIdle ? 0 : sc.initial, elapsed: startIdle ? 0 : sc.initial, resolved: false, paused: false, stopped: false, idle: startIdle, note: '' })
   const later = useTimeout()
 
   const starts: number[] = []
@@ -328,26 +328,60 @@ export function AgentPillView({ status = 'idle', activity = { label: 'Ready' }, 
   )
 }
 
-/** The status dock with a run type menu. Replay sits in the step log footer. */
+/** The preview: a farm operations fragment where the status dock belongs. The run waits for Start, so the resting scene is still. */
 export function AgentPillDemo() {
   const [scenario, setScenario] = useState<'coding' | 'research'>('coding')
   const selectId = useId()
+  const titleId = useId()
   const change = (e: ChangeEvent<HTMLSelectElement>) => setScenario(e.target.value === 'research' ? 'research' : 'coding')
   return (
     <div data-house="" className={s.demo}>
-      <div className={s.picker}>
-        <label htmlFor={selectId} className={s.pickerLabel}>Run type</label>
-        <select id={selectId} className={s.select} value={scenario} onChange={change}>
-          <option value="coding">Night mist fix</option>
-          <option value="research">Spawn order</option>
-        </select>
-      </div>
-      <DemoRun key={scenario} scenario={scenario} />
+      <section className={s.demoPanel} aria-labelledby={titleId}>
+        <header className={s.demoHead}>
+          <div className={s.demoHeading}>
+            <h3 id={titleId} className={s.demoTitle}>Greenhouse operations</h3>
+            <p className={s.demoSub}>North house · overnight check</p>
+          </div>
+          <div className={s.picker}>
+            <label htmlFor={selectId} className={s.pickerLabel}>Run type</label>
+            <select id={selectId} className={s.select} value={scenario} onChange={change}>
+              <option value="coding">Night mist fix</option>
+              <option value="research">Spawn order</option>
+            </select>
+          </div>
+        </header>
+        <ul className={s.watchList} aria-label="House status">
+          <li className={s.watchRow}><span className={s.watchDot} data-tone="ok" aria-hidden="true" /><span className={s.watchName}>Tent 4</span><span className={s.watchNote}>Humidity steady after the 02:40 misting</span></li>
+          <li className={s.watchRow}><span className={s.watchDot} data-tone="warn" aria-hidden="true" /><span className={s.watchName}>Tent 5</span><span className={s.watchNote}>Dry spell flagged in the 03:00 probe log</span></li>
+          <li className={s.watchRow}><span className={s.watchDot} data-tone="ok" aria-hidden="true" /><span className={s.watchName}>Tent 6</span><span className={s.watchNote}>Next probe reading due at 05:30</span></li>
+        </ul>
+        <DemoRun key={scenario} scenario={scenario} />
+        <p className={s.sampleNote}>Sample simulation. Controls change only this preview.</p>
+      </section>
     </div>
   )
 }
 
 function DemoRun({ scenario }: { scenario: 'coding' | 'research' }) {
-  const sim = useAgentRunSimulation(scenario, 900)
-  return <AgentPillView {...sim} align="start" defaultExpanded />
+  const sim = useAgentRunSimulation(scenario, 500, true)
+  const [started, setStarted] = useState(false)
+  const start = () => {
+    setStarted(true)
+    sim.replay()
+  }
+  return (
+    <div className={s.runPanel}>
+      <div className={s.runBar}>
+        <div className={s.runCopy}>
+          <span className={s.runTitle}>Overnight agent run</span>
+          <span className={s.runHint}>Open the step log while it works, then answer its request.</span>
+        </div>
+        <button type="button" className={s.runButton} onClick={start}>
+          <Play size={iconSize.sm} aria-hidden="true" />
+          {started ? 'Restart run' : 'Start simulation'}
+        </button>
+      </div>
+      <AgentPillView {...sim} steps={started ? sim.steps : []} align="start" settleAfter={null} />
+    </div>
+  )
 }

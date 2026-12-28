@@ -31,6 +31,7 @@ import { BatchColumn } from './components/ui-system/components/data-display/batc
 | `defaultColumn` | `{ name: string; prompt: string }` | `{ name: 'Next depot visit and open faults'` | The AI column's name and prompt on first render. |
 | `onColumnChange` | `(column: { name: string; prompt: string }) => void` |  | Called when the person saves an edited column. Saving re-runs every row. |
 | `enrich` | `(row: EnrichRow, context: EnrichContext) => Promise<EnrichResult>` |  | Fills one stop. Reject to mark it failed with the error's message. Simulated when omitted. |
+| `initialCells` | `Record<string, EnrichCell>` |  | Cells restored before the first run, useful when a sheet already has answers. |
 | `concurrency` | `number` | `2` | How many stops run at once. |
 | `autoRun` | `boolean` | `false` | Runs the column once when it first scrolls into view. |
 | `model` | `{ name: string; detail?: string } \| null` | `{ name: 'Lampwick 2'` | The model shown in the footer. Pass null to hide it. |
@@ -46,11 +47,11 @@ A heading row with filters, then the table or list, then the selection bar. Numb
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 
@@ -67,6 +68,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 ## Responsive
 
 - Adapts to its container width.
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

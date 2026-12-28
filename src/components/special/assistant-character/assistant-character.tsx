@@ -5,7 +5,7 @@ import { Pause, Play } from 'lucide-react'
 import { transitions } from '../../../design-system/motion/presets'
 import { iconSize, duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { useInterval } from '../../../hooks/use-timers'
+import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx, seeded } from '../../../utilities/cx'
 import { owlArt } from './assistant-character-art'
 import s from './assistant-character.module.css'
@@ -401,14 +401,21 @@ export function AssistantCharacterDemo(props: AssistantCharacterProps) {
   const uid = useId()
   const reduced = useReducedMotion()
   const [status, setStatus] = useState<MascotStatus>('listening')
-  const [playing, setPlaying] = useState(true)
+  const [playing, setPlaying] = useState(false)
+  const [awake, setAwake] = useState(false)
   const rows = useRef<Array<HTMLButtonElement | null>>([])
+  const later = useTimeout()
   useInterval(() => setStatus((cur) => order[(order.indexOf(cur) + 1) % order.length]), playing && !reduced ? 3200 : null)
   const shown = props.status ?? status
+  const wake = useCallback((ms = 1800) => {
+    setAwake(true)
+    later(() => setAwake(false), ms)
+  }, [later])
 
   const pick = (next: MascotStatus, focus = false) => {
     setStatus(next)
     setPlaying(false)
+    wake(2200)
     if (focus) rows.current[order.indexOf(next)]?.focus()
   }
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -426,15 +433,18 @@ export function AssistantCharacterDemo(props: AssistantCharacterProps) {
     <section className={s.demo} data-house="" aria-labelledby={`${uid}-title`}>
       <header className={s.head}>
         <h3 id={`${uid}-title`} className={s.heading}>Library owl</h3>
-        <button type="button" className={s.playBtn} onClick={() => setPlaying((p) => !p)}>
+        <button type="button" className={s.playBtn} onClick={() => { setPlaying((p) => !p); wake(2200) }}>
           {playing ? <Pause size={iconSize.sm} aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}
-          {playing ? 'Pause loop' : 'Play loop'}
+          {playing ? 'Pause states' : 'Play states'}
         </button>
       </header>
       <div className={s.body}>
-        <div className={s.stage}>
-          <AssistantCharacter size={144} followPointer="page" announce {...props} status={shown} />
+        <div className={s.stage} onPointerEnter={() => wake(1400)} onPointerMove={() => wake(1400)}>
+          <span className={s.owlFrame}>
+            <AssistantCharacter size={144} followPointer="page" announce {...props} status={shown} paused={props.paused ?? (!playing && !awake)} />
+          </span>
           <span className={s.stageNote}>{notes[shown].label}</span>
+          <span className={s.stageHint}>Pointer wakes its gaze</span>
         </div>
         <div className={s.list} role="radiogroup" aria-label="Helper status">
           {order.map((value, i) => {

@@ -14,7 +14,7 @@ import {
   Square,
   type LucideIcon,
 } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -451,35 +451,6 @@ export function GenerationCanvas({
             <Stacked labels={['Pull proofs', 'Stop']} active={running ? 1 : 0} />
           </motion.button>
         </form>
-        <div className={styles.band}>
-          <span className={styles.bandTitle}>Proofs</span>
-        </div>
-        <div role="radiogroup" aria-label="Proofs" className={styles.thumbs} onKeyDown={roving}>
-          {batch.slots.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              role="radio"
-              aria-checked={i === shown}
-              aria-label={`Proof ${i + 1}, ${s.status === 'done' ? 'ready' : s.status === 'loading' ? `drawing ${Math.round(s.progress * 100)} percent` : s.status}`}
-              tabIndex={i === shown ? 0 : -1}
-              className={styles.thumb}
-              onClick={() => pick(i)}
-            >
-              <span className={styles.thumbArt}>
-                <DotField src={srcOf(s)} progress={s.progress} mode={modeOf(s)} band={null} pitch={4} />
-                {s.status === 'failed' && <AlertCircle size={iconSize.sm} className={styles.thumbIcon} aria-hidden="true" />}
-                {s.status === 'stopped' && <Square size={iconSize.xs} className={styles.thumbIcon} aria-hidden="true" />}
-              </span>
-              <span className={styles.thumbName} aria-hidden="true">
-                Proof {i + 1}
-              </span>
-              <span className={styles.thumbState} aria-hidden="true">
-                {s.status === 'done' ? (s.upscaled ? 'Enlarged' : 'Ready') : s.status === 'loading' ? `${Math.round(s.progress * 100)}%` : s.status === 'failed' ? 'Failed' : 'Stopped'}
-              </span>
-            </button>
-          ))}
-        </div>
       </div>
 
       <div className={styles.sheet}>
@@ -566,6 +537,38 @@ export function GenerationCanvas({
       </div>
 
       </div>
+
+      <div className={styles.proofs}>
+        <div className={styles.band}>
+          <span className={styles.bandTitle}>Proofs</span>
+        </div>
+        <div role="radiogroup" aria-label="Proofs" className={styles.thumbs} onKeyDown={roving}>
+          {batch.slots.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              role="radio"
+              aria-checked={i === shown}
+              aria-label={`Proof ${i + 1}, ${s.status === 'done' ? 'ready' : s.status === 'loading' ? `drawing ${Math.round(s.progress * 100)} percent` : s.status}`}
+              tabIndex={i === shown ? 0 : -1}
+              className={styles.thumb}
+              onClick={() => pick(i)}
+            >
+              <span className={styles.thumbArt}>
+                <DotField src={srcOf(s)} progress={s.progress} mode={modeOf(s)} band={null} pitch={4} />
+                {s.status === 'failed' && <AlertCircle size={iconSize.sm} className={styles.thumbIcon} aria-hidden="true" />}
+                {s.status === 'stopped' && <Square size={iconSize.xs} className={styles.thumbIcon} aria-hidden="true" />}
+              </span>
+              <span className={styles.thumbName} aria-hidden="true">
+                Proof {i + 1}
+              </span>
+              <span className={styles.thumbState} aria-hidden="true">
+                {s.status === 'done' ? (s.upscaled ? 'Enlarged' : 'Ready') : s.status === 'loading' ? `${Math.round(s.progress * 100)}%` : s.status === 'failed' ? 'Failed' : 'Stopped'}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
       </div>
       <span className={styles.srOnly} role="status" aria-live="polite">
         {live}
@@ -574,15 +577,24 @@ export function GenerationCanvas({
   )
 }
 
-/** The studio with a switch that makes one of the four proofs fail, so the failed state can be seen. */
+/** Preview: the proofing studio sits in an atlas print-room workspace, with the failure case available as an explicit demo control. */
 export function GenerationCanvasDemo(props: GenerationCanvasProps) {
+  const uid = useId()
   const [fail, setFail] = useState(false)
+  const { className, failIndex, ...rest } = props
   return (
-    <div className={styles.demo} data-house="">
-      <GenerationCanvas {...props} failIndex={fail ? 2 : props.failIndex} />
-      <div className={styles.demoSwitch}>
-        <Switch label="Fail one proof" checked={fail} onCheckedChange={setFail} />
-      </div>
-    </div>
+    <section className={styles.demo} data-house="" aria-labelledby={`${uid}-title`}>
+      <header className={styles.demoBar}>
+        <div className={styles.demoHeading}>
+          <h3 id={`${uid}-title`} className={styles.demoTitle}>Atlas print room</h3>
+          <p className={styles.demoSub}>Harbour edition · proofing desk</p>
+        </div>
+        <div className={styles.demoControl}>
+          <Switch label="Fail one proof" checked={fail} onCheckedChange={setFail} />
+        </div>
+      </header>
+      <GenerationCanvas {...rest} failIndex={fail ? 2 : failIndex} className={[className, styles.demoCanvas].filter(Boolean).join(' ')} />
+      <p className={styles.sampleNote}>Sample sheets. Generation is simulated; saving downloads the selected sample sheet.</p>
+    </section>
   )
 }

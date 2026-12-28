@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronRight, File, FileCode2, FileJson, FileText, Folder, FolderOpen, Search } from 'lucide-react'
+import { ChevronRight, File, FileCode2, FileJson, FileSearch, FileText, Folder, FolderOpen, Search } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
 import { collapse, fade } from '../../../design-system/motion/presets'
 import { GlideHighlight } from '../../../design-system/motion/indicator'
@@ -12,12 +12,29 @@ import css from './file-explorer.module.css'
 export type FsNode = { name: string; content?: string; children?: FsNode[] }
 const sample: FsNode[] = [
   { name: 'src', children: [
-    { name: 'app.tsx', content: "import { space } from './tokens'\n\nexport const App = () => (\n  <main style={{ padding: space[4] }}>\n    Sample app\n  </main>\n)" },
-    { name: 'tokens.ts', content: "export const space = {\n  1: '.25rem',\n  2: '.5rem',\n  4: '1rem',\n}" },
+    { name: 'app.tsx', content: "import { space, tone } from './tokens'\nimport { Shelf } from './shelf'\n\nexport const App = () => (\n  <main style={{ padding: space[4], color: tone.ink }}>\n    <h1>Seed library</h1>\n    <Shelf />\n  </main>\n)" },
+    { name: 'shelf.tsx', content: "export const Shelf = () => (\n  <section aria-label=\"Shelves\">\n    <p>Fourteen varieties are running low.</p>\n  </section>\n)" },
+    { name: 'tokens.ts', content: "export const space = {\n  1: '.25rem',\n  2: '.5rem',\n  4: '1rem',\n}\n\nexport const tone = {\n  ink: 'var(--foreground)',\n}" },
   ] },
-  { name: 'docs', children: [{ name: 'readme.md', content: '# Sample project\n\nThese files are sample data.' }] },
-  { name: 'package.json', content: '{\n  "name": "sample",\n  "private": true\n}' },
+  { name: 'docs', children: [
+    { name: 'readme.md', content: '# Sample project\n\nThese files are sample data.\nNothing here is saved or run.' },
+    { name: 'packing.md', content: '# Packing notes\n\nRepack runner beans and chard\ninto small envelopes first.' },
+  ] },
+  { name: 'package.json', content: '{\n  "name": "seed-library",\n  "private": true,\n  "version": "0.1.0"\n}' },
 ]
+
+/** The first file node at a path, or null. */
+function findFile(nodes: FsNode[], path: string): FsNode | null {
+  const parts = path.split('/')
+  let level = nodes
+  let found: FsNode | undefined
+  for (const part of parts) {
+    found = level.find((n) => n.name === part)
+    if (!found) return null
+    level = found.children ?? []
+  }
+  return found && !found.children ? found : null
+}
 
 type Row = { node: FsNode; path: string; depth: number }
 
@@ -38,6 +55,8 @@ export interface FileExplorerProps {
   title?: string
   /** Folder paths that start open. Defaults to the first folder. */
   defaultOpen?: string[]
+  /** Path of the file open on first render, the way an editor restores the last file. */
+  defaultSelected?: string
   /** Called when a file is chosen. */
   onSelect?: (path: string, node: FsNode) => void
   /** Shows a box that narrows the tree by name. */
@@ -45,10 +64,14 @@ export interface FileExplorerProps {
 }
 
 /** A keyboard navigable tree with indent guides, a name filter and a numbered preview. */
-export function FileExplorer({ files = sample, title = 'Files', defaultOpen, onSelect, searchable = true }: FileExplorerProps) {
+export function FileExplorer({ files = sample, title = 'Files', defaultOpen, defaultSelected, onSelect, searchable = true }: FileExplorerProps) {
   const reduced = useReducedMotion()
   const [open, setOpen] = useState<string[]>(() => defaultOpen ?? (files[0]?.children ? [files[0].name] : []))
-  const [selected, setSelected] = useState<{ path: string; content: string } | null>(null)
+  const [selected, setSelected] = useState<{ path: string; content: string } | null>(() => {
+    if (!defaultSelected) return null
+    const node = findFile(files, defaultSelected)
+    return node ? { path: defaultSelected, content: node.content ?? '' } : null
+  })
   const [query, setQuery] = useState('')
   const needle = query.trim().toLowerCase()
   const shown = needle ? filter(files, needle) : files
@@ -134,7 +157,7 @@ export function FileExplorer({ files = sample, title = 'Files', defaultOpen, onS
             <motion.code key={selected.path} className={css.lines} {...(reduced ? {} : fade)}>
               {lines.map((line, index) => <span key={index} className={css.line}><span className={css.number} aria-hidden="true">{index + 1}</span>{line}{'\n'}</span>)}
             </motion.code>
-          ) : <span className={css.placeholder}>Select a file to preview it.</span>}
+          ) : <span className={css.placeholder}><FileSearch size={iconSize.lg} aria-hidden="true" />Select a file to preview it.</span>}
         </pre>
       </div>
     </section>
@@ -142,3 +165,8 @@ export function FileExplorer({ files = sample, title = 'Files', defaultOpen, onS
 }
 
 export default FileExplorer
+
+/** The reference state: the explorer with a file restored, the way an editor reopens the last file. Filtering narrows the tree, and choosing another file swaps the preview. */
+export function FileExplorerDemo() {
+  return <FileExplorer defaultSelected="src/app.tsx" />
+}

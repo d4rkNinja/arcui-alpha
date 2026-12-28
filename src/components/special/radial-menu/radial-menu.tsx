@@ -108,7 +108,6 @@ function ActionItem({ action, index, count, angle, radius, open, reduced, px, py
   const x = useTransform([p, px, py], ([pv, a, b]: number[]) => place(pv ?? 0, a ?? 0, b ?? 0, 0))
   const y = useTransform([p, px, py], ([pv, a, b]: number[]) => place(pv ?? 0, a ?? 0, b ?? 0, 1))
   const scale = useTransform(p, (v) => (reduced ? 1 : 0.7 + 0.3 * clamp(v, 0, 1)))
-  const filter = useTransform(p, (v) => (reduced ? 'none' : `blur(${(1 - clamp(v, 0, 1)) * 4}px)`))
   return (
     <motion.button
       ref={setRef}
@@ -119,7 +118,7 @@ function ActionItem({ action, index, count, angle, radius, open, reduced, px, py
       className={styles.action}
       data-tone={action.tone ?? 'neutral'}
       data-active={active || undefined}
-      style={{ x, y, scale, opacity: o, filter }}
+      style={{ x, y, scale, opacity: o }}
       onClick={onFire}
       onFocus={onFocus}
       onPointerEnter={(e) => e.pointerType === 'mouse' && onHover(true)}
@@ -136,7 +135,7 @@ function PillText({ text, onWidth, reduced }: { text: string; onWidth: (w: numbe
     if (ref.current) onWidth(ref.current.offsetWidth)
   }, [text, onWidth])
   return (
-    <motion.span ref={ref} className={styles.pillText} initial={reduced ? { opacity: 0 } : { opacity: 0, filter: 'blur(4px)' }} animate={reduced ? { opacity: 1 } : { opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={transitions.enter}>
+    <motion.span ref={ref} className={styles.pillText} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.enter}>
       {text}
     </motion.span>
   )
@@ -446,7 +445,7 @@ export function RadialMenuDemo() {
         </dl>
       </div>
       <footer className={styles.foot}>
-        <p className={styles.hint}>Press the button for actions, or drag to one and release.</p>
+        <p className={styles.hint}>Sample cabin board. Press the button for actions, or drag to one and release.</p>
         <RadialMenu key={run} direction={-135} spread={100} radius={124} onOpenChange={setOpen} onAction={(a) => a === 'hold' && setHolds((n) => n + 1)} />
       </footer>
     </section>

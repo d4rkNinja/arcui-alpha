@@ -135,7 +135,8 @@ export function ComparisonTable({
 
       {narrow && others.length > 1 && <SegmentedControl label={`Compare ${own.name} with`} options={others.map(column => ({ value: column.id, label: column.name }))} value={compareWith} onValueChange={setCompareWith} fullWidth />}
 
-      <div className={styles.scroller} style={maxHeight !== undefined ? { maxHeight, overflowY: "auto" } : undefined} tabIndex={maxHeight !== undefined ? 0 : undefined} aria-label={maxHeight !== undefined ? title : undefined} role={maxHeight !== undefined ? "region" : undefined}>
+      {/* accessibility-fix: give the scrollable region a distinct landmark label from the labelled section. */}
+      <div className={styles.scroller} style={maxHeight !== undefined ? { maxHeight, overflowY: "auto" } : undefined} tabIndex={maxHeight !== undefined ? 0 : undefined} aria-label={maxHeight !== undefined ? `${title} table` : undefined} role={maxHeight !== undefined ? "region" : undefined}>
         <div role="table" aria-labelledby={`${uid}-title`} className={styles.table} style={gridStyle}>
           <div role="rowgroup" className={styles.head}>{header}</div>
           {sections.map(section => {

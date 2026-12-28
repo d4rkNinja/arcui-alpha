@@ -1,4 +1,5 @@
 'use client'
+export { UploadQueueDemo } from './upload-queue-demo'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Archive, FileText, File as FileIcon, Film, Image as ImageIcon, Music, Pause, Play, RotateCw, Upload, X } from 'lucide-react'

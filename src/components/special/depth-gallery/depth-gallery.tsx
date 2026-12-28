@@ -260,12 +260,16 @@ export function DepthGalleryDemo() {
       </header>
       <div className={css.body}>
         <DepthGallery items={stations} index={index} onIndexChange={setIndex} />
-        <dl className={css.ledger}>
-          <div><dt>Altitude</dt><dd>{station.altitude}</dd></div>
-          <div><dt>Wind limit</dt><dd>{station.wind}</dd></div>
-          <div><dt>Cabin interval</dt><dd>{station.headway}</dd></div>
-        </dl>
+        <aside className={css.ledgerCard} aria-label="Selected station facts">
+          <h3 className={css.ledgerTitle}>Station facts</h3>
+          <dl className={css.ledger}>
+            <div><dt>Altitude</dt><dd>{station.altitude}</dd></div>
+            <div><dt>Wind limit</dt><dd>{station.wind}</dd></div>
+            <div><dt>Cabin interval</dt><dd>{station.headway}</dd></div>
+          </dl>
+        </aside>
       </div>
+      <p className={css.sampleNote}>Sample station data. Flagging is local to this preview.</p>
     </section>
   )
 }

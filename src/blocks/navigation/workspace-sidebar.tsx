@@ -251,3 +251,60 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
     </motion.aside>
   )
 }
+
+const demoStops = [
+  { time: '08:40', name: 'Biscuit', detail: 'Booster and weight check', place: 'Oakbrook Farm' },
+  { time: '09:20', name: 'Mabel', detail: 'Lameness follow up', place: 'Hilltop Barn' },
+  { time: '10:10', name: 'Kestrel', detail: 'Dental review', place: 'Mill House' },
+]
+
+/** The sidebar in a small practice app frame, so collapsing, filtering and switching have surrounding context. */
+export function WorkspaceSidebarDemo() {
+  const [target, setTarget] = useState<WorkspaceTarget>({ workspace: 'fernhill', id: 'oakbrook-morning', name: 'Oakbrook morning round' })
+  const run = startProjects.find((project) => project.id === target.id)
+  return (
+    <section className={styles.demo} aria-label="Veterinary practice workspace">
+      <WorkspaceSidebar className={styles.demoSidebar} onNavigate={setTarget} />
+      <div className={styles.demoMain}>
+        <header className={styles.demoHead}>
+          <div>
+            <p className={styles.demoCrumb}>Fernhill Mobile Vets</p>
+            <h2>{target.name}</h2>
+            <p>{run ? 'Today’s van sheet, sample calls and travel order.' : 'A pinned practice sheet with sample notes for the team.'}</p>
+          </div>
+          <span className={styles.demoBadge}><Truck size={iconSize.sm} aria-hidden="true" /> On the road</span>
+        </header>
+
+        <div className={styles.demoStats}>
+          <div><strong>{run?.visits ?? 4}</strong><span>{run ? 'stops planned' : 'sections updated'}</span></div>
+          <div><strong>42 min</strong><span>drive time</span></div>
+          <div><strong>2</strong><span>notes to file</span></div>
+        </div>
+
+        <section className={styles.demoPanel} aria-labelledby="workspace-demo-list">
+          <div className={styles.demoPanelHead}>
+            <h3 id="workspace-demo-list">{run ? 'Next calls' : 'Sheet sections'}</h3>
+            <span>Sample data</span>
+          </div>
+          {run ? (
+            <ol className={styles.demoStops}>
+              {demoStops.map((stop) => (
+                <li key={`${stop.time}-${stop.name}`}>
+                  <time>{stop.time}</time>
+                  <span><strong>{stop.name}</strong><small>{stop.detail}</small></span>
+                  <em>{stop.place}</em>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <ul className={styles.demoSheets}>
+              <li><ClipboardList size={iconSize.md} aria-hidden="true" /><span><strong>Before leaving</strong><small>Confirm restraint kit, cool box and charge cards.</small></span></li>
+              <li><Syringe size={iconSize.md} aria-hidden="true" /><span><strong>Clinical notes</strong><small>Dose table and withdrawal periods are pinned here.</small></span></li>
+            </ul>
+          )}
+        </section>
+        <p className={styles.demoNote}>Practice, patients and timings are fictional. Navigation and sidebar actions work in this preview.</p>
+      </div>
+    </section>
+  )
+}

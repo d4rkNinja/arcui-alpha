@@ -39,11 +39,11 @@ Built from: `segmented-control`.
 
 ## Tokens
 
-`--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--series-1`, `--surface-muted`, `--text-secondary`
+`--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--series-1`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`.
 
 ## Motion
 
@@ -54,6 +54,10 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 
 - Handles `Escape`.
 - Announces results to screen readers.
+
+## Responsive
+
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

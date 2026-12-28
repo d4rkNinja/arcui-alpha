@@ -1,4 +1,5 @@
 'use client'
+export { TimeWindowDemo } from './time-window-demo'
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from 'motion/react'
 import { TrendingDown, TrendingUp } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'

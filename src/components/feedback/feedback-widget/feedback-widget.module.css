@@ -170,28 +170,38 @@
   white-space: nowrap;
 }
 
-.demo { position: relative; display: grid; width: 100%; }
-.stage {
-  display: flex;
-  align-items: flex-end;
-  min-height: calc(var(--unit) * 112);
-}
-.stage[data-side='bottom'] { align-items: flex-start; }
-.stage > * { flex: 1; }
+/* Demo scene: a class summary whose natural footer action is the feedback widget. */
+.demo { position: relative; display: grid; justify-items: center; gap: var(--space-3); width: 100%; max-width: calc(var(--unit) * 136); margin-inline: auto; }
+.classCard { width: 100%; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); }
+.classHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border); border-radius: calc(var(--frame-radius) - var(--border-width)) calc(var(--frame-radius) - var(--border-width)) 0 0; background: var(--frame-head); }
+.classTitle { display: grid; gap: var(--space-0-5); min-width: 0; }
+.classTitle h3 { margin: 0; overflow: hidden; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
+.classTitle p { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
+.classChip { flex: none; padding: var(--space-0-5) var(--space-2); border: var(--border-width) solid color-mix(in oklab, var(--success) 28%, transparent); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--success) 10%, var(--surface)); color: color-mix(in oklab, var(--success) 76%, var(--foreground)); font-size: var(--text-xs); }
+.classBody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4); }
+.classFacts { display: grid; align-content: start; margin: 0; }
+.classFacts > div { display: flex; justify-content: space-between; gap: var(--space-3); min-height: var(--table-row-height); border-bottom: var(--border-width) solid var(--border-subtle); font-size: var(--text-sm); }
+.classFacts > div:last-child { border-bottom: 0; }
+.classFacts dt { color: var(--text-muted); }
+.classFacts dd { margin: 0; font-weight: var(--weight-medium); text-align: end; }
+.classNotes { display: grid; align-content: start; gap: var(--space-3); padding-top: var(--space-1); }
+.classNotes span { display: block; width: 100%; height: var(--space-2); border-radius: var(--radius-pill); background: var(--border); }
+.classNotes span:nth-child(2) { width: 82%; }
+.classNotes span:nth-child(3) { width: 58%; }
+.classFoot { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); border-top: var(--border-width) solid var(--border); border-radius: 0 0 calc(var(--frame-radius) - var(--border-width)) calc(var(--frame-radius) - var(--border-width)); background: var(--frame-head); }
+.classFootNote { flex: none; color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; }
+.widgetDock { position: relative; flex: 1; min-width: calc(var(--unit) * 36); height: var(--space-12); }
 .options {
-  position: absolute;
-  top: 0;
-  left: 0;
+  position: relative;
   z-index: calc(var(--z-raised) + 3);
-  max-width: calc(100% - var(--space-4));
+  width: 100%;
   background: var(--surface);
   border: var(--frame-border);
   border-radius: var(--frame-radius);
   font-size: var(--text-sm);
 }
-.options[data-side='bottom'] { top: auto; bottom: 0; }
 .optionsSummary {
-  min-height: var(--touch-target, calc(var(--unit) * 10));
+  min-height: var(--control-height-sm);
   display: flex;
   align-items: center;
   padding: 0 var(--space-3);
@@ -234,6 +244,13 @@
 }
 .toggle[aria-checked='true'] { background: var(--accent); }
 .toggle[aria-checked='true']::after { transform: translateX(var(--space-4)); }
+
+@media (max-width: 480px) {
+  .classBody { grid-template-columns: minmax(0, 1fr); }
+  .classFoot { flex-wrap: wrap; }
+  .widgetDock { flex-basis: 100%; min-width: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shape, .mood, .send, .toggle, .toggle::after { transition: none; }
 }
