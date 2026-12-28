@@ -10,8 +10,11 @@ This repository is a UI ecosystem: one token source, one motion engine, a compon
 | `motion-design` | github.com/lottiefiles/motion-design-skill | Choreography, timing, feedback |
 | `animate` | github.com/emilkowalski/skills | Whether to animate, springs, gestures, interruption |
 | `arc` | uiarc.dev/r/arc-skill.json | Component choice, composition, accessibility, tokens |
+| `design-system-boss`, `build-design-system`, `migrate-design-system`, `token-mapping`, `component-docs`, `ui-review`, `make-font`, `make-logo`, `make-motion` | design.how | Design system audits and migration, screen reviews, fonts, logos, motion video |
 
 `design-taste-frontend` carries about 110 MB of examples, so it is not committed. Restore it with `npx skills add https://github.com/Leonxlnx/taste-skill --skill design-taste-frontend -a claude-code -a codex -y`.
+
+The design.how skills publish no redistribution licence, so they are not committed either; `skills-lock.json` records their digests. Restore them with `npx skills add https://design.how --skill '*' -a codex -y`.
 
 Project skills: `ui-system` (orchestrator), the generated catalogues `ui-catalog-components` and `ui-catalog-blocks`, and `ui-discovery`, `ui-design-system`, `ui-animation`, `ui-charts`, `ui-responsive`, `ui-accessibility`, `ui-templates`, `ui-visual-review`, `ui-verify-tokens`, `ui-verify-reuse`, `ui-verify-motion`. Edit them in `.agents/skills`; `npm run skills` mirrors them to `.claude/skills` and writes the per-item references. The visual language is described in [DESIGN.md](DESIGN.md).
 
