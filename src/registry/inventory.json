@@ -23189,6 +23189,7 @@
    "category": "charts",
    "path": [
     "src/components/charts/candlestick-chart/candlestick-chart-demo.module.css",
+    "src/components/charts/candlestick-chart/candlestick-chart-demo.tsx",
     "src/components/charts/candlestick-chart/candlestick-chart.tsx"
    ],
    "origin": "original (MIT)",
@@ -23668,6 +23669,8 @@
    "kind": "chart",
    "category": "charts",
    "path": [
+    "src/components/charts/stacked-bar-chart/stacked-bar-chart-demo.module.css",
+    "src/components/charts/stacked-bar-chart/stacked-bar-chart-demo.tsx",
     "src/components/charts/stacked-bar-chart/stacked-bar-chart.tsx"
    ],
    "origin": "original (MIT)",
@@ -23721,6 +23724,8 @@
    "kind": "chart",
    "category": "charts",
    "path": [
+    "src/components/charts/timeline-chart/timeline-chart-demo.module.css",
+    "src/components/charts/timeline-chart/timeline-chart-demo.tsx",
     "src/components/charts/timeline-chart/timeline-chart.module.css",
     "src/components/charts/timeline-chart/timeline-chart.tsx"
    ],
@@ -23775,6 +23780,8 @@
    "kind": "chart",
    "category": "charts",
    "path": [
+    "src/components/charts/waterfall-chart/waterfall-chart-demo.module.css",
+    "src/components/charts/waterfall-chart/waterfall-chart-demo.tsx",
     "src/components/charts/waterfall-chart/waterfall-chart.tsx"
    ],
    "origin": "original (MIT)",
@@ -24792,7 +24799,6 @@
      "activity-feed",
      "foundation",
      "invite-people",
-     "kit",
      "record-table",
      "roles-permissions",
      "stat-row",
@@ -25035,7 +25041,6 @@
      "call-insights",
      "foundation",
      "kanban",
-     "kit",
      "lead-scoring",
      "record-table",
      "template-shell"

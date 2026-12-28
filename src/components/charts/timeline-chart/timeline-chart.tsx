@@ -5,6 +5,8 @@ import { ChartState, chartStyles as s, DataTable, Legend, Tooltip, TooltipBody, 
 import { seriesColor } from '../core/scale'
 import t from './timeline-chart.module.css'
 
+export { TimelineChartDemo } from './timeline-chart-demo'
+
 export type Task = { name: string; group: string; start: number; end: number; done?: number }
 const sample: Task[] = [{ name: 'Research', group: 'Design', start: 1, end: 4, done: 1 }, { name: 'Tokens', group: 'Design', start: 3, end: 7, done: 0.8 }, { name: 'Components', group: 'Build', start: 5, end: 12, done: 0.4 }, { name: 'Docs', group: 'Build', start: 9, end: 14, done: 0.1 }, { name: 'Release', group: 'Launch', start: 14, end: 16, done: 0 }]
 

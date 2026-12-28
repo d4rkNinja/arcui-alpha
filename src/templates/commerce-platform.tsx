@@ -11,7 +11,7 @@ import { Panel } from '../components/kit/kit'
 
 export function CommercePlatform({ brand }: TemplateProps) {
   return <TemplateShell brand={{ name: 'Corner Shop', accent: 'coral', ...brand }} pages={[
-    { id: 'shop', label: 'Shop', description: 'The product as a shopper sees it.', icon: <Store size={iconSize.md} />, content: <Panel title="Sample carafe"><ProductViewer /><AddToCart product="Sample carafe" /></Panel> },
+    { id: 'shop', label: 'Shop', description: 'The product as a shopper sees it.', icon: <Store size={iconSize.md} />, content: <Panel title="Featured piece"><ProductViewer /><AddToCart product="Ladder back chair" /></Panel> },
     { id: 'checkout', label: 'Checkout', description: 'Items, discounts and the total to pay.', icon: <ShoppingBag size={iconSize.md} />, content: <OrderSummary /> },
     { id: 'orders', label: 'Orders', description: 'Delivery progress and seating for collection.', icon: <Truck size={iconSize.md} />, content: <><DeliveryTracker /><SeatMap /></> },
   ]} />

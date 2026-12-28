@@ -42,7 +42,7 @@ Used by: `commerce-platform`.
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-10`, `--space-12`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--radius-control`, `--space-12`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 

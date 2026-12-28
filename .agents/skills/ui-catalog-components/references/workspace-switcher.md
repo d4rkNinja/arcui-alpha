@@ -62,7 +62,7 @@ One primary navigation per screen. Mark the current place with `aria-current`; t
 
 ## Density
 
-Follows the density mode through `--button-height`, `--control-height-sm`, `--control-height-xs`, `--field-height`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-10`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--button-height`, `--control-height-sm`, `--control-height-xs`, `--field-height`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

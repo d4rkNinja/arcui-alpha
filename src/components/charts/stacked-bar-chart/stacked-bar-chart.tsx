@@ -5,6 +5,8 @@ import { CartesianChart, type CartesianProps } from '../core/cartesian'
 import { chartStyles as s } from '../core/chart'
 import { months, sampleSeries } from '../core/sample'
 
+export { StackedBarChartDemo } from './stacked-bar-chart-demo'
+
 /** Stacked or grouped bars; bars glide between the two layouts and the header totals the range. */
 export function StackedBarChart({ labels = months, series = sampleSeries, title = 'Orders by channel', stacked = true, format = (v) => v.toLocaleString('en-US'), ...rest }: Partial<CartesianProps>) {
   const [mode, setMode] = useState(stacked ? 'stacked' : 'grouped')

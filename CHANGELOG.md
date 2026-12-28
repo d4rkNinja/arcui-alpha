@@ -6,6 +6,8 @@ This project follows [Semantic Versioning](https://semver.org).
 
 Preview polish.
 
+- `CandlestickChart`, `StackedBarChart`, `TimelineChart` and `WaterfallChart` ship a demo of their own, so their previews sit in a named report panel. The empty state and filter toolbar previews sit in a panel with sample content.
+- Fixed phone-width layouts in `DiffReview` (one column), `DeliveryTracker`, `WalletOverview`, `CustomerLogos`, `ActivityHeatmap`, the `RecordTable` search field and the `WorkspaceSwitcher` shortcut column. Templates show their own contact, user and product data.
 - Thirty-odd component previews are composed scenes with real sample content instead of a control on an empty canvas or grey placeholder blocks, and previews arrive with a short settle (none under reduced motion). `Kanban` and `VirtualList` ship a demo of their own.
 - Fixed rows that ran together with bullets in the alert, progress, popover and context menu previews, keys overlapping on the phone-width virtual keyboard, loader dots overlapping their labels in compact density, clipped text in `SaveStatus` after web fonts load, tab labels that no longer hid in a narrow `Quickstart`, and low contrast or missing visible text in accessible names in five previews.
 - `ScrollStatement` words rise 4px as they light instead of rising 10px and tilting.

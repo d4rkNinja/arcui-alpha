@@ -41,11 +41,11 @@ Built from: `segmented-control`.
 
 ## Tokens
 
-`--danger`, `--series-1`, `--success`
+`--danger`, `--series-1`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Sizes are fixed artwork or inherit from its container.
+Follows the density mode through `--space-3`, `--space-4`.
 
 ## Motion
 
@@ -55,6 +55,10 @@ Sizes are fixed artwork or inherit from its container.
 ## Accessibility
 
 - Handles `Enter`, `Space`, `Escape`.
+
+## Responsive
+
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

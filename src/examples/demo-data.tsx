@@ -53,6 +53,7 @@ import { art } from '../utilities/art'
 import { Center, Column, Foot, Lines, Meta, Muted, Photo, Row, Surface, Title, Window } from './stage'
 import s from './stage.module.css'
 import d from './demo-data.module.css'
+import stage from './stage.module.css'
 
 const NOW = Date.UTC(2026, 2, 4, 12)
 const HOUR = 3_600_000
@@ -356,12 +357,25 @@ const filterFields = [
   { id: 'label', label: 'Label', options: ['Bug', 'Design', 'Docs'] },
 ]
 const startFilters: FilterChip[] = [{ id: 'status', label: 'Status', value: 'In review' }, { id: 'owner', label: 'Owner', value: 'Emma Collins' }]
+const filterIssues = [
+  { title: 'Add edit links to the review step', status: 'In review', owner: 'Emma Collins', label: 'Design' },
+  { title: 'Show delivery estimates before payment', status: 'In review', owner: 'Emma Collins', label: 'Docs' },
+  { title: 'Wallet sheet opens twice after retry', status: 'Open', owner: 'Daniel Kim', label: 'Bug' },
+  { title: 'Preselect the last used card', status: 'Done', owner: 'Ava Mitchell', label: 'Design' },
+  { title: 'Saved card list clips the expiry date', status: 'Open', owner: 'Emma Collins', label: 'Bug' },
+]
 function FilterDemo() {
   const [filters, set] = useState(startFilters)
+  const shown = filterIssues.filter((issue) => filters.every((f) => issue[f.id as keyof typeof issue] === f.value))
   return (
-    <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 140)' }}>
+    <Surface width="xl" style={{ maxWidth: 'calc(var(--unit) * 180)' }}>
+      <Title detail={`${shown.length} of ${filterIssues.length} sample issues`}>Checkout issues</Title>
       <FilterToolbar filters={filters} onRemove={(id) => set((f) => f.filter((x) => x.id !== id))} onClearAll={() => set([])} addFilter={{ fields: filterFields, onAdd: (chip) => set((f) => [...f.filter((x) => x.id !== chip.id), chip]) }} />
-    </Column>
+      <ul className={stage.list}>
+        {shown.map((issue) => <li key={issue.title} className={stage.item}><span>{issue.title}</span><span>{issue.status}</span></li>)}
+      </ul>
+      {!shown.length && <Muted>No sample issue matches these filters.</Muted>}
+    </Surface>
   )
 }
 

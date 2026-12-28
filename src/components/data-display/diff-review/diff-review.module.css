@@ -84,6 +84,12 @@
   .hint { display: none; }
   .cell { grid-template-columns: var(--space-6) var(--space-4) minmax(0, 1fr); }
   .itemMeta { padding-inline-start: 0; }
+  /* Two columns do not fit a phone, so the diff reads as one: each removed line above the line that replaces it. */
+  .sheet { min-width: 0; }
+  .columns { display: none; }
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .cell + .cell { border-inline-start: 0; }
+  .cell[data-empty], .row[data-state='ctx'] .cell[data-side='before'], .row[data-state='dropped'] .cell[data-side='before'] { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

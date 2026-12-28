@@ -79,10 +79,10 @@ function BottomSheetDemo() {
   const [open, set] = useState(false)
   return (
     <>
-      <MockPage className={d.pageSheet} action={<Button variant="secondary" onClick={() => set(true)}>View trip details</Button>} />
-      <BottomSheet title="Trip details" description="Drag the handle to resize, or flick down to close." open={open} onOpenChange={set} detents={[0.5, 0.9]}>
+      <MockPage className={d.pageSheet} action={<Button variant="secondary" onClick={() => set(true)}>View summary</Button>} />
+      <BottomSheet title="Project summary" description="Drag the handle to resize, or flick down to close." open={open} onOpenChange={set} detents={[0.5, 0.9]}>
         <ul className={s.list}>
-          {[['Flight', '3h 35m direct'], ['Stay', 'Alfama loft'], ['Weather', '22° and sunny'], ['Budget', 'From €780']].map(([k, v]) => (
+          {[['Owner', 'Emma Collins'], ['Open issues', '9'], ['In review', '3'], ['Due', 'Oct 14']].map(([k, v]) => (
             <li key={k} className={s.item}><span>{k}</span><span>{v}</span></li>
           ))}
         </ul>
@@ -283,13 +283,16 @@ function EmptyDemo() {
   const [views, setViews] = useState(0)
   return (
     <Column width="lg">
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.div key={views ? 'list' : 'empty'} {...enter}>
-          {views
-            ? <Surface width="lg"><Title detail="Filters are stored for later">Saved views</Title><ul className={s.list}>{Array.from({ length: views }, (_, i) => <li key={i} className={s.item}><span>View {i + 1}</span><span>Just now</span></li>)}</ul><Row><Button size="sm" variant="secondary" onClick={() => setViews(views + 1)}>Add view</Button><Button size="sm" variant="ghost" onClick={() => setViews(0)}>Clear</Button></Row></Surface>
-            : <EmptyState icon={<Folder size={iconSize.lg} />} title="No saved views" description="Save your filters for later." action={<Button size="sm" onClick={() => setViews(1)}><Plus size={iconSize.sm} /> Create view</Button>} secondaryAction={<Button size="sm" variant="ghost" onClick={() => setViews(3)}>Load samples</Button>} />}
-        </motion.div>
-      </AnimatePresence>
+      <Surface width="lg">
+        <Title detail="Sample workspace">Saved views</Title>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div key={views ? 'list' : 'empty'} {...enter}>
+            {views
+              ? <><ul className={s.list}>{Array.from({ length: views }, (_, i) => <li key={i} className={s.item}><span>View {i + 1}</span><span>Just now</span></li>)}</ul><Row><Button size="sm" variant="secondary" onClick={() => setViews(views + 1)}>Add view</Button><Button size="sm" variant="ghost" onClick={() => setViews(0)}>Clear</Button></Row></>
+              : <EmptyState icon={<Folder size={iconSize.lg} />} title="No saved views" description="Save your filters for later." action={<Button size="sm" onClick={() => setViews(1)}><Plus size={iconSize.sm} /> Create view</Button>} secondaryAction={<Button size="sm" variant="ghost" onClick={() => setViews(3)}>Load samples</Button>} />}
+          </motion.div>
+        </AnimatePresence>
+      </Surface>
     </Column>
   )
 }
@@ -517,7 +520,7 @@ function Publisher() {
   }
   return (
     <div className={d.pub}>
-      <Title>Release notifications</Title>
+      <Window title="Release notifications" width="lg">
       <Row>
         <Button size="sm" onClick={() => toasts.toast({ type: 'success', title: 'Published', description: 'Your changes are live in this demo.', action: { label: 'Undo', onClick: (id) => toasts.dismiss(id) } })}><Rocket size={iconSize.sm} /> Publish</Button>
         <Button size="sm" variant="secondary" onClick={upload}><Upload size={iconSize.sm} /> Upload</Button>
@@ -526,6 +529,8 @@ function Publisher() {
         <Button size="sm" variant="secondary" onClick={() => toasts.toast({ type: 'error', title: 'Payment failed', description: 'Update the card and try again.' })}><CreditCard size={iconSize.sm} /> Payment</Button>
         <Button size="sm" variant="ghost" onClick={() => toasts.dismiss()}><X size={iconSize.sm} /> Dismiss all</Button>
       </Row>
+      </Window>
+      <Muted>Sample notices. Nothing is sent.</Muted>
     </div>
   )
 }

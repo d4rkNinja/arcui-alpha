@@ -8,6 +8,8 @@ import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { ChartState, chartStyles as s, DataTable, Tooltip, TooltipBody, useWidth } from '../core/chart'
 import { linear, niceTicks } from '../core/scale'
 
+export { CandlestickChartDemo } from './candlestick-chart-demo'
+
 export type Candle = { label: string; open: number; high: number; low: number; close: number; volume: number }
 const r = seeded(5)
 let price = 120

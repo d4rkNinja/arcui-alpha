@@ -7,6 +7,7 @@ import { popover, scrim } from '../design-system/motion/presets'
 import { useReducedMotion } from '../hooks/use-reduced-motion'
 import { Button } from '../components/actions/button/button'
 import { Avatar } from '../components/data-display/avatar/avatar'
+import { useKbdPlatform } from '../components/data-display/kbd/kbd'
 import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
 import { CommandPalette, type CommandItem } from '../blocks/navigation/command-palette/command-palette'
 import { PageHeader } from '../blocks/navigation/page-header/page-header'
@@ -120,6 +121,7 @@ function PaletteDemo() {
   const [last, setLast] = useState('')
   const triggerRef = useRef<HTMLButtonElement>(null)
   const reduced = useReducedMotion() ?? false
+  const mac = useKbdPlatform() === 'mac'
   const overlayMotion: MotionProps = reduced ? instantFade : scrim
   const paletteMotion: MotionProps = reduced ? instantFade : popover('bottom')
   const restoreFocus = () => window.requestAnimationFrame(() => triggerRef.current?.focus())
@@ -158,7 +160,7 @@ function PaletteDemo() {
         label="Northwind projects with command palette"
         bodyClassName={x.commandBody}
         actions={<>
-          <Button ref={triggerRef} variant="secondary" size="sm" shortcut="mod+k" onClick={() => setOpen(true)}>
+          <Button ref={triggerRef} variant="secondary" size="sm" shortcut={mac ? '⌘K' : 'Ctrl K'} aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'} onClick={() => setOpen(true)}>
             <Search size={iconSize.md} aria-hidden="true" /><span className={x.commandLabel}>Search or command</span>
           </Button>
           <Avatar name="Emma Collins" src={v2Avatar('emma-collins-command')} size="sm" />

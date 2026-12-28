@@ -148,12 +148,12 @@ span.avatar40 { width: calc(var(--unit) * 10); height: calc(var(--unit) * 10); }
 }
 .demoControls > div {
   display: flex;
-  flex: 1 1 calc(var(--unit) * 42);
+  flex: 1 1 auto;
   flex-direction: column;
   gap: var(--space-2);
   min-width: min(100%, calc(var(--unit) * 34));
 }
-.demoControls span {
+.demoControls > div > span {
   color: var(--text-muted);
   font-size: var(--text-xs);
 }

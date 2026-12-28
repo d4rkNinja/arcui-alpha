@@ -26,9 +26,17 @@ A chart card: title, the headline number, the chart, then a legend people can to
 
 Built from: `segmented-control`.
 
+## Tokens
+
+`--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
+
 ## Density
 
-Sizes are fixed artwork or inherit from its container.
+Follows the density mode through `--space-3`, `--space-4`.
+
+## Responsive
+
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

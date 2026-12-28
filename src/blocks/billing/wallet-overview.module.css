@@ -104,7 +104,7 @@
 /* Ledger left, margin column right */
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 68);
+  grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 76);
 }
 
 .ledger {

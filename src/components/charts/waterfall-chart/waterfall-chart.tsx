@@ -9,6 +9,8 @@ import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { ChartState, chartStyles as s, DataTable, Tooltip, TooltipBody, useWidth } from '../core/chart'
 import { linear, niceTicks } from '../core/scale'
 
+export { WaterfallChartDemo } from './waterfall-chart-demo'
+
 export type Bridge = Record<string, { start: number; steps: { label: string; delta: number }[] }>
 const sample: Bridge = {
   Month: { start: 120, steps: [{ label: 'New', delta: 34 }, { label: 'Expansion', delta: 12 }, { label: 'Contraction', delta: -8 }, { label: 'Churn', delta: -15 }] },
