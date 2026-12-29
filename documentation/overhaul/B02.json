@@ -1,0 +1,217 @@
+{
+  "batch": "B02",
+  "requests": [
+    "Button has no fullWidth prop; demos rely on a stretching flex column. No change required.",
+    "Not checked in B02: compact and comfortable density, 768px, Playwright e2e specs."
+  ],
+  "items": [
+    {
+      "name": "billing-toggle",
+      "catalog": [
+        "billing-toggle"
+      ],
+      "status": "redesigned",
+      "gaps": "Scene had a window bar, footer and radio dots around the component.",
+      "changes": "One card; plan rows with a selection surface that travels (ElasticIndicator), hover and press states, one primary button. Component unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "calendar",
+      "catalog": [
+        "calendar"
+      ],
+      "status": "redesigned",
+      "gaps": "Month picker stretched cells into large blocks; scene had extra furniture.",
+      "changes": "Month cells use control height; calendar-only scene with a date readout and an Any day / Weekdays only switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "catalog": [
+        "checkbox"
+      ],
+      "status": "redesigned",
+      "gaps": "Loose spacing; disabled, description and error states were not reachable.",
+      "changes": "Descriptions use text-sm; scene shows indeterminate, disabled, description and error states.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "chip-group",
+      "catalog": [
+        "chip-group"
+      ],
+      "status": "redesigned",
+      "gaps": "Window chrome around the chips.",
+      "changes": "Single card, no window bar or footer rule. Component unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "color-picker",
+      "catalog": [
+        "color-picker"
+      ],
+      "status": "redesigned",
+      "gaps": "Filler Theme row; no saved swatches, unlike the reference.",
+      "changes": "Swatch and live preview only; five sample saved colours. Component unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "combobox",
+      "catalog": [
+        "combobox"
+      ],
+      "status": "redesigned",
+      "gaps": "Match highlighting split names apart (Em ma Collins) because of a flex gap; loading and disabled not reachable.",
+      "changes": "Fixed the split; hint uses text-sm; Ready / Loading / Disabled switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "date-picker",
+      "catalog": [
+        "date-picker"
+      ],
+      "status": "redesigned",
+      "gaps": "Popover ran past the bottom of the viewport.",
+      "changes": "Opens upward when there is more room above, otherwise scrolls into view; narrower calendar; text-sm footer and description; simpler scene.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "date-range-picker",
+      "catalog": [
+        "date-range-picker"
+      ],
+      "status": "redesigned",
+      "gaps": "Placeholder lines and bordered stat cards.",
+      "changes": "Filler removed; rolling-digit stats on tinted surfaces. Component unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "elastic-slider",
+      "catalog": [
+        "elastic-slider"
+      ],
+      "status": "redesigned",
+      "gaps": "Fake player furniture; stepped marks and disabled not shown.",
+      "changes": "Three sliders: icons, detents, disabled. Component unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "expanding-search",
+      "catalog": [
+        "expanding-search"
+      ],
+      "status": "reviewed-unchanged",
+      "gaps": "No component gap found in open, typed and Escape states.",
+      "changes": "Only the scene card padding changed.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "file-dropzone",
+      "catalog": [
+        "file-dropzone"
+      ],
+      "status": "redesigned",
+      "gaps": "Failure reason truncated to Conn... on phones; duplicate Cancel and Attach footer.",
+      "changes": "Status wraps to its own line on narrow lists; window and footer removed. Drag and drop of real files was not exercised.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "form-field",
+      "catalog": [
+        "form-field"
+      ],
+      "status": "redesigned",
+      "gaps": "Profile furniture; character count and optional marker not shown.",
+      "changes": "Username and bio fields covering error, success, over-limit and optional states.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "input-group",
+      "catalog": [
+        "input-group"
+      ],
+      "status": "redesigned",
+      "gaps": "Scene sat off centre inside a window frame.",
+      "changes": "Centred single card; hints use text-sm. Component unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    }
+  ]
+}

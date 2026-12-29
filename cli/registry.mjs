@@ -141,12 +141,15 @@ export function closure(items, names) {
 
 export const exists = existsSync
 
+// The locally installed design.how review skill is excluded from distribution.
+export const isProjectSkill = (name) => name.startsWith('ui-') && name !== 'ui-review'
+
 /** Every file of the /ui-system agent skills (instructions, references, scripts), as [path under skills/, content] pairs. */
 export function skills() {
   const dir = path.join(root, '.agents/skills')
   const files = (at) => readdirSync(path.join(dir, at), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${at}/${e.name}`) : [`${at}/${e.name}`]))
   return readdirSync(dir)
-    .filter((name) => name.startsWith('ui-'))
+    .filter(isProjectSkill)
     .flatMap(files)
     .map((file) => [file, readFileSync(path.join(dir, file), 'utf8').replace(/\r\n/g, '\n')])
 }

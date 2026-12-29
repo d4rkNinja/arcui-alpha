@@ -1,0 +1,248 @@
+{
+  "batch": "B14",
+  "requests": [
+    "Run tests/e2e (behaviour and visual snapshots); not run here, and record-table visuals will differ.",
+    "batch-column.tsx:420 (not in this batch) uses an undefined styles.detail class.",
+    "One dev console warning seen once on live-presence: createRoot() called twice on the same container (app entry, likely HMR).",
+    "Unused class references remain in triage-lanes.tsx (styles.model, styles.hint) and usage-estimator.tsx (styles.colModel); harmless."
+  ],
+  "items": [
+    {
+      "name": "live-presence",
+      "catalog": [
+        "presence-stack"
+      ],
+      "status": "redesigned",
+      "gaps": "Tiny square chips in a cramped side-menu panel.",
+      "changes": "Overlapping round faces with status badges; one card with a four-button action row.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "model-spec",
+      "catalog": [
+        "model-card"
+      ],
+      "status": "redesigned",
+      "gaps": "Dense small type; rival scores crowded under each bar.",
+      "changes": "Larger hierarchy, capability pills, one comparison track per benchmark with model marks, identifier footer, round slider thumb.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "pipeline-diagram",
+      "catalog": [
+        "data-flow"
+      ],
+      "status": "redesigned",
+      "gaps": "Right-angle routes and a thin bar made the flow hard to read.",
+      "changes": "Source and destination tiles, curved routes, central hub card with the live count.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "record-table",
+      "catalog": [
+        "data-grid"
+      ],
+      "status": "verified",
+      "gaps": "Small text and controls.",
+      "changes": "Type and control sizes raised one step. Layout and interactions unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "redaction-preview",
+      "catalog": [
+        "pii-redaction"
+      ],
+      "status": "redesigned",
+      "gaps": "Ledger rows, step track and table buried the message.",
+      "changes": "Message, replaced placeholders, reply, one action. Removed the step track and demo chrome.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "request-path",
+      "catalog": [
+        "dns-resolution"
+      ],
+      "status": "redesigned",
+      "gaps": "Narrow side index and tiny labels.",
+      "changes": "Single column with a six-segment transport and centred caption; demo chrome removed. The station ledger itself is unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "secret-manager",
+      "catalog": [
+        "provider-keys"
+      ],
+      "status": "redesigned",
+      "gaps": "Two-column ledger with small text buttons.",
+      "changes": "Provider rows with mark, status pill, masked key and icon actions; demo chrome removed.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "service-status",
+      "catalog": [
+        "provider-status"
+      ],
+      "status": "redesigned",
+      "gaps": "Card grid, count rail and a drawer.",
+      "changes": "Single list with wide 30-day tracks; incident report expands inside its row.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "stream-metrics",
+      "catalog": [
+        "generation-stats"
+      ],
+      "status": "redesigned",
+      "gaps": "Ledger with a large chart competing with the figures.",
+      "changes": "Two by two figures with a small speed trace; shared Button for replay.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "name": "task-plan",
+      "catalog": [
+        "agent-plan"
+      ],
+      "status": "verified",
+      "gaps": "Small text and many hairlines.",
+      "changes": "Larger type and rows, row hairlines and header fills removed, row hover. Structure unchanged. Long step titles still ellipsize at 320px comfortable.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "token-budget",
+      "catalog": [
+        "context-window"
+      ],
+      "status": "redesigned",
+      "gaps": "Small ring beside a cramped legend.",
+      "changes": "Large used-token headline, stacked meter with fold marker and reserve hatch, roomier legend; segments animate by transform.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "tool-step",
+      "catalog": [
+        "tool-call"
+      ],
+      "status": "verified",
+      "gaps": "Small text in a hairline frame.",
+      "changes": "Type, padding and surface updated. Structure unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "name": "triage-lanes",
+      "catalog": [
+        "ticket-router"
+      ],
+      "status": "redesigned",
+      "gaps": "Stacked lane strips with a narrow arrival column.",
+      "changes": "Arrival card on top and a two by two lane board; one column on phones.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "usage-estimator",
+      "catalog": [
+        "llm-cost-calculator"
+      ],
+      "status": "redesigned",
+      "gaps": "Wide table-like layout with the bill at the bottom.",
+      "changes": "Bill first, then profiles and sliders, then the ranked models.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "virtual-list",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "No mapped reference. Small metadata.",
+      "changes": "Demo metadata size raised; route column hidden on narrow screens.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "workflow-steps",
+      "catalog": [
+        "ai-workflow"
+      ],
+      "status": "redesigned",
+      "gaps": "Small node diagram with a separate detail pane.",
+      "changes": "Vertical timeline with filling connector, outputs under each step and route toggles.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "reduced-motion"
+      ]
+    }
+  ]
+}

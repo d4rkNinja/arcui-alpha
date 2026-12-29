@@ -70,7 +70,8 @@
   "files": [
     "cli",
     "src",
-    ".agents/skills/ui-*",
+    ".agents/skills/ui-*/**/*",
+    "!.agents/skills/ui-review",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
   ],

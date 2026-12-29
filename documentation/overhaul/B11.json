@@ -1,0 +1,336 @@
+{
+ "batch": "B11",
+ "requests": [
+  "Preview page: when a preview is opened, ReactDOMClient.createRoot() is sometimes called twice on the same container (console error seen on several items, not from item code). Check the preview entry."
+ ],
+ "notChecked": [
+  "768px width",
+  "compact and comfortable densities",
+  "capture-compare.mjs was not run; screenshots are in .scratch/overhaul/B11",
+  "axe accessibility script"
+ ],
+ "items": [
+  {
+   "name": "action-menu",
+   "catalog": [],
+   "status": "verified",
+   "gaps": "No Arc reference page exists for this name, so it was judged against the brief. Demo used grey placeholder lines.",
+   "changes": "Replaced placeholder lines with three readable sample release notes.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "action-system",
+   "catalog": [],
+   "status": "verified",
+   "gaps": "No Arc reference page exists for this name, so it was judged against the brief. Demo nested the panel in a second card with a placeholder line.",
+   "changes": "Removed the wrapper card; the component is the demo.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "action-toolbar",
+   "catalog": [],
+   "status": "verified",
+   "gaps": "No Arc reference page exists for this name, so it was judged against the brief. Demo used grey placeholder lines.",
+   "changes": "Replaced them with sample document text.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "add-to-cart",
+   "catalog": [
+    "cart-fly"
+   ],
+   "status": "redesigned",
+   "gaps": "Small thumbnail ledger; reference shows large product images in a grid.",
+   "changes": "Two column product grid with large artwork, full width add buttons. Flying copy and crate kept.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "drag-confirm",
+   "catalog": [
+    "slide-to-confirm"
+   ],
+   "status": "redesigned",
+   "gaps": "Demo was dense (seat map plus ledger) with a square key. Ours still has no liquid deformation of the knob trail.",
+   "changes": "Compact hold card, pill track, round knob, centered instruction.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "quick-create",
+   "catalog": [
+    "action-morph"
+   ],
+   "status": "reviewed-unchanged",
+   "gaps": "Menu opens from the button and matches the job. No change made.",
+   "changes": "None.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "shortcut-sheet",
+   "catalog": [],
+   "status": "verified",
+   "gaps": "No Arc reference page exists for this name, so it was judged against the brief. Demo used grey placeholder lines.",
+   "changes": "Replaced them with sample notes.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "speed-dial",
+   "catalog": [
+    "gooey-menu"
+   ],
+   "status": "reviewed-unchanged",
+   "gaps": "Reference is a gooey menu; ours opens a labelled list, without a merging blob effect.",
+   "changes": "None.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "success-burst",
+   "catalog": [
+    "celebrate-button"
+   ],
+   "status": "verified",
+   "gaps": "Confirm button floated in a second column and the route wrapped.",
+   "changes": "Single column card with full width confirm button.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "undo-history",
+   "catalog": [],
+   "status": "verified",
+   "gaps": "No Arc reference page exists for this name, so it was judged against the brief. Removing a row with the keyboard dropped focus to the page.",
+   "changes": "Focus moves to the neighbouring remove button.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "access-panel",
+   "catalog": [
+    "share-access"
+   ],
+   "status": "reviewed-unchanged",
+   "gaps": "Panel covers the reference behaviours seen (roles, invite, link access). Demo title truncates while the panel is open.",
+   "changes": "None.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "inline-confirm",
+   "catalog": [
+    "confirm-popover"
+   ],
+   "status": "redesigned",
+   "gaps": "Paragraph plus two small buttons; reference has clear rows per action. Focus was lost after Escape with reduced motion.",
+   "changes": "Member and club rows with one action each; focus returns to the trigger.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "nested-sheets",
+   "catalog": [
+    "sheet-stack"
+   ],
+   "status": "verified",
+   "gaps": "Presentation control clipped at 320px.",
+   "changes": "Tighter bar padding at 360px and below.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "share-panel",
+   "catalog": [
+    "share-sheet"
+   ],
+   "status": "verified",
+   "gaps": "Open panel ran off the bottom of an 800px viewport.",
+   "changes": "Panel is capped to the space under the trigger and scrolls, with a sticky head.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "ask-palette",
+   "catalog": [
+    "ai-command"
+   ],
+   "status": "redesigned",
+   "gaps": "Narrow left rail squeezed results; palette sat over a mostly hidden mock app.",
+   "changes": "Horizontal Find and Ask switch with key hints; mock app and scrim removed.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "file-explorer",
+   "catalog": [],
+   "status": "reviewed-unchanged",
+   "gaps": "No Arc reference page exists for this name, so it was judged against the brief.",
+   "changes": "None.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "mobile-tab-bar",
+   "catalog": [
+    "liquid-tab-bar"
+   ],
+   "status": "verified",
+   "gaps": "Screen rows were small and tight.",
+   "changes": "Wider scene, taller rows, larger row text.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "reading-outline",
+   "catalog": [
+    "toc-progress"
+   ],
+   "status": "verified",
+   "gaps": "Small text and hit areas. Reference uses a nested vertical rail; ours keeps a horizontal numbered strip.",
+   "changes": "Larger text, taller reading frame, wider touch hit area on dots.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "site-menu",
+   "catalog": [
+    "mega-menu-morph"
+   ],
+   "status": "verified",
+   "gaps": "Docked bar covered page text on phones.",
+   "changes": "Taller page frame on phones; wind notice hidden at 360px and below.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "step-rail",
+   "catalog": [],
+   "status": "reviewed-unchanged",
+   "gaps": "No Arc reference page exists for this name, so it was judged against the brief.",
+   "changes": "None.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "workspace-switcher",
+   "catalog": [
+    "team-switcher"
+   ],
+   "status": "redesigned",
+   "gaps": "Create and join actions wrapped in a header band; extra column header and hint.",
+   "changes": "Search, list with shortcut keys, then create and join rows.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,224 @@
+{
+  "batch": "B10",
+  "requests": [
+    "Refresh the tests/e2e/visual.spec.ts baselines for radar-chart and sankey-chart (intentional redesign). The e2e suite was not run.",
+    "Trace waterfall now plays once by default (pass loop to repeat). This also affects src/templates/security-dashboard.tsx.",
+    "The preview sometimes still shows the lazy skeleton after [data-preview-loading] is gone; capture scripts should also wait for [data-house]."
+  ],
+  "items": [
+    {
+      "name": "radar-chart",
+      "catalog": [
+        "radar-chart"
+      ],
+      "status": "verified",
+      "gaps": "Small web squeezed beside a hairline table, three framed bands.",
+      "changes": "Large centred web, comparison picker by the title, legend pills, borderless score grid, single card.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "radial-chart",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "No Arc reference exists for this item. Ours was framed in header and footer bands with text-xs copy. ",
+      "changes": "Larger dial above full width legend rows with press state; demo reduced to one card.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "radial-hierarchy",
+      "catalog": [
+        "sunburst"
+      ],
+      "status": "verified",
+      "gaps": "Side table and bands shrank the ring.",
+      "changes": "Large centred ring, roomy legend rows below, term switch by the title, bands and share tracks removed.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "ranking-race",
+      "catalog": [
+        "race-bar-chart"
+      ],
+      "status": "verified",
+      "gaps": "Thin square bars, hairline ledger, scrubber above the data.",
+      "changes": "Taller rows and rounded bars, large period readout, scrubber moved under the standings, demo furniture removed.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "run-timeline",
+      "catalog": [
+        "agent-timeline"
+      ],
+      "status": "verified",
+      "gaps": "Cramped lanes, stats and legend in hairline bands.",
+      "changes": "Taller lanes, soft stat tiles, rounded spans, inset detail panel, demo furniture removed.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "sankey-chart",
+      "catalog": [
+        "sankey-flow"
+      ],
+      "status": "verified",
+      "gaps": "Short plot, framed bands, extra-small readout.",
+      "changes": "Plot height 360, soft readout panel under the plot, larger controls, demo furniture removed.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "scatter-chart",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "No Arc reference exists for this item. Ours was framed in header and footer bands with text-xs copy. ",
+      "changes": "One card, taller plot, metric switch beside the value.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "small-multiples-chart",
+      "catalog": [
+        "small-multiples"
+      ],
+      "status": "verified",
+      "gaps": "Tiny outlined tiles with flat sparklines.",
+      "changes": "Larger surface tiles, big values, taller sparklines. Not added: comparison period line and flat-trend dimming from the reference.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "stacked-bar-chart",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "No Arc reference exists for this item. Ours was framed in header and footer bands with text-xs copy. ",
+      "changes": "One card, plot height 300.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "streaming-chart",
+      "catalog": [
+        "realtime-stream"
+      ],
+      "status": "verified",
+      "gaps": "Narrow side column with hairline facts, small plot.",
+      "changes": "Large live value with facts in one row, plot height 260, 36px Streaming button with press state.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "swarm-plot",
+      "catalog": [
+        "beeswarm"
+      ],
+      "status": "verified",
+      "gaps": "Left settings rail squeezed the swarm; small dots.",
+      "changes": "Settings are segmented rows above the plot, legend pills below, larger dots, taller plot.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "timeline-chart",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "No Arc reference exists for this item. Ours was framed in header and footer bands with text-xs copy. ",
+      "changes": "Taller rows and bars, text-sm task names, one card.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "trace-waterfall",
+      "catalog": [
+        "observability-trace"
+      ],
+      "status": "verified",
+      "gaps": "Thin square bars, small text, sweep looped forever. The reference also has a linked service map.",
+      "changes": "Thicker rounded bars, larger text, plays once with a Replay button, new loop prop. No service map added.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "waterfall-chart",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "No Arc reference exists for this item. Ours was framed in header and footer bands with text-xs copy. ",
+      "changes": "One card, plot height 320, wider bars, taller rows when narrow.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    }
+  ]
+}

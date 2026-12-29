@@ -9,7 +9,7 @@ Navigation component. Install: `npx shadcn@latest add @ui-system/sidebar`. Sourc
 
 An app needs a standalone, collapsible navigation panel with custom destinations or a research, voice, automation, hiring, evaluation, sales, commerce or architecture layout.
 
-**Not for:** The presets use sample data and simulated playback. For a complete page frame with mobile sheet, use sidebar-rail or app-shell.
+**Not for:** The presets use sample data and simulated playback. Choose sidebar-shell for a complete workspace with a phone drawer or app-shell for grouped pages and tabs.
 
 ## Example
 

@@ -135,6 +135,7 @@ Rules for the system:
 - Moving: `pagination`, `mobile-tab-bar` (bottom tabs on phones), `site-menu` (website header menus).
 - Trees: `file-explorer` (tree plus preview pane), `tree-view` (nested folders and structured content). Pick `file-explorer` when files need a preview.
 - Switching context: `workspace-switcher`.
+- For an existing frame use `sidebar` with custom destinations. For a complete workspace use `sidebar-shell` with docked, inset, floating or rail layout. Read [ui-navigation](../ui-navigation/SKILL.md) for routing, icon types and phone behaviour.
 - Blocks, app frames: `app-shell` (sidebar on wide screens, sheet on phones), `sidebar-rail` (folds to an icon rail), `workspace-sidebar` (switcher, search, favourites, projects), `docs-sidebar` (docs layout with outline), `mail-sidebar` (mail folders and labels).
 - Blocks, other: `page-header` (folds into a compact bar on scroll), `selection-toolbar` (floating batch bar), `command-palette`, `settings-search`.
 
@@ -173,6 +174,7 @@ Rules for the system:
 - Models and keys: `model-spec` (model details and cost estimate), `secret-manager` (bring your own key settings), `service-status` (provider health), `integration-connect` (connect tools card), `usage-estimator`.
 - Voice, media and canvas: `voice-session` (fluid sphere states), `voice-input`, `audio-recorder` (voice note), `generation-canvas` (image generation surface), `collab-cursors` (agent cursor editing beside a person), `ask-palette`, `mention-input`, `chat-thread`.
 - Charts for AI: `model-benchmark`, `job-monitor`, `run-timeline`, `query-chart`, `trace-waterfall`.
+- AI components include `prompt-variables` for editing template inputs, `response-versions` for comparing answer revisions and `memory-review` for reviewing saved context.
 - Blocks, chat and answers: `chat-workspace` (several conversations, model menu, versions), `prompt-composer` (prompt box with tools, mentions, attachments), `answer-card` (answer with reasoning, sources and related questions), `smart-search` (instant results and a streamed answer), `assistant-panel` (docked, proposes edits), `inline-ai-edit` (select text, Ctrl or Cmd K).
 - Blocks, agents: `agent-session` (follow a coding agent, approve a diff), `agent-approvals` (approve, deny or always allow a tool call), `orchestration` (subtasks with tool calls), `scheduled-agents` (recurring routines), `task-queue` (agent tasks), `mcp-servers` (server connections).
 - Blocks, evaluation and data: `eval-suite` (candidate against baseline), `model-compare` (blind side by side), `model-picker`, `prompt-lab` (prompt templates, cases, versions), `knowledge-base` (sources and indexing), `document-extract` (structured extraction from a document), `call-insights`, `smart-scheduler`.

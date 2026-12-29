@@ -1,6 +1,6 @@
 ---
 name: ui-system
-description: Build any interface with this repository's UI ecosystem. Use for "/ui-system <request>", or whenever asked to build, extend or restyle a page, feature, dashboard, chart, form or app in a project that uses the @ui-system registry. Orchestrates the supporting ui-* skills automatically.
+description: Build any interface with this repository's UI ecosystem. Use when invoked with $ui-system or /ui-system, or when asked to build, extend or restyle a page, feature, sidebar, app shell, dashboard, chart, form or app in a project that uses the @ui-system registry. Orchestrates the supporting ui-* skills automatically.
 ---
 
 # UI system orchestrator
@@ -21,6 +21,7 @@ Read every row that matches. Do not read the others.
 | colour, spacing, type, radius, shadow, theme, brand, density, "make it look right" | `ui-design-system` |
 | animation, transition, hover, press, selection, loading, overlay, gesture | `ui-animation` |
 | data display as a chart or metric | `ui-charts` |
+| sidebar, navigation rail, workspace routes, phone menu or app shell | `ui-navigation` and the catalogue reference it identifies |
 | a page, app shell, dashboard or multi-section layout | `ui-templates` |
 | any layout | `ui-responsive` |
 | any interactive control, form or overlay | `ui-accessibility` |
@@ -30,7 +31,7 @@ Read every row that matches. Do not read the others.
 ## Steps
 
 1. **Understand.** The person's job, the data, the actions, every state (loading, empty, error, success) and the target devices. State your assumptions in one line each.
-2. **Inspect.** Framework, `components.json`, the installed `components/ui-system/` folder, routing, data layer. If the registry is not set up: `npx github:d4rkNinja/arcui-alpha init`.
+2. **Inspect.** Framework, `components.json`, the installed `components/ui-system/` folder, routing, data layer. Inside the library use the source and `node cli/index.mjs list`. In a consuming app, use `npx github:d4rkNinja/arcui-alpha init` when setup is needed. For skills alone use `npx github:d4rkNinja/arcui-alpha skills`. Review any skipped differences before replacing local guidance.
 3. **Discover before you write.** Prefer, in order: template, block, component, composition of components. Search `ui-discovery` by job, then confirm each pick in the catalogue entry, which lists props, variants and anti-patterns.
 4. **Write a new component only when nothing fits.** Say in one sentence what you searched and why each candidate failed. Build it from tokens, the motion presets and the existing primitives.
 5. **Install.** `npx shadcn@latest add @ui-system/<name>` or `ui-system add <name>`. Dependencies, tokens and motion come with each, once.

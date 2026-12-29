@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI navigation"
+  short_description: "Choose and wire responsive sidebars and app shells"
+  default_prompt: "Use $ui-navigation to connect a responsive sidebar to my existing routes."

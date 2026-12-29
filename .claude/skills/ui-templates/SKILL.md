@@ -11,7 +11,7 @@ description: Compose app views and starter templates from @ui-system blocks with
 
 ## Page anatomy
 
-1. Navigation (`app-shell`, `sidebar-rail`, `workspace-sidebar`, `docs-sidebar`). One per screen.
+1. Use `ui-navigation` to choose navigation (`sidebar-shell`, `app-shell`, `sidebar`, `sidebar-rail`, `workspace-sidebar`, `docs-sidebar`). One per screen.
 2. `page-header`: breadcrumb, the `h1`, one primary action.
 3. Content in one container: a summary row, then the working area (table, board, chart), then secondary panels.
 4. Overlays for detail and editing (`drawer` beside the work, `dialog` for a decision).
@@ -19,7 +19,7 @@ description: Compose app views and starter templates from @ui-system blocks with
 ```tsx
 import { AppShell } from './components/ui-system/blocks/navigation/app-shell'
 
-<AppShell brand="Acme" pages={[{ id: 'home', label: 'Home', content: <Overview data={data} /> }]} />
+<AppShell brand="Acme" items={[{ id: 'home', label: 'Home', content: <Overview data={data} /> }]} />
 ```
 
 Read `ui-catalog-blocks/references/<id>.md` for the exact props of any shell or block.

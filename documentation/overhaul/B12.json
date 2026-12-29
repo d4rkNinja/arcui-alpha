@@ -1,0 +1,253 @@
+{
+  "batch": "B12",
+  "requests": [
+    "Phone keyboard keys are about 34px wide on the letters board: ten columns cannot reach the 44px target at 375px. Accept as a keyboard exception.",
+    "src/examples/demo-charts.tsx had a parse error from another agent during this batch (Vite overlay on all previews); confirm it is resolved."
+  ],
+  "items": [
+    {
+      "name": "avatar-uploader",
+      "catalog": [
+        "avatar-upload"
+      ],
+      "status": "redesigned",
+      "gaps": "Ledger table with tiny labels; square portrait; status and progress rows added noise.",
+      "changes": "Large round portrait with progress ring, title, hint and two actions; crop mode expands in place; compact sample and error controls.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "code-editor",
+      "catalog": [],
+      "status": "redesigned",
+      "gaps": "Editor card nested in a heavy panel; unsupported deployment claim in the footer. No catalogue reference.",
+      "changes": "Flatter panel, footer actions aligned right, claim removed, larger file name and chip.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "emoji-grid",
+      "catalog": [
+        "emoji-picker"
+      ],
+      "status": "redesigned",
+      "gaps": "Table-like log with tiny text; hairline-heavy picker.",
+      "changes": "Chat-style log and composer with emoji button and send; roomier picker cells and category buttons, fewer rules.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "filter-builder",
+      "catalog": [],
+      "status": "redesigned",
+      "gaps": "Dense result table with tiny metadata; selects clipped on phones. No catalogue reference.",
+      "changes": "Roomier rows with hover, larger text; phone layout stacks join, field and operator, then value.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "name": "link-preview",
+      "catalog": [
+        "link-unfurl"
+      ],
+      "status": "redesigned",
+      "gaps": "Two-column ledger with small cards and hairlines.",
+      "changes": "Single-column composer, horizontal preview cards that stack on phones, softer sample rows.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "name": "precision-range",
+      "catalog": [
+        "lens-range"
+      ],
+      "status": "redesigned",
+      "gaps": "Cramped ledger beside a small ruler.",
+      "changes": "One focused card, larger thumbs, track and readouts, clear coverage figure.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "promo-code",
+      "catalog": [
+        "promo-code"
+      ],
+      "status": "redesigned",
+      "gaps": "Apply detached in a header band; booking shown as a small table.",
+      "changes": "Apply inside the field, applied code becomes a removable ticket, order summary card with one strong total.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "quantity-stepper",
+      "catalog": [
+        "quantity-morph"
+      ],
+      "status": "redesigned",
+      "gaps": "Small stepper leading each row; tiny text and thumbnails.",
+      "changes": "Larger stepper at the row end, bigger thumbnails, hover rows, total in the footer.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "time-window",
+      "catalog": [
+        "window-range"
+      ],
+      "status": "redesigned",
+      "gaps": "Banded header and footer; small total; presets as underlined text at the bottom.",
+      "changes": "Headline total with delta, segmented presets at the top, taller navigator, no bands.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "upload-queue",
+      "catalog": [],
+      "status": "redesigned",
+      "gaps": "Small icons and status text; names truncated on phones. No catalogue reference.",
+      "changes": "Roomier card, larger file tiles and controls, names wrap on phones.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "name": "virtual-keyboard",
+      "catalog": [
+        "keycap-keyboard"
+      ],
+      "status": "redesigned",
+      "gaps": "Small board inside stacked panels; tiny keys on phones.",
+      "changes": "Large centred note text, raised keys in a tray, demo starts on the letters board on phones, taller keys on narrow boards.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "voice-input",
+      "catalog": [
+        "dictation-button"
+      ],
+      "status": "redesigned",
+      "gaps": "Ledger with a margin rail and ruler row.",
+      "changes": "Compact composer: recording pill with cancel, waveform, timer and insert; demo no longer auto-plays.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "wheel-picker",
+      "catalog": [
+        "date-reel"
+      ],
+      "status": "redesigned",
+      "gaps": "Side column squeezed beside small reels.",
+      "changes": "Stacked summary, reels, quick-pick chips and full-width confirm.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "dot-loader",
+      "catalog": [
+        "dot-matrix-loader"
+      ],
+      "status": "redesigned",
+      "gaps": "Rows of small loaders in a ledger.",
+      "changes": "Patterns side by side as tiles with one state switch and replay.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "name": "shape-loader",
+      "catalog": [
+        "morph-loader"
+      ],
+      "status": "redesigned",
+      "gaps": "Loader squeezed beside a radio list and event log.",
+      "changes": "One large loader, segmented shape switch, two outcome buttons.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "inline-translate",
+      "catalog": [
+        "ai-translate"
+      ],
+      "status": "redesigned",
+      "gaps": "Small note beside a vertical language index.",
+      "changes": "Readable message, language pills under it, quieter status line.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "streaming-text",
+      "catalog": [],
+      "status": "redesigned",
+      "gaps": "Card height jumped while streaming; small chips. No catalogue reference.",
+      "changes": "Full text reserves the height, larger question chips, replay icon, fewer bands.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "reduced-motion"
+      ]
+    }
+  ]
+}

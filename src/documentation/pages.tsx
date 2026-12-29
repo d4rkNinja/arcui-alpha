@@ -378,6 +378,11 @@ export function AiIntegration() {
     <Page title="AI integration" lead="Project skills teach coding agents to find, install and compose these items instead of writing new UI.">
       <Code>{'/ui-system Build an animated analytics dashboard.'}</Code>
       <p>The ui-system skill inspects the project, searches registry/index.json, installs items, applies tokens and motion, composes the feature, then runs the checks. Supporting skills cover discovery, design system rules, animation, charts, responsive layout, accessibility and templates. The <code>ui-catalog-components</code> and <code>ui-catalog-blocks</code> skills say when to use each item, and hold one reference file per item with its props, tokens, density, motion and anti-patterns. They are plain Markdown and Node, so any agent or editor can use them; they live in <code>.agents/skills</code> and <code>.claude/skills</code>.</p>
+      <h2 className={s.h2}>Update project skills</h2>
+      <p>Install missing files and see which existing files differ. Review those files before using <code>--overwrite</code> to replace them. Your components and dependencies stay unchanged.</p>
+      <Code>{'npx github:d4rkNinja/arcui-alpha skills'}</Code>
+      <p>Use <code>ui-navigation</code> to choose between a standalone <a href="#/item/sidebar">Sidebar</a> and a complete <a href="#/item/sidebar-shell">Sidebar Shell</a>, connect routes and check mobile navigation.</p>
+      <Code>{'$ui-navigation Connect my workspace routes to a compact rail with mobile tabs.'}</Code>
       <h2 className={s.h2}>Verification skills</h2>
       <Code>{'node .agents/skills/ui-verify-tokens/scripts/check-tokens.mjs src\nnode .agents/skills/ui-verify-reuse/scripts/check-reuse.mjs src\nnode .agents/skills/ui-verify-motion/scripts/check-motion.mjs src\nnode .agents/skills/ui-visual-review/scripts/visual.mjs --base http://localhost:5173\nnode .agents/skills/ui-responsive/scripts/responsive.mjs --base http://localhost:5173\nnode .agents/skills/ui-accessibility/scripts/accessibility.mjs --base http://localhost:5173'}</Code>
       <p>The browser checks need Playwright in the project.</p>

@@ -1,0 +1,334 @@
+{
+ "batch": "B05",
+ "requests": [
+  "DEMOS.md and the ui-system skill still ask for mock pages and placeholder lines around demos; OVERHAUL-BRIEF.md says the opposite. Update them to match.",
+  "The preview loading placeholder draws grey lines for several seconds on a cold load; consider a neutral spinner (stage/documentation)."
+ ],
+ "limitations": [
+  "Compact and comfortable density and 768px were not checked. Dark screenshots predate the final menu row height and bottom sheet content changes.",
+  "Reduced motion was opened only for dialog, drawer, popover and toast-stack.",
+  "Bottom sheet mouse and touch drag were not exercised.",
+  "Reference tooltip was compared as a static screenshot only; several other reference demos were not clicked successfully (for example dialog and skeleton)."
+ ],
+ "items": [
+  {
+   "name": "bottom-sheet",
+   "catalog": [
+    "bottom-sheet"
+   ],
+   "status": "verified",
+   "gaps": "Preview was a mock app page with small text; sheet content was a thin list.",
+   "changes": "Bare trigger; trip summary with departure and arrival times, facts and a Done action. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "context-menu",
+   "catalog": [
+    "context-menu"
+   ],
+   "status": "redesigned",
+   "gaps": "File table buried the target; menu rows were shorter than the md control height.",
+   "changes": "Single file tile as target; menu rows use --control-height-md.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "dialog",
+   "catalog": [
+    "dialog"
+   ],
+   "status": "verified",
+   "gaps": "Mock app page around one trigger.",
+   "changes": "Rename and destructive delete variants; rename applies on save. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "drawer",
+   "catalog": [
+    "drawer"
+   ],
+   "status": "verified",
+   "gaps": "Mock app page around one trigger.",
+   "changes": "Bare trigger with Right, Left and Bottom switch. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "dropdown-menu",
+   "catalog": [
+    "dropdown-menu"
+   ],
+   "status": "redesigned",
+   "gaps": "Project table around the menu; short rows.",
+   "changes": "Bare trigger; rows use --control-height-md.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "hover-card",
+   "catalog": [
+    "hover-card"
+   ],
+   "status": "verified",
+   "gaps": "Comment thread with small mentions.",
+   "changes": "Two person triggers with avatars. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "popover",
+   "catalog": [
+    "popover"
+   ],
+   "status": "verified",
+   "gaps": "Checklist card around a small ghost button.",
+   "changes": "Bare trigger; popover offers a next action. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "tooltip",
+   "catalog": [
+    "tooltip"
+   ],
+   "status": "verified",
+   "gaps": "Toolbar in a window with placeholder lines.",
+   "changes": "Toolbar only. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "user-menu",
+   "catalog": [
+    "user-menu"
+   ],
+   "status": "redesigned",
+   "gaps": "Mock account page; short rows.",
+   "changes": "Bare trigger; rows use --control-height-md.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "alert",
+   "catalog": [
+    "alert"
+   ],
+   "status": "redesigned",
+   "gaps": "Alert nested in a window card with a side stripe; one tone visible.",
+   "changes": "Removed the side stripe; preview switches all four tones, with loading, dismiss and restore.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "announcement-bar",
+   "catalog": [
+    "announcement-bar"
+   ],
+   "status": "verified",
+   "gaps": "Placeholder lines below the bar; variants not reachable.",
+   "changes": "Inverted, Neutral and With controls switch. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "cookie-consent",
+   "catalog": [
+    "cookie-consent"
+   ],
+   "status": "verified",
+   "gaps": "Mock project page behind the bar.",
+   "changes": "Plain viewport, policy link, Ask again. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "countdown",
+   "catalog": [
+    "countdown"
+   ],
+   "status": "verified",
+   "gaps": "Digits rendered small because the preview collapsed the container width.",
+   "changes": "Full-width container so digits scale; Large and Compact switch. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "empty-state",
+   "catalog": [
+    "empty-state"
+   ],
+   "status": "verified",
+   "gaps": "Compact size not reachable.",
+   "changes": "Default and Compact switch. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "onboarding-checklist",
+   "catalog": [
+    "onboarding-checklist"
+   ],
+   "status": "redesigned",
+   "gaps": "Current step had a side stripe on top of its tint.",
+   "changes": "Removed the stripe; bare checklist with reset.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "progress",
+   "catalog": [
+    "progress"
+   ],
+   "status": "verified",
+   "gaps": "File list around the bar; milestones and indeterminate not reachable.",
+   "changes": "Simple, Milestones and Unknown switch. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "skeleton",
+   "catalog": [
+    "skeleton"
+   ],
+   "status": "verified",
+   "gaps": "Only the text shape was shown.",
+   "changes": "Text, Rows, Card and Stats switch. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "stepper",
+   "catalog": [
+    "stepper"
+   ],
+   "status": "verified",
+   "gaps": "Switch and title crowded the card.",
+   "changes": "Orientation switch above the card; Finish label on the last step. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "toast",
+   "catalog": [
+    "toast"
+   ],
+   "status": "verified",
+   "gaps": "Fake document around one button.",
+   "changes": "Bare trigger. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "toast-stack",
+   "catalog": [
+    "toast-stack"
+   ],
+   "status": "verified",
+   "gaps": "Small buttons in a window frame.",
+   "changes": "Default-size triggers without the frame. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "usage-meter",
+   "catalog": [
+    "usage-meter"
+   ],
+   "status": "verified",
+   "gaps": "Small card with a ruled footer.",
+   "changes": "Wider card without the rule. Component source unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard"
+   ]
+  }
+ ]
+}

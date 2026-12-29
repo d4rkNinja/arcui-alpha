@@ -1,0 +1,446 @@
+{
+ "batch": "B06",
+ "requests": [
+  "src/main.tsx (or the preview entry): HMR logs \"createRoot() on a container that has already been passed to createRoot()\" and once rendered the preview twice at 320px while other agents were editing. Please reuse the root.",
+  "src/utilities/art: the flat SVG illustrations look much weaker than photographic reference media in card, carousel and image-compare. Better sample art would help all three."
+ ],
+ "notes": [
+  "keyboard = Tab walk for visible focus on all items; key activation exercised for avatar, card-stack, image-compare, kbd, reorderable-list and tree-view.",
+  "Compact and comfortable density and 768px were not checked. E2E and visual specs were not run.",
+  "The chat-thread composer focus colour was not re-screenshotted after the edit."
+ ],
+ "items": [
+  {
+   "name": "animated-counter",
+   "catalog": [
+    "animated-counter"
+   ],
+   "status": "verified",
+   "gaps": "Reference interaction script could not drive this demo; compared with its static screenshot only. Value was small inside a mock report window with filler lines.",
+   "changes": "Demo only: large centred value with add 240, add 1 and reset.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "avatar",
+   "catalog": [
+    "avatar"
+   ],
+   "status": "verified",
+   "gaps": "Reference interaction script could not drive this demo; compared with its static screenshot only. Buried in a reviewer directory; sizes and states hard to compare.",
+   "changes": "Demo only: four sizes with click or Enter to cycle status, plus initials and square fallbacks.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "avatar-group",
+   "catalog": [
+    "avatar-group"
+   ],
+   "status": "verified",
+   "gaps": "Reference interaction script could not drive this demo; compared with its static screenshot only. Small group inside a mock share window.",
+   "changes": "Demo only: large expandable group with add and remove.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "badge",
+   "catalog": [
+    "badge"
+   ],
+   "status": "verified",
+   "gaps": "Reference interaction script could not drive this demo; compared with its static screenshot only. Only four status badges visible.",
+   "changes": "Demo only: all tones, soft/outline switch, dot, avatar and removable badges.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "card",
+   "catalog": [
+    "card"
+   ],
+   "status": "verified",
+   "gaps": "Card squeezed beside a placeholder note rail; quick look was one sentence.",
+   "changes": "Demo only: single card; quick look shows a spec list.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "card-stack",
+   "catalog": [
+    "card-stack"
+   ],
+   "status": "verified",
+   "gaps": "Deck was tiny inside a window.",
+   "changes": "Demo only: deck on the canvas with larger destination type and status line.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "carousel",
+   "catalog": [
+    "carousel"
+   ],
+   "status": "verified",
+   "gaps": "Narrow slides inside a window.",
+   "changes": "Demo only: wider slides, no frame.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "chat-thread",
+   "catalog": [
+    "chat-thread"
+   ],
+   "status": "verified",
+   "gaps": "Composer focus was only a slightly stronger grey border.",
+   "changes": "Component CSS: composer focus border uses --accent-line. Demo unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "code-block",
+   "catalog": [
+    "code-block"
+   ],
+   "status": "verified",
+   "gaps": "Reference interaction script could not drive this demo; compared with its static screenshot only. Code dropped to --text-xs on phones; only one sample reachable.",
+   "changes": "Component CSS: phone code stays --text-sm. Demo: component, terminal and collapsible long-file samples.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "filter-toolbar",
+   "catalog": [
+    "filter-toolbar"
+   ],
+   "status": "verified",
+   "gaps": "Filter menu had no field icons and fewer fields than the reference.",
+   "changes": "Demo only: field icons, a priority field, no-wrap status cells.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "image-compare",
+   "catalog": [
+    "image-compare"
+   ],
+   "status": "verified",
+   "gaps": "Narrow image.",
+   "changes": "Demo only: wider frame, full-size reset button.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "json-viewer",
+   "catalog": [
+    "json-viewer"
+   ],
+   "status": "verified",
+   "gaps": "Tree text was below --text-sm; sample data too small to show paging.",
+   "changes": "Component CSS: tree at --text-sm. Demo: 120 sample events for search and paging.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "kbd",
+   "catalog": [
+    "kbd"
+   ],
+   "status": "verified",
+   "gaps": "Status line was weak and not announced. Reference interaction was not scripted.",
+   "changes": "Demo only: status role and clearer hint.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "metric-card",
+   "catalog": [
+    "metric-card"
+   ],
+   "status": "verified",
+   "gaps": "No way to see loading or a negative change.",
+   "changes": "Demo only: loading toggle; 90 day range shows a fall.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "plan-matrix",
+   "catalog": [
+    "plan-matrix"
+   ],
+   "status": "reviewed-unchanged",
+   "gaps": "No material gap found at 375, 320 or desktop.",
+   "changes": "None.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "reorderable-list",
+   "catalog": [
+    "reorderable-list"
+   ],
+   "status": "verified",
+   "gaps": "List inside a mock window.",
+   "changes": "Demo only: list on the canvas with reset.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "sortable-data-table",
+   "catalog": [
+    "sortable-data-table"
+   ],
+   "status": "verified",
+   "gaps": "Phone sort header wrapped the last column onto a second row at 375.",
+   "changes": "Component CSS: tighter phone header padding.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "status-dot",
+   "catalog": [
+    "status-dot"
+   ],
+   "status": "verified",
+   "gaps": "Small card with window chrome.",
+   "changes": "Demo only: plain surface, larger rows and avatar.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "timeline",
+   "catalog": [
+    "timeline"
+   ],
+   "status": "verified",
+   "gaps": "Feed was clipped short and expanded detail repeated the title.",
+   "changes": "Demo only: taller feed and real sample detail text.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "tree-table",
+   "catalog": [
+    "tree-table"
+   ],
+   "status": "verified",
+   "gaps": "Selection total was small caption text; region label truncated at 320.",
+   "changes": "Demo only: rolling total with service count; region hidden at 360 and below.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "tree-view",
+   "catalog": [
+    "tree-view"
+   ],
+   "status": "verified",
+   "gaps": "Placeholder-line inspector dominated the tree.",
+   "changes": "Demo only: tree plus selected path.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "text-reveal",
+   "catalog": [
+    "text-reveal"
+   ],
+   "status": "verified",
+   "gaps": "Headline was small inside a window.",
+   "changes": "Demo only: display-size headline and replay.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "in-view-title",
+   "catalog": [
+    "in-view-title"
+   ],
+   "status": "verified",
+   "gaps": "Small title; style switch crowded the footer.",
+   "changes": "Demo only: display-size title with full-width style switch.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "text-morph",
+   "catalog": [
+    "text-morph"
+   ],
+   "status": "verified",
+   "gaps": "Reference interaction script could not drive this demo; compared with its static screenshot only. Small status inside a mock document.",
+   "changes": "Demo only: large status word and morphing action label.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "text-shimmer",
+   "catalog": [
+    "text-shimmer"
+   ],
+   "status": "verified",
+   "gaps": "Small line above filler bars.",
+   "changes": "Demo only: larger status with finish and restart.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "wave-text",
+   "catalog": [
+    "wave-text"
+   ],
+   "status": "verified",
+   "gaps": "Reference interaction script could not drive this demo; compared with its static screenshot only. Replay needed hover.",
+   "changes": "Demo only: display-size text and a Play button using the existing ref handle.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "slot-text",
+   "catalog": [
+    "slot-text"
+   ],
+   "status": "verified",
+   "gaps": "Small card; change badge never changed.",
+   "changes": "Demo only: larger value and a change badge per period.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  }
+ ]
+}

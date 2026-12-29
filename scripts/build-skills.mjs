@@ -4,7 +4,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { buildItems, root } from '../cli/registry.mjs'
+import { buildItems, isProjectSkill, root } from '../cli/registry.mjs'
 import { docComment, parseProps } from '../src/documentation/props.ts'
 
 const read = (file) => JSON.parse(readFileSync(path.join(root, 'src/registry', file), 'utf8'))
@@ -184,7 +184,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     for (const [file, text] of references.get(name)) writeFileSync(path.join(dir, 'references', file), text)
     console.log(`${name}: ${content.length} characters, ${references.get(name).size} references`)
   }
-  for (const name of readdirSync(agents).filter((n) => n.startsWith('ui-'))) {
+  for (const name of readdirSync(agents).filter(isProjectSkill)) {
     rmSync(path.join(root, '.claude/skills', name), { recursive: true, force: true })
     mirror(path.join(agents, name), path.join(root, '.claude/skills', name))
   }

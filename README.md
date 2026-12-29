@@ -62,6 +62,10 @@ Works with Vite and Next.js. In Next.js, use interactive items from `"use client
 
 ## Agent skills
 
+Run `npx github:d4rkNinja/arcui-alpha skills` to install missing skill files and list any differences. After reviewing local changes, `npx github:d4rkNinja/arcui-alpha skills --overwrite` refreshes matching files in both skill folders. Both commands leave app code and dependencies untouched.
+
+Use `$ui-navigation` to choose a sidebar, connect a shell to existing routes and check the phone drawer. For example, ask `$ui-system` to build an inset workspace with a collapsible sidebar and a detail inspector.
+
 `init` installs the skills into `.agents/skills` and `.claude/skills`. They are Markdown files and plain Node scripts, so any coding agent or editor can use them. Ask for `/ui-system <what you need>`, or point your agent at `.agents/skills/ui-system/SKILL.md`. The master skill picks the subskills: discovery, the two catalogues with one reference per item, design system, animation, charts, templates, responsive, accessibility, and checks for tokens, reuse, motion and visuals.
 
 ## What is inside

@@ -113,6 +113,33 @@ describe('catalogue skills', () => {
 })
 
 describe('cli', () => {
+  it('refreshes only project skills and preserves custom guidance unless overwrite is explicit', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'ui-skills-'))
+    const install = (...args: string[]) => execFileSync(process.execPath, ['cli/index.mjs', 'skills', '--cwd', dir, ...args])
+    try {
+      install()
+      expect(readdirSync(dir).sort()).toEqual(['.agents', '.claude'])
+      const original = readFileSync('.agents/skills/ui-navigation/SKILL.md', 'utf8').replace(/\r\n/g, '\n')
+      for (const base of ['.agents', '.claude']) {
+        const folder = path.join(dir, base, 'skills')
+        expect(existsSync(path.join(folder, 'ui-review'))).toBe(false)
+        expect(existsSync(path.join(folder, 'ui-catalog-blocks/references/sidebar-shell.md'))).toBe(true)
+        expect(readFileSync(path.join(folder, 'ui-navigation/SKILL.md'), 'utf8')).toBe(original)
+      }
+      const local = path.join(dir, '.agents/skills/ui-navigation/SKILL.md')
+      const custom = path.join(dir, '.agents/skills/ui-navigation/local.md')
+      writeFileSync(local, 'custom instructions')
+      writeFileSync(custom, 'project notes')
+      install()
+      expect(readFileSync(local, 'utf8')).toBe('custom instructions')
+      install('--overwrite')
+      expect(readFileSync(local, 'utf8')).toBe(original)
+      expect(readFileSync(custom, 'utf8')).toBe('project notes')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }, 30000)
+
   it('copies items into a project, keeps local edits and rejects unknown names', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'ui-cli-'))
     writeFileSync(path.join(dir, 'package.json'), '{"name":"x","dependencies":{}}')

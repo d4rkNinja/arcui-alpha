@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI system"
+  short_description: "Build and verify interfaces with the UI registry"
+  default_prompt: "Use $ui-system to compose a responsive workspace from existing registry components and verify it on phone and desktop."

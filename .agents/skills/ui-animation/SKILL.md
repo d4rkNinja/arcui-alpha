@@ -1,6 +1,6 @@
 ---
 name: ui-animation
-description: The shared motion system of @ui-system: tokens, presets, elastic indicator, gliding highlight, gestures and reduced motion. Use for any movement, hover or press feedback, selection, loading, expansion, navigation or overlay. Loaded by ui-system.
+description: Apply @ui-system motion tokens, presets, elastic indicators, gliding highlights, gestures and reduced motion. Use for any movement, hover or press feedback, selection, loading, expansion, navigation or overlay. Loaded by ui-system.
 ---
 
 # Motion

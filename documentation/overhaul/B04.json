@@ -1,0 +1,249 @@
+{
+  "batch": "B04",
+  "requests": [
+    "comparison-table.module.css:94, contact-section.module.css:105 and empty-states.module.css:54 can drop their segmented button overrides; SegmentedControl now tightens itself.",
+    "Preview app sometimes logs \"createRoot() on a container that has already been passed to createRoot()\" on the dev server; the owner of the preview entry should check it.",
+    "src/components/inputs/avatar-uploader/avatar-uploader.tsx failed tsc during this batch (simulateUpload not found); not in B04."
+  ],
+  "items": [
+    {
+      "name": "range-histogram-slider",
+      "catalog": [
+        "range-histogram-slider"
+      ],
+      "status": "redesigned",
+      "gaps": "Small chart buried in a window frame.",
+      "changes": "Frame removed; taller histogram, larger thumbs and readout.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "rating",
+      "catalog": [
+        "rating"
+      ],
+      "status": "redesigned",
+      "gaps": "Small stars in an order card with a footer.",
+      "changes": "Large size, one full-width action, read-only example; read-only stars stay tight on touch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "rich-text-editor",
+      "catalog": [
+        "rich-text-editor"
+      ],
+      "status": "redesigned",
+      "gaps": "Extra title bar; component shown small.",
+      "changes": "Title bar removed, word count in toolbar, roomier body and output. Component source unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "ruler-slider",
+      "catalog": [
+        "ruler-slider"
+      ],
+      "status": "redesigned",
+      "gaps": "Short tape and small value inside a profile card.",
+      "changes": "Taller tape, larger value and tick labels, height and weight variants.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "scrub-input",
+      "catalog": [
+        "scrub-input"
+      ],
+      "status": "redesigned",
+      "gaps": "Small fields in a two-column window.",
+      "changes": "Board stacked over full-size fields. Component source unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "search-field",
+      "catalog": [
+        "search-field"
+      ],
+      "status": "redesigned",
+      "gaps": "Window chrome and hairline rows.",
+      "changes": "Tall result rows with gliding highlight and empty state. Component source unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "catalog": [
+        "segmented-control"
+      ],
+      "status": "redesigned",
+      "gaps": "One small full-width control in a window.",
+      "changes": "Added size=\"lg\" and overflow=\"compact\" for narrow containers; hug and fill variants with switching content.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "select",
+      "catalog": [
+        "select"
+      ],
+      "status": "redesigned",
+      "gaps": "Buried in a transfer card.",
+      "changes": "Bare fields, placeholder and disabled states. Component source unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "shortcut-recorder",
+      "catalog": [
+        "shortcut-recorder"
+      ],
+      "status": "redesigned",
+      "gaps": "Window chrome and hairline rows.",
+      "changes": "Single panel, spaced recorders, searchable shortcut list. Component source unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "signature-pad",
+      "catalog": [
+        "signature-pad"
+      ],
+      "status": "redesigned",
+      "gaps": "Placeholder lines and agreement window.",
+      "changes": "Pad and one action only. Component source unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "name": "slider",
+      "catalog": [
+        "slider"
+      ],
+      "status": "redesigned",
+      "gaps": "Small thumbs and value, window chrome.",
+      "changes": "Larger thumb, track and value; range, single, marks and disabled variants.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "switch",
+      "catalog": [
+        "switch"
+      ],
+      "status": "redesigned",
+      "gaps": "Hairline rows in a window.",
+      "changes": "Rows with gliding highlight, disabled row. Component source unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "tag-input",
+      "catalog": [
+        "tag-input"
+      ],
+      "status": "redesigned",
+      "gaps": "Buried in a share window.",
+      "changes": "Bare field and one action. Component source unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "textarea",
+      "catalog": [
+        "textarea"
+      ],
+      "status": "redesigned",
+      "gaps": "Buried in a notes window; error state unreachable.",
+      "changes": "Ready, error, disabled and character limit states. Component source unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "time-picker",
+      "catalog": [
+        "time-picker"
+      ],
+      "status": "redesigned",
+      "gaps": "Buried in an event card.",
+      "changes": "Bare field with 12 and 24 hour variants. Component source unchanged.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "catalog": [
+        "toggle-group"
+      ],
+      "status": "redesigned",
+      "gaps": "Small toolbar, placeholder lines, faint pressed state.",
+      "changes": "Added size=\"lg\", accent colour on pressed items, larger sample text.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    }
+  ]
+}

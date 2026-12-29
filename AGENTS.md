@@ -16,7 +16,7 @@ This repository is a UI ecosystem: one token source, one motion engine, a compon
 
 The design.how skills publish no redistribution licence, so they are not committed either; `skills-lock.json` records their digests. Restore them with `npx skills add https://design.how --skill '*' -a codex -y`.
 
-Project skills: `ui-system` (orchestrator), the generated catalogues `ui-catalog-components` and `ui-catalog-blocks`, and `ui-discovery`, `ui-design-system`, `ui-animation`, `ui-charts`, `ui-responsive`, `ui-accessibility`, `ui-templates`, `ui-visual-review`, `ui-verify-tokens`, `ui-verify-reuse`, `ui-verify-motion`. Edit them in `.agents/skills`; `npm run skills` mirrors them to `.claude/skills` and writes the per-item references. The visual language is described in [DESIGN.md](DESIGN.md).
+Project skills: `ui-system` (orchestrator), the generated catalogues `ui-catalog-components` and `ui-catalog-blocks`, and `ui-discovery`, `ui-navigation`, `ui-design-system`, `ui-animation`, `ui-charts`, `ui-responsive`, `ui-accessibility`, `ui-templates`, `ui-visual-review`, `ui-verify-tokens`, `ui-verify-reuse`, `ui-verify-motion`. Edit them in `.agents/skills`; `npm run skills` mirrors them to `.claude/skills` and writes the per-item references. The visual language is described in [DESIGN.md](DESIGN.md).
 
 ## Rules taken from those skills
 

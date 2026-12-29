@@ -1,0 +1,200 @@
+{
+  "batch": "B03",
+  "requests": [
+    "Preview route (src main/preview shell): the console logs \"createRoot() on a container that has already been passed to createRoot()\" on some loads during dev-server updates. Please check main.tsx.",
+    "radio-group was not viewed in compact density because another batch's Vite errors (demo-charts.tsx) covered the page. Re-run the responsive and accessibility scripts once all batches are merged."
+  ],
+  "items": [
+    {
+      "name": "inline-edit",
+      "catalog": [
+        "inline-edit"
+      ],
+      "status": "redesigned",
+      "gaps": "Small card with an avatar header, detached failure switch below it, no visible save outcome.",
+      "changes": "Scene reduced to the two editable rows; failure switch and a live \"saved\" line share the card footer; added name validation and description placeholder.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "input",
+      "catalog": [
+        "input"
+      ],
+      "status": "redesigned",
+      "gaps": "Window frame and fake form buttons around the field; empty gap left by the count ring at rest; error and disabled states not reachable.",
+      "changes": "Count ring only shows while focused or near the limit and sits ahead of the clear button; bare fields at a comfortable width with Editable/Error/Disabled switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "mention-input",
+      "catalog": [
+        "mention-input"
+      ],
+      "status": "redesigned",
+      "gaps": "Suggestion menu was clipped by the window frame; three people and two channels only; no notify feedback.",
+      "changes": "Removed the frame so the menu is never clipped; five people, three channels with descriptions, \"Notifies N people\" line; newest reply appears at the bottom.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "money-input",
+      "catalog": [
+        "money-input"
+      ],
+      "status": "redesigned",
+      "gaps": "Locked and disabled currency states not reachable; pay button showed a dollar sign for every currency.",
+      "changes": "Added Any currency/Locked/Disabled switch; button formats the chosen currency.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "morph-select",
+      "catalog": [
+        "morph-select"
+      ],
+      "status": "redesigned",
+      "gaps": "Chevron touched the label in compact density; flat option list, no change feedback.",
+      "changes": "Wider trigger end padding; grouped Open/Closed statuses; line under the rows reports the last change.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "multi-select",
+      "catalog": [
+        "multi-select"
+      ],
+      "status": "redesigned",
+      "gaps": "Unchosen rows gave no sign they could be ticked; grey chips; no error state; chips clipped at 320px.",
+      "changes": "Checkbox marks in the menu, accent chips that truncate, new error prop, Ready/Error/Disabled scene.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "number-field",
+      "catalog": [
+        "number-field"
+      ],
+      "status": "redesigned",
+      "gaps": "Card with a three line invoice competed with the steppers.",
+      "changes": "Large and default steppers with one total line, max limit reachable at 10 seats, disabled state.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "password-field",
+      "catalog": [
+        "password-field"
+      ],
+      "status": "redesigned",
+      "gaps": "No error state; buried inside a sign in card.",
+      "changes": "New error prop; single field with Filled/Error/Disabled switch and Caps Lock hint.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "password-strength",
+      "catalog": [
+        "password-strength"
+      ],
+      "status": "redesigned",
+      "gaps": "Surrounded by an unrelated email field and card.",
+      "changes": "Field, meter, rules, Suggest and Save only.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "phone-input",
+      "catalog": [
+        "phone-input"
+      ],
+      "status": "redesigned",
+      "gaps": "Card header around one field; error and disabled states not reachable.",
+      "changes": "Bare field with full width send button and Ready/Error/Disabled switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "radio-cards",
+      "catalog": [
+        "radio-cards"
+      ],
+      "status": "redesigned",
+      "gaps": "Descriptions at extra small size; list layout not reachable; checkout card furniture.",
+      "changes": "Descriptions at small text size; Grid/List switch; one total line; pickup uses disabledReason.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "catalog": [
+        "radio-group"
+      ],
+      "status": "redesigned",
+      "gaps": "Descriptions at extra small size; invalid and disabled states not reachable.",
+      "changes": "Descriptions at small text size; Ready/Error/Disabled switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard"
+      ]
+    }
+  ]
+}

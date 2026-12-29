@@ -31,6 +31,7 @@ const usage = `ui-system <command>
 
   init [--template <name>]   set up tokens, motion, theme provider and agent skills (optionally add a template)
   add <name...>              copy items and their dependencies into the project
+  skills                     install missing agent skills, or refresh them with --overwrite
   list [query]               search items
   tokens                     regenerate tokens.css from your installed tokens.ts
 
@@ -78,15 +79,26 @@ function copy(items, list) {
 }
 
 function installSkills() {
+  const files = skills()
+  let written = 0
+  const kept = []
   for (const base of ['.claude/skills', '.agents/skills']) {
-    for (const [file, content] of skills()) {
+    for (const [file, content] of files) {
       const destination = path.join(project, base, file)
-      if (exists(destination) && !values.overwrite) continue
+      if (exists(destination)) {
+        if (readFileSync(destination, 'utf8').replace(/\r\n/g, '\n') === content) continue
+        if (!values.overwrite) {
+          kept.push(path.relative(project, destination))
+          continue
+        }
+      }
+      written++
       mkdirSync(path.dirname(destination), { recursive: true })
       writeFileSync(destination, content)
     }
   }
-  console.log('Added the /ui-system skills to .claude/skills and .agents/skills')
+  console.log(`Updated ${written} skill files across .claude/skills and .agents/skills`)
+  if (kept.length) console.log(`Kept ${kept.length} differing files. Review before running skills --overwrite:\n  ${kept.join('\n  ')}`)
 }
 
 function register() {
@@ -103,6 +115,7 @@ function register() {
 
 async function main() {
   if (values.help || !command) return console.log(usage)
+  if (command === 'skills') return installSkills()
   if (command === 'tokens') {
     const system = path.join(targetDir(), 'design-system')
     if (!exists(path.join(system, 'tokens/tokens.ts'))) throw new Error(`No tokens in ${system}. Run "ui-system init" first.`)

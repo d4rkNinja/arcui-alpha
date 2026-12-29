@@ -1,0 +1,198 @@
+{
+  "batch": "B08",
+  "requests": [],
+  "items": [
+    {
+      "name": "activity-heatmap",
+      "catalog": [
+        "activity-heatmap"
+      ],
+      "status": "verified",
+      "gaps": "Source already tracks the free Arc component; the remaining gaps were in our preview (no loading or empty state reachable) and small row text.",
+      "changes": "Preview: sample data note and a Data / Loading / Empty switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "bar-chart",
+      "catalog": [
+        "bar-chart"
+      ],
+      "status": "verified",
+      "gaps": "Source already tracks the free Arc component; the remaining gaps were in our preview (no loading or empty state reachable) and small row text.",
+      "changes": "Preview: sample data note and a Data / Loading / Empty switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "brush-chart",
+      "catalog": [
+        "brush-chart"
+      ],
+      "status": "verified",
+      "gaps": "Source already tracks the free Arc component; the remaining gaps were in our preview (no loading or empty state reachable) and small row text. Empty data drew meaningless 0 to 1 ticks.",
+      "changes": "Preview: sample data note and a Data / Loading / Empty switch. Component hides value ticks when empty; subtitle reads \"No data\".",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "donut-chart",
+      "catalog": [
+        "donut-chart"
+      ],
+      "status": "verified",
+      "gaps": "Source already tracks the free Arc component; the remaining gaps were in our preview (no loading or empty state reachable) and small row text.",
+      "changes": "Preview: sample data note and a Data / Loading / Empty switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "gauge",
+      "catalog": [
+        "gauge"
+      ],
+      "status": "verified",
+      "gaps": "Ring and readout small for a lead metric; status and detail text were xs.",
+      "changes": "New size prop (md, lg); status and detail at text-sm; preview uses lg with Data / Loading.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "line-chart",
+      "catalog": [
+        "line-chart"
+      ],
+      "status": "verified",
+      "gaps": "The reference demo leads with a date, value and comparison; ours had no headline.",
+      "changes": "New headline prop with rolling digits that follows the crosshair; tooltip rows at text-sm; Preview: sample data note and a Data / Loading / Empty switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "ridgeline",
+      "catalog": [
+        "ridgeline"
+      ],
+      "status": "verified",
+      "gaps": "Source already tracks the free Arc component; the remaining gaps were in our preview (no loading or empty state reachable) and small row text. Empty chart collapsed in height.",
+      "changes": "Empty chart keeps the height of eight rows; row labels and tooltip rows at text-sm. Preview: sample data note and a Data / Loading / Empty switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "slope-chart",
+      "catalog": [
+        "slope-chart"
+      ],
+      "status": "verified",
+      "gaps": "Source already tracks the free Arc component; the remaining gaps were in our preview (no loading or empty state reachable) and small row text.",
+      "changes": "Tooltip rows at text-sm. Preview: sample data note and a Data / Loading / Empty switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "sparkline",
+      "catalog": [
+        "sparkline"
+      ],
+      "status": "verified",
+      "gaps": "Source already tracks the free Arc component; the remaining gaps were in our preview (no loading or empty state reachable) and small row text.",
+      "changes": "Preview: sample data note and a Data / Loading / Empty switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "streamgraph",
+      "catalog": [
+        "streamgraph"
+      ],
+      "status": "verified",
+      "gaps": "Source already tracks the free Arc component; the remaining gaps were in our preview (no loading or empty state reachable) and small row text.",
+      "changes": "Direct labels and tooltip rows at text-sm; subtitle follows the empty state. Preview: sample data note and a Data / Loading / Empty switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "treemap",
+      "catalog": [
+        "treemap"
+      ],
+      "status": "verified",
+      "gaps": "Source already tracks the free Arc component; the remaining gaps were in our preview (no loading or empty state reachable) and small row text.",
+      "changes": "Tile names at text-sm from 481px up, taller headers and label thresholds to fit them. Preview: sample data note and a Data / Loading / Empty switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "waffle-chart",
+      "catalog": [
+        "waffle-chart"
+      ],
+      "status": "verified",
+      "gaps": "Source already tracks the free Arc component; the remaining gaps were in our preview (no loading or empty state reachable) and small row text. Percent unit printed as \"43 %\".",
+      "changes": "Percent unit has no space; tooltip rows at text-sm. Preview: sample data note and a Data / Loading / Empty switch.",
+      "checked": [
+        "desktop",
+        "mobile",
+        "dark",
+        "keyboard",
+        "reduced-motion"
+      ]
+    }
+  ]
+}

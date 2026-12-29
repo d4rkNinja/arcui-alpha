@@ -1,0 +1,249 @@
+{
+ "batch": "B07",
+ "requests": [
+  "SegmentedControl (src/components/inputs/segmented-control): add a compact or wrapping option for narrow containers. comparison-table, contact-section and empty-states currently shrink its buttons with selectors in their own CSS.",
+  "e2e specs (tests/e2e) were not run for this batch; no unit test assertion needs to change."
+ ],
+ "items": [
+  {
+   "name": "command-palette",
+   "catalog": [
+    "command-palette"
+   ],
+   "status": "redesigned",
+   "gaps": "Demo hid the palette behind a trigger inside a mock app; list was short and gave no key hints.",
+   "changes": "Palette is shown inline with shortcuts. Added a key hint and result count footer (arrows and Enter; Esc only when it does something), and a taller list.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "comparison-table",
+   "catalog": [
+    "comparison-table"
+   ],
+   "status": "redesigned",
+   "gaps": "Differences switch wrapped onto its own stretched row; a capped table cut rows with no cue; third competitor tab clipped at 320px.",
+   "changes": "Switch sits beside the title, bottom edge fades while more rows remain, tabs fit at 320px. Removed the mock browser/app frame and filler content; the block is now the scene, with a state or layout switch above and one sample note below.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "contact-section",
+   "catalog": [
+    "contact-section"
+   ],
+   "status": "redesigned",
+   "gaps": "Form overflowed the card at 320px; block shrunk inside a browser frame.",
+   "changes": "Columns can shrink, so the form fits at 320px; the last topic (Press) still needs a horizontal swipe there. Removed the mock browser/app frame and filler content; the block is now the scene, with a state or layout switch above and one sample note below.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "cta-section",
+   "catalog": [
+    "cta-section"
+   ],
+   "status": "verified",
+   "gaps": "Shown inside a browser frame.",
+   "changes": "Removed the mock browser/app frame and filler content; the block is now the scene, with a state or layout switch above and one sample note below. Section corners are rounded.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "empty-states",
+   "catalog": [
+    "empty-states"
+   ],
+   "status": "redesigned",
+   "gaps": "Shown inside a mock search app; fourth tab hidden at 320px.",
+   "changes": "All four tabs fit at 320px. Removed the mock browser/app frame and filler content; the block is now the scene, with a state or layout switch above and one sample note below.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "faq-section",
+   "catalog": [
+    "faq-section"
+   ],
+   "status": "verified",
+   "gaps": "Shown inside a browser frame.",
+   "changes": "Removed the mock browser/app frame and filler content; the block is now the scene, with a state or layout switch above and one sample note below.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "login-centered",
+   "catalog": [
+    "login-centered"
+   ],
+   "status": "verified",
+   "gaps": "Already matched the reference.",
+   "changes": "Component unchanged.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "logo-marquee",
+   "catalog": [
+    "logo-marquee"
+   ],
+   "status": "verified",
+   "gaps": "Shown inside a browser frame; colour tone not reachable.",
+   "changes": "Removed the mock browser/app frame and filler content; the block is now the scene, with a state or layout switch above and one sample note below. Added a Mono/Colour switch.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "notification-center",
+   "catalog": [
+    "notification-center"
+   ],
+   "status": "verified",
+   "gaps": "Bell buried in a mock inbox; empty and all-read states hard to reach.",
+   "changes": "Compact inbox bar with Unread, All read and Empty states.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "otp-input",
+   "catalog": [
+    "otp-input"
+   ],
+   "status": "redesigned",
+   "gaps": "Small inside a fake verification page; sixth cell overflowed at 320px.",
+   "changes": "Cells shrink together on narrow parents. Demo is one card that verifies on the sixth digit, with a Clear code action.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "page-header",
+   "catalog": [
+    "page-header"
+   ],
+   "status": "verified",
+   "gaps": "Already matched the reference.",
+   "changes": "Demo note now says to scroll to see the header condense.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "plan-comparison",
+   "catalog": [
+    "plan-comparison"
+   ],
+   "status": "verified",
+   "gaps": "Shown inside a browser frame.",
+   "changes": "Removed the mock browser/app frame and filler content; the block is now the scene, with a state or layout switch above and one sample note below.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "signup-form",
+   "catalog": [
+    "signup-form"
+   ],
+   "status": "redesigned",
+   "gaps": "Checkbox sat left of the field edge; form competed with a marketing column; server error state unreachable.",
+   "changes": "Checkbox aligned with fields. Demo shows the form alone with an Accepts/Server error switch.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "site-footer",
+   "catalog": [
+    "site-footer"
+   ],
+   "status": "verified",
+   "gaps": "Shown under a fake article in a browser frame.",
+   "changes": "Removed the mock browser/app frame and filler content; the block is now the scene, with a state or layout switch above and one sample note below.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "stats-band",
+   "catalog": [
+    "stats-band"
+   ],
+   "status": "verified",
+   "gaps": "Shown inside a browser frame.",
+   "changes": "Removed the mock browser/app frame and filler content; the block is now the scene, with a state or layout switch above and one sample note below.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "keyboard",
+    "reduced-motion"
+   ]
+  }
+ ]
+}

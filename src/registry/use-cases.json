@@ -781,7 +781,7 @@
  },
  "sidebar": {
   "use": "An app needs a standalone, collapsible navigation panel with custom destinations or a research, voice, automation, hiring, evaluation, sales, commerce or architecture layout.",
-  "avoid": "The presets use sample data and simulated playback. For a complete page frame with mobile sheet, use sidebar-rail or app-shell."
+  "avoid": "The presets use sample data and simulated playback. Choose sidebar-shell for a complete workspace with a phone drawer or app-shell for grouped pages and tabs."
  },
  "sidebar-rail": {
   "use": "An app needs a frame whose left sidebar folds to a rail, with nested pages, a breadcrumb and a phone sheet.",
